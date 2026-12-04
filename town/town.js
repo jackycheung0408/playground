@@ -389,7 +389,7 @@ const PEV={
 const JT={restaurant:"分一盤點心",market:"逛特價區",cafe:"喝下午茶",cinema:"看電影",gym:"互相打氣練一組",park:"散步",plaza:"看街頭表演",office:"趕進度",arena:"看比賽",stock:"研究股票",rafi:"一起摸魚",carshop:"看車",slaughter:"探險"};
 
 // 更新通知：每次改版都要在最前面加一則（新的在前）。id 不可重複，11/17 起 1～3 條、每條 ≤ 18 字的簡述。
-const UPDATES=[{id:"readable-1203",date:"12/03",title:"文字更好讀",items:["說明字變亮","建鎮表單更精簡"]},{id:"solo-bar-1203",date:"12/03",title:"一個人也有事做",items:["人少時顯示今日任務"]},{id:"first-calm-1203",date:"12/03",title:"新手少彈窗",items:["先看導覽，再設密碼"]},{id:"invite-direct-1203",date:"12/03",title:"邀請連結更好進",items:["點連結直接填名字搬進來"]},{id:"ledger-1201",date:"12/01",title:"錢的流水帳",items:["選單可看每筆收支","按類別看近 7 天"]},{id:"sup-polish-1201",date:"12/01",title:"鎮旗更好選",items:["鎮旗標上顏色與圖案名","贊助入口移到選單上方"]},{id:"flag-1201",date:"12/01",title:"鎮旗與贊助",items:["鎮長可選 16 種鎮旗","選單新增「請喝杯飲料」"]},{id:"farmap-1201",date:"12/01",title:"全鎮地圖放大",items:["手機看全鎮更大、更清楚","可以拖曳看其他區"]},{id:"polish-1201",date:"12/01",title:"小細節修正",items:["新手橫幅不再擋住按鈕","餐廳說明不被截字"]},{id:"invite-1126",date:"11/26",title:"邀請更方便",items:["可分享、只複製連結或邀請碼","手機主畫面也能換小鎮"]},{id:"home-move-1126",date:"11/26",title:"可以搬家了",items:["不動產公司按「搬家」","搬到鎮上的空位 $40,000","家具莊園全帶走"]},{id:"polish-1126",date:"11/26",title:"小細節修正",items:["選中的卡片說明字看得清","活動橫幅不截字、不壓彈窗","新手提示不再和選單搶畫面"]},
+const UPDATES=[{id:"pop-queue-1204",date:"12/04",title:"彈窗不再連發",items:["自動彈窗至少隔 60 秒","新手期只留導覽"]},{id:"readable-1203",date:"12/03",title:"文字更好讀",items:["說明字變亮","建鎮表單更精簡"]},{id:"solo-bar-1203",date:"12/03",title:"一個人也有事做",items:["人少時顯示今日任務"]},{id:"first-calm-1203",date:"12/03",title:"新手少彈窗",items:["先看導覽，再設密碼"]},{id:"invite-direct-1203",date:"12/03",title:"邀請連結更好進",items:["點連結直接填名字搬進來"]},{id:"ledger-1201",date:"12/01",title:"錢的流水帳",items:["選單可看每筆收支","按類別看近 7 天"]},{id:"sup-polish-1201",date:"12/01",title:"鎮旗更好選",items:["鎮旗標上顏色與圖案名","贊助入口移到選單上方"]},{id:"flag-1201",date:"12/01",title:"鎮旗與贊助",items:["鎮長可選 16 種鎮旗","選單新增「請喝杯飲料」"]},{id:"farmap-1201",date:"12/01",title:"全鎮地圖放大",items:["手機看全鎮更大、更清楚","可以拖曳看其他區"]},{id:"polish-1201",date:"12/01",title:"小細節修正",items:["新手橫幅不再擋住按鈕","餐廳說明不被截字"]},{id:"invite-1126",date:"11/26",title:"邀請更方便",items:["可分享、只複製連結或邀請碼","手機主畫面也能換小鎮"]},{id:"home-move-1126",date:"11/26",title:"可以搬家了",items:["不動產公司按「搬家」","搬到鎮上的空位 $40,000","家具莊園全帶走"]},{id:"polish-1126",date:"11/26",title:"小細節修正",items:["選中的卡片說明字看得清","活動橫幅不截字、不壓彈窗","新手提示不再和選單搶畫面"]},
   {id:"btn-style-1125",date:"11/25",title:"按鈕換新造型",items:["看全鎮、回家改成藍色像素鈕"]},
   {id:"tablet-feed-1125",date:"11/25",title:"平板動態頁修好",items:["平板的動態、排行改全螢幕顯示"]},
   {id:"ux-fix-1125",date:"11/25",title:"新手與面板更清爽",items:["新手彈窗不再疊在一起","個性、願望可稍後選","走路中可按「停下」"]},
@@ -925,7 +925,7 @@ function updModal(all){const seen=all?null:upsSeen();let list=all?UPDATES:seen?U
  if(!list.length)return false;if(list.length>3&&!all)list=list.slice(0,3);
  $("modal").classList.remove("hide");$("mbody").innerHTML=`<h2>${all?"更新紀錄":"小鎮更新了"}</h2><div class="list" style="max-height:60vh;overflow:auto">${updHtml(list)}</div><div class="row"><button id="updok" class="pri">好</button></div>`;
  $("updok").onclick=()=>{$("modal").classList.add("hide");upsMark()};if(!all)upsMark();pxify($("mbody"));return true}
-function updCheck(){if(!me||!$("modal").classList.contains("hide"))return;updModal(false)}
+function updCheck(n=0){if(!me)return;if(!popGate(1)){if(n<20)setTimeout(()=>updCheck(n+1),15e3);return}updModal(false)}
 async function enter(){LP.stage&&LP.stage(4);try{LP.stage&&LP.stage(0)}catch(e){}UT.start();UT.once("funnel:enter");document.body.classList.add("ingame");$("menuBtn").classList.remove("hide");if(Date.now()-refAt>3000)await refresh();else if(me)apply(S);const firstFlow=n=>{const r=R[me];if(!r)return;if($("modal").classList.contains("hide")){if(!r.items||r.items.tr===undefined){if(obPend){obPend=0;obIntro(()=>{acctDefer=0;toast("個性與願望，可從選單「我的人生」再選");tipsWhenFree()})}else traitModal()}else if(!r.items.wish)wishModal();else if(!(r.items.at&&r.items.at.init))statsModal(true)}else if(obPend&&n<40)setTimeout(()=>firstFlow(n+1),1500)};setTimeout(()=>firstFlow(0),1500);{const r0=R[me],fresh=!upsSeen()&&r0&&r0.items&&r0.items.tr===undefined;if(fresh){upsMark();obStart();obPend=1;acctDefer=1;setTimeout(()=>{acctDefer=0},12e4)}else setTimeout(()=>{try{updCheck()}catch(e){}},2600)}if(!obPend)setTimeout(tipsWhenFree,2200);refreshBell().catch(()=>{});autoPush().catch(()=>{});LP.stage&&LP.stage(0);$("login").classList.add("hide");$("game").classList.remove("hide");camFree=false;
  const w=walkers[me];cam.x=w.x*T;cam.y=w.y*T;resize();$("mayor").classList.toggle("hide",!R[me].mayor);
  const ent=mine().find(x=>x.tid==TID);if(ent&&ent.invite){shareModal(ent.invite,true);delete ent.invite;saveMine(ent);return}
@@ -2203,7 +2203,7 @@ const seaName=x=>esc(dn(R[x.rid])||x.name);
 function seaRankHtml(){const j=SEA_STATE.j;if(!j)return"";const t=j.top||[],mi=j.me||{};
  return `<div class="rk" id="seaRk"><div class="rkh">🏅 本季 ${esc(j.nm)}（剩 ${j.days_left} 天）</div>${t.length?`<div class="rest">${t.map(x=>`<div class="rr${x.rid==me?" me":""}"><span>${x.rank}</span><b>${seaName(x)}</b><small>${x.pts} 分</small></div>`).join("")}</div>`:'<p class="mut">本季還沒有人有分數，搶第一！</p>'}${mi.rank?`<p class="mine">你是第 <b>${mi.rank}</b> 名（${mi.pts} 分）</p>`:'<p class="mut mine">你本季還沒有分數</p>'}<div class="row"><button id="seaOpen">賽季詳情</button></div></div>`}
 async function seasonLoad(op,id){return rpc("town_season",{rid:me,pin,op:op||"view",id:id||null})}
-async function seasonPoll(){if(!me||!pin||!R[me]||document.hidden||SEA_STATE.off)return;try{const j=await seasonLoad();SEA_STATE.j=j;renderRank();if(j.pend&&j.pend.length&&!modalOpen()&&!SEA_STATE.shown[j.pend[0].ym]){SEA_STATE.shown[j.pend[0].ym]=1;seaAward(j.pend[0])}}catch(e){if(/Could not find|404|function/i.test(String(e&&e.message)))SEA_STATE.off=1}}
+async function seasonPoll(){if(!me||!pin||!R[me]||document.hidden||SEA_STATE.off)return;try{const j=await seasonLoad();SEA_STATE.j=j;renderRank();if(j.pend&&j.pend.length&&!SEA_STATE.shown[j.pend[0].ym]&&popGate(1)){SEA_STATE.shown[j.pend[0].ym]=1;seaAward(j.pend[0])}}catch(e){if(/Could not find|404|function/i.test(String(e&&e.message)))SEA_STATE.off=1}}
 function seaAward(a){UT.hit("season:award");window.SFX&&SFX.play("levelup");const rk={1:"冠軍",2:"亞軍",3:"季軍",p:"參與"}[a.award],big=a.award!="p";$("modal").classList.remove("hide");
  $("mbody").innerHTML=`<h2>🏆 ${esc(a.nm)}${rk}</h2><div style="text-align:center;margin:8px 0">${big&&a.cid?`<canvas id="seaCv" width="28" height="34" style="width:56px;height:68px;image-rendering:pixelated"></canvas>`:""}<p>${big?"恭喜！你是這一季的第 "+a.award+" 名":"你達到參與門檻"}</p><p class="mut">獎勵：稱號「${esc(a.nm+rk)}」${big&&a.cnm?`、限定造型「${esc(a.cnm)}」`:""}、零食 1 包</p>${big&&a.cid?'<p class="mut">限定造型只有當季能領，過了就絕版</p>':""}</div><div class="row"><button class="pri" id="seaGet">領取</button><button id="seaLater">晚點</button></div>`;
  if($("seaCv")){const L=normLook(R[me].look);L.acc=a.cid;miniPerson($("seaCv"),L)}
@@ -2227,7 +2227,7 @@ async function achPoll(){if(!me||!pin||!R[me]||document.hidden||ACH_STATE.off)re
   const one=nw.length==1&&byId[nw[0][0]];toast(one?`成就達成：${one.nm}（${achTierLabel(one,nw[0][1])}）`:`達成 ${nw.length} 個成就，去選單「成就」看看`);window.SFX&&SFX.play("levelup");UT.hit("ach:toast");rpc("town_ach",{rid:me,pin,op:"seen"}).catch(()=>{})}catch(e){if(/Could not find|404|function/i.test(String(e&&e.message)))ACH_STATE.off=1}}
 function nickModal(id){const t=R[id];UT.hit("persona:propose:open");$("modal").classList.remove("hide");$("mbody").innerHTML=`<h2>幫 ${esc(t.name)} 取外號</h2><p class="mut">最多 6 字。他上線時會看到，同意才會顯示。</p><input id="pfP" maxlength="6" placeholder="外號"><p class="err" id="pfE"></p><div class="row"><button id="pfG" class="pri">送出提議</button><button id="pfX">取消</button></div>`;
  $("pfX").onclick=()=>$("modal").classList.add("hide");$("pfG").onclick=async()=>{try{const j=await rpc("town_persona",{rid:me,pin,op:"propose",target:id,note:$("pfP").value});UT.hit("persona:propose");$("modal").classList.add("hide");toast(j.msg||"已送出")}catch(e){$("pfE").textContent=e.message}}}
-let pfSeen=new Set();function checkPersona(){const r=R[me];if(!r||modalOpen()||!S)return;const pp=pfOf(r).pp||[],e=pp.find(x=>!pfSeen.has(x.f+x.at)&&R[x.f]);if(!e)return;pfSeen.add(e.f+e.at);const f=R[e.f];
+let pfSeen=new Set();function checkPersona(){const r=R[me];if(!r||modalOpen()||!S)return;const pp=pfOf(r).pp||[],e=pp.find(x=>!pfSeen.has(x.f+x.at)&&R[x.f]);if(!e)return;if(!popGate(1))return;pfSeen.add(e.f+e.at);const f=R[e.f];
  choiceModal(`${esc(f.name)} 想叫你「${esc(e.n)}」`,"接受後名牌會顯示這個外號，隨時可在「我的人設」移除",[["接受","公開一則動態",async()=>{try{await rpc("town_persona",{rid:me,pin,op:"accept",target:e.f});UT.hit("persona:accept");await refresh();toast("外號已加上")}catch(x){toast(x.message)}}],["拒絕","不顯示",async()=>{try{await rpc("town_persona",{rid:me,pin,op:"decline",target:e.f});UT.hit("persona:decline");await refresh()}catch(x){}}]])}
 const MEET_K=[["meal","聚餐","restaurant"],["cafe","喝咖啡","cafe"],["movie","看電影","cinema"],["gym","運動","gym"],["pk","PK 賽","arena"],["casino","賭場夜","casino"],["free","自訂聚會","plaza"]],MEET_T=[10,30,60,120];let meetRemind={};
 const meetFmt=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m>=60?`${Math.floor(m/60)} 小時 ${m%60} 分`:m>0?`${m} 分 ${s%60} 秒`:`${s} 秒`};
@@ -2329,7 +2329,7 @@ async function powersModal(){$("modal").classList.remove("hide");$("mbody").inne
  const so=$("pos");if(so)so.onclick=async()=>{const off=[...document.querySelectorAll("[data-po]")].filter(c=>!c.checked).map(c=>c.dataset.po);await civAct("town_power",{op:"toggle",note:off.join(",")});powersModal()}}
 // 被行使管理權的人上線時看到說明（items.pwn，SQL 的 town_pw_pwn）
 let pwShown={};
-function checkPwn(){const r=R[me];if(!r||!r.items||!Array.isArray(r.items.pwn)||!r.items.pwn.length||modalOpen()||!S)return;const p=r.items.pwn[0];if(pwShown[p.id+p.at])return;pwShown[p.id+p.at]=1;
+function checkPwn(){const r=R[me];if(!r||!r.items||!Array.isArray(r.items.pwn)||!r.items.pwn.length||modalOpen()||!S)return;const p=r.items.pwn[0];if(pwShown[p.id+p.at])return;if(!popGate(1))return;pwShown[p.id+p.at]=1;
  const ack=()=>rpc("town_power",{rid:me,pin,op:"ack"}).then(()=>refresh()).catch(()=>{});
  choiceModal(`鎮長 ${esc(p.bn)} 對你行使了權力`,esc(p.m),(p.ap?[["申訴","請居民投票推翻這個決定",()=>{ack();pwAppeal(p.id)}]]:[]).concat([["知道了","",()=>ack()]]))}
 function noteModal(id){const t=R[id];$("modal").classList.remove("hide");const quick=["記得吃飯！🍚","晚安 🌙","今天加油！💪","想你了 🥺","快去洗澡 🛁","下次一起吃飯？"];
@@ -2749,16 +2749,22 @@ $("bell").onclick=bell;
 
 let peSeen="",peBusy=false;
 const modalOpen=()=>!$("modal").classList.contains("hide");
+// 全域跳窗排隊：自動彈出的視窗（非玩家自己點的）一律先問 popGate。p0＝對方在等（邀請／PK／叫醒），不擋；p1＝有冷卻，新手任務完成前不彈；peek＝只問不記時間。
+const POP_GAP=60e3;let popLast=0;
+{const m=$("modal");try{new MutationObserver(()=>{if(m.classList.contains("hide"))popLast=Date.now()}).observe(m,{attributes:true,attributeFilter:["class"]})}catch(e){}}
+const popBusy=()=>modalOpen()||!$("away").classList.contains("hide")||!$("tips").classList.contains("hide");
+const popNewbie=()=>{try{const q=obLoad();return !!(q&&!q.fin&&!q.sk)}catch(e){return false}};
+function popGate(p,peek){if(popBusy())return false;if(p==0)return true;if(popNewbie())return false;if(Date.now()-popLast<POP_GAP)return false;if(!peek)popLast=Date.now();return true}
 function jeModal(ev){const d=JE[ev.k];if(!d)return;
  const pick=o=>async()=>{try{const j=await rpc("town_jail_ev",{rid:me,pin,op:"pick",item:String(o)});await refresh();spawnFx(j.m<0?"coins":"sparkle",me);const t=`${d[0]}：${fxText(j)}${j.dl?` · 刑期 ${j.dl>0?"+":""}${j.dl} 分鐘`:""}${j.freed?" · 減刑出獄！":""}`;toast(t);feedback(true,t)}catch(e){toast(e.message)}renderPanel()};
  choiceModal(d[0],d[1],[[d[2],d[3],pick(0)],[d[4],d[5],pick(1)]])}
-async function jePoll(){peBusy=true;try{const j=await rpc("town_jail_ev",{rid:me,pin,op:"poll"}),ev=j&&j.ev;if(ev&&JE[ev.k]&&peSeen!=ev.at&&!modalOpen()){peSeen=ev.at;jeModal(ev)}}catch(e){}peBusy=false}
+async function jePoll(){peBusy=true;try{const j=await rpc("town_jail_ev",{rid:me,pin,op:"poll"}),ev=j&&j.ev;if(ev&&JE[ev.k]&&peSeen!=ev.at&&popGate(1)){peSeen=ev.at;jeModal(ev)}}catch(e){}peBusy=false}
 function fxText(j){const o=[];if(j.f)o.push(`心情 ${j.f>0?"+":""}${j.f}`);if(j.e)o.push(`精力 ${j.e>0?"+":""}${j.e}`);if(j.m)o.push(`${j.m>0?"+":"−"}€${Math.abs(j.m)}`);if(j.b)o.push(`${j.who} 好感 ${j.b>0?"+":""}${j.b}`);if(j.tg)o.push("一起加成 +2");return o.join(" · ")||"沒事發生"}
 function pevModal(ev){
  const pick=o=>async()=>{try{const j=await rpc("town_pool",{rid:me,pin,op:"fpick",item:String(o)});await refresh();spawnFx(j.m<0?"coins":"sparkle",me);toast(`${j.msg}：${j.fx||"沒事發生"}`);feedback(true,j.fx||"")}catch(e){toast(e.message)}renderPanel()};
  choiceModal(ev.title,ev.desc,[[ev.a,ev.ah,pick(0)],[ev.b,ev.bh,pick(1)]])}
-async function pePoll(){if(!me||!pin||peBusy||document.visibilityState!="visible"||modalOpen())return;const r=R[me];if(r&&!r.sleeping&&r.place=="jail"&&jailed(r)){jePoll();return}if(!r||r.sleeping||!PEV[r.place]||(walkers[me]&&walkers[me].path.length))return;
- peBusy=true;try{const j=await rpc("town_pool",{rid:me,pin,op:"fpoll"}),ev=j&&j.ev;if(ev&&ev.title&&peSeen!=ev.at&&!modalOpen()){peSeen=ev.at;pevModal(ev)}}catch(e){}peBusy=false}
+async function pePoll(){if(!me||!pin||peBusy||document.visibilityState!="visible"||modalOpen()||!popGate(1,1))return;const r=R[me];if(r&&!r.sleeping&&r.place=="jail"&&jailed(r)){jePoll();return}if(!r||r.sleeping||!PEV[r.place]||(walkers[me]&&walkers[me].path.length))return;
+ peBusy=true;try{const j=await rpc("town_pool",{rid:me,pin,op:"fpoll"}),ev=j&&j.ev;if(ev&&ev.title&&peSeen!=ev.at&&popGate(1)){peSeen=ev.at;pevModal(ev)}}catch(e){}peBusy=false}
 // 同地點「正在一起」：同一個設施有 2 人以上醒著
 // ── 各設施更多互動、每日任務板、常客、坐下逗留（town_fac；價格與數值要和 supabase/town_fac.sql 一致）──
 const FACP=["restaurant","cafe","cinema","gym","park","plaza"];
