@@ -1,0 +1,9 @@
+{
+  "name": "和弦室 ChordRoom",
+  "short_name": "和弦室",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f131a",
+  "theme_color": "#22385a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

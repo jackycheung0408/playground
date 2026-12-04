@@ -1,0 +1,2 @@
+#!/bin/sh
+node test/run.js 12
