@@ -1,0 +1,12 @@
+{
+  "name": "Playground",
+  "short_name": "Playground",
+  "description": "Jacky 的 Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14121f",
+  "theme_color": "#14121f",
+  "lang": "zh-Hant",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
