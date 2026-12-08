@@ -788,7 +788,7 @@ async function finish(){playHit("finish");
  sibEnd.innerHTML=S.map(s=>`<div class="card"><b>${s.name}</b> <span class="mut">${s.c.name} · ${s.sex} · ${s.age}歲</span><p>${story(s)}</p></div>`).join("");
 }
 $("shareBtn").onclick=async()=>{
- const url="https://jackycheung0408.github.io/playground/life/",text=`我在人生模擬器裡活了一次：${P.name}，${P.c.tw?"台灣"+P.c.tw.county:P.c.name}，${P.c.y0}–${P.c.y0+P.age}，享年 ${P.age} 歲。你會出生在哪裡？`;
+ const url="https://jackycheung0408.github.io/playground/life/?ref=share",text=`我在人生模擬器裡活了一次：${P.name}，${P.c.tw?"台灣"+P.c.tw.county:P.c.name}，${P.c.y0}–${P.c.y0+P.age}，享年 ${P.age} 歲。你會出生在哪裡？`;
  try{if(navigator.share){await navigator.share({title:"人生模擬器",text,url});return}await navigator.clipboard.writeText(text+" "+url);toast("已複製分享文字和網址")}catch{toast("可以複製網址分享："+url)}
 };
 save.onclick=()=>{
