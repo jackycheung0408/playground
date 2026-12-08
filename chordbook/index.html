@@ -929,7 +929,7 @@ button.pill.like{cursor:pointer;background:transparent;font-family:var(--mono)}b
   <div class="dlgbox" style="max-width:440px;display:grid;gap:12px">
     <div class="pkhead"><b id="nmH" style="font-size:18px">登入和弦室</b><button type="button" class="ghost" id="nmCancel" aria-label="關閉">✕</button></div>
     <form id="lgForm" style="display:grid;gap:10px">
-      <div class="hint">首頁誰都能看；看譜、歌單、改譜要先登入。輸入 Email，我們會寄一封登入信，點信裡的連結就好，不用密碼。</div>
+      <div class="hint">首頁誰都能看；看譜、歌單、改譜要先登入。輸入 Email，我們會寄一封登入信，點信裡的連結就好，不用密碼。登入後這個瀏覽器會一直保持登入。</div>
       <input type="email" id="lgEmail" placeholder="you@example.com" required autocomplete="email">
       <button class="primary" type="submit" id="lgGo">寄登入信</button>
       <div class="small" id="lgMsg"></div>
@@ -1324,7 +1324,7 @@ async function openAcct(why){if(!sb){toast('還沒連上資料庫');return;}$('n
   $('acClaims').innerHTML='';if(PROFILE.is_admin)drawClaims();}
 $('lgForm').onsubmit=async e=>{e.preventDefault();const em=$('lgEmail').value.trim();if(!em)return;$('lgGo').disabled=true;$('lgMsg').textContent='寄信中…';
   const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$('lgGo').disabled=false;
-  $('lgMsg').textContent=error?(/rate|limit|seconds/i.test(error.message)?'寄太多封了，請等一下再試':'寄信失敗：'+error.message):`已寄到 ${em}，去收信點連結就會登入（可以關掉這個視窗）。`;};
+  $('lgMsg').textContent=error?(/rate|limit|seconds/i.test(error.message)?'寄太多封了，請等一下再試':'寄信失敗：'+error.message):`已寄到 ${em}，去收信點連結就會登入。請用「這個瀏覽器」開信裡的連結（在 Gmail App 或 LINE 內開會登入到別處）。沒收到的話看一下垃圾信件夾。`;};
 $('pfForm').onsubmit=async e=>{e.preventDefault();const n=$('pfName').value.trim();if(!n)return;const {data,error}=await sb.rpc('set_my_name',{p_name:n});
   if(error||data!=='ok'){$('pfMsg').textContent=error?error.message:data;return;}await loadProfile();$('nameDlg').hidden=true;toast(`嗨 ${me}！之後你改的譜都會署這個名字`);};
 $('pfClaim').onclick=async()=>{const o=$('pfOld').value;if(!o)return;const {data,error}=await sb.rpc('claim_name',{p_old:o});
