@@ -161,6 +161,12 @@ audio{width:100%;max-width:520px;height:36px}
 #bpm{width:80px}
 textarea{width:100%;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:13px;line-height:1.75}
 #src{min-height:420px}
+.barin{margin:0 0 12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.barin summary{cursor:pointer;font-weight:600}
+.barin textarea{min-height:72px;margin:8px 0}
+#barPrev{font-family:var(--mono);white-space:pre-wrap;margin-bottom:8px}
+#barPrev .bad{color:#d33}
+.barin .row{align-items:center;gap:8px}
 #memoIn{min-height:64px;font-family:var(--body);font-size:14px}
 .hint{font-size:12px;color:var(--muted);line-height:1.8}
 .hint code{font-family:var(--mono);color:var(--chord)}
@@ -796,6 +802,12 @@ button.pill.like{cursor:pointer;background:transparent;font-family:var(--mono)}b
           </div>
 
           <div class="epane" data-pane="text" hidden>
+            <details class="barin" id="barSec"><summary>用小節輸入（打 1 4 | 5 6m）</summary>
+              <div class="row"><label class="small">調 <select id="barKey" aria-label="數字對應的調"></select></label><span class="small">「|」分小節，同一小節有兩個和弦就用空格隔開，換行＝換一行。也可以直接打 C F | G Am</span></div>
+              <textarea id="barIn" spellcheck="false" aria-label="小節輸入" placeholder="1 4 | 5 6m | 4 5 | 1&#10;4 | 5 | 6m | 57 x2"></textarea>
+              <div class="hint" id="barPrev"></div>
+              <button class="primary" id="barAdd">加到譜裡</button>
+            </details>
             <textarea id="src" spellcheck="false" aria-label="和弦與歌詞" placeholder="把歌詞貼在這裡，一行一句。&#10;段落可以寫 [Verse 1]、[Chorus] 或 {副歌}。"></textarea>
             <div class="hint">
               和弦：<code>[Am]今天的[F]風</code>　純和弦行：<code>[C] [G] [Am] [F]</code><br>
@@ -1836,6 +1848,34 @@ $('moreMenu').addEventListener('click',async e=>{const b=e.target.closest('[data
   const x=setlists.find(y=>y.id===v);if(x.items.some(it=>it.song===curId)){toast('這首已經在這個歌單裡');return;}x.items.push(item);const k=curSet;curSet=x.id;saveSet();curSet=k;toast(`已加入「${x.name||'歌單'}」`);renderList();});
 $('menuHist').onclick=()=>{closeMenu();openEditor(true,'hist');};
 $('src').oninput=e=>{saveSong({src:e.target.value});renderSheet();};
+// ---- 小節輸入：1 4 | 5 6m → [C F] [G Am]（只產生舊格式，不改儲存格式） ----
+const BAR_DEG={'1':0,'2':2,'3':4,'4':5,'5':7,'6':9,'7':11};
+function barTok(t,key){
+  const bt=/[_=]$/.test(t)?t.slice(-1):'',x=bt?t.slice(0,-1):t;
+  if(CHORD_ONLY.test(x))return x+bt;
+  const m=x.match(/^([b#♭♯]?)([1-7])([^/\s]*)(?:\/([b#♭♯]?)([1-7]))?$/);if(!m)return null;
+  const fl=FLAT_KEYS.has(mod(key)),nm=(a,d)=>(fl?FL:SH)[mod(key+BAR_DEG[d]+(/[#♯]/.test(a)?1:/[b♭]/.test(a)?-1:0))];
+  const out=nm(m[1],m[2])+m[3]+(m[5]?'/'+nm(m[4],m[5]):'');
+  return CHORD_ONLY.test(out)?out+bt:null;}
+function barConv(text,key){
+  const lines=[],bad=[];
+  text.split('\n').forEach((raw,li)=>{
+    const l=raw.trim();if(!l){lines.push('');return;}
+    if(/^[>{]/.test(l)||secMatch(l)){lines.push(l);return;}
+    const rm=l.match(/\s*[x×]\s*(\d+)\s*$/i),body=rm?l.slice(0,rm.index):l;
+    const bars=body.split(/[|｜]/).map(b=>b.trim()).filter(Boolean).map(b=>b.split(/\s+/).map(t=>{const c=barTok(t,key);if(c==null)bad.push(`第 ${li+1} 行「${t}」`);return c;}));
+    if(!bars.length)return;
+    lines.push(bars.map(b=>'['+b.filter(c=>c!=null).join(' ')+']').join(' ')+(rm?' x'+rm[1]:''));});
+  return {src:lines.join('\n'),bad};}
+function barRefresh(){const r=barConv($('barIn').value,+$('barKey').value);
+  $('barPrev').innerHTML=r.src.trim()?(r.bad.length?`<span class="bad">看不懂：${esc(r.bad.join('、'))}</span>\n`:'')+esc(r.src):'';$('barAdd').disabled=!r.src.trim()||r.bad.length>0;}
+$('barKey').innerHTML=KEYS.map((k,i)=>`<option value="${i}">${k}</option>`).join('');
+$('barSec').addEventListener('toggle',()=>{if($('barSec').open&&cur())$('barKey').value=cur().key;barRefresh();});
+$('barIn').oninput=barRefresh;$('barKey').onchange=barRefresh;
+$('barAdd').onclick=()=>{const r=barConv($('barIn').value,+$('barKey').value);if(!r.src.trim()||r.bad.length)return;
+  const ta=$('src'),v=ta.value;let e=v.indexOf('\n',Math.min(ta.selectionEnd,v.length));if(e<0)e=v.length;
+  ta.setRangeText(v?'\n'+r.src:r.src,e,e,'end');saveSong({src:ta.value});renderSheet();$('barIn').value='';barRefresh();toast('已加到譜裡。換調可以用上面的「簡譜」或移調');};
+
 $('title').oninput=e=>{saveSong({title:e.target.value});$('h').textContent=e.target.value;renderList();};
 $('artist').oninput=e=>{saveSong({artist:e.target.value});render();};
 $('url').oninput=e=>{saveSong({url:e.target.value.trim()});render();};
