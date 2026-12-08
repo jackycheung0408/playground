@@ -1338,7 +1338,9 @@ async function loadProfile(){if(!SESSION){PROFILE=null;me='';showMe();render();r
   const {data}=await sb.from('profiles').select('*').eq('id',SESSION.user.id).maybeSingle();PROFILE=data||null;me=PROFILE?.name||'';showMe();loadLikes?.();render();
   if(!PROFILE)openAcct();}
 function initAuth(){sb.auth.getSession().then(({data})=>{SESSION=data.session;AUTHREADY=true;loadProfile();if(!SESSION)route();});
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=SESSION?.user?.id;SESSION=ses;if(was!==ses?.user?.id)loadProfile();});}
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=SESSION?.user?.id;SESSION=ses;if(was!==ses?.user?.id)loadProfile();
+    // 在另一個分頁點了信裡的連結：這個分頁的登入視窗自動關掉
+    if(ses&&!was&&!$('nameDlg').hidden&&!$('lgForm').hidden){$('nameDlg').hidden=true;toast('已登入');}});}
 showMe();if(!me)setTimeout(askName,600);
 // ---- 網址路由：#/、#/songs、#/sets、#/song/id、#/set/id ----
 const viewedNow=new Set();
