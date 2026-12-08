@@ -730,7 +730,7 @@ button.pill.like{cursor:pointer;background:transparent;font-family:var(--mono)}b
           <button class="step" id="up" aria-label="升半音">+</button>
           <span class="small" id="semis">±0</span></div>
         <div class="ctl"><span class="lbl">CAPO</span><select id="capo" aria-label="移調夾"></select><span class="small" id="capoHint"></span></div>
-        <div class="ctl"><span class="seg"><button id="mSharp">♯</button><button id="mFlat">♭</button><button id="mNash">級數</button></span></div>
+        <div class="ctl"><span class="seg"><button id="mSharp">♯</button><button id="mFlat">♭</button><button id="mNash" title="和弦顯示成簡譜數字：1 4 5 6m" aria-label="簡譜：和弦顯示成數字">簡譜</button></span></div>
         
       </section>
 
@@ -1028,7 +1028,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTime
 const IS_MAC=/Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent),KM=IS_MAC?'⌘':'Ctrl+',KA=IS_MAC?'⌥':'Alt';
 const kbd=t=>IS_MAC?t:t.replace(/⌘/g,'Ctrl+').replace(/⌥/g,'Alt');
 let songs=[], setlists=[], curId=lsGet('cb_cur',null), curSet=null, view='home', showTrash=false, trash=[];
-let prefs=lsGet('cb_prefs',{}), mode='auto', sb=null, online=false;
+let prefs=lsGet('cb_prefs',{}), mode=(m=>['auto','sharp','flat','nash'].includes(m)?m:'auto')(lsGet('cb_mode','auto')), sb=null, online=false;
 const cur=()=>songs.find(s=>s.id===curId);
 const song=id=>songs.find(s=>s.id===id);
 const prefOf=id=>prefs[id]||(prefs[id]={shift:0,capo:0});
@@ -1771,7 +1771,8 @@ const wrap=n=>n>6?n-12:n<-6?n+12:n;
 $('up').onclick=()=>{const p=prefOf(curId);p.shift=wrap(p.shift+1);savePrefs();render();};
 $('down').onclick=()=>{const p=prefOf(curId);p.shift=wrap(p.shift-1);savePrefs();render();};
 $('capo').onchange=e=>{prefOf(curId).capo=+e.target.value;savePrefs();render();};
-$('mSharp').onclick=()=>{mode='sharp';render()};$('mFlat').onclick=()=>{mode='flat';render()};$('mNash').onclick=()=>{mode=mode==='nash'?'auto':'nash';render()};
+const setMode=m=>{mode=m;lsSet('cb_mode',mode);render()};
+$('mSharp').onclick=()=>setMode('sharp');$('mFlat').onclick=()=>setMode('flat');$('mNash').onclick=()=>setMode(mode==='nash'?'auto':'nash');
 document.addEventListener('click',e=>{const r=e.target.closest('[data-restore]');if(r)restoreDeleted(+r.dataset.restore);});
 $('filtBar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.f)filt={status:b.dataset.f==='all'?'':b.dataset.f,key:b.dataset.f==='all'?-1:filt.key};
