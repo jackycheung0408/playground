@@ -1060,6 +1060,10 @@ function xpose(ch,shift,key,tonic){
   const m=ch.match(CH); if(!m||IDX[m[1]]===undefined) return ch;
   if(mode==='nash'){let s=DEG[mod(IDX[m[1]]-tonic)]+m[2]; if(m[3]) s+='/'+DEG[mod(IDX[m[3]]-tonic)]; return s;}
   const f=useFlats(key); let s=nn(IDX[m[1]]+shift,f)+m[2]; if(m[3]) s+='/'+nn(IDX[m[3]]+shift,f); return s;}
+// 簡譜模式下，和弦上記著真正的和弦名，點下去才查得到指型
+function xposeL(ch,shift,key){const m=ch.match(CH);if(!m||IDX[m[1]]===undefined)return ch;const f=FLAT_KEYS.has(mod(key));
+  return nn(IDX[m[1]]+shift,f)+m[2]+(m[3]?'/'+nn(IDX[m[3]]+shift,f):'');}
+const dch=(c,sh,fk)=>mode==='nash'&&c?` data-ch="${esc(xposeL(c,sh,fk))}"`:'';
 const DIA={0:'maj',2:'min',4:'min',5:'maj',7:'maj',9:'min',11:'dim'};
 function quality(q){return /^(dim|°|m7b5|ø)/.test(q)?'dim':/^m(?!aj)/.test(q)?'min':/^(sus|5$)/.test(q)?'any':'maj';}
 function inKey(ch,tonic){const m=ch.match(CH);if(!m||IDX[m[1]]===undefined)return true;
@@ -1120,14 +1124,14 @@ function sheetHTML(s,shift,capo,mark,pro){
     if(r.note!==undefined) return `<div><span class="note">${esc(r.note)}</span></div>`;
     if(r.gap) return '<div class="ln gap"></div>';
     if(r.strum!==undefined&&!r.bars) return `<div><span class="note">刷法 ${esc(strumTxt(r.strum))}</span></div>`;
-    if(r.bars){const nb=pro&&!r.noNum?bn(r):null;return `<div class="barline${r.again?' again':''}"${nb?` data-b0="${nb[0]}" data-b1="${nb[1]}"`:''}>${nb?`<span class="barno">${nb[0]}</span>`:''}`+r.bars.map((b,bi)=>(bi?'<span class="bsep">|</span>':'')+(r.strum?'<span class="bar1w">':'')+`<span class="bar1">`+(cs=>{const bt=barBeats(cs);return cs.map((c,j)=>{const out=mark&&!inKey(stripB(c),s.key);return `<span class="bc${out?' out':''}${ulCls(c)}" style="flex:${bt[j]} 1 0">${esc(xpose(stripB(c),sh,fk,s.key))}</span>`;}).join('');})(b.trim().split(/\s+/))+'</span>'+(r.strum?`<span class="stm">${esc(strumTxt(r.strum[bi]||''))}</span></span>`:'')).join('')+`${r.rep>1?`<span class="barrep">×${r.rep}</span>`:''}</div>`;}
+    if(r.bars){const nb=pro&&!r.noNum?bn(r):null;return `<div class="barline${r.again?' again':''}"${nb?` data-b0="${nb[0]}" data-b1="${nb[1]}"`:''}>${nb?`<span class="barno">${nb[0]}</span>`:''}`+r.bars.map((b,bi)=>(bi?'<span class="bsep">|</span>':'')+(r.strum?'<span class="bar1w">':'')+`<span class="bar1">`+(cs=>{const bt=barBeats(cs);return cs.map((c,j)=>{const out=mark&&!inKey(stripB(c),s.key);return `<span class="bc${out?' out':''}${ulCls(c)}"${dch(stripB(c),sh,fk)} style="flex:${bt[j]} 1 0">${esc(xpose(stripB(c),sh,fk,s.key))}</span>`;}).join('');})(b.trim().split(/\s+/))+'</span>'+(r.strum?`<span class="stm">${esc(strumTxt(r.strum[bi]||''))}</span></span>`:'')).join('')+`${r.rep>1?`<span class="barrep">×${r.rep}</span>`:''}</div>`;}
     const noc=!r.segs.some(g=>g.c);
     return `<div class="ln${r.only?' only':''}${r.again?' again':''}${noc?' noc':''}">`+(r.segs[0]?.c&&/^\s/.test(r.segs[0].l)&&r.segs[0].l.trim()?[{c:r.segs[0].c,l:''},{c:'',l:r.segs[0].l.replace(/^\s+/,'')},...r.segs.slice(1)]:r.segs).map((g,gi,all)=>{const pick=gi===0&&g.c&&!g.l.trim()&&all.length>1;
       if(pick&&all[1])all[1]={...all[1],l:all[1].l.replace(/^\s+/,'')};
       const out=mark&&g.c&&!inKey(g.c,s.key);
       // 開始唱之前的和弦：掛在第一個字左上方，不把歌詞往後推
-      if(pick)return `<span class="sg pick"><span class="c${out?' out':''}">${esc(xpose(g.c,sh,fk,s.key))}</span><span class="l">&#8203;</span></span>`;
-      return `<span class="sg"><span class="c${out?' out':''}"${out?' title="調外和弦"':''}>${esc(g.c?xpose(g.c,sh,fk,s.key):'')}</span><span class="l">${esc(g.l)||' '}</span></span>`;}).join('')+'</div>';
+      if(pick)return `<span class="sg pick"><span class="c${out?' out':''}"${dch(g.c,sh,fk)}>${esc(xpose(g.c,sh,fk,s.key))}</span><span class="l">&#8203;</span></span>`;
+      return `<span class="sg"><span class="c${out?' out':''}"${out?' title="調外和弦"':''}${dch(g.c,sh,fk)}>${esc(g.c?xpose(g.c,sh,fk,s.key):'')}</span><span class="l">${esc(g.l)||' '}</span></span>`;}).join('')+'</div>';
   }).join('');}
 function textOut(s,shift,capo){
   const pk=mod(s.key+shift),fk=mod(pk-capo),sh=shift-capo,w=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?2:1),0);
@@ -2348,7 +2352,7 @@ function fingerSVG(p){const W=110,H=130,x0=18,y0=26,dx=15,dy=22,fr=4;let g='';
     else if(f===0)g+=`<circle cx="${x}" cy="${y0-12}" r="4" fill="none" stroke="currentColor"/>`;
     else{g+=`<circle cx="${x}" cy="${y0+(f-0.5)*dy}" r="6" fill="var(--chord)"/>`;const fi=p.fingers?.[i];if(fi)g+=`<text x="${x}" y="${y0+(f-0.5)*dy+4}" font-size="9" text-anchor="middle" fill="var(--panel)">${fi}</text>`;}});
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="吉他指型">${g}</svg>`;}
-async function showFinger(el){document.querySelector('.fpop')?.remove();const names=el.textContent.trim().split(/\s+/).filter(x=>/^[A-G]/.test(x));if(!names.length)return;
+async function showFinger(el){document.querySelector('.fpop')?.remove();const names=(el.dataset.ch||el.textContent).trim().split(/\s+/).filter(x=>/^[A-G]/.test(x));if(!names.length)return;
   const pop=document.createElement('div');pop.className='fpop';pop.innerHTML='<span class="small">讀取指型…</span>';document.body.appendChild(pop);
   const r=el.getBoundingClientRect();const place=()=>{const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';pop.style.top=(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+'px';};place();
   let ni=0,pi=0;const draw=async()=>{const nm=names[ni].replace(/[_=]/g,''),c=await fingerFor(nm);
