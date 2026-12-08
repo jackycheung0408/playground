@@ -64,6 +64,13 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
 .chips li{font-size:11px;padding:2px 8px;border:2px solid var(--line);border-radius:0;color:var(--muted)}
 .play{font-family:var(--pixel);font-size:16.5px;color:var(--c);display:flex;justify-content:space-between;
   border-top:2px solid var(--line);padding-top:12px}
+.tip{font-size:14px;color:var(--muted);max-width:40em}
+.tip summary{cursor:pointer;font-family:var(--pixel);font-size:11px;color:var(--ink);width:max-content}
+.tip summary:focus-visible{outline:3px solid var(--life);outline-offset:3px}
+.tip .box{margin-top:10px;padding:14px 16px;background:var(--panel);border:2px solid var(--line);display:grid;gap:8px}
+.tip .acct{font-family:var(--pixel);font-size:16.5px;color:var(--ink);overflow-wrap:anywhere}
+.tip button{justify-self:start;font:14px var(--body);color:var(--bg);background:var(--ink);border:0;border-radius:0;padding:6px 14px;cursor:pointer}
+.tip button:focus-visible{outline:3px solid var(--life);outline-offset:3px}
 footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing:0;}
 @media (prefers-reduced-motion:reduce){.game,#random{transition:none}}
 *{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}.game,#random,.screen{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% 100%,0 100%)}.game:hover,.game:focus-visible,.game.pick{box-shadow:none;transform:none;outline:4px solid var(--c);outline-offset:-4px}
@@ -127,6 +134,16 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
     </a>
   </main>
 
+  <details class="tip">
+    <summary>贊助 Playground</summary>
+    <div class="box">
+      <span>幫忙分擔經營和未來的網域、伺服器費，金額隨意，謝謝你。</span>
+      <span>中國信託（代碼 822）</span>
+      <span class="acct" id="acct">101540279258</span>
+      <button id="copyAcct" type="button">複製帳號</button>
+    </div>
+  </details>
+
   <footer><a href="town/terms.html">條款</a> · <a href="town/privacy.html">隱私</a><br>© JACKY CHEUNG · GAME OVER? PRESS START AGAIN</footer>
 </div>
 
@@ -140,6 +157,12 @@ document.getElementById('random').addEventListener('click',()=>{
     const g=games[i%games.length];g.classList.add('pick');
     if(++i>n){clearInterval(t);setTimeout(()=>{g.classList.remove('pick');go(g)},450)}
   },90);
+});
+document.getElementById('copyAcct').addEventListener('click',e=>{
+  const b=e.currentTarget,t=document.getElementById('acct').textContent;
+  const ok=()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製帳號',1500)};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('acct'));const g=getSelection();g.removeAllRanges();g.addRange(r)};
+  (navigator.clipboard?navigator.clipboard.writeText(t).then(ok,sel):Promise.reject()).catch(sel);
 });
 addEventListener('keydown',e=>{const k=+e.key;if(k>=1&&k<=games.length&&!e.metaKey&&!e.ctrlKey)go(games[k-1])});
 </script>
