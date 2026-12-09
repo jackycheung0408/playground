@@ -15,8 +15,10 @@
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
 - 網頁檔放 `<遊戲>/`；不該公開或用不到的東西（SQL、測試、工具、文件、node_modules）放 `<遊戲>/_dev/`。
-- **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），首頁 `index.html` 加一張機台卡片（更新機台數、隨機選、數字鍵），`manifest.webmanifest` 的描述一起改。
-- Supabase：life／football／town／pore 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
+- **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；每日一題的加 `daily` 欄位就會出現在「今日挑戰」區）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
+- **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
+- **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
+- Supabase：life／football／town／pore／bento／goldfish 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
 - 舊 repo（life-sim、football-life、life-simulator）已封存，只剩舊網址轉址；不要再改。
 
 ## 測試（push 前 hook 會自動跑：`git config core.hooksPath .githooks`）
