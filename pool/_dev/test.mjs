@@ -27,6 +27,18 @@ const inside=b=>b.in||(b.x>=P.R-.05&&b.x<=P.L-P.R+.05&&b.y>=P.R-.05&&b.y<=P.W-P.
   const ev=P.simulate([{n:0,x:20,y:25,vx:80,vy:0},{n:1,x:40,y:25}],{rec:60});check(ev.first===1,"要記到第一顆碰到的球");
   check(ev.balls[1].x>ev.balls[0].x+10,"正面撞擊後目標球要跑得比母球遠");
   check(ev.time<15,"一般力道 15 秒內要停");
+  // 加塞：近距離定桿母球停住、跟桿往前、拉桿往回；右塞碰庫往右彈
+  const shotLine=(b,pw)=>{const c={n:0,x:20,y:25};P.strike(c,0,pw,{a:0,b});const ev=P.simulate([c,{n:1,x:30,y:25},{n:2,x:31,y:4},{n:3,x:31,y:46}]);return ev.balls[0].x};
+  // 目標球會撞到遠庫彈回，所以只看母球有沒有往前跟／往回拉（撞點在 x≈27.4）
+  const stun=shotLine(0,.6),fol=shotLine(.9,.25),drw=shotLine(-1,.25);
+  check(fol>32,"高桿（跟桿）母球要往前跟："+fol.toFixed(1));check(drw<20,"低桿（拉桿）母球要往回："+drw.toFixed(1));check(stun>drw&&stun<fol+1,"中桿介於跟拉之間："+stun.toFixed(1));
+  const eng=a=>{const c={n:0,x:25,y:25};P.strike(c,-Math.PI/2,.3,{a,b:0});return P.simulate([c]).balls[0].x};
+  check(eng(1)>eng(0)+3&&eng(-1)<eng(0)-3,"右塞碰庫往右、左塞往左");
+  // 正面撞：等質量、恢復係數 0.95 → 目標球拿到約 97% 的速度
+  {const ev2=P.simulate([{n:0,x:20,y:25,vx:60,vy:0},{n:1,x:22.6+1e-3,y:25}]),lone=P.simulate([{n:1,x:22.6,y:25,vx:60*.975,vy:0}]);
+   check(Math.abs(ev2.balls[1].x-lone.balls[0].x)<1.5,`等質量正面撞，目標球拿到 97.5% 速度（e=0.95）：${ev2.balls[1].x.toFixed(1)} vs ${lone.balls[0].x.toFixed(1)}`)}
+  // 滾動距離合理：中等力道（30%）在 2–6 秒停、不會跑超過幾顆庫
+  {const c={n:0,x:10,y:25};P.strike(c,0,.3,{a:0,b:.8});const e3=P.simulate([c]);check(e3.time>2&&e3.time<8&&e3.rails<=2,`30% 力道：${e3.time.toFixed(1)} 秒、${e3.rails} 庫`)}
 }
 // ---- 規則 ----
 const base=()=>{const s=P.newGame(1,0);s.breakShot=false;s.inHand=false;s.kitchen=false;for(const b of s.balls){b.in=true}return s};

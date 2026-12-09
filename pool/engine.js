@@ -6,7 +6,7 @@ const L=100,W=50,R=1.3,CORNER=3.9,SIDE=2.5,HEAD=L/4,FOOT={x:L*.75,y:W/2};
 const POCKETS=[{x:0,y:0,r:2.75},{x:L/2,y:-1.05,r:2.05},{x:L,y:0,r:2.75},{x:0,y:W,r:2.75},{x:L/2,y:W+1.05,r:2.05},{x:L,y:W,r:2.75}];
 // 庫邊（球心不能越過的線段，兩端是圓角）
 const RAILS=[[CORNER,0,L/2-SIDE,0],[L/2+SIDE,0,L-CORNER,0],[CORNER,W,L/2-SIDE,W],[L/2+SIDE,W,L-CORNER,W],[0,CORNER,0,W-CORNER],[L,CORNER,L,W-CORNER]];
-const VMAX=220,FRIC_A=13,FRIC_K=.22,E_BALL=.96,E_RAIL=.8;
+const VMAX=340,E_BALL=.95,E_RAIL=.8,SIDE_SIGN=1;
 const TYPE=n=>n===0?'cue':n===8?'eight':n<8?'solid':'stripe';
 
 // ---- 亂數 ----
@@ -39,20 +39,38 @@ function newGame(seed,breaker,mode){mode=MODES[mode]?mode:'8';
 const clone=s=>JSON.parse(JSON.stringify(s));
 
 // ---- 物理 ----
-// 只要 x,y,vx,vy,in 與 n；opt.rec>0 時每 1/rec 秒記一次位置（動畫用）
+// 每顆球有速度 v 與角速度 w（3 軸）。桌布接觸點在 -z。
+// 滑動時桌布摩擦同時減速並帶出旋轉，直到「滾動不滑」；滾動時只剩很小的滾動阻力。
+// 球碰球：等質量、恢復係數 0.95，只交換法向速度（旋轉留在原球上 → 定桿、跟桿、拉桿自然出現）。
+// 碰庫：法向反彈損失＋庫邊摩擦，側旋（左右塞）會改變反彈角度。
+// 只要 x,y,vx,vy,in 與 n（可選 wx,wy,wz）；opt.rec>0 時每 1/rec 秒記一次位置與轉動（動畫用）
+const G_=386,MU_S=.2,MU_R=.012,DRAG=.22,MU_SP=.044,MU_RAIL=.14;
+const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 function simulate(balls,opt){
-  opt=opt||{};const rec=opt.rec||0,ev={first:null,pocketed:[],rails:0,cueRails:0,hits:[],time:0,frames:[]};
-  const bs=balls.map(b=>({n:b.n,x:b.x,y:b.y,vx:b.vx||0,vy:b.vy||0,in:b.in}));
+  opt=opt||{};const rec=opt.rec||0,ev={first:null,pocketed:[],rails:0,cueRails:0,hits:[],time:0,frames:[],rots:[]};
+  const bs=balls.map(b=>({n:b.n,x:b.x,y:b.y,vx:b.vx||0,vy:b.vy||0,wx:b.wx||0,wy:b.wy||0,wz:b.wz||0,in:b.in,q:[1,0,0,0]}));
   let t=0,nextRec=0;const recDt=rec?1/rec:0;
-  const snap=()=>{const f=new Array(bs.length*2);for(let i=0;i<bs.length;i++){f[i*2]=bs[i].in?NaN:bs[i].x;f[i*2+1]=bs[i].y}ev.frames.push(f)};
+  const snap=()=>{const f=new Array(bs.length*2),r=new Array(bs.length*4);for(let i=0;i<bs.length;i++){const b=bs[i];f[i*2]=b.in?NaN:b.x;f[i*2+1]=b.y;r[i*4]=b.q[0];r[i*4+1]=b.q[1];r[i*4+2]=b.q[2];r[i*4+3]=b.q[3]}ev.frames.push(f);ev.rots.push(r)};
   if(rec)snap();
-  for(let guard=0;guard<40000;guard++){
-    let vm=0,moving=false;for(const b of bs)if(!b.in){const s=b.vx*b.vx+b.vy*b.vy;if(s>0){moving=true;if(s>vm)vm=s}}
+  const slideA=MU_S*G_,rollA=MU_R*G_,spinA=2.5*MU_SP*G_/R;
+  for(let guard=0;guard<60000;guard++){
+    let vm=0,moving=false;for(const b of bs)if(!b.in){const s=b.vx*b.vx+b.vy*b.vy;if(s>0||b.wx||b.wy){moving=true;if(s>vm)vm=s}}
     if(!moving)break;vm=Math.sqrt(vm);
     const dt=Math.min(1/120,(R*.35)/Math.max(vm,1e-6));
-    // 移動＋摩擦
-    for(const b of bs){if(b.in)continue;const s=Math.sqrt(b.vx*b.vx+b.vy*b.vy);if(s===0)continue;
-      b.x+=b.vx*dt;b.y+=b.vy*dt;let ns=s-(FRIC_A+FRIC_K*s)*dt;if(ns<.6)ns=0;b.vx*=ns/s;b.vy*=ns/s}
+    for(const b of bs){if(b.in)continue;
+      b.x+=b.vx*dt;b.y+=b.vy*dt;
+      if(rec){const w=Math.sqrt(b.wx*b.wx+b.wy*b.wy+b.wz*b.wz);if(w>1e-6){const h=w*dt/2,s=Math.sin(h)/w;const q=qmul([Math.cos(h),b.wx*s,b.wy*s,b.wz*s],b.q);const l=Math.hypot(q[0],q[1],q[2],q[3]);b.q=[q[0]/l,q[1]/l,q[2]/l,q[3]/l]}}
+      // 接觸點滑動速度 u = v + w × (0,0,-R)
+      const ux=b.vx-R*b.wy,uy=b.vy+R*b.wx,us=Math.sqrt(ux*ux+uy*uy);
+      if(us>.05){ // 滑動：摩擦力反向於 u
+        let dv=slideA*dt;const maxdv=us/3.5;if(dv>maxdv)dv=maxdv; // 不要滑過頭
+        const ex=ux/us,ey=uy/us;b.vx-=ex*dv;b.vy-=ey*dv;b.wx+=-2.5*ey*dv/R;b.wy+=2.5*ex*dv/R}
+      else{ // 滾動：速度、轉速一起慢下來（滾動阻力＋一點與速度成正比的阻力，讓節奏像真的球台）
+        const s=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
+        if(s>0){let ns=s-(rollA+DRAG*s)*dt;if(ns<.35)ns=0;const k=ns/s;b.vx*=k;b.vy*=k}
+        b.wx=-b.vy/R;b.wy=b.vx/R}
+      if(b.wz){const d=spinA*dt;b.wz=Math.abs(b.wz)<=d?0:b.wz-Math.sign(b.wz)*d}
+      if(b.vx===0&&b.vy===0&&Math.abs(b.wx)+Math.abs(b.wy)<.4){b.wx=b.wy=0;b.wz=0}}
     // 球碰球（多跑幾輪，讓一整排的力量傳得過去）
     for(let it=0,any=true;any&&it<8;it++){any=false;
     for(let i=0;i<bs.length;i++){const a=bs[i];if(a.in)continue;for(let j=i+1;j<bs.length;j++){const b=bs[j];if(b.in)continue;
@@ -66,19 +84,30 @@ function simulate(balls,opt){
       for(const s of RAILS){const ex=s[2]-s[0],ey=s[3]-s[1],len2=ex*ex+ey*ey;let u=((b.x-s[0])*ex+(b.y-s[1])*ey)/len2;u=u<0?0:u>1?1:u;
         const px=s[0]+ex*u,py=s[1]+ey*u,dx=b.x-px,dy=b.y-py,d2=dx*dx+dy*dy;if(d2>=R*R)continue;
         let d=Math.sqrt(d2),nx,ny;if(d<1e-9){nx=-ey;ny=ex;const l=Math.sqrt(nx*nx+ny*ny);nx/=l;ny/=l;if((b.x-px)*nx+(b.y-py)*ny<0){nx=-nx;ny=-ny}d=0}else{nx=dx/d;ny=dy/d}
-        // 一律推回桌內那側
         if(u>0&&u<1){const cx=L/2-px,cy=W/2-py;if(nx*cx+ny*cy<0){nx=-nx;ny=-ny;d=-d}}
         b.x+=nx*(R-d);b.y+=ny*(R-d);const vn=b.vx*nx+b.vy*ny;
-        if(vn<0){b.vx-=(1+E_RAIL)*vn*nx;b.vy-=(1+E_RAIL)*vn*ny;const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;b.vx-=vt*.05*tx;b.vy-=vt*.05*ty;
+        if(vn<0){const e=vn<-60?E_RAIL-.08:E_RAIL;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;
+          // 庫邊摩擦：接觸點沿庫邊的滑動 = 切向速度 - R·wz，摩擦把它往 0 推（側旋因此改變反彈角度）
+          const tx=-ny,ty=nx,sl=b.vx*tx+b.vy*ty-R*b.wz;const jt=-Math.sign(sl)*Math.min(MU_RAIL*(1+e)*-vn,Math.abs(sl)/3.5);
+          b.vx+=jt*tx;b.vy+=jt*ty;b.wz+=-2.5*jt/R;
+          // 庫邊比球心高，會把頂旋／底旋大半洗掉：轉速往新方向的自然滾動靠
+          b.wx=.3*b.wx+.7*(-b.vy/R);b.wy=.3*b.wy+.7*(b.vx/R);
           ev.rails++;if(b.n===0&&ev.first===null)ev.cueRails++;if(-vn>.3)ev.hits.push({t,s:-vn,k:'r'})}}
       // 進袋：靠近袋口，或從缺口滑進袋口（球心超出庫邊能到的範圍）
       let pk=-1;for(let p=0;p<6;p++){const P=POCKETS[p],dx=b.x-P.x,dy=b.y-P.y;if(dx*dx+dy*dy<P.r*P.r){pk=p;break}}
       if(pk<0&&(b.x<R-.25||b.x>L-R+.25||b.y<R-.25||b.y>W-R+.25)){let bd=1e9;for(let p=0;p<6;p++){const P=POCKETS[p],d=(b.x-P.x)**2+(b.y-P.y)**2;if(d<bd){bd=d;pk=p}}}
-      if(pk>=0){b.in=true;b.vx=b.vy=0;b.x=POCKETS[pk].x;b.y=POCKETS[pk].y;ev.pocketed.push({n:b.n,p:pk,t});ev.hits.push({t,s:5,k:'p'})}}
+      if(pk>=0){b.in=true;b.vx=b.vy=b.wx=b.wy=b.wz=0;b.x=POCKETS[pk].x;b.y=POCKETS[pk].y;ev.pocketed.push({n:b.n,p:pk,t});ev.hits.push({t,s:5,k:'p'})}}
     t+=dt;if(rec&&t>=nextRec){snap();nextRec+=recDt}}
+  // 停在袋口邊緣、球心已經懸空的球：掉進去
+  for(const b of bs){if(b.in||(b.x>=R-.02&&b.x<=L-R+.02&&b.y>=R-.02&&b.y<=W-R+.02))continue;let pk=0,bd=1e9;for(let p=0;p<6;p++){const P=POCKETS[p],d=(b.x-P.x)**2+(b.y-P.y)**2;if(d<bd){bd=d;pk=p}}
+    b.in=true;b.x=POCKETS[pk].x;b.y=POCKETS[pk].y;ev.pocketed.push({n:b.n,p:pk,t});ev.hits.push({t,s:5,k:'p'})}
   if(rec)snap();ev.time=t;
-  for(const b of bs){b.vx=b.vy=0}
+  for(const b of bs){b.vx=b.vy=b.wx=b.wy=b.wz=0}
   ev.balls=bs;return ev}
+// 出桿：力道 → 速度；spin {a:左右(-1..1), b:高低(-1..1)} → 撞點偏離中心最多半徑的一半
+function strike(cue,angle,power,spin){const v=Math.max(0,Math.min(1,power))*VMAX,dx=Math.cos(angle),dy=Math.sin(angle);
+  const a=spin?Math.max(-1,Math.min(1,spin.a||0)):0,b=spin?Math.max(-1,Math.min(1,spin.b||0)):0,w=1.25*v*b/R;
+  cue.vx=dx*v;cue.vy=dy*v;cue.wx=-dy*w;cue.wy=dx*w;cue.wz=-1.25*v*a/R*SIDE_SIGN}
 
 // ---- 規則 ----
 const group=(s,p)=>s.groups[p];
@@ -108,7 +137,7 @@ function shoot(s0,shot,opt){
   if(s.winner!=null)throw new Error('game over');
   const cue=s.balls[0];
   if(shot.cue&&s.inHand){if(!canPlace(s,shot.cue.x,shot.cue.y))throw new Error('bad cue place');cue.x=shot.cue.x;cue.y=shot.cue.y;cue.in=false}
-  const v=Math.max(0,Math.min(1,shot.power))*VMAX;cue.vx=Math.cos(shot.angle)*v;cue.vy=Math.sin(shot.angle)*v;
+  strike(cue,shot.angle,shot.power,shot.spin);
   const ev=simulate(s.balls,opt);
   s.balls=ev.balls.map(b=>({n:b.n,x:+b.x.toFixed(4),y:+b.y.toFixed(4),in:b.in}));
   s.shots++;s.ver++;
@@ -211,7 +240,7 @@ function candidates(s,cx,cy,p){
       if(!clear(s.balls,cx,cy,gx,gy,[0,b.n]))continue;if(!clear(s.balls,b.x,b.y,P.x,P.y,[0,b.n]))continue;
       const score=cut*cut*cut*(60/(60+ad+pd*1.4));
       // 需要的力：讓目標球滾到袋口外一點
-      const need=Math.min(1,.18+(pd+ad*.6)/(cut*95));
+      const need=Math.min(1,((22+pd*.9)/cut+ad*.35)/VMAX);
       out.push({ball:b.n,pocket:k,angle:Math.atan2(ay,ax),power:need,score,cut,ad,pd})}}
   return out.sort((a,b)=>b.score-a.score)}
 // 局面好不好（給「下一桿」用）
@@ -226,15 +255,15 @@ function aiPlan(s,level,seed){
   let cue=null;
   if(s.inHand){cue=placeCue(s,p,r,C)}
   const cx=cue?cue.x:s.balls[0].x,cy=cue?cue.y:s.balls[0].y;
-  if(s.breakShot)return{angle:Math.atan2(FOOT.y-cy+(r()-.5)*.6,FOOT.x-cx),power:.92+r()*.08,cue};
+  if(s.breakShot)return{angle:Math.atan2(FOOT.y-cy+(r()-.5)*.6,FOOT.x-cx),power:.92+r()*.08,cue,spin:{a:0,b:0}};
   let cands=candidates(s,cx,cy,p);
   let plan=null;
   if(C.sims&&cands.length){
     let best=-1e9;const s2=clone(s);if(cue){s2.balls[0].x=cue.x;s2.balls[0].y=cue.y;s2.balls[0].in=false}
-    const tries=[];for(const c of cands.slice(0,Math.max(2,Math.ceil(C.sims/4))))for(const m of C.pos?[.75,1,1.3,1.7]:[1,1.3])tries.push({angle:c.angle,power:Math.min(1,c.power*m)});
+    const tries=[];for(const c of cands.slice(0,Math.max(2,Math.ceil(C.sims/4))))for(const m of C.pos?[.8,1.15,1.6]:[1,1.3])for(const sb of C.pos?[0,.7,-.8]:[0])tries.push({angle:c.angle,power:Math.min(1,c.power*m),spin:{a:0,b:sb}});
     for(const t of tries.slice(0,C.sims)){
       // 兩次帶雜訊的試打，看平均
-      let sum=0;for(let k=0;k<2;k++){const a=t.angle+(k?1:-1)*C.noise*.4*Math.PI/180;const res=shoot(s2,{angle:a,power:t.power,cue:cue||undefined});
+      let sum=0;for(let k=0;k<2;k++){const a=t.angle+(k?1:-1)*C.noise*.4*Math.PI/180;const res=shoot(s2,{angle:a,power:t.power,spin:t.spin,cue:cue||undefined});
         sum+=scoreGain(res.state,s2,p)+(C.pos?evalState(res.state,p):(res.state.winner===p?1e6:res.state.winner!=null?-1e6:res.state.turn===p?500:res.foul?-300:0))}
       if(sum>best){best=sum;plan=t}}}
   if(!plan&&cands.length)plan={angle:cands[0].angle,power:cands[0].power};
@@ -248,7 +277,7 @@ function aiPlan(s,level,seed){
       for(let k=0;k<40&&!found;k++){const a=r()*Math.PI*2,res=shoot(s2,{angle:a,power:.55,cue:cue||undefined});if(!res.foul)found={angle:a,power:.55}}
       plan=found||{angle:r()*Math.PI*2,power:.5}}}
   const n=(r()+r()+r()-1.5)*C.noise*Math.PI/180;
-  return{angle:plan.angle+n,power:Math.max(.08,Math.min(1,plan.power*(1+(r()-.5)*C.noise*.04))),cue}}
+  return{angle:plan.angle+n,power:Math.max(.08,Math.min(1,plan.power*(1+(r()-.5)*C.noise*.04))),cue,spin:plan.spin||{a:0,b:0}}}
 function placeCue(s,p,r,C){
   let best=null,bs=-1e9;
   for(let k=0;k<(s.kitchen?40:90);k++){
@@ -258,6 +287,6 @@ function placeCue(s,p,r,C){
   if(!best){for(let k=0;k<500;k++){const x=R+r()*(HEAD-2*R),y=R+r()*(W-2*R);if(canPlace(s,x,y))return{x,y}}}
   return best}
 
-const api={L,W,R,HEAD,FOOT,POCKETS,RAILS,VMAX,TYPE,AI,LV_NAMES,MODES,rng,rack,newGame,legalSet,lowest,simulate,shoot,canPlace,predict,targetOf,remaining,ownLeft,aiPlan,candidates,clone};
+const api={strike,L,W,R,HEAD,FOOT,POCKETS,RAILS,VMAX,TYPE,AI,LV_NAMES,MODES,rng,rack,newGame,legalSet,lowest,simulate,shoot,canPlace,predict,targetOf,remaining,ownLeft,aiPlan,candidates,clone};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Pool=api;
 })(this);
