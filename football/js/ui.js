@@ -448,7 +448,7 @@ function uploadCareer(p){const done=lsj("fb-upd",[]);if(p&&done.includes(p.id)){
 async function flushUp(){if(upBusy)return;upBusy=true;let wait=0;
  try{for(;;){const q=lsj("fb-upq",[]);if(!q.length){upBtn("✔ 已上傳到全球排行榜",1);try{loadBoard()}catch{}break}
   const it=q[0];it.row.device=devId();upBtn("上傳中…",1);
-  let r=null;try{r=await fetch(SB+"fb_careers",{method:"POST",headers:{...SBH,Prefer:"return=minimal"},body:JSON.stringify(it.row)})}catch{}
+  let r=null;try{r=await fetch(SB+"fb_careers",{method:"POST",headers:{...SBH,Authorization:"Bearer "+(window.PG?await PG.jwt():SBK),Prefer:"return=minimal"},body:JSON.stringify(it.row)})}catch{}
   if(r&&r.ok){const d=lsj("fb-upd",[]);d.push(it.pid);lss("fb-upd",d.slice(-5000));lss("fb-upq",q.slice(1));toast("已上傳到全球排行榜");continue}
   const e=r?await r.json().catch(()=>({})):{},m=e.message||"";
   if(r&&m=="duplicate"){const d=lsj("fb-upd",[]);d.push(it.pid);lss("fb-upd",d.slice(-5000));lss("fb-upq",q.slice(1));continue} // 伺服器已經有一模一樣的生涯（重開舊證書、或清過本機紀錄），當作已上傳

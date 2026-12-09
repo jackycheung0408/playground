@@ -79,8 +79,12 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
 .tip .acct{font-family:var(--pixel);font-size:16.5px;color:var(--ink);overflow-wrap:anywhere}
 .tip button{justify-self:start;font:14px var(--body);color:var(--bg);background:var(--ink);border:0;border-radius:0;padding:6px 14px;cursor:pointer}
 .tip button:focus-visible{outline:3px solid var(--life);outline-offset:3px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.me{font:14px var(--body);color:var(--ink);text-decoration:none;border:2px solid var(--line);background:var(--panel);padding:4px 12px;white-space:nowrap}
+.me:hover,.me:focus-visible{border-color:var(--life);outline:none}
 footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing:0;}
 *{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}#random,.screen{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% 100%,0 100%)}
+.hbtn{display:flex;align-items:center;gap:10px}
 </style>
 
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -89,7 +93,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 <div class="wrap">
   <header>
     <h1><span class="px">Playground</span></h1>
-    <button id="random" type="button">隨機來一款</button>
+    <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button">隨機來一款</button></div>
   </header>
 
   <nav class="filters" id="filters" aria-label="分類"></nav>
@@ -106,7 +110,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
     </div>
   </details>
 
-  <footer>Jacky 做的 <span id="count">0</span> 款小遊戲和工具，手機打開就能用，不用下載。<br><a href="town/terms.html">條款</a> · <a href="town/privacy.html">隱私</a><br>© JACKY CHEUNG · GAME OVER? PRESS START AGAIN</footer>
+  <footer>Jacky 做的 <span id="count">0</span> 款小遊戲和工具，手機打開就能用，不用下載。<br><a href="account.html">我的帳號</a> · <a href="terms.html">條款</a> · <a href="privacy.html">隱私</a><br>© JACKY CHEUNG · GAME OVER? PRESS START AGAIN</footer>
 </div>
 
 <script>
@@ -156,5 +160,6 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
   (navigator.clipboard?navigator.clipboard.writeText(t).then(ok,sel):Promise.reject()).catch(sel);
 });
 </script>
+<script src="pg.js?v=1" defer></script>
 </body>
 </html>

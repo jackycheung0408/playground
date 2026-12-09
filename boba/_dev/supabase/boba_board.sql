@@ -7,6 +7,19 @@ create or replace function public.has_bad_words(t text) returns boolean language
   select coalesce(lower(t),'') ~ '(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)'
 $$;
 
+-- 全站帳號（_dev/supabase/pg_account.sql，要先套用）：有登入就用帳號 id，舊裝置編號被認領過也換成帳號（各遊戲一份相同的 create or replace）
+create or replace function public.pg_me(p_device text) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare u uuid := auth.uid(); o uuid;
+begin
+  if u is not null then return u::text; end if;
+  if coalesce(p_device,'') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-' then raise exception 'bad device'; end if;
+  select user_id into o from public.pg_devices where device = p_device;
+  if found then return o::text; end if;
+  return p_device;
+end $$;
+
+
 create table if not exists public.boba_runs (
   id bigint generated always as identity primary key,
   week date not null,
@@ -46,6 +59,7 @@ create or replace function public.boba_submit(p_device text, p_name text, p_shop
 returns text language plpgsql security definer set search_path = public as $$
 declare w date := boba_week(); old boba_runs;
 begin
+  p_device := pg_me(p_device);
   p_name := btrim(coalesce(p_name,'')); p_shop := btrim(coalesce(p_shop,''));
   if p_name = '' or char_length(p_name) > 12 then raise exception 'bad name'; end if;
   if p_shop = '' or char_length(p_shop) > 8 then raise exception 'bad shop'; end if;
@@ -72,7 +86,7 @@ create or replace function public.boba_board(p_device text, p_scope text default
     where not hidden and (p_scope = 'all' or week = boba_week())
     order by device, asset desc
   ), t as (
-    select id, name, shop, area, asset, rank, cups, device = p_device as me,
+    select id, name, shop, area, asset, rank, cups, device = pg_me(p_device) as me,
            rank() over (order by asset desc, cups desc) as rk
     from b
   )
@@ -85,6 +99,7 @@ $$;
 
 create or replace function public.boba_report(p_id bigint, p_device text) returns void language plpgsql security definer set search_path = public as $$
 begin
+  p_device := pg_me(p_device);
   if char_length(coalesce(p_device,'')) not between 8 and 40 then return; end if;
   insert into boba_reports(row_id, device) values (p_id, p_device) on conflict do nothing;
   if found then

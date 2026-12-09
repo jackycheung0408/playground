@@ -795,7 +795,7 @@ save.onclick=()=>{
  if($("share").checked){
   const d={name:P.name,y0:P.c.y0,y1:P.c.y0+P.age,c:P.c.name,sex:P.sex,age:P.age,title:title(P),story:story(P),msg:$("msg").value.trim().slice(0,200)};
   save.disabled=true;save.textContent="送出中…";
-  sb("lives",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:d.name.slice(0,40),country:(P.c.tw?"台灣"+P.c.tw.county:d.c).slice(0,40),age:d.age,born:d.y0,words:d.msg||null,data:{title:d.title,story:d.story.slice(0,1500),sex:d.sex}})})
+  (window.PG?PG.jwt():Promise.resolve(SBK)).then(t=>sb("lives",{method:"POST",headers:{Authorization:"Bearer "+t,Prefer:"return=minimal"},body:JSON.stringify({name:d.name.slice(0,40),country:(P.c.tw?"台灣"+P.c.tw.county:d.c).slice(0,40),age:d.age,born:d.y0,words:d.msg||null,data:{title:d.title,story:d.story.slice(0,1500),sex:d.sex}})}))
    .then(()=>{toast("已留在追思館");setTimeout(()=>location.reload(),900)}).catch(()=>{toast("送出失敗，請稍後再試");save.disabled=false;save.textContent="送出並再活一次"});
   return;
  }
@@ -810,4 +810,5 @@ save.onclick=()=>{
  btn.onclick=()=>{let t="auto";try{t=localStorage.getItem("fb-theme")||"auto"}catch(e){}t={auto:"light",light:"dark",dark:"auto"}[t];try{localStorage.setItem("fb-theme",t)}catch(e){}apply()};
  try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",apply)}catch(e){}apply()})();
 </script>
+<script src="../pg.js?v=1" defer></script>
 </body></html>

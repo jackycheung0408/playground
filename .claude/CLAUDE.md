@@ -84,6 +84,7 @@
 - **全球排行榜一律用 pg-board**（2026-12-13 定）：全站共用一張 `pg_scores`（每款×每天×每裝置留最佳）＋設定表 `pg_games`（分數上下限、越低越好）。新遊戲：`<script src="../pg-board.js" defer></script>`，結算時 `PGBoard.submit('<id>', 分數或 null, 結算畫面某元素)`（null＝這局不上榜），在 `pg-board.js` 的 `GAMES` 加一筆、在 `_dev/supabase/pg_scores.sql` 的 `pg_games` 加上下限（套 SQL 要先問）。不要再開新的 `xx_daily` 表。舊有自己榜的遊戲用 `PGBoard.legacy` 轉接（畫面不變）。測試 `node _dev/pg-board-test.mjs`。
 - **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
 - **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
+- **全站帳號（2026-12-10，階段一）**：根目錄 `pg.js`（各遊戲 `<script src="../pg.js?v=N" defer>`，小豬鎮由 `town.js` 的 `pgLink()` 動態載入）第一次開站自動 Supabase 匿名登入，`PG.jwt()` 拿不到就回公開金鑰（遊戲照常）。排行榜遊戲的 `rpc()` 一律 `Authorization:'Bearer '+(window.PG?await PG.jwt():SBK)`；SQL 的 submit／report 開頭加 `p_device := pg_me(p_device);`、board 用 `device = pg_me(p_device) as me`（有登入就存帳號 id；舊裝置編號被認領過也換成帳號）。**新排行榜照這個寫，並在 `_dev/supabase/pg_account.sql` 的 `pg_move`、`pg_delete_account` 加上新表**。帳號頁 `account.html`（綁 Email、登出、刪帳號）；條款／隱私是全站版，根目錄與 `town/` 各一份內容相同。SQL 與回滾實測：`python3 _dev/tools/pg_sql.py test|apply|rollback`；前端測試 `node _dev/tests/pg.test.mjs`。改 `pg.js` 要把全站所有 `pg.js?v=` 一起加 1（測試會擋）。Email 綁定入口 `pg.js` 的 `EMAIL_ON`（真實寄信驗證前是 false，`?email=1` 可測）。設計與決定見 side-session-notes `account-plan.md`。
 - Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie／golf／claw／breakfast 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
 - 舊 repo（life-sim、football-life、life-simulator）已封存，只剩舊網址轉址；不要再改。
 
@@ -158,3 +159,4 @@
 - 象棋：`node xiangqi/_dev/test.mjs`（約 25 秒，含 AI 對戰）
 - 五子棋：`node gomoku/_dev/test.mjs`（約 30 秒，含 AI 對戰）
 - 詞語接龍對戰：`node wordchain/_dev/test.mjs`
+- 全站帳號（pg.js、帳號頁、條款隱私）：`node _dev/tests/pg.test.mjs`

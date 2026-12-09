@@ -7,6 +7,19 @@ create or replace function public.has_bad_words(t text) returns boolean language
   select coalesce(lower(t),'') ~ '(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)'
 $$;
 
+-- 全站帳號（_dev/supabase/pg_account.sql，要先套用）：有登入就用帳號 id，舊裝置編號被認領過也換成帳號（各遊戲一份相同的 create or replace）
+create or replace function public.pg_me(p_device text) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare u uuid := auth.uid(); o uuid;
+begin
+  if u is not null then return u::text; end if;
+  if coalesce(p_device,'') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-' then raise exception 'bad device'; end if;
+  select user_id into o from public.pg_devices where device = p_device;
+  if found then return o::text; end if;
+  return p_device;
+end $$;
+
+
 create table if not exists public.zb_endless (
   id bigint generated always as identity primary key,
   device text not null unique check (char_length(device) between 8 and 40),
@@ -40,6 +53,7 @@ create or replace function public.zb_submit(p_device text, p_name text, p_score 
 returns text language plpgsql security definer set search_path = public as $$
 declare old zb_endless;
 begin
+  p_device := pg_me(p_device);
   p_name := btrim(coalesce(p_name,''));
   if p_name = '' or char_length(p_name) > 12 then raise exception 'bad name'; end if;
   if has_bad_words(p_name) then raise exception 'bad words'; end if;
@@ -61,7 +75,7 @@ end $$;
 -- 排行榜：前 30 名、我的名次、總人數（不回傳 device）
 create or replace function public.zb_board(p_device text) returns json language sql stable security definer set search_path = public as $$
   with t as (
-    select id, name, score, rounds, jars, device = p_device as me,
+    select id, name, score, rounds, jars, device = pg_me(p_device) as me,
            rank() over (order by score desc, updated_at asc) as rk
     from zb_endless where not hidden
   )
@@ -75,6 +89,7 @@ $$;
 -- 檢舉：每台裝置對同一列只算一次，滿 3 次自動隱藏
 create or replace function public.zb_report(p_id bigint, p_device text) returns void language plpgsql security definer set search_path = public as $$
 begin
+  p_device := pg_me(p_device);
   if char_length(coalesce(p_device,'')) not between 8 and 40 then return; end if;
   insert into zb_reports(row_id, device) values (p_id, p_device) on conflict do nothing;
   if found then
