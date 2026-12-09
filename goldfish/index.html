@@ -483,17 +483,17 @@ menuInfo();
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
 async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('gf.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('gf.dev',d)}return d}
-const myNick=()=>ls.get('gf.nick','');
+function devId(){let d=ls.get('pg.dev',null)||ls.get('gf.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}else if(!ls.get('pg.dev',null))ls.set('pg.dev',d);return d}
+const myNick=()=>{const n=ls.get('pg.nick',null);if(n!==null)return n;const o=ls.get('gf.nick','');if(o)ls.set('pg.nick',o);return o};
 const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
 let pending=null;
 function submitScore(row){const mb=myBest();if(!mb||row.score>mb.score)ls.set('gf.daily',row);pending=row;if(!myNick()){askNick();return}sendPending()}
 function askNick(){const el=$('#rBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出分數</button></li>';
-  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('gf.nick',v.slice(0,12));sendPending()};
+  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
   $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function sendPending(){const el=$('#rBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
   try{await rpc('gf_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_fish:row.fish,p_gold:row.gold,p_big:row.big,p_combo:row.combo});pending=null}
-  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('gf.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
+  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
   renderBoard(el)}
 function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
   li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
