@@ -1,0 +1,17 @@
+{
+  "name": "撞球間",
+  "short_name": "撞球間",
+  "description": "俯視 8 號球撞球：拖曳瞄準、拉桿出力。對電腦五種難度，或開房間找朋友線上對打。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10261c",
+  "theme_color": "#10261c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
