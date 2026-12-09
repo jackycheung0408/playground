@@ -1,7 +1,7 @@
 {
   "name": "Playground",
   "short_name": "Playground",
-  "description": "Jacky 的 Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室",
+  "description": "Jacky 的 Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

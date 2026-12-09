@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛孔小診所</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#cdeee2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="毛孔小診所">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<meta name="description" content="一個原創的 3D 清粉刺模擬小遊戲。玩家用熱毛巾、推棒、夾子、吸引器和粉刺貼，把客人鼻頭上的粉刺一顆顆清出來，看清除進度慢慢走到 100%。薄荷綠診所風格，有合成音效、可調整膚質與難度的設定，以及存在本機的相簿。屬於療癒系、ASMR 擠粉刺模擬遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful and tactile, with a clean clinic calm
+   IDEA: a tiny beauty-clinic station: a lit mirror above, an enamel instrument tray below
+   PICTURE: the 3D nose close-up fills the mirror; extracted plugs fly off it
+   COLOUR and TYPE: mint clinic wall, white enamel tray, coral accent; Noto Sans TC
+   LAYOUT: header strip, mirror stage (flex), tool tray; sheets slide up for album/settings/results */
+:root{color-scheme:light dark;--bg:light-dark(#cdeee2,#0f2420);--tray:light-dark(#ffffff,#1a3831);--ink:light-dark(#11322a,#e4f4ee);--mut:light-dark(#4b6d63,#9fc2b6);--acc:#ff6b57;--acc2:light-dark(#0b8a6b,#5fd6b0);--line:light-dark(#d3eae0,#2a4a40);--m1:light-dark(#fff8f2,#2c2522);--m2:light-dark(#ecd8cb,#130f0e);--chip:light-dark(#e6f6ef,#22443b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px max(2vw,16px) 10px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:900;letter-spacing:.02em}
+.clients{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:4px 12px 4px 6px;border-radius:99px;background:var(--chip);display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500}
+.chip i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.chip small{color:var(--mut);font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.chip.lock{opacity:.55;cursor:not-allowed}.chip.lock i{filter:grayscale(1)}
+#find{position:absolute;top:14px;left:50%;transform:translate(-50%,-150%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);display:flex;gap:12px;align-items:center;background:var(--tray);border-radius:18px;padding:8px 18px 8px 8px;box-shadow:0 8px 30px rgba(0,0,0,.22);width:max-content;max-width:calc(100% - 32px);z-index:3;pointer-events:none}
+#find.on{transform:translate(-50%,0)}#find svg{width:60px;height:60px;flex:none;background:var(--chip);border-radius:14px}
+#find small{display:block;color:var(--acc);font-weight:700;font-size:13px}#find b{display:block;font-size:19px;line-height:1.2}#find span{font-size:13px;color:var(--mut)}
+.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dx{background:var(--chip);border-radius:16px;padding:12px;display:grid;gap:2px;align-content:start}
+.dx svg{width:56px;height:56px}.dx b{font-size:16px}.dx span{font-size:13px;color:var(--acc2);font-weight:700}.dx small{font-size:13px;color:var(--mut);line-height:1.4}
+.dx.lock{color:var(--mut)}.dx.lock b{letter-spacing:.2em}.dx.rare{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc2) 45%,transparent)}
+.ghost.daily{background:var(--acc);color:#fff;font-weight:700}
+h3{font-size:17px;margin:18px 0 8px}
+.board{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:8px 12px}
+.board li.me{box-shadow:inset 0 0 0 2px var(--acc)}.board .rk{font-weight:900;font-variant-numeric:tabular-nums}.board .sc{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board small{display:block;color:var(--mut);font-size:13px}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.board .msg{display:block;color:var(--mut);text-align:center;padding:16px}
+.board li:has(.msg){grid-template-columns:1fr}.board li.yday{opacity:.85;border:1px dashed var(--mut)}
+.board li.nick{grid-template-columns:1fr;gap:8px}.board li.nick .msg{padding:4px}.board input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--mut);background:#fff;color:#222}
+.board .rep{font:inherit;font-size:12px;border:0;background:none;color:var(--mut);cursor:pointer;padding:0 4px}
+.dexbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 0 14px}.dexbar i{display:block;height:100%;background:var(--acc2)}
+.sp{flex:1}
+.ghost{min-height:40px;padding:0 14px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:500}
+#stage{position:relative;margin:0 max(2vw,12px);border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--m1) 0 38%,var(--m2) 100%);box-shadow:inset 0 0 0 6px var(--tray),inset 0 0 40px rgba(0,0,0,.12);touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.hud{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;flex-wrap:wrap}
+.card{background:color-mix(in srgb,var(--tray) 86%,transparent);backdrop-filter:blur(6px);border-radius:16px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.who b{font-size:17px}.who span{color:var(--mut);font-size:13px;margin-left:6px}
+.prog{min-width:190px}
+.prog .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut)}
+.prog .big{font-size:28px;font-weight:900;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .25s}
+.warm i{background:linear-gradient(90deg,#ffb36b,#ff6b57)}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;font-size:15px;font-weight:500;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);pointer-events:none;transition:opacity .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl{position:absolute;pointer-events:none;font-weight:900;font-size:15px;color:var(--acc);text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.8);animation:up 1s ease-out forwards;white-space:nowrap;transform:translate(-50%,-50%)}
+.fl.rare{color:#0b9c7c;font-size:18px}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+footer{padding:10px max(2vw,12px) max(12px,env(safe-area-inset-bottom))}
+.tray{display:flex;gap:8px;overflow-x:auto;padding:8px;background:var(--tray);border-radius:22px;box-shadow:0 4px 0 var(--line);scrollbar-width:none}
+.tool{flex:none;min-width:78px;min-height:64px;border-radius:16px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:500;color:var(--mut)}
+.tool svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool kbd{font:11px/1 inherit;opacity:.6}
+.tool[aria-pressed=true]{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc2)}
+.tool.fin{margin-left:auto;background:var(--acc);color:#fff;min-width:96px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:86dvh;overflow:auto;background:var(--tray);border-radius:24px 24px 0 0;padding:22px 22px max(22px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;z-index:6}
+.sheet.on{transform:none}
+.sheet h2{font-size:24px;margin:0 0 4px;line-height:1.15}
+.sheet p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.sl{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:46px;padding:0 20px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.stats div{background:var(--chip);border-radius:14px;padding:10px 14px}
+.stats b{display:block;font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mut)}
+.shot{width:100%;border-radius:16px;display:block;background:var(--m2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.grid figure{margin:0}.grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:var(--m2)}
+.grid figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.empty{padding:28px;text-align:center;color:var(--mut);background:var(--chip);border-radius:16px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:600px){h1{font-size:19px}.prog{min-width:150px}.prog .big{font-size:22px}.hud{top:12px;left:12px;right:12px}.tool{min-width:66px}#stage{border-radius:22px}.who{display:none}}
+@media(prefers-reduced-motion:reduce){.fl{animation-duration:.01s}.sheet,.scrim{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>毛孔小診所</h1>
+  <div class="clients" id="clients"></div>
+  <span class="sp"></span>
+  <button class="ghost daily" id="bDaily">每日挑戰</button>
+  <button class="ghost" id="bDex">圖鑑</button>
+  <button class="ghost" id="bAlbum">相簿</button>
+  <button class="ghost" id="bSet">設定</button>
+</header>
+<main id="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="card who"><b id="wName"></b><span id="wTag"></span><div class="bar warm" title="溫熱程度"><i id="warmBar"></i></div></div>
+    <div class="card prog">
+      <div class="row"><span>清除進度</span><span id="left"></span></div>
+      <div class="big" id="pct">0%</div>
+      <div class="bar"><i id="pctBar"></i></div>
+    </div>
+  </div>
+  <div id="find" role="status"></div>
+  <div id="hint">載入 3D 畫面中…</div>
+</main>
+<footer><div class="tray" id="tray"></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="shSet" aria-label="設定">
+  <h2>診療設定</h2>
+  <p>膚質相關的設定按「套用」後會換一張新的臉；音量和速度判定立即生效。</p>
+  <div id="sliders"></div>
+  <div class="acts"><button class="btn" id="bApply">套用並重新開始</button><button class="btn alt" data-close>關閉</button></div>
+</section>
+<section class="sheet" id="shDex" aria-label="粉刺圖鑑">
+  <h2>粉刺圖鑑</h2>
+  <p id="dexSub"></p>
+  <div class="dexbar"><i id="dexBar"></i></div>
+  <div class="dexgrid" id="dexGrid"></div>
+  <div class="acts"><button class="btn alt" data-close>關閉</button></div>
+</section>
+<section class="sheet" id="shDaily" aria-label="每日挑戰">
+  <h2 id="dTitle">今日挑戰</h2>
+  <p>今天所有人都拿到同一張臉、同樣的粉刺。清得越多、越快、拔到越稀有的，分數越高。可以一直重玩，只保留你今天的最高分。</p>
+  <div class="stats" id="dMine"></div>
+  <h3>今日排行榜</h3>
+  <ol class="board" id="dBoard"></ol>
+  <p class="note">排行榜公開顯示你的暱稱和分數（以台灣時間午夜換日）。名字不當可按 ⚑ 檢舉，3 人檢舉就隱藏。計分：清除率 ×10、每顆稀有 +150、最長那根每 mm +30，全部清完再加速度獎勵（最多 600）。</p>
+  <div class="acts"><button class="btn" id="bDailyGo">開始挑戰</button><button class="btn alt" data-close>關閉</button></div>
+</section>
+<section class="sheet" id="shAlbum" aria-label="相簿">
+  <h2>相簿</h2>
+  <p>保留最新 12 張，只存在這台裝置的瀏覽器裡。</p>
+  <div id="albumGrid"></div>
+  <div class="acts"><button class="btn alt" id="bClear">全部刪除</button><button class="btn alt" data-close>關閉</button></div>
+</section>
+<section class="sheet" id="shRes" aria-label="結果">
+  <h2 id="rTitle">診療完成</h2>
+  <p id="rSub"></p>
+  <img class="shot" id="rImg" alt="這次診療的畫面">
+  <div class="stats" id="rStats"></div>
+  <div id="rBoardWrap" hidden><h3>今日排行榜</h3><ol class="board" id="rBoard"></ol></div>
+  <div class="acts"><button class="btn" id="bNext">下一位客人</button><button class="btn alt" id="bCopy">複製成績</button><button class="btn alt" data-close>繼續看</button></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),cv=$('#cv'),hintEl=$('#hint');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+const CLIENTS=[
+  {name:'芋圓',tag:'新手 · 軟',skin:'#f2cdb4',count:24,len:1,hard:.7,red:.2,oil:.3,rare:.04},
+  {name:'熊大叔',tag:'油性 · 又多又硬',skin:'#c48a62',count:58,len:1.25,hard:1.35,red:.35,oil:.85,rare:.05},
+  {name:'月球人',tag:'稀有粉刺多',skin:'#d3cde0',count:40,len:1.1,hard:1,red:.08,oil:.2,rare:.28,w:{star:6}},
+  {name:'刺蝟先生',tag:'帶毛粉刺超多',skin:'#e2b08a',count:66,len:1.15,hard:1.15,red:.3,oil:.5,rare:.05,need:5,w:{hair:45}},
+  {name:'雲朵阿姨',tag:'彩虹出沒',skin:'#f6e6ee',count:45,len:1,hard:.8,red:.15,oil:.15,rare:.12,need:9,w:{rainbow:3,twin:10}}
+];
+const KINDS=[
+  {id:'black',name:'黑頭粉刺',desc:'最常見。頂端碰到空氣變黑。',body:'#e8d8a8',cap:'#35261d',w:60},
+  {id:'white',name:'白頭粉刺',desc:'還沒碰到空氣，白白軟軟的。',body:'#efe3c1',cap:'#f4ead0',w:30},
+  {id:'hair',name:'帶毛粉刺',desc:'裡面包著一根細毛。',body:'#e8d8a8',cap:'#35261d',w:8},
+  {id:'twin',name:'雙胞胎粉刺',desc:'兩根黏在一起，一次拔兩根。',body:'#eadcb0',cap:'#4a382a',w:4},
+  {id:'curly',name:'捲捲粉刺',desc:'彎彎曲曲地長在毛孔裡。',body:'#e6d49e',cap:'#3a2a1f',w:4},
+  {id:'long',name:'長條粉刺',desc:'長度 3.0mm 以上的一根。',body:'#e8d8a8',cap:'#35261d',w:0,hint:'拔出一根 3.0mm 以上的粉刺'},
+  {id:'giant',name:'巨無霸粉刺',desc:'又粗又長，拔起來特別有感。',body:'#e2cc8c',cap:'#2c1f17',w:1.5,big:1},
+  {id:'broken',name:'斷尾粉刺',desc:'推斷之後，再救出來的那半截。',body:'#e3d3a4',cap:'#c9b37a',w:0,hint:'推斷一根，再把剩下的拔出來'},
+  {id:'glow',name:'螢光粉刺',desc:'會發出淡淡的綠光。',body:'#9ff0d8',cap:'#16c79c',w:2.5,rare:1,em:'#0a6b55'},
+  {id:'star',name:'星星粉刺',desc:'頂端是一顆小星星。只有月球人身上有。',body:'#e9e4ff',cap:'#ffd84a',w:0,rare:1,em:'#5a4a10',hint:'只長在某一位客人身上'},
+  {id:'gold',name:'黃金粉刺',desc:'閃閃發亮，傳說中的好運粉刺。',body:'#ffd36b',cap:'#ffb81f',w:.8,rare:1,em:'#5a3a00'},
+  {id:'rainbow',name:'彩虹粉刺',desc:'顏色一直在變，非常稀有。',body:'#ff9ad5',cap:'#7fd6ff',w:.35,rare:1,em:'#333333'}
+];
+const KIND=Object.fromEntries(KINDS.map(k=>[k.id,k]));
+let dex={};try{dex=JSON.parse(localStorage.getItem('pc.dex'))||{}}catch(e){dex={}}
+const dexCount=()=>KINDS.filter(k=>dex[k.id]).length;
+let daily=null,saveS=null;
+const S=Object.assign({client:0,strict:.4,vol:.7,suck:.6},CLIENTS[0],ls.get('pc.settings',{}));
+const SL=[
+  ['count','粉刺數量',10,90,1,v=>v],['len','粉刺長度',.6,1.6,.05,v=>v.toFixed(2)+'×'],['hard','硬度',.4,2,.05,v=>v.toFixed(2)+'×'],
+  ['rare','稀有機率',0,.5,.01,v=>Math.round(v*100)+'%'],['red','泛紅',0,1,.05,v=>Math.round(v*100)+'%'],['oil','出油',0,1,.05,v=>Math.round(v*100)+'%'],
+  ['suck','吸力',.2,1.5,.05,v=>v.toFixed(2)+'×'],['strict','速度判定',0,1,.05,v=>v<.34?'寬鬆':v<.67?'普通':'嚴格'],['vol','音量',0,1,.05,v=>v?Math.round(v*100)+'%':'靜音']
+];
+const LIVE=['strict','vol','suck'];
+const ICON={
+  towel:'<path d="M4 7h16v11H4z"/><path d="M7 11c2-1.5 3 1.5 5 0s3 1.5 5 0M7 14.5c2-1.5 3 1.5 5 0s3 1.5 5 0"/><path d="M9 4c0 1 1 1 1 2M14 4c0 1 1 1 1 2"/>',
+  push:'<path d="M5 19 17 7"/><circle cx="18.5" cy="5.5" r="2.2"/>',
+  tweez:'<path d="M5 20 18 4M9 20 19 6"/><path d="M5 20h4"/>',
+  suck:'<path d="M7 4h10l-2 8H9z"/><path d="M12 12v8M9 20h6"/>',
+  strip:'<rect x="3" y="7" width="18" height="10" rx="4"/><circle cx="9" cy="12" r=".8"/><circle cx="12" cy="11" r=".8"/><circle cx="15" cy="13" r=".8"/>',
+  cam:'<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h-4"/>'
+};
+const TOOLS=[
+  {id:'towel',name:'熱毛巾',tip:'在鼻頭上來回擦，毛孔變軟後比較好推'},
+  {id:'push',name:'推棒',tip:'按住慢慢推，太快會推不出來'},
+  {id:'tweez',name:'夾子',tip:'點一下已經冒頭的粉刺，整根夾出來'},
+  {id:'suck',name:'吸引器',tip:'按住不動，把周圍的粉刺吸出來'},
+  {id:'strip',name:'粉刺貼',tip:'點鼻子貼上，乾了之後往上拖撕下來'},
+  {id:'cam',name:'轉視角',tip:'拖曳旋轉，滾輪或兩指縮放'}
+];
+let tool='towel';
+
+/* ---------- UI scaffolding ---------- */
+const locked=c=>c.need&&dexCount()<c.need;
+function renderClients(){$('#clients').innerHTML=CLIENTS.map((c,i)=>{const l=locked(c);return `<button class="chip${l?' lock':''}" data-c="${i}" aria-pressed="${!daily&&i===S.client}"${l?' disabled':''}><i style="background:${c.skin}"></i>${c.name}<small>${l?`收集 ${c.need} 種解鎖`:c.tag.split(' · ')[0]}</small></button>`}).join('')}
+if(locked(CLIENTS[S.client]||{}))S.client=0;renderClients();
+$('#tray').innerHTML=TOOLS.map((t,i)=>`<button class="tool" data-t="${t.id}" aria-pressed="false"><svg viewBox="0 0 24 24">${ICON[t.id]}</svg>${t.name}<kbd>${i+1}</kbd></button>`).join('')+'<button class="tool fin" id="bFin"><svg viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10H7V10l2-3z"/><path d="M7 14h10"/></svg>化妝水收尾</button>';
+$('#sliders').innerHTML=SL.map(([k,l,mn,mx,st])=>`<label class="sl"><span>${l}</span><input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}"><output id="o_${k}"></output></label>`).join('');
+function syncSliders(){SL.forEach(([k,,,,,f])=>{const el=$('#s_'+k);el.value=S[k];$('#o_'+k).textContent=f(+S[k])})}
+SL.forEach(([k,,,,,f])=>$('#s_'+k).addEventListener('input',e=>{S[k]=+e.target.value;$('#o_'+k).textContent=f(S[k]);if(LIVE.includes(k)){if(master)master.gain.value=S.vol;ls.set('pc.settings',S)}}));
+let hintT=0;
+function hint(t,ms=1800){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);if(ms)hintT=setTimeout(()=>hintEl.style.opacity=0,ms)}
+function setTool(id){tool=id;document.querySelectorAll('.tool[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===id));const t=TOOLS.find(t=>t.id===id);hint(t.name+'：'+t.tip,2600)}
+$('#tray').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const i=+e.key-1;if(TOOLS[i])setTool(TOOLS[i].id)});
+let openSheet=null;
+function sheet(id){if(openSheet)openSheet.classList.remove('on');openSheet=id?$(id):null;if(openSheet)openSheet.classList.add('on');$('#scrim').classList.toggle('on',!!id)}
+$('#scrim').onclick=()=>sheet(null);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>sheet(null));
+$('#bSet').onclick=()=>{syncSliders();sheet('#shSet')};
+$('#bApply').onclick=()=>{exitDaily();ls.set('pc.settings',S);sheet(null);newSession()};
+$('#clients').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const i=+b.dataset.c;exitDaily();Object.assign(S,CLIENTS[i],{client:i});ls.set('pc.settings',S);newSession()});
+
+/* ---------- audio (synthesised) ---------- */
+let AC=null,master=null,nb=null,suckSrc=null,suckGain=null;
+function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=S.vol;master.connect(AC.destination);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}catch(e){AC=null}}
+function noise(dur,freq,q,gain,f2){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function tone(f1,f2,dur,gain,type='sine'){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
+const sPop=(r,L=.2,c=1,how)=>{const k=1+Math.min(c,8)*.06,f=Math.max(240,760-L*900)*k;tone(f,f*.18,.1+L*.15,.5);noise(.06,1900*k,1.2,.3);noise(.14,500,2,.18,2600);if(how==='suck')noise(.28,280,1,.3,1800);if(r){tone(1320,1320,.35,.15,'triangle');setTimeout(()=>tone(1760,1760,.4,.12,'triangle'),90)}};
+let lastSq=0;const sSquish=(e=0)=>{const n=performance.now();if(n-lastSq<95)return;lastSq=n;noise(.08,340+e*760+Math.random()*160,3.5,.24);if(Math.random()<.35)noise(.05,1300+e*900,6,.08);buzz(4)};
+function suckOn(on){if(!AC)return;if(on&&!suckSrc){suckSrc=AC.createBufferSource();suckSrc.buffer=nb;suckSrc.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;suckGain=AC.createGain();suckGain.gain.value=0;suckGain.gain.linearRampToValueAtTime(.35,AC.currentTime+.15);suckSrc.connect(f).connect(suckGain).connect(master);suckSrc.start()}else if(!on&&suckSrc){suckGain.gain.linearRampToValueAtTime(0,AC.currentTime+.1);suckSrc.stop(AC.currentTime+.12);suckSrc=null}}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---------- 3D scene ---------- */
+const R=3,Y=new THREE.Vector3(0,1,0);
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100);
+scene.add(cam,new THREE.HemisphereLight(0xfff6ee,0x8a5a48,.7));
+const keyL=new THREE.DirectionalLight(0xffffff,.95);keyL.position.set(4,5,1.2);cam.add(keyL);
+const rim=new THREE.DirectionalLight(0xc8ecff,.35);rim.position.set(-5,-1,-2);scene.add(rim);
+function shape(d,o=new THREE.Vector3()){const tip=Math.exp(-(d.x*d.x+d.y*d.y)*3)*Math.max(d.z,0);return o.set(d.x*1.18,d.y*1.02-.05*Math.max(0,-d.y),d.z*.92+.12*tip).multiplyScalar(R)}
+function normalAt(d){const up=Math.abs(d.y)>.95?new THREE.Vector3(1,0,0):Y,t1=new THREE.Vector3().crossVectors(d,up).normalize(),t2=new THREE.Vector3().crossVectors(d,t1),e=.003;
+  const a=shape(d.clone().addScaledVector(t1,e).normalize()).sub(shape(d.clone().addScaledVector(t1,-e).normalize()));
+  const b=shape(d.clone().addScaledVector(t2,e).normalize()).sub(shape(d.clone().addScaledVector(t2,-e).normalize()));
+  const n=new THREE.Vector3().crossVectors(a,b).normalize();return n.dot(d)<0?n.negate():n}
+const ng=new THREE.SphereGeometry(1,160,120);{const p=ng.attributes.position,d=new THREE.Vector3(),v=new THREE.Vector3();for(let i=0;i<p.count;i++){d.fromBufferAttribute(p,i).normalize();shape(d,v);p.setXYZ(i,v.x,v.y,v.z)}ng.computeVertexNormals()}
+const skinMat=new THREE.MeshPhysicalMaterial({roughness:.6,clearcoat:.3,clearcoatRoughness:.4,bumpScale:.012});
+const nose=new THREE.Mesh(ng,skinMat);scene.add(nose);
+const BP=ng.attributes.position.array.slice(),BN=ng.attributes.normal.array.slice(),FRONT=[];for(let i=0;i<BP.length/3;i++)if(BP[i*3+2]>0)FRONT.push(i);
+let press=null,skinDirty=false;const tmpV=new THREE.Vector3();
+const PRESS={push:{r:.42,h:-.13},suck:{r:.5,h:.12},towel:{r:.6,h:-.035}};
+function dispAt(pt,items){let h=0;for(const it of items){const d2=pt.distanceToSquared(it.p);if(d2<it.r2){const w=1-d2/it.r2;h+=it.h*w*w}}return h}
+function deform(){const items=[];if(press&&Math.abs(press.h)>.001)items.push({p:press.p,r2:press.r*press.r,h:press.h});
+  for(const p of plugs)if((p.state==='in'||p.state==='pull')&&p.ext>.02)items.push({p:p.base,r2:(p.r*5.5)**2,h:.07*Math.min(1,p.ext)});
+  if(!items.length&&!skinDirty)return;skinDirty=items.length>0;
+  const pa=ng.attributes.position.array;for(const i of FRONT){const k=i*3;tmpV.set(BP[k],BP[k+1],BP[k+2]);const h=items.length?dispAt(tmpV,items):0;pa[k]=BP[k]+BN[k]*h;pa[k+1]=BP[k+1]+BN[k+1]*h;pa[k+2]=BP[k+2]+BN[k+2]*h}
+  ng.attributes.position.needsUpdate=true;ng.computeVertexNormals();
+  for(const p of plugs)if(p.state==='in'||p.state==='pull'){const h=items.length?dispAt(p.base,items):0;p.g.position.copy(p.base).addScaledVector(p.n,h);p.h.position.copy(p.base).addScaledVector(p.n,h+.004)}}
+const PN=300,pg=new THREE.BufferGeometry(),pp=new Float32Array(PN*3),pcol=new Float32Array(PN*3),pl=new Float32Array(PN),pv=[];
+for(let i=0;i<PN;i++){pv.push(new THREE.Vector3());pp[i*3+1]=-99}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pcol,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.05,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
+let pIdx=0;
+function burst(pos,dir,col,count,spd=1){const c=new THREE.Color(col);for(let k=0;k<count;k++){const i=pIdx++%PN;pp[i*3]=pos.x;pp[i*3+1]=pos.y;pp[i*3+2]=pos.z;pv[i].copy(dir).multiplyScalar((1+Math.random()*2.5)*spd).add(new THREE.Vector3(gauss()*.8,gauss()*.8+.6,gauss()*.8));pl[i]=.5+Math.random()*.5;c.toArray(pcol,i*3)}pg.attributes.color.needsUpdate=true}
+let slow=0,shake=0,zoom=1,combo=0,lastPop=0;const DEF_LOOK=new THREE.Vector3(0,-.1,0),look=DEF_LOOK.clone(),focus=new THREE.Vector3();
+function skinTex(){
+  const W=2048,H=1024,c=document.createElement('canvas'),b=document.createElement('canvas');c.width=b.width=W;c.height=b.height=H;
+  const g=c.getContext('2d'),h=b.getContext('2d');g.fillStyle=S.skin;g.fillRect(0,0,W,H);h.fillStyle='#808080';h.fillRect(0,0,W,H);
+  const rg=g.createRadialGradient(512,536,20,512,536,500);rg.addColorStop(0,`rgba(226,78,66,${.42*S.red})`);rg.addColorStop(1,'rgba(226,78,66,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+  for(let i=0;i<90000;i++){const x=Math.random()*W,y=Math.random()*H,a=Math.random()*.06;g.fillStyle=Math.random()<.5?`rgba(255,255,255,${a})`:`rgba(90,40,30,${a})`;g.fillRect(x,y,1.6,1.6);h.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},128,.05)`;h.fillRect(x,y,2,2)}
+  for(let i=0;i<9000;i++){const fr=Math.random()<.7,x=fr?512+(Math.random()-.5)*600:Math.random()*W,y=fr?536+(Math.random()-.5)*460:Math.random()*H,r=.6+Math.random()*1.1;
+    g.fillStyle=`rgba(90,45,32,${.05+Math.random()*.08})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();h.fillStyle='rgba(20,20,20,.6)';h.beginPath();h.arc(x,y,r*1.1,0,7);h.fill()}
+  const m=new THREE.CanvasTexture(c);m.encoding=THREE.sRGBEncoding;m.anisotropy=4;return [m,new THREE.CanvasTexture(b)]}
+const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthTest:false}));ring.renderOrder=9;ring.visible=false;scene.add(ring);
+const RAD={towel:.7,push:.32,tweez:.13,suck:.42};
+const CAPCOL={black:0x35261d,white:0xefe3c1,rare:0x16c79c};
+
+/* ---------- session state ---------- */
+let plugs=[],st={},warmth=0,strip=null,flyers=[];
+function clearScene(){plugs.forEach(p=>{scene.remove(p.g,p.h)});flyers=[];if(strip){scene.remove(strip.mesh);strip=null}}
+function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random())}
+let rainbowMats=[];
+function pickKind(c){const boost=Math.min(3,S.rare/.08),ws=KINDS.map(k=>((c.w&&c.w[k.id]!=null)?c.w[k.id]:k.w)*(k.rare&&k.id!=='star'?boost:1));let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<KINDS.length;i++){r-=ws[i];if(r<=0)return KINDS[i]}return KINDS[0]}
+function newSession(){const R0=Math.random;if(daily)Math.random=mulberry(daily.seed);try{buildSession()}finally{Math.random=R0}}
+function buildSession(){
+  clearScene();sheet(null);warmth=0;press=null;skinDirty=true;slow=0;combo=0;
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===S.client));
+  const c=CLIENTS[S.client];$('#wName').textContent=daily?'每日挑戰':c.name;$('#wTag').textContent=daily?daily.label:c.tag;
+  if(daily)document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed','false'));
+  const [m,b]=skinTex();if(skinMat.map){skinMat.map.dispose();skinMat.bumpMap.dispose()}skinMat.map=m;skinMat.bumpMap=b;skinMat.roughness=.72-.45*S.oil;skinMat.clearcoat=.6*S.oil;skinMat.needsUpdate=true;
+  plugs=[];rainbowMats=[];
+  for(let i=0;i<S.count;i++){
+    let d,base,ok=false;
+    for(let k=0;k<50&&!ok;k++){d=new THREE.Vector3(gauss()*.36,gauss()*.28-.04,1).normalize();base=shape(d);ok=plugs.every(p=>p.base.distanceTo(base)>.17)}
+    if(!ok)continue;
+    const kd=pickKind(c),rare=!!kd.rare,type=kd.id,big=kd.big?1.6:1,n=normalAt(d),L=(rare?.34:kd.big?.52:.12+Math.random()*.22)*S.len,r=(.026+Math.random()*.03)*big,gold=type==='gold';
+    const q=new THREE.Quaternion().setFromUnitVectors(Y,n);
+    const g=new THREE.Group();g.position.copy(base);g.quaternion.copy(q);
+    const bm=new THREE.MeshStandardMaterial({color:rare?kd.body:new THREE.Color(kd.body).offsetHSL(0,0,(Math.random()-.5)*.08),roughness:gold?.25:.5,metalness:gold?.7:0,emissive:kd.em||0});
+    let bgeo;if(type==='curly'){const cp=[];for(let j=0;j<=8;j++){const t=j/8;cp.push(new THREE.Vector3(Math.sin(t*9)*r*1.3,-L/2+t*L,Math.cos(t*9)*r*.7))}bgeo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp),24,r*.8,8)}else bgeo=new THREE.CylinderGeometry(r,r*.8,L,12);
+    const body=new THREE.Mesh(bgeo,bm);
+    const cm=new THREE.MeshStandardMaterial({color:kd.cap,roughness:gold?.2:.85,metalness:gold?.8:0,emissive:kd.em||0});
+    const cap=new THREE.Mesh(type==='star'?new THREE.OctahedronGeometry(r*1.6,0):new THREE.SphereGeometry(r*1.02,12,8),cm);
+    cap.scale.y=.6;g.add(body,cap);
+    if(type==='twin'){const b2=new THREE.Mesh(bgeo,bm);b2.position.x=r*1.8;body.add(b2);const c2=new THREE.Mesh(cap.geometry,cm);c2.position.x=r*1.8;cap.add(c2)}
+    if(type==='rainbow')rainbowMats.push(bm,cm);
+    if(type==='hair'){const hair=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,L*1.4,4),new THREE.MeshStandardMaterial({color:0x1a120d}));hair.position.y=-L*.1;body.add(hair)}
+    const h=new THREE.Group();h.position.copy(base).addScaledVector(n,.004);h.quaternion.copy(q);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(r*(type==='twin'?2.6:1.8),20),new THREE.MeshBasicMaterial({color:0x4a2219,transparent:true,opacity:.32,depthWrite:false}));disc.rotation.x=-Math.PI/2;h.add(disc);
+    scene.add(g,h);
+    plugs.push({g,h,disc,body,cap,base,n,d,L,r,rare,type,L0:L,wob:0,hard:S.hard*(.7+Math.random()*.6),ext:0,state:'in',sx:(d.x/d.z)/1.5,sy:(d.y/d.z+.05)});
+  }
+  st={total:plugs.length,removed:0,longest:0,rare:0,t0:performance.now(),strips:0};
+  orbit.th=0;orbit.ph=0;orbit.dist=11;
+  hud();hint(daily?'每日挑戰開始！計時中':`${c.name}來了。先用熱毛巾把毛孔弄軟吧`,3000);setTool('towel');
+}
+function hud(){const p=st.total?st.removed/st.total:0;$('#pct').textContent=Math.round(p*100)+'%';$('#pctBar').style.width=p*100+'%';$('#left').textContent=`剩 ${st.total-st.removed} 顆`+(daily?` · ${clock()}`:'');$('#warmBar').style.width=warmth*100+'%'}
+const mm=p=>(p.L*9).toFixed(1);
+function floatLabel(p,txt,rare,dy=0){const v=p.base.clone().project(cam),r=stage.getBoundingClientRect();if(v.z>1)return;const el=document.createElement('div');el.className='fl'+(rare?' rare':'');el.textContent=txt;el.style.left=(v.x+1)/2*r.width+'px';el.style.top=(1-v.y)/2*r.height+dy+'px';stage.appendChild(el);setTimeout(()=>el.remove(),1000)}
+function count(p){st.removed++;st.longest=Math.max(st.longest,+mm(p));if(p.rare)st.rare++;p.disc.material.color.set(0xb8574a);p.disc.material.opacity=.4;
+  floatLabel(p,p.rare?`${KIND[p.type].name}！${mm(p)}mm`:`+1  ${mm(p)}mm`,p.rare);
+  const ids=[p.type];if(+mm(p)>=3)ids.push('long');if(p.broke)ids.push('broken');ids.forEach(id=>dexAdd(id,+mm(p)));hud();if(st.removed===st.total)setTimeout(()=>hint('全部清乾淨了！按「化妝水收尾」',4000),400)}
+function pop(p,how){if(p.state!=='in'&&p.state!=='pull')return;
+  if(p.state==='in'&&(p.rare||p.L>.27)){p.state='pull';p.t=0;p.from=1;p.slow=1;slow=.95;focus.copy(p.base);noise(.6,220,1.2,.3,900);hint(p.rare?'是稀有粉刺…！':'好長的一根…！',1200);return}
+  p.state='fly';p.t=0;
+  p.vel=p.n.clone().multiplyScalar(how==='suck'?7:2.6+Math.random()*1.5).add(new THREE.Vector3(gauss()*.6,1+Math.random(),gauss()*.4));
+  p.spin=new THREE.Vector3(Math.random(),Math.random(),Math.random()).normalize();p.ext=1;setExt(p);
+  [p.body.material,p.cap.material].forEach(m=>{m.transparent=true});flyers.push(p);const nt=performance.now();combo=nt-lastPop<1400?combo+1:1;lastPop=nt;count(p);sPop(p.rare,p.L,combo,how);buzz(p.rare?40:15);
+  const cp=p.cap.getWorldPosition(new THREE.Vector3());burst(cp,p.n,p.rare?KIND[p.type].body:0xf3e6b8,p.rare?34:14);if(p.rare)burst(cp,p.n,0xffffff,16,1.6);
+  shake=p.rare?.09:p.slow?.06:.03;if(combo>=3)floatLabel(p,`連擊 ×${combo}`,false,-26)}
+function snap(p){p.broke=true;const cp=p.cap.getWorldPosition(new THREE.Vector3());burst(cp,p.n,0xe9dcb0,18,1.3);p.L*=.55;p.ext=.12;p.body.scale.y=p.L/p.L0;p.cap.material.color.set(0xe3d3a4);setExt(p);
+  noise(.05,3200,2,.35);tone(320,90,.07,.3);shake=.04;buzz(25);hint('斷了！剩半截還在裡面，慢一點推',1700)}
+function setExt(p){const off=p.ext*p.L+.004;p.body.position.y=off-p.r*.3-p.L/2;p.cap.position.y=off-p.r*.4;const s=1+Math.min(p.ext,1)*.35;p.disc.scale.set(s,s,s)}
+
+/* ---------- strip ---------- */
+function makeStrip(){const geo=new THREE.PlaneGeometry(1,1,40,24),m=new THREE.MeshStandardMaterial({color:0xf2ece0,roughness:.95,transparent:true,opacity:.6,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(geo,m);scene.add(mesh);strip={mesh,st:'drying',t:0,peel:0,base:geo.attributes.position.array.slice()};stripVerts();hint('貼上了，等它乾…',0)}
+function stripVerts(){const pa=strip.mesh.geometry.attributes.position,b=strip.base,d=new THREE.Vector3(),v=new THREE.Vector3();
+  for(let i=0;i<pa.count;i++){const px=b[i*3],py=b[i*3+1],s=py+.5;d.set(px*1.5,py-.05,1).normalize();shape(d,v).multiplyScalar(1.008);
+    if(s<strip.peel){const l=strip.peel-s;v.addScaledVector(d,l*2.4);v.y+=l*1.3}pa.setXYZ(i,v.x,v.y,v.z)}
+  pa.needsUpdate=true;strip.mesh.geometry.computeVertexNormals()}
+let peelSnd=0;
+function peelTo(v){const old=strip.peel;strip.peel=Math.min(1.25,v);const e=1+warmth*1.6;
+  plugs.forEach(p=>{const s=p.sy+.5;if(p.state==='in'&&Math.abs(p.sx)<.5&&s>=0&&s<1&&old<=s&&strip.peel>s){if(p.ext>=.15||Math.random()<.3*e/p.hard){p.state='stuck';p.s=s;p.ext=Math.max(p.ext,.9);setExt(p);count(p);strip.got=(strip.got||[]).concat(p);sSquish()}}});
+  if(performance.now()-peelSnd>90){peelSnd=performance.now();noise(.12,700+strip.peel*1600,2,.22)}
+  stripVerts();plugs.forEach(p=>{if(p.state==='stuck'){const l=Math.max(0,strip.peel-p.s);p.g.position.copy(p.base).addScaledVector(p.d,l*2.4);p.g.position.y+=l*1.3}});
+  if(strip.peel>=1.25&&strip.st==='ready'){strip.st='off';strip.t=0;stripCard()}}
+function stripCard(){const got=strip.got||[],c=document.createElement('canvas');c.width=480;c.height=300;const g=c.getContext('2d');
+  g.fillStyle='#2b2421';g.fillRect(0,0,480,300);g.fillStyle='#f2ece0';g.beginPath();g.roundRect?g.roundRect(30,30,420,240,60):g.rect(30,30,420,240);g.fill();
+  got.forEach(p=>{const x=240+p.sx*420,y=150-p.sy*240+0,rr=p.r*170;g.fillStyle=KIND[p.type].body;g.beginPath();g.ellipse(x,y,rr,rr*(1+p.L*3),0,0,7);g.fill();g.fillStyle=KIND[p.type].cap;g.beginPath();g.arc(x,y-rr*p.L*3,rr*.8,0,7);g.fill()});
+  st.strips++;saveAlbum(c.toDataURL('image/jpeg',.8),`粉刺貼 ${got.length} 顆`);hint(`這片撕下 ${got.length} 顆！已存到相簿`,3000)}
+
+/* ---------- daily challenge ---------- */
+const twNow=()=>new Date(Date.now()+8*3600e3);
+function dayKey(){return twNow().toISOString().slice(0,10)}
+function hashStr(t){let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clock=()=>{const t=Math.floor((performance.now()-st.t0)/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+function scoreOf(pct,sec){const a=pct*10,b=st.rare*150,c=Math.round(st.longest*30),d=pct===100?Math.max(0,600-sec*2):0;return {a,b,c,d,total:a+b+c+d}}
+function startDaily(){if(!saveS)saveS={...S};const key=dayKey(),seed=hashStr('pore-'+key),rng=mulberry(seed),bi=Math.floor(rng()*3),b=CLIENTS[bi];
+  Object.assign(S,b,{client:bi,count:30+Math.floor(rng()*18),rare:.12,strict:.5,suck:.6});const d=twNow();daily={key,seed:seed^1,label:`${d.getUTCMonth()+1}/${d.getUTCDate()} · ${b.name}的臉`};newSession()}
+function exitDaily(){if(saveS){Object.assign(S,saveS);saveS=null}daily=null}
+const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
+function devId(){let d=ls.get('pc.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pc.dev',d)}return d}
+const myNick=()=>ls.get('pc.nick','');
+const myBest=()=>{const b=ls.get('pc.daily',{});return b.day===dayKey()?b:null};
+const fmtSec=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
+let pending=null;
+async function submitScore(row){const mb=myBest();if(!mb||row.score>mb.score)ls.set('pc.daily',row);pending=row;
+  if(!myNick()){askNick();return}sendPending()}
+function askNick(){const el=$('#rBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn" id="nickGo">送出分數</button></li>';
+  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pc.nick',v.slice(0,12));sendPending()};
+  $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#nickIn').focus(),300)}
+async function sendPending(){const el=$('#rBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
+  try{await rpc('pore_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_pct:row.pct,p_sec:row.sec,p_rare:row.rare,p_longest:row.longest});pending=null}
+  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pc.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;
+    if(/名字/.test(m))setTimeout(askNick,1500);return}
+  renderBoard(el)}
+function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
+  li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
+  li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
+  li.querySelector('small').textContent=`清除 ${r.pct}% · ${fmtSec(r.sec)}`+(r.rare!=null?` · 稀有 ${r.rare}`:'');li.querySelector('.sc').textContent=(+r.score).toLocaleString();
+  if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
+    b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('pore_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
+    li.querySelector('small').append(' ',b)}
+  return li}
+async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
+  try{d=await rpc('pore_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
+  el.innerHTML='';const y=d&&d.yesterday;
+  if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
+  const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人挑戰，你可以當第一名。</span>';el.append(li);return}
+  top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
+  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人挑戰`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
+$('#bDaily').onclick=()=>{const d=twNow(),mb=myBest();$('#dTitle').textContent=`今日挑戰 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`;
+  $('#dMine').innerHTML=mb?`<div><b>${(+mb.score).toLocaleString()}</b><span>你今天的最高分</span></div><div><b>${+mb.pct}%</b><span>那次的清除率</span></div>`:'<div><b>—</b><span>你今天還沒挑戰</span></div><div><b>每天換</b><span>午夜換新的臉</span></div>';
+  sheet('#shDaily');renderBoard($('#dBoard'))};
+$('#bDailyGo').onclick=()=>startDaily();
+
+/* ---------- collection ---------- */
+function plugSVG(k,lock){const sz=k.big?1.5:1,b=lock?'currentColor':k.body,c=lock?'currentColor':k.cap,top=k.id==='long'||k.big?12:k.id==='broken'?30:20,xs=k.id==='twin'?[25,39]:[32],fb=k.id==='rainbow'&&!lock?'url(#rb)':b;
+  let s=`<svg viewBox="0 0 64 64" aria-hidden="true"${lock?' opacity=".3"':''}>`;
+  if(k.id==='rainbow'&&!lock)s+='<defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b8b"/><stop offset=".33" stop-color="#ffd36b"/><stop offset=".66" stop-color="#7fe6c8"/><stop offset="1" stop-color="#8fa8ff"/></linearGradient></defs>';
+  if(k.rare&&!lock)s+=`<circle cx="32" cy="${top+6}" r="20" fill="${k.cap}" opacity=".2"/>`;
+  xs.forEach(x=>{s+=k.id==='curly'?`<path d="M${x} 58C${x-13} 48 ${x+13} 34 ${x} ${top+3}" stroke="${fb}" stroke-width="10" fill="none" stroke-linecap="round"/>`:`<rect x="${x-5*sz}" y="${top}" width="${10*sz}" height="${60-top}" rx="${5*sz}" fill="${fb}"/>`;
+    s+=k.id==='broken'?`<path d="M${x-5} ${top+3}l2.5-4 2.5 4 2.5-4 2.5 4" stroke="${c}" stroke-width="2" fill="none"/>`:k.id==='star'?`<path d="M${x} ${top-9}l3 6 6.5 1-4.7 4.4 1.2 6.4-6-3.2-6 3.2 1.2-6.4-4.7-4.4 6.5-1z" fill="${c}"/>`:`<ellipse cx="${x}" cy="${top+2}" rx="${6*sz}" ry="${4*sz}" fill="${c}"/>`});
+  if(k.id==='hair')s+=`<path d="M33 62C30 42 37 24 31 4" stroke="${lock?c:'#1a120d'}" stroke-width="1.5" fill="none"/>`;
+  if(k.id==='gold'&&!lock)s+='<path d="M50 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff1c2"/>';
+  return s+'</svg>'}
+function dexAdd(id,m){const e=dex[id];if(e){e.n++;e.best=Math.max(e.best,m)}else{dex[id]={n:1,best:m,t:Date.now()};const n=dexCount(),un=CLIENTS.find(c=>c.need===n);findQ.push([id,n,un]);if(un)renderClients();if(!findBusy)nextFind()}
+  try{localStorage.setItem('pc.dex',JSON.stringify(dex))}catch(err){}updDex()}
+function updDex(){$('#bDex').textContent=`圖鑑 ${dexCount()}/${KINDS.length}`}
+const findQ=[];let findBusy=false;
+function nextFind(){const it=findQ.shift(),el=$('#find');if(!it){findBusy=false;return}findBusy=true;const [id,num,un]=it,k=KIND[id];
+  el.innerHTML=`${plugSVG(k)}<div><small>新發現！圖鑑 ${num}/${KINDS.length}</small><b></b><span></span></div>`;el.querySelector('b').textContent=k.name;el.querySelector('span').textContent=k.desc;el.classList.add('on');
+  tone(660,660,.15,.12,'triangle');setTimeout(()=>tone(880,880,.15,.12,'triangle'),110);setTimeout(()=>tone(1320,1320,.4,.12,'triangle'),220);
+  if(un)setTimeout(()=>hint(`解鎖新客人：${un.name}！到上方換人`,3500),2700);
+  setTimeout(()=>{el.classList.remove('on');setTimeout(nextFind,400)},findQ.length>2?1400:2600)}
+function renderDex(){const n=dexCount();$('#dexSub').textContent=`已收集 ${n} / ${KINDS.length} 種。`+CLIENTS.filter(c=>c.need).map(c=>`收集 ${c.need} 種解鎖${c.name}${n>=c.need?'（已解鎖）':''}`).join('，')+'。';
+  $('#dexBar').style.width=n/KINDS.length*100+'%';
+  $('#dexGrid').innerHTML=KINDS.map(k=>{const e=dex[k.id];return e?`<div class="dx${k.rare?' rare':''}">${plugSVG(k)}<b>${k.name}</b><span>×${e.n} · 最長 ${e.best.toFixed(1)}mm</span><small>${k.desc}</small></div>`
+    :`<div class="dx lock">${plugSVG(k,1)}<b>？？？</b><small>${k.hint||(k.rare?'很稀有，多換幾位客人試試':'還沒遇到')}</small></div>`}).join('')}
+$('#bDex').onclick=()=>{renderDex();sheet('#shDex')};
+updDex();
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),orbit={th:0,ph:0,dist:10};
+const ptrs=new Map();let drag=null,hover=null,pinch=0;
+function hit(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);return ray.intersectObject(nose,false)[0]||null}
+function near(pt,rad){return plugs.filter(p=>p.state==='in'&&p.base.distanceTo(pt)<rad)}
+const stripBlocks=()=>strip&&strip.st!=='off';
+cv.addEventListener('pointerdown',e=>{audioInit();if(AC&&AC.state==='suspended')AC.resume();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size>=2||e.button===2||tool==='cam'){if(drag&&drag.mode==='tool')suckOn(false);drag={mode:'orbit'};pinch=0;return}
+  const h=hit(e);drag={mode:'tool',h,last:h?h.point.clone():null,lt:performance.now(),speed:0,y:e.clientY};
+  if(tool==='strip'){if(!strip&&h)makeStrip();else if(strip&&strip.st==='drying')hint('還沒乾，再等一下',1200);return}
+  if(stripBlocks()){hint('先把粉刺貼撕掉',1400);drag=null;return}
+  if(tool==='suck'&&h)suckOn(true);
+  if(tool==='tweez'&&h){const c=near(h.point,RAD.tweez+.04).sort((a,b)=>a.base.distanceTo(h.point)-b.base.distanceTo(h.point))[0];
+    if(!c)hint('這裡沒有粉刺',900);else if(c.ext<.25){hint('還太深，夾不到。先推出來一點',1500);noise(.05,260,4,.2)}else{c.state='pull';c.t=0;c.from=c.ext;if(c.rare||c.L>.27){c.slow=1;slow=.95;focus.copy(c.base)}noise(.18,300,1.5,.25,1200)}}});
+cv.addEventListener('pointermove',e=>{const prev=ptrs.get(e.pointerId);
+  if(drag&&drag.mode==='orbit'&&prev){const dx=e.clientX-prev.x,dy=e.clientY-prev.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size>=2){const [a,b]=[...ptrs.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)orbit.dist=Math.min(13,Math.max(6,orbit.dist*pinch/dd));pinch=dd;orbit.th-=dx*.0025;orbit.ph+=dy*.0025}
+    else{orbit.th-=dx*.005;orbit.ph+=dy*.005}
+    orbit.th=Math.max(-1,Math.min(1,orbit.th));orbit.ph=Math.max(-.7,Math.min(.7,orbit.ph));return}
+  if(prev)ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const h=hit(e);hover=h;
+  if(!drag||drag.mode!=='tool')return;
+  if(tool==='strip'&&strip&&strip.st==='ready'){const dy=drag.y-e.clientY;drag.y=e.clientY;if(dy>0)peelTo(strip.peel+dy/(stage.clientHeight*.45));return}
+  const now=performance.now(),dt=Math.max(1,now-drag.lt)/1000;
+  if(h&&drag.last){const dist=h.point.distanceTo(drag.last);drag.speed=drag.speed*.6+(dist/dt)*.4;if(tool==='towel'&&!stripBlocks()){warmth=Math.min(1,warmth+dist*.07);if(dist>.02)noise(.1,1500,.7,.05)}}
+  drag.h=h;drag.last=h?h.point.clone():null;drag.lt=now});
+function up(e){ptrs.delete(e.pointerId);if(!ptrs.size){if(drag&&drag.mode==='tool'&&tool==='suck')suckOn(false);drag=null;pinch=0}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',e=>{hover=null;if(e.pointerType==='mouse')up(e)});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();orbit.dist=Math.min(13,Math.max(6,orbit.dist*(1+e.deltaY*.001)))},{passive:false});
+
+/* ---------- finish / album ---------- */
+let finishing=0;
+$('#bFin').onclick=()=>{if(stripBlocks()){hint('先把粉刺貼撕掉',1400);return}finishing=.001;tone(880,880,.5,.08,'triangle');setTimeout(()=>tone(1175,1175,.6,.07,'triangle'),120)};
+function showResult(){const c=CLIENTS[S.client],pct=Math.round(st.removed/Math.max(1,st.total)*100),sec=Math.round((performance.now()-st.t0)/1000);
+  const sm=document.createElement('canvas');sm.width=480;sm.height=360;const g=sm.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W/4,H/3);g.fillStyle='#2b2421';g.fillRect(0,0,480,360);g.drawImage(cv,(W-s*4)/2,(H-s*3)/2,s*4,s*3,0,0,480,360);
+  const img=sm.toDataURL('image/jpeg',.82);$('#rImg').src=img;saveAlbum(img,`${c.name} · 清除 ${pct}%`);
+  $('#rTitle').textContent=pct===100?`${c.name}的鼻頭，全乾淨了`:`${c.name}的鼻頭清掉了 ${pct}%`;
+  $('#rSub').textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒 · 已存到相簿`;
+  $('#rStats').innerHTML=[[st.removed+' / '+st.total,'清出的粉刺'],[st.longest.toFixed(1)+' mm','最長的一根'],[st.rare,'稀有粉刺'],[st.strips,'撕了幾片粉刺貼']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#rBoardWrap').hidden=!daily;$('#bNext').textContent=daily?'再挑戰一次':'下一位客人';
+  if(daily){const sc=scoreOf(pct,sec);$('#rTitle').textContent=`今日挑戰 ${sc.total.toLocaleString()} 分`;
+    $('#rStats').innerHTML=[[pct+'%',`清除率 → ${sc.a} 分`],[st.rare,`稀有粉刺 → ${sc.b} 分`],[st.longest.toFixed(1)+' mm',`最長一根 → ${sc.c} 分`],[`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,pct===100?`速度獎勵 → ${sc.d} 分`:'全部清完才有速度獎勵']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+    lastResult=`毛孔小診所 每日挑戰 ${daily.key}｜${sc.total} 分｜清除 ${pct}%｜稀有 ${st.rare} 顆｜最長 ${st.longest.toFixed(1)}mm｜${Math.floor(sec/60)}分${sec%60}秒`;
+    submitScore({day:daily.key,score:sc.total,pct,sec,rare:st.rare,longest:+st.longest.toFixed(1)});sheet('#shRes');return}
+  lastResult=`毛孔小診所｜${c.name}｜清除 ${pct}%（${st.removed}/${st.total}）｜最長 ${st.longest.toFixed(1)}mm｜稀有 ${st.rare} 顆｜${Math.floor(sec/60)}分${sec%60}秒`;sheet('#shRes')}
+let lastResult='';
+$('#bCopy').onclick=async e=>{try{await navigator.clipboard.writeText(lastResult);e.target.textContent='已複製'}catch(err){e.target.textContent='無法複製'}setTimeout(()=>e.target.textContent='複製成績',1500)};
+$('#bNext').onclick=()=>{if(daily){startDaily();return}do{S.client=(S.client+1)%CLIENTS.length}while(locked(CLIENTS[S.client]));Object.assign(S,CLIENTS[S.client]);ls.set('pc.settings',S);newSession()};
+function saveAlbum(img,title){const a=ls.get('pc.album',[]);a.unshift({img,title,t:Date.now()});while(a.length>12)a.pop();
+  if(!ls.set('pc.album',a)){a.pop();ls.set('pc.album',a)}}
+function renderAlbum(){const a=ls.get('pc.album',[]),el=$('#albumGrid');el.innerHTML='';
+  if(!a.length){el.innerHTML='<div class="empty">還沒有照片。撕一片粉刺貼，或按「化妝水收尾」就會存一張。</div>';return}
+  const g=document.createElement('div');g.className='grid';a.forEach(x=>{const f=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');im.src=x.img;im.alt=x.title;const d=new Date(x.t);cap.textContent=`${x.title} · ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;f.append(im,cap);g.append(f)});el.append(g)}
+$('#bAlbum').onclick=()=>{renderAlbum();$('#bClear').textContent='全部刪除';sheet('#shAlbum')};
+$('#bClear').onclick=e=>{if(e.target.textContent==='全部刪除'){e.target.textContent='確定刪除？再按一次';return}ls.set('pc.album',[]);renderAlbum();e.target.textContent='全部刪除'};
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+let tPrev=performance.now(),fastT=0;
+function frame(now){const rdt=Math.min(.05,(now-tPrev)/1000);tPrev=now;slow=Math.max(0,slow-rdt);const dt=slow>0?rdt*.28:rdt;
+  const k5=Math.min(1,rdt*5);look.lerp(slow>0?focus:DEF_LOOK,k5);zoom+=((slow>0?.6:1)-zoom)*k5;
+  const fit=Math.max(1,.95/cam.aspect),D=orbit.dist*fit*zoom;cam.position.set(Math.sin(orbit.th)*Math.cos(orbit.ph),Math.sin(orbit.ph),Math.cos(orbit.th)*Math.cos(orbit.ph)).multiplyScalar(D).add(look);
+  if(shake>.001){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake*=Math.pow(.02,rdt)}cam.lookAt(look);
+  warmth=Math.max(0,warmth-dt*.012);skinMat.emissive.setRGB(.16*warmth,.04*warmth,.02*warmth);
+  const ease=1+warmth*1.6;
+  if(drag&&drag.mode==='tool'&&drag.h&&!stripBlocks()){
+    const pt=drag.h.point;
+    if(tool==='push'){const thr=8-S.strict*6.5;
+      if(drag.speed>thr){if(now-fastT>900){fastT=now;hint('太快了，慢一點推',900)}}
+      else near(pt,RAD.push).forEach(p=>{const f=1-p.base.distanceTo(pt)/RAD.push;p.ext+=dt*2.4*ease/p.hard*f;p.wob=1;sSquish(p.ext);if(!p.broke&&p.ext>.45&&p.hard>S.hard*1.1&&drag.speed>thr*.55&&Math.random()<dt*2.5)snap(p);else if(p.ext>=1)pop(p,'push');else setExt(p)})}
+    if(tool==='suck')near(pt,RAD.suck).forEach(p=>{const f=1-p.base.distanceTo(pt)/RAD.suck;p.ext+=dt*1.1*S.suck*ease/p.hard*f;p.wob=.6;if(p.ext>=1)pop(p,'suck');else setExt(p)});
+    drag.speed*=.9}
+  plugs.forEach(p=>{if(p.state==='pull'){const du=p.slow?.45:.22;p.t+=dt;p.ext=p.from+(1.3-p.from)*Math.min(1,p.t/du);p.wob=1;setExt(p);if(p.t>=du)pop(p,'pull')}
+    if(p.wob>0){p.wob=Math.max(0,p.wob-rdt*2.5);const w=Math.sin(now*.045+p.r*500)*p.wob;p.body.scale.x=p.body.scale.z=1-.2*p.wob+.08*w;p.cap.scale.set(1+.14*w,.6-.12*w,1+.14*w)}});
+  for(let i=0;i<PN;i++)if(pl[i]>0){pl[i]-=dt;pv[i].y-=9*dt;pp[i*3]+=pv[i].x*dt;pp[i*3+1]+=pv[i].y*dt;pp[i*3+2]+=pv[i].z*dt;if(pl[i]<=0)pp[i*3+1]=-99}
+  pg.attributes.position.needsUpdate=true;
+  const want=drag&&drag.mode==='tool'&&drag.h&&!stripBlocks()?PRESS[tool]:null;
+  if(want){if(!press)press={p:drag.h.point.clone(),r:want.r,h:0};press.p.lerp(drag.h.point,.5);press.r=want.r;press.h+=(want.h-press.h)*Math.min(1,rdt*14)}
+  else if(press){press.h*=Math.max(0,1-rdt*10);if(Math.abs(press.h)<.002){press=null;skinDirty=true}}
+  deform();
+  flyers=flyers.filter(p=>{p.t+=dt;p.vel.y-=11*dt;p.g.position.addScaledVector(p.vel,dt);p.g.rotateOnAxis(p.spin,dt*6);const o=Math.max(0,1-(p.t-.5)/.6);p.body.material.opacity=p.cap.material.opacity=o;if(o<=0){scene.remove(p.g);p.state='gone';return false}return true});
+  if(strip){strip.t+=dt;const m=strip.mesh.material;
+    if(strip.st==='drying'){m.opacity=.6+.35*Math.min(1,strip.t/3);const left=Math.ceil(3-strip.t);if(left>0)hintEl.textContent=`等它乾… ${left}`;else{strip.st='ready';hint('乾了！往上拖，撕下粉刺貼',0)}}
+    if(strip.st==='off'){m.opacity=Math.max(0,.95-strip.t*1.6);strip.mesh.position.y+=dt*3;plugs.forEach(p=>{if(p.state==='stuck'){p.g.position.y+=dt*3;[p.body.material,p.cap.material].forEach(x=>{x.transparent=true;x.opacity=m.opacity})}});
+      if(m.opacity<=0){scene.remove(strip.mesh);plugs.forEach(p=>{if(p.state==='stuck'){scene.remove(p.g);p.state='gone'}});strip=null;setTimeout(()=>hintEl.style.opacity=0,2500)}}}
+  if(finishing){finishing+=dt;warmth=Math.max(0,warmth-dt);plugs.forEach(p=>{if(p.state!=='in'&&p.state!=='pull'){p.disc.material.opacity=Math.max(.06,p.disc.material.opacity-dt*.4);p.disc.material.color.lerp(new THREE.Color(0x6b3a30),dt)}});
+    if(finishing>1.2){finishing=0;renderer.render(scene,cam);showResult()}}
+  const h=drag&&drag.mode==='tool'?drag.h:hover;
+  if(h&&RAD[tool]&&!stripBlocks()){const n=h.face.normal;ring.visible=true;ring.position.copy(h.point).addScaledVector(n,.01);ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);ring.scale.setScalar(RAD[tool]);ring.material.color.set(tool==='towel'?0xffb36b:tool==='suck'?0x7fd8ff:0xffffff)}else ring.visible=false;
+  if(now%250<20){$('#warmBar').style.width=warmth*100+'%';if(daily&&!finishing)hud()}
+  if(rainbowMats.length)rainbowMats.forEach((m,i)=>m.color.setHSL((now/1600+i*.37)%1,.85,.66));
+  renderer.render(scene,cam);requestAnimationFrame(frame)}
+resize();newSession();requestAnimationFrame(frame);
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "毛孔小診所",
+  "short_name": "毛孔小診所",
+  "description": "3D 清粉刺小遊戲：熱毛巾、推棒、夾子、粉刺貼，每天一張新的臉，和大家比分數。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cdeee2",
+  "theme_color": "#cdeee2",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

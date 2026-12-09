@@ -6,4 +6,5 @@ fail=0
 echo "$changed" | grep -q '^life/' && { node life/_dev/tests/life.js || fail=1; }
 echo "$changed" | grep -q '^football/' && { node football/_dev/test/run.js 12 || fail=1; }
 echo "$changed" | grep -q '^town/' && { node town/_dev/tools/town-test.mjs || fail=1; }
+echo "$changed" | grep -q '^pore/' && { node pore/_dev/test.mjs || fail=1; }
 exit $fail
