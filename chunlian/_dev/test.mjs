@@ -17,6 +17,7 @@ check(/'pg\.nick'/.test(html)&&/'pg\.dev'/.test(html),"暱稱／裝置要用全�
 const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");check(/supabase/.test(sw)&&/hanzi\.json/.test(sw),"sw.js 不能快取排行榜，且要快取 hanzi.json");
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","sw.js","hanzi.json","ARPHICPL.TXT"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);
 check(/ARPHICPL\.TXT/.test(html),"授權頁要連到 ARPHICPL.TXT");
+check(/const viewLeave=to=>\{m1Reset\(\);/.test(html)&&/\$\('#m1Start'\)\.onclick=\(\)=>\{ls\.set\('cl\.m1',W1\);draftClear\(\);/.test(html),"離開成品頁要清空手寫狀態、開始寫新的要清掉草稿");
 
 // ---- 跑核心 ----
 const core=(html.match(/<script id="core">([\s\S]*?)<\/script>/)||[])[1];

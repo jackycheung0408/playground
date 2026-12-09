@@ -69,6 +69,13 @@ canvas{display:block;max-width:100%}
 .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 #padCv,#trCv{touch-action:none;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .szbox{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);width:100%;justify-content:center}.szbox input{flex:1;max-width:160px;accent-color:var(--gold)}#padDemo{width:160px;height:48px;border-radius:6px}
+.resume{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 3px 0 #3b0507}
+.resume[hidden]{display:none}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.work{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;text-align:center;font-size:13px}
+.work img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:#f4ead8}
+.work b{font-size:14px;line-height:1.3}.work small{color:var(--mut);font-size:11px}
+.work .row .btn{min-height:32px;padding:2px 6px;font-size:13px}
 .prog{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .prog i{width:26px;height:26px;border-radius:5px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-style:normal;font-size:15px;display:grid;place-items:center;cursor:pointer}
 .prog i.on{border-color:var(--gold);background:rgba(240,194,74,.25)}
@@ -148,6 +155,7 @@ details[open] summary{margin-bottom:8px}
 <!-- 手寫：設定 -->
 <section class="scr" id="m1">
   <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>手寫春聯</h2><span class="tsp"></span></div>
+  <div class="resume" id="m1Resume" hidden><b id="m1ResumeT">上次寫到一半</b><div class="row"><button class="btn main sm" id="m1Cont">繼續上次</button><button class="btn sm" id="m1New">寫新的</button></div></div>
   <p class="lbl">要寫什麼？</p>
   <div class="chips" id="m1Fmt"></div>
   <p class="lbl">字帖（打你想寫的字，寫的時候會淡淡墊在底下；也可以不照著寫）</p>
@@ -157,8 +165,9 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="m1Paper"></div>
   <p class="lbl">墨色</p>
   <div class="chips" id="m1Ink"></div>
-  <div style="flex:1"></div>
-  <button class="btn main" id="m1Start">開始寫</button>
+  <button class="btn main" id="m1Start">開始寫新的一副</button>
+  <p class="lbl" id="m1WorksL">我的作品（存在這台裝置）</p>
+  <div class="works" id="m1Works"></div>
 </section>
 
 <!-- 手寫：寫字板 -->
@@ -182,7 +191,8 @@ details[open] summary{margin-bottom:8px}
   <div class="cvwrap"><canvas id="viewCv"></canvas></div>
   <div class="row"><button class="btn main" id="viewSave">存圖</button><button class="btn" id="viewShare">分享</button></div>
   <button class="btn" id="viewPrint">下載列印版（每張分開、實際尺寸）</button>
-  <div class="row"><button class="btn sm" id="viewEdit">回去改</button><button class="btn sm" data-go="home">回首頁</button></div>
+  <div class="row"><button class="btn sm" id="viewEdit">回去改</button><button class="btn sm" id="viewHome">回首頁</button></div>
+  <p class="note" id="viewSaved"></p>
 </section>
 
 <!-- 選字生成 -->
@@ -566,18 +576,45 @@ function fitCanvas(cv,w,h){cv.width=w;cv.height=h;cv.style.width='100%';cv.style
 /* ---------- 玩法一：手寫春聯 ---------- */
 const FMTS=[{id:'fu',label:'斗方 1 字'},{id:'top',label:'橫批 4 字'},{id:'five',label:'五言春聯'},{id:'seven',label:'七言春聯'}];
 const W1=ls.get('cl.m1',{fmt:'seven',paper:'flake',ink:'black',guide:true,pi:0});
-let M1={texts:{},hand:{},order:[],idx:0};
+let M1={texts:{},hand:{},order:[],idx:0,fmt:null,workId:null};
+function m1Reset(){Object.assign(M1,{texts:m1Defaults(),hand:{},order:[],idx:0,fmt:null,workId:null});pad.strokes=[];pad.dirty=true}
+function m1Order(){M1.order=[];for(const [k,label,n] of m1Parts())for(let i=0;i<n;i++)M1.order.push({k,label,i,n,key:k+i});M1.fmt=W1.fmt;M1.idx=Math.max(0,Math.min(M1.idx,M1.order.length-1))}
+/* 草稿與作品集（localStorage）：筆畫陣列另存筆粗 sz */
+const serHand=h=>Object.fromEntries(Object.entries(h).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(st=>({sz:st.sz,p:st}))}]));
+const deHand=h=>Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(o=>{const a=o.p.slice();a.sz=o.sz;return a})}]));
+const m1Snap=()=>({fmt:W1.fmt,paper:W1.paper,ink:W1.ink,texts:{...M1.texts},hand:serHand(M1.hand),idx:M1.idx,workId:M1.workId});
+function m1Apply(d){Object.assign(W1,{fmt:d.fmt,paper:d.paper,ink:d.ink});Object.assign(M1,{texts:{...d.texts},hand:deHand(d.hand),idx:d.idx||0,workId:d.workId||null});m1Order()}
+function draftSave(){if(Object.keys(M1.hand).length)ls.set('cl.draft',m1Snap());else localStorage.removeItem('cl.draft')}
+function draftClear(){try{localStorage.removeItem('cl.draft')}catch(e){}}
+const FMT_NAME={fu:'斗方',top:'橫批',five:'五言春聯',seven:'七言春聯'};
+function workTitle(w){return w.fmt==='fu'?(w.texts.fu||'斗方'):(w.texts.top||FMT_NAME[w.fmt])}
+function worksGet(){return ls.get('cl.works',[])}
+function worksSet(list){try{localStorage.setItem('cl.works',JSON.stringify(list));return true}catch(e){toast('這台裝置空間不夠，作品沒存到；刪幾件舊作品再試','bad');return false}}
+function workSave(thumb){const list=worksGet(),w={...m1Snap(),id:M1.workId||('w'+Date.now().toString(36)),t:Date.now(),thumb};delete w.workId;delete w.idx;
+  const i=list.findIndex(x=>x.id===w.id);if(i>=0)list.splice(i,1);list.unshift(w);if(list.length>40)list.length=40;
+  if(worksSet(list)){M1.workId=w.id;draftClear();$('#viewSaved').textContent='已存進「我的作品」（手寫春聯頁最下面）'}}
+function worksRender(){const list=worksGet(),el=$('#m1Works');el.innerHTML='';$('#m1WorksL').hidden=!list.length;
+  list.forEach(w=>{const d=new Date(w.t),c=document.createElement('div');c.className='work';
+    c.innerHTML='<img alt=""><b></b><small></small><div class="row"><button class="btn">打開</button><button class="btn">刪除</button></div>';
+    c.querySelector('img').src=w.thumb||'';c.querySelector('b').textContent=workTitle(w);c.querySelector('small').textContent=`${FMT_NAME[w.fmt]} · ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const [o,x]=c.querySelectorAll('button');o.setAttribute('aria-label','打開 '+workTitle(w));x.setAttribute('aria-label','刪除 '+workTitle(w));
+    o.onclick=()=>{m1Apply({...w,workId:w.id,idx:0});VIEW.mode='door';VIEW.save=false;$('#viewSaved').textContent='';show('view')};
+    x.onclick=()=>{if(!confirm(`刪除「${workTitle(w)}」？刪了就找不回來。`))return;worksSet(worksGet().filter(y=>y.id!==w.id));worksRender()};el.append(c)})}
+function resumeRender(){const d=ls.get('cl.draft',null),el=$('#m1Resume');if(!d||!d.hand||!Object.keys(d.hand).length){el.hidden=true;return}
+  const tot=d.fmt==='fu'?1:d.fmt==='top'?4:d.fmt==='five'?14:18;$('#m1ResumeT').textContent=`${d.workId?'上次改到一半':'上次寫到一半'}：${FMT_NAME[d.fmt]}，已寫 ${Object.keys(d.hand).length}／${tot} 字`;el.hidden=false}
+
 function m1Parts(){return W1.fmt==='fu'?[['fu','斗方',1]]:W1.fmt==='top'?[['top','橫批',4]]:[['up','上聯',W1.fmt==='five'?5:7],['down','下聯',W1.fmt==='five'?5:7],['top','橫批',4]]}
 function m1Defaults(){const list=W1.fmt==='five'?PRESETS5:PRESETS,p=list[W1.pi%list.length];return {up:p.up,down:p.down,top:p.top,fu:p.fu||'福'}}
 function m1Render(){chips($('#m1Fmt'),FMTS,W1.fmt,v=>{W1.fmt=v;W1.pi=0;M1.texts=m1Defaults();m1Render()});
   const el=$('#m1Texts');el.innerHTML='';for(const [k,label,n] of m1Parts()){const l=document.createElement('label');l.className='inrow';l.innerHTML=`<span>${label}</span><input type="text" maxlength="${n}" placeholder="${n} 個字">`;const inp=l.querySelector('input');inp.value=(M1.texts[k]||'').slice(0,n);inp.oninput=()=>M1.texts[k]=inp.value;el.append(l)}
   chips($('#m1Paper'),PAPERS,W1.paper,v=>W1.paper=v);chips($('#m1Ink'),INKS,W1.ink,v=>W1.ink=v);
   $('#m1Guide').textContent='底稿：'+(W1.guide?'開':'關');$('#m1Guide').setAttribute('aria-pressed',W1.guide)}
-SCREENS.m1=()=>{if(!M1.texts.top)M1.texts=m1Defaults();m1Render()};
+SCREENS.m1=()=>{if(!M1.texts.top)M1.texts=m1Defaults();m1Render();resumeRender();worksRender()};
+$('#m1Cont').onclick=()=>{const d=ls.get('cl.draft',null);if(!d)return;m1Apply(d);show('pad');padOpen()};
+$('#m1New').onclick=()=>{draftClear();m1Reset();m1Render();resumeRender();toast('好，重新寫一副')};
 $('#m1Shuffle').onclick=()=>{W1.pi++;M1.texts=m1Defaults();m1Render()};
 $('#m1Guide').onclick=()=>{W1.guide=!W1.guide;m1Render()};
-$('#m1Start').onclick=()=>{ls.set('cl.m1',W1);if(M1.fmt!==W1.fmt){M1.hand={};M1.idx=0;M1.fmt=W1.fmt}M1.order=[];for(const [k,label,n] of m1Parts())for(let i=0;i<n;i++)M1.order.push({k,label,i,n,key:k+i});
-  M1.idx=Math.min(M1.idx,M1.order.length-1);if(M1.idx<0)M1.idx=0;show('pad');padOpen()};
+$('#m1Start').onclick=()=>{ls.set('cl.m1',W1);draftClear();Object.assign(M1,{hand:{},idx:0,workId:null});m1Order();show('pad');padOpen()};
 
 // 寫字板
 const pad={cv:$('#padCv'),strokes:[],cur:null,size:ls.get('cl.brush',.075),base:null};
@@ -600,7 +637,7 @@ function padPreview(){const c=$('#padDemo'),x=c.getContext('2d'),W=c.width,H=c.h
   brushStroke(L,line([W*.08,H*.45],[W*.55,H*.4],260,150),{size:sz,color:inkFill(L,ink,0,0,W),seed:3});compositeInk(x,TMP,{bleed:ink.bleed});
   const L2=inkLayer(W,H);brushStroke(L2,line([W*.86,H*.15],[W*.62,H*.85],200,120),{size:sz,color:inkFill(L2,ink,0,0,W),seed:5});compositeInk(x,TMP,{bleed:ink.bleed})}
 $('#padSize').addEventListener('input',e=>{pad.size=+e.target.value;ls.set('cl.brush',pad.size);padPreview()});
-function padSave(){const it=padItem();if(pad.strokes.length)M1.hand[it.key]={strokes:pad.strokes.slice(),size:pad.size,seed:5};else delete M1.hand[it.key]}
+function padSave(){const it=padItem();if(!it)return;if(pad.strokes.length)M1.hand[it.key]={strokes:pad.strokes.slice(),size:pad.size,seed:5};else delete M1.hand[it.key];draftSave()}
 function padLoad(){const h=M1.hand[padItem().key];pad.strokes=h?h.strokes.slice():[];pad.dirty=true}
 function padOpen(){padLayout();padLoad();const it=padItem();$('#padTitle').textContent=`${it.label} 第 ${it.i+1}／${it.n} 字`+(guideChar()?`「${guideChar()}」`:'');
   $('#padSize').value=pad.size;padPreview();
@@ -618,7 +655,7 @@ pad.cv.addEventListener('pointerup',padUp);pad.cv.addEventListener('pointercance
 $('#padUndo').onclick=()=>{pad.strokes.pop();pad.dirty=true;padDraw();padSave()};
 $('#padClear').onclick=()=>{pad.strokes=[];pad.dirty=true;padDraw();padSave()};
 $('#padPrev').onclick=()=>{padSave();if(M1.idx>0){M1.idx--;padOpen()}};
-$('#padNext').onclick=()=>{padSave();if(M1.idx<M1.order.length-1){M1.idx++;padOpen()}else{VIEW.from='m1';show('view')}};
+$('#padNext').onclick=()=>{padSave();if(M1.idx<M1.order.length-1){M1.idx++;padOpen()}else{VIEW.from='m1';VIEW.mode='door';VIEW.save=true;$('#viewSaved').textContent='';show('view')}};
 $('#padBack').onclick=()=>{padSave();show('m1')};
 addEventListener('resize',()=>{if($('#pad').classList.contains('on')){padLayout();pad.dirty=true;padBg()}});
 
@@ -634,8 +671,11 @@ SCREENS.view=async()=>{chips($('#viewMode'),[{id:'door',label:'貼在門口'},{i
 async function viewDraw(){const cv=$('#viewCv'),W=1080,H=1350;fitCanvas(cv,W,H);const ctx=cv.getContext('2d');ctx.fillStyle='#f4ead8';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#8a5a3a';ctx.font='40px "LXGW WenKai TC"';ctx.textAlign='center';ctx.fillText('磨墨中…',W/2,H/2);
   const P=await m1Pieces(150);if(VIEW.mode==='door')drawDoor(ctx,W,H,P);else drawFlat(ctx,W,H,P);
-  ctx.fillStyle=VIEW.mode==='door'?'rgba(60,30,20,.55)':'rgba(120,70,40,.6)';ctx.font='28px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖 · 我親手寫的',W-28,H-24)}
-$('#viewBack').onclick=()=>show('pad');$('#viewEdit').onclick=()=>show('pad');
+  ctx.fillStyle=VIEW.mode==='door'?'rgba(60,30,20,.55)':'rgba(120,70,40,.6)';ctx.font='28px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖 · 我親手寫的',W-28,H-24);
+  if(VIEW.save){VIEW.save=false;const t=document.createElement('canvas');t.width=216;t.height=270;t.getContext('2d').drawImage(cv,0,0,216,270);workSave(t.toDataURL('image/jpeg',.72))}}
+// 離開成品頁＝這副已存進作品集，手寫狀態清乾淨；要改就按「回去改」
+const viewLeave=to=>{m1Reset();show(to)};
+$('#viewBack').onclick=()=>viewLeave('m1');$('#viewHome').onclick=()=>viewLeave('home');$('#viewEdit').onclick=()=>{m1Order();show('pad');padOpen()};
 $('#viewSave').onclick=()=>saveCanvas($('#viewCv'),'我的春聯');$('#viewShare').onclick=()=>shareCanvas($('#viewCv'),'我的春聯','我親手寫的春聯，新年快樂！');
 
 /* ---------- 玩法二：選字生成 ---------- */
