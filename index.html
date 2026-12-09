@@ -63,9 +63,16 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
   text-decoration:none;color:inherit;transition:none}
 .game:hover,.game:focus-visible,.game.pick{transform:translateY(-4px);border-color:var(--c);box-shadow:6px 6px 0 var(--c);outline:none}
 .game.fb{--c:var(--fb)} .game.town{--c:var(--town)} .game.chord{--c:var(--chord)} .game.pore{--c:var(--pore)} .game.bento{--c:var(--bento)} .game.fish{--c:var(--fish)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:14px var(--body);color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:0;padding:4px 12px;cursor:pointer}
+.filters button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--life);outline-offset:3px}
+.badge{position:absolute;top:8px;right:10px;font-size:11px;background:var(--panel);color:var(--c);padding:0 6px}
+.game[hidden]{display:none}
 .screen{aspect-ratio:16/9;max-width:100%;border-radius:0;background:var(--c);display:grid;place-items:center;
   font-family:var(--pixel);font-size:44px;color:var(--panel);position:relative;overflow:hidden}
 .screen .key{position:absolute;top:8px;left:10px;font-size:11px;opacity:.85}
+.screen .badge{opacity:1}
 .game h2{margin:0;font-size:22px;font-weight:400;}
 .game .tag{font-family:var(--pixel);font-size:11px;letter-spacing:0;color:var(--c)}
 .game p{margin:6px 0 0;color:var(--muted);font-size:16.5px}
@@ -90,88 +97,16 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">JACKY'S · INSERT COIN · 8 MACHINES</div>
+    <div class="eyebrow">JACKY'S · INSERT COIN · <span id="count">7</span> MACHINES</div>
     <h1><span class="px">Playground</span></h1>
-    <p class="lede">三款模擬遊戲、一台清粉刺診所、一盒每日便當謎題、一攤夜市撈金魚，加一個樂團和弦譜，手機打開就能用，不用下載。挑一台機台，或讓命運幫你選。</p>
+    <p class="lede">Jacky 做的小遊戲和工具，手機打開就能用，不用下載。挑一台機台，或讓命運幫你選。</p>
     <div class="actions">
       <button id="random" type="button">隨機來一款</button>
-      <span class="hint">鍵盤按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>7</kbd> <kbd>8</kbd> 直接打開</span>
     </div>
   </header>
 
-  <main class="grid">
-    <a class="game" href="life/">
-      <div class="screen"><span class="key">1P</span>LIFE</div>
-      <div>
-        <div class="tag">人生 · 單人</div>
-        <h2>人生模擬器</h2>
-        <p>按下出生，隨機成為世界上某個嬰兒，或活一次台灣人生。依真實統計，每個人的一生都不一樣。</p>
-        <ul class="chips"><li>聯考</li><li>當兵</li><li>北漂</li><li>房價</li><li>長照</li></ul>
-      </div>
-      <div class="play"><span>PLAY</span><span>▶</span></div>
-    </a>
-
-    <a class="game fb" href="football/">
-      <div class="screen"><span class="key">2P</span>FB</div>
-      <div>
-        <div class="tag">足球 · 單人</div>
-        <h2>足球員模擬器</h2>
-        <p>從街頭踢球的孩子開始，一路踢到退休後的人生。每一季的選擇都由你決定。</p>
-        <ul class="chips"><li>青訓</li><li>轉會</li><li>國家隊</li><li>世界盃</li></ul>
-      </div>
-      <div class="play"><span>PLAY</span><span>▶</span></div>
-    </a>
-
-    <a class="game town" href="town/">
-      <div class="screen"><span class="key">3P</span>PIG</div>
-      <div>
-        <div class="tag">小鎮 · 和朋友一起</div>
-        <h2>小豬鎮</h2>
-        <p>和朋友住在同一個像素小鎮，照顧自己吃飯睡覺洗澡，也能去朋友家串門子。</p>
-        <ul class="chips"><li>幫忙</li><li>送禮</li><li>惡作劇</li><li>扁他一頓</li></ul>
-      </div>
-      <div class="play"><span>PLAY</span><span>▶</span></div>
-    </a>
-    <a class="game chord" href="chordbook/#/">
-      <div class="screen"><span class="key">4P</span>CHORD</div>
-      <div>
-        <div class="tag">樂團 · 工具</div>
-        <h2>和弦室 ChordRoom</h2>
-        <p>樂團的共用和弦譜，團員一起找譜、改譜，練團時直接打開看。</p>
-        <ul class="chips"><li>找譜</li><li>移調</li><li>看指型</li><li>一起改譜</li></ul>
-      </div>
-      <div class="play"><span>OPEN</span><span>▶</span></div>
-    </a>
-    <a class="game pore" href="pore/">
-      <div class="screen"><span class="key">5P</span>PORE</div>
-      <div>
-        <div class="tag">療癒 · 單人 · 每日排行</div>
-        <h2>毛孔小診所</h2>
-        <p>用熱毛巾、推棒、夾子和粉刺貼，把客人鼻頭的粉刺一顆顆清出來。每天一張新的臉，和大家比分數。</p>
-        <ul class="chips"><li>3D</li><li>粉刺圖鑑</li><li>每日挑戰</li><li>粉刺貼</li></ul>
-      </div>
-      <div class="play"><span>PLAY</span><span>▶</span></div>
-    </a>
-    <a class="game bento" href="bento/">
-      <div class="screen"><span class="key">7P</span>BENTO</div>
-      <div>
-        <div class="tag">益智 · 每日一題 · 每日排行</div>
-        <h2>今日便當</h2>
-        <p>把形狀不一的配菜拖進便當格、點一下轉個方向，全部塞滿就完成。每天一盒新便當，星期一最簡單、星期日最難。</p>
-        <ul class="chips"><li>拼圖</li><li>每日挑戰</li><li>分享成績</li><li>練習模式</li></ul>
-      </div>
-      <div class="play"><span>PLAY</span><span>▶</span></div>
-    </a>
-    <a class="game fish" href="goldfish/">
-      <div class="screen"><span class="key">8P</span>FISH</div>
-      <div>
-        <div class="tag">街機 · 單人 · 每日排行</div>
-        <h2>夜市撈撈樂</h2>
-        <p>按住放下紙網、放開撈起，90 秒內撈越多分越高。紙網會破，金鱗魚要搶，烏龜會來啃網。</p>
-        <ul class="chips"><li>90 秒</li><li>單手</li><li>每日挑戰</li><li>連擊</li></ul>
-      </div>
-      <div class="play"><span>PLAY</span><span>▶</span></div>
-    </a>
+  <nav class="filters" id="filters" aria-label="分類"></nav>
+  <main class="grid" id="grid">
   </main>
 
   <details class="tip">
@@ -188,13 +123,33 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 </div>
 
 <script>
-const games=[...document.querySelectorAll('.game')];
+const grid=document.getElementById('grid'),bar=document.getElementById('filters');
+let games=[];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isNew=g=>(Date.now()-new Date(g.added+'T00:00:00+08:00'))/864e5<=14;
 const go=g=>g.click();
+fetch('games.json').then(r=>r.json()).then(list=>{
+  list.sort((a,b)=>(isNew(b)-isNew(a))||(b.added>a.added?1:b.added<a.added?-1:0));
+  grid.innerHTML=list.map(g=>`<a class="game ${esc(g.color)}" href="${esc(g.href)}" data-cat="${esc(g.cat)}">
+    <div class="screen">${isNew(g)?'<span class="badge">NEW</span>':''}${esc(g.code)}</div>
+    <div><div class="tag">${esc(g.tag)}</div><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p>
+    <ul class="chips">${g.chips.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
+    <div class="play"><span>${esc(g.cta)}</span><span>▶</span></div></a>`).join('');
+  games=[...grid.querySelectorAll('.game')];
+  document.getElementById('count').textContent=games.length;
+  const cats=['全部',...new Set(list.map(g=>g.cat))];
+  bar.innerHTML=cats.map((c,i)=>`<button type="button" aria-pressed="${i==0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  bar.hidden=cats.length<3;
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    games.forEach(g=>g.hidden=b.dataset.c!=='全部'&&g.dataset.cat!==b.dataset.c)});
+}).catch(()=>{grid.innerHTML='<p>載入失敗，請重新整理。</p>'});
 document.getElementById('random').addEventListener('click',()=>{
+  const pool=games.filter(g=>!g.hidden);if(!pool.length)return;
   let i=0;const n=9+Math.floor(Math.random()*3);
   const t=setInterval(()=>{
     games.forEach(g=>g.classList.remove('pick'));
-    const g=games[i%games.length];g.classList.add('pick');
+    const g=pool[i%pool.length];g.classList.add('pick');
     if(++i>n){clearInterval(t);setTimeout(()=>{g.classList.remove('pick');go(g)},450)}
   },90);
 });
@@ -204,7 +159,6 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
   const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('acct'));const g=getSelection();g.removeAllRanges();g.addRange(r)};
   (navigator.clipboard?navigator.clipboard.writeText(t).then(ok,sel):Promise.reject()).catch(sel);
 });
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||!/^[1-9]$/.test(e.key))return;const g=games.find(g=>g.querySelector('.key').textContent===e.key+'P');if(g)go(g)});
 </script>
 </body>
 </html>
