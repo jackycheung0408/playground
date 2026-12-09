@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>手搖大亨</title>
+<meta name="description" content="開一家手搖飲料店：選地段、自己調配方、請員工、跟街上的對手拚雜誌排名。手機打開就能玩。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ff9a6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="手搖大亨">
+<meta property="og:title" content="手搖大亨｜Playground">
+<meta property="og:description" content="開一家手搖飲料店：選地段、自己調配方、請員工、跟對手拚雜誌排名。">
+<meta property="og:image" content="https://jackycheung0408.github.io/playground/boba/icon-512.png">
+<style>
+:root{--bg:#ffe6cf;--paper:#fff7ee;--ink:#5a2e1a;--mute:#9a6b52;--line:#f2b48a;--hot:#ff7a59;--pink:#ff8fb1;--ok:#3fb37f;--bad:#e5484d;--gold:#ffb627;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a2218;font-family:var(--sans);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:relative;max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;
+  background:var(--bg) radial-gradient(circle at 10px 10px,#ffd7b5 2.5px,transparent 3px) 0 0/22px 22px;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* 頂欄 */
+#hud{display:flex;align-items:stretch;gap:6px;padding:6px 8px;background:linear-gradient(#ffc9a3,#ffb088);border-bottom:3px solid #e88a5c;flex:none}
+.cal{width:52px;border-radius:10px;background:#fff;border:2px solid #e88a5c;text-align:center;line-height:1.05;padding:3px 0}
+.cal b{display:block;font-size:20px;color:var(--hot)}.cal small{font-size:10px;color:var(--mute)}
+.clock{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.clock .t{font-size:19px;font-weight:800;letter-spacing:.5px}.clock .d{font-size:11px;color:#7a4a32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;min-width:0}
+.money .c{font-weight:800;font-size:15px;background:#3b2417;color:#9cff8a;border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace}
+.money .c.neg{color:#ff8a8a}
+.rate{display:flex;align-items:center;gap:4px;font-size:10px;color:#7a4a32}
+.bar{width:64px;height:7px;border-radius:4px;background:#fff;overflow:hidden;border:1px solid #e88a5c}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5f6d,#ffc371)}
+/* 街景 */
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#street{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#inside{position:absolute;right:6px;top:6px;width:47%;border-radius:8px;overflow:hidden;border:2px solid #6b84c9;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#inside .ttl{font-size:10.5px;background:#6b84c9;color:#fff;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+#inside canvas{display:block;width:100%;height:auto}
+#speed{position:absolute;left:6px;bottom:6px;display:flex;gap:4px}
+#speed button{min-width:40px;height:34px;border-radius:9px;border:2px solid #c06a3e;background:#fff3e6;font-weight:800;font-size:13px;padding:0 6px}
+#speed button.on{background:var(--hot);color:#fff}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:none;width:92%;align-items:center}
+#toast div{background:rgba(59,36,23,.88);color:#fff;font-size:12.5px;padding:5px 10px;border-radius:14px;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+#goal{position:absolute;left:6px;top:6px;font-size:10.5px;background:rgba(255,247,238,.9);border:2px solid var(--line);border-radius:8px;padding:2px 6px;max-width:48%}
+/* 底部選單 */
+#nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:linear-gradient(#ffb088,#ff9a6b);border-top:3px solid #e07a4c;flex:none}
+#nav button{border:0;border-radius:12px;background:#fff3e6;padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;font-size:11.5px;font-weight:800;box-shadow:0 3px 0 #d0693d}
+#nav button span{font-size:22px;line-height:1.1}
+#nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #d0693d}
+#nav button.dot::after{content:"";position:absolute;margin:-2px 0 0 26px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+/* 面板 */
+.sheet{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--paper);animation:up .18s}
+@keyframes up{from{transform:translateY(16px);opacity:.4}}
+.sheet>header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(#ffb088,#ff9a6b);color:#fff;flex:none;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.sheet>header h2{margin:0;font-size:19px;flex:1;text-shadow:0 2px 0 #c0562c}
+.sheet>header .x{width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.25);color:#fff;font-size:18px;font-weight:800}
+.tabs{display:flex;gap:4px;padding:8px 10px 0;flex:none;overflow-x:auto}
+.tabs button{border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:#ffe9d6;padding:6px 12px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.tabs button.on{background:#fff;color:var(--hot)}
+.body{flex:1;overflow-y:auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);background:#fff;-webkit-overflow-scrolling:touch}
+.card{border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fffaf4}
+.row{display:flex;align-items:center;gap:8px}.row>.btn{white-space:nowrap;flex:none}.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:12.5px}.small{font-size:12px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:var(--hot);color:#fff;box-shadow:0 3px 0 #c0562c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c0562c}
+.btn.sec{background:#fff0e2;color:var(--ink);box-shadow:0 3px 0 #e2a57e;border:2px solid var(--line)}
+.btn.ok{background:var(--ok);box-shadow:0 3px 0 #2a8a5e}.btn.bad{background:var(--bad);box-shadow:0 3px 0 #a8282d}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.big{width:100%;padding:12px;font-size:17px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#ffe1cc;color:#a24d25;font-weight:700}
+.pill.g{background:#d8f5e6;color:#1f7a52}.pill.r{background:#ffe0e0;color:#b3262b}.pill.b{background:#e0e8ff;color:#3d55a8}
+h3{margin:4px 0 8px;font-size:15.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px}.kv b{text-align:right}
+.hearts{letter-spacing:-1px;color:#ff5f7e;font-size:13px}.hearts .e{color:#f3cbd3}.hearts.up{color:#ff9d00}
+.pbar{height:8px;border-radius:5px;background:#f6e2d2;overflow:hidden}.pbar i{display:block;height:100%;background:var(--hot)}
+.pbar.blue i{background:#6b84c9}.pbar.green i{background:var(--ok)}
+/* 調配 */
+.slots{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.slot{width:56px;height:62px;border-radius:12px;border:2px dashed #e9a47c;background:#fff4ea;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;padding:2px;text-align:center;line-height:1.15}
+.slot.f{border-style:solid;background:#fff}.slot i{width:26px;height:26px;border-radius:50%;margin-bottom:3px;border:2px solid rgba(0,0,0,.12)}
+.slot.tea{border-color:#7fb35a}.slot.base{border-color:#6b9fd1}
+.ings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ing{border:2px solid var(--line);border-radius:10px;background:#fff;padding:5px 2px;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;position:relative}
+.ing i{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.12);margin-bottom:2px}
+.ing.on{border-color:var(--hot);background:#fff0e6}.ing.lock{opacity:.4}
+.ing small{position:absolute;top:1px;right:3px;font-size:9px;color:var(--mute)}
+.info{background:#fff4df;border:2px solid #ffd28a;border-radius:10px;padding:7px 9px;font-size:12.5px;min-height:44px;margin:8px 0}
+.choice{display:flex;flex-wrap:wrap;gap:6px}.choice button{border:2px solid var(--line);border-radius:18px;background:#fff;padding:5px 11px;font-size:13px;font-weight:700}
+.choice button.on{background:var(--hot);color:#fff;border-color:var(--hot)}.choice button.lock{opacity:.45}
+.step{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:13.5px}
+.step .lab{width:66px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step button{width:32px;height:30px;border-radius:8px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:16px}
+.step .v{width:44px;text-align:center;font-weight:800}
+.step input[type=range]{flex:1;accent-color:var(--hot)}
+.taste{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:8px 0}
+.taste div{border-radius:10px;padding:5px 0;font-size:11px;font-weight:700;color:#fff}.taste b{display:block;font-size:18px}
+.testers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.tester{border:2px solid var(--line);border-radius:12px;padding:6px;display:flex;gap:6px;align-items:center;background:#fff;animation:tin .3s both}
+.tester canvas{width:44px;height:44px;flex:none}
+.tester .sc{font-size:22px;font-weight:900;color:var(--hot);width:30px;text-align:center}
+.tester .cm{font-size:11.5px;line-height:1.3}
+.found{background:linear-gradient(90deg,#fff1b8,#ffd6e7);border:2px solid #ffb627;border-radius:12px;padding:8px;text-align:center;font-weight:800;margin:6px 0;animation:tin .4s}
+.shakeani{font-size:54px;text-align:center;animation:sh .18s infinite alternate}
+@keyframes sh{from{transform:rotate(-18deg) translateX(-6px)}to{transform:rotate(18deg) translateX(6px)}}
+input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;background:#fff;color:var(--ink)}
+/* 列表 */
+.drink{display:flex;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
+.cup{width:30px;height:38px;flex:none}
+.drink .nm{font-weight:800;font-size:14.5px}.drink .nm.sp{color:#d9480f}.drink .nm.zo{color:#7b3fe4}
+.pr{display:flex;align-items:center;gap:3px}.pr button{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:#fff;font-weight:800}
+.pr b{width:42px;text-align:center}
+.sw{width:46px;height:26px;border-radius:14px;border:2px solid var(--line);background:#eee;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:.15s}
+.sw.on{background:var(--ok);border-color:var(--ok)}.sw.on::after{left:22px}
+.staff{display:flex;gap:10px}
+.staff canvas{width:64px;height:64px;border-radius:12px;background:#ffe9d6;flex:none}
+.posts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.posts button{border:2px solid var(--line);border-radius:8px;background:#fff;font-size:11.5px;padding:5px 0;font-weight:700}
+.posts button.on{background:#6b84c9;color:#fff;border-color:#6b84c9}
+.stat6{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:12.5px;margin-top:4px}
+.keeper{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.keeper canvas{width:84px;height:84px;flex:none}
+.bubble{background:#fff;border:2px solid var(--pink);border-radius:14px;padding:7px 10px;font-size:13px;position:relative;flex:1}
+.item{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:#fff}
+.item .ic{font-size:28px;width:40px;text-align:center}
+.need{display:grid;grid-template-columns:1fr auto auto;gap:3px 8px;font-size:13px}
+.need .y{color:var(--ok);font-weight:800}.need .n{color:var(--bad);font-weight:800}
+table.rk{width:100%;border-collapse:collapse;font-size:14px}table.rk td{padding:6px 4px;border-bottom:1px dashed var(--line)}table.rk tr.me{background:#fff0c8;font-weight:800}
+/* 彈窗 */
+.modal{position:absolute;inset:0;z-index:40;background:rgba(40,20,10,.55);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal .box{background:var(--paper);border:3px solid var(--hot);border-radius:18px;max-width:420px;width:100%;max-height:88%;overflow-y:auto;padding:16px;box-shadow:0 6px 0 #c0562c}
+.modal h2{margin:0 0 8px;color:var(--hot);font-size:21px;text-align:center}
+.modal p{margin:6px 0;font-size:14.5px;line-height:1.55}
+.mag{background:linear-gradient(#fff,#fff4e0);border:2px solid #ffcf8a;border-radius:12px;padding:8px}
+/* 標題畫面 */
+#title{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;
+  background:linear-gradient(180deg,#ffd1b0,#ffb3c7) ;overflow-y:auto}
+#title .logo{font-size:46px;font-weight:900;color:#fff;letter-spacing:2px;text-shadow:0 4px 0 #e0563a,3px 3px 0 #e0563a,-3px 3px 0 #e0563a,0 -2px 0 #e0563a,0 8px 0 rgba(0,0,0,.15);transform:rotate(-3deg);margin:0}
+#title .sub{font-weight:800;color:#a24d25;background:#fff7ee;border-radius:14px;padding:3px 12px;border:2px solid #ffb088}
+#title canvas{width:150px;height:170px}
+#title .btns{display:grid;gap:10px;width:min(320px,100%)}
+.areas{display:grid;gap:8px}
+.area{border:3px solid var(--line);border-radius:14px;background:#fff;padding:10px;text-align:left;display:flex;gap:10px;align-items:flex-start}
+.area.on{border-color:var(--hot);background:#fff0e6}
+.area .em{font-size:36px}.area b{font-size:16px}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.months button{border:2px solid var(--line);border-radius:9px;background:#fff;padding:6px 0;font-weight:800}
+.months button.on{background:var(--hot);color:#fff;border-color:var(--hot)}
+.lb li{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.lb ol{list-style:none;padding:0;margin:0}.lb .me{background:#fff0c8;font-weight:800}
+.lb .rk{width:26px;text-align:center;font-weight:900;color:var(--hot)}
+.lb .rep{border:0;background:none;color:var(--mute);font-size:11px}
+.hidden{display:none!important}
+/* ───── 像素風（2000 年 PC 遊戲感）───── */
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+:root{--sans:"Cubic11","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--ol:#4a2414}
+html,body,button,input{font-family:var(--sans);font-synthesis:none}
+*,*::before,*::after{border-radius:0!important}
+canvas,img{image-rendering:pixelated;image-rendering:crisp-edges}
+#app{background:#ffe6cf repeating-conic-gradient(#ffd8b6 0 25%,#ffe6cf 0 50%) 0 0/8px 8px}
+#street,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none}
+#hud{background:#ffb088;border-bottom:4px solid var(--ol);box-shadow:inset 0 3px 0 #ffd6bd,inset 0 -3px 0 #e07a4c}
+.cal{border:2px solid var(--ol);box-shadow:inset -2px -2px 0 #f2c6a8}
+.cal b{font-weight:400}
+.clock .t{font-weight:400;font-size:20px}
+.money .c{font-family:var(--sans);font-weight:400;border:2px solid var(--ol);background:#1d1410;color:#7dff8a}
+.bar{border:2px solid var(--ol);height:9px;background:#fff}.bar i{background:repeating-linear-gradient(90deg,#ff5f6d 0 5px,#ff9a6d 5px 7px)}
+#goal{border:2px solid var(--ol);background:#fff7ee;box-shadow:2px 2px 0 rgba(74,36,20,.35)}
+#inside{border:3px solid var(--ol);box-shadow:3px 3px 0 rgba(74,36,20,.35)}
+#inside .ttl{background:#4f67b3;font-weight:400;font-size:11px;border-bottom:2px solid var(--ol)}
+#speed button{border:2px solid var(--ol);background:#fff3e6;box-shadow:inset -3px -3px 0 #e2a57e,inset 3px 3px 0 #fff;font-weight:400}
+#speed button.on{background:var(--hot);box-shadow:inset 3px 3px 0 #c0562c}
+#toast div{background:#1d1410;border:2px solid #ffb088;font-size:12px}
+#nav{background:#ff9a6b;border-top:4px solid var(--ol);box-shadow:inset 0 3px 0 #ffc4a3}
+#nav button{border:2px solid var(--ol);background:#fff3e6;box-shadow:inset -3px -3px 0 #e2a57e,inset 3px 3px 0 #fff;font-weight:400;font-size:12px}
+#nav button:active{transform:none;box-shadow:inset 3px 3px 0 #e2a57e}
+#nav .ic img{width:28px;height:28px;display:block;margin:1px auto 0}
+.sheet>header{background:#ff9a6b;border-bottom:4px solid var(--ol);box-shadow:inset 0 3px 0 #ffc4a3}
+.sheet>header h2{font-weight:400;text-shadow:2px 2px 0 var(--ol)}
+.sheet>header .x{border:2px solid var(--ol);background:#fff3e6;color:var(--ol);box-shadow:inset -2px -2px 0 #e2a57e}
+.tabs button{border:2px solid var(--ol);border-bottom:0;font-weight:400;background:#f6d2b6}
+.tabs button.on{background:#fff}
+.body{border-top:2px solid var(--ol)}
+.card,.item,.area,.tester,.info,.mag{border:2px solid var(--ol);box-shadow:3px 3px 0 rgba(74,36,20,.18)}
+.ing,.slot,.choice button,.posts button,.months button,.step button,.pr button{border-color:var(--ol)!important}
+.btn{border:2px solid var(--ol);font-weight:400;box-shadow:inset -3px -3px 0 rgba(0,0,0,.22),inset 3px 3px 0 rgba(255,255,255,.4)}
+.btn:active{transform:translate(1px,1px);box-shadow:inset 3px 3px 0 rgba(0,0,0,.22)}
+.btn.sec{border:2px solid var(--ol);box-shadow:inset -3px -3px 0 #e2a57e,inset 3px 3px 0 #fff}
+.btn.ok{box-shadow:inset -3px -3px 0 #1f7a52,inset 3px 3px 0 #8fe0b8}.btn.bad{box-shadow:inset -3px -3px 0 #8a1f24,inset 3px 3px 0 #ff9a9d}
+.modal{background:rgba(29,20,16,.6)}
+.modal .box{border:4px solid var(--ol);box-shadow:inset 0 0 0 3px #ffb088,6px 6px 0 rgba(0,0,0,.35)}
+.modal h2{font-weight:400;text-shadow:2px 2px 0 #ffd6bd}
+.sw{border:2px solid var(--ol)}.sw::after{box-shadow:none;border:2px solid var(--ol);top:1px;left:1px}.sw.on::after{left:21px}
+.pbar{border:2px solid var(--ol);height:10px}
+input[type=text]{border:2px solid var(--ol);box-shadow:inset 2px 2px 0 #f2c6a8}
+.pill{border:1px solid currentColor;font-weight:400}
+#title{background:#ffcfb0 repeating-conic-gradient(#ffc0a0 0 25%,#ffd6bd 0 50%) 0 0/8px 8px}
+#title .logo{font-weight:400;font-size:48px;transform:none;text-shadow:3px 0 0 var(--ol),-3px 0 0 var(--ol),0 3px 0 var(--ol),0 -3px 0 var(--ol),3px 3px 0 var(--ol),-3px 3px 0 var(--ol),3px -3px 0 var(--ol),-3px -3px 0 var(--ol),6px 6px 0 #e0563a}
+#title .sub{border:2px solid var(--ol);font-weight:400}
+#title canvas{width:150px;height:170px}
+b,strong,h2,h3{font-weight:400}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="cal"><b id="hMon">6月</b><small id="hDay">1日</small></div>
+    <div class="clock"><div class="t" id="hTime">07:00</div><div class="d" id="hInfo"></div></div>
+    <div class="money"><div class="c" id="hCash">$0</div><div class="rate">評價 <div class="bar"><i id="hRate"></i></div><b id="hRateN">60</b></div><div class="rate">知名度 <b id="hFame">0</b> · Lv<b id="hLv">1</b></div></div>
+  </div>
+  <div id="stage">
+    <canvas id="street"></canvas><canvas id="fx"></canvas>
+    <div id="goal"></div>
+    <div id="inside"><div class="ttl" id="inTtl">等待客人上門…</div><canvas id="inCv" width="160" height="75"></canvas></div>
+    <div id="speed"><button data-sp="0">⏸</button><button data-sp="1" class="on">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div>
+    <div id="toast"></div>
+  </div>
+  <nav id="nav">
+    <button data-open="mix"><span class="ic" data-ic="lemon"></span>調配</button>
+    <button data-open="menu"><span class="ic" data-ic="grape"></span>價目</button>
+    <button data-open="staff"><span class="ic" data-ic="berry"></span>員工</button>
+    <button data-open="shop"><span class="ic" data-ic="melon"></span>商店</button>
+    <button data-open="report"><span class="ic" data-ic="orange"></span>報表</button>
+    <button data-open="sys"><span class="ic" data-ic="apple"></span>系統</button>
+  </nav>
+  <div id="title"></div>
+</div>
+<script src="engine.js?v=2"></script>
+<script>
+'use strict';
+const B=window.Boba,$=s=>document.querySelector(s),app=$('#app');
+const MS_PER_MIN=110,SAVE='boba.save';
+let S=null,speed=1,panel=null,modalOpen=false,acc=0,last=performance.now(),walkers=[],floats=[],bgCache=null,shakeT=0;
+const settings=Object.assign({sound:true,nightFast:true},JSON.parse(localStorage.getItem('boba.settings')||'{}'));
+const saveSettings=()=>localStorage.setItem('boba.settings',JSON.stringify(settings));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+const pad=n=>String(n).padStart(2,'0');
+function save(){if(S)try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE));return s&&s.v===1?s:null}catch(e){return null}}
+
+// ───────── 音效（WebAudio 合成）─────────
+let AC=null;
+function sfx(k){
+  if(!settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+  const env=(a,d,v=.12)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+  if(k==='coin'){o.type='square';o.frequency.setValueAtTime(988,t);o.frequency.setValueAtTime(1319,t+.07);env(.005,.22,.05);o.start(t);o.stop(t+.3)}
+  else if(k==='click'){o.type='triangle';o.frequency.setValueAtTime(660,t);env(.002,.06,.08);o.start(t);o.stop(t+.08)}
+  else if(k==='pop'){o.type='sine';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(900,t+.08);env(.002,.1,.12);o.start(t);o.stop(t+.12)}
+  else if(k==='bad'){o.type='sawtooth';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(110,t+.25);env(.005,.25,.06);o.start(t);o.stop(t+.3)}
+  else if(k==='shake'){o.type='square';o.frequency.setValueAtTime(140,t);for(let i=0;i<8;i++)o.frequency.setValueAtTime(i%2?160:120,t+i*.06);env(.005,.5,.03);o.start(t);o.stop(t+.55)}
+  else if(k==='fan'){o.type='square';[523,659,784,1047].forEach((f,i)=>o.frequency.setValueAtTime(f,t+i*.11));env(.01,.6,.05);o.start(t);o.stop(t+.7)}
+}
+
+// ───────── 像素人物（程式畫的點陣圖，自動描深色外框）─────────
+const OUTLINE='#2a160c',SPR=new Map();
+function gridSprite(g){const h=g.length,w=g[0].length,cv=document.createElement('canvas');cv.width=w+2;cv.height=h+2;const x=cv.getContext('2d');
+  const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w?g[j][i]:null;
+  for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const v=at(i,j);
+    if(v){x.fillStyle=v;x.fillRect(i+1,j+1,1,1)}
+    else if(at(i+1,j)||at(i-1,j)||at(i,j+1)||at(i,j-1)){x.fillStyle=OUTLINE;x.fillRect(i+1,j+1,1,1)}}
+  return cv}
+function blank(w,h){return Array.from({length:h},()=>Array(w).fill(null))}
+function paintHead(g,L,oy=0){
+  const skin=L.skin||'#ffe0c4',hc=L.hc||'#3b2a20',h=L.hair,set=(x,y,c)=>{y+=oy;if(g[y]&&x>=0&&x<g[y].length)g[y][x]=c};
+  const inE=(x,y,cx,cy,rx,ry)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
+  const dome=(lim,c=hc)=>{for(let y=0;y<=lim;y++)for(let x=0;x<14;x++)if(inE(x,y,7,7.4,5.9,5.7))set(x,y,c)};
+  const sides=bot=>{for(let y=4;y<=bot;y++)for(let x=0;x<14;x++)if((x<=2||x>=11)&&inE(x,y,7,7.6,6,6.2))set(x,y,hc)};
+  if(h==='long')for(let y=5;y<14;y++)for(let x=0;x<14;x++)if(inE(x,y,7,8.6,6.2,5.6))set(x,y,hc);
+  if(h==='twin')for(const cx of[1,13])for(let y=5;y<13;y++)for(let x=0;x<14;x++)if(inE(x,y,cx,9,1.5,3.2))set(x,y,hc);
+  if(h==='pony')for(let y=3;y<12;y++)for(let x=10;x<14;x++)if(inE(x,y,12.6,7.5,1.6,3.6))set(x,y,hc);
+  if(h==='bun')for(let y=0;y<4;y++)for(let x=4;x<10;x++)if(inE(x,y,7,1.8,2.4,1.9))set(x,y,hc);
+  for(let y=2;y<14;y++)for(let x=1;x<13;x++)if(inE(x,y,7,8.2,5.5,5.1))set(x,y,skin);
+  if(h==='long'){dome(4);sides(11)}else if(h==='bob'){dome(4);sides(9)}else if(h==='twin'){dome(4);sides(7)}
+  else if(h==='buzz')dome(3);else if(h==='bald'){for(const x of[1,2,11,12])for(const y of[6,7])set(x,y,hc)}
+  else if(h==='spike'){dome(4);for(const x of[3,5,7,9,11])set(x,1,hc);for(const x of[4,8])set(x,0,hc)}
+  else if(h==='perm'){dome(5);sides(8);for(let x=3;x<=10;x+=2)set(x,1,hc)}
+  else if(h==='cap'){sides(6);dome(4,L.cap||'#e63946');for(let x=6;x<14;x++)set(x,5,shade(L.cap||'#e63946',-.25))}
+  else if(h!=='none'){dome(4);sides(6);if(h==='messy'){set(5,1,hc);set(8,1,hc);set(10,2,hc)}}
+  const E='#2a160c';
+  if(L.glasses)for(const cx of[4,9])for(let y=7;y<=9;y++)for(let x=cx-1;x<=cx+1;x++)set(x,y,y===7?'#55556a':'#d6e8ff');
+  if(L.eye==='smile'){set(4,8,E);set(5,8,E);set(8,8,E);set(9,8,E)}
+  else if(L.eye==='wink'){set(4,8,E);set(5,8,E);set(9,8,E);set(9,9,E)}
+  else{set(4,8,E);set(4,9,E);set(9,8,E);set(9,9,E)}
+  set(2,10,'#ff9c9c');set(11,10,'#ff9c9c');
+  if(L.beard)for(let x=4;x<=9;x++){set(x,11,'#6b4a3a');set(x,12,'#6b4a3a')}
+  set(6,11,'#c0504a');set(7,11,'#c0504a');
+}
+function headSprite(L){const k='h'+JSON.stringify(L);let s=SPR.get(k);if(!s){const g=blank(14,14);paintHead(g,L);s=gridSprite(g);SPR.set(k,s)}return s}
+function bodySprite(L,gid,fr,drink){
+  const k='b'+JSON.stringify(L)+gid+fr+(drink?1:0);let s=SPR.get(k);if(s)return s;
+  const G=B.GROUPS[gid],bh=Math.max(3,Math.round(3+(G.h-.7)*10)),lh=G.h<.8?2:3,g=blank(14,14+bh+lh);
+  const col=G.col,dk=shade(col,-.3),skin=L.skin||'#ffe0c4',pants=gid==='kid'?'#5a7fd6':gid==='wrk'?'#4a5a6a':'#3b3550';
+  for(let y=0;y<bh;y++)for(let x=4;x<=9;x++)g[13+y][x]=y===0&&(x===4||x===9)?dk:col;
+  for(let y=0;y<bh-1;y++){g[14+y][3]=y<bh-2?dk:skin;g[14+y][10]=y<bh-2?dk:skin}
+  const top=13+bh,L1=fr?[4,5]:[5,6],L2=fr?[8,9]:[7,8];
+  for(let y=0;y<lh;y++)for(const x of[...L1,...L2])g[top+y][x]=y===lh-1?'#2a160c':pants;
+  if(drink){const y=14+Math.max(0,bh-4);g[y][11]='#fff';g[y+1][11]='#c98a5a';g[y+2][11]='#c98a5a';g[y-1][12]='#ff4f7b'}
+  paintHead(g,L,0);s=gridSprite(g);SPR.set(k,s);return s;
+}
+// 頭像：畫在任何 canvas 上，以 (cx,cy) 為臉中心、r 約等於臉半徑
+function drawFace(c,cx,cy,r,L){const s=headSprite(L),k=Math.max(1,Math.round(r*2.3/16));c.save();c.imageSmoothingEnabled=false;c.drawImage(s,Math.round(cx-8*k),Math.round(cy-9*k),16*k,16*k);c.restore()}
+// 選單圖示（12×12 點陣）
+const ICONS={
+ lemon:{p:{y:'#ffd93b',W:'#fff8c0',g:'#5cb85c'},m:["............",".........gg.","....yyyyyg..","...yyyyyyy..","..yyWyyyyyy.",".yyWyyyyyyyy",".yyyyyyyyyyy",".yyyyyyyyyyy","..yyyyyyyyy.","...yyyyyyy..","....yyyyy...","............"]},
+ grape:{p:{p:'#8e44ad',P:'#c58be0',g:'#5cb85c',b:'#7a4b2a'},m:[".....bgg....","....pb.g....","..pPpppPp...","..ppppppp...",".pPppPppPp..",".pppppppppp.","..pPppPpp...","..ppppppp...","...pPpp.....","...ppp......","....p.......","............"]},
+ berry:{p:{r:'#ef3b4f',y:'#ffe066',g:'#3f9a3a'},m:["...g.gg.g...","....gggg....","..rrrrrrrr..",".rryrrryrrr.",".rrrrrrrrrr.",".rrrryrrryr.","..rrrrrrrr..","..ryrrrrrr..","...rrryrr...","....rrrr....",".....rr.....","............"]},
+ melon:{p:{r:'#ff5a6e',k:'#2a160c',w:'#f4ffe0',G:'#2f8f3a',g:'#6cc46a'},m:["............","............","rrrrrrrrrrrr","rkrrrrrrrkrr","wrrrrkrrrrrw","Gwrrrrrrrrwg",".Gwrrkrrrwg.","..Gwrrrrwg..","...GGwwgg...","....GGgg....","............","............"]},
+ orange:{p:{o:'#ff9f1c',W:'#ffd59a',g:'#3f9a3a',b:'#7a4b2a'},m:[".....b......",".....bgg....","...oooooo...","..oWoooooo..",".oWoooooooo.",".oooooooooo.",".oooooooooo.",".oooooooooo.","..oooooooo..","...oooooo...","............","............"]},
+ apple:{p:{G:'#8bd450',W:'#e4ffc4',g:'#3f9a3a',b:'#7a4b2a'},m:["......b.....",".....b.gg...","..GGGbGGgg..",".GGWGGGGGG..",".GWGGGGGGGG.",".GGGGGGGGGG.",".GGGGGGGGGG.",".GGGGGGGGGG.","..GGGGGGGG..","...GGGGGG...","....GG.GG...","............"]},
+};
+function iconURL(k){const I=ICONS[k];return gridSprite(I.m.map(r=>[...r].map(ch=>I.p[ch]||null))).toDataURL()}
+function faceCanvas(L,px=96){const cv=document.createElement('canvas');cv.width=cv.height=px;drawFace(cv.getContext('2d'),px/2,px*.54,px*.36,L);return cv}
+const HAIRC=['#2b1b12','#3b2a20','#1a1a1a','#7a4b2a','#a0522d','#5b3a29'],SKINS=['#ffe0c4','#f5d0a9','#ecc19b','#ffe8d6','#d9a57a'];
+function randLook(g,seed){
+  let x=seed|0;const r=()=>((x=Math.imul(x^x>>>13,0x5bd1e995)+0x9e3779b9|0)>>>0)/4294967296;
+  const fem=g==='ol'||g==='mom'||(g!=='wrk'&&g!=='sal'&&r()<.5);
+  const hair=g==='old'?(r()<.5?'gray':'bald'):fem?['long','bob','pony','bun','twin','short'][Math.floor(r()*6)]:['short','buzz','spike','messy','cap'][Math.floor(r()*5)];
+  return{hair,hc:g==='old'?'#cfcfcf':HAIRC[Math.floor(r()*6)],skin:SKINS[Math.floor(r()*5)],eye:r()<.5?'smile':'dot',glasses:r()<.15,cap:hair==='cap'?['#e63946','#2a9d8f','#264653'][Math.floor(r()*3)]:null,beard:g==='wrk'&&r()<.4};
+}
+const KEEPER={hair:'twin',hc:'#ff6f91',skin:'#fff0e6',eye:'smile'};
+function lookOf(pid){return B.STAFF_POOL.find(p=>p.id===pid).look}
+
+// ───────── 街景（斜角）─────────
+const cv=$('#street'),ctx=cv.getContext('2d'),fx=$('#fx'),fc=fx.getContext('2d');let W=0,H=0,DPR=1,PX=2,FDPR=1,TW=0,TH=0,OX=0,OY=0,SIGN=null;
+function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;PX=Math.max(2,Math.floor(W/190));DPR=1/PX;
+  cv.width=Math.ceil(W/PX);cv.height=Math.ceil(H/PX);FDPR=Math.min(2,window.devicePixelRatio||1);fx.width=W*FDPR;fx.height=H*FDPR;
+  TW=2*Math.round(Math.max(W,H*.9)/7.2/PX/2)*PX;TH=TW/2;OX=Math.round(W/2/PX)*PX;OY=Math.round(H*.56/PX)*PX;bgCache=null}
+const P=(x,y,z=0)=>[OX+(x-y)*TW/2,OY+(x+y)*TH/2-z];
+function poly(c,pts,fill,stroke){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
+function quad(c,x0,y0,x1,y1,col){poly(c,[P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],col)}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return'#'+((1<<24)|(m(r)<<16)|(m(g)<<8)|m(b)).toString(16).slice(1)}
+// 方塊：可見的是上面、+x 面（右前）、+y 面（左前）
+function box(c,x0,y0,x1,y1,h,col,o={}){
+  const z=h*TH;
+  poly(c,[P(x0,y1),P(x1,y1),P(x1,y1,z),P(x0,y1,z)],shade(col,-.12));
+  poly(c,[P(x1,y0),P(x1,y1),P(x1,y1,z),P(x1,y0,z)],shade(col,-.28));
+  poly(c,[P(x0,y0,z),P(x1,y0,z),P(x1,y1,z),P(x0,y1,z)],o.top||shade(col,.12));
+  c.lineWidth=PX;c.strokeStyle=shade(col,-.6);c.beginPath();for(const q of[[P(x0,y1),P(x1,y1),P(x1,y0)],[P(x0,y1),P(x0,y1,z),P(x0,y0,z),P(x1,y0,z),P(x1,y0)],[P(x1,y1),P(x1,y1,z),P(x0,y1,z)],[P(x1,y1,z),P(x1,y0,z)]]){c.moveTo(...q[0]);for(const p of q.slice(1))c.lineTo(...p)}c.stroke();
+  if(o.win){const [rows,cols,wc,night]=o.win;
+    for(const face of['y','x']){
+      const len=face==='y'?x1-x0:y1-y0,n=Math.max(1,Math.round(len*cols));
+      for(let i=0;i<rows;i++)for(let j=0;j<n;j++){
+        const a=(j+.22)/n*len,b=(j+.78)/n*len,zl=(i+.3)/rows*z,zh=(i+.75)/rows*z;
+        const lit=night&&((i*7+j*13+Math.floor(x0*3+y0*5))%5<3);
+        const fc=lit?'#ffe08a':face==='y'?wc:shade(wc,-.2);
+        if(face==='y')poly(c,[P(x0+a,y1,zl),P(x0+b,y1,zl),P(x0+b,y1,zh),P(x0+a,y1,zh)],fc);
+        else poly(c,[P(x1,y0+a,zl),P(x1,y0+b,zl),P(x1,y0+b,zh),P(x1,y0+a,zh)],fc);
+      }}
+  }
+}
+function tree(c,x,y,s=1){const [sx,sy]=P(x,y);c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(sx,sy,TW*.18*s,TH*.18*s,0,0,7);c.fill();
+  c.fillStyle='#8a5a3b';c.fillRect(sx-2,sy-TH*.6*s,4,TH*.6*s);c.fillStyle='#4caf50';c.beginPath();c.arc(sx,sy-TH*.85*s,TW*.17*s,0,7);c.fill();c.fillStyle='#66c46a';c.beginPath();c.arc(sx-3,sy-TH*.95*s,TW*.1*s,0,7);c.fill()}
+const AREA_LOOK={
+  res:{ground:'#bfe3a3',b:['#f3d2b0','#e8b7a0','#f6e3c6','#d9c2e8'],front:'park'},
+  biz:{ground:'#d9d4cc',b:['#8fb8de','#a7c7e7','#7fa6c9','#c9d6e3'],front:'plaza'},
+  ind:{ground:'#c9b48a',b:['#b8b0a2','#9fa6ad','#c4a484','#a3a3a3'],front:'site'},
+  edu:{ground:'#bfe3a3',b:['#f0c987','#e8a87c','#f6d6a8','#c8e0b0'],front:'field'},
+};
+function drawShop(c,night){
+  const lv=S.level,x0=-4.3,y0=-4.3,x1=-2.05,y1=-2.05,h=[0,1.5,1.7,1.9,2.6][lv];
+  box(c,x0,y0,x1,y1,h,lv>=3?'#ffd6e0':'#fff1e0',{top:'#ff8a65'});
+  const z=h*TH;
+  // 櫃台窗口與招牌（+y 面）
+  const gl=night?'#fff2b0':'#bfe6ff';
+  poly(c,[P(-3.7,y1,z*.18),P(-2.4,y1,z*.18),P(-2.4,y1,z*.62),P(-3.7,y1,z*.62)],gl,'#8a5a3b');
+  poly(c,[P(-2.05,-3.8,z*.15),P(-2.05,-2.4,z*.15),P(-2.05,-2.4,z*.62),P(-2.05,-3.8,z*.62)],night?'#ffe88a':'#a5d8f5','#8a5a3b');
+  // 遮雨棚（條紋）
+  for(let i=0;i<6;i++){const a=x0+i*(x1-x0)/6,b=x0+(i+1)*(x1-x0)/6;poly(c,[P(a,y1,z*.66),P(b,y1,z*.66),P(b,y1+.35,z*.5),P(a,y1+.35,z*.5)],i%2?'#fff':'#ff6f61')}
+  for(let i=0;i<6;i++){const a=y0+i*(y1-y0)/6,b=y0+(i+1)*(y1-y0)/6;poly(c,[P(x1,a,z*.66),P(x1,b,z*.66),P(x1+.35,b,z*.5),P(x1+.35,a,z*.5)],i%2?'#f2f2f2':'#e85a4f')}
+  // 招牌：店名
+  c.save();const [sx,sy]=P(x0+.15,y1,z*.95);c.translate(sx,sy);c.transform(1,.5,0,1,0,0);
+  const sw=(x1-x0-.3)*TW/2;c.fillStyle=night?'#ff4fa3':'#ff7a59';c.fillRect(0,-z*.0,sw,z*.24);c.restore();
+  SIGN={x:sx,y:sy,sw,z};
+  // 屋頂大杯子（Lv2 以上）
+  if(lv>=2){const [cx,cy]=P((x0+x1)/2,(y0+y1)/2,z);const s=TW*(.28+lv*.05);
+    c.fillStyle='rgba(255,255,255,.95)';c.strokeStyle='#8a5a3b';c.lineWidth=2;c.beginPath();c.moveTo(cx-s*.42,cy-s*1.5);c.lineTo(cx+s*.42,cy-s*1.5);c.lineTo(cx+s*.32,cy);c.lineTo(cx-s*.32,cy);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#d9a066';c.fillRect(cx-s*.36,cy-s*.95,s*.72,s*.6);c.fillStyle='#4a2c1a';for(let i=0;i<5;i++){c.beginPath();c.arc(cx-s*.24+i*s*.12,cy-s*.12,s*.06,0,7);c.fill()}
+    c.strokeStyle='#ff4f7b';c.lineWidth=s*.09;c.beginPath();c.moveTo(cx+s*.05,cy-s*1.45);c.lineTo(cx+s*.25,cy-s*2.05);c.stroke();
+    c.fillStyle='#ffe0ea';c.beginPath();c.ellipse(cx,cy-s*1.5,s*.44,s*.12,0,0,7);c.fill();c.stroke()}
+  if(lv>=2){const [ux,uy]=P(-1.75,-3.4);c.fillStyle='#8a5a3b';c.fillRect(ux-1,uy-TH*1.4,2,TH*1.4);
+    c.fillStyle='#ffd166';c.beginPath();c.moveTo(ux-TW*.38,uy-TH*1.25);c.quadraticCurveTo(ux,uy-TH*2,ux+TW*.38,uy-TH*1.25);c.closePath();c.fill();c.fillStyle='#ef476f';c.beginPath();c.moveTo(ux-TW*.13,uy-TH*1.3);c.quadraticCurveTo(ux,uy-TH*1.95,ux+TW*.13,uy-TH*1.3);c.closePath();c.fill()}
+}
+function renderBg(night){
+  const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;const c=off.getContext('2d');c.scale(DPR,DPR);
+  const L=AREA_LOOK[S.area];
+  c.fillStyle=L.ground;c.fillRect(0,0,W,H);
+  // 人行道與馬路
+  quad(c,-14,-1.95,14,1.95,'#e8dccb');quad(c,-1.95,-14,1.95,14,'#e8dccb');
+  quad(c,-14,-1.1,14,1.1,'#6f6a70');quad(c,-1.1,-14,1.1,14,'#6f6a70');
+  for(let i=-14;i<14;i+=1.2){if(Math.abs(i)<2.2)continue;quad(c,i,-.05,i+.6,.05,'#f5f0e0');quad(c,-.05,i,.05,i+.6,'#f5f0e0')}
+  for(let i=-.95;i<1;i+=.32){quad(c,1.2,i,1.9,i+.16,'#fafafa');quad(c,-1.9,i,-1.2,i+.16,'#fafafa');quad(c,i,1.2,i+.16,1.9,'#fafafa');quad(c,i,-1.9,i+.16,-1.2,'#fafafa')}
+  // 前方街區
+  if(L.front==='park'){quad(c,2,2,12,12,'#a8d98a');for(const [x,y] of[[3,4],[5,2.8],[4.2,6],[7,4.5],[2.8,7.5],[6,7.5]])tree(c,x,y,1.1);quad(c,3.5,3.5,5,5,'#9fd3ef')}
+  else if(L.front==='plaza'){quad(c,2,2,12,12,'#e7e1d8');for(let i=2;i<12;i+=1)quad(c,i,2,i+.05,12,'#d6cfc4');tree(c,3,3.2);tree(c,5.5,3);tree(c,3.2,5.6);box(c,4,4.4,4.8,5.2,.3,'#c9b79c')}
+  else if(L.front==='site'){quad(c,2,2,12,12,'#c2a476');for(let i=2.2;i<11;i+=.8)box(c,i,2.1,i+.6,2.25,.6,'#f2c14e');box(c,3.5,4,4.5,5,.5,'#a0784f');box(c,5.5,3.5,6.2,4.2,.9,'#8a6a4a');box(c,4.6,6,5.6,6.6,.4,'#6c8ebf')}
+  else{quad(c,2,2,12,12,'#c46a4a');quad(c,2.6,2.6,11,11,'#a8d98a');for(let r=3;r<10;r+=1.4)quad(c,r,2.6,r+.07,11,'#fff');tree(c,2.5,8.5)}
+  // 建築：左、右、後
+  const bs=[],cols=L.b,tall=S.area==='biz'?2.2:S.area==='ind'?.9:1;
+  const add=(x0,y0,x1,y1,h,col,win)=>bs.push({x0,y0,x1,y1,h,col,win});
+  add(-9,-9,-4.7,-2.1,3.4*tall,cols[0],[6,1.2]);add(-4.3,-9,-2.1,-4.7,3.0*tall,cols[1],[5,1.2]);
+  add(-9,2.2,-6.2,5.6,2.6*tall,cols[2],[4,1.1]);add(-5.8,2.2,-2.2,5.2,2.0*tall,cols[3],[3,1.1]);add(-9,6,-2.2,9,2.8*tall,cols[1],[4,1]);
+  add(2.2,-9,5.4,-6.2,3.0*tall,cols[3],[5,1.1]);add(2.2,-5.8,5.6,-2.2,2.2*tall,cols[0],[3,1.1]);add(6,-9,9,-2.2,2.6*tall,cols[2],[4,1]);
+  if(S.area==='ind'){bs[3].sawtooth=1}
+  bs.sort((a,b)=>(a.x0+a.y0+a.x1+a.y1)-(b.x0+b.y0+b.x1+b.y1));
+  for(const b of bs){box(c,b.x0,b.y0,b.x1,b.y1,b.h,b.col,{win:[b.win[0],b.win[1],'#cfe8ff',night]})}
+  if(S.area==='ind'){const [x,y]=P(-7,-7,3.2*TH);c.fillStyle='#8f8f8f';c.fillRect(x-5,y-TH*2.2,10,TH*2.2);c.fillStyle='rgba(200,200,200,.6)';c.beginPath();c.arc(x+6,y-TH*2.6,8,0,7);c.arc(x+14,y-TH*3,10,0,7);c.fill()}
+  if(S.area==='edu'){const [x,y]=P(-6.5,-2.1,3.4*TH*.6);c.fillStyle='#fff';c.beginPath();c.arc(x,y,TW*.22,0,7);c.fill();c.strokeStyle='#5a2e1a';c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(x,y);c.lineTo(x,y-TW*.14);c.moveTo(x,y);c.lineTo(x+TW*.1,y);c.stroke()}
+  drawShop(c,night);
+  // 路燈
+  for(const [x,y] of[[-1.4,-6],[1.4,-5],[-6,1.4],[5,1.4],[-1.4,5.5],[6.5,-1.4]]){const [sx,sy]=P(x,y);c.fillStyle='#555';c.fillRect(sx-1.5,sy-TH*1.6,3,TH*1.6);c.fillStyle=night?'#fff1a8':'#ddd';c.beginPath();c.arc(sx,sy-TH*1.65,4,0,7);c.fill();
+    if(night){const gr=c.createRadialGradient(sx,sy-TH*1.6,2,sx,sy,TW*.9);gr.addColorStop(0,'rgba(255,240,170,.35)');gr.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=gr;c.beginPath();c.ellipse(sx,sy,TW*.9,TH*.9,0,0,7);c.fill()}}
+  return off;
+}
+// 行人
+const LINES=[{ax:'x',c:1.5},{ax:'x',c:-1.5},{ax:'y',c:1.5},{ax:'y',c:-1.5}];
+function spawnWalker(o){
+  const ln=o.line||LINES[Math.floor(Math.random()*4)],dir=Math.random()<.5?1:-1;
+  const w={id:o.id,g:o.g,ln,dir,t:dir>0?-9.5:9.5,state:o.state||'walk',emo:o.emo||null,emoT:o.emo?60:0,look:randLook(o.g,Math.random()*1e9|0),ph:Math.random()*6,sp:.07+Math.random()*.03,drink:false};
+  if(o.id){w.ln=LINES[1];w.t=Math.random()<.6?-9.5:9.5;w.dir=w.t<0?1:-1;w.sp=.16}
+  walkers.push(w);return w;
+}
+function qSlot(i){return -2.55-i*.52}
+function updateWalkers(dm){
+  const qi={};S.queue.forEach((c,i)=>qi[c.id]=i);
+  for(const w of walkers){
+    w.ph+=dm*.9;if(w.emoT>0)w.emoT-=dm;
+    if(w.state==='queue'){const i=qi[w.id];if(i===undefined){w.state='walk';w.dir=w.t<-5?-1:1;continue}
+      const tgt=qSlot(i),d=tgt-w.t;if(Math.abs(d)>.02){w.t+=Math.sign(d)*Math.min(Math.abs(d),dm*w.sp);w.moving=true}else w.moving=false;
+      if(!w.emoT&&Math.random()<.004*dm){w.emo='💬';w.emoT=20}}
+    else{w.t+=w.dir*dm*w.sp;w.moving=true}
+  }
+  walkers=walkers.filter(w=>w.state==='queue'||Math.abs(w.t)<10);
+}
+function walkerXY(w){return w.ln.ax==='x'?[w.t,w.ln.c]:[w.ln.c,w.t]}
+let EMO=[];
+function drawWalker(c,w){
+  const [x,y]=walkerXY(w),[sx,sy]=P(x,y),fr=w.moving?Math.floor(w.ph*1.2)%2:0,sp=bodySprite(w.look,w.g,fr,w.drink);
+  const bx=Math.round(sx/PX-sp.width/2)*PX,by=Math.round(sy/PX-sp.height+1)*PX;
+  c.fillStyle='rgba(0,0,0,.22)';c.fillRect(Math.round(sx/PX-4)*PX,Math.round(sy/PX-1)*PX,8*PX,2*PX);
+  c.drawImage(sp,bx,by,sp.width*PX,sp.height*PX);
+  if(w.emo&&w.emoT>0)EMO.push([sx,by-2,w.emo]);
+}
+function nightness(){const m=S.min/60;if(m<5||m>=20)return 1;if(m<7)return 1-(m-5)/2;if(m>=18)return(m-18)/2;return 0}
+function render(dm){
+  if(!S)return;const c=ctx;c.imageSmoothingEnabled=false;fc.setTransform(FDPR,0,0,FDPR,0,0);fc.clearRect(0,0,W,H);EMO=[];
+  if(!bgCache||bgCache.lv!==S.level||bgCache.w!==W){bgCache={day:renderBg(false),night:renderBg(true),lv:S.level,w:W}}
+  const n=nightness();c.setTransform(1,0,0,1,0,0);c.drawImage(bgCache.day,0,0);if(n>0){c.globalAlpha=n;c.drawImage(bgCache.night,0,0);c.globalAlpha=1}c.setTransform(DPR,0,0,DPR,0,0);
+  
+  const ws=[...walkers].sort((a,b)=>{const [ax,ay]=walkerXY(a),[bx,by]=walkerXY(b);return ax+ay-bx-by});
+  for(const w of ws)drawWalker(c,w);
+  // 浮動文字（+$）
+  // 夜色與天氣
+  const tint=n>0?`rgba(20,30,80,${n*.42})`:null;if(tint){c.fillStyle=tint;c.fillRect(0,0,W,H)}
+  const m=S.min/60;if((m>=17&&m<19.5)||(m>=5&&m<7)){c.fillStyle='rgba(255,140,60,.12)';c.fillRect(0,0,W,H)}
+  if(S.weather==='rain'||S.weather==='storm'||S.weather==='typhoon'){c.strokeStyle='rgba(200,220,255,.55)';c.lineWidth=1;c.beginPath();const k=S.weather==='rain'?70:140,t=performance.now()/7;
+    c.lineWidth=PX;for(let i=0;i<k;i++){const x=Math.round(((i*97+t*(1+i%3))%W)/PX)*PX,y=Math.round(((i*53+t*3)%H)/PX)*PX;c.moveTo(x,y);c.lineTo(x-2*PX,y+5*PX)}c.stroke();if(S.weather!=='rain'){c.fillStyle='rgba(40,40,60,.15)';c.fillRect(0,0,W,H)}}
+  if(S.weather==='cold'){c.fillStyle='rgba(255,255,255,.7)';const t=performance.now()/40;for(let i=0;i<30;i++){c.fillRect(Math.round(((i*71+t*.3)%W)/PX)*PX,Math.round(((i*37+t)%H)/PX)*PX,PX,PX)}}
+  drawFx(dm,n);
+}
+// 疊字圖層（全解析度）：招牌、休息中、+$、表情
+const PFONT='"Cubic11","PingFang TC",sans-serif';
+function drawFx(dm,n){
+  const c=fc;c.textAlign='center';c.textBaseline='middle';
+  if(SIGN){c.save();c.translate(SIGN.x,SIGN.y);c.transform(1,.5,0,1,0,0);c.font=`${Math.max(11,Math.round(SIGN.z*.17))}px ${PFONT}`;c.fillStyle='#fff';c.fillText(S.name.slice(0,8),SIGN.sw/2,SIGN.z*.12,SIGN.sw*.92);c.restore()}
+  if(S.closedToday||!B.isOpen(S)){const [sx,sy]=P(-3.05,-2.05,TH*.5);c.fillStyle='#5a5a6e';c.fillRect(sx-TW*.36,sy-11,TW*.72,22);c.strokeStyle=OUTLINE;c.lineWidth=2;c.strokeRect(sx-TW*.36,sy-11,TW*.72,22);c.fillStyle='#fff';c.font=`13px ${PFONT}`;c.fillText('休息中',sx,sy+1)}
+  c.font=`18px ${PFONT}`;for(const [x,y,e] of EMO)c.fillText(e,x,y-8);
+  for(const f of floats){f.y+=dm*.5;f.a-=dm*.012;const [sx,sy]=P(-3.8,-2.05,TH*2.4);c.globalAlpha=Math.max(0,Math.min(1,f.a));c.font=`15px ${PFONT}`;c.lineWidth=4;c.strokeStyle=OUTLINE;c.strokeText(f.t,sx+f.x,sy-f.y);c.fillStyle=f.c==='#2a9d5c'?'#7dff8a':'#ff8a8a';c.fillText(f.t,sx+f.x,sy-f.y);c.globalAlpha=1}
+  floats=floats.filter(f=>f.a>0);c.textBaseline='alphabetic';
+}
+// 店內小窗
+const inCv=$('#inCv'),ic=inCv.getContext('2d');
+function renderInside(){
+  const c=ic,w=320,h=150;c.setTransform(.5,0,0,.5,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,w,h);
+  const night=nightness()>.5;c.fillStyle=night?'#3a3550':'#f7f3ee';c.fillRect(0,0,w,h);
+  c.fillStyle=night?'#4a4466':'#ffe1cc';c.fillRect(0,0,w,40);
+  for(let i=0;i<7;i++){c.fillStyle=['#ff8a65','#ffd166','#06d6a0','#118ab2','#ef476f','#f78c6b','#83c5be'][i];c.fillRect(14+i*42,10,30,18);c.fillStyle='#fff';c.fillRect(17+i*42,13,24,4)}
+  c.fillStyle='#d9c7b0';c.fillRect(220,48,60,60);c.fillStyle='#bfe9ff';c.fillRect(226,54,48,48);for(let i=0;i<4;i++){c.fillStyle=['#ffcf56','#ff8fa3','#9ae19d','#c3a1ff'][i];c.fillRect(230+i*11,80,8,18)}
+  c.fillStyle='#4caf50';c.fillRect(286,56,26,26);c.fillStyle='#66c46a';c.fillRect(290,58,10,8);c.fillStyle='#8a5a3b';c.fillRect(292,82,12,26);
+  const posts=['order','shake','pack'],xs=[60,135,210];
+  posts.forEach((p,i)=>{const s=S.staff.find(x=>x.post===p);if(!s)return;const busy=S.cur&&!B.isOpen(S)===false;const jig=busy&&p==='shake'?Math.sin(performance.now()/60)*4:busy?Math.sin(performance.now()/180+i)*1.5:0;
+    c.fillStyle=s.uniform?B.UNIFORMS.find(u=>u.id===s.uniform).col:'#fff';c.fillRect(xs[i]-18,92+Math.abs(jig)*.3,36,30);
+    drawFace(c,xs[i]+jig*.3,78,17,lookOf(s.id));
+    if(p==='shake'&&busy){c.fillStyle='#fff';c.fillRect(xs[i]+16+jig,70,12,20);c.fillStyle='#c98a5a';c.fillRect(xs[i]+16+jig,78,12,12)}
+    if(s.fat>70){c.fillStyle='#6bc6ff';c.fillRect(xs[i]+14,56,4,4);c.fillRect(xs[i]+12,60,8,6)}});
+  c.fillStyle='#3d4f8c';c.fillRect(0,112,w,38);c.fillStyle='#5a6fb3';c.fillRect(0,112,w,6);
+  if(!S.staff.some(p=>p.post!=='rest')){c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.font=`12px ${PFONT}`;c.textAlign='center';c.fillText('還沒有員工上班！',80,68);c.textAlign='left'}
+  const t=$('#inTtl');
+  if(S.closedToday)t.textContent=S.weather==='typhoon'?'颱風天，今天不營業':'整修中，今天不營業';
+  else if(!B.isOpen(S))t.textContent=`打烊中（${S.open}:00 開店）`;
+  else if(S.cur){const c2=S.cur.c,r=B.recipe(S,c2.mid);t.textContent=`${B.GROUPS[c2.g].name}：${r?r.name:'?'} ${c2.cups}杯`}
+  else t.textContent=B.perCupMin(S)===Infinity?'三個崗位都要有人，才能做飲料':'等待客人上門…';
+}
+
+// ───────── HUD ─────────
+function hud(){
+  if(!S)return;
+  $('#hMon').textContent=(S.month+1)+'月';$('#hDay').textContent=S.dom+'日';
+  $('#hTime').textContent=pad(Math.floor(S.min/60))+':'+pad(S.min%60)+' '+B.WEATHER[S.weather].ico;
+  const st=B.solarTerm(S);$('#hInfo').textContent=`星期${B.WEEK[S.weekday]}${st?' · '+st:''} · ${S.temp}°C ${B.WEATHER[S.weather].name} · ${B.AREAS[S.area].name}`;
+  const ce=$('#hCash');ce.textContent=money(S.cash);ce.classList.toggle('neg',S.cash<0);
+  $('#hRate').style.width=Math.round(S.rating)+'%';$('#hRateN').textContent=Math.round(S.rating);$('#hFame').textContent=Math.round(S.fame);$('#hLv').textContent=S.level;
+  const D=B.DEADLINES[S.deadline];const g=$('#goal');
+  if(D.months){const left=D.months*30-S.day;g.textContent=`期限 ${D.name}：剩 ${left} 天 · 上月排名 ${S.day<30?'—':'第 '+S.rankLast+' 名'}`;g.classList.remove('hidden')}else g.classList.add('hidden');
+}
+function toast(msg){const t=$('#toast'),d=document.createElement('div');d.textContent=msg;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),3200)}
+
+// ───────── 主迴圈 ─────────
+let coinT=0;
+function handleEvents(ev){
+  for(const e of ev){
+    if(e.t==='pass'){if(walkers.length<34)spawnWalker({g:e.g})}
+    else if(e.t==='nobuy'){if(walkers.length<40)spawnWalker({g:e.g,emo:'🤔'})}
+    else if(e.t==='join'){const w=spawnWalker({g:e.g,id:e.id,state:'queue'})}
+    else if(e.t==='serve'){const w=walkers.find(x=>x.id===e.id);if(w){w.state='walk';w.dir=w.t<-5?-1:(Math.random()<.5?-1:1);w.drink=true;w.sp=.1;w.emo=e.sat>=8.5?'❤️':e.sat>=6?'😊':e.sat>=4?'😐':'😞';w.emoT=50}
+      {const lo=Math.min(99,...floats.map(f=>f.y));if(lo<16)floats.forEach(f=>f.y+=16-lo)}floats.push({t:'+'+money(B.recipe(S,e.mid)?S.menu.find(m=>m.id===e.mid).price*e.cups:0).slice(0),x:(Math.random()-.5)*30,y:0,a:1.2,c:'#2a9d5c'});if(floats.length>4)floats.shift();
+      if(e.lost)floats.push({t:'找錯錢 -'+e.lost,x:0,y:-14,a:1.4,c:'#e5484d'});
+      if(performance.now()-coinT>350){sfx('coin');coinT=performance.now()}shakeT=performance.now()}
+    else if(e.t==='leave'){const w=walkers.find(x=>x.id===e.id);if(w){w.state='walk';w.dir=-1;w.emo='💢';w.emoT=60;w.sp=.14}}
+    else if(e.t==='day'){save()}
+  }
+}
+function drainPopups(){
+  while(S.popups.length){const p=S.popups.shift();
+    if(p.t==='toast'){toast(p.msg);continue}
+    if(p.t==='day'){const h=p.h;toast(`第 ${S.day} 天結束：賣 ${h.cups} 杯，淨利 ${money(h.net)}`);
+      for(const a of p.acc)showModal(accText(a));continue}
+    showModal(popupHtml(p),p);}
+}
+function frame(t){
+  const dt=Math.min(200,t-last);last=t;let dm=0;
+  if(S&&!panel&&!modalOpen&&!S.ended&&speed>0&&$('#title').classList.contains('hidden')){
+    let rate=speed;if(settings.nightFast&&(!B.isOpen(S))&&!S.queue.length&&!S.cur)rate*=10;
+    dm=dt*rate/MS_PER_MIN;acc+=dm;let n=Math.floor(acc);
+    if(n>0){acc-=n;n=Math.min(n,240);const ev=B.tick(S,n);handleEvents(ev);drainPopups();}
+    updateWalkers(Math.min(dm,6));
+  }
+  if(S){render(dm);renderInside();hud()}
+  requestAnimationFrame(frame);
+}
+
+// ───────── 彈窗 ─────────
+const modalQ=[];
+function showModal(html,p){modalQ.push({html,p});if(!modalOpen)nextModal()}
+function nextModal(){
+  const m=modalQ.shift();if(!m){modalOpen=false;return}
+  modalOpen=true;const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box">${m.html}</div>`;app.appendChild(d);
+  if(m.p&&m.p.t==='month')sfx('fan');if(m.p&&m.p.t==='level')sfx('fan');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;
+    if(k==='ok'){d.remove();nextModal()}
+    else if(k==='submit'){submitScore(b)}
+    else if(k==='board'){d.remove();modalOpen=false;openBoard()}
+    else if(k==='restart'){d.remove();modalOpen=false;localStorage.removeItem(SAVE);S=null;titleScreen()}});
+  if(m.p&&m.p.t==='month'){const box=d.querySelector('.box');box.querySelector('canvas')}
+}
+function accText(a){
+  if(a.t==='fire')return`<h2>🔥 火災！</h2><p>半夜廚房起火，損失 <b>${money(a.loss)}</b>，明天要整修停業一天。</p><p class="mute">到「商店 → 管理」打開消防，可以大幅降低火災機率。</p><button class="btn big" data-m="ok">知道了</button>`;
+  if(a.t==='thief')return`<h2>🦹 遭小偷！</h2><p>打烊後收銀機被撬開，被偷走 <b>${money(a.loss)}</b>。</p><p class="mute">打開「保全」可以防止小偷。</p><button class="btn big" data-m="ok">可惡</button>`;
+  if(a.t==='broken')return`<h2>🔧 設備故障</h2><p>${B.STATIONS[a.st].name}的設備壞了，今天速度變一半，明天會花 $1,500 修好。</p><p class="mute">打開「維護」，設備就不會壞。</p><button class="btn big" data-m="ok">好</button>`;
+  if(a.t==='sick')return`<h2>🤢 客人吃壞肚子</h2><p>店裡太髒，有客人喝完拉肚子，上了新聞！評價和知名度大跌。</p><p class="mute">打開「清潔」或讓清潔度保持在 50 以上。</p><button class="btn big" data-m="ok">糟糕</button>`;
+  if(a.t==='tv')return`<h2>📺 電視台來採訪！</h2><p>美食節目來店裡拍攝，介紹了你的招牌飲料，知名度大增！</p><button class="btn big" data-m="ok">太棒了</button>`;
+  return'';
+}
+function popupHtml(p){
+  if(p.t==='welcome')return`<h2>🎉 ${esc(S.name)} 開幕！</h2>
+    <p>老闆好！店開在<b>${B.AREAS[S.area].name}</b>，現在是 ${S.month+1} 月：${B.MONTHS[S.month].desc}</p>
+    <p>開店手冊：</p><p class="small">1. <b>員工</b>：先請人，三個崗位（點單・配料／搖杯・調味／封裝・收銀）都要有人才能開工。<br>
+    2. <b>價目</b>：已經有三款飲料上架，可以調價錢。太貴客人不買，太便宜你賺不到。<br>
+    3. <b>調配</b>：自己配飲料，搖一搖給試喝員打分數，說不定會發現隱藏配方。<br>
+    4. <b>商店</b>：買設備、道具，打開清潔、維護、消防、保全。<br>
+    5. 每月底雜誌會公布街上 6 家飲料店排名。${B.DEADLINES[S.deadline].months?`期限 <b>${B.DEADLINES[S.deadline].name}</b> 結束時要拿第一名！`:''}</p>
+    <button class="btn big" data-m="ok">開始營業！</button>`;
+  if(p.t==='month'){const rows=p.rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td style="text-align:right">${r.score}</td></tr>`).join('');
+    return`<h2>📰 街角美食誌 ${p.month+1} 月號</h2><div class="mag"><div class="mute" style="text-align:center">本月手搖飲料店排行榜</div><table class="rk">${rows}</table></div>
+    <p>你的店：第 <b>${p.rank}</b> 名。這個月營業額 ${money(p.M.rev)}，賣出 ${p.M.cups} 杯，平均滿意度 ${p.M.avgSat}，走掉的客人 ${p.M.walkRate}%。</p>
+    ${p.aw.length?`<h3>🏆 本月得獎</h3>${p.aw.map(a=>`<p>・<b>${a.name}</b>：${esc(a.why)}（獎金 ${money(a.money)}）</p>`).join('')}`:'<p class="mute">這個月沒有得獎，繼續加油！</p>'}
+    <button class="btn big" data-m="ok">繼續經營</button>`;}
+  if(p.t==='level'){const L=B.LEVELS[p.lv];return`<h2>🎊 升級成 ${p.lv} 級店！</h2><p>店面變漂亮了！現在可以上架 ${L.menu} 款飲料、配方庫 ${L.store} 格、請 ${L.staff} 位員工，也開放了新材料。路過的人也更願意進來了。</p><button class="btn big" data-m="ok">太好了</button>`}
+  if(p.t==='end'){
+    const season=S.deadline==='season'&&!p.bankrupt;
+    const head=p.bankrupt?'<h2>💸 倒店了……</h2><p>欠款超過 3 萬元，銀行不再借錢，只好拉下鐵門。</p>':
+      p.win?`<h2>👑 第一名！</h2><p>在 ${p.months} 個月內，${esc(S.name)} 成為街上最受歡迎的飲料店！</p>`:`<h2>⌛ 期限到了</h2><p>${p.months} 個月過去，${esc(S.name)} 最後排名第 <b>${p.rank}</b> 名，離第一名還差一點。</p>`;
+    return head+`<div class="kv"><span>總資產</span><b>${money(p.asset)}</b><span>總共賣出</span><b>${p.cups.toLocaleString()} 杯</b><span>經營天數</span><b>${p.days} 天</b></div>
+      ${season?`<p class="mute">一季模式的總資產可以上線上排行榜。</p><div class="row"><input type="text" id="nick" maxlength="12" placeholder="排行榜暱稱（12 字內）" value="${esc(localStorage.getItem('pg.nick')||'')}"><button class="btn" data-m="submit">上榜</button></div><p class="mute" id="subMsg"></p>`:''}
+      <div class="grid2" style="margin-top:10px">${season?'<button class="btn sec" data-m="board">看排行榜</button>':''}<button class="btn" data-m="restart">重新開店</button></div>`;
+  }
+  return'';
+}
+
+// ───────── 面板 ─────────
+const PANELS={mix:'調配飲料',menu:'價目表',staff:'員工',shop:'商店',report:'報表',sys:'系統'};
+let tab={},mixSt=null;
+function openPanel(k,t){panel=k;if(t)tab[k]=t;sfx('click');drawPanel()}
+function closePanel(){panel=null;document.querySelectorAll('.sheet').forEach(e=>e.remove());save()}
+function drawPanel(keepScroll){
+  let el=$('.sheet');const st=el?el.querySelector('.body')?.scrollTop:0;
+  if(!el){el=document.createElement('div');el.className='sheet';app.appendChild(el);el.addEventListener('click',onPanelClick);el.addEventListener('input',onPanelInput);el.addEventListener('change',onPanelInput)}
+  const [tabs,body]=PANEL_FN[panel]();
+  el.innerHTML=`<header><h2>${PANELS[panel]}</h2><button class="x" data-a="close">✕</button></header>${tabs?`<div class="tabs">${tabs}</div>`:''}<div class="body">${body}</div>`;
+  if(keepScroll)el.querySelector('.body').scrollTop=st;
+  el.querySelectorAll('canvas[data-face]').forEach(c=>{const L=JSON.parse(c.dataset.face);const x=c.getContext('2d');c.width=c.height=96;drawFace(x,48,52,34,L)});
+  el.querySelectorAll('canvas[data-cup]').forEach(c=>drawCup(c,B.recipe(S,+c.dataset.cup)));
+  if(panel==='mix'&&mixSt&&mixSt.step===2)drawPie();
+  if(panel==='report'&&(tab.report||'today')==='month')drawChart();
+}
+const tabBtns=(k,list)=>list.map(([id,n])=>`<button data-a="tab" data-v="${id}" class="${(tab[k]||list[0][0])===id?'on':''}">${n}</button>`).join('');
+function hearts(v,up){let s='';for(let i=1;i<=5;i++)s+=v>=i?'♥':v>=i-.5?'❥':'<span class="e">♥</span>';return`<span class="hearts${up?' up':''}">${s}</span>`}
+function drawCup(cv2,r){
+  if(!r)return;const big=document.createElement('canvas');big.width=60;big.height=76;const c=big.getContext('2d');
+  const col=r.ings.length?B.ING[[...r.ings].sort((a,b)=>b.r-a.r)[0].id].col:'#ddd',tea=B.TEAS[r.tea].col;
+  c.fillStyle=r.temp==='hot'?'#fff3e0':'#fff';c.strokeStyle='#8a5a3b';c.lineWidth=3;
+  c.beginPath();c.moveTo(10,14);c.lineTo(50,14);c.lineTo(44,72);c.lineTo(16,72);c.closePath();c.fill();c.stroke();
+  const g=c.createLinearGradient(0,26,0,70);g.addColorStop(0,tea||col);g.addColorStop(1,col);c.fillStyle=g;c.beginPath();c.moveTo(12,28);c.lineTo(48,28);c.lineTo(43,70);c.lineTo(17,70);c.closePath();c.fill();
+  if(r.ings.some(i=>B.ING[i.id].cat==='T')){c.fillStyle='#3b2417';for(let i=0;i<6;i++){c.beginPath();c.arc(20+i*4.5,64-(i%2)*3,3,0,7);c.fill()}}
+  c.fillStyle=r.special?'#ffd166':'#ffe0ea';c.fillRect(8,10,44,6);c.strokeRect(8,10,44,6);
+  if(r.temp!=='hot'){c.strokeStyle='#ff4f7b';c.lineWidth=4;c.beginPath();c.moveTo(34,12);c.lineTo(40,0);c.stroke()}else{c.strokeStyle='rgba(150,150,150,.6)';c.lineWidth=2;c.beginPath();c.moveTo(22,8);c.quadraticCurveTo(18,3,24,0);c.moveTo(34,8);c.quadraticCurveTo(30,3,36,0);c.stroke()}
+  if(r.special&&!r.custom){c.fillStyle='#ffb627';c.fillRect(24,40,12,12)}
+  cv2.width=20;cv2.height=25;cv2.getContext('2d').drawImage(big,0,0,20,25);
+}
+// —— 調配 ——
+function newMix(){return{step:1,cat:'F',sel:null,ings:[],tea:'none',base:'ice',sp:{s:4,t:0,w:6},sugar:6,acid:0,test:null,name:''}}
+function mixRecipe(m){
+  const tot=m.ings.reduce((s,i)=>s+i.p,0)||1;let ings=m.ings.map(i=>({id:i.id,r:Math.round(i.p/tot*100)}));
+  if(ings.length){const d=100-ings.reduce((s,i)=>s+i.r,0);ings[0].r+=d}
+  const t=m.tea==='none'?0:m.sp.t,sum=m.sp.s+t+m.sp.w||1;let s=Math.round(m.sp.s/sum*100),tt=Math.round(t/sum*100);
+  return{ings,tea:m.tea,base:m.base,mix:{s,t:tt,w:100-s-tt},sugar:m.sugar,acid:m.acid};
+}
+function PANEL_mix(){
+  const m=mixSt||(mixSt=newMix());
+  const lib=`<button data-a="tab" data-v="book" class="${tab.mix==='book'?'on':''}">配方手冊</button>`;
+  if(tab.mix==='book')return[`<button data-a="tab" data-v="new">調配</button>${lib}`,bookHtml()];
+  const tabs=`<button data-a="tab" data-v="new" class="on">調配</button>${lib}`;
+  const slots=[0,1,2].map(i=>{const x=m.ings[i];return x?`<button class="slot f" data-a="unsel" data-v="${x.id}"><i style="background:${B.ING[x.id].col}"></i>${B.ING[x.id].name}</button>`:`<div class="slot">材料${i+1}</div>`}).join('')+
+    `<div class="slot f tea"><i style="background:${B.TEAS[m.tea].col||'#fff'}"></i>${B.TEAS[m.tea].name}</div><div class="slot f base"><i style="background:${B.BASES[m.base].col}"></i>${B.BASES[m.base].name}</div>`;
+  if(m.step===1){
+    const cats=Object.entries(B.CATS).map(([k,n])=>`<button data-a="mcat" data-v="${k}" class="${m.cat===k?'on':''}">${n}</button>`).join('');
+    const ings=B.INGS.filter(i=>i.cat===m.cat).map(i=>{const lock=i.lv>S.level,on=m.ings.some(x=>x.id===i.id);
+      return`<button class="ing${on?' on':''}${lock?' lock':''}" data-a="ing" data-v="${i.id}"><i style="background:${i.col}"></i>${i.name}${lock?`<small>Lv${i.lv}</small>`:''}</button>`}).join('');
+    const sel=m.sel?(m.sel.startsWith('tea:')?B.TEAS[m.sel.slice(4)]:m.sel.startsWith('base:')?B.BASES[m.sel.slice(5)]:B.ING[m.sel]):null;
+    const info=sel?`<b>${sel.name}</b>：${sel.desc||(sel.buy&&!(B.TEAS[m.sel.slice(4)]?S.unlocked.tea[m.sel.slice(4)]:S.unlocked.base[m.sel.slice(5)])?`要先到「商店 → 道具店 → 飲料材料」買（${money(sel.buy)}）。`:'茶底和水，調整比例決定濃淡。')}`:'點材料看說明。最多選 3 種材料，再選茶底和水。';
+    const teas=Object.entries(B.TEAS).map(([k,t])=>`<button data-a="tea" data-v="${k}" class="${m.tea===k?'on':''}${S.unlocked.tea[k]?'':' lock'}">${t.name}${S.unlocked.tea[k]?'':'🔒'}</button>`).join('');
+    const bases=Object.entries(B.BASES).map(([k,t])=>`<button data-a="base" data-v="${k}" class="${m.base===k?'on':''}${S.unlocked.base[k]?'':' lock'}">${t.name}${S.unlocked.base[k]?'':'🔒'}</button>`).join('');
+    return[tabs,`<div class="slots">${slots}</div><div class="choice" style="margin-bottom:6px">${cats}</div><div class="ings">${ings}</div><div class="info">${info}</div>
+      <h3>茶底</h3><div class="choice">${teas}</div><h3 style="margin-top:10px">水</h3><div class="choice">${bases}</div>
+      <button class="btn big" style="margin-top:14px" data-a="mnext" ${m.ings.length?'':'disabled'}>下一步：調比例</button>`];
+  }
+  const rc=mixRecipe(m),an=B.analyze(rc);
+  const steps=m.ings.map(x=>`<div class="step"><span class="lab">${B.ING[x.id].name}</span><button data-a="ip" data-v="${x.id}" data-d="-1">−</button><span class="v">${rc.ings.find(i=>i.id===x.id).r}%</span><button data-a="ip" data-v="${x.id}" data-d="1">＋</button></div>`).join('');
+  const sp=(k,n)=>`<div class="step"><span class="lab">${n}</span><button data-a="sp" data-v="${k}" data-d="-1">−</button><span class="v">${k==='s'?rc.mix.s:k==='t'?rc.mix.t:rc.mix.w}%</span><button data-a="sp" data-v="${k}" data-d="1">＋</button></div>`;
+  const testHtml=m.test==='shaking'?`<div class="shakeani">🥤</div><p style="text-align:center;font-weight:800">搖搖搖……</p>`:
+    m.test?`${an.special?`<div class="found">✨ 發現${an.special.zodiac?'星座':''}隱藏配方「${an.special.name}」！</div>`:''}<div class="testers">${m.test.map(t=>`<div class="tester"><canvas data-face='${JSON.stringify(randLook(t.g,t.face))}'></canvas><div class="sc">${t.score}</div><div class="cm"><b>${B.GROUPS[t.g].name}</b><br>${esc(t.comment)}</div></div>`).join('')}</div>
+      <div class="mute">平均 ${(m.test.reduce((s,t)=>s+t.score,0)/4).toFixed(1)} 分。不滿意可以再調整比例，重新試喝。</div>
+      <h3 style="margin-top:10px">幫飲料取名</h3><input type="text" id="mName" maxlength="12" value="${esc(m.name||an.name)}">
+      <div class="grid2" style="margin-top:10px"><button class="btn sec" data-a="msave" data-v="0">存進配方庫</button><button class="btn ok" data-a="msave" data-v="1">存起來並上架</button></div>`:'';
+  return[tabs,`<div class="slots">${slots}</div>
+    <div class="row"><canvas id="pie" width="200" height="200" style="width:96px;height:96px"></canvas><div class="grow">${steps}</div></div>
+    <h3>成份比例</h3>${sp('s','材料')}${m.tea!=='none'?sp('t',B.TEAS[m.tea].name):''}${sp('w',B.BASES[m.base].name)}
+    <div class="step"><span class="lab">加果糖</span><input type="range" min="0" max="20" value="${m.sugar}" data-in="sugar"><span class="v">${m.sugar}</span></div>
+    <div class="step"><span class="lab">加果酸</span><input type="range" min="0" max="20" value="${m.acid}" data-in="acid"><span class="v">${m.acid}</span></div>
+    <div class="taste"><div style="background:#ff8fab">甜味<b>${an.sw}</b></div><div style="background:#f4c430">酸味<b>${an.so}</b></div><div style="background:#7d8f69">苦味<b>${an.bi}</b></div><div style="background:#9d4edd">酒精<b>${an.al}</b></div></div>
+    <div class="row mute"><span class="grow">${an.cat} · ${an.temp==='hot'?'熱飲':'冷飲'} · 名稱：${esc(an.name)}</span><b>成本 ${money(an.cost)}</b></div>
+    <div class="grid2" style="margin:10px 0"><button class="btn sec" data-a="mback">← 換材料</button><button class="btn" data-a="mtest">🥤 搖一搖・試喝</button></div>${testHtml}`];
+}
+function drawPie(){
+  const c=$('#pie');if(!c)return;const x=c.getContext('2d'),rc=mixRecipe(mixSt);x.clearRect(0,0,200,200);
+  const parts=[...rc.ings.map(i=>[i.r*rc.mix.s/100,B.ING[i.id].col]),[rc.mix.t,B.TEAS[rc.tea].col||'#fff'],[rc.mix.w,B.BASES[rc.base].col]];
+  let a=-Math.PI/2;for(const [v,col] of parts){if(!v)continue;const b=a+v/100*Math.PI*2;x.beginPath();x.moveTo(100,100);x.arc(100,100,92,a,b);x.closePath();x.fillStyle=col;x.fill();x.strokeStyle='#8a5a3b';x.lineWidth=3;x.stroke();a=b}
+}
+function bookHtml(){
+  const found=Object.keys(S.discovered),totalZ=B.ZODIAC.length*8,totalS=B.SPECIALS.length;
+  const zf=found.filter(n=>B.ZODIAC.some(z=>n.startsWith(z[0])));const sf=found.filter(n=>!B.ZODIAC.some(z=>n.startsWith(z[0])));
+  const zs=B.ZODIAC.map(z=>{const mine=zf.filter(n=>n.startsWith(z[0]));return`<div class="drink"><b style="width:56px">${z[0]}</b><span class="grow small">${mine.length?mine.map(esc).join('、'):'<span class="mute">？？？</span>'}</span></div>`}).join('');
+  const ss=B.SPECIALS.map(s=>`<span class="pill ${S.discovered[s[0]]?'g':''}" style="margin:2px">${S.discovered[s[0]]?s[0]:'？？？'}</span>`).join('');
+  return`<div class="card"><h3>📖 配方手冊</h3><p class="mute">配出隱藏配方時會自動命名，杯子也會不一樣。十二星座系列每個星座有兩種固定材料，換不同茶底或冰沙、雪泡、熱飲，就是不同的系列。</p></div>
+    <div class="card"><h3>經典特調 ${sf.length}/${totalS}</h3>${ss}</div><div class="card"><h3>十二星座系列 ${zf.length}/${totalZ}</h3>${zs}</div>`;
+}
+// —— 價目 ——
+function PANEL_menu(){
+  const on=S.menu.filter(m=>m.on).length,L=B.LEVELS[S.level],cat=tab.menu||'all';
+  const cats=['all','果汁','茶類','奶茶','咖啡','冰沙','雪泡','熱飲','調酒'];
+  const tabs=cats.map(c=>`<button data-a="tab" data-v="${c}" class="${cat===c?'on':''}">${c==='all'?'全部':c}</button>`).join('');
+  const list=S.recipes.filter(r=>cat==='all'||r.cat===cat).map(r=>{const m=S.menu.find(x=>x.id===r.id);const isOn=m&&m.on;const price=m?m.price:0;
+    const sat=r.satN?(r.satSum/r.satN).toFixed(1):'—';const areaQ=Object.entries(B.AREAS[S.area].mix).reduce((s,[g,w])=>s+r.q[g]*w,0)/Object.values(B.AREAS[S.area].mix).reduce((a,b)=>a+b);
+    return`<div class="drink"><canvas class="cup" data-cup="${r.id}"></canvas><div class="grow"><div class="nm ${r.special?(r.name.includes('座')?'zo':'sp'):''}">${esc(r.name)}</div>
+      <div class="small mute">${r.cat} · 成本 ${money(r.cost)} · 預估口碑 ${areaQ.toFixed(1)} · 評價 ${sat} · 賣出 ${r.sold}</div>
+      <div class="pbar" style="margin-top:3px;width:120px" title="人氣"><i style="width:${Math.round(r.pop)}%"></i></div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${isOn?`<div class="pr"><button data-a="price" data-v="${r.id}" data-d="-5">−</button><b>$${price}</b><button data-a="price" data-v="${r.id}" data-d="5">＋</button></div><span class="small ${price-r.cost>0?'':'mute'}">利潤 ${money(price-r.cost)}</span>`:''}
+      <div class="row"><button class="sw ${isOn?'on':''}" data-a="onmenu" data-v="${r.id}" title="上架"></button><button class="btn sec" style="padding:3px 8px;font-size:12px" data-a="delr" data-v="${r.id}">刪</button></div></div></div>`}).join('')||'<p class="mute">這個分類還沒有飲料，到「調配」做一杯吧。</p>';
+  return[tabs,`<div class="row" style="margin-bottom:6px"><span class="pill">上架 ${on}/${L.menu}</span><span class="pill b">配方庫 ${S.recipes.length}/${L.store}</span><span class="grow"></span></div>
+    <p class="mute small">「預估口碑」是這個地段的客人大概會打幾分。價錢比客人心裡的價位高，會買的人變少、滿意度也會掉。</p>${list}`];
+}
+// —— 員工 ——
+function stationSummary(){
+  const pc=B.perCupMin(S);
+  const rows=Object.entries(B.STATIONS).map(([k,st])=>{const sp=B.stationSpeed(S,k);const n=S.staff.filter(p=>p.post===k).length;
+    return`<div class="row small"><b style="width:76px">${st.name}</b><span class="grow">${n?`${n} 人 · 每杯 ${(st.base/sp*60).toFixed(0)} 秒`:'<span style="color:var(--bad);font-weight:800">沒有人！</span>'}${S.broken[k]?' 🔧故障':''}</span></div>`}).join('');
+  return`<div class="card">${rows}<div class="mute small" style="margin-top:4px">${pc===Infinity?'三個崗位都要有人才能開工。':`整條流水線每杯約 ${(pc*60).toFixed(0)} 秒（一小時約 ${Math.floor(60/pc)} 杯），最慢的那個崗位影響最大。`}</div></div>`;
+}
+function PANEL_staff(){
+  const t=tab.staff||'team';const tabs=tabBtns('staff',[['team','任命'],['hire','徵人']]);
+  if(t==='hire'){
+    const L=B.LEVELS[S.level];
+    return[tabs,`<p class="mute">今天來應徵的人（每天會換）。先面試才看得到能力。員工 ${S.staff.length}/${L.staff}</p>`+S.applicants.map(a=>{const p=B.STAFF_POOL.find(x=>x.id===a.id),iv=S.interviewed[a.id];
+      return`<div class="card"><div class="staff"><canvas data-face='${JSON.stringify(p.look)}'></canvas><div class="grow"><b>${p.name}</b> <span class="mute">${p.sex} · ${p.age} 歲 · ${p.job}</span>
+      <div class="small" style="margin:4px 0">「${esc(p.bio)}」</div><div class="small">日薪 <b>${money(a.wage)}</b></div></div></div>
+      ${iv?`<div class="stat6">${Object.entries(B.STATS).map(([k,n])=>`<span>${n} ${hearts(p.stats[k])}</span>`).join('')}</div>`:''}
+      <div class="grid2" style="margin-top:8px"><button class="btn sec" data-a="iv" data-v="${a.id}" ${iv?'disabled':''}>${iv?'已面試':'面試'}</button><button class="btn ok" data-a="hire" data-v="${a.id}">聘用</button></div></div>`}).join('')];
+  }
+  const inv=Object.entries(S.inv);
+  const list=S.staff.map(p=>{const pl=lookOf(p.id),need=40+p.lv*35;
+    return`<div class="card"><div class="staff"><canvas data-face='${JSON.stringify(pl)}'></canvas><div class="grow"><b>${p.name}</b> <span class="pill">Lv${p.lv}</span> <span class="mute small">日薪 ${money(p.wage)} · 年資 ${p.days} 天</span>
+      <div class="row small" style="margin-top:3px"><span style="width:44px">經驗</span><div class="pbar blue grow"><i style="width:${Math.round(p.exp/need*100)}%"></i></div></div>
+      <div class="row small"><span style="width:44px">疲勞</span><div class="pbar grow"><i style="width:${Math.round(p.fat)}%;background:${p.fat>70?'var(--bad)':'var(--gold)'}"></i></div></div></div></div>
+      <div class="stat6">${Object.entries(B.STATS).map(([k,n])=>{const v=B.statOf(S,p,k);return`<span>${n} ${hearts(v,v>p.stats[k])}</span>`}).join('')}</div>
+      <div class="posts">${[['order','點單配料'],['shake','搖杯調味'],['pack','封裝收銀'],['rest','休假']].map(([k,n])=>`<button data-a="post" data-v="${p.id}" data-p="${k}" class="${p.post===k?'on':''}">${n}</button>`).join('')}</div>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px">
+        ${Object.keys(S.uniforms).length?`<select data-in="uni" data-v="${p.id}"><option value="">便服</option>${B.UNIFORMS.filter(u=>S.uniforms[u.id]).map(u=>`<option value="${u.id}" ${p.uniform===u.id?'selected':''}>${u.name}</option>`).join('')}</select>`:''}
+        ${inv.length?`<select data-in="use" data-v="${p.id}"><option value="">使用道具…</option>${inv.map(([k,n])=>`<option value="${k}">${B.ITEM[k].name} ×${n}</option>`).join('')}</select>`:''}
+        <span class="grow"></span><button class="btn bad" style="padding:4px 10px;font-size:12px" data-a="fire" data-v="${p.id}">解雇</button></div></div>`}).join('')||'<p class="mute">還沒有員工，到「徵人」請人吧。</p>';
+  return[tabs,stationSummary()+`<p class="mute small">崗位：點單・配料看智力和靈巧，搖杯・調味看力量和靈巧，封裝・收銀看靈巧和智力。站櫃台的人口才、親和、魅力越高，客人越開心。累了就排休假（一天恢復很多）。</p>`+list];
+}
+// —— 商店 ——
+const ITEM_IC={gum:'🍬',soy:'🥛',candy:'🍭',gel:'💈',throat:'🍯',smile:'😊',finger:'📘',dumbbell:'🏋️',book:'📚',style:'💄',speech:'🎤',service:'🎓',mask:'😴',band:'🦾',cape:'🦸',seminar:'🧠',scent:'🌸',cat:'🐱',charm:'🧧',plaque:'🪧'};
+function PANEL_shop(){
+  const t=tab.shop||'items';const tabs=tabBtns('shop',[['items','道具店'],['equip','設備'],['mgmt','管理'],['ads','宣傳']]);
+  if(t==='items'){
+    const stock=S.shopStock.map(s=>{const it=B.ITEM[s.id];return`<div class="item"><div class="ic">${ITEM_IC[s.id]}</div><div class="grow"><b>${it.name}</b><div class="small mute">${it.desc}</div></div>
+      ${s.sold?'<span class="pill">已買</span>':`<button class="btn" data-a="buyitem" data-v="${s.id}">${money(it.price)}</button>`}</div>`}).join('');
+    const mats=[...Object.entries(B.TEAS).filter(([k,v])=>v.buy).map(([k,v])=>['tea',k,v]),...Object.entries(B.BASES).filter(([k,v])=>v.buy).map(([k,v])=>['base',k,v])].map(([kind,k,v])=>{const has=S.unlocked[kind][k];
+      return`<div class="item"><div class="ic">${kind==='tea'?'🫖':'🧊'}</div><div class="grow"><b>${v.name}${kind==='tea'?'茶底':'機'}</b><div class="small mute">${kind==='tea'?'買了之後調配時可以用'+v.name+'當茶底。':'買了之後調配時可以用'+v.name+'取代冰水。'}${(v.lv||1)>1?` 要 ${v.lv} 級店。`:''}</div></div>
+      ${has?'<span class="pill g">已擁有</span>':`<button class="btn" data-a="buybase" data-v="${kind}:${k}" ${(v.lv||1)>S.level?'disabled':''}>${money(v.buy)}</button>`}</div>`}).join('');
+    return[tabs,`<div class="keeper"><canvas data-face='${JSON.stringify(KEEPER)}'></canvas><div class="bubble">歡迎光臨「阿桃百貨行」～今天的貨在這裡，每天都不一樣喔！買了的道具到「員工」那裡給人用。</div></div>
+      <h3>今日特殊道具</h3>${stock}<h3>飲料材料</h3>${mats}`];
+  }
+  if(t==='equip'){
+    const eq=Object.entries(B.EQUIP).map(([k,list])=>{const lv=S.equip[k],nx=list[lv];
+      return`<div class="item"><div class="ic">${{order:'🧪',shake:'🥤',pack:'📦',cash:'🧾'}[k]}</div><div class="grow"><b>${B.EQUIP_NAMES[k]}</b> <span class="pill">${lv?list[lv-1].name:'基本工具'}</span>
+      <div class="small mute">${k==='cash'?'加快收銀、減少找錯錢。':'讓'+B.STATIONS[k].name+'更快。'}${nx?` 下一階：${nx.name}`:' 已經是最好的。'}</div></div>${nx?`<button class="btn" data-a="buyeq" data-v="${k}">${money(nx.price)}</button>`:''}</div>`}).join('');
+    const un=B.UNIFORMS.map(u=>`<div class="item"><div class="ic" style="color:${u.col}">👕</div><div class="grow"><b>${u.name}</b><div class="small mute">${Object.entries(u.mod).map(([k,v])=>B.STATS[k]+(v>0?'+':'')+v).join('、')}</div></div>
+      ${S.uniforms[u.id]?'<span class="pill g">已擁有</span>':`<button class="btn" data-a="buyuni" data-v="${u.id}">${money(u.price)}</button>`}</div>`).join('');
+    return[tabs,`<h3>設備</h3>${eq}<h3>制服</h3><p class="mute small">買了之後到「員工」讓大家換上。</p>${un}`];
+  }
+  if(t==='mgmt'){
+    const mg=Object.entries(B.MGMT).map(([k,m])=>`<div class="item"><div class="ic">${{maint:'🔧',clean:'🧹',fire:'🧯',guard:'👮'}[k]}</div><div class="grow"><b>${m.name}</b> <span class="small mute">每日 ${money(m.fee)}</span><div class="small mute">${m.desc}</div></div><button class="sw ${S.mgmt[k]?'on':''}" data-a="mgmt" data-v="${k}"></button></div>`).join('');
+    const u=B.upgradeCheck(S),L=B.LEVELS[S.level];
+    const up=u?`<div class="need">${Object.keys(u.need).map(k=>`<span>${B.NEED_NAMES[k]}</span><span>${k==='rank'?(u.now[k]>5?'—':'第'+u.now[k]+'名'):Math.round(u.now[k]).toLocaleString()} / ${k==='rank'?'前'+u.need[k]+'名':u.need[k].toLocaleString()}</span><span class="${u.ok[k]?'y':'n'}">${u.ok[k]?'✔':'✘'}</span>`).join('')}</div>
+      <p class="mute small">月銷售、月營業額算最近 30 天。全部達標再付升級費。</p><button class="btn big" data-a="upgrade" ${u.all?'':'disabled'}>升級成 ${S.level+1} 級店（${money(u.fee)}）</button>`:'<p>已經是最高級的店了！</p>';
+    return[tabs,`<h3>店舖管理</h3>${mg}<div class="card"><h3>店舖升級 · 目前 ${S.level} 級</h3>${up}</div>
+      <div class="card"><h3>店面經營限制</h3><div class="kv"><span>可上架飲料</span><b>${L.menu}</b><span>配方庫</span><b>${L.store}</b><span>員工人數</span><b>${L.staff}</b><span>清潔度</span><b>${Math.round(S.clean)}</b></div></div>`];
+  }
+  const ads=B.ADS.map(a=>{const on=S.ads.find(x=>x.id===a.id);return`<div class="item"><div class="ic">${{flyer:'📄',taste:'🥤',bus:'🚌',tv:'📺'}[a.id]}</div><div class="grow"><b>${a.name}</b><div class="small mute">${a.desc}</div></div>
+    ${on?`<span class="pill g">還有 ${on.left} 天</span>`:`<button class="btn" data-a="ad" data-v="${a.id}">${money(a.price)}</button>`}</div>`}).join('');
+  const buffs=[S.buffs.scent?`🌸 香氛機還有 ${S.buffs.scent} 天`:'',S.buffs.charm?`🧧 平安符還有 ${S.buffs.charm} 天`:'',S.buffs.cat?'🐱 招財貓坐鎮中':''].filter(Boolean).join('<br>');
+  return[tabs,`<h3>宣傳活動</h3>${ads}${buffs?`<div class="card small">${buffs}</div>`:''}`];
+}
+// —— 報表 ——
+function PANEL_report(){
+  const t=tab.report||'today';const tabs=tabBtns('report',[['today','今日'],['month','30 天'],['drink','飲料人氣'],['rank','排名得獎']]);
+  if(t==='today'){const T=S.today,last=S.hist[S.hist.length-1];
+    const blk=(n,T2)=>`<div class="card"><h3>${n}</h3><div class="kv"><span>營業額</span><b>${money(T2.rev)}</b><span>飲料成本</span><b>${money(T2.cost)}</b><span>毛利率</span><b>${T2.rev?Math.round((T2.rev-T2.cost)/T2.rev*100):0}%</b>
+      <span>賣出</span><b>${T2.cups} 杯</b><span>進店客人</span><b>${T2.visitors??T2.vis}</b><span>等太久走掉</span><b>${T2.walk}</b>${T2.passers!==undefined?`<span>路過的人</span><b>${T2.passers}</b><span>沒有想喝的</span><b>${T2.nobuy}</b>`:''}
+      ${T2.served?`<span>平均滿意度</span><b>${(T2.satSum/T2.served).toFixed(1)}</b>`:''}${T2.lost?`<span>找錯錢</span><b>${money(T2.lost)}</b>`:''}</div></div>`;
+    const fixed=S.staff.reduce((s,p)=>s+p.wage,0),rent=B.AREAS[S.area].rent*(1+(S.level-1)*.35),mg=Object.keys(S.mgmt).filter(k=>S.mgmt[k]).reduce((s,k)=>s+B.MGMT[k].fee,0);
+    return[tabs,blk('今天（營業中）',S.today)+`<div class="card"><h3>每天固定支出（打烊時扣）</h3><div class="kv"><span>員工薪水</span><b>${money(fixed)}</b><span>店租</span><b>${money(rent)}</b><span>管理費</span><b>${money(mg)}</b></div></div>`+
+      (last?`<div class="card"><h3>昨天</h3><div class="kv"><span>營業額</span><b>${money(last.rev)}</b><span>賣出</span><b>${last.cups} 杯</b><span>淨利</span><b style="color:${last.net>=0?'var(--ok)':'var(--bad)'}">${money(last.net)}</b><span>平均滿意度</span><b>${last.sat}</b></div></div>`:'')];
+  }
+  if(t==='month'){const m=B.last30(S),h=S.hist.slice(-30);const net=h.reduce((s,x)=>s+x.net,0);
+    return[tabs,`<div class="card"><h3>日銷售・毛利率</h3><canvas id="chart" width="640" height="300" style="width:100%"></canvas><div class="small mute">長條：每天賣出杯數　線：毛利率</div></div>
+      <div class="card"><div class="kv"><span>近 30 天營業額</span><b>${money(m.rev)}</b><span>近 30 天賣出</span><b>${m.cups.toLocaleString()} 杯</b><span>近 30 天淨利</span><b>${money(net)}</b><span>總資產</span><b>${money(B.assets(S))}</b></div></div>`];
+  }
+  if(t==='drink'){const list=[...S.recipes].sort((a,b)=>b.sold-a.sold);
+    return[tabs,list.map((r,i)=>`<div class="drink"><b style="width:22px;color:var(--hot)">${i+1}</b><canvas class="cup" data-cup="${r.id}"></canvas><div class="grow"><div class="nm">${esc(r.name)}</div><div class="small mute">賣出 ${r.sold} 杯 · 評價 ${r.satN?(r.satSum/r.satN).toFixed(1):'—'} · ${S.menu.find(m=>m.id===r.id&&m.on)?'上架中':'沒上架'}</div></div><div style="width:70px"><div class="pbar"><i style="width:${Math.round(r.pop)}%"></i></div><div class="small mute">人氣 ${Math.round(r.pop)}</div></div></div>`).join('')];
+  }
+  const lr=S.ranks[S.ranks.length-1];
+  return[tabs,(lr?`<div class="card"><h3>上個月的雜誌排名</h3><table class="rk">${lr.rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td style="text-align:right">${r.score}</td></tr>`).join('')}</table></div>`:'<p class="mute">每個月底（第 30 天）雜誌會公布排名。</p>')+
+    `<div class="card"><h3>得獎紀錄</h3>${S.awards.filter(a=>a.aw.length).map(a=>`<p class="small">${a.month+1} 月：${a.aw.join('、')}</p>`).join('')||'<p class="mute">還沒得過獎。創意獎要自創飲料賣得好；服務獎要客人不用等；人氣獎要賣得多。</p>'}</div>
+    <div class="card"><h3>對手</h3><p class="small mute">${B.RIVALS.map(r=>r.name).join('、')}。每個月都會進步，不要掉以輕心。</p></div>`];
+}
+function drawChart(){
+  const c=$('#chart');if(!c)return;const x=c.getContext('2d'),h=S.hist.slice(-30),w=640,H2=300;x.clearRect(0,0,w,H2);
+  const mx=Math.max(50,...h.map(d=>d.cups));const bw=(w-50)/30;
+  x.strokeStyle='#f2d2bd';x.lineWidth=1;for(let i=0;i<=4;i++){const y=20+i*(H2-50)/4;x.beginPath();x.moveTo(40,y);x.lineTo(w,y);x.stroke();x.fillStyle='#9a6b52';x.font='18px sans-serif';x.fillText(Math.round(mx*(1-i/4)),0,y+6)}
+  h.forEach((d,i)=>{const bh=d.cups/mx*(H2-50);x.fillStyle=['#ff7a59','#ffb627','#6b84c9','#3fb37f'][i%4];x.fillRect(45+i*bw,H2-30-bh,bw*.7,bh)});
+  x.strokeStyle='#7b3fe4';x.lineWidth=3;x.beginPath();h.forEach((d,i)=>{const y=H2-30-d.margin/100*(H2-50);i?x.lineTo(45+i*bw+bw*.35,y):x.moveTo(45+i*bw+bw*.35,y)});x.stroke();
+}
+// —— 系統 ——
+function PANEL_sys(){
+  return[null,`<div class="card"><h3>營業時間</h3><div class="step"><span class="lab">開店</span><button data-a="hours" data-v="open" data-d="-1">−</button><span class="v">${S.open}:00</span><button data-a="hours" data-v="open" data-d="1">＋</button></div>
+    <div class="step"><span class="lab">打烊</span><button data-a="hours" data-v="close" data-d="-1">−</button><span class="v">${S.close}:00</span><button data-a="hours" data-v="close" data-d="1">＋</button></div><p class="mute small">開越久賣越多，但員工也越累。</p></div>
+    <div class="card"><div class="row"><span class="grow"><b>夜間快轉</b><div class="small mute">打烊時時間跑快一點</div></span><button class="sw ${settings.nightFast?'on':''}" data-a="set" data-v="nightFast"></button></div>
+    <div class="row" style="margin-top:8px"><span class="grow"><b>音效</b></span><button class="sw ${settings.sound?'on':''}" data-a="set" data-v="sound"></button></div></div>
+    <div class="card"><div class="kv"><span>店名</span><b>${esc(S.name)}</b><span>地段</span><b>${B.AREAS[S.area].name}</b><span>期限</span><b>${B.DEADLINES[S.deadline].name}</b><span>經營天數</span><b>${S.day} 天</b></div><p class="mute small">每天打烊會自動存檔。</p></div>
+    <div class="grid2"><button class="btn sec" data-a="board">🏆 線上排行榜</button><button class="btn sec" data-a="help">❓ 怎麼玩</button></div>
+    <div class="grid2" style="margin-top:8px"><button class="btn bad" data-a="reset">重新開店</button><a class="btn sec" style="text-align:center;text-decoration:none" href="../">回 Playground</a></div>`];
+}
+const PANEL_FN={mix:PANEL_mix,menu:PANEL_menu,staff:PANEL_staff,shop:PANEL_shop,report:PANEL_report,sys:PANEL_sys};
+function err(m){if(m){toast(m);sfx('bad');return true}sfx('pop');return false}
+function onPanelClick(e){
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,d=+b.dataset.d||0;
+  const re=()=>drawPanel(true);
+  switch(a){
+    case'close':closePanel();return;
+    case'tab':tab[panel]=v;sfx('click');drawPanel();return;
+    case'mcat':mixSt.cat=v;re();return;
+    case'ing':{const i=B.ING[v];mixSt.sel=v;if(i.lv>S.level){toast(`要 ${i.lv} 級店才有${i.name}`);re();return}
+      const has=mixSt.ings.find(x=>x.id===v);if(has)mixSt.ings=mixSt.ings.filter(x=>x.id!==v);else if(mixSt.ings.length<3)mixSt.ings.push({id:v,p:5});else toast('最多 3 種材料');sfx('click');re();return}
+    case'unsel':mixSt.ings=mixSt.ings.filter(x=>x.id!==v);if(mixSt.step===2&&!mixSt.ings.length)mixSt.step=1;mixSt.test=null;re();return;
+    case'tea':mixSt.sel='tea:'+v;if(!S.unlocked.tea[v]){re();return}mixSt.tea=v;if(v!=='none'&&!mixSt.sp.t)mixSt.sp={s:3,t:5,w:2};if(v==='none')mixSt.sp.t=0;sfx('click');re();return;
+    case'base':mixSt.sel='base:'+v;if(!S.unlocked.base[v]){re();return}mixSt.base=v;sfx('click');re();return;
+    case'mnext':mixSt.step=2;mixSt.test=null;re();return;
+    case'mback':mixSt.step=1;mixSt.test=null;re();return;
+    case'ip':{const x=mixSt.ings.find(i=>i.id===v);x.p=B.clamp(x.p+d,1,10);mixSt.test=null;re();return}
+    case'sp':{const k=v;mixSt.sp[k]=B.clamp(mixSt.sp[k]+d,k==='s'?1:0,10);mixSt.test=null;re();return}
+    case'mtest':{const nm=$('#mName');if(nm)mixSt.name=nm.value;mixSt.test='shaking';sfx('shake');re();
+      setTimeout(()=>{if(!mixSt||mixSt.test!=='shaking')return;mixSt.test=B.tasteTest(S,mixRecipe(mixSt));const an=B.analyze(mixRecipe(mixSt));if(an.special)sfx('fan');else sfx('pop');mixSt.name=mixSt.name||'';drawPanel(true)},900);return}
+    case'msave':{if(S.recipes.length>=B.LEVELS[S.level].store){err('配方庫滿了，先到價目表刪掉一些');return}
+      const nm=($('#mName')?.value||'').trim();const id=B.addRecipe(S,mixRecipe(mixSt),nm||null);
+      if(v==='1'){const m=B.setOnMenu(S,id,true);if(m)toast(m+'，先存進配方庫了')}
+      toast(`「${B.recipe(S,id).name}」${v==='1'?'上架了！':'存進配方庫了'}`);sfx('coin');mixSt=newMix();re();save();return}
+    case'price':{const m=S.menu.find(x=>x.id===+v);B.setPrice(S,+v,m.price+d);sfx('click');re();return}
+    case'onmenu':{const m=S.menu.find(x=>x.id===+v);err(B.setOnMenu(S,+v,!(m&&m.on)));re();return}
+    case'delr':if(confirm('確定刪掉這個配方？')){B.deleteRecipe(S,+v);re()}return;
+    case'iv':B.interview(S,v);sfx('pop');re();return;
+    case'hire':err(B.hire(S,v));re();return;
+    case'fire':if(confirm('確定解雇？')){B.fire(S,v);re()}return;
+    case'post':B.assign(S,v,b.dataset.p);sfx('click');re();return;
+    case'buyitem':err(B.buyItem(S,v));re();return;
+    case'buybase':{const [k,id]=v.split(':');err(B.buyBase(S,k,id));re();return}
+    case'buyeq':err(B.buyEquip(S,v));re();return;
+    case'buyuni':err(B.buyUniform(S,v));re();return;
+    case'mgmt':S.mgmt[v]=!S.mgmt[v];sfx('click');re();return;
+    case'upgrade':if(!err(B.upgrade(S))){closePanel();bgCache=null;drainPopups()}else re();return;
+    case'ad':err(B.runAd(S,v));re();return;
+    case'hours':{if(v==='open')S.open=B.clamp(S.open+d,0,S.close-4);else S.close=B.clamp(S.close+d,S.open+4,24);re();return}
+    case'set':settings[v]=!settings[v];saveSettings();re();return;
+    case'board':closePanel();openBoard();return;
+    case'help':closePanel();showModal(helpHtml());return;
+    case'reset':if(confirm('確定要關掉這家店重新開始？目前的進度會消失。')){closePanel();localStorage.removeItem(SAVE);S=null;titleScreen()}return;
+  }
+}
+function onPanelInput(e){
+  const t=e.target,k=t.dataset.in;if(!k)return;
+  if(k==='sugar'||k==='acid'){mixSt[k]=+t.value;mixSt.test=null;if(e.type==='change')drawPanel(true);else{t.nextElementSibling.textContent=t.value}}
+  if(k==='uni'&&e.type==='change'){B.wearUniform(S,t.dataset.v,t.value);drawPanel(true)}
+  if(k==='use'&&e.type==='change'&&t.value){err(B.useItem(S,t.value,t.dataset.v));drawPanel(true)}
+}
+function helpHtml(){return`<h2>怎麼玩</h2>
+  <p><b>目標</b>：把飲料店經營成街上第一名。每個月底雜誌會排名，也會頒創意獎、服務獎、人氣獎。</p>
+  <p><b>員工</b>：三個崗位都要有人。最慢的崗位決定做一杯要多久，客人等太久會生氣走掉。員工會累，要排休假。</p>
+  <p><b>調配</b>：最多 3 種材料＋茶底＋水。每個地段的客人口味不同：小朋友愛甜、上班族愛苦、OL 喜歡水果花茶、老人家喜歡熱的。小朋友不能賣酒。</p>
+  <p><b>季節</b>：冬天熱飲好賣，夏天水果和冰沙好賣，下雨天客人少。</p>
+  <p><b>價錢</b>：每個客群心中有個價位，超過太多就不買、買了也不開心。</p>
+  <p><b>店舖升級</b>：達到 7 項目標就能升級，店面變大、可以請更多人、開放新材料。</p>
+  <p><b>隱藏配方</b>：有 30 種經典特調和十二星座系列，配出來會自動命名。</p>
+  <button class="btn big" data-m="ok">知道了</button>`}
+
+// ───────── 線上排行榜（只有一季模式） ─────────
+const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
+function devId(){let d=localStorage.getItem('pg.dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pg.dev',d)}return d}
+async function submitScore(btn){
+  const nick=($('#nick').value||'').trim().slice(0,12),msg=$('#subMsg');if(!nick){msg.textContent='先取個暱稱';return}
+  localStorage.setItem('pg.nick',nick);btn.disabled=true;msg.textContent='上傳中…';const e=S.ended;
+  try{const r=await rpc('boba_submit',{p_device:devId(),p_name:nick,p_shop:S.name,p_area:S.area,p_asset:e.asset,p_rank:e.rank,p_cups:e.cups,p_days:e.days});
+    msg.textContent=r==='best'?'上榜了！':'已經有更高的紀錄，這次沒有更新。'}catch(err){msg.textContent=/bad words/.test(err.message)?'暱稱或店名有不適當的字。':'上傳失敗，等一下再試。';btn.disabled=false}
+}
+async function openBoard(scope='week'){
+  modalOpen=true;const d=document.createElement('div');d.className='modal';app.appendChild(d);
+  const close=()=>{d.remove();modalOpen=modalQ.length>0;if(modalOpen){modalOpen=false;nextModal()}};
+  const draw=async sc=>{d.innerHTML=`<div class="box lb"><h2>🏆 一季挑戰排行榜</h2><p class="mute" style="text-align:center">三個月結束時的總資產</p>
+    <div class="tabs" style="padding:0;margin-bottom:6px"><button data-s="week" class="${sc==='week'?'on':''}">本週</button><button data-s="all" class="${sc==='all'?'on':''}">歷史</button></div><div id="lbBody"><p class="mute">載入中…</p></div><button class="btn big" style="margin-top:10px" data-x>關閉</button></div>`;
+    let r;try{r=await rpc('boba_board',{p_device:devId(),p_scope:sc})}catch(e){$('#lbBody').innerHTML='<p class="mute">排行榜暫時載入不了，等一下再試。</p>';return}
+    const row=x=>`<li class="${x.me?'me':''}"><span class="rk">${x.rk}</span><span class="grow"><b>${esc(x.name)}</b><div class="small mute">${esc(x.shop)} · ${B.AREAS[x.area]?.name||''} · 第${x.rank}名</div></span><b>${money(x.asset)}</b>${x.me?'':`<button class="rep" data-rep="${x.id}">檢舉</button>`}</li>`;
+    $('#lbBody').innerHTML=(r.top.length?`<ol>${r.top.map(row).join('')}</ol>`:'<p class="mute">還沒有人上榜，第一名就是你！</p>')+(r.mine&&!r.top.some(x=>x.me)?`<p class="small">你的名次：</p><ol>${row(r.mine)}</ol>`:'')+`<p class="small mute">共 ${r.total} 人</p>`};
+  d.addEventListener('click',async e=>{const s=e.target.closest('[data-s]');if(s){draw(s.dataset.s);return}
+    if(e.target.closest('[data-x]')){close();return}
+    const rp=e.target.closest('[data-rep]');if(rp){if(!confirm('檢舉這個名字？3 人檢舉就會隱藏。'))return;rp.disabled=true;try{await rpc('boba_report',{p_id:+rp.dataset.rep,p_device:devId()});rp.textContent='已檢舉'}catch(err){rp.textContent='失敗'}}});
+  draw(scope);
+}
+
+// ───────── 標題與開店 ─────────
+function drawLogoCup(cv0){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=300;c.height=340;x.lineWidth=8;x.strokeStyle='#8a3b2a';
+  x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.moveTo(60,70);x.lineTo(240,70);x.lineTo(215,320);x.lineTo(85,320);x.closePath();x.fill();
+  const g=x.createLinearGradient(0,110,0,320);g.addColorStop(0,'#f6c89f');g.addColorStop(1,'#c98a5a');x.fillStyle=g;x.beginPath();x.moveTo(66,120);x.lineTo(234,120);x.lineTo(213,316);x.lineTo(87,316);x.closePath();x.fill();
+  x.fillStyle='#4a2c1a';for(let i=0;i<14;i++){x.beginPath();x.arc(100+(i%7)*17,300-Math.floor(i/7)*18,10,0,7);x.fill()}
+  x.beginPath();x.moveTo(60,70);x.lineTo(240,70);x.lineTo(215,320);x.lineTo(85,320);x.closePath();x.stroke();
+  x.fillStyle='#ffd6e0';x.beginPath();x.ellipse(150,70,96,22,0,0,7);x.fill();x.stroke();
+  x.strokeStyle='#ff4f7b';x.lineWidth=16;x.beginPath();x.moveTo(165,90);x.lineTo(205,8);x.stroke();
+  cv0.width=75;cv0.height=85;const y=cv0.getContext('2d');y.drawImage(c,0,0,75,85);
+  y.fillStyle=OUTLINE;y.fillRect(32,51,3,2);y.fillRect(41,51,3,2);y.fillStyle='#ff8a9a';y.fillRect(30,55,2,1);y.fillRect(44,55,2,1);y.fillStyle='#8a3b2a';y.fillRect(36,57,4,1);
+}
+function titleScreen(){
+  const t=$('#title');t.classList.remove('hidden');const sv=loadSave();
+  t.innerHTML=`<canvas id="logoCup"></canvas><h1 class="logo">手搖大亨</h1><div class="sub">開一家街角的手搖飲料店</div>
+    <div class="btns">${sv?`<button class="btn big ok" data-t="cont">繼續經營「${esc(sv.name)}」<div class="small" style="font-weight:400">${sv.month+1} 月 ${sv.dom} 日 · ${money(sv.cash)}</div></button>`:''}
+    <button class="btn big" data-t="new">${sv?'開一家新店':'開店！'}</button><button class="btn big sec" data-t="board">🏆 一季挑戰排行榜</button><button class="btn big sec" data-t="help">❓ 怎麼玩</button>
+    <a class="small" href="../" style="text-align:center;color:#a24d25">← 回 Playground</a></div>`;
+  drawLogoCup($('#logoCup'));
+  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('click');const k=b.dataset.t;
+    if(k==='cont'){S=sv;startGame()}else if(k==='new'){if(sv&&!confirm('開新店會蓋掉目前的存檔，確定嗎？'))return;wizard()}else if(k==='board')openBoard();else if(k==='help')showModal(helpHtml())};
+}
+let wz=null;
+function wizard(){
+  wz=wz||{step:1,area:'res',name:'',month:new Date().getMonth(),deadline:'season'};const t=$('#title');
+  const em={res:'🏘️',biz:'🏢',ind:'🏭',edu:'🏫'};
+  if(wz.step===1){
+    t.innerHTML=`<div style="width:min(440px,100%)"><h2 style="text-align:center;color:#a24d25;margin:6px 0">請選擇開店地段</h2><div class="areas">${Object.entries(B.AREAS).map(([k,a])=>`<button class="area ${wz.area===k?'on':''}" data-w="area" data-v="${k}"><span class="em">${em[k]}</span><span><b>${a.name}</b> <span class="pill">店租 ${money(a.rent)}/天</span><div class="small">${a.desc}</div>
+      <div class="small mute">主要客群：${Object.entries(a.mix).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([g])=>B.GROUPS[g].name).join('、')}</div></span></button>`).join('')}</div>
+      <div class="grid2" style="margin-top:12px"><button class="btn big sec" data-w="back">返回</button><button class="btn big" data-w="next">下一步</button></div></div>`;
+  }else{
+    t.innerHTML=`<div style="width:min(440px,100%)"><h2 style="text-align:center;color:#a24d25;margin:6px 0">店名・開始月份・期限</h2>
+      <div class="card"><h3>店名</h3><input type="text" id="wName" maxlength="8" placeholder="最多 8 個字" value="${esc(wz.name)}"></div>
+      <div class="card"><h3>開始月份</h3><div class="months">${Array.from({length:12},(_,i)=>`<button data-w="mon" data-v="${i}" class="${wz.month===i?'on':''}">${i+1}月</button>`).join('')}</div><p class="small">${B.MONTHS[wz.month].desc}</p></div>
+      <div class="card"><h3>完成期限</h3><div class="choice">${Object.entries(B.DEADLINES).map(([k,d])=>`<button data-w="dl" data-v="${k}" class="${wz.deadline===k?'on':''}">${d.name}</button>`).join('')}</div><p class="small">${B.DEADLINES[wz.deadline].desc}</p></div>
+      <div class="grid2"><button class="btn big sec" data-w="prev">上一步</button><button class="btn big ok" data-w="go">開始營業</button></div></div>`;
+  }
+  t.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w,v=b.dataset.v;sfx('click');const nm=$('#wName');if(nm)wz.name=nm.value;
+    if(k==='area')wz.area=v;else if(k==='next')wz.step=2;else if(k==='prev')wz.step=1;else if(k==='back'){wz=null;titleScreen();return}
+    else if(k==='mon')wz.month=+v;else if(k==='dl')wz.deadline=v;
+    else if(k==='go'){const name=(wz.name||'').trim();if(!name){toast('先幫店取個名字');$('#wName').focus();return}
+      S=B.newGame({area:wz.area,name,month:wz.month,deadline:wz.deadline});wz=null;walkers=[];save();startGame();return}
+    wizard()};
+}
+function startGame(){
+  $('#title').classList.add('hidden');resize();bgCache=null;walkers=[];
+  for(let i=0;i<10;i++){const w=spawnWalker({g:'stu'});w.g=Object.keys(B.AREAS[S.area].mix)[i%Object.keys(B.AREAS[S.area].mix).length];w.t=(Math.random()*2-1)*9}
+  drainPopups();
+  if(S.ended)showModal(popupHtml({t:'end',...S.ended}));
+}
+
+// ───────── 綁事件 ─────────
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b&&S)openPanel(b.dataset.open)});
+$('#speed').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;speed=+b.dataset.sp;document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b));sfx('click')});
+addEventListener('resize',()=>{resize()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'&&panel)closePanel();if(e.key===' '&&S&&!panel){e.preventDefault();$('#speed').querySelector(`[data-sp="${speed?0:1}"]`).click()}});
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=`<img src="${iconURL(e.dataset.ic)}" alt="">`);
+resize();titleScreen();requestAnimationFrame(frame);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

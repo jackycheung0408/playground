@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所、今日便當、夜市撈撈樂。手機打開就能玩，不用下載。">
+<meta name="description" content="Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所、今日便當、夜市撈撈樂、手搖大亨。手機打開就能玩，不用下載。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:site_name" content="Playground">
 <meta property="og:title" content="Playground｜Jacky 的小遊戲">
-<meta property="og:description" content="人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所、今日便當、夜市撈撈樂。手機打開就能玩，不用下載。">
+<meta property="og:description" content="人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所、今日便當、夜市撈撈樂、手搖大亨。手機打開就能玩，不用下載。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://jackycheung0408.github.io/playground/">
 <meta property="og:image" content="https://jackycheung0408.github.io/playground/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -29,16 +29,16 @@
 /* Layout: arcade cabinet shelf — big marquee header, three game "cartridges" in a wrapping grid */
 :root{
   --bg:#f3f1fa; --panel:#ffffff; --ink:#1d1a2e; --muted:#6b6584; --line:#d9d4ea;
-  --life:#e0528a; --fb:#1f9d63; --town:#e08a1f; --chord:#4a63d9; --pore:#1aa58a; --bento:#d9542f; --fish:#1b8fd6;
+  --life:#e0528a; --fb:#1f9d63; --town:#e08a1f; --chord:#4a63d9; --pore:#1aa58a; --bento:#d9542f; --fish:#1b8fd6; --boba:#b06f35;
   --pixel:"Cubic11","PingFang TC",ui-monospace,monospace;
   --body:"Cubic11","PingFang TC","Noto Sans TC",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#14121f; --panel:#1f1c30; --ink:#f1eefb; --muted:#a39dbd; --line:#34304a;
-  --life:#ff77aa; --fb:#3fd08c; --town:#ffb04a; --chord:#8a9cff; --pore:#3fd6b4; --bento:#ff8a5c; --fish:#5ec4ff; color-scheme:dark}}
+  --life:#ff77aa; --fb:#3fd08c; --town:#ffb04a; --chord:#8a9cff; --pore:#3fd6b4; --bento:#ff8a5c; --fish:#5ec4ff; --boba:#e0a46a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#14121f; --panel:#1f1c30; --ink:#f1eefb; --muted:#a39dbd; --line:#34304a;
-  --life:#ff77aa; --fb:#3fd08c; --town:#ffb04a; --chord:#8a9cff; --pore:#3fd6b4; --bento:#ff8a5c; --fish:#5ec4ff; color-scheme:dark}
+  --life:#ff77aa; --fb:#3fd08c; --town:#ffb04a; --chord:#8a9cff; --pore:#3fd6b4; --bento:#ff8a5c; --fish:#5ec4ff; --boba:#e0a46a; color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6}
 .wrap{max-width:1040px;margin:0 auto;padding-block:48px 64px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -62,7 +62,7 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
   background:var(--panel);border:2px solid var(--line);border-radius:0;padding:22px;
   text-decoration:none;color:inherit;transition:none}
 .game:hover,.game:focus-visible,.game.pick{transform:translateY(-4px);border-color:var(--c);box-shadow:6px 6px 0 var(--c);outline:none}
-.game.fb{--c:var(--fb)} .game.town{--c:var(--town)} .game.chord{--c:var(--chord)} .game.pore{--c:var(--pore)} .game.bento{--c:var(--bento)} .game.fish{--c:var(--fish)}
+.game.fb{--c:var(--fb)} .game.town{--c:var(--town)} .game.chord{--c:var(--chord)} .game.pore{--c:var(--pore)} .game.bento{--c:var(--bento)} .game.fish{--c:var(--fish)} .game.boba{--c:var(--boba)}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{font:14px var(--body);color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:0;padding:4px 12px;cursor:pointer}
 .filters button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
