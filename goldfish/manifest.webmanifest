@@ -1,0 +1,17 @@
+{
+  "name": "夜市撈撈樂",
+  "short_name": "撈撈樂",
+  "description": "夜市撈金魚街機小遊戲：按住下紙網、放開撈起，90 秒內撈越多分越高。每天同一池魚，和大家比分數。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1430",
+  "theme_color": "#1b1430",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
