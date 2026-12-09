@@ -137,7 +137,9 @@ let games=[];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isNew=g=>(Date.now()-new Date(g.added+'T00:00:00+08:00'))/864e5<=14;
 const go=g=>g.click();
-fetch('games.json').then(r=>r.json()).then(list=>{
+let shown='';
+const sig=l=>l.map(g=>g.href).sort().join('|');
+fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(list);
   list.sort((a,b)=>(isNew(b)-isNew(a))||(b.added>a.added?1:b.added<a.added?-1:0));
   grid.innerHTML=list.map(g=>`<a class="game ${esc(g.color)}" href="${esc(g.href)}" data-cat="${esc(g.cat)}">
     <div class="screen">${isNew(g)?'<span class="badge">NEW</span>':''}${esc(g.code)}</div>
@@ -156,6 +158,9 @@ fetch('games.json').then(r=>r.json()).then(list=>{
     bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     games.forEach(g=>g.hidden=b.dataset.c!=='全部'&&g.dataset.cat!==b.dataset.c)});
 }).catch(()=>{grid.innerHTML='<p>載入失敗，請重新整理。</p>'});
+// 加到主畫面的 web app 不會自己重新載入：回到前景時檢查遊戲清單，有新遊戲就重新整理
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!shown)return;
+  fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{if(sig(l)!==shown)location.reload()}).catch(()=>{})});
 document.getElementById('random').addEventListener('click',()=>{
   const pool=games.filter(g=>!g.hidden);if(!pool.length)return;
   let i=0;const n=9+Math.floor(Math.random()*3);
