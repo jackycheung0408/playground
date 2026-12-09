@@ -194,7 +194,7 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
   const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('acct'));const g=getSelection();g.removeAllRanges();g.addRange(r)};
   (navigator.clipboard?navigator.clipboard.writeText(t).then(ok,sel):Promise.reject()).catch(sel);
 });
-addEventListener('keydown',e=>{const k=+e.key;if(k>=1&&k<=games.length&&!e.metaKey&&!e.ctrlKey)go(games[k-1])});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||!/^[1-9]$/.test(e.key))return;const g=games.find(g=>g.querySelector('.key').textContent===e.key+'P');if(g)go(g)});
 </script>
 </body>
 </html>
