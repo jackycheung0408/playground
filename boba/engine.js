@@ -352,30 +352,56 @@ function quality(rc,gid,an){
   const q=clamp(h-pen+Math.min(.8,like),0,10);
   return{q,why};
 }
-const COMMENTS={
-  great:['哇！這杯太好喝了！','好喝到想再來一杯！','天上甘露啊～','這杯我天天都要喝！'],
-  good:['嗯，好喝！','口味還算搭配。','不錯喝耶。','味道蠻順的。'],
-  mix:['這是什麼怪味道……','材料好像在打架。','嗯……好奇妙的組合。','喝了一口就放下了。'],
-  thin:['好淡喔，像在喝水。','味道太淡了。'],thick:['太濃了，有點喝不下去。','好稠，要加點水。'],
-  sweet:['太甜了啦！','甜到喉嚨痛。'],bland:['不夠甜耶。','可以再甜一點嗎？'],
-  sour:['好酸！口水一直流。','口感不錯，可是太酸了。'],bitter:['好苦……','苦味有點重。'],
+// 試喝評語：第一行是反應（看分數），第二行是原因（看問題）；配得太誇張會被吐槽
+const REACT={
+  wow:['我哈死這杯了！！','哇——！這什麼神仙飲料！','天上甘露啊～','好喝到想哭……','老闆，我要包十杯！'],
+  good:['嗯！好喝！','不錯喝耶！','喔～滿好喝的。','這杯可以喔！','順口～'],
+  meh:['嗯……還好啦。','普普通通。','喝得下去啦。','說不上來的感覺。'],
+  yuck:['呃……這什麼味道。','我、我喝不完……','老闆你認真的嗎？','嗚，好怪。'],
+  spit:['噗——！！','嘔！！','救命啊！！','這不是給人喝的吧！'],
+};
+const REASON={
+  great:['而且味道調配得很適宜。','而且酸甜調得剛好！','而且味道正合我口味！','而且香氣好迷人。'],
+  good:['味道還算搭配。','材料彼此很合。','口感很順。'],
+  mix:['材料好像在打架。','這個組合太奇妙了。','味道搭不起來。'],
+  thin:['只是太淡了，像在喝水。','味道淡了點。'],thick:['只是太濃了，喝不下去。','好稠，要加點水。'],
+  sweet:['只是太甜了啦！','甜到喉嚨痛。'],bland:['只是不夠甜耶。','可以再甜一點嗎？'],
+  sour:['只是好酸！口水一直流。','口感不錯，可是太酸了。'],bitter:['只是好苦……','苦味有點重。'],
   alc:['酒味太重了！','這是飲料還是酒啊？'],kidalc:['小朋友不能喝酒啦！！'],
 };
-function commentFor(S,score,why){
-  if(why.includes('kidalc'))return pick(S,COMMENTS.kidalc);
-  if(score>=9)return pick(S,COMMENTS.great);
-  const main=why.find(w=>w!=='mix')||(why.length?'mix':null);
-  if(score>=7&&!main)return pick(S,COMMENTS.good);
-  if(main)return pick(S,COMMENTS[main]);
-  return pick(S,COMMENTS.good);
+// 太誇張的配法：吐槽（第一行），給玩家笑一下
+function roast(rc,an){
+  const share=id=>{const x=rc.ings.find(i=>i.id===id);return x?x.r/100*rc.mix.s:0};
+  const ids=rc.ings.map(i=>i.id),has=id=>ids.includes(id);
+  if(share('cocoa')>=35)return'老闆，你這是在賣水泥嗎？';
+  if(has('milk')&&(has('lemon')||has('kiwi')||has('pine')))return'結、結塊了啦！！';
+  if(has('egg')&&(has('tomato')||has('mint')))return'這是早餐還是飲料……';
+  if(rc.ings.filter(i=>ING[i.id].cat==='V').reduce((s,i)=>s+i.r,0)>=80&&rc.mix.s>=40)return'我又不是兔子！';
+  if(an.al>=8)return'老闆，你要把我灌醉喔？';
+  if(rc.sugar>=18||an.sw>=40)return'螞蟻都要來排隊了！';
+  if(rc.acid>=18||an.so>=40)return'牙齒要掉了啦！';
+  if(rc.mix.s<=8&&rc.mix.t<=8)return'這是白開水吧？';
+  if(rc.mix.s>=80)return'太濃了，用湯匙挖嗎？';
+  return null;
 }
-// 試喝：從這個地段的客群抽 4 個人
+function moodOf(score){return score>=9?'wow':score>=7?'good':score>=5?'meh':score>=3?'yuck':'spit'}
+function commentFor(S,score,why,rc,an,noRoast){
+  const mood=moodOf(score),r=(!noRoast&&score<=6&&rc&&roast(rc,an))||null;
+  const a=why.includes('kidalc')?'我還是小孩耶！':r||pick(S,REACT[mood]);
+  let b;
+  if(why.includes('kidalc'))b=pick(S,REASON.kidalc);
+  else if(score>=9)b=pick(S,REASON.great);
+  else{const main=why.find(w=>w!=='mix')||(why.length?'mix':null);b=main?pick(S,REASON[main]):pick(S,REASON[score>=7?'great':'good'])}
+  return{a,b,mood};
+}
+// 試喝：從這個地段抽 4 個「不同」客群
 function tasteTest(S,rc){
-  const an=analyze(rc),out=[];
+  const an=analyze(rc),out=[],used=new Set(),mix={...AREAS[S.area].mix};let roasted=false;
   for(let k=0;k<4;k++){
-    const gid=wpick(S,AREAS[S.area].mix),{q,why}=quality(rc,gid,an);
-    const score=clamp(Math.round(q+rnd(S,-.8,.8)),1,10);
-    out.push({g:gid,score,comment:commentFor(S,score,why),face:Math.floor(rngNext(S)*1e6)});
+    let gid=wpick(S,mix);for(let t=0;t<12&&used.has(gid);t++)gid=wpick(S,mix);
+    if(used.has(gid))gid=Object.keys(GROUPS).find(g=>!used.has(g));used.add(gid);
+    const {q,why}=quality(rc,gid,an),score=clamp(Math.round(q+rnd(S,-.8,.8)),1,10),c=commentFor(S,score,why,rc,an,roasted);if(roast(rc,an)&&c.a===roast(rc,an))roasted=true;
+    out.push({g:gid,score,a:c.a,b:c.b,mood:c.mood,comment:c.a+c.b,face:Math.floor(rngNext(S)*1e6)});
   }
   return out;
 }
@@ -578,6 +604,16 @@ function stepMinute(S,ev){
   }
   if(!open&&!S.cur&&S.queue.length){for(const c of S.queue){T.walk++;ev.push({t:'leave',id:c.id,g:c.g,angry:1})}S.queue=[]}
 }
+// 點路人：向路過的人招手（原版玩家最愛「對著路人狂點」）。每個路人只能招一次
+function lure(S,gid){
+  const T=S.today;if(!isOpen(S))return{t:'closed'};
+  if(S.queue.length>=10)return{t:'full'};
+  const p=clamp(visitProb(S)*2.5+.3,.4,.75);
+  if(rngNext(S)>=p)return{t:'ignore'};
+  const m=choose(S,gid);if(!m){T.nobuy++;return{t:'nobuy',g:gid}}
+  const c={id:S.custId++,g:gid,mid:m.id,cups:cupsFor(S,gid),at:S.min,pat:GROUPS[gid].pat*(1+charm(S)*.05)};
+  S.queue.push(c);T.visitors++;T.lured=(T.lured||0)+1;return{t:'join',id:c.id,g:gid,mid:m.id,cups:c.cups};
+}
 function rateShop(S,sat){S.rating=S.rating*.992+sat*10*.008}
 function serve(S,c,ev){
   const T=S.today,m=S.menu.find(x=>x.id===c.mid),r=recipe(S,c.mid);
@@ -698,7 +734,7 @@ function solarTerm(S){ // 每月第 5、20 天顯示節氣
   if(S.dom===5)return SOLAR[S.month*2];if(S.dom===20)return SOLAR[S.month*2+1];return null;
 }
 
-const API={clamp,AREAS,GROUPS,INGS,ING,CATS,TEAS,BASES,MONTHS,WEATHER,DEADLINES,LEVELS,NEED_NAMES,STATIONS,STATS,STAFF_POOL,ITEMS,ITEM,
+const API={clamp,moodOf,roast,lure,trafficPerMin,AREAS,GROUPS,INGS,ING,CATS,TEAS,BASES,MONTHS,WEATHER,DEADLINES,LEVELS,NEED_NAMES,STATIONS,STATS,STAFF_POOL,ITEMS,ITEM,
   EQUIP,EQUIP_NAMES,UNIFORMS,MGMT,ADS,RIVALS,ZODIAC,SPECIALS,WEEK,SOLAR,
   newGame,analyze,quality,tasteTest,addRecipe,recipe,deleteRecipe,setOnMenu,setPrice,fairPrice,
   hire,fire,assign,interview,statOf,stationSpeed,perCupMin,buyItem,useItem,buyEquip,buyUniform,wearUniform,buyBase,runAd,
