@@ -276,15 +276,18 @@ function draw(){
 const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 // 四元數 → 旋轉矩陣（列）：world = M · body
 function qmat(q){const [w,x,y,z]=q;return[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]}
-function randQ(){const u=Math.random(),v=Math.random()*6.283,w=Math.random()*6.283,a=Math.sqrt(1-u),b=Math.sqrt(u);return[a*Math.sin(v),a*Math.cos(v),b*Math.sin(w),b*Math.cos(w)]}
-const oriOf=n=>G.ori[n]||(G.ori[n]=randQ());
+// 新擺的球號碼朝上（只隨機轉個方向），打出去才開始滾
+const upQ=()=>{const a=Math.random()*6.283;return[Math.cos(a/2),0,0,Math.sin(a/2)]};
+const oriOf=n=>G.ori[n]||(G.ori[n]=upQ());
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const SPR=document.createElement('canvas'),SPX=SPR.getContext('2d');
+// 每顆球自己一張小畫布，方向沒變就不重畫。不能共用一張畫布：iOS Safari 會延後 drawImage，所有球都變成最後畫的那顆
+const BCV=[];
 const LX=-.42,LY=-.55,LZ=.72,HX=LX,HY=LY,HZ=LZ+1,HL=Math.hypot(HX,HY,HZ);
 function drawBall(n,x,y,q){const c=cx,k=view.k,s=w2s(x,y),r=P.R*k,dpr=view.dpr,rp=Math.max(4,Math.round(r*dpr)),D=rp*2+2;
   q=q||oriOf(n);const M=qmat(q),rot=view.rot;
-  if(SPR.width!==D){SPR.width=SPR.height=D}const img=SPX.createImageData(D,D),d=img.data;
+  const key=q.map(v=>v.toFixed(3)).join()+D+rot+isUK();let bc=BCV[n];if(!bc){bc=BCV[n]={cv:document.createElement('canvas'),key:''};bc.x=bc.cv.getContext('2d')}
   const base=hex(bcol(n)),white=[248,244,230],red=[226,65,47],st=striped(n),disc=n>0&&(!isUK()||n===8);
+  const SPR=bc.cv;if(bc.key!==key){bc.key=key;if(SPR.width!==D){SPR.width=SPR.height=D}const SPX=bc.x,img=SPX.createImageData(D,D),d=img.data;
   for(let py=0;py<D;py++)for(let px=0;px<D;px++){const fx=(px+.5-D/2)/rp,fy=(py+.5-D/2)/rp,rr=fx*fx+fy*fy;if(rr>1.04)continue;
     const nz=Math.sqrt(Math.max(0,1-rr));
     // 螢幕法向 → 世界法向（直式時球桌轉了 90 度）
@@ -292,14 +295,14 @@ function drawBall(n,x,y,q){const c=cx,k=view.k,s=w2s(x,y),r=P.R*k,dpr=view.dpr,r
     // 世界 → 球本身座標（M 的轉置）
     const bx=M[0]*wx+M[3]*wy+M[6]*nz,by=M[1]*wx+M[4]*wy+M[7]*nz,bz=M[2]*wx+M[5]*wy+M[8]*nz;
     let col=base;
-    if(n===0)col=Math.abs(bz)>.965?red:white;
-    else if(disc&&Math.abs(bz)>.84)col=white;
-    else if(st&&Math.abs(bx)>.42)col=white;
+    if(n===0)col=Math.abs(bz)>.94?red:white;
+    else if(disc&&Math.abs(bz)>.87)col=white;
+    else if(st&&Math.abs(bx)>.62)col=white;
     // 像素感的分階光影＋亮點
     const dif=Math.max(0,fx*LX+fy*LY+nz*LZ),lv=Math.round((.42+.7*dif)*5)/5,sp=Math.pow(Math.max(0,(fx*HX+fy*HY+nz*HZ)/HL),36)>.5?1:0;
     const i=(py*D+px)*4,aa=Math.max(0,Math.min(1,(1.04-rr)*rp/2.1));
     d[i]=Math.min(255,col[0]*lv+sp*200);d[i+1]=Math.min(255,col[1]*lv+sp*200);d[i+2]=Math.min(255,col[2]*lv+sp*200);d[i+3]=255*aa}
-  SPX.putImageData(img,0,0);c.drawImage(SPR,s.x-D/2/dpr,s.y-D/2/dpr,D/dpr,D/dpr);
+  SPX.putImageData(img,0,0)}c.drawImage(SPR,s.x-D/2/dpr,s.y-D/2/dpr,D/dpr,D/dpr);
   if(!disc||r<5)return;
   // 號碼：兩面各一個，朝上的那面才畫，跟著球轉、斜的時候壓扁
   for(const sg of [1,-1]){const dx=M[2]*sg,dy=M[5]*sg,dz=M[8]*sg;if(dz<.3)continue;
@@ -349,7 +352,7 @@ function hud(){const S=G.S;if(!S)return;
   const canCtl=myTurnIdle();$('#ctrl').classList.toggle('off',!canCtl)}
 
 // ================= 回合流程 =================
-function startGame(mode,opt){
+function startGame(mode,opt){G.ori=[];
   G.mode=mode;G.counted=false;cancelAI();G.anim=null;G.busy=false;G.remoteAim=null;G.aiAim=null;
   G.rule=opt.rule||G.rule||'8';
   if(mode==='ai'){G.lv=opt.lv;G.ctl=['me','ai'];G.names=['你',`電腦·${P.LV_NAMES[opt.lv]}`];G.breaker=opt.breaker!=null?opt.breaker:0;G.S=P.newGame(rnd(),G.breaker,G.rule)}
@@ -376,7 +379,7 @@ function doShot(shot,res,after){
   const balls=S.balls.map(b=>({...b}));if(shot.cue){balls[0].x=shot.cue.x;balls[0].y=shot.cue.y;balls[0].in=false}
   snd('c',.3+shot.power*.7);
   G.anim={ev:res.ev,balls,t0:performance.now()-(G.fast?1e6:0),hi:G.fast?1e9:0};G.remoteAim=null;G.aiAim=null;hud();
-  const A=G.anim,fin=()=>{if(G.anim!==A||A.done)return;A.done=true;const ro=A.ev.rots[A.ev.rots.length-1];if(ro)A.balls.forEach((b,bi)=>{G.ori[b.n]=qmul([ro[bi*4],ro[bi*4+1],ro[bi*4+2],ro[bi*4+3]],oriOf(b.n))});G.anim=null;G.busy=false;after(res)};
+  const A=G.anim,fin=()=>{if(G.anim!==A||A.done)return;A.done=true;const ro=A.ev.rots[A.ev.rots.length-1];if(ro)A.balls.forEach((b,bi)=>{G.ori[b.n]=qmul([ro[bi*4],ro[bi*4+1],ro[bi*4+2],ro[bi*4+3]],oriOf(b.n))});for(const b of res.state.balls)if(!b.in&&A.ev.pocketed.some(p=>p.n===b.n))G.ori[b.n]=null;G.anim=null;G.busy=false;after(res)};
   const tick=()=>{if(G.anim!==A)return;const t=(performance.now()-A.t0)/1000;
     while(A.hi<A.ev.hits.length&&A.ev.hits[A.hi].t<=t){const h=A.ev.hits[A.hi++];snd(h.k,h.s/80)}
     draw();if(t*60>=A.ev.frames.length-1){fin();return}requestAnimationFrame(tick)};
