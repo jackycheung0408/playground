@@ -69,6 +69,14 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
 .filters button:focus-visible{outline:3px solid var(--life);outline-offset:3px}
 .badge{position:absolute;top:8px;right:10px;font-size:11px;background:var(--panel);color:var(--c);padding:0 6px}
 .game[hidden]{display:none}
+.daily{display:grid;gap:12px}
+.daily h2{margin:0;font-family:var(--pixel);font-weight:400;font-size:16.5px}
+.daily h2 small{font-size:11px;color:var(--muted);margin-left:8px}
+.daily ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.daily a{--c:var(--life);display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);padding:12px 14px;color:inherit;text-decoration:none}
+.daily a:hover,.daily a:focus-visible{border-color:var(--c);outline:none}
+.daily a b{font-weight:400;font-size:16.5px}.daily a span{font-size:11px;color:var(--muted);display:block}.daily a i{font-style:normal;font-family:var(--pixel);color:var(--c)}
+.daily a.fb{--c:var(--fb)}.daily a.pore{--c:var(--pore)}.daily a.bento{--c:var(--bento)}.daily a.fish{--c:var(--fish)}
 .screen{aspect-ratio:16/9;max-width:100%;border-radius:0;background:var(--c);display:grid;place-items:center;
   font-family:var(--pixel);font-size:44px;color:var(--panel);position:relative;overflow:hidden}
 .screen .key{position:absolute;top:8px;left:10px;font-size:11px;opacity:.85}
@@ -105,6 +113,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
     </div>
   </header>
 
+  <section class="daily" id="daily" hidden></section>
   <nav class="filters" id="filters" aria-label="分類"></nav>
   <main class="grid" id="grid">
   </main>
@@ -136,6 +145,9 @@ fetch('games.json').then(r=>r.json()).then(list=>{
     <ul class="chips">${g.chips.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
     <div class="play"><span>${esc(g.cta)}</span><span>▶</span></div></a>`).join('');
   games=[...grid.querySelectorAll('.game')];
+  const dl=list.filter(g=>g.daily);
+  if(dl.length){const d=document.getElementById('daily'),day=new Date(Date.now()+288e5).toISOString().slice(5,10).replace('-','/');
+    d.innerHTML=`<h2>今日挑戰<small>${day} · 每天台灣時間午夜換新</small></h2><ul>${dl.map(g=>`<li><a class="${esc(g.color)}" href="${esc(g.href)}"><div><b>${esc(g.name)}</b><span>${esc(g.daily)}</span></div><i>▶</i></a></li>`).join('')}</ul>`;d.hidden=false}
   document.getElementById('count').textContent=games.length;
   const cats=['全部',...new Set(list.map(g=>g.cat))];
   bar.innerHTML=cats.map((c,i)=>`<button type="button" aria-pressed="${i==0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
