@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b14"><title>隱私權政策｜Playground</title>
+<style>
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+:root{--ink:#0b0b14;--box:#1b2450;--gold:#ffd23f;--pink:#ff8fb8;--tx:#f1eefb;--mut:#a39dbd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--tx);font-family:"Cubic11","PingFang TC","Noto Sans TC",sans-serif;font-size:16.5px;line-height:1.7;letter-spacing:0;-webkit-font-smoothing:none;padding:16px 16px 48px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;color:var(--pink);margin:16px 0 4px;font-weight:400}
+h2{font-size:16.5px;color:var(--gold);margin:24px 0 4px;font-weight:400}
+p,li{margin:0 0 8px}ul{padding-left:20px;margin:0 0 8px}
+small,.meta{font-size:11px;color:var(--mut)}
+.top{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:16.5px;color:var(--tx);background:var(--box);border:0;min-height:44px;padding:0 16px;cursor:pointer;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+button.pri{background:var(--pink);color:var(--ink)}
+a{color:var(--gold)}
+.box{background:var(--box);padding:8px 16px;margin:16px 0}
+</style></head><body><main>
+<!-- 全站版：根目錄與 town/ 各一份，內容完全相同（town 的離線快取要用）；改一份就複製到另一份，town-test 會檢查 -->
+<div class="top"><button class="pri" onclick="history.length>1?history.back():location.href='./'">回到遊戲</button><button onclick="location.href='terms.html'">服務條款</button></div>
+<h1>隱私權政策</h1><p class="meta">版本 2.0 · 最後更新 2026-12-10 · 適用 Playground 全部遊戲（和弦室另有自己的帳號，不在此範圍）</p>
+<h2>1. 我們蒐集什麼</h2>
+<ul><li>帳號：第一次打開 Playground 會自動建立一個匿名帳號（一串隨機編號），不用註冊</li><li>Email：只有你自己選擇綁定時才會有，只用來登入與找回帳號，不公開、不寄廣告</li><li>暱稱與成績：你在排行榜填的暱稱、各遊戲送出的成績</li><li>小豬鎮：角色名稱與外觀、遊戲裡的行為與動態紀錄、裝置金鑰與密碼的雜湊值（不存明碼）、推播訂閱資訊（你同意通知時才有）</li><li>足球員模擬器與人生模擬器：你選擇上傳的生涯與追思內容</li></ul>
+<h2>匿名使用統計</h2><p>為了知道哪些功能好用、哪裡卡關，網頁會記錄「某個按鈕、頁面或設施被用了幾次」的匿名次數。這些次數不連結到你的帳號、角色、裝置或 IP，不含你輸入的文字或金額。瀏覽器開啟「Do Not Track」時完全不會送出。</p><p>網站也使用 GoatCounter 統計網頁瀏覽次數（哪個頁面被開了幾次、大致的來源與瀏覽器種類）。它不使用 cookie，不用來辨識個別使用者。</p>
+<h2>2. 用來做什麼</h2><p>只用來讓遊戲運作：登入、排行榜、玩家卡、小鎮動態、結算數值、寄送你同意的通知、處理違規與除錯。</p>
+<h2>3. 誰看得到</h2><p>排行榜與玩家卡公開你的暱稱、編號與成績；同一個小鎮的居民看得到你的角色名稱、外觀與公開動態。Email 永遠不公開。</p>
+<h2>4. 我們不做的事</h2><p>不賣你的資料、不放廣告、不做廣告追蹤。</p>
+<h2>5. 存在哪裡</h2><p>資料存在 Supabase（雲端資料庫）。瀏覽器的 localStorage 與 IndexedDB 記住你的登入狀態、住過的小鎮、遊戲進度與設定；IndexedDB 另存一份登入備份，避免手機清掉資料後被登出。</p>
+<h2>6. 第三方服務</h2>
+<ul><li>GitHub Pages：提供網頁</li><li>Supabase：資料庫與登入（含寄送 Email 驗證碼）</li><li>瀏覽器推播服務（Apple、Google 等）：送通知</li><li>jsDelivr、cdnjs：載入字型與程式庫</li><li>GoatCounter：網頁瀏覽次數統計（不使用 cookie）</li></ul>
+<h2>7. 保存多久</h2><p>保存到你刪除帳號，或我們因長期不活躍清理為止。沒綁 Email 的匿名帳號，清掉瀏覽器資料後就找不回來。動態紀錄可能定期清理。</p>
+<h2>8. 刪除帳號與資料</h2><p>到 <a href="https://jackycheung0408.github.io/playground/account.html">我的帳號</a> 按「刪除帳號」，會立刻刪除：帳號與 Email、暱稱、所有排行榜成績、上傳的足球生涯與追思、綁在帳號上的小豬鎮角色（你是鎮長會交給最早搬來的居民；你是最後一位居民，整個小鎮一起刪除）。刪除後無法復原。</p><p>不想用帳號頁，也可以寫信到下方信箱請我們代為刪除。</p>
+<h2>9. 未成年人</h2><p>本網站適合 11 歲以上。未滿 11 歲請勿使用。</p><p>11～17 歲建議在家長知情下使用。</p>
+<h2>10. 政策修改</h2><p>改版時會更新本頁日期與版本號，小豬鎮也會在「更新紀錄」通知。</p><h2>聯絡我們</h2><p>有問題請寫信到 <a href="mailto:contact@example.com">contact@example.com</a>。</p></main></body></html>

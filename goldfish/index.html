@@ -481,7 +481,7 @@ menuInfo();
 
 /* ---------- 每日排行榜（Supabase，只走 gf_submit／gf_board／gf_report） ---------- */
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+(window.PG?await PG.jwt():SBK),'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
 function devId(){let d=ls.get('pg.dev',null)||ls.get('gf.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}else if(!ls.get('pg.dev',null))ls.set('pg.dev',d);return d}
 const myNick=()=>{const n=ls.get('pg.nick',null);if(n!==null)return n;const o=ls.get('gf.nick','');if(o)ls.set('pg.nick',o);return o};
@@ -515,5 +515,6 @@ function openBoard(){const d=twNow(),mb=myBest();$('#bTitle').textContent=`今�
   renderBoard($('#bList'))}
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg.js?v=1" defer></script>
 </body>
 </html>

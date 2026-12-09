@@ -14,4 +14,5 @@ echo "$changed" | grep -q '^pool/' && { node pool/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^chunlian/' && { node chunlian/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^zombie/' && { node zombie/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^golf/' && { node golf/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -qE '^(pg\.js|account\.html|privacy\.html|terms\.html|index\.html|_dev/|town/(privacy|terms)\.html)' && { node _dev/tests/pg.test.mjs || fail=1; }
 exit $fail

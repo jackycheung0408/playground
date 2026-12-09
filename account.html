@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14121f">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>我的帳號｜Playground</title>
+<style>
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+:root{--bg:#f3f1fa;--panel:#fff;--ink:#1d1a2e;--muted:#6b6584;--line:#d9d4ea;--acc:#e0528a;--ok:#1f9d63;--bad:#c8323c;
+  --font:"Cubic11","PingFang TC","Noto Sans TC",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121f;--panel:#1f1c30;--ink:#f1eefb;--muted:#a39dbd;--line:#34304a;--acc:#ff77aa;--ok:#3fd08c;--bad:#ff6b74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14121f;--panel:#1f1c30;--ink:#f1eefb;--muted:#a39dbd;--line:#34304a;--acc:#ff77aa;--ok:#3fd08c;--bad:#ff6b74;color-scheme:dark}
+*{box-sizing:border-box;-webkit-font-smoothing:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--font)}
+main{max-width:560px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+h1{margin:0;font-size:22px;font-weight:400}
+h2{margin:0 0 8px;font-size:16.5px;font-weight:400;color:var(--acc)}
+p{margin:0 0 8px}.mut{color:var(--muted);font-size:14px}.small{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:2px solid var(--line);padding:16px}
+.who{font-size:22px;overflow-wrap:anywhere}.who small{font-size:16.5px;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;border:2px solid currentColor;padding:0 6px;margin-top:4px}
+.pill.anon{color:var(--muted)}.pill.ok{color:var(--ok)}
+ul{margin:0;padding-left:20px}
+button{font:16.5px var(--font);color:var(--bg);background:var(--ink);border:0;border-radius:0;min-height:44px;padding:0 16px;cursor:pointer;
+  clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
+button.pri{background:var(--acc);color:#fff}button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);clip-path:none}
+button.danger{background:var(--bad);color:#fff}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+input{font:22px var(--font);width:100%;min-height:48px;padding:4px 10px;border:2px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink)}
+input.code{letter-spacing:6px;text-align:center}
+.err{color:var(--bad);font-size:14px;min-height:1.4em}.okmsg{color:var(--ok);font-size:14px}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+nav.top a,.links a{color:var(--muted);font-size:14px}
+.links{display:flex;gap:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <nav class="top"><button class="ghost" id="back" type="button">← 回首頁</button></nav>
+  <h1>我的帳號</h1>
+
+  <section class="card" id="me"><p class="mut">讀取中…</p></section>
+
+  <section class="card" id="email" hidden>
+    <h2>綁定 Email</h2>
+    <p class="mut" id="emHint">綁定後換手機、清掉瀏覽器資料也能找回所有紀錄。</p>
+    <div id="emStep1">
+      <input id="emIn" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Email">
+      <div class="row"><button class="pri" id="emSend" type="button">寄驗證碼</button></div>
+    </div>
+    <div id="emStep2" hidden>
+      <p class="mut" id="emSent"></p>
+      <input id="codeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="6 位數驗證碼">
+      <div class="row"><button class="pri" id="emOk" type="button">確認</button><button class="ghost" id="emRe" type="button">重寄</button><button class="ghost" id="emBack" type="button">換 Email</button></div>
+    </div>
+    <p class="err" id="emErr"></p>
+  </section>
+
+  <section class="card" id="out" hidden>
+    <h2>登出</h2>
+    <p class="mut">登出後這台裝置會變回訪客；之後用 Email 登入就能回來。</p>
+    <div class="row"><button class="ghost" id="logout" type="button">登出</button></div>
+  </section>
+
+  <section class="card" id="del">
+    <h2>刪除帳號</h2>
+    <p class="mut">會立刻刪除：暱稱、所有排行榜成績、上傳的足球生涯與追思、綁在帳號上的小豬鎮角色（鎮長會交給最早搬來的居民；你是最後一位居民，小鎮一起刪除）。刪除後無法復原。</p>
+    <div class="row"><button class="danger" id="delAsk" type="button">刪除帳號</button></div>
+    <div id="delConfirm" hidden>
+      <p>確定要刪除？請輸入「刪除」兩個字：</p>
+      <input id="delIn" autocomplete="off" aria-label="輸入刪除確認">
+      <div class="row"><button class="danger" id="delGo" type="button">永久刪除</button><button class="ghost" id="delNo" type="button">取消</button></div>
+    </div>
+    <p class="err" id="delErr"></p>
+  </section>
+
+  <div class="links"><a href="terms.html">服務條款</a><a href="privacy.html">隱私權政策</a></div>
+</main>
+<script src="pg.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('back').onclick=()=>{history.length>1&&document.referrer.includes(location.host)?history.back():location.href='./'};
+const hide=(id,h)=>$(id).hidden=h;
+const mask=e=>{const[a,b]=String(e).split('@');return b?a.slice(0,1)+'***@'+b:''};
+async function render(){
+  let w=null;try{w=await PG.whoami()}catch(e){}
+  const u=PG.user;
+  if(!u||!w){$('me').innerHTML='<p>暫時連不上帳號服務。</p><p class="mut">遊戲照常能玩，成績先記在這台裝置。</p><div class="row"><button class="ghost" onclick="location.reload()">再試一次</button></div>';hide('del',true);return}
+  const nick=w.nick||(()=>{try{const v=localStorage.getItem('pg.nick');return v&&JSON.parse(v)}catch(e){return null}})();
+  const towns=(w.towns||[]);
+  $('me').innerHTML=`<div class="who">${nick?esc(nick):'還沒取暱稱'} <small>#${esc(w.tag||'----')}</small></div>
+    ${u.anon?'<span class="pill anon">訪客帳號 · 只存在這台裝置</span>':`<span class="pill ok">已綁定 ${esc(mask(u.email))}</span>`}
+    ${towns.length?`<p class="mut" style="margin-top:12px">小豬鎮角色</p><ul>${towns.map(t=>`<li>${esc(t.name)}（${esc(t.town)}）</li>`).join('')}</ul>`:''}
+    ${u.anon&&!PG.emailOn?'<p class="small" style="margin-top:12px">Email 綁定即將開放。在那之前，紀錄只存在這台裝置。</p>':''}`;
+  hide('email',!(u.anon&&PG.emailOn));hide('out',u.anon);hide('del',false);
+}
+// Email：先試綁定；信箱已有帳號就改成登入（並把這台的訪客紀錄併過去）
+let em='',mode='bind';
+async function send(){const v=$('emIn').value.trim();$('emErr').textContent='';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('emErr').textContent='Email 格式不對';return}
+  $('emSend').disabled=$('emRe').disabled=true;
+  try{const r=await PG.sendBind(v);em=v;mode=r.mode;
+    $('emSent').textContent=mode==='login'?`這個 Email 已經有帳號。驗證碼寄到 ${v}，輸入後登入那個帳號，這台裝置的紀錄會一起併過去。`:`驗證碼寄到 ${v}，10 分鐘內有效。沒收到看一下垃圾郵件。`;
+    hide('emStep1',true);hide('emStep2',false);$('codeIn').focus()}
+  catch(e){$('emErr').textContent=e.message}
+  $('emSend').disabled=$('emRe').disabled=false}
+$('emSend').onclick=send;$('emRe').onclick=()=>{$('emIn').value=em;send()};
+$('emBack').onclick=()=>{hide('emStep1',false);hide('emStep2',true);$('emErr').textContent=''};
+$('emOk').onclick=async()=>{const t=$('codeIn').value.replace(/\D/g,'');if(t.length!==6){$('emErr').textContent='驗證碼是 6 位數字';return}
+  $('emOk').disabled=true;$('emErr').textContent='';
+  try{if(mode==='login')await PG.verifyLogin(em,t);else await PG.verifyBind(em,t);await render()}
+  catch(e){$('emErr').textContent=e.message}$('emOk').disabled=false};
+$('logout').onclick=async()=>{if(!confirm('確定登出？'))return;await PG.logout();location.reload()};
+$('delAsk').onclick=()=>{hide('delConfirm',false);hide('delAsk',true);$('delIn').focus()};
+$('delNo').onclick=()=>{hide('delConfirm',true);hide('delAsk',false);$('delErr').textContent=''};
+$('delGo').onclick=async()=>{if($('delIn').value.trim()!=='刪除'){$('delErr').textContent='請輸入「刪除」';return}
+  $('delGo').disabled=true;$('delErr').textContent='';
+  try{const r=await PG.del();try{localStorage.removeItem('pg.nick')}catch(e){}
+    $('me').innerHTML=`<p class="okmsg">帳號已刪除${r&&r.towns?`（含 ${r.towns} 個小豬鎮角色）`:''}。</p><p class="mut">下次打開會自動給你一個新的訪客帳號。</p>`;
+    hide('del',true);hide('email',true);hide('out',true)}
+  catch(e){$('delErr').textContent=e.message;$('delGo').disabled=false}};
+render();
+</script>
+</body>
+</html>

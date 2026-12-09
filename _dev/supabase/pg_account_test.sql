@@ -1,0 +1,113 @@
+-- 全站帳號回滾實測：接在 pg_account.sql 與 7 款排行榜 SQL 之後，同一個交易執行；結果在錯誤訊息 REPORT（✓ 通過、❌ 失敗），最後整段回滾不留資料。
+do $$
+declare
+  ua uuid := '00000000-0000-4000-8000-00000000aaaa';  -- 訪客 A
+  ub uuid := '00000000-0000-4000-8000-00000000bbbb';  -- 有信箱的 B
+  uc uuid := '00000000-0000-4000-8000-00000000cccc';  -- 路人 C
+  d1 text := 'zzpgtestdev0001'; d2 text := 'zzpgtestdev0002';
+  td date := (now() at time zone 'Asia/Taipei')::date;
+  rep text := ''; n int; s text; j json; code text; r1 bigint; r2 bigint; r3 bigint; ok boolean;
+begin
+  insert into auth.users(id, instance_id, aud, role, email, is_anonymous, created_at, updated_at) values
+    (ua, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', null, true, now(), now()),
+    (ub, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'zz-pg-test@example.com', false, now(), now()),
+    (uc, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', null, true, now(), now());
+  -- 舊裝置 d1 的紀錄：今天 100、昨天 50；殭屍 500；高爾夫今天 6 桿；足球生涯一筆
+  insert into gf_daily(day, device, name, score, fish, gold, big, combo, updated_at) values
+    (td, d1, '舊名', 100, 10, 0, 1, 1, now() - interval '1 hour'), (td - 1, d1, '舊名', 50, 5, 0, 1, 1, now() - interval '1 day');
+  insert into zb_endless(device, name, score, rounds, kills, jars) values (d1, '舊名', 500, 3, 10, 15);
+  insert into golf_daily(day, device, name, strokes, sec, par) values (td, d1, '舊名', 6, 60, 3);
+  insert into golf_daily(day, device, name, strokes, sec, par) values (td, d2, '別台', 4, 50, 3);
+
+  -- 1. 沒登入：舊行為不變
+  perform set_config('request.jwt.claims', '', true);
+  rep := rep || case when pg_me(d1) = d1 then ' ✓沒登入用裝置' else ' ❌沒登入用裝置' end;
+  ok := false; begin perform pg_me(ub::text); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓沒登入冒用帳號id被擋' else ' ❌沒登入冒用帳號id被擋' end;
+  ok := false; begin perform pg_claim(array[d1]); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓沒登入不能認領' else ' ❌沒登入不能認領' end;
+
+  -- 2. 訪客 A 登入後送分：存在帳號底下
+  perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated', 'is_anonymous', true)::text, true);
+  s := gf_submit(d1, '小明', 200, 10, 0, 1, 1);
+  rep := rep || case when exists (select 1 from gf_daily where device = ua::text and day = td and score = 200) then ' ✓登入送分存帳號' else ' ❌登入送分存帳號' end;
+  -- 3. 認領 d1：今天 200 vs 100 留 200、昨天 50 搬過來、殭屍搬過來
+  j := pg_claim(array[d1, 'short', ub::text], '小明');
+  rep := rep || ' claim=' || j::text;
+  select count(*) into n from gf_daily where device = ua::text;
+  rep := rep || case when n = 2 and exists (select 1 from gf_daily where device = ua::text and day = td and score = 200)
+    and not exists (select 1 from gf_daily where device = d1) then ' ✓同日留高分' else ' ❌同日留高分(n=' || n || ')' end;
+  rep := rep || case when exists (select 1 from zb_endless where device = ua::text and score = 500) then ' ✓殭屍搬過來' else ' ❌殭屍搬過來' end;
+  rep := rep || case when (select count(*) from pg_devices where user_id = ua) = 1 then ' ✓短碼與帳號id不認領' else ' ❌短碼與帳號id不認領' end;
+  rep := rep || case when (select nick from pg_profiles where user_id = ua) = '小明' then ' ✓暱稱帶入' else ' ❌暱稱帶入' end;
+  -- 4. 舊客戶端（沒 JWT）送 d1：自動換成 A
+  perform set_config('request.jwt.claims', '', true);
+  rep := rep || case when pg_me(d1) = ua::text then ' ✓舊客戶端對應帳號' else ' ❌舊客戶端對應帳號' end;
+  j := gf_board(d1);
+  rep := rep || case when (j -> 'mine' ->> 'score')::int = 200 then ' ✓舊客戶端看到自己名次' else ' ❌舊客戶端看到自己名次 ' || coalesce(j ->> 'mine', 'null') end;
+  -- 5. 別人（C）認領 d1：不搶
+  perform set_config('request.jwt.claims', json_build_object('sub', uc, 'role', 'authenticated', 'is_anonymous', true)::text, true);
+  j := pg_claim(array[d1]);
+  rep := rep || case when (j ->> 'claimed')::int = 0 and (select user_id from pg_devices where device = d1) = ua then ' ✓別人搶不走裝置' else ' ❌別人搶不走裝置' end;
+  -- 6. 高爾夫（桿數少者勝）：A 認領 d2（4 桿）蓋過 A 的 6 桿
+  perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated', 'is_anonymous', true)::text, true);
+  perform pg_claim(array[d2]);
+  rep := rep || case when (select count(*) from golf_daily where device = ua::text and day = td) = 1
+    and (select strokes from golf_daily where device = ua::text and day = td) = 4 then ' ✓高爾夫留少桿' else ' ❌高爾夫留少桿' end;
+
+  -- 7. 小豬鎮：B 有角色 r1（鎮長、一個人住）；另一鎮 r2 是鎮長、r3 是鄰居
+  insert into town_towns(id, name, invite) values ('ZZPG1', '帳號測試鎮', 'ZZPGA1'), ('ZZPG2', '帳號測試鎮二', 'ZZPGA2');
+  insert into town_residents(town_id, name, money, slot, x, y, place, pin_hash, mayor) values
+    ('ZZPG1', '甲', 100, 0, 10, 10, 'plaza', extensions.crypt('key-one-long-random', extensions.gen_salt('bf')), true) returning id into r1;
+  insert into town_residents(town_id, name, money, slot, x, y, place, pin_hash, mayor) values
+    ('ZZPG2', '乙', 100, 0, 10, 10, 'plaza', extensions.crypt('key-two-long-random', extensions.gen_salt('bf')), true) returning id into r2;
+  insert into town_residents(town_id, name, money, slot, x, y, place, pin_hash, mayor) values
+    ('ZZPG2', '丙', 100, 1, 10, 10, 'plaza', extensions.crypt('key-three-long-rand', extensions.gen_salt('bf')), false) returning id into r3;
+  perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated', 'is_anonymous', false, 'email', 'zz-pg-test@example.com')::text, true);
+  rep := rep || case when pg_town_link(r1, 'wrong-key-xxxxxx') = 'bad' then ' ✓錯金鑰不能綁' else ' ❌錯金鑰不能綁' end;
+  rep := rep || case when pg_town_link(r1, 'key-one-long-random') = 'ok' and pg_town_link(r2, 'key-two-long-random') = 'ok' then ' ✓金鑰對自動綁' else ' ❌金鑰對自動綁' end;
+  perform set_config('request.jwt.claims', json_build_object('sub', uc, 'role', 'authenticated', 'is_anonymous', true)::text, true);
+  rep := rep || case when pg_town_link(r1, 'key-one-long-random') = 'other' then ' ✓已綁別人的角色不搶' else ' ❌已綁別人的角色不搶' end;
+
+  -- 8. 合併：A（訪客）拿合併碼 → B 用信箱登入後合併
+  perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated', 'is_anonymous', false)::text, true);
+  ok := false; begin perform pg_merge_start(); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓正式帳號不能發合併碼' else ' ❌正式帳號不能發合併碼' end;
+  perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated', 'is_anonymous', true)::text, true);
+  code := pg_merge_start();
+  perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated', 'is_anonymous', false)::text, true);
+  rep := rep || case when (pg_merge('wrongcode') ->> 'ok')::boolean = false then ' ✓錯合併碼' else ' ❌錯合併碼' end;
+  j := pg_merge(code);
+  rep := rep || ' merge=' || j::text;
+  rep := rep || case when (select count(*) from gf_daily where device = ub::text) = 2 and not exists (select 1 from gf_daily where device = ua::text)
+    then ' ✓合併搬紀錄' else ' ❌合併搬紀錄' end;
+  rep := rep || case when not exists (select 1 from auth.users where id = ua) then ' ✓訪客帳號刪除' else ' ❌訪客帳號刪除' end;
+  rep := rep || case when (select user_id from pg_devices where device = d1) = ub and (select nick from pg_profiles where user_id = ub) = '小明'
+    then ' ✓裝置與暱稱轉給B' else ' ❌裝置與暱稱轉給B' end;
+  rep := rep || case when (pg_merge(code) ->> 'ok')::boolean = false then ' ✓合併碼只能用一次' else ' ❌合併碼只能用一次' end;
+  rep := rep || ' whoami=' || pg_whoami()::text;
+
+  -- 8b. 用真的 authenticated 角色（和前端帶 JWT 一樣的權限）上傳足球生涯、追思、送分
+  execute 'set local role authenticated';
+  insert into fb_careers(device, name, country, pos, peak, apps, goals, trophies, awards, score, born, died)
+    values (d1, '測試球員', '台灣', 'FW', 80, 100, 50, 3, 1, 900, 2000, 2060);
+  insert into lives(name, country, age, born, words, data) values ('測試人生', '台灣', 80, 1950, null, '{"title":"t","story":"s","sex":"男"}');
+  s := bento_submit('zzpgtestdev0009', '小明', 2600, 40, 0);
+  execute 'reset role';
+  rep := rep || case when exists (select 1 from fb_careers where uid = ub) and exists (select 1 from lives where uid = ub) then ' ✓登入上傳記帳號' else ' ❌登入上傳記帳號' end;
+  rep := rep || case when exists (select 1 from bento_daily where device = ub::text and score = 2600) then ' ✓authenticated送分' else ' ❌authenticated送分' end;
+
+  -- 9. 刪帳號：B 的紀錄、角色全刪；一人鎮整個刪；兩人鎮鎮長交給丙
+  j := pg_delete_account();
+  rep := rep || ' delete=' || j::text;
+  rep := rep || case when not exists (select 1 from gf_daily where device = ub::text) and not exists (select 1 from zb_endless where device = ub::text)
+    and not exists (select 1 from golf_daily where device = ub::text) then ' ✓排行榜清掉' else ' ❌排行榜清掉' end;
+  rep := rep || case when not exists (select 1 from fb_careers where uid = ub) and not exists (select 1 from lives where uid = ub) then ' ✓生涯追思清掉' else ' ❌生涯追思清掉' end;
+  rep := rep || case when not exists (select 1 from auth.users where id = ub) and not exists (select 1 from pg_devices where user_id = ub)
+    and not exists (select 1 from pg_profiles where user_id = ub) then ' ✓帳號資料清掉' else ' ❌帳號資料清掉' end;
+  rep := rep || case when not exists (select 1 from town_towns where id = 'ZZPG1') then ' ✓一人鎮刪除' else ' ❌一人鎮刪除' end;
+  rep := rep || case when not exists (select 1 from town_residents where id = r2) and (select mayor from town_residents where id = r3) then ' ✓鎮長交接' else ' ❌鎮長交接' end;
+  perform set_config('request.jwt.claims', '', true);
+  rep := rep || case when pg_me(d1) = d1 then ' ✓刪後裝置釋出' else ' ❌刪後裝置釋出' end;
+  raise exception 'REPORT %', rep;
+end $$;

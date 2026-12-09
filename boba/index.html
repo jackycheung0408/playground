@@ -1001,7 +1001,7 @@ function helpHtml(){return`<h2>怎麼玩</h2>
 
 // ───────── 線上排行榜（只有一季模式） ─────────
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+(window.PG?await PG.jwt():SBK),'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
 function devId(){let d=localStorage.getItem('pg.dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pg.dev',d)}return d}
 async function submitScore(btn){
@@ -1086,5 +1086,6 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=`<img src="${iconU
 resize();titleScreen();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
+<script src="../pg.js?v=1" defer></script>
 </body>
 </html>
