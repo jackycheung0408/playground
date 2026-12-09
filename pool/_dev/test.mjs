@@ -37,6 +37,14 @@ const inside=b=>b.in||(b.x>=P.R-.05&&b.x<=P.L-P.R+.05&&b.y>=P.R-.05&&b.y<=P.W-P.
   // 正面撞：等質量、恢復係數 0.95 → 目標球拿到約 97% 的速度
   {const ev2=P.simulate([{n:0,x:20,y:25,vx:60,vy:0},{n:1,x:22.6+1e-3,y:25}]),lone=P.simulate([{n:1,x:22.6,y:25,vx:60*.975,vy:0}]);
    check(Math.abs(ev2.balls[1].x-lone.balls[0].x)<1.5,`等質量正面撞，目標球拿到 97.5% 速度（e=0.95）：${ev2.balls[1].x.toFixed(1)} vs ${lone.balls[0].x.toFixed(1)}`)}
+  // 靜止後不轉：模擬結束時每顆球角速度為 0；錄下來的影格裡，位置沒動的球方向也不能變
+  {let bad=0,spin=0;for(let seed=1;seed<25;seed++){let s=P.newGame(seed,0,seed%2?'141':'8');
+    for(let k=0;k<4&&s.winner==null;k++){const pl=P.aiPlan(s,3,seed*7+k);const res=P.shoot(s,pl,{rec:1});const f=res.ev.frames,ro=res.ev.rots,n=f[0].length/2;
+      for(const b of res.ev.balls)if(b.wx||b.wy||b.wz)spin++;
+      for(let bi=0;bi<n;bi++)for(let i=1;i<f.length;i++){const dx=Math.hypot(f[i][bi*2]-f[i-1][bi*2],f[i][bi*2+1]-f[i-1][bi*2+1]);if(Number.isNaN(dx))break;
+        let dq=0;for(let j=0;j<4;j++)dq+=Math.abs(ro[i][bi*4+j]-ro[i-1][bi*4+j]);if(dx<1e-4&&dq>.02)bad++}
+      s=res.state}}
+   check(spin===0,"球停下後角速度要是 0："+spin);check(bad===0,"位置不動的球不能一直轉："+bad+" 格")}
   // 滾動距離合理：中等力道（30%）在 2–6 秒停、不會跑超過幾顆庫
   {const c={n:0,x:10,y:25};P.strike(c,0,.3,{a:0,b:.8});const e3=P.simulate([c]);check(e3.time>2&&e3.time<8&&e3.rails<=2,`30% 力道：${e3.time.toFixed(1)} 秒、${e3.rails} 庫`)}
 }
