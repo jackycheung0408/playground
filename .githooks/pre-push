@@ -1,0 +1,9 @@
+#!/bin/sh
+# 只測這次推送有改到的遊戲
+cd "$(git rev-parse --show-toplevel)" || exit 1
+changed=$(git diff --name-only @{push} HEAD 2>/dev/null || git diff --name-only origin/main HEAD)
+fail=0
+echo "$changed" | grep -q '^life/' && { node life/_dev/tests/life.js || fail=1; }
+echo "$changed" | grep -q '^football/' && { node football/_dev/test/run.js 12 || fail=1; }
+echo "$changed" | grep -q '^town/' && { node town/_dev/tools/town-test.mjs || fail=1; }
+exit $fail

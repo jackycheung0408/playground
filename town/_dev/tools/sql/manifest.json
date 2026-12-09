@@ -1,0 +1,1465 @@
+{
+ "project": "gerqdagicybtyilihvvm",
+ "ignore": [],
+ "files": [
+  {
+   "file": "town.sql",
+   "kind": "base",
+   "needs": [],
+   "superseded_funcs": [
+    "town_login",
+    "town_al_touch",
+    "town_rent",
+    "town_wd_pct"
+   ],
+   "superseded_by": "town_retention.sql"
+  },
+  {
+   "file": "town_social.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_fi.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_social.sql"
+   ]
+  },
+  {
+   "file": "town_jail.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_social.sql"
+   ],
+   "note": "全新資料庫：town_jail 要在 town.sql 之前或之後各套一次（town.sql 呼叫 town_pr_*，jail 呼叫 town_jailed）"
+  },
+  {
+   "file": "town_home.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "全新資料庫：先 town_home 再 town（town.sql 的 furn 分支呼叫 town_furn）"
+  },
+  {
+   "file": "town_infac.sql",
+   "kind": "patch",
+   "needs": [
+    "town_fi.sql"
+   ],
+   "note": "town.sql／town_fac／town_stock 含 town_need_in 呼叫；重套這三份前先套本檔"
+  },
+  {
+   "file": "town_mischief.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_social.sql"
+   ]
+  },
+  {
+   "file": "town_civic.sql",
+   "kind": "patch",
+   "needs": [
+    "town_fi.sql",
+    "town_jail.sql"
+   ]
+  },
+  {
+   "file": "town_visit.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_wake_out.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_fac.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_social.sql",
+    "town_infac.sql"
+   ]
+  },
+  {
+   "file": "town_pool.sql",
+   "kind": "patch",
+   "needs": [
+    "town_social.sql",
+    "town_stats2.sql"
+   ]
+  },
+  {
+   "file": "town_powers.sql",
+   "kind": "patch",
+   "needs": [
+    "town_civic.sql"
+   ]
+  },
+  {
+   "file": "town_stats.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_stats2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_stats.sql",
+    "town_social.sql"
+   ]
+  },
+  {
+   "file": "town_roll.sql",
+   "kind": "patch",
+   "needs": [
+    "town_mischief.sql"
+   ]
+  },
+  {
+   "file": "town_tweaks.sql",
+   "kind": "patch",
+   "needs": [
+    "town_fi.sql",
+    "town_social.sql"
+   ]
+  },
+  {
+   "file": "town_stock.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_infac.sql"
+   ]
+  },
+  {
+   "file": "town_world.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_arcade2.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_npc.sql",
+   "kind": "patch",
+   "needs": [
+    "town_stats.sql"
+   ]
+  },
+  {
+   "file": "town_quest.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_onboard.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_traveler.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_venues1.sql",
+   "kind": "patch",
+   "needs": [
+    "town_fac.sql",
+    "town_pool.sql",
+    "town_infac.sql"
+   ]
+  },
+  {
+   "file": "town_recovery.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "superseded_funcs": [
+    "town_rec_eh"
+   ],
+   "superseded_by": "town_hardening_1122.sql"
+  },
+  {
+   "file": "town_push.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "另需部署 Edge Function town-push"
+  },
+  {
+   "file": "town_authfix.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "superseded_funcs": [
+    "town_device"
+   ],
+   "superseded_by": "town_account.sql"
+  },
+  {
+   "file": "town_rafi2.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_hlfix.sql",
+   "kind": "once",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "清理資料，已套用過"
+  },
+  {
+   "file": "town_account.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_authfix.sql"
+   ],
+   "note": "重套 town.sql 或 town_authfix.sql 後要再套一次"
+  },
+  {
+   "file": "town_unlock_once.sql",
+   "kind": "once",
+   "needs": [
+    "town_authfix.sql"
+   ],
+   "note": "已套用過（2026-11-18）"
+  },
+  {
+   "file": "town_account_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_account.sql"
+   ]
+  },
+  {
+   "file": "town_arcade2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_arcade2.sql"
+   ]
+  },
+  {
+   "file": "town_arcade_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_arcade_test2.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_arcade_test3.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_arcade_test4.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_authfix_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_authfix.sql"
+   ]
+  },
+  {
+   "file": "town_balance2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_balance_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_batch2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_bond_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_civic_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_civic.sql"
+   ]
+  },
+  {
+   "file": "town_fac_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_fac.sql"
+   ]
+  },
+  {
+   "file": "town_faint_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_faint_fix.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_faint_fix_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_faint_fix.sql"
+   ]
+  },
+  {
+   "file": "town_faint_relief.sql",
+   "kind": "patch",
+   "needs": [
+    "town_faint_fix.sql"
+   ]
+  },
+  {
+   "file": "town_faint_relief_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_faint_relief.sql"
+   ]
+  },
+  {
+   "file": "town_faint_meal.sql",
+   "kind": "patch",
+   "needs": [
+    "town_faint_relief.sql"
+   ]
+  },
+  {
+   "file": "town_faint_meal_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_faint_meal.sql"
+   ]
+  },
+  {
+   "file": "town_faint_refund_1123.sql",
+   "kind": "once",
+   "needs": [
+    "town_faint_fix.sql"
+   ]
+  },
+  {
+   "file": "town_fi_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_fi.sql"
+   ]
+  },
+  {
+   "file": "town_furnfx_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_gov_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_hlfix_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_hlfix.sql"
+   ]
+  },
+  {
+   "file": "town_home_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_home.sql"
+   ]
+  },
+  {
+   "file": "town_infac_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_infac.sql"
+   ]
+  },
+  {
+   "file": "town_jail2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_jail_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_jail.sql"
+   ]
+  },
+  {
+   "file": "town_jobs_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_level_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_mischief_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_mischief.sql"
+   ]
+  },
+  {
+   "file": "town_nowake_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_npc_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_npc.sql"
+   ]
+  },
+  {
+   "file": "town_pool_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_pool.sql"
+   ]
+  },
+  {
+   "file": "town_powers_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_powers.sql"
+   ]
+  },
+  {
+   "file": "town_price_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_quest_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_quest.sql"
+   ]
+  },
+  {
+   "file": "town_onboard_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_onboard.sql"
+   ]
+  },
+  {
+   "file": "town_rafi2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_rafi2.sql"
+   ]
+  },
+  {
+   "file": "town_ranks_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_recovery_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_recovery.sql"
+   ]
+  },
+  {
+   "file": "town_sink_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_sink_test2.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_social_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_social.sql"
+   ]
+  },
+  {
+   "file": "town_stats2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_stats2.sql"
+   ]
+  },
+  {
+   "file": "town_stock_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_stock.sql"
+   ]
+  },
+  {
+   "file": "town_sub_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_traffic2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_traffic3_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_traffic_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_traveler_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_traveler.sql"
+   ]
+  },
+  {
+   "file": "town_tweaks_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_tweaks.sql"
+   ]
+  },
+  {
+   "file": "town_venues1_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_venues1.sql"
+   ]
+  },
+  {
+   "file": "town_visit_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_visit.sql"
+   ]
+  },
+  {
+   "file": "town_wake_out_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_wake_out.sql"
+   ]
+  },
+  {
+   "file": "town_wake_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_workcd_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_world_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_world.sql"
+   ]
+  },
+  {
+   "file": "town_grant_3150_1118.sql",
+   "kind": "once",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_retention.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_push.sql",
+    "town_recovery.sql"
+   ],
+   "note": "留存機制（連續上線日曆、新人保護、每日收成、午間市集、登入好壞事件）；另需重新部署 Edge Function town-push"
+  },
+  {
+   "file": "town_retention_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_retention.sql"
+   ]
+  },
+  {
+   "file": "town_hardening_1122.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_account.sql",
+    "town_push.sql",
+    "town_recovery.sql"
+   ],
+   "note": "收掉 town_pw_*／town_push_notify 的 anon 權限、town_rec_eh 要求已驗證 Email"
+  },
+  {
+   "file": "town_bond_recover.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_push.sql"
+   ],
+   "note": "好感每日自然回復排程（pg_cron）"
+  },
+  {
+   "file": "town_casino.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_arcade2.sql"
+   ],
+   "note": "小豬賭場（階段 A）：town_casino／town_casino_state、押注上限、風險控管、輸贏記錄；town.sql 的 town_game 與 town_arcade2.sql 的 town_game2 已改成押錢遊戲要在賭場（town.casino）"
+  },
+  {
+   "file": "town_casino_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino.sql"
+   ]
+  },
+  {
+   "file": "town_casino2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino.sql"
+   ],
+   "note": "賭場階段 B＋C：town_cgame（美式輪盤、21 點 6:5、骰寶、新老虎機、基諾、莊家制射龍門）；套用順序在 town_casino.sql 之前也可以（town_casino 在執行時才呼叫它）"
+  },
+  {
+   "file": "town_casino2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino2.sql"
+   ]
+  },
+  {
+   "file": "town_casino3.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino2.sql"
+   ],
+   "note": "賭場階段 D：三公、十八啦、賽豬、牌九（town_cgame3）；重建 town_casino（多四款路由，其餘同 town_casino.sql）與 town_casino_norm，要在 town_casino.sql／town_casino2.sql／其他改動 town_casino 的檔之後"
+  },
+  {
+   "file": "town_casino3_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino3.sql"
+   ]
+  },
+  {
+   "file": "town_casino_fi.sql",
+   "kind": "patch",
+   "needs": [
+    "town_fi.sql",
+    "town_infac.sql",
+    "town_casino3.sql"
+   ],
+   "note": "賭場內部（進館）：town_fi 白名單加 casino、town_need_in_pl 加 casino、town_casino／town_casino_state 開頭檢查進館；不動 town_casino_leave"
+  },
+  {
+   "file": "town_casino_fee.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino.sql",
+    "town_casino_fi.sql"
+   ],
+   "note": "賭場換回現金手續費 5% → 1.5%（town_casino_state 的 sell 就地改、town_casino_leave 重建）",
+   "superseded_funcs": [
+    "town_casino_leave"
+   ],
+   "superseded_by": "town_casino_fee2.sql"
+  },
+  {
+   "file": "town_casino_fee2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino_fee.sql"
+   ],
+   "note": "賭場換回現金手續費 1.5% → 0.5%（town_casino_state 的 sell 就地改、town_casino_leave 重建）；要排在 town_casino_fee.sql 之後"
+  },
+  {
+   "file": "town_casino4.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino3.sql",
+    "town_casino_fi.sql",
+    "town_casino_fee.sql"
+   ],
+   "note": "賭場階段 E：地雷、彈珠台、飛行器、猜杯子、刮刮樂、開寶箱（town_cgame4）；重建 town_casino（多路由與進行中牌局旗標，含進館檢查）與 town_casino_norm，要在 town_casino3／casino_fi 之後"
+  },
+  {
+   "file": "town_casino4_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino4.sql"
+   ]
+  },
+  {
+   "file": "town_usage.sql",
+   "kind": "patch",
+   "needs": [],
+   "note": "匿名使用統計：表 town_usage(day,k,n)、town_usage_hit（anon 可呼叫，白名單、去重、2000 種上限）、town_usage_hit_int、town_usage_report（管理員唯讀）；不記任何個資"
+  },
+  {
+   "file": "town_casino_pop.sql",
+   "kind": "patch",
+   "needs": [
+    "town_usage.sql",
+    "town_casino4.sql",
+    "town_casino_fi.sql"
+   ],
+   "note": "賭場玩家人氣排行：計數寫進 town_usage（play:<遊戲>）；town_casino_pop_add／top；就地在 town_casino 加累加一行、town_casino_state 回傳 pop（前 8 名遊戲代號）；要在 town_usage.sql 之後"
+  },
+  {
+   "file": "town_ticket_sus.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_rank.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "廣場排行榜看板 RPC town_rank：首富／連續上線／打工／街機各前 10 名，唯讀",
+   "superseded_funcs": [
+    "town_rank"
+   ],
+   "superseded_by": "town_casino_rank.sql"
+  },
+  {
+   "file": "town_casino_rank.sql",
+   "kind": "patch",
+   "needs": [
+    "town_rank.sql",
+    "town_casino.sql"
+   ],
+   "note": "排行榜加賭場榜：近 7 天淨贏與累計淨贏（town_casino_log，只列 >0）；重建 town_rank，不動 town_casino"
+  },
+  {
+   "file": "town_casino_rank_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino_rank.sql"
+   ]
+  },
+  {
+   "file": "town_econ.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_retention.sql",
+    "town_casino.sql",
+    "town_fac.sql",
+    "town_world.sql",
+    "town_civic.sql",
+    "town_infac.sql"
+   ],
+   "note": "金錢宏觀調控：自動調節器（稅／補助／奢侈品係數）＋鎮基金週回流；就地改 town_rent、town_fac，重套那兩份後要再套本檔"
+  },
+  {
+   "file": "town_econ_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_econ.sql"
+   ]
+  },
+  {
+   "file": "town_econ_sink.sql",
+   "kind": "patch",
+   "needs": [
+    "town_econ.sql"
+   ],
+   "note": "大額出口：遊艇／莊園、每週拍賣會、慈善捐款（RPC town_econ_use）"
+  },
+  {
+   "file": "town_econ_sink_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_econ_sink.sql"
+   ]
+  },
+  {
+   "file": "town_econ_use2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_econ_sink.sql"
+   ],
+   "note": "遊艇出海、莊園派對（RPC town_econ_fun）"
+  },
+  {
+   "file": "town_econ_use2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_econ_use2.sql"
+   ]
+  },
+  {
+   "file": "town_persona.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_social.sql"
+   ],
+   "note": "朋友分身人設：外號、口頭禪、朋友互取外號（town_persona）"
+  },
+  {
+   "file": "town_persona_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_persona.sql"
+   ]
+  },
+  {
+   "file": "town_meet.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ]
+  },
+  {
+   "file": "town_meet_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_meet.sql"
+   ]
+  },
+  {
+   "file": "town_meet_test2.sql",
+   "kind": "test",
+   "needs": [
+    "town_meet.sql"
+   ]
+  },
+  {
+   "file": "town_shops1.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_fi.sql",
+    "town_infac.sql",
+    "town_casino_fi.sql",
+    "town_econ_sink.sql"
+   ],
+   "note": "購買一律在設施（第一批）：不動產公司、碼頭船行、旗標 shops_in"
+  },
+  {
+   "file": "town_shops1_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_shops1.sql"
+   ]
+  },
+  {
+   "file": "town_expand.sql",
+   "kind": "patch",
+   "needs": [
+    "town_shops1.sql"
+   ],
+   "note": "地圖東側加寬 COLS 85→100（px > 85 → 99），layout6 標記；重套 town.sql／town_shops1.sql 後要再套"
+  },
+  {
+   "file": "town_expand_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_expand.sql"
+   ]
+  },
+  {
+   "file": "town_move.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_mischief.sql",
+    "town_fi.sql",
+    "town_shops1.sql",
+    "town_expand.sql"
+   ],
+   "note": "設施搬遷（5 棟商業建築，鎮長在不動產公司付鎮基金、預告 24 小時）：town_towns.layout／mv、town_move RPC、town_state／town_pk 補丁；重套 town.sql／town_mischief.sql 後要再套"
+  },
+  {
+   "file": "town_move_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_move.sql"
+   ]
+  },
+  {
+   "file": "town_home_move.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_catalog1.sql",
+    "town_move.sql"
+   ],
+   "note": "搬自己的家（只能搬到鎮上現有空的住宅位置；自費 $40,000 預告 24 小時、鎮長搬自己免費立刻）：layout.h／hmv／hlast、town_hmove RPC、town_state／town_tick／town_join 補丁；重套 town.sql／town_catalog1.sql／town_move.sql 後要再套"
+  },
+  {
+   "file": "town_home_move_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_home_move.sql"
+   ],
+   "note": "搬家回滾實測"
+  },
+  {
+   "file": "town_powers2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_powers.sql",
+    "town_world.sql",
+    "town_move.sql"
+   ],
+   "note": "鎮長管理權第二批：全鎮活動 event、任命官員 appoint、全民紅包 payout、搬設施 relocate（登錄）；就地補丁 town_pw_*／town_power／town_world；重套 town_powers.sql／town_world.sql 後要再套"
+  },
+  {
+   "file": "town_powers2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_powers2.sql",
+    "town_payout_cd.sql"
+   ]
+  },
+  {
+   "file": "town_payout_cd.sql",
+   "kind": "patch",
+   "needs": [
+    "town_powers2.sql"
+   ],
+   "note": "全民紅包冷卻改讀 town_powers.pay_at（不再靠 log 最近 60 筆）；就地補丁 town_pw2_do；重套 town_powers2.sql 後要再套"
+  },
+  {
+   "file": "town_payout_cd_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_payout_cd.sql"
+   ]
+  },
+  {
+   "file": "town_catalog1.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_social.sql",
+    "town_infac.sql",
+    "town_shops1.sql"
+   ],
+   "note": "商品目錄第一批：超市 20 項新商品＋每日特價；town_goods RPC；就地補 town_tick 雨傘",
+   "superseded_funcs": [
+    "town_catalog",
+    "town_goods"
+   ],
+   "superseded_by": "town_catalog2.sql"
+  },
+  {
+   "file": "town_catalog1_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_catalog1.sql"
+   ]
+  },
+  {
+   "file": "town_catalog2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_catalog1.sql"
+   ],
+   "note": "商品目錄第二批：咖啡廳、餐廳、電影院、健身房、公園、廣場 30 項；重建 town_catalog／town_goods",
+   "superseded_funcs": [
+    "town_catalog",
+    "town_goods"
+   ],
+   "superseded_by": "town_shelf1.sql"
+  },
+  {
+   "file": "town_catalog2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_catalog2.sql"
+   ]
+  },
+  {
+   "file": "town_shelf1.sql",
+   "kind": "patch",
+   "needs": [
+    "town_catalog2.sql"
+   ],
+   "note": "店內商品每天輪替（超市／餐廳／咖啡廳）＋時段菜單＋節慶；重建 town_catalog／town_goods，新增 town_shelf_live／until／special、town_cat_sale 3 參數"
+  },
+  {
+   "file": "town_shelf2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_shelf1.sql",
+    "town_fac.sql"
+   ],
+   "note": "town_fac 的特餐、特調名字改讀 town_shelf_special（就地改文字，只換名字）"
+  },
+  {
+   "file": "town_shelf1_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_shelf1.sql",
+    "town_shelf2.sql"
+   ]
+  },
+  {
+   "file": "town_shops2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_shops1.sql"
+   ],
+   "note": "購買一律在設施（第二批）：家具行、服飾店"
+  },
+  {
+   "file": "town_shops2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_shops2.sql"
+   ]
+  },
+  {
+   "file": "town_bal1_faint.sql",
+   "kind": "patch",
+   "needs": [
+    "town_faint_meal.sql"
+   ],
+   "note": "平衡批1：自動吃預設開、醒來30分鐘不餓昏"
+  },
+  {
+   "file": "town_bal1_faint_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_bal1_faint.sql"
+   ]
+  },
+  {
+   "file": "town_bal2_tax.sql",
+   "kind": "patch",
+   "needs": [
+    "town_econ.sql"
+   ],
+   "note": "平衡批2：財產稅階梯加高、kt 上限 2.0；town_tax 以此檔為準（取代 town.sql／town_balance2 的版本）"
+  },
+  {
+   "file": "town_bal2_tax_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_bal2_tax.sql"
+   ]
+  },
+  {
+   "file": "town_bal3_bond.sql",
+   "kind": "patch",
+   "needs": [
+    "town_jail.sql",
+    "town_bond_recover.sql"
+   ],
+   "note": "平衡批3：好感負值回復加倍、和好+10、好麻吉打工+3%（重建 town_pr_pct、改 town_act、cron）"
+  },
+  {
+   "file": "town_bal3_bond_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_bal3_bond.sql"
+   ]
+  },
+  {
+   "file": "town_bal4_stats.sql",
+   "kind": "patch",
+   "needs": [
+    "town_jail.sql",
+    "town_tweaks.sql",
+    "town_stats2.sql",
+    "town_bal3_bond.sql"
+   ],
+   "note": "平衡批4：能力上限8、其他屬性實質效果、洗點$5000（town_at 以此檔為準）"
+  },
+  {
+   "file": "town_bal4_stats_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_bal4_stats.sql"
+   ]
+  },
+  {
+   "file": "town_bal5_events.sql",
+   "kind": "patch",
+   "needs": [
+    "town_pool.sql",
+    "town_retention.sql",
+    "town_econ.sql"
+   ],
+   "note": "平衡批5：稀有好事件、景氣差隨首富占比（town_wd_pct 以此檔為準）"
+  },
+  {
+   "file": "town_bal5_events_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_bal5_events.sql"
+   ]
+  },
+  {
+   "file": "town_estate_plot.sql",
+   "kind": "patch",
+   "needs": [
+    "town_econ_use2.sql",
+    "town_shops2.sql"
+   ],
+   "note": "莊園改成獨立一棟（莊園區 estate:<id>、地塊序號 lx.ep、派對在莊園室內、舊資料遷移）；重套 town.sql／town_fi.sql 後要再套"
+  },
+  {
+   "file": "town_estate_plot_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_estate_plot.sql"
+   ]
+  },
+  {
+   "file": "town_estate_free.sql",
+   "kind": "patch",
+   "needs": [
+    "town_estate_plot.sql"
+   ],
+   "note": "莊園自由：家居動作在莊園室內可用（town_inside／town_fu／town_furn 補丁、莊園家具 lx.efp）、進出控管 lx.gate／wl（town_estate_gate 補丁、town_estate_ctl）、預設物件佈局 lx.ro；重套 town.sql／town_fi.sql／town_estate_plot.sql 後要再套"
+  },
+  {
+   "file": "town_estate_free_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_estate_free.sql"
+   ]
+  },
+  {
+   "file": "town_errlog.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "自建錯誤紀錄：town_errlog 表＋限速表、RPC town_errlog（anon、限速、截長、遮個資、2% 機率清 7 天前）、town_errlog_view（鎮長）"
+  },
+  {
+   "file": "town_errlog_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_errlog.sql"
+   ]
+  },
+  {
+   "file": "town_stress_test.sql",
+   "kind": "test",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "壓測：交易內建 100 人，量 town_state／act／casino／rank／tick 單次成本與回傳大小，最後 rollback"
+  },
+  {
+   "file": "town_goal.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_fac.sql",
+    "town_casino4.sql"
+   ],
+   "note": "長期目標批 1：成就（80 項、town_ach_c／town_ach_u、事件觸發器、town_goal_hook／casino 就地補丁、RPC town_ach）；重套 town.sql／town_fac.sql／town_casino*.sql 後要再套"
+  },
+  {
+   "file": "town_goal_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_goal.sql"
+   ]
+  },
+  {
+   "file": "town_bj2.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino2.sql",
+    "town_casino4.sql"
+   ],
+   "note": "21 點擬真規則：加倍、分牌（最多 4 手、分 A 一張）、天生 21 點 3:2、莊家偷看；town_bj2 新函式，就地改 town_cgame／town_casino 路由；最佳策略拿回率 0.9927"
+  },
+  {
+   "file": "town_bj2_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_bj2.sql"
+   ]
+  },
+  {
+   "file": "town_casino_resume.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino4.sql",
+    "town_bj2.sql"
+   ],
+   "note": "賭場修復：bj_state／pj_state／hl_state 續玩、開局不蓋舊牌局、老虎機獎池上限 10 萬超出進基金、21 點加倍分牌額外注算進 wagered；就地改 town_casino／town_cgame；重套 casino／bj2 後要再套"
+  },
+  {
+   "file": "town_casino_resume_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino_resume.sql"
+   ]
+  },
+  {
+   "file": "town_casino_nogap.sql",
+   "kind": "patch",
+   "needs": [
+    "town_casino_resume.sql"
+   ],
+   "note": "取消賭場每局間隔 3 秒；就地改 town_casino；重套 town_casino*.sql／town_bj2／town_casino_resume 後要再套"
+  },
+  {
+   "file": "town_casino_nogap_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_casino_nogap.sql"
+   ],
+   "note": "取消間隔後連續呼叫、籌碼守恆、鎖、獎池、計數回滾實測"
+  },
+  {
+   "file": "town_fix_numbers.sql",
+   "kind": "patch",
+   "needs": [
+    "town_goal.sql",
+    "town_bj2.sql"
+   ],
+   "note": "體檢數字修復：打工達人／升官加總、賭場成就淨贏與累計下注、事件去重、能力成就門檻、一次性回填計數器（town_events／town_casino_log）；重套 town_goal.sql／town.sql／town_casino*.sql 後要再套"
+  },
+  {
+   "file": "town_fix_numbers_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_fix_numbers.sql"
+   ]
+  },
+  {
+   "file": "town_fix_rest.sql",
+   "kind": "patch",
+   "needs": [
+    "town_onboard.sql",
+    "town_fac.sql",
+    "town_mischief.sql"
+   ],
+   "note": "體檢修復（其餘）：長椅／飲水機每天精力上限 100、垃圾桶／郵筒每天 3 次、單機分數開局驗證（town_score_start）、town_onboard 逐步驗事實、PK 死碼；就地補丁 town_act／town_pk，重套 town.sql／town_mischief.sql 後要再套"
+  },
+  {
+   "file": "town_fix_rest_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_fix_rest.sql"
+   ]
+  },
+  {
+   "file": "town_dex.sql",
+   "kind": "patch",
+   "needs": [
+    "town_goal.sql",
+    "town_shelf1.sql",
+    "town_home.sql"
+   ],
+   "note": "長期目標批 2：收藏圖鑑（town_dex RPC、items.dx、town_goal_hook／town_goods 就地補丁、dex_backfill1 回填）；重套 town_goal.sql／town_shelf1.sql／town_catalog*.sql 後要再套"
+  },
+  {
+   "file": "town_dex_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_dex.sql"
+   ],
+   "note": "圖鑑回滾實測"
+  },
+  {
+   "file": "town_season.sql",
+   "kind": "patch",
+   "needs": [
+    "town_goal.sql",
+    "town_dex.sql",
+    "town_meet.sql",
+    "town_fix_rest.sql",
+    "town_casino.sql"
+   ],
+   "note": "長期目標批 3：賽季（積分各項封頂、惰性結算、town_season RPC、賽季造型 s2611／s2612／s2701、town_goal_hook／town_meet_settle／town_score／town_ach_check／town_dex_list 就地補丁）；重套這些檔後要再套"
+  },
+  {
+   "file": "town_season_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_season.sql"
+   ],
+   "note": "賽季回滾實測"
+  },
+  {
+   "file": "town_story.sql",
+   "kind": "patch",
+   "needs": [
+    "town_goal.sql",
+    "town_dex.sql",
+    "town_season.sql",
+    "town_catalog2.sql",
+    "town_fix_numbers.sql"
+   ],
+   "note": "長期目標批 4：主線劇情（8 章、items.mq、RPC town_story、造型 mq3／mq6／mq8、town_goal_hook／town_goods／town_ach_def 就地補丁、成就 81～86）；重套 town_goal.sql／town_dex.sql／town_catalog*.sql／town_fix_numbers.sql 後要再套"
+  },
+  {
+   "file": "town_story_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_story.sql"
+   ],
+   "note": "主線回滾實測"
+  },
+  {
+   "file": "town_flag.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql",
+    "town_move.sql"
+   ],
+   "note": "鎮旗外觀（layout.flag 1～16、RPC town_flag，只有鎮長能改；純外觀）"
+  },
+  {
+   "file": "town_flag_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_flag.sql"
+   ],
+   "note": "鎮旗回滾實測"
+  },
+  {
+   "file": "town_ledger.sql",
+   "kind": "patch",
+   "needs": [
+    "town.sql"
+   ],
+   "note": "金錢流水帳：town_ledger 表、town_residents AFTER UPDATE OF money 觸發器（fn 取呼叫堆疊、賭場暫時換錢不記）、town_ledger RPC（view／sum，只看自己）、pg_cron 每天清 30 天前"
+  },
+  {
+   "file": "town_ledger_test.sql",
+   "kind": "test",
+   "needs": [
+    "town_ledger.sql",
+    "town_casino.sql"
+   ],
+   "note": "金錢流水帳回滾實測（含 100 次更新的延遲）"
+  }
+ ]
+}
