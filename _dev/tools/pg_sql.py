@@ -28,7 +28,7 @@ def main():
             for part in re.split(r" (?=[✓❌]|claim=|merge=|whoami=|delete=)", rep): print(part)
             sys.exit(1 if "❌" in rep else 0)
     elif cmd == "apply":
-        if input("輸入 APPLY 套用到正式站：") != "APPLY": sys.exit("取消")
+        if "--yes" not in sys.argv and input("輸入 APPLY 套用到正式站：") != "APPLY": sys.exit("取消")
         be.run("begin;\n" + "\n".join(rd(f) for f in FILES) + "\ncommit;"); print("已套用", len(FILES), "個檔")
     elif cmd == "rollback":
         if input("輸入 ROLLBACK 還原正式站：") != "ROLLBACK": sys.exit("取消")
