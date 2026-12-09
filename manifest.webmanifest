@@ -1,7 +1,7 @@
 {
   "name": "Playground",
   "short_name": "Playground",
-  "description": "Jacky 的 Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所、今日便當、夜市撈撈樂、手搖大亨、撞球間、春聯小舖",
+  "description": "Jacky 的 Playground：人生模擬器、足球員模擬器、小豬鎮、和弦室、毛孔小診所、今日便當、夜市撈撈樂、手搖大亨、撞球間、春聯小舖、跳跳殭屍攻菜園",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

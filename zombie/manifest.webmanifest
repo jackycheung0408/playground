@@ -1,0 +1,17 @@
+{
+  "name": "跳跳殭屍攻菜園",
+  "short_name": "跳跳殭屍",
+  "description": "這次換你當殭屍！派出台式跳跳殭屍攻破阿嬤的菜園，打破 5 個醬菜甕。15 關＋無盡模式排行榜。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#191526",
+  "theme_color": "#191526",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

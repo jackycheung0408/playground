@@ -1,0 +1,86 @@
+-- 跳跳殭屍攻菜園：無盡模式排行榜（可重複執行）
+-- 原則：前端不能直接讀寫資料表，只能呼叫下面 3 個函式；每台裝置只留歷史最高分；
+-- 分數有上限與合理性檢查；限制送出頻率；擋髒話；不同裝置檢舉 3 次自動隱藏。
+-- has_bad_words 與其他遊戲共用（create or replace，內容相同）。
+
+create or replace function public.has_bad_words(t text) returns boolean language sql immutable as $$
+  select coalesce(lower(t),'') ~ '(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)'
+$$;
+
+create table if not exists public.zb_endless (
+  id bigint generated always as identity primary key,
+  device text not null unique check (char_length(device) between 8 and 40),
+  name text not null check (char_length(name) between 1 and 12),
+  score int not null check (score between 0 and 50000000),
+  rounds int not null check (rounds between 0 and 500),
+  kills int not null check (kills between 0 and 20000),
+  jars int not null check (jars between 0 and 3000),
+  reports int not null default 0,
+  hidden boolean not null default false,
+  updated_at timestamptz not null default now(),
+  -- 分數＝100×破甕 + 2×蔬菜賞金（每棵最多 75）+ Σ300×第幾座菜園 = 150×rounds×(rounds+1)
+  constraint zb_sane check (score <= 100*jars + 150*kills + 150*rounds*(rounds+1)
+    and jars <= 5*(rounds+1) and kills <= 30*(rounds+1) and jars >= 5*rounds)
+);
+create index if not exists zb_endless_rank on public.zb_endless (score desc) where not hidden;
+
+create table if not exists public.zb_reports (
+  row_id bigint not null references public.zb_endless(id) on delete cascade,
+  device text not null check (char_length(device) between 8 and 40),
+  created_at timestamptz not null default now(),
+  primary key (row_id, device)
+);
+
+alter table public.zb_endless enable row level security;
+alter table public.zb_reports enable row level security;
+revoke all on public.zb_endless, public.zb_reports from anon, authenticated;
+
+-- 送出：同一裝置只留最高分（名字可順便更新）
+create or replace function public.zb_submit(p_device text, p_name text, p_score int, p_rounds int, p_kills int, p_jars int)
+returns text language plpgsql security definer set search_path = public as $$
+declare old zb_endless;
+begin
+  p_name := btrim(coalesce(p_name,''));
+  if p_name = '' or char_length(p_name) > 12 then raise exception 'bad name'; end if;
+  if has_bad_words(p_name) then raise exception 'bad words'; end if;
+  if (select count(*) from zb_endless where updated_at > now() - interval '1 minute') >= 60 then raise exception 'busy'; end if;
+  select * into old from zb_endless where device = p_device;
+  if found then
+    if old.updated_at > now() - interval '10 seconds' then raise exception 'too fast'; end if;
+    if p_score > old.score then
+      update zb_endless set name=p_name, score=p_score, rounds=p_rounds, kills=p_kills, jars=p_jars, updated_at=now() where id = old.id;
+      return 'best';
+    end if;
+    update zb_endless set name=p_name where id = old.id and name <> p_name;
+    return 'kept';
+  end if;
+  insert into zb_endless(device, name, score, rounds, kills, jars) values (p_device, p_name, p_score, p_rounds, p_kills, p_jars);
+  return 'best';
+end $$;
+
+-- 排行榜：前 30 名、我的名次、總人數（不回傳 device）
+create or replace function public.zb_board(p_device text) returns json language sql stable security definer set search_path = public as $$
+  with t as (
+    select id, name, score, rounds, jars, device = p_device as me,
+           rank() over (order by score desc, updated_at asc) as rk
+    from zb_endless where not hidden
+  )
+  select json_build_object(
+    'top', coalesce((select json_agg(x order by x.rk) from (select id, name, score, rounds, jars, me, rk from t where rk <= 30) x), '[]'::json),
+    'mine', (select row_to_json(x) from (select id, name, score, rounds, jars, me, rk from t where me) x),
+    'total', (select count(*) from t)
+  )
+$$;
+
+-- 檢舉：每台裝置對同一列只算一次，滿 3 次自動隱藏
+create or replace function public.zb_report(p_id bigint, p_device text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if char_length(coalesce(p_device,'')) not between 8 and 40 then return; end if;
+  insert into zb_reports(row_id, device) values (p_id, p_device) on conflict do nothing;
+  if found then
+    update zb_endless set reports = reports + 1, hidden = (reports + 1 >= 3) where id = p_id;
+  end if;
+end $$;
+
+revoke all on function public.zb_submit(text,text,int,int,int,int), public.zb_board(text), public.zb_report(bigint,text) from public;
+grant execute on function public.zb_submit(text,text,int,int,int,int), public.zb_board(text), public.zb_report(bigint,text) to anon, authenticated;
