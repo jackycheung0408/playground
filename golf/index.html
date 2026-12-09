@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>糖果高爾夫</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#bfe6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="糖果高爾夫">
+<meta name="description" content="原創 3D 迷你高爾夫：糖果色的九洞主線，有風車、斜坡、推牆、旋轉門和傳送洞；每天台灣午夜換一個新洞，和大家比桿數。手機拖曳就能擊球。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* 糖果高爾夫：天空藍底、粉色圍牆、薄荷草地；面板白卡片。 */
+:root{--ink:#2b2140;--mut:#6e6585;--panel:#fff;--chip:#f3eefb;--acc:#ff5d8f;--acc2:#7c5cff;--gold:#ffb703;--sky:#bfe6ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+#hud .box{background:rgba(255,255,255,.88);border-radius:16px;padding:6px 12px;box-shadow:0 4px 14px rgba(43,33,64,.15)}
+#hTitle{font-weight:900;font-size:17px;line-height:1.2}#hTitle small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+#hStroke{margin-left:auto;text-align:center;min-width:64px}#hStroke b{display:block;font-size:26px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}#hStroke span{font-size:12px;color:var(--mut)}
+#bMenu{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.88);font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(43,33,64,.15)}
+#cam{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+#cam button{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.88);font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(43,33,64,.15)}
+#cam button[aria-pressed=true]{background:var(--ink);color:#fff}
+#hint{position:fixed;left:12px;bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100% - 200px);font-size:13px;color:var(--ink);background:rgba(255,255,255,.75);border-radius:12px;padding:6px 10px;pointer-events:none;transition:opacity .4s}
+#pow{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);width:min(240px,60vw);height:14px;border-radius:99px;background:rgba(255,255,255,.8);overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#pow.on{opacity:1}#pow i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#ffd166,#ff5d8f);border-radius:99px}
+#toast{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(28px,9vw,48px);font-weight:900;color:#fff;pointer-events:none;text-shadow:0 4px 0 rgba(43,33,64,.35),0 0 20px rgba(255,93,143,.7);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s cubic-bezier(.2,1.5,.4,1)}
+#toast.on{opacity:1;transform:scale(1)}#toast small{display:block;font-size:17px;font-weight:700}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(43,33,64,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.card{background:var(--panel);border-radius:24px;padding:22px 20px;width:min(440px,100%);box-shadow:0 20px 60px rgba(43,33,64,.35);max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+h1{margin:0;font-size:36px;font-weight:900;line-height:1.1;color:var(--acc);text-shadow:0 3px 0 #ffd0e0}
+h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:17px}
+.sub{margin:6px 0 16px;color:var(--mut)}
+.btn{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--chip);font-weight:700;font-size:17px;margin-top:10px;padding:8px 14px;text-align:center}
+.btn.main{background:var(--acc);color:#fff;font-size:20px;box-shadow:0 5px 0 #d43c6e}
+.btn.main:active{transform:translateY(3px);box-shadow:0 2px 0 #d43c6e}
+.btn.alt{background:var(--acc2);color:#fff;box-shadow:0 5px 0 #5a3fd0}
+.btn small{display:block;font-size:13px;font-weight:400;opacity:.9}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:14px;color:var(--mut)}.foot a{color:var(--mut)}
+.big{font-size:56px;font-weight:900;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-left:8px;font-size:14px;background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 10px;vertical-align:middle;font-weight:700}
+.sc{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin-top:10px}
+.sc th,.sc td{padding:5px 2px;text-align:center;border-bottom:1px solid #eee}.sc th{color:var(--mut);font-weight:400}.sc td.cur{background:#fff3c4;border-radius:6px}
+.sc .u{color:#1f9d63;font-weight:900}.sc .o{color:#d43c6e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}
+.stats div{background:var(--chip);border-radius:12px;padding:8px 4px}.stats b{display:block;font-size:22px;font-weight:900}.stats span{font-size:12px;color:var(--mut)}
+.board{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:8px 12px}
+.board li.me{box-shadow:inset 0 0 0 2px var(--acc)}.board .rk{font-weight:900;font-variant-numeric:tabular-nums}.board .sc2{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board small{display:block;color:var(--mut);font-size:13px}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;display:block}
+.board .msg{display:block;color:var(--mut);text-align:center;padding:14px}
+.board li:has(.msg){grid-template-columns:1fr}.board li.yday{opacity:.85;border:1px dashed var(--mut)}
+.board li.nick{grid-template-columns:1fr;gap:8px}.board li.nick .msg{padding:4px}
+.board input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--mut);background:#fff;color:#222}
+.board .rep{font-size:12px;color:var(--mut);padding:0 4px}
+.help{padding-left:1.2em;margin:8px 0 0;font-size:15px}.help li{margin:5px 0}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="迷你高爾夫球場：按住往後拉，放開擊球"></canvas>
+<div id="hud" hidden>
+ <button id="bMenu" aria-label="選單">☰</button>
+ <div class="box" id="hTitle">—<small>—</small></div>
+ <div class="box" id="hStroke"><b>0</b><span>桿數</span></div>
+</div>
+<div id="pow" aria-hidden="true"><i></i></div>
+<div id="hint" hidden>按住畫面往後拉，放開擊球；拉越長越大力</div>
+<div id="cam" hidden>
+ <button id="cL" aria-label="鏡頭往左轉">↺</button>
+ <button id="cAll" aria-label="看全場" aria-pressed="false">⤢</button>
+ <button id="cR" aria-label="鏡頭往右轉">↻</button>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<div class="ov" id="home">
+ <div class="card">
+  <h1>糖果高爾夫</h1>
+  <p class="sub">3D 迷你高爾夫。按住畫面往後拉、放開擊球，用最少桿進洞。</p>
+  <button class="btn main" id="goMain">九洞主線<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
+  <button class="btn" id="goRestart" hidden>從第 1 洞重新開始</button>
+  <button class="btn alt" id="goDaily">每日一洞<small id="dailyInfo">每天台灣午夜換一洞，和大家比桿數</small></button>
+  <button class="btn" id="goBoard">今日排行榜</button>
+  <h3>怎麼玩</h3>
+  <ul class="help">
+   <li>手指按住任何地方，往<b>反方向</b>拉，像彈弓；放開就擊球。</li>
+   <li>右下角 ↺ ↻ 轉鏡頭，⤢ 看全場；兩指可以轉和縮放。</li>
+   <li>掉進水池罰 1 桿，球回到原位；一洞最多 10 桿。</li>
+  </ul>
+  <div class="foot"><a href="../">← 回 Playground</a><span id="bestInfo"></span></div>
+ </div>
+</div>
+
+<div class="ov" id="card" hidden>
+ <div class="card">
+  <h2 id="cTitle">—</h2>
+  <div><span class="big" id="cBig">0</span> <span id="cSub"></span></div>
+  <table class="sc" id="cTable"></table>
+  <div class="row"><button class="btn" id="cRetry">重打這洞</button><button class="btn main" id="cNext">下一洞</button></div>
+  <button class="btn" id="cHome">回首頁</button>
+ </div>
+</div>
+
+<div class="ov" id="dres" hidden>
+ <div class="card">
+  <h2 id="dTitle">每日一洞</h2>
+  <div><span class="big" id="dBig">0</span> 桿<span class="tag" id="dNew" hidden>今日最佳</span></div>
+  <div class="stats" id="dStats"></div>
+  <h3>今日排行榜</h3>
+  <ol class="board" id="dBoard"></ol>
+  <div class="row"><button class="btn" id="dHome">回首頁</button><button class="btn main" id="dAgain">再打一次</button></div>
+ </div>
+</div>
+
+<div class="ov" id="board" hidden>
+ <div class="card">
+  <h2 id="bTitle">今日排行榜</h2>
+  <p class="sub" id="bSub">每天台灣午夜換一洞，桿數少的排前面，同桿比時間。</p>
+  <ol class="board" id="bList"></ol>
+  <button class="btn main" id="bClose">關閉</button>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="core">
+// ===== 遊戲核心（不碰 DOM；測試會直接拿來跑）=====
+// 座標：x 左右、z 前後（單位約 1 公尺）；h(x,z) 是地面高度。物理是 2.5D：球在地面上滾，高度只影響重力。
+const GC=(()=>{
+const R=.09,CUP=.16,G=9.8,MU=1.3,MU_SAND=4.6,DT=1/180,VMAX=8.5,VSINK=2.3,CELL=.25,MAXSTROKE=10;
+function hashStr(s){let h=2166136261>>>0;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dayKey(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
+const inR=(list,x,z)=>{for(const r of list)if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3])return r;return null};
+
+/* ---------- 9 洞主線（原創關卡）---------- */
+const HOLES=[
+ {name:'暖身直道',par:2,tee:[1.25,1.2],cup:[.8,10.6],rects:[[0,0,2.5,12]],hills:[[1.25,6,1.1,.18],[1.5,9.4,.7,.1]]},
+ {name:'L 型轉角',par:2,tee:[1.25,1.2],cup:[7.75,7.75],rects:[[0,0,2.5,9],[0,6.5,9,9]],segs:[[0,7.5,1.5,9]],hills:[[5,7.75,.9,.1]]},
+ {name:'風車小屋',par:3,tee:[1.5,1.2],cup:[1.5,11.5],rects:[[0,0,3,13]],cut:[[0,6.5,1,7.5],[2,6.5,3,7.5]],
+  movers:[{type:'gate',a:[1,6.5],b:[2,6.5],period:2.6,open:.6}],bumpers:[[.8,9.6,.22],[2.2,9.6,.22]]},
+ {name:'上坡平台',par:3,tee:[1.5,1.2],cup:[1.5,13],rects:[[0,0,3,15]],
+  zones:[{r:[0,5,3,9],ax:'z',h:[0,.8]},{r:[0,9,3,15],ax:'z',h:[.8,.8]}],bumpers:[[1.5,10.9,.25]],sand:[[.25,14.25,2.75,15]]},
+ {name:'左右推牆',par:3,tee:[1.75,1.2],cup:[1.75,12.5],rects:[[0,0,3.5,14]],
+  movers:[{type:'slider',c:[1.75,5],ax:'x',amp:.85,w:1.2,d:.4,period:3},{type:'slider',c:[1.75,9],ax:'x',amp:.85,w:1.2,d:.4,period:2.2,phase:.5}]},
+ {name:'雙池塘',par:3,tee:[2,1.5],cup:[5.5,11],rects:[[0,0,8,12]],water:[[0,4.5,5.5,6.5],[2.5,8.5,8,10]],hills:[[6.5,2.5,1.2,.15]]},
+ {name:'旋轉門',par:3,tee:[2,1.2],cup:[2,12.5],rects:[[0,0,4,14]],movers:[{type:'spinner',c:[2,7],L:1.6,w:1.3}],bumpers:[[1,10.5,.25],[3,10.5,.25]]},
+ {name:'傳送洞',par:3,tee:[1.5,1.2],cup:[6.5,10.5],rects:[[0,0,3,7],[5,0,8,12]],portals:[{a:[1.5,5.8],b:[6.5,1.4],r:.32}],
+  hills:[[6.5,6,1.2,.2]],bumpers:[[.7,3.5,.22]]},
+ {name:'大魔王',par:4,tee:[1.5,1.2],cup:[9.5,18.5],rects:[[0,0,3,10.5],[0,7.5,11,10.5],[8,7.5,11,20]],
+  zones:[{r:[0,0,3,3],ax:'z',h:[.6,.6]},{r:[0,3,3,6],ax:'z',h:[.6,0]}],
+  cut:[[4.5,7.5,5.5,8.5],[4.5,9.5,5.5,10.5]],movers:[{type:'gate',a:[4.5,8.5],b:[4.5,9.5],period:2.4,open:.6},
+  {type:'slider',c:[9.5,14],ax:'x',amp:.75,w:1.2,d:.4,period:2.6}],bumpers:[[9,11.8,.22]],sand:[[8,16,9,17.25]]},
+];
+
+/* ---------- 每日一洞：用種子拼出一洞 ---------- */
+function genDaily(seed){
+ const r=rng(seed),rr=(a,b)=>a+(b-a)*r(),pick=a=>a[Math.floor(r()*a.length)],snap=v=>Math.round(v*2)/2;
+ const shape=pick(['I','L','L','Z','Z','U']),W=pick([2.5,3,3,3.5]),side=r()<.5?1:-1;
+ const P=[[0,0]],dirs=[];
+ const go=(dx,dz,len)=>{const p=P[P.length-1];P.push([p[0]+dx*len,p[1]+dz*len]);dirs.push([dx,dz])};
+ if(shape==='I')go(0,1,snap(rr(12,15)));
+ if(shape==='L'){go(0,1,snap(rr(8,11)));go(side,0,snap(rr(7,10)))}
+ if(shape==='Z'){go(0,1,snap(rr(6,8)));go(side,0,snap(rr(6,8)));go(0,1,snap(rr(6,8)))}
+ if(shape==='U'){go(0,1,snap(rr(9,11)));go(side,0,W+snap(rr(2,3)));go(0,-1,snap(rr(7,9)))}
+ const H={name:'',par:2,tee:[0,0],cup:P[P.length-1].slice(),rects:[],cut:[],zones:[],hills:[],sand:[],water:[],bumpers:[],movers:[],segs:[]};
+ for(let i=0;i<dirs.length;i++){const a=P[i],b=P[i+1],h=W/2;H.rects.push([Math.min(a[0],b[0])-h,Math.min(a[1],b[1])-h,Math.max(a[0],b[0])+h,Math.max(a[1],b[1])+h])}
+ // 平移到正座標
+ let mx=Infinity,mz=Infinity;for(const q of H.rects){mx=Math.min(mx,q[0]);mz=Math.min(mz,q[1])}
+ const sh=q=>{q[0]-=mx;q[1]-=mz;if(q.length>3){q[2]-=mx;q[3]-=mz}};H.rects.forEach(sh);P.forEach(sh);H.cup=P[P.length-1].slice();
+ H.tee=[P[0][0],P[0][1]+.2];
+ // 機關位置：每段中間（長段可放兩個）
+ const slots=[];
+ for(let i=0;i<dirs.length;i++){const a=P[i],d=dirs[i],len=Math.abs(P[i+1][0]-a[0])+Math.abs(P[i+1][1]-a[1]);
+  if(len<5.5)continue;const fr=len>=11?[.38,.7]:[.52];for(const f of fr)slots.push({c:[Math.round((a[0]+d[0]*len*f)*2)/2,Math.round((a[1]+d[1]*len*f)*2)/2],d})}
+ const used={},names=[];let hard=0,nf=0;
+ for(const s of slots){if(nf>0&&r()<.22)continue;
+  let k=pick(['hill','hump','sand','water','bumps','slider','spinner','gate','gate']);if(used[k]&&k!=='hill'&&k!=='bumps')k=pick(['hill','bumps','sand']);used[k]=1;nf++;
+  const [cx,cz]=s.c,[dx,dz]=s.d,along=dx?'x':'z',px=dz?1:0,pz=dx?1:0,h=W/2,o=pick([-1,1]);
+  const rect=(a0,a1,p0,p1)=>{const x0=along==='x'?Math.min(cx+dx*a0,cx+dx*a1):cx+p0,x1=along==='x'?Math.max(cx+dx*a0,cx+dx*a1):cx+p1,z0=along==='z'?Math.min(cz+dz*a0,cz+dz*a1):cz+p0,z1=along==='z'?Math.max(cz+dz*a0,cz+dz*a1):cz+p1;return[x0,z0,x1,z1].map(v=>Math.round(v*4)/4)};
+  if(k==='hill'){H.hills.push([cx+px*o*W/5,cz+pz*o*W/5,snap(rr(1.6,2.4))/2,Math.round(rr(.12,.24)*100)/100]);names.push('小山丘')}
+  if(k==='hump'){const L1=1.5;const a=rect(-L1,0,-h,h),b=rect(0,L1,-h,h),up=.3;
+   const lo=(along==='x'?dx:dz)>0;H.zones.push({r:a,ax:along,h:lo?[0,up]:[up,0]},{r:b,ax:along,h:lo?[up,0]:[0,up]});names.push('拱橋坡')}
+  if(k==='sand'){H.sand.push(o>0?rect(-1,1,0,h):rect(-1,1,-h,0));names.push('沙坑')}
+  if(k==='water'){const pass=1.25;H.water.push(o>0?rect(-.9,.9,-h+pass,h):rect(-.9,.9,-h,h-pass));hard++;names.push('水池')}
+  if(k==='bumps'){const n=2+Math.floor(r()*2);for(let j=0;j<n;j++)H.bumpers.push([cx+px*(j-(n-1)/2)*(W/(n+.5))+dx*(j%2?.5:-.5),cz+pz*(j-(n-1)/2)*(W/(n+.5))+dz*(j%2?.5:-.5),.22]);names.push('彈珠柱')}
+  if(k==='slider'){H.movers.push({type:'slider',c:[cx,cz],ax:dz?'x':'z',amp:Math.max(.3,h-.5-.3),w:dz?1:.4,d:dz?.4:1,period:Math.round(rr(2.2,3.4)*10)/10,phase:Math.round(r()*10)/10});hard++;names.push('推牆')}
+  if(k==='spinner'){H.movers.push({type:'spinner',c:[cx,cz],L:h-.35,w:Math.round(rr(.9,1.4)*10)/10*o});hard++;names.push('旋轉門')}
+  if(k==='gate'){const off=snap(rr(-(h-1),h-1)),g0=off-.5,g1=off+.5;
+   const A=rect(-.5,.5,-h,g0),B=rect(-.5,.5,g1,h);if(g0>-h+.01)H.cut.push(A);if(g1<h-.01)H.cut.push(B);
+   const e=[cx-dx*.5,cz-dz*.5];H.movers.push({type:'gate',a:[e[0]+px*g0,e[1]+pz*g0],b:[e[0]+px*g1,e[1]+pz*g1],period:Math.round(rr(2.3,3.2)*10)/10,open:.6});hard++;names.push('風車')}
+ }
+ H.par=Math.min(5,(shape==='I'?2:3)+(hard>=2?1:0));
+ const sn={I:'直道',L:'轉角',Z:'Z 字',U:'U 形回頭'}[shape];
+ H.name=(names[0]?names[0]+' ':'')+sn;H.shape=shape;
+ return H}
+
+/* ---------- 建立球場（牆壁、格子）---------- */
+function build(H){
+ const L={H,cup:H.cup,tee:H.tee,par:H.par,movers:H.movers||[],bumpers:H.bumpers||[],portals:H.portals||[],water:H.water||[],sand:H.sand||[],zones:H.zones||[],hills:H.hills||[],cuts:H.cut||[],segs:[]};
+ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of H.rects){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[2]);z1=Math.max(z1,q[3])}
+ L.bb=[x0,z0,x1,z1];L.gx=x0-CELL;L.gz=z0-CELL;L.nx=Math.round((x1-x0)/CELL)+2;L.nz=Math.round((z1-z0)/CELL)+2;
+ const nx=L.nx,nz=L.nz,ins=new Uint8Array(nx*nz);
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=L.gx+(i+.5)*CELL,z=L.gz+(j+.5)*CELL;ins[j*nx+i]=inR(H.rects,x,z)&&!inR(L.cuts,x,z)?1:0}
+ L.ins=ins;const at=(i,j)=>i<0||j<0||i>=nx||j>=nz?0:ins[j*nx+i];
+ const add=(ax,az,bx,bz,nxx,nzz)=>L.segs.push({ax,az,bx,bz,nx:nxx,nz:nzz});
+ for(let j=0;j<=nz;j++){let cur=null;for(let i=0;i<=nx;i++){const a=at(i,j-1),b=at(i,j),n=a!==b?(a?1:-1):0;
+   if(cur&&(n!==cur.n)){add(cur.x,L.gz+j*CELL,L.gx+i*CELL,L.gz+j*CELL,0,cur.n);cur=null}
+   if(n&&!cur)cur={x:L.gx+i*CELL,n}}}
+ for(let i=0;i<=nx;i++){let cur=null;for(let j=0;j<=nz;j++){const a=at(i-1,j),b=at(i,j),n=a!==b?(a?1:-1):0;
+   if(cur&&(n!==cur.n)){add(L.gx+i*CELL,cur.z,L.gx+i*CELL,L.gz+j*CELL,cur.n,0);cur=null}
+   if(n&&!cur)cur={z:L.gz+j*CELL,n}}}
+ for(const s of H.segs||[])add(s[0],s[1],s[2],s[3],0,0);
+ for(const s of L.segs){s.x0=Math.min(s.ax,s.bx)-R-.05;s.x1=Math.max(s.ax,s.bx)+R+.05;s.z0=Math.min(s.az,s.bz)-R-.05;s.z1=Math.max(s.az,s.bz)+R+.05}
+ return L}
+function inside(L,x,z){const i=Math.floor((x-L.gx)/CELL),j=Math.floor((z-L.gz)/CELL);return i>=0&&j>=0&&i<L.nx&&j<L.nz&&!!L.ins[j*L.nx+i]}
+function height(L,x,z){let h=0;for(const q of L.zones){const r=q.r;if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3]){const f=q.ax==='x'?(x-r[0])/(r[2]-r[0]):(z-r[1])/(r[3]-r[1]);h=q.h[0]+(q.h[1]-q.h[0])*f}}
+ for(const k of L.hills){const d=Math.hypot(x-k[0],z-k[1]);if(d<k[2])h+=k[3]*(1+Math.cos(Math.PI*d/k[2]))/2}return h}
+function grad(L,x,z){let gx=0,gz=0;for(const q of L.zones){const r=q.r;if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3]){gx=0;gz=0;if(q.ax==='x')gx=(q.h[1]-q.h[0])/(r[2]-r[0]);else gz=(q.h[1]-q.h[0])/(r[3]-r[1])}}
+ for(const k of L.hills){const dx=x-k[0],dz=z-k[1],d=Math.hypot(dx,dz);if(d<k[2]&&d>1e-6){const s=-k[3]*Math.PI/(2*k[2])*Math.sin(Math.PI*d/k[2]);gx+=s*dx/d;gz+=s*dz/d}}return[gx,gz]}
+
+/* ---------- 機關 ---------- */
+function mover(m,t){const ph=m.phase||0;
+ if(m.type==='slider'){const w=2*Math.PI/m.period,s=Math.sin(w*t+ph*2*Math.PI),v=m.amp*w*Math.cos(w*t+ph*2*Math.PI),o=m.amp*s;
+  return m.ax==='x'?{x:m.c[0]+o,z:m.c[1],vx:v,vz:0,hw:m.w/2,hd:m.d/2}:{x:m.c[0],z:m.c[1]+o,vx:0,vz:v,hw:m.w/2,hd:m.d/2}}
+ if(m.type==='spinner')return{ang:m.w*t+ph};
+ if(m.type==='gate'){const u=t/m.period+ph,f=((u%1)+1)%1;return{closed:f>=m.open,blade:(u-(m.open+1)/2)*Math.PI/2}}}
+function closest(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz;let u=l2?((px-ax)*dx+(pz-az)*dz)/l2:0;u=u<0?0:u>1?1:u;return[ax+dx*u,az+dz*u]}
+function hit(b,qx,qz,vox,voz,e,rad){let dx=b.x-qx,dz=b.z-qz,d=Math.hypot(dx,dz);if(d>=rad)return 0;
+ if(d<1e-7){dx=-(b.vx-vox);dz=-(b.vz-voz);d=Math.hypot(dx,dz);if(d<1e-7){dx=0;dz=-1;d=1}}
+ const nx=dx/d,nz=dz/d;b.x=qx+nx*(rad+1e-4);b.z=qz+nz*(rad+1e-4);
+ const rvx=b.vx-vox,rvz=b.vz-voz,vn=rvx*nx+rvz*nz;if(vn<0){b.vx-=(1+e)*vn*nx;b.vz-=(1+e)*vn*nz;return-vn}return 1e-4}
+
+/* ---------- 一步物理（DT 秒）。回傳事件：sink／water／rest／wall／bump／move／portal ---------- */
+function newSim(L){return{L,t:0,b:{x:L.tee[0],z:L.tee[1],vx:0,vz:0},cool:0,imp:0}}
+function shoot(S,ang,p){p=Math.max(0,Math.min(1,p));const v=VMAX*Math.pow(p,1.15);S.b.vx=Math.cos(ang)*v;S.b.vz=Math.sin(ang)*v}
+function step(S){const L=S.L,b=S.b;S.t+=DT;let ev=null;S.imp=0;const px=b.x,pz=b.z;
+ const g=grad(L,b.x,b.z),mu=inR(L.sand,b.x,b.z)?MU_SAND:MU;
+ b.vx-=G*g[0]*DT;b.vz-=G*g[1]*DT;let s=Math.hypot(b.vx,b.vz);
+ if(s>0){const ns=Math.max(0,s-(mu+s*.12)*DT);b.vx*=ns/s;b.vz*=ns/s;s=ns}
+ b.x+=b.vx*DT;b.z+=b.vz*DT;
+ // 洞：夠慢就進；太快會在洞口被拉偏
+ const cx=b.x-L.cup[0],cz=b.z-L.cup[1],cd=Math.hypot(cx,cz);
+ if(cd<CUP){if(s<VSINK||(cd<CUP*.5&&s<VSINK*1.6))return'sink';b.vx-=cx/cd*9*DT;b.vz-=cz/cd*9*DT}
+ else if(cd<CUP+.06&&s<1.2){b.vx-=cx/cd*2.2*DT;b.vz-=cz/cd*2.2*DT}
+ if(inR(L.water,b.x,b.z))return'water';
+ for(const w of L.segs){if(b.x<w.x0||b.x>w.x1||b.z<w.z0||b.z>w.z1)continue;const q=closest(b.x,b.z,w.ax,w.az,w.bx,w.bz),i=hit(b,q[0],q[1],0,0,.72,R);if(i>S.imp){S.imp=i;ev='wall'}}
+ for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,1.05,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}
+ for(const m of L.movers){const st=mover(m,S.t);let i=0;
+  if(m.type==='slider'){let qx=Math.max(st.x-st.hw,Math.min(st.x+st.hw,b.x)),qz=Math.max(st.z-st.hd,Math.min(st.z+st.hd,b.z));
+   if(qx===b.x&&qz===b.z){const dl=b.x-(st.x-st.hw),dr=st.x+st.hw-b.x,dn=b.z-(st.z-st.hd),df=st.z+st.hd-b.z,mn=Math.min(dl,dr,dn,df);
+    if(mn===dl)qx=st.x-st.hw;else if(mn===dr)qx=st.x+st.hw;else if(mn===dn)qz=st.z-st.hd;else qz=st.z+st.hd;
+    const nx=qx-b.x,nz=qz-b.z;b.x=qx+Math.sign(nx)*(R+1e-4);b.z=qz+Math.sign(nz)*(R+1e-4);i=hit(b,qx,qz,st.vx,st.vz,.6,R)}
+   else i=hit(b,qx,qz,st.vx,st.vz,.6,R)}
+  else if(m.type==='spinner'){const n=m.arms===4?2:1;for(let a=0;a<n;a++){const an=st.ang+a*Math.PI/2,ux=Math.cos(an)*m.L,uz=Math.sin(an)*m.L;
+    const q=closest(b.x,b.z,m.c[0]-ux,m.c[1]-uz,m.c[0]+ux,m.c[1]+uz),rx=q[0]-m.c[0],rz=q[1]-m.c[1];i=Math.max(i,hit(b,q[0],q[1],-m.w*rz,m.w*rx,.6,R+.05))}}
+  else if(m.type==='gate'&&st.closed){const q=closest(b.x,b.z,m.a[0],m.a[1],m.b[0],m.b[1]);i=hit(b,q[0],q[1],0,0,.5,R+.04)}
+  if(i>0){if(i>S.imp)S.imp=i;ev=ev||'wall';for(const w of L.segs){if(b.x<w.x0||b.x>w.x1||b.z<w.z0||b.z>w.z1)continue;const q=closest(b.x,b.z,w.ax,w.az,w.bx,w.bz);hit(b,q[0],q[1],0,0,.3,R)}}}
+ if(S.cool>0)S.cool-=DT;else for(const p of L.portals){if(Math.hypot(b.x-p.a[0],b.z-p.a[1])<p.r){b.x=p.b[0];b.z=p.b[1];S.cool=.4;return'portal'}}
+ if(!inside(L,b.x,b.z)){b.x=px;b.z=pz;b.vx*=-.4;b.vz*=-.4}// 被機關夾住：退回上一步，不穿牆
+ s=Math.hypot(b.vx,b.vz);
+ if(s<.05){const gm=G*Math.hypot(g[0],g[1]);if(gm<mu){b.vx=b.vz=0;return'rest'}}
+ return ev||'move'}
+function simShot(L,x,z,t,ang,p,maxT=25){const S={L,t,b:{x,z,vx:0,vz:0},cool:0,imp:0};shoot(S,ang,p);const n=Math.round(maxT/DT);
+ for(let i=0;i<n;i++){const e=step(S);if(e==='sink')return{res:'sink',x:L.cup[0],z:L.cup[1],t:S.t};if(e==='water')return{res:'water',x,z,t:S.t};if(e==='rest')return{res:'stop',x:S.b.x,z:S.b.z,t:S.t}}
+ return{res:'stop',x:S.b.x,z:S.b.z,t:S.t}}
+
+/* ---------- 走到洞的距離（繞牆、可走傳送門；鏡頭和機器人用）---------- */
+function distField(L){const nx=L.nx,nz=L.nz,D=new Float64Array(nx*nz).fill(1e9),ok=new Uint8Array(nx*nz);
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;ok[k]=L.ins[k]&&!inR(L.water,L.gx+(i+.5)*CELL,L.gz+(j+.5)*CELL)?1:0}
+ const cell=(x,z)=>Math.floor((z-L.gz)/CELL)*nx+Math.floor((x-L.gx)/CELL),q=[];
+ const c0=cell(L.cup[0],L.cup[1]);D[c0]=0;q.push(c0);
+ const portIn={};for(const p of L.portals){const e=cell(p.b[0],p.b[1]);(portIn[e]=portIn[e]||[]).push(cell(p.a[0],p.a[1]))}
+ // 簡易 Dijkstra（格子少，用排序陣列夠快）
+ const nb=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+ let head=0;const heap=[[0,c0]];
+ while(heap.length){let bi=0;for(let k=1;k<heap.length;k++)if(heap[k][0]<heap[bi][0])bi=k;const[d,c]=heap[bi];heap[bi]=heap[heap.length-1];heap.pop();if(d>D[c])continue;
+  const ci=c%nx,cj=(c-ci)/nx;
+  for(const[di,dj,w]of nb){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=nx||j>=nz)continue;const k=j*nx+i;if(!ok[k])continue;if(di&&dj&&(!ok[cj*nx+i]||!ok[j*nx+ci]))continue;
+   const nd=d+w*CELL;if(nd<D[k]){D[k]=nd;heap.push([nd,k])}}
+  if(portIn[c])for(const k of portIn[c])if(d<D[k]){D[k]=d;heap.push([d,k])}}
+ return{D,at:(x,z)=>{const i=Math.floor((x-L.gx)/CELL),j=Math.floor((z-L.gz)/CELL);return i<0||j<0||i>=nx||j>=nz?1e9:D[j*nx+i]}}}
+
+return{R,CUP,DT,VMAX,VSINK,CELL,MAXSTROKE,HOLES,hashStr,rng,dayKey,genDaily,build,inside,height,grad,mover,newSim,shoot,step,simShot,distField,inR};
+})();
+</script>
+<script>
+/* ===== 畫面、操作、選單、排行榜 ===== */
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const twNow=()=>new Date(Date.now()+8*3600e3);
+const PAL={grass:[0x86d993,0x7acf88],sand:0xf5dca0,wallTop:0xffd6e3,wall:0xff8fb1,block:0xb9a6ff,water:0x5ec8f0,bump:0xffd166,slider:0x4cc9f0,spin:0xf72585,house:0xffe3a3,roof:0xef476f,base:0xfde8f1};
+
+/* ---------- 音效（WebAudio 合成） ---------- */
+let AC=null;function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type='sine',v=.2,f2=0,delay=0){const a=au();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.2,lp=1200){const a=au();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+const SFX={hit:p=>{tone(1200,.06,'triangle',.15+.2*p);noise(.04,.15,4000)},wall:i=>tone(260+Math.random()*40,.07,'triangle',Math.min(.25,.04+i*.05)),bump:()=>tone(600,.12,'square',.08,1300),
+ sink:()=>{tone(180,.15,'sine',.3);[660,830,990,1320].forEach((f,i)=>tone(f,.16,'triangle',.14,0,.12+i*.09))},water:()=>{noise(.5,.3,700);tone(300,.3,'sine',.1,90)},portal:()=>tone(300,.35,'sine',.15,1500)};
+
+/* ---------- Three.js 場景 ---------- */
+const cv=$('#cv'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe6ff);scene.fog=new THREE.Fog(0xbfe6ff,30,70);
+const cam=new THREE.PerspectiveCamera(50,1,.05,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8c8ff,.6));
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;scene.add(sun,sun.target);
+const base=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:PAL.base}));base.rotation.x=-Math.PI/2;base.position.y=-.36;base.receiveShadow=true;scene.add(base);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(GC.R,20,14),new THREE.MeshLambertMaterial({color:0xffffff}));ball.castShadow=true;scene.add(ball);
+const aimG=new THREE.Group(),dotM=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<14;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),dotM);aimG.add(d)}aimG.visible=false;scene.add(aimG);
+function resize(){const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+
+/* 把四邊形、方塊加進一個大幾何（低多邊形、平面陰影） */
+function Geo(){const p=[],c=[];const col=new THREE.Color();
+ return{tri(a,b,d,k){col.set(k);for(const v of[a,b,d]){p.push(v[0],v[1],v[2]);c.push(col.r,col.g,col.b)}},
+  quad(a,b,d,e,k){this.tri(a,b,d,k);this.tri(a,d,e,k)},
+  mesh(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
+   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;m.receiveShadow=true;return m}}}
+const box=(w,h,d,color)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.castShadow=true;m.receiveShadow=true;return m};
+
+let course=null,dyn=[],flag=null;
+function buildCourse(L){
+ if(course){scene.remove(course);course.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+ course=new THREE.Group();dyn=[];scene.add(course);const H=(x,z)=>GC.height(L,x,z),C=GC.CELL;
+ // 草地（每格兩個三角形；沙坑換色；水池挖掉）
+ const g=Geo();
+ for(let j=0;j<L.nz;j++)for(let i=0;i<L.nx;i++){if(!L.ins[j*L.nx+i])continue;const x=L.gx+i*C,z=L.gz+j*C,cx=x+C/2,cz=z+C/2;if(GC.inR(L.water,cx,cz))continue;
+  const k=GC.inR(L.sand,cx,cz)?PAL.sand:PAL.grass[Math.floor(cz/1.0)&1];
+  const v=(a,b)=>[a,H(a,b),b];g.quad(v(x,z),v(x,z+C),v(x+C,z+C),v(x+C,z),k)}
+ // 圍牆：沿著邊界、跟著地形高低
+ const T=.14,top=.2,bot=-.36;
+ for(const s of L.segs){const len=Math.hypot(s.bx-s.ax,s.bz-s.az),ux=(s.bx-s.ax)/len,uz=(s.bz-s.az)/len;
+  let nx=s.nx,nz=s.nz,o0=0,o1=T,ext=T;if(!nx&&!nz){nx=-uz;nz=ux;o0=-.06;o1=.06;ext=0}
+  const n=Math.max(1,Math.ceil((len+2*ext)/.25));
+  for(let q=0;q<n;q++){const t0=-ext+(len+2*ext)*q/n,t1=-ext+(len+2*ext)*(q+1)/n;
+   const P=(t,o)=>[s.ax+ux*t+nx*o,s.az+uz*t+nz*o],hh=t=>{const p=P(Math.max(0,Math.min(len,t)),-.02);return H(p[0],p[1])};
+   const h0=hh(t0),h1=hh(t1),A0=P(t0,o0),A1=P(t1,o0),B0=P(t0,o1),B1=P(t1,o1);
+   g.quad([A0[0],h0-.02,A0[1]],[A0[0],h0+top,A0[1]],[A1[0],h1+top,A1[1]],[A1[0],h1-.02,A1[1]],PAL.wall);
+   g.quad([A0[0],h0+top,A0[1]],[B0[0],h0+top,B0[1]],[B1[0],h1+top,B1[1]],[A1[0],h1+top,A1[1]],PAL.wallTop);
+   g.quad([B0[0],h0+top,B0[1]],[B0[0],bot,B0[1]],[B1[0],bot,B1[1]],[B1[0],h1+top,B1[1]],PAL.wall);
+   if(!s.nx&&!s.nz)g.quad([B0[0],bot,B0[1]],[A0[0],bot,A0[1]],[A1[0],bot,A1[1]],[B1[0],bot,B1[1]],PAL.wall)}}
+ // 草地側面（底座）
+ course.add(g.mesh());
+ for(const w of L.water){const m=new THREE.Mesh(new THREE.PlaneGeometry(w[2]-w[0],w[3]-w[1]),new THREE.MeshLambertMaterial({color:PAL.water,transparent:true,opacity:.88}));
+  m.rotation.x=-Math.PI/2;m.position.set((w[0]+w[2])/2,H((w[0]+w[2])/2,(w[1]+w[3])/2)-.06,(w[1]+w[3])/2);m.receiveShadow=true;course.add(m)}
+ // 擋塊（風車小屋的牆在下面另外畫）
+ const gates=L.movers.filter(m=>m.type==='gate'),houseCut=c=>gates.some(m=>[m.a,m.b].some(p=>p[0]>=c[0]-.01&&p[0]<=c[2]+.01&&p[1]>=c[1]-.15&&p[1]<=c[3]+.15));
+ for(const c of L.cuts){const w=c[2]-c[0],d=c[3]-c[1],hc=H((c[0]+c[2])/2,(c[1]+c[3])/2),hs=houseCut(c)?1.0:.45;
+  const m=box(w,hs+.36,d,houseCut(c)?PAL.house:PAL.block);m.position.set((c[0]+c[2])/2,hc-.36+(hs+.36)/2,(c[1]+c[3])/2);course.add(m)}
+ for(const k of L.bumpers){const h=H(k[0],k[1]);const m=new THREE.Mesh(new THREE.CylinderGeometry(k[2],k[2],.28,20),new THREE.MeshLambertMaterial({color:PAL.bump}));m.position.set(k[0],h+.14,k[1]);m.castShadow=true;course.add(m);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(k[2]*.55,k[2]*.55,.3,16),new THREE.MeshLambertMaterial({color:0xffffff}));t.position.copy(m.position);course.add(t)}
+ for(const m of L.movers){
+  if(m.type==='slider'){const o=box(m.w,.3,m.d,PAL.slider);course.add(o);dyn.push({m,o,h:H(m.c[0],m.c[1])})}
+  if(m.type==='spinner'){const o=new THREE.Group(),h=H(m.c[0],m.c[1]);const bar=box(m.L*2,.16,.12,PAL.spin);bar.position.y=.12;o.add(bar);if(m.arms===4){const b2=bar.clone();b2.rotation.y=Math.PI/2;o.add(b2)}
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.4,12),new THREE.MeshLambertMaterial({color:0xffffff}));post.position.y=.18;o.add(post);o.position.set(m.c[0],h,m.c[1]);course.add(o);dyn.push({m,o})}
+  if(m.type==='gate'){const mx=(m.a[0]+m.b[0])/2,mz=(m.a[1]+m.b[1])/2,h=H(mx,mz),dx=m.b[0]-m.a[0],dz=m.b[1]-m.a[1],gl=Math.hypot(dx,dz);
+   let nx=-dz/gl,nz=dx/gl;const cs=L.cuts.filter(houseCut);if(cs.length){const hx=cs.reduce((s,c)=>s+(c[0]+c[2])/2,0)/cs.length,hz=cs.reduce((s,c)=>s+(c[1]+c[3])/2,0)/cs.length;if((hx-mx)*nx+(hz-mz)*nz>0){nx=-nx;nz=-nz}}
+   // 門楣＋屋頂（球從底下穿過）
+   const lin=box(gl+.02,.55,1,PAL.house);lin.position.set(mx-nx*.5,h+.72,mz-nz*.5);lin.rotation.y=-Math.atan2(dz,dx);course.add(lin);
+   let xs=[m.a[0],m.b[0]],zs=[m.a[1],m.b[1]];for(const c of cs){xs.push(c[0],c[2]);zs.push(c[1],c[3])}const rx0=Math.min(...xs),rx1=Math.max(...xs),rz0=Math.min(...zs),rz1=Math.max(...zs);
+   const roof=new THREE.Group(),rc=new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2,1,4),new THREE.MeshLambertMaterial({color:PAL.roof,flatShading:true}));rc.rotation.y=Math.PI/4;rc.castShadow=true;roof.add(rc);
+   roof.scale.set((rx1-rx0)+.3,.8,(rz1-rz0)+.3);roof.position.set((rx0+rx1)/2,h+1.04+.4,(rz0+rz1)/2);course.add(roof);
+   const hub=new THREE.Group();hub.position.set(mx+nx*.08,h+1.0,mz+nz*.08);hub.lookAt(mx+nx*2,h+1.0,mz+nz*2);course.add(hub);
+   const blades=new THREE.Group();hub.add(blades);for(let i=0;i<4;i++){const b=box(.16,.9,.03,0xffffff);b.position.y=-.5;const a=new THREE.Group();a.rotation.z=i*Math.PI/2;a.add(b);blades.add(a)}
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshLambertMaterial({color:0x8d5a3b}));blades.add(cap);dyn.push({m,o:blades})}}
+ for(const p of L.portals){for(const [q,col] of [[p.a,0x9b5de5],[p.b,0x00bbf9]]){const t=new THREE.Mesh(new THREE.TorusGeometry(p.r,.05,8,24),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.35}));t.rotation.x=Math.PI/2;t.position.set(q[0],H(q[0],q[1])+.03,q[1]);course.add(t);dyn.push({spin:t})}}
+ // 洞＋旗
+ const ch=H(L.cup[0],L.cup[1]);const hole=new THREE.Mesh(new THREE.CircleGeometry(GC.CUP,24),new THREE.MeshBasicMaterial({color:0x2b2140}));hole.rotation.x=-Math.PI/2;hole.position.set(L.cup[0],ch+.006,L.cup[1]);course.add(hole);
+ flag=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.1,6),new THREE.MeshLambertMaterial({color:0xffffff}));pole.position.y=.55;flag.add(pole);
+ const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.42,-.12);sh.lineTo(0,-.26);const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:PAL.roof,side:THREE.DoubleSide}));fl.position.y=1.1;flag.add(fl);flag.userData.cloth=fl;
+ flag.position.set(L.cup[0],ch,L.cup[1]);flag.traverse(o=>o.castShadow=true);course.add(flag);
+ const tee=new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshLambertMaterial({color:0x5fbf72}));tee.rotation.x=-Math.PI/2;tee.position.set(L.tee[0],H(L.tee[0],L.tee[1])+.004,L.tee[1]);course.add(tee);
+ // 裝飾：球場外圍的樹和石頭（固定種子）
+ const r=GC.rng(GC.hashStr(L.H.name+L.cup.join())),bb=L.bb,near=(x,z)=>{for(let a=0;a<8;a++)if(GC.inside(L,x+Math.cos(a*.785)*.9,z+Math.sin(a*.785)*.9))return true;return false};
+ for(let i=0;i<70;i++){const x=bb[0]-5+r()*(bb[2]-bb[0]+10),z=bb[1]-5+r()*(bb[3]-bb[1]+10);if(near(x,z))continue;
+  if(r()<.7){const t=new THREE.Group(),s=.6+r()*.7;const tr=new THREE.Mesh(new THREE.CylinderGeometry(.06*s,.08*s,.5*s,6),new THREE.MeshLambertMaterial({color:0xb07850}));tr.position.y=.25*s;
+   const lf=new THREE.Mesh(r()<.5?new THREE.ConeGeometry(.45*s,1*s,7):new THREE.IcosahedronGeometry(.45*s,0),new THREE.MeshLambertMaterial({color:[0x6fd18b,0xffa8c5,0x9be7c4,0xffd59e][Math.floor(r()*4)],flatShading:true}));lf.position.y=.85*s;t.add(tr,lf);t.position.set(x,-.36,z);t.traverse(o=>o.castShadow=true);course.add(t)}
+  else{const s=.15+r()*.25,m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),new THREE.MeshLambertMaterial({color:0xe9e3f5,flatShading:true}));m.position.set(x,-.36+s*.5,z);m.castShadow=true;course.add(m)}}
+ // 陰影範圍跟著球場
+ const cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2,ext=Math.max(bb[2]-bb[0],bb[3]-bb[1])/2+3;sun.position.set(cx+6,14,cz-5);sun.target.position.set(cx,0,cz);
+ Object.assign(sun.shadow.camera,{left:-ext,right:ext,top:ext,bottom:-ext,near:1,far:40});sun.shadow.camera.updateProjectionMatrix()}
+function updateDyn(t,now){for(const d of dyn){if(d.spin){d.spin.rotation.z=now*.002;continue}const st=GC.mover(d.m,t);
+ if(d.m.type==='slider')d.o.position.set(st.x,d.h+.15,st.z);if(d.m.type==='spinner')d.o.rotation.y=-st.ang;if(d.m.type==='gate')d.o.rotation.z=st.blade}
+ if(flag)flag.userData.cloth.rotation.y=Math.sin(now*.004)*.35}
+
+/* ---------- 遊戲狀態 ---------- */
+let mode='',holeIx=0,L=null,S=null,F=null,strokes=0,state='idle',shotFrom=null,rollT=0,t0=0,tStart=0,sinkT=0,run=ls.get('golf.run',null),dailyH=null;
+function loadHole(H){L=GC.build(H);S=GC.newSim(L);F=GC.distField(L);strokes=0;state='aim';shotFrom=null;tStart=0;buildCourse(L);
+ camYaw=bestYaw();camYawT=camYaw;calcOvYaw();overview=true;introT=1.8;$('#cAll').setAttribute('aria-pressed','false');camD=5;snapCam=true;
+ $('#hud').hidden=$('#cam').hidden=false;$('#hint').hidden=false;$('#hint').style.opacity=1;hud();ball.scale.setScalar(1);ball.visible=true}
+function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`每日一洞 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
+const sumTo=n=>{let a=0,p=0;for(let i=0;i<n;i++){if(run.scores[i]==null)continue;a+=run.scores[i];p+=GC.HOLES[i].par}return a-p};
+const fmtDiff=d=>d===0?'平標準桿':d>0?'+'+d:''+d;
+const nameOf=(n,par)=>n===1?'一桿進洞！':n-par<=-3?'信天翁！':n-par===-2?'老鷹！':n-par===-1?'小鳥！':n===par?'平標準桿':n-par===1?'柏忌':n-par===2?'雙柏忌':'加油！';
+let toastT=0;function toast(a,b=''){const el=$('#toast');el.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;el.append(s)}el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1400)}
+
+function startMain(fresh){mode='main';if(fresh||!run||run.done)run={h:0,scores:[]};holeIx=run.h;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])}
+function startDaily(){mode='daily';dailyH=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));hideAll();loadHole(dailyH)}
+function hideAll(){for(const id of['home','card','dres','board'])$('#'+id).hidden=true}
+function goHome(){hideAll();state='idle';$('#hud').hidden=$('#cam').hidden=$('#hint').hidden=true;homeInfo();$('#home').hidden=false}
+
+function finishHole(n,picked){state='done';const par=L.par;
+ if(mode==='main'){run.scores[holeIx]=n;run.h=holeIx+1;if(run.h>=9){run.done=true;const tot=run.scores.reduce((a,b)=>a+b,0),best=ls.get('golf.best',0);if(!best||tot<best)ls.set('golf.best',tot);run.newBest=!best||tot<best}ls.set('golf.run',run);showCard(n,par,picked)}
+ else showDaily(n,par,picked)}
+function showCard(n,par,picked){const last=holeIx>=8;$('#cTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#cBig').textContent=n;$('#cSub').textContent=`桿 · 第 ${holeIx+1} 洞 標準桿 ${par}`;
+ const t=$('#cTable');let h='<tr><th>洞</th>',p='<tr><th>標準</th>',y='<tr><th>你</th>';
+ GC.HOLES.forEach((H,i)=>{const s=run.scores[i],c=i===holeIx?' class="cur"':'';h+=`<th>${i+1}</th>`;p+=`<td>${H.par}</td>`;y+=`<td${c}><span class="${s==null?'':s<H.par?'u':s>H.par?'o':''}">${s??'·'}</span></td>`});
+ const tot=run.scores.reduce((a,b)=>a+(b||0),0),tp=GC.HOLES.reduce((a,H,i)=>a+(run.scores[i]!=null?H.par:0),0);
+ t.innerHTML=h+'<th>計</th></tr>'+p+`<td>${GC.HOLES.reduce((a,H)=>a+H.par,0)}</td></tr>`+y+`<td><b>${tot}</b></td></tr>`;
+ if(last){$('#cTitle').textContent=`九洞完成！${run.newBest?'🏆 新紀錄':''}`;$('#cBig').textContent=tot;$('#cSub').textContent=`桿 · ${fmtDiff(tot-tp)}（最佳 ${ls.get('golf.best',tot)} 桿）`}
+ $('#cNext').textContent=last?'再打一輪':'下一洞';$('#card').hidden=false}
+$('#cNext').onclick=()=>{if(run.done)startMain(true);else{holeIx=run.h;hideAll();loadHole(GC.HOLES[holeIx])}};
+$('#cRetry').onclick=()=>{if(run.done){run.done=false}holeIx=Math.min(8,run.h-1);run.h=holeIx;run.scores.length=holeIx;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])};
+$('#cHome').onclick=goHome;
+
+/* ---------- 每日一洞結算 ---------- */
+const myBest=()=>{const b=ls.get('golf.daily',null);return b&&b.day===GC.dayKey()?b:null};
+const better=(a,b)=>!b||a.strokes<b.strokes||(a.strokes===b.strokes&&a.sec<b.sec);
+function showDaily(n,par,picked){const sec=Math.min(3600,Math.max(n,Math.round((performance.now()-tStart)/1000))),row={day:GC.dayKey(),strokes:n,sec,par},mb=myBest(),isNew=better(row,mb);
+ $('#dTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#dBig').textContent=n;$('#dNew').hidden=!isNew;
+ const b=isNew?row:mb;$('#dStats').innerHTML=`<div><b>${par}</b><span>標準桿</span></div><div><b>${sec}s</b><span>這次花的時間</span></div><div><b>${b.strokes} 桿</b><span>今天最佳</span></div>`;
+ $('#dres').hidden=false;submitScore(row,isNew)}
+$('#dAgain').onclick=startDaily;$('#dHome').onclick=goHome;
+
+function homeInfo(){const d=twNow(),mb=myBest(),best=ls.get('golf.best',0);run=ls.get('golf.run',null);
+ const cont=run&&!run.done&&run.h>0;$('#mainInfo').textContent=cont?`繼續第 ${run.h+1} 洞（目前 ${fmtDiff(sumTo(run.h))}）`:'風車、斜坡、推牆、旋轉門、傳送洞';$('#goRestart').hidden=!cont;
+ const H=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));$('#dailyInfo').textContent=`${d.getUTCMonth()+1}/${d.getUTCDate()}「${H.name}」標準桿 ${H.par}`+(mb?` · 你今天最佳 ${mb.strokes} 桿`:'');
+ $('#bestInfo').textContent=best?`九洞最佳 ${best} 桿`:''}
+$('#goMain').onclick=()=>{au();startMain(false)};$('#goRestart').onclick=()=>{au();startMain(true)};$('#goDaily').onclick=()=>{au();startDaily()};
+$('#goBoard').onclick=()=>{const d=twNow();$('#bTitle').textContent=`今日排行榜 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`;$('#board').hidden=false;renderBoard($('#bList'))};
+$('#bClose').onclick=()=>{$('#board').hidden=true};
+$('#bMenu').onclick=()=>{if(confirm(mode==='main'?'回首頁？這一洞的進度不會保留（前面打完的洞會保留）。':'回首頁？'))goHome()};
+
+/* ---------- 鏡頭 ---------- */
+let camYaw=Math.PI/2,camYawT=Math.PI/2,camD=5,overview=false,snapCam=true,ovYaw=Math.PI/2,introT=0;
+const viewYaw=()=>overview?ovYaw:camYaw;
+function calcOvYaw(){const bb=L.bb,w=bb[2]-bb[0],d=bb[3]-bb[1],dx=L.cup[0]-L.tee[0],dz=L.cup[1]-L.tee[1];ovYaw=(innerWidth<innerHeight)===(d>=w)?(dz>=0?Math.PI/2:-Math.PI/2):(dx>=0?0:Math.PI)}const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
+function bestYaw(){let best=0,bs=1e9;for(let a=0;a<48;a++){const an=a*Math.PI/24,dx=Math.cos(an),dz=Math.sin(an);let px=S.b.x,pz=S.b.z;
+  for(let s=.25;s<=2.5;s+=.25){const x=S.b.x+dx*s,z=S.b.z+dz*s;if(!GC.inside(L,x,z))break;px=x;pz=z}const v=F.at(px,pz)+(px===S.b.x?99:0);if(v<bs){bs=v;best=an}}return best}
+function camGoal(){const bx=S.b.x,bz=S.b.z,bh=GC.height(L,bx,bz);
+ if(overview){const bb=L.bb,cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2,w=bb[2]-bb[0],d=bb[3]-bb[1],dx=Math.cos(ovYaw),dz=Math.sin(ovYaw);
+  const along=Math.abs(dx)*w+Math.abs(dz)*d,across=Math.abs(dz)*w+Math.abs(dx)*d,t=Math.tan(25*Math.PI/180),D=Math.max(along/(2*t)*.75,across/(2*t*cam.aspect)*1.0)+1.5;
+  return[new THREE.Vector3(cx-dx*D*.55,D*.95,cz-dz*D*.55),new THREE.Vector3(cx-dx*D*.05,0,cz-dz*D*.05)]}
+ const dx=Math.cos(camYaw),dz=Math.sin(camYaw);return[new THREE.Vector3(bx-dx*camD,bh+camD*.6,bz-dz*camD),new THREE.Vector3(bx+dx*1.2,bh,bz+dz*1.2)]}
+const turn=d=>{if(overview){overview=false;introT=0;$('#cAll').setAttribute('aria-pressed','false')}camYawT+=d};$('#cL').onclick=()=>turn(-Math.PI/6);$('#cR').onclick=()=>turn(Math.PI/6);
+$('#cAll').onclick=()=>{introT=0;overview=!overview;$('#cAll').setAttribute('aria-pressed',overview)};
+cv.addEventListener('wheel',e=>{e.preventDefault();camD=Math.max(2,Math.min(12,camD*(e.deltaY>0?1.1:.9)))},{passive:false});
+
+/* ---------- 擊球操作：按住往後拉（像彈弓），放開擊球 ---------- */
+const ptrs=new Map();let aim=null,gest=null;
+function aimVec(e){const dx=e.clientX-aim.x,dy=e.clientY-aim.y,px=Math.hypot(dx,dy),p=Math.min(1,px/(Math.min(innerWidth,innerHeight)*.4));
+ const vy=viewYaw(),fx=Math.cos(vy),fz=Math.sin(vy),rx=-fz,rz=fx,wx=-dx*rx+dy*fx,wz=-dx*rz+dy*fz;return{ang:Math.atan2(wz,wx),p:px<10?0:p}}
+cv.addEventListener('pointerdown',e=>{au();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){aim=null;aimG.visible=false;$('#pow').classList.remove('on');const[a,b]=[...ptrs.values()];gest={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,yaw:camYawT,cd:camD};return}
+ if(state==='aim'&&!(S.b.vx||S.b.vz)&&ptrs.size===1)aim={x:e.clientX,y:e.clientY,ang:0,p:0}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(gest&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),x=(a.x+b.x)/2;camYawT=gest.yaw+(x-gest.x)*.01;camD=Math.max(2,Math.min(12,gest.cd*gest.d/Math.max(20,d)));return}
+ if(aim){const v=aimVec(e);aim.ang=v.ang;aim.p=v.p;$('#pow').classList.toggle('on',v.p>0);$('#pow i').style.width=(v.p*100)+'%'}});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)gest=null;
+ if(aim&&e.type==='pointerup'&&aim.p>.02&&state==='aim'){shot(aim.ang,aim.p)}if(ptrs.size===0||e.type!=='pointerup'){aim=null;aimG.visible=false;$('#pow').classList.remove('on')}}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+function shot(ang,p){if(!tStart)tStart=performance.now();shotFrom={x:S.b.x,z:S.b.z};GC.shoot(S,ang,p);strokes++;state='roll';rollT=0;hud();SFX.hit(p);$('#hint').style.opacity=0;aim=null;aimG.visible=false;$('#pow').classList.remove('on')}
+
+/* ---------- 主迴圈 ---------- */
+let last=performance.now(),acc=0,wallSnd=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(L&&state!=='idle'){
+  if(state==='aim'||state==='roll'){acc+=dt;while(acc>=GC.DT){acc-=GC.DT;const ev=GC.step(S);
+    if(ev==='wall'&&S.imp>.4&&now-wallSnd>60){SFX.wall(S.imp);wallSnd=now}if(ev==='bump'&&now-wallSnd>60){SFX.bump();wallSnd=now}
+    if(ev==='portal'){SFX.portal();snapCam=true}
+    if(ev==='sink'){state='sink';sinkT=0;SFX.sink();const H=L.H;toast(nameOf(strokes,H.par),`${strokes} 桿`);break}
+    if(ev==='water'){SFX.water();strokes++;hud();toast('落水！','罰 1 桿');const f=shotFrom||{x:L.tee[0],z:L.tee[1]};S.b.x=f.x;S.b.z=f.z;S.b.vx=S.b.vz=0;state='aim';afterRest();break}
+    if(state==='aim'&&(S.b.vx||S.b.vz))state='roll';// 被機關推動
+    if(state==='roll'&&ev==='rest'){state='aim';afterRest();break}}
+   if(state==='roll'){rollT+=dt;if(rollT>25){S.b.vx=S.b.vz=0;state='aim';afterRest()}}}
+  if(state==='sink'){sinkT+=dt;ball.scale.setScalar(Math.max(.01,1-sinkT*1.6));if(sinkT>1.1&&state==='sink')finishHole(strokes,false)}
+  const bh=GC.height(L,S.b.x,S.b.z);ball.position.set(S.b.x,bh+GC.R-(state==='sink'?Math.min(.12,sinkT*.3):0),S.b.z);
+  const sp=Math.hypot(S.b.vx,S.b.vz);if(sp>0){ball.rotation.x+=S.b.vz*dt/GC.R;ball.rotation.z-=S.b.vx*dt/GC.R}
+  updateDyn(S.t,now);
+  // 瞄準線
+  if(aim&&aim.p>0){aimG.visible=true;const len=.4+aim.p*3.2,dx=Math.cos(aim.ang),dz=Math.sin(aim.ang);dotM.color.setHSL(.33-.33*aim.p,.9,.55);
+   aimG.children.forEach((d,i)=>{const s=(i+1)/14*len,x=S.b.x+dx*s,z=S.b.z+dz*s;d.position.set(x,GC.height(L,x,z)+.05,z);d.visible=GC.inside(L,x,z)})}else aimG.visible=false;
+  // 鏡頭
+  if(introT>0){introT-=dt;if(introT<=0||(state!=='aim'&&state!=='idle')){introT=0;overview=false}}
+  let dy=camYawT-camYaw;camYaw+=dy*(1-Math.exp(-dt*6));const[gp,gl]=camGoal();
+  if(snapCam){camPos.copy(gp);camLook.copy(gl);snapCam=false}else{const k=1-Math.exp(-dt*(overview?3:4));camPos.lerp(gp,k);camLook.lerp(gl,k)}
+  cam.position.copy(camPos);cam.lookAt(camLook)}
+ rd.render(scene,cam)}
+function afterRest(){if(state!=='aim')return;if(strokes>=GC.MAXSTROKE){finishHole(GC.MAXSTROKE,true);return}
+ const y=bestYaw();let d=y-camYawT;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.35)camYawT+=d}
+requestAnimationFrame(frame);
+// 首頁背景：先放第一洞當風景
+L=GC.build(GC.HOLES[0]);S=GC.newSim(L);F=GC.distField(L);buildCourse(L);calcOvYaw();overview=true;camYaw=camYawT=Math.PI/2;state='idle';
+(function idle(){const[gp,gl]=camGoal();cam.position.copy(gp);cam.lookAt(gl)})();
+homeInfo();
+
+/* ---------- 每日排行榜（Supabase，只走 golf_submit／golf_board／golf_report） ---------- */
+const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
+function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
+const myNick=()=>ls.get('pg.nick','')||'';
+const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，成績已記在這台裝置。'};
+let pending=null;
+function submitScore(row,isNew){if(isNew)ls.set('golf.daily',row);pending=row;if(!myNick()){askNick();return}sendPending()}
+function askNick(){const el=$('#dBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出成績</button></li>';
+ const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
+ $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
+async function sendPending(){const el=$('#dBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出成績中…</span></li>';
+ try{await rpc('golf_submit',{p_device:devId(),p_name:myNick(),p_strokes:row.strokes,p_sec:row.sec,p_par:row.par});pending=null}
+ catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
+ renderBoard(el)}
+function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
+ li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc2"></span>';
+ li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
+ li.querySelector('small').textContent=`${r.sec} 秒`;li.querySelector('.sc2').textContent=r.strokes+' 桿';
+ if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
+  b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('golf_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
+  li.querySelector('small').append(' ',b)}
+ return li}
+async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
+ try{d=await rpc('golf_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
+ el.innerHTML='';const y=d&&d.yesterday;
+ if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
+ const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人挑戰，你可以當第一名。</span>';el.append(li);return}
+ top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
+ const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人挑戰`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

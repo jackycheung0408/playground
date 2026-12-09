@@ -15,6 +15,7 @@
 | `pool/` | 撞球間 | `pool/_dev/`（先讀 `pool/_dev/CLAUDE.md`） |
 | `chunlian/` | 春聯小舖 | `chunlian/_dev/`（先讀 `chunlian/_dev/CLAUDE.md`） |
 | `zombie/` | 跳跳殭屍攻菜園 | `zombie/_dev/`（先讀 `zombie/_dev/CLAUDE.md`） |
+| `golf/` | 糖果高爾夫 | `golf/_dev/`（先讀 `golf/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -22,7 +23,7 @@
 - **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；每日一題的加 `daily` 欄位就會出現在「今日挑戰」區）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
 - **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
 - **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
-- Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
+- Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie／golf 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
 - 舊 repo（life-sim、football-life、life-simulator）已封存，只剩舊網址轉址；不要再改。
 
 ## 測試（push 前 hook 會自動跑：`git config core.hooksPath .githooks`）
@@ -36,3 +37,4 @@
 - 撞球間：`node pool/_dev/test.mjs`
 - 春聯小舖：`node chunlian/_dev/test.mjs`
 - 跳跳殭屍攻菜園：`node zombie/_dev/test.mjs`
+- 糖果高爾夫：`node golf/_dev/test.mjs`
