@@ -12,21 +12,30 @@ const TYPE=n=>n===0?'cue':n===8?'eight':n<8?'solid':'stripe';
 // ---- 亂數 ----
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 
+// ---- 玩法 ----
+const MODES={'8':{name:'8 號球',balls:15},'9':{name:'9 號球',balls:9},'uk':{name:'英式撞球',balls:15},'141':{name:'14-1 連續撞',balls:15,goal:50}};
 // ---- 擺球 ----
-function rack(seed){
-  const r=rng(seed),solids=[1,2,3,4,5,6,7],stripes=[9,10,11,12,13,14,15];
-  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  sh(solids);sh(stripes);
-  // 15 個位置（第 0 排 1 顆 … 第 4 排 5 顆），8 號放中間（index 4），兩個後角一實一花
-  const order=new Array(15);order[4]=8;
-  const cs=r()<.5;order[10]=cs?solids.pop():stripes.pop();order[14]=cs?stripes.pop():solids.pop();
-  const rest=sh([...solids,...stripes]);for(let i=0;i<15;i++)if(order[i]==null)order[i]=rest.pop();
-  const balls=[{n:0,x:HEAD-6,y:W/2,in:false}];let k=0;
-  const dx=Math.sqrt(3)*R+.02,dy=R*2+.02;
-  for(let row=0;row<5;row++)for(let j=0;j<=row;j++){balls.push({n:order[k++],x:FOOT.x+row*dx,y:FOOT.y+(j-row/2)*dy,in:false})}
+const DXR=Math.sqrt(3)*R+.02,DYR=R*2+.02;
+// 三角框的 15 個位置（第 0 排 1 顆 … 第 4 排 5 顆），第 0 個是置球點
+const TRI=[];for(let row=0;row<5;row++)for(let j=0;j<=row;j++)TRI.push({x:FOOT.x+row*DXR,y:FOOT.y+(j-row/2)*DYR});
+const DIA=[];for(const [row,c] of [[0,1],[1,2],[2,3],[3,2],[4,1]].map(a=>a))for(let j=0;j<c;j++)DIA.push({x:FOOT.x+row*DXR,y:FOOT.y+(j-(c-1)/2)*DYR});
+function shuffler(r){return a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}
+function rack(seed,mode){
+  const r=rng(seed),sh=shuffler(r),balls=[{n:0,x:HEAD-6,y:W/2,in:false}];
+  if(mode==='9'){ // 菱形：1 號在最前、9 號在正中間
+    const rest=sh([2,3,4,5,6,7,8]),order=[1,rest[0],rest[1],rest[2],9,rest[3],rest[4],rest[5],rest[6]];
+    order.forEach((n,i)=>balls.push({n,x:DIA[i].x,y:DIA[i].y,in:false}))}
+  else{ // 8 號（黑球）放中間，兩個後角一邊一種
+    const solids=sh([1,2,3,4,5,6,7]),stripes=sh([9,10,11,12,13,14,15]);
+    const order=new Array(15);order[4]=8;
+    const cs=r()<.5;order[10]=cs?solids.pop():stripes.pop();order[14]=cs?stripes.pop():solids.pop();
+    const rest=sh([...solids,...stripes]);for(let i=0;i<15;i++)if(order[i]==null)order[i]=rest.pop();
+    order.forEach((n,i)=>balls.push({n,x:TRI[i].x,y:TRI[i].y,in:false}))}
   balls.sort((a,b)=>a.n-b.n);return balls}
 
-function newGame(seed,breaker){return{balls:rack(seed),turn:breaker||0,groups:[null,null],open:true,breakShot:true,inHand:true,kitchen:true,winner:null,reason:'',shots:0,msg:'開球！手持母球，放在開球線（虛線）後面',ver:0,seed}}
+function newGame(seed,breaker,mode){mode=MODES[mode]?mode:'8';
+  return{mode,balls:rack(seed,mode),turn:breaker||0,groups:[null,null],open:true,breakShot:true,inHand:true,kitchen:true,free:false,score:[0,0],fouls:[0,0],goal:MODES[mode].goal||0,
+    winner:null,reason:'',shots:0,msg:'開球！手持母球，放在開球線（虛線）後面',ver:0,seed}}
 const clone=s=>JSON.parse(JSON.stringify(s));
 
 // ---- 物理 ----
@@ -71,55 +80,95 @@ function simulate(balls,opt){
   for(const b of bs){b.vx=b.vy=0}
   ev.balls=bs;return ev}
 
-// ---- 規則（簡化 8 號球）----
+// ---- 規則 ----
 const group=(s,p)=>s.groups[p];
 function remaining(s,g){return s.balls.filter(b=>!b.in&&TYPE(b.n)===g).length}
-// 這一桿應該先打到什麼
-function targetOf(s,p){if(s.open)return 'open';const g=group(s,p);return remaining(s,g)===0?'eight':g}
-function legalFirst(s,p,n){const t=targetOf(s,p);if(n==null)return false;if(t==='open')return n!==8||s.breakShot;return TYPE(n)===t}
-function freeSpot(balls,x,y){
-  for(let k=0;k<200;k++){const tx=x+k*.5*R;if(tx>L-R)break;if(balls.every(b=>b.in||b.n===8||(b.x-tx)**2+(b.y-y)**2>=4*R*R))return{x:tx,y}}
-  for(let k=0;k<200;k++){const tx=x-k*.5*R;if(balls.every(b=>b.in||b.n===8||(b.x-tx)**2+(b.y-y)**2>=4*R*R))return{x:tx,y}}
+const lowest=s=>{let m=99;for(const b of s.balls)if(!b.in&&b.n>0&&b.n<m)m=b.n;return m};
+// 8 號／英式：這一桿應該先打到什麼
+function targetOf(s,p){if(s.mode==='9')return 'low';if(s.mode==='141')return 'any';if(s.open)return 'open';const g=group(s,p);return remaining(s,g)===0?'eight':g}
+// 可以先碰的球
+function legalSet(s,p){const t=targetOf(s,p),out=[];
+  for(const b of s.balls){if(b.in||b.n===0)continue;const n=b.n;let ok;
+    if(t==='low')ok=n===lowest(s);else if(t==='any')ok=true;
+    else if(s.free)ok=t==='eight'||n!==8; // 英式自由球：任何球都能先打（還沒輪到黑球時黑球除外）
+    else if(t==='open')ok=n!==8||s.breakShot;else if(t==='eight')ok=n===8;else ok=TYPE(n)===t;
+    if(ok)out.push(n)}return out}
+// 電腦想打進的球
+function wantPot(s,p){const t=targetOf(s,p);if(s.mode==='uk'&&s.free&&t!=='eight'&&t!=='open')return s.balls.filter(b=>!b.in&&TYPE(b.n)===t).map(b=>b.n);return legalSet(s,p)}
+function freeSpot(balls,x,y,skip){
+  const ok=(tx,ty)=>balls.every(b=>b.in||b.n===skip||(b.x-tx)**2+(b.y-ty)**2>=4*R*R);
+  for(let k=0;k<200;k++){const tx=x+k*.5*R;if(tx>L-R)break;if(ok(tx,y))return{x:tx,y}}
+  for(let k=0;k<200;k++){const tx=x-k*.5*R;if(ok(tx,y))return{x:tx,y}}
   return{x,y}}
-// shot:{angle,power(0..1),cue:{x,y}?}；回傳 {state, ev}
+const spot=(s,n)=>{const b=s.balls[n],sp=freeSpot(s.balls,FOOT.x,FOOT.y,n);b.in=false;b.x=sp.x;b.y=sp.y};
+const GNAME={'8':{solid:'實心球（1–7）',stripe:'花色球（9–15）'},uk:{solid:'紅球',stripe:'黃球'}};
+// shot:{angle,power(0..1),cue:{x,y}?}；回傳 {state, ev, foul, pots}
 function shoot(s0,shot,opt){
   const s=clone(s0),p=s.turn,o=1-p;
   if(s.winner!=null)throw new Error('game over');
   const cue=s.balls[0];
   if(shot.cue&&s.inHand){if(!canPlace(s,shot.cue.x,shot.cue.y))throw new Error('bad cue place');cue.x=shot.cue.x;cue.y=shot.cue.y;cue.in=false}
   const v=Math.max(0,Math.min(1,shot.power))*VMAX;cue.vx=Math.cos(shot.angle)*v;cue.vy=Math.sin(shot.angle)*v;
-  const before=targetOf(s,p),wasBreak=s.breakShot;
   const ev=simulate(s.balls,opt);
   s.balls=ev.balls.map(b=>({n:b.n,x:+b.x.toFixed(4),y:+b.y.toFixed(4),in:b.in}));
   s.shots++;s.ver++;
-  const pots=ev.pocketed.map(q=>q.n),scratch=pots.includes(0),eightIn=pots.includes(8);
+  const pots=ev.pocketed.map(q=>q.n),scratch=pots.includes(0);
+  const name=i=>opt&&opt.names?opt.names[i]:(i?'玩家 2':'玩家 1');
   let foul='';
   if(ev.first===null)foul='母球沒碰到任何球';
-  else if(!legalFirst(s0,p,ev.first))foul=before==='open'?'不能先打 8 號':before==='eight'?'要先打 8 號':`要先打${before==='solid'?'實心':'花色'}球`;
+  else if(!legalSet(s0,p).includes(ev.first))foul=firstMsg(s0,p);
   if(scratch)foul=foul?foul+'、母球進袋':'母球進袋';
-  const name=i=>opt&&opt.names?opt.names[i]:(i?'玩家 2':'玩家 1');
-  s.inHand=false;s.kitchen=false;
-  // 8 號
-  if(eightIn){
-    if(wasBreak){const sp=freeSpot(s.balls,FOOT.x,FOOT.y);const e=s.balls[8];e.in=false;e.x=sp.x;e.y=sp.y}
-    else{const ok=before==='eight'&&!foul;s.winner=ok?p:o;s.reason=ok?`${name(p)} 打進 8 號！`:(before!=='eight'?`${name(p)} 太早打進 8 號`:`${name(p)} 打 8 號時犯規（${foul}）`);
-      s.msg=s.reason;s.breakShot=false;return{state:s,ev,foul,pots}}}
-  if(scratch){s.balls[0].in=true}
-  // 決定花色：開球之後、沒犯規、第一顆進的球
-  let keep=false;
-  const mine=pots.filter(n=>n!==0&&n!==8);
-  if(!wasBreak&&s.open&&!foul&&mine.length){const g=TYPE(mine[0]);s.groups[p]=g;s.groups[o]=g==='solid'?'stripe':'solid';s.open=false}
-  if(foul)keep=false;
-  else if(wasBreak)keep=mine.length>0;
-  else if(s.open)keep=false;
-  else keep=mine.some(n=>TYPE(n)===s.groups[p]);
+  const R_=RULES[s.mode]||RULES['8'];
+  R_(s0,s,{p,o,pots,scratch,foul,name,ev});
   s.breakShot=false;
-  const gName=g=>g==='solid'?'實心球（1–7）':'花色球（9–15）';
-  if(foul){s.turn=o;s.inHand=true;s.msg=`犯規：${foul}。${name(o)} 手持母球，可放任何位置`}
-  else if(keep){s.msg=(s0.open&&!s.open?`${name(p)} 打${gName(s.groups[p])}。`:'')+`進了！${name(p)} 繼續`}
-  else{s.turn=o;s.msg=(wasBreak&&eightIn?'8 號開球進袋，放回置球點。':'')+(pots.length&&!s.open&&s0.open?'':'')+(mine.length?'沒進自己的球，':'')+`輪到 ${name(o)}`}
-  if(s.balls[0].in){s.balls[0].in=false;s.balls[0].x=HEAD-6;s.balls[0].y=W/2;s.inHand=true}
+  if(s.balls[0].in){s.balls[0].in=false;const c=freeSpot(s.balls,HEAD-6,W/2,0);s.balls[0].x=Math.min(c.x,HEAD-R);s.balls[0].y=c.y;s.inHand=true}
   return{state:s,ev,foul,pots}}
+function firstMsg(s,p){const t=targetOf(s,p);if(t==='low')return `要先打 ${lowest(s)} 號`;
+  if(t==='open')return s.mode==='uk'?'不能先打黑球':'不能先打 8 號';if(t==='eight')return s.mode==='uk'?'要先打黑球':'要先打 8 號';
+  return `要先打${s.mode==='uk'?(t==='solid'?'紅球':'黃球'):(t==='solid'?'實心球':'花色球')}`}
+// 8 號球與英式撞球（差別：英式犯規後對手多一杆自由球、顏色叫法）
+function groupRules(s0,s,c){
+  const {p,o,pots,scratch,name}=c;let foul=c.foul;const uk=s.mode==='uk',BK=uk?'黑球':' 8 號 ',before=targetOf(s0,p),wasBreak=s0.breakShot;
+  s.inHand=false;s.kitchen=false;s.free=false;
+  if(pots.includes(8)){
+    if(wasBreak){spot(s,8)}
+    else{const ok=before==='eight'&&!foul;s.winner=ok?p:o;s.reason=ok?`${name(p)} 打進${BK.trimEnd()}！`:(before!=='eight'?`${name(p)} 太早打進${BK.trimEnd()}`:`${name(p)} 打${BK}時犯規（${foul}）`);s.msg=s.reason;return}}
+  if(scratch)s.balls[0].in=true;
+  const mine=pots.filter(n=>n!==0&&n!==8);let keep;
+  if(!wasBreak&&s.open&&!foul&&mine.length){const g=TYPE(mine[0]);s.groups[p]=g;s.groups[o]=g==='solid'?'stripe':'solid';s.open=false}
+  if(foul)keep=false;else if(wasBreak)keep=mine.length>0;else if(s.open)keep=false;else keep=mine.some(n=>TYPE(n)===s.groups[p]);
+  const G=GNAME[uk?'uk':'8'];
+  if(foul){s.turn=o;s.inHand=true;s.free=uk;s.msg=`犯規：${foul}。${name(o)} 手持母球`+(uk?'＋自由球（這桿可先打任何球）':'，可放任何位置')}
+  else if(keep)s.msg=(s0.open&&!s.open?`${name(p)} 打${G[s.groups[p]]}。`:'')+`進了！${name(p)} 繼續`;
+  else{s.turn=o;s.msg=(wasBreak&&pots.includes(8)?`${BK.trim()}開球進袋，放回置球點。`:'')+(mine.length?'沒進自己的球，':'')+`輪到 ${name(o)}`}}
+const RULES={'8':groupRules,uk:groupRules,
+  '9'(s0,s,c){const {p,o,pots,scratch,foul,name}=c;s.inHand=false;s.kitchen=false;
+    if(pots.includes(9)){if(!foul){s.winner=p;s.reason=`${name(p)} 打進 9 號！`;s.msg=s.reason;return}spot(s,9)}
+    if(scratch)s.balls[0].in=true;
+    if(foul){s.turn=o;s.inHand=true;s.msg=`犯規：${foul}。${name(o)} 手持母球，可放任何位置`+(pots.includes(9)?'（9 號放回置球點）':'')}
+    else if(pots.some(n=>n>0))s.msg=`進了！${name(p)} 繼續，下一顆打 ${lowest(s)} 號`;
+    else{s.turn=o;s.msg=`輪到 ${name(o)}，打 ${lowest(s)} 號`}},
+  '141'(s0,s,c){const {p,o,pots,scratch,foul,name}=c;s.inHand=false;s.kitchen=false;
+    const obj=pots.filter(n=>n>0);
+    if(foul){ // 扣 1 分；連續 3 次犯規再扣 15；犯規時進的球放回
+      s.score[p]-=1;s.fouls[p]++;let extra='';if(s.fouls[p]>=3){s.score[p]-=15;s.fouls[p]=0;extra='（連續 3 次犯規再扣 15）'}
+      for(const n of obj)spot(s,n);
+      s.turn=o;if(scratch){s.balls[0].in=true}
+      s.msg=`犯規：${foul}，${name(p)} 扣 1 分${extra}。輪到 ${name(o)}`+(scratch?'，手持母球放開球線後':'');
+      if(scratch){s.balls[0].in=false;s.balls[0].x=HEAD-6;s.balls[0].y=W/2;s.inHand=true;s.kitchen=true}
+      rerack(s);return}
+    s.fouls[p]=0;s.score[p]+=obj.length;
+    if(s.score[p]>=s.goal){s.winner=p;s.reason=`${name(p)} 先拿到 ${s.goal} 分！`;s.msg=s.reason;return}
+    if(obj.length){s.msg=`進 ${obj.length} 顆！${name(p)} ${s.score[p]} 分，繼續`}else{s.turn=o;s.msg=`輪到 ${name(o)}`}
+    if(rerack(s))s.msg+='。重新擺 14 顆球';}};
+// 14-1：桌上只剩 1 顆（或 0 顆）時重擺；剩下那顆或母球擋到三角框就移開
+function rerack(s){const left=s.balls.filter(b=>b.n>0&&!b.in);if(left.length>1)return false;
+  const inTri=b=>b.x>FOOT.x-2*R&&b.x<FOOT.x+4*DXR+2*R&&Math.abs(b.y-FOOT.y)<3*DYR;
+  const lone=left[0];const slots=lone?TRI.slice(1):TRI;
+  if(lone&&inTri(lone)){const sp=freeSpot(s.balls.filter(b=>b.n===0),HEAD,W/2,lone.n);lone.x=sp.x;lone.y=sp.y}
+  const down=s.balls.filter(b=>b.n>0&&b.in);down.forEach((b,i)=>{b.in=false;b.x=slots[i].x;b.y=slots[i].y});
+  const cue=s.balls[0];if(cue.in||inTri(cue)||s.balls.some(b=>b.n>0&&(b.x-cue.x)**2+(b.y-cue.y)**2<4*R*R)){cue.in=false;cue.x=HEAD-6;cue.y=W/2;s.inHand=true;s.kitchen=true}
+  return true}
 
 function canPlace(s,x,y){
   if(x<R||x>L-R||y<R||y>W-R)return false;if(s.kitchen&&x>HEAD)return false;
@@ -152,9 +201,8 @@ function clear(balls,ax,ay,bx,by,skip){const ex=bx-ax,ey=by-ay,l2=ex*ex+ey*ey;if
 const aimPt=P=>P.y<0?{x:P.x,y:P.y+.4}:P.y>W?{x:P.x,y:P.y-.4}:{x:P.x+(P.x<1?1.1:-1.1),y:P.y+(P.y<1?1.1:-1.1)};
 // 所有直接進袋的候選（只看幾何）
 function candidates(s,cx,cy,p){
-  const t=targetOf(s,p),out=[];
-  for(const b of s.balls){if(b.in||b.n===0)continue;
-    const ok=t==='open'?b.n!==8:t==='eight'?b.n===8:TYPE(b.n)===t;if(!ok)continue;
+  const want=wantPot(s,p),out=[];
+  for(const b of s.balls){if(b.in||b.n===0||!want.includes(b.n))continue;
     for(let k=0;k<6;k++){const P=aimPt(POCKETS[k]);let px=P.x-b.x,py=P.y-b.y;const pd=Math.sqrt(px*px+py*py);px/=pd;py/=pd;
       // 側袋角度太斜進不去
       if(k===1||k===4){if(Math.abs(py)<.45)continue}
@@ -170,6 +218,7 @@ function candidates(s,cx,cy,p){
 function evalState(s,p){if(s.winner!=null)return s.winner===p?1e6:-1e6;
   const cue=s.balls[0];if(s.turn!==p)return -500-candidates(s,cue.x,cue.y,1-p).slice(0,1).reduce((a,c)=>a+c.score*200,0);
   const c=candidates(s,cue.x,cue.y,p);return 300+(c[0]?c[0].score*400:0)+(c[1]?c[1].score*80:0)}
+const scoreGain=(s,s0,p)=>s.mode==='141'?((s.score[p]-s0.score[p])-(s.score[1-p]-s0.score[1-p]))*250:0;
 function ownLeft(s,p){const g=s.groups[p];return g?remaining(s,g):7}
 // 決定一桿：回傳 {angle,power,cue?}
 function aiPlan(s,level,seed){
@@ -186,12 +235,12 @@ function aiPlan(s,level,seed){
     for(const t of tries.slice(0,C.sims)){
       // 兩次帶雜訊的試打，看平均
       let sum=0;for(let k=0;k<2;k++){const a=t.angle+(k?1:-1)*C.noise*.4*Math.PI/180;const res=shoot(s2,{angle:a,power:t.power,cue:cue||undefined});
-        sum+=C.pos?evalState(res.state,p):(res.state.winner===p?1e6:res.state.winner!=null?-1e6:res.state.turn===p?500:res.foul?-300:0)}
+        sum+=scoreGain(res.state,s2,p)+(C.pos?evalState(res.state,p):(res.state.winner===p?1e6:res.state.winner!=null?-1e6:res.state.turn===p?500:res.foul?-300:0))}
       if(sum>best){best=sum;plan=t}}}
   if(!plan&&cands.length)plan={angle:cands[0].angle,power:cands[0].power};
   if(!plan){ // 沒有直接進的：找一顆能碰到的合法球，打厚一點
-    const t=targetOf(s,p);let bb=null,bd=1e9;
-    for(const b of s.balls){if(b.in||b.n===0)continue;const ok=t==='open'?b.n!==8:t==='eight'?b.n===8:TYPE(b.n)===t;if(!ok)continue;
+    const legal=legalSet(s,p);let bb=null,bd=1e9;
+    for(const b of s.balls){if(b.in||b.n===0||!legal.includes(b.n))continue;
       const d=Math.hypot(b.x-cx,b.y-cy);if(clear(s.balls,cx,cy,b.x,b.y,[0,b.n])&&d<bd){bd=d;bb=b}}
     if(bb)plan={angle:Math.atan2(bb.y-cy,bb.x-cx)+(r()-.5)*.05,power:.45+r()*.2};
     else{ // 全被擋：試著翻庫（隨機幾個角度挑能先碰到合法球的）
@@ -209,6 +258,6 @@ function placeCue(s,p,r,C){
   if(!best){for(let k=0;k<500;k++){const x=R+r()*(HEAD-2*R),y=R+r()*(W-2*R);if(canPlace(s,x,y))return{x,y}}}
   return best}
 
-const api={L,W,R,HEAD,FOOT,POCKETS,RAILS,VMAX,TYPE,AI,LV_NAMES,rng,rack,newGame,simulate,shoot,canPlace,predict,targetOf,remaining,ownLeft,aiPlan,candidates,clone};
+const api={L,W,R,HEAD,FOOT,POCKETS,RAILS,VMAX,TYPE,AI,LV_NAMES,MODES,rng,rack,newGame,legalSet,lowest,simulate,shoot,canPlace,predict,targetOf,remaining,ownLeft,aiPlan,candidates,clone};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Pool=api;
 })(this);

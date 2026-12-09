@@ -47,12 +47,33 @@ const res=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});
   const res=P.shoot(s,{angle:Math.atan2(-1,-1),power:1});check(res.pots.includes(8)&&(res.pots.includes(0)?res.state.winner===1:res.state.winner===0),"打 8 號時母球也進 → 輸");}
 { const s=base();put(s,0,20,20);put(s,3,10,10);put(s,8,60,30);s.open=false;s.groups=["solid","stripe"];
   check(!P.canPlace(s,10.5,10.5)&&P.canPlace(s,40,40),"手持母球不能疊在別的球上");s.kitchen=true;check(!P.canPlace(s,40,40),"開球時母球要放在開球線後");}
+// ---- 9 號球 ----
+const base9=()=>{const s=P.newGame(1,0,"9");s.breakShot=false;s.inHand=false;s.kitchen=false;for(const b of s.balls)b.in=true;return s};
+{ const s=base9();put(s,0,20,20);put(s,3,10,10);put(s,9,60,30);
+  const r=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});check(r.pots.includes(3)&&!r.foul&&r.state.turn===0,"9 號球：打進最小號繼續");}
+{ const s=base9();put(s,0,20,20);put(s,9,10,10);put(s,3,60,30);
+  const r=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});check(r.foul&&r.state.winner==null&&!r.state.balls[9].in&&r.state.inHand&&r.state.turn===1,"9 號球：先碰 9 號（不是最小號）＝犯規、9 號放回、對手手持母球");}
+{ const s=base9();put(s,0,20,20);put(s,9,10,10);
+  const r=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});check(r.state.winner===0,"9 號球：合法打進 9 號就贏");}
+{ const g=P.newGame(3,0,"9");check(g.balls.length===10&&P.legalSet(g,0).join()==="1","9 號球：只有 1–9 號、開球先打 1 號");}
+// ---- 英式 ----
+{ const s=base();s.mode="uk";put(s,0,20,20);put(s,12,10,10);put(s,3,60,30);put(s,13,70,10);put(s,8,80,40);s.open=false;s.groups=["solid","stripe"];
+  const r=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});check(r.foul&&r.state.inHand&&r.state.free&&r.state.turn===1,"英式：犯規 → 對手手持母球＋自由球");
+  const s2=r.state;check(P.legalSet(s2,1).includes(3)&&!P.legalSet(s2,1).includes(8),"英式自由球：任何球都能先打（黑球除外）");}
+{ const s=base();s.mode="uk";s.free=true;s.turn=1;put(s,0,20,20);put(s,3,10,10);put(s,12,60,30);put(s,8,80,40);s.open=false;s.groups=["solid","stripe"];
+  const r=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});check(!r.foul&&r.state.turn===0&&!r.state.free,"英式自由球：先打對方球不犯規，沒進自己的球就換人");}
+// ---- 14-1 ----
+{ const s=P.newGame(2,0,"141");s.breakShot=false;s.inHand=false;s.kitchen=false;for(const b of s.balls)b.in=true;put(s,0,20,20);put(s,5,10,10);put(s,7,60,30);s.score=[10,0];
+  const r=P.shoot(s,{angle:Math.atan2(-1,-1),power:.5});check(r.state.score[0]===11&&r.state.turn===0,"14-1：進球 +1 分、繼續");
+  check(r.state.balls.filter(b=>b.n>0&&!b.in).length===15&&/重新擺/.test(r.state.msg),"14-1：剩 1 顆時重擺 14 顆");
+  const t=P.clone(s);t.score=[49,0];check(P.shoot(t,{angle:Math.atan2(-1,-1),power:.5}).state.winner===0,"14-1：到 50 分贏");
+  const f=P.clone(s);f.fouls=[2,0];const rf=P.shoot(f,{angle:Math.PI,power:.2});check(rf.foul&&rf.state.score[0]===10-1-15&&rf.state.fouls[0]===0,"14-1：犯規扣 1、連 3 次再扣 15");}
 // ---- 開球、電腦對打 ----
 { let pk=0;for(let i=1;i<=40;i++){const g=P.newGame(i);const res=P.shoot(g,{angle:Math.atan2((i%5-2)*.2,56),power:1,cue:{x:19,y:25}});pk+=res.pots.length;
     check(res.state.balls.every(inside),`第 ${i} 次開球有球跑出桌面`);check(!res.state.winner,"開球不會直接分勝負")}
   check(pk/40>.2,"開球平均進球太少："+pk/40)}
-function play(seed,la,lb){let s=P.newGame(seed,seed%2),n=0;
-  while(s.winner==null&&n<400){const pl=P.aiPlan(s,s.turn?lb:la,seed*31+n);const res=P.shoot(s,pl);
+function play(seed,la,lb,mode){let s=P.newGame(seed,seed%2,mode),n=0;
+  while(s.winner==null&&n<700){const pl=P.aiPlan(s,s.turn?lb:la,seed*31+n);const res=P.shoot(s,pl);
     if(!res.state.balls.every(inside)){check(false,`第 ${seed} 局有球跑出桌面`);break}
     if(res.state.balls.some(b=>!Number.isFinite(b.x)||!Number.isFinite(b.y))){check(false,`第 ${seed} 局座標變 NaN`);break}
     s=res.state;n++}
@@ -62,5 +83,7 @@ for(const [a,b] of [[1,1],[3,3],[5,5],[1,5],[2,4]]){let wa=0,un=0;for(let i=1;i<
   check(un===0,`L${a} 對 L${b} 有 ${un} 局打不完`);wins[a+"v"+b]=wa}
 check(wins["1v5"]<=2,"職業應該幾乎都贏入門："+wins["1v5"]+"/10 被入門贏");
 check(wins["2v4"]<=4,"高手應該贏普通多一點："+wins["2v4"]+"/10 被普通贏");
+for(const mode of ["9","uk","141"]){let wa=0,un=0;for(let i=1;i<=(mode==="141"?4:8);i++){const r=play(i*577,mode==="141"?3:1,mode==="141"?3:5,mode);if(r.w==null)un++;if(r.w===0)wa++}
+  check(un===0,`${mode} 有 ${un} 局打不完`);if(mode!=="141")check(wa<=3,`${mode}：入門贏職業太多（${wa}/8）`)}
 console.log(`  電腦對打 50 局：${Date.now()-t0} ms，入門贏職業 ${wins["1v5"]}/10，普通贏高手 ${wins["2v4"]}/10`);
 if(fails.length){console.log("❌ 測試失敗：\n- "+fails.join("\n- "));process.exit(1)}console.log("✅ 全部通過");
