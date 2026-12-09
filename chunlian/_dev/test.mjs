@@ -23,7 +23,7 @@ const core=(html.match(/<script id="core">([\s\S]*?)<\/script>/)||[])[1];
 check(!!core&&!/document|window|localStorage/.test(core),"遊戲核心（script#core）不能碰 DOM");
 const HZ=JSON.parse(fs.readFileSync(path.join(dir,"hanzi.json"),"utf8"));
 if(core){
-  const ctx={};vm.createContext(ctx);vm.runInContext(core+";Object.assign(this,{CHARSET,POOL,PHRASES,PRESETS,PRESETS5,Tracer,charScore,sumScore,dailyPhrase,dayKey,judge,grade});",ctx);
+  const ctx={};vm.createContext(ctx);vm.runInContext(core+";Object.assign(this,{CHARSET,POOL,PHRASES,PRESETS,PRESETS5,Tracer,charScore,sumScore,dailyPhrase,dayKey,judge,grade,PRINT_SIZES,printPlan,crc32,pngWithDpi,MAXPX});",ctx);
   const {CHARSET,POOL,PHRASES,PRESETS,PRESETS5,Tracer,charScore,sumScore,dailyPhrase,dayKey}=ctx;
   const han=s=>[...s].filter(c=>/\p{Script=Han}/u.test(c));
   // 內建的字都要有字形
@@ -67,6 +67,19 @@ if(core){
     for(const t of ts){let g=0;while(!t.done&&g++<300){const m=flip(HZ[t.ch].m[t.i]),u=R();if(u<.15)t.add([[R()*1000,R()*1000],[R()*1000,R()*1000]]);else if(u<.2)t.hint();else t.add(jit(dense(m),u*120))}}
     const s=sumScore(ts);if(!sane(s.score,s.miss)){check(false,`分數 ${s.score}／錯 ${s.miss} 過不了 SQL 的 cl_sane`);break}}
   check(charScore(0,[1,1,1]).total===100&&charScore(9,[0]).total===0,"每字滿分 100、最低 0");
+  // 列印版：每張都不超過手機畫布上限、解析度至少 120 dpi、像素和公分對得上
+  {const {PRINT_SIZES,printPlan,crc32,pngWithDpi,MAXPX}=ctx;
+    for(const z of PRINT_SIZES)for(const [dir,ns] of [['v',[5,7,9]],['h',[4,5]],['fu',[1]]])for(const n of ns){const [q]=printPlan(z.id,[{key:'x',label:'x',dir,n}]);
+      check(q.W*q.H<=MAXPX*1.01,`列印 ${z.id}/${dir}/${n} 字 ${q.W}×${q.H} 超過畫布上限`);check(q.dpi>=120,`列印 ${z.id}/${dir} 解析度太低：${q.dpi}`);
+      check(Math.abs(q.W/q.dpi*2.54-q.wcm)<.1&&Math.abs(q.H/q.dpi*2.54-q.hcm)<.1,"列印像素和公分對不上")}
+    const zlib=await import("zlib");if(zlib.crc32)check(crc32(Buffer.from("pHYs-test"))===zlib.crc32(Buffer.from("pHYs-test")),"crc32 算錯");
+    // 用 node 產一張最小 PNG，插入 pHYs 後要能被解析且 dpi 正確
+    const chunk=(t,d)=>{const b=Buffer.alloc(12+d.length);b.writeUInt32BE(d.length,0);b.write(t,4,"latin1");d.copy(b,8);b.writeUInt32BE(crc32(b.subarray(4,8+d.length)),8+d.length);return b};
+    const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(1,0);ihdr.writeUInt32BE(1,4);ihdr[8]=8;ihdr[9]=2;
+    const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",zlib.deflateSync(Buffer.from([0,255,0,0]))),chunk("IEND",Buffer.alloc(0))]);
+    const out=Buffer.from(pngWithDpi(new Uint8Array(png),300)),i=out.indexOf("pHYs");
+    check(i===37&&out.readUInt32BE(41)===11811&&out.readUInt32BE(50)===crc32(out.subarray(37,50))&&out.length===png.length+21,"pHYs 插入位置或內容不對");
+    check(Buffer.from(pngWithDpi(new Uint8Array(out),150)).length===out.length,"已有 pHYs 不該再插一次")}
 }
 if(fails.length){console.error("✗ 春聯小舖檢查失敗：\n- "+fails.join("\n- "));process.exit(1)}
 console.log("✓ 春聯小舖檢查通過");
