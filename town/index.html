@@ -188,7 +188,7 @@ body.ingame .need{background:rgba(27,36,80,.88)}
 body.ingame #needs{grid-template-columns:repeat(6,minmax(0,1fr))}body.ingame .need{min-width:0;overflow:hidden}body.ingame .need.money small{white-space:normal;text-align:center;line-height:1.1}
 #menuClose{min-width:44px;min-height:44px}#grip{min-height:44px}
 @media (max-width:700px){.drawer>button{padding:9px 12px;min-height:44px}.dhead small{line-height:1.3}}
-/* ── 按鈕回饋：按下亮框、成功閃綠、失敗搖晃、結果顯示在右上角（用 steps 保持像素感，不閃） ── */
+/* ── 按鈕回饋：亮框、閃綠、搖晃（steps 保持像素感） ── */
 #acts .act{min-height:44px;padding:5px 10px;gap:8px}#acts .ai{font-size:18px;width:24px}#acts .ai img.px{width:24px;height:24px}#acts .at{flex:1}#acts .at b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #acts .at small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}#acts .poor .at small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #acts .cta{min-height:48px}#acts .cta .ai img.px{width:28px;height:28px}#acts{gap:6px}
@@ -219,7 +219,7 @@ body.ingame #panel{overflow-x:hidden}#acts{grid-template-columns:repeat(2,minmax
 .steps{display:flex;gap:6px;margin:0 0 12px}.steps i{flex:1;font-style:normal;font-size:11px;text-align:center;padding:6px 2px;min-height:28px;border:3px solid var(--ink);background:#0f1530;color:#b9c2e8}.steps i.on{background:var(--gold);color:#1b1b2f}.steps i.dn{background:#2e7d4f;color:#fff}
 .lpcode input{font-size:22px;text-align:center;min-height:52px}
 @media (prefers-reduced-motion:reduce){.lpw .cl,.lpw .cl2,.lpw .pg{animation:none}}
-/* 啟動畫面質感（2026-11）：大標題＋像素豬 Logo、粉紅主按鈕、統一圓角陰影、進場動畫、安全區 */
+/* 啟動畫面（2026-11）：標題、豬 Logo、主按鈕、進場動畫 */
 #lg{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .lpw svg{border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 .lpw.hero2{position:relative;animation:lpup .35s ease-out both}.lpw .lpt{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px}.lpw .lpt i{display:block;width:36px;height:36px}.lpw .lpt i svg{width:36px;height:36px;height:36px;border:0;box-shadow:none;border-radius:0;max-height:none}.lpw .lpt .hh{margin:0;color:#ff7aa8;text-shadow:0 3px 0 rgba(0,0,0,.45)}.lpw p.mut{text-align:center}
@@ -232,7 +232,6 @@ body.ingame #panel{overflow-x:hidden}#acts{grid-template-columns:repeat(2,minmax
 @media (prefers-reduced-motion:reduce){.lpw.hero2,.list,.lpgo,.choose{animation:none}}
 
 </style>
-<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -260,7 +259,8 @@ var m=/[?&]t=([A-Za-z0-9]+)/.exec(location.search),T=m?m[1]:"",loaded=0,LP=windo
 function mine(){try{return JSON.parse(localStorage.getItem("town-mine")||"[]")}catch(e){return[]}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function add(src,a){var s=document.createElement("script");s.src=src;s.async=!!a;document.body.appendChild(s)}
-function load(){if(loaded)return;loaded=1;add("icons.js?v=28");add("town.js?v=439");add("sfx.js?v=4")}
+window.goatcounter={endpoint:"https://jacky-playground.goatcounter.com/count"};addEventListener("load",function(){add("//gc.zgo.at/count.js",1)});
+function load(){if(loaded)return;loaded=1;add("icons.js?v=28");add("town.js?v=440");add("sfx.js?v=4")}
 function ago(t){if(!t)return"";var s=(Date.now()-t)/1e3;return s<90?"剛剛上線":s<3600?Math.round(s/60)+" 分鐘前上線":s<86400?Math.round(s/3600)+" 小時前上線":Math.round(s/86400)+" 天前上線"}
 var R=function(x,y,w,h,f){return'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'};
 var HOUSE='<svg viewBox="0 0 12 12" shape-rendering="crispEdges">'+R(3,1,6,1,"#d9534f")+R(2,2,8,1,"#d9534f")+R(1,3,10,1,"#d9534f")+R(2,4,8,7,"#f4ead6")+R(5,7,2,4,"#8b5a2b")+R(3,5,2,2,"#9fd8ff")+R(7,5,2,2,"#9fd8ff")+'</svg>';
@@ -286,7 +286,7 @@ LP.ut=function(k){(window.UTQ=window.UTQ||[]).push(k)};LP.top=function(list){LP.
  h+='<div class="'+(one?"choose":"lpgo")+'"><button class="big'+(one?" pri":"")+'" id="cJoin"><span class="hi">'+MAIL+'</span><span><b>加入朋友的小鎮</b><small>用朋友給的邀請碼或連結</small></span></button>'
   +'<button class="big" id="cNew"><span class="hi">'+FLAG+'</span><span><b>建立新小鎮</b><small>自己當鎮長</small></span></button></div>';
  if(window.RECOVERY_ON)h+='<p class="lpfoot2"><button class="ghost" id="cRec">找回我的角色</button></p>';return h+'<p class="lpfoot">小豬鎮 · 和朋友一起生活<br>'+'<button class="lpl" data-h="terms.html" onclick="location.href=\'terms.html\'">條款</button> · <button class="lpl" data-h="privacy.html" onclick="location.href=\'privacy.html\'">隱私</button>'+'</p>'};
-/* 備份：iOS 會清 localStorage，登入鑰匙（town-mine，含裝置金鑰 pin）另存 IndexedDB；只存必要欄位，登出／搬離會同步刪。 */
+/* iOS 會清 localStorage：登入鑰匙另存 IndexedDB，登出／搬離同步刪 */
 var DB="town-bk";
 function idb(f){try{var q=indexedDB.open(DB,1);q.onupgradeneeded=function(){q.result.createObjectStore("k")};q.onsuccess=function(){try{f(q.result)}catch(e){}};q.onerror=function(){}}catch(e){}}
 LP.bk=function(l){try{var o=(l||[]).map(function(x){return{tid:x.tid,name:x.name,rid:x.rid,pin:x.pin,me:x.me,at:x.at}});idb(function(d){var s=d.transaction("k","readwrite").objectStore("k");if(o.length)s.put(o,"mine");else s["delete"]("mine")});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}};
