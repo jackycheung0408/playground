@@ -1,0 +1,17 @@
+{
+  "name": "春聯小舖",
+  "short_name": "春聯小舖",
+  "description": "手指當毛筆寫春聯、一鍵生成整副春聯、每日字帖描字評分。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#6e0b10",
+  "theme_color": "#7a0d12",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

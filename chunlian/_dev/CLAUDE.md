@@ -1,0 +1,32 @@
+# 春聯小舖（chunlian）
+
+> 正本在 playground repo 的 `chunlian/`；網址 https://jackycheung0408.github.io/playground/chunlian/
+
+## 檔案
+- `chunlian/index.html`：整個遊戲（Canvas 2D；音效 WebAudio 合成；沒有外部圖片）。
+  - `<script id="core">`：核心（內建字清單 `CHARSET`、字帖池 `POOL`、每日字帖 `PHRASES`／`dailyPhrase`、春聯 `PRESETS`、筆畫比對 `judge`、`Tracer`、計分 `charScore`），**不能碰 DOM**，測試直接拿來跑。
+  - 第二個 `<script>`：毛筆筆觸 `brushStroke`、紅紙 `drawPaper`、排版 `makeStrip`／`makeFu`、門口 `drawDoor`、三種玩法、排行榜。
+- `chunlian/hanzi.json`：內建字形與筆順（約 100 字）。改 `CHARSET` 後跑 `node chunlian/_dev/tools/build-hanzi.mjs` 重產。不在裡面的字，毛筆／楷書會即時從 jsdelivr 抓 `hanzi-writer-data`，抓不到改用文楷字型。
+- `chunlian/ARPHICPL.TXT`：字形資料授權全文（必須跟著資料一起散布，不要刪）。
+- `chunlian/sw.js`：離線用。自己的檔案網路優先；Google 字型、jsdelivr 字形先用快取；排行榜不快取。改了快取清單才把 `C` 加 1。
+- `_dev/supabase/cl_daily.sql`：每日字帖排行榜（Supabase 專案 `gerqdagicybtyilihvvm`，與其他遊戲共用）。套用要先問使用者。
+- `_dev/tools/make-icons.py`：產生圖示（用 hanzi.json 的「春」字畫）。
+- 測試：`node chunlian/_dev/test.mjs`（push 前 hook 會跑）。
+
+## 三種玩法（使用者定案）
+1. **手寫春聯**：選斗方／橫批／五言／七言，一字一格寫（可開淡淡的底稿），寫完看「貼在門口」或「只看紅紙」，存圖或分享。筆畫存成 0～1 座標＋時間＋壓力，任何大小都能重畫。
+2. **選字生成**：8 組傳統春聯（含 2027 羊年）或自己打字；字體 6 種、紙 5 種、墨 3 種；可倒貼福、橫批左右方向。
+3. **寫字評分**：照字帖一筆一筆描。每字 100＝筆順與下筆 40（錯一次扣 10：筆順錯、方向反、寫太歪、按提示都算）＋準確度 60（各筆和字帖中線的平均距離）。同一筆錯 3 次自動補上、那筆 0 分。
+   - 每日字帖：台灣時間午夜換，13 組一輪、每輪重洗；大家同一組 4 字。練習模式不上榜。
+
+## 筆順與授權（重要）
+- 筆順／字形來自 Make Me a Hanzi（經 hanzi-writer-data），Arphic Public License，可商用、可公開。**它是大陸筆順**。
+- 台灣教育部筆順網是 CC BY-NC-ND，不能轉成遊戲資料；使用者決定：**字帖池只放兩岸筆順相同的字**（`POOL`），避開艹、𠂇（左右有布）、必、火、成、門、長、馬、興等。加字前要確認兩岸筆順一致，測試會擋已知有爭議的字。
+- 字體只用 SIL OFL：霞鶩文楷 TC、Cactus Classical Serif、Huninn、Iansui（Google Fonts）。日文字型（Yuji 等）缺繁體字（如「歲」），不要用。
+
+## 規則
+- 改計分（`charScore`）要一起改 SQL 的 `cl_sane`（`score <= 400 - least(40, miss*10)`），測試會抓。
+- 排行榜只走 3 個 RPC：`cl_submit`（每台裝置每天只留最高分）、`cl_board`（今天前 30＋昨日狀元＋我的名次，不回傳 device）、`cl_report`（不同裝置檢舉 3 次自動隱藏）。
+- 暱稱／裝置用全站共用 `pg.nick`／`pg.dev`。其他 localStorage：`cl.m1`、`cl.m2`、`cl.daily`、`cl.streak`、`cl.snd`。
+- `?test` 會關掉 SW 並掛出 `window.__cl` 給瀏覽器實測用。
+- 回覆用繁體中文，簡短。
