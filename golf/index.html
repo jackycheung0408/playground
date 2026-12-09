@@ -67,6 +67,21 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
 .board input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--mut);background:#fff;color:#222}
 .board .rep{font-size:12px;color:var(--mut);padding:0 4px}
 .help{padding-left:1.2em;margin:8px 0 0;font-size:15px}.help li{margin:5px 0}
+#hWind{position:fixed;left:12px;top:max(66px,calc(env(safe-area-inset-top) + 58px));display:flex;align-items:center;gap:8px;padding:5px 10px;pointer-events:none}
+#hWind i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--chip);font-style:normal;font-weight:900;font-size:18px;color:var(--acc2);transition:transform .2s}
+#hWind b{display:block;font-size:15px;line-height:1.1}#hWind small{display:block;font-size:12px;color:var(--mut)}
+#clubs{position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:6px}
+#clubs button{min-width:62px;height:48px;border-radius:14px;background:rgba(255,255,255,.9);font-weight:900;font-size:14px;line-height:1.1;box-shadow:0 4px 14px rgba(43,33,64,.15)}
+#clubs button small{display:block;font-size:11px;font-weight:400;color:var(--mut)}
+#clubs button[aria-pressed=true]{background:var(--acc);color:#fff}#clubs button[aria-pressed=true] small{color:#ffe3ec}
+#hint{bottom:max(72px,calc(env(safe-area-inset-bottom) + 70px))!important;max-width:calc(100% - 24px)!important}
+#cam{bottom:max(14px,env(safe-area-inset-bottom))}
+@media (max-width:420px){#cam button{width:42px}#clubs button{min-width:56px}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.seg button{border-radius:14px;background:var(--chip);padding:8px 4px;font-weight:700;font-size:15px;line-height:1.2}
+.seg button small{display:block;font-size:11px;font-weight:400;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg button[aria-pressed=true] small{color:#ddd}
+.chars button{font-size:26px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -77,8 +92,14 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
  <div class="box" id="hTitle">—<small>—</small></div>
  <div class="box" id="hStroke"><b>0</b><span>桿數</span></div>
 </div>
+<div id="hWind" class="box" hidden aria-live="polite"><i id="wArrow" aria-hidden="true">↑</i><span><b id="wTxt">風 0</b><small id="gTxt">果嶺 中</small></span></div>
+<div id="clubs" hidden role="group" aria-label="選桿">
+ <button data-c="putt" aria-pressed="true">推桿<small>地上滾</small></button>
+ <button data-c="iron" aria-pressed="false">鐵桿<small>低飛</small></button>
+ <button data-c="wedge" aria-pressed="false">挖起桿<small>高拋</small></button>
+</div>
 <div id="pow" aria-hidden="true"><i></i></div>
-<div id="hint" hidden>按住畫面往後拉，放開擊球；拉越長越大力</div>
+<div id="hint" hidden>先選桿，按住畫面往後拉（揮桿幅度＝力道），放開揮桿</div>
 <div id="cam" hidden>
  <button id="cL" aria-label="鏡頭往左轉">↺</button>
  <button id="cAll" aria-label="看全場" aria-pressed="false">⤢</button>
@@ -91,14 +112,20 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
   <h1>糖果高爾夫</h1>
   <p class="sub">3D 迷你高爾夫。按住畫面往後拉、放開擊球，用最少桿進洞。</p>
   <button class="btn main" id="goMain">九洞主線<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
+  <div class="seg" id="diffSel" role="group" aria-label="難度"><button data-d="easy">簡單<small>無風、看得到落點</small></button><button data-d="normal">普通<small>有風、看得到弧線</small></button><button data-d="hard">困難<small>風大、只看方向</small></button></div>
   <button class="btn" id="goRestart" hidden>從第 1 洞重新開始</button>
   <button class="btn alt" id="goDaily">每日一洞<small id="dailyInfo">每天台灣午夜換一洞，和大家比桿數</small></button>
   <button class="btn" id="goBoard">今日排行榜</button>
+  <h3>選角色</h3>
+  <div class="seg chars" id="charSel" role="group" aria-label="角色"><button data-k="bear">🐻<small>小熊阿圓</small></button><button data-k="girl">👧<small>小桃</small></button><button data-k="robot">🤖<small>糖糖機器人</small></button></div>
   <h3>怎麼玩</h3>
   <ul class="help">
-   <li>手指按住任何地方，往<b>反方向</b>拉，像彈弓；放開就擊球。</li>
+   <li>先選桿：<b>推桿</b>貼地滾、<b>鐵桿</b>低飛、<b>挖起桿</b>高拋越過水池和障礙。</li>
+   <li>按住任何地方往<b>反方向</b>拉，角色會跟著後揮；放開就下桿。</li>
+   <li>球在空中會被<b>風</b>吹（左上角看風向）；地上的白箭頭是<b>坡度</b>，球會往箭頭方向跑。</li>
+   <li>果嶺（淺綠圓）有快慢之分；出界或落水罰 1 桿。</li>
    <li>右下角 ↺ ↻ 轉鏡頭，⤢ 看全場；兩指可以轉和縮放。</li>
-   <li>掉進水池罰 1 桿，球回到原位；一洞最多 10 桿。</li>
+   <li>一洞最多 10 桿。每日一洞固定用普通難度。</li>
   </ul>
   <div class="foot"><a href="../">← 回 Playground</a><span id="bestInfo"></span></div>
  </div>
@@ -128,7 +155,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
 <div class="ov" id="board" hidden>
  <div class="card">
   <h2 id="bTitle">今日排行榜</h2>
-  <p class="sub" id="bSub">每天台灣午夜換一洞，桿數少的排前面，同桿比時間。</p>
+  <p class="sub" id="bSub">每天台灣午夜換一洞（普通難度），桿數少的排前面，同桿比時間。</p>
   <ol class="board" id="bList"></ol>
   <button class="btn main" id="bClose">關閉</button>
  </div>
@@ -138,7 +165,11 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
 // ===== 遊戲核心（不碰 DOM；測試會直接拿來跑）=====
 // 座標：x 左右、z 前後（單位約 1 公尺）；h(x,z) 是地面高度。物理是 2.5D：球在地面上滾，高度只影響重力。
 const GC=(()=>{
-const R=.09,CUP=.16,G=9.8,MU=1.3,MU_SAND=4.6,DT=1/180,VMAX=8.5,VSINK=2.3,CELL=.25,MAXSTROKE=10;
+const R=.09,CUP=.16,G=9.8,MU=1.5,MU_SAND=4.6,DT=1/180,VSINK=2.3,CELL=.25,MAXSTROKE=10,KW=.3;
+// 三支桿：推桿貼地滾、鐵桿低飛、挖起桿高拋（loft 是出球仰角，弧度）
+const CLUBS={putt:{name:'推桿',v:7.5,loft:0},iron:{name:'鐵桿',v:11,loft:.42},wedge:{name:'挖起桿',v:9,loft:.95}};
+const GREEN={fast:{name:'快',mu:.7},mid:{name:'中',mu:.95},slow:{name:'慢',mu:1.25}};
+const WINDK={easy:0,normal:1,hard:1.6};
 function hashStr(s){let h=2166136261>>>0;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dayKey(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10)}
@@ -146,22 +177,22 @@ const inR=(list,x,z)=>{for(const r of list)if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3])r
 
 /* ---------- 9 洞主線（原創關卡）---------- */
 const HOLES=[
- {name:'暖身直道',par:2,tee:[1.25,1.2],cup:[.8,10.6],rects:[[0,0,2.5,12]],hills:[[1.25,6,1.1,.18],[1.5,9.4,.7,.1]]},
- {name:'L 型轉角',par:2,tee:[1.25,1.2],cup:[7.75,7.75],rects:[[0,0,2.5,9],[0,6.5,9,9]],segs:[[0,7.5,1.5,9]],hills:[[5,7.75,.9,.1]]},
+ {name:'暖身直道',par:2,tee:[1.25,1.2],cup:[.8,10.6],rects:[[0,0,2.5,12]],hills:[[1.25,6,1.1,.18]],tilts:[[1.25,10.2,1.9,.14,0]],wind:[0,1.2],gs:'mid'},
+ {name:'L 型轉角',par:3,tee:[1.25,1.2],cup:[7.75,7.75],rects:[[0,0,2.5,9],[0,6.5,9,9]],segs:[[0,7.5,1.5,9]],hills:[[5,7.75,.9,.12]],sand:[[8.25,6.5,9,9]],tilts:[[7.4,7.75,1.6,0,.12]],wind:[200,2],gs:'fast'},
  {name:'風車小屋',par:3,tee:[1.5,1.2],cup:[1.5,11.5],rects:[[0,0,3,13]],cut:[[0,6.5,1,7.5],[2,6.5,3,7.5]],
-  movers:[{type:'gate',a:[1,6.5],b:[2,6.5],period:2.6,open:.6}],bumpers:[[.8,9.6,.22],[2.2,9.6,.22]]},
+  movers:[{type:'gate',a:[1,6.5],b:[2,6.5],period:2.6,open:.6}],bumpers:[[.8,9.4,.22],[2.2,9.4,.22]],sand:[[0,10.5,.6,13],[2.4,10.5,3,13]],wind:[270,2.5],gs:'mid'},
  {name:'上坡平台',par:3,tee:[1.5,1.2],cup:[1.5,13],rects:[[0,0,3,15]],
-  zones:[{r:[0,5,3,9],ax:'z',h:[0,.8]},{r:[0,9,3,15],ax:'z',h:[.8,.8]}],bumpers:[[1.5,10.9,.25]],sand:[[.25,14.25,2.75,15]]},
- {name:'左右推牆',par:3,tee:[1.75,1.2],cup:[1.75,12.5],rects:[[0,0,3.5,14]],
-  movers:[{type:'slider',c:[1.75,5],ax:'x',amp:.85,w:1.2,d:.4,period:3},{type:'slider',c:[1.75,9],ax:'x',amp:.85,w:1.2,d:.4,period:2.2,phase:.5}]},
- {name:'雙池塘',par:3,tee:[2,1.5],cup:[5.5,11],rects:[[0,0,8,12]],water:[[0,4.5,5.5,6.5],[2.5,8.5,8,10]],hills:[[6.5,2.5,1.2,.15]]},
- {name:'旋轉門',par:3,tee:[2,1.2],cup:[2,12.5],rects:[[0,0,4,14]],movers:[{type:'spinner',c:[2,7],L:1.6,w:1.3}],bumpers:[[1,10.5,.25],[3,10.5,.25]]},
+  zones:[{r:[0,5,3,9],ax:'z',h:[0,.8]},{r:[0,9,3,15],ax:'z',h:[.8,.8]}],bumpers:[[1.5,10.9,.25]],sand:[[.25,14.25,2.75,15]],tilts:[[1.5,12.8,1.6,-.12,0]],wind:[90,3],gs:'fast'},
+ {name:'小溪推牆',par:3,tee:[1.75,1.2],cup:[1.75,13.5],rects:[[0,0,3.5,15]],water:[[0,5,3.5,6.75]],
+  movers:[{type:'slider',c:[1.75,10],ax:'x',amp:.85,w:1.2,d:.4,period:2.6}],sand:[[0,14.25,3.5,15]],wind:[180,2.5],gs:'slow'},
+ {name:'雙池塘',par:3,tee:[2,1.5],cup:[5.5,11],rects:[[0,0,8,12]],water:[[0,4.5,5.5,6.5],[2.5,8.5,8,10]],hills:[[6.5,2.5,1.2,.15]],tilts:[[5.5,11,1.4,.1,0]],wind:[0,3.5],gs:'mid'},
+ {name:'旋轉門',par:3,tee:[2,1.2],cup:[2,12.5],rects:[[0,0,4,14]],movers:[{type:'spinner',c:[2,7],L:1.6,w:1.3}],bumpers:[[1,10.5,.25],[3,10.5,.25]],sand:[[0,13.25,4,14]],tilts:[[2,12.4,1.7,0,-.12]],wind:[135,3],gs:'fast'},
  {name:'傳送洞',par:3,tee:[1.5,1.2],cup:[6.5,10.5],rects:[[0,0,3,7],[5,0,8,12]],portals:[{a:[1.5,5.8],b:[6.5,1.4],r:.32}],
-  hills:[[6.5,6,1.2,.2]],bumpers:[[.7,3.5,.22]]},
+  hills:[[6.5,6,1.2,.2]],bumpers:[[.7,3.5,.22]],wind:[90,2],gs:'mid'},
  {name:'大魔王',par:4,tee:[1.5,1.2],cup:[9.5,18.5],rects:[[0,0,3,10.5],[0,7.5,11,10.5],[8,7.5,11,20]],
-  zones:[{r:[0,0,3,3],ax:'z',h:[.6,.6]},{r:[0,3,3,6],ax:'z',h:[.6,0]}],
+  zones:[{r:[0,0,3,3],ax:'z',h:[.6,.6]},{r:[0,3,3,6],ax:'z',h:[.6,0]}],water:[[8,12,11,13.25]],
   cut:[[4.5,7.5,5.5,8.5],[4.5,9.5,5.5,10.5]],movers:[{type:'gate',a:[4.5,8.5],b:[4.5,9.5],period:2.4,open:.6},
-  {type:'slider',c:[9.5,14],ax:'x',amp:.75,w:1.2,d:.4,period:2.6}],bumpers:[[9,11.8,.22]],sand:[[8,16,9,17.25]]},
+  {type:'slider',c:[9.5,15.5],ax:'x',amp:.75,w:1.2,d:.4,period:2.6}],sand:[[8,16.75,9,17.75]],tilts:[[9.5,18.6,1.4,.1,0]],wind:[300,3.5],gs:'fast'},
 ];
 
 /* ---------- 每日一洞：用種子拼出一洞 ---------- */
@@ -186,7 +217,7 @@ function genDaily(seed){
   if(len<5.5)continue;const fr=len>=11?[.38,.7]:[.52];for(const f of fr)slots.push({c:[Math.round((a[0]+d[0]*len*f)*2)/2,Math.round((a[1]+d[1]*len*f)*2)/2],d})}
  const used={},names=[];let hard=0,nf=0;
  for(const s of slots){if(nf>0&&r()<.22)continue;
-  let k=pick(['hill','hump','sand','water','bumps','slider','spinner','gate','gate']);if(used[k]&&k!=='hill'&&k!=='bumps')k=pick(['hill','bumps','sand']);used[k]=1;nf++;
+  let k=pick(['hill','hump','sand','water','creek','creek','bumps','slider','spinner','gate']);if(used[k]&&k!=='hill'&&k!=='bumps')k=pick(['hill','bumps','sand']);used[k]=1;nf++;
   const [cx,cz]=s.c,[dx,dz]=s.d,along=dx?'x':'z',px=dz?1:0,pz=dx?1:0,h=W/2,o=pick([-1,1]);
   const rect=(a0,a1,p0,p1)=>{const x0=along==='x'?Math.min(cx+dx*a0,cx+dx*a1):cx+p0,x1=along==='x'?Math.max(cx+dx*a0,cx+dx*a1):cx+p1,z0=along==='z'?Math.min(cz+dz*a0,cz+dz*a1):cz+p0,z1=along==='z'?Math.max(cz+dz*a0,cz+dz*a1):cz+p1;return[x0,z0,x1,z1].map(v=>Math.round(v*4)/4)};
   if(k==='hill'){H.hills.push([cx+px*o*W/5,cz+pz*o*W/5,snap(rr(1.6,2.4))/2,Math.round(rr(.12,.24)*100)/100]);names.push('小山丘')}
@@ -194,6 +225,7 @@ function genDaily(seed){
    const lo=(along==='x'?dx:dz)>0;H.zones.push({r:a,ax:along,h:lo?[0,up]:[up,0]},{r:b,ax:along,h:lo?[up,0]:[0,up]});names.push('拱橋坡')}
   if(k==='sand'){H.sand.push(o>0?rect(-1,1,0,h):rect(-1,1,-h,0));names.push('沙坑')}
   if(k==='water'){const pass=1.25;H.water.push(o>0?rect(-.9,.9,-h+pass,h):rect(-.9,.9,-h,h-pass));hard++;names.push('水池')}
+  if(k==='creek'){H.water.push(rect(-.8,.8,-h,h));hard++;names.push('小溪')}
   if(k==='bumps'){const n=2+Math.floor(r()*2);for(let j=0;j<n;j++)H.bumpers.push([cx+px*(j-(n-1)/2)*(W/(n+.5))+dx*(j%2?.5:-.5),cz+pz*(j-(n-1)/2)*(W/(n+.5))+dz*(j%2?.5:-.5),.22]);names.push('彈珠柱')}
   if(k==='slider'){H.movers.push({type:'slider',c:[cx,cz],ax:dz?'x':'z',amp:Math.max(.3,h-.5-.3),w:dz?1:.4,d:dz?.4:1,period:Math.round(rr(2.2,3.4)*10)/10,phase:Math.round(r()*10)/10});hard++;names.push('推牆')}
   if(k==='spinner'){H.movers.push({type:'spinner',c:[cx,cz],L:h-.35,w:Math.round(rr(.9,1.4)*10)/10*o});hard++;names.push('旋轉門')}
@@ -202,13 +234,17 @@ function genDaily(seed){
    const e=[cx-dx*.5,cz-dz*.5];H.movers.push({type:'gate',a:[e[0]+px*g0,e[1]+pz*g0],b:[e[0]+px*g1,e[1]+pz*g1],period:Math.round(rr(2.3,3.2)*10)/10,open:.6});hard++;names.push('風車')}
  }
  H.par=Math.min(5,(shape==='I'?2:3)+(hard>=2?1:0));
+ H.tilts=[[H.cup[0],H.cup[1],1.6,Math.round(rr(-.13,.13)*100)/100,Math.round(rr(-.13,.13)*100)/100]];
+ H.wind=[Math.round(r()*360),Math.round(rr(.5,4)*10)/10];H.gs=pick(['fast','mid','mid','slow']);
+ H.sand.push(...(r()<.5?[]:[(()=>{const d=dirs[dirs.length-1],c=H.cup,h=W/2;return d[1]?(d[1]>0?[c[0]-h,c[1]+h-.75,c[0]+h,c[1]+h]:[c[0]-h,c[1]-h,c[0]+h,c[1]-h+.75]).map(v=>Math.round(v*4)/4):(d[0]>0?[c[0]+h-.75,c[1]-h,c[0]+h,c[1]+h]:[c[0]-h,c[1]-h,c[0]-h+.75,c[1]+h]).map(v=>Math.round(v*4)/4)})()]));
  const sn={I:'直道',L:'轉角',Z:'Z 字',U:'U 形回頭'}[shape];
  H.name=(names[0]?names[0]+' ':'')+sn;H.shape=shape;
  return H}
 
 /* ---------- 建立球場（牆壁、格子）---------- */
-function build(H){
- const L={H,cup:H.cup,tee:H.tee,par:H.par,movers:H.movers||[],bumpers:H.bumpers||[],portals:H.portals||[],water:H.water||[],sand:H.sand||[],zones:H.zones||[],hills:H.hills||[],cuts:H.cut||[],segs:[]};
+function build(H,diff){
+ const wk=WINDK[diff||'normal'],wa=(H.wind?H.wind[0]:0)*Math.PI/180,ws=(H.wind?H.wind[1]:0)*wk;
+ const L={H,diff:diff||'normal',wind:{a:wa,s:ws,x:Math.cos(wa)*ws,z:Math.sin(wa)*ws},gs:H.gs||'mid',green:H.green||[H.cup[0],H.cup[1],1.8],tilts:H.tilts||[],cup:H.cup,tee:H.tee,par:H.par,movers:H.movers||[],bumpers:H.bumpers||[],portals:H.portals||[],water:H.water||[],sand:H.sand||[],zones:H.zones||[],hills:H.hills||[],cuts:H.cut||[],segs:[]};
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of H.rects){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[2]);z1=Math.max(z1,q[3])}
  L.bb=[x0,z0,x1,z1];L.gx=x0-CELL;L.gz=z0-CELL;L.nx=Math.round((x1-x0)/CELL)+2;L.nz=Math.round((z1-z0)/CELL)+2;
  const nx=L.nx,nz=L.nz,ins=new Uint8Array(nx*nz);
@@ -222,13 +258,18 @@ function build(H){
    if(cur&&(n!==cur.n)){add(L.gx+i*CELL,cur.z,L.gx+i*CELL,L.gz+j*CELL,cur.n,0);cur=null}
    if(n&&!cur)cur={z:L.gz+j*CELL,n}}}
  for(const s of H.segs||[])add(s[0],s[1],s[2],s[3],0,0);
+ // 牆高：一般圍牆 0.2；外側是擋塊 0.45；風車小屋 1.1（飛得夠高就能越過）
+ const gates=L.movers.filter(m=>m.type==='gate'),houseCut=c=>gates.some(m=>[m.a,m.b].some(p=>p[0]>=c[0]-.01&&p[0]<=c[2]+.01&&p[1]>=c[1]-.15&&p[1]<=c[3]+.15));L.houseCut=houseCut;
+ for(const s of L.segs){const mx=(s.ax+s.bx)/2+s.nx*.05,mz=(s.az+s.bz)/2+s.nz*.05,c=s.nx||s.nz?inR(L.cuts,mx,mz):null;s.top=c?(houseCut(c)?1.1:.45):.2}
  for(const s of L.segs){s.x0=Math.min(s.ax,s.bx)-R-.05;s.x1=Math.max(s.ax,s.bx)+R+.05;s.z0=Math.min(s.az,s.bz)-R-.05;s.z1=Math.max(s.az,s.bz)+R+.05}
  return L}
 function inside(L,x,z){const i=Math.floor((x-L.gx)/CELL),j=Math.floor((z-L.gz)/CELL);return i>=0&&j>=0&&i<L.nx&&j<L.nz&&!!L.ins[j*L.nx+i]}
 function height(L,x,z){let h=0;for(const q of L.zones){const r=q.r;if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3]){const f=q.ax==='x'?(x-r[0])/(r[2]-r[0]):(z-r[1])/(r[3]-r[1]);h=q.h[0]+(q.h[1]-q.h[0])*f}}
- for(const k of L.hills){const d=Math.hypot(x-k[0],z-k[1]);if(d<k[2])h+=k[3]*(1+Math.cos(Math.PI*d/k[2]))/2}return h}
-function grad(L,x,z){let gx=0,gz=0;for(const q of L.zones){const r=q.r;if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3]){gx=0;gz=0;if(q.ax==='x')gx=(q.h[1]-q.h[0])/(r[2]-r[0]);else gz=(q.h[1]-q.h[0])/(r[3]-r[1])}}
- for(const k of L.hills){const dx=x-k[0],dz=z-k[1],d=Math.hypot(dx,dz);if(d<k[2]&&d>1e-6){const s=-k[3]*Math.PI/(2*k[2])*Math.sin(Math.PI*d/k[2]);gx+=s*dx/d;gz+=s*dz/d}}return[gx,gz]}
+ for(const k of L.hills){const d=Math.hypot(x-k[0],z-k[1]);if(d<k[2])h+=k[3]*(1+Math.cos(Math.PI*d/k[2]))/2}
+ for(const k of L.tilts){const d=Math.hypot(x-k[0],z-k[1]);if(d<k[2])h+=(k[3]*(x-k[0])+k[4]*(z-k[1]))*(1+Math.cos(Math.PI*d/k[2]))/2}return h}
+function grad(L,x,z){const e=.02;return[(height(L,x+e,z)-height(L,x-e,z))/(2*e),(height(L,x,z+e)-height(L,x,z-e))/(2*e)]}
+function friction(L,x,z){if(inR(L.sand,x,z))return MU_SAND;const g=L.green;if(Math.hypot(x-g[0],z-g[1])<g[2])return GREEN[L.gs].mu;return MU}
+const onGreen=(L,x,z)=>Math.hypot(x-L.green[0],z-L.green[1])<L.green[2];
 
 /* ---------- 機關 ---------- */
 function mover(m,t){const ph=m.phase||0;
@@ -242,20 +283,43 @@ function hit(b,qx,qz,vox,voz,e,rad){let dx=b.x-qx,dz=b.z-qz,d=Math.hypot(dx,dz);
  const nx=dx/d,nz=dz/d;b.x=qx+nx*(rad+1e-4);b.z=qz+nz*(rad+1e-4);
  const rvx=b.vx-vox,rvz=b.vz-voz,vn=rvx*nx+rvz*nz;if(vn<0){b.vx-=(1+e)*vn*nx;b.vz-=(1+e)*vn*nz;return-vn}return 1e-4}
 
-/* ---------- 一步物理（DT 秒）。回傳事件：sink／water／rest／wall／bump／move／portal ---------- */
-function newSim(L){return{L,t:0,b:{x:L.tee[0],z:L.tee[1],vx:0,vz:0},cool:0,imp:0}}
-function shoot(S,ang,p){p=Math.max(0,Math.min(1,p));const v=VMAX*Math.pow(p,1.15);S.b.vx=Math.cos(ang)*v;S.b.vz=Math.sin(ang)*v}
+/* ---------- 一步物理（DT 秒）。回傳事件：sink／water／ob／rest／land／wall／bump／move／portal ---------- */
+// 球：x,z 平面位置；air 時 y 是離地高度（絕對高度）、vy 垂直速度。風只在空中有作用。
+function newSim(L){return{L,t:0,b:{x:L.tee[0],z:L.tee[1],y:height(L,L.tee[0],L.tee[1]),vx:0,vz:0,vy:0,air:false},cool:0,imp:0}}
+function shoot(S,ang,p,club){p=Math.max(0,Math.min(1,p));const c=CLUBS[club||'putt'],v=c.v*Math.pow(p,1.15),b=S.b;
+ b.vx=Math.cos(ang)*v*Math.cos(c.loft);b.vz=Math.sin(ang)*v*Math.cos(c.loft);b.vy=v*Math.sin(c.loft);b.y=height(S.L,b.x,b.z);b.air=c.loft>0&&v>.3}
+function wallHits(S,b,air,gh){let ev=null;const L=S.L;
+ for(const w of L.segs){if(b.x<w.x0||b.x>w.x1||b.z<w.z0||b.z>w.z1)continue;if(air&&b.y-gh>w.top+R)continue;const q=closest(b.x,b.z,w.ax,w.az,w.bx,w.bz),i=hit(b,q[0],q[1],0,0,.72,R);if(i>S.imp){S.imp=i;ev='wall'}}
+ return ev}
 function step(S){const L=S.L,b=S.b;S.t+=DT;let ev=null;S.imp=0;const px=b.x,pz=b.z;
- const g=grad(L,b.x,b.z),mu=inR(L.sand,b.x,b.z)?MU_SAND:MU;
+ if(b.air){// ---- 飛行 ----
+  b.vy-=G*DT;b.vx+=L.wind.x*KW*DT;b.vz+=L.wind.z*KW*DT;b.x+=b.vx*DT;b.z+=b.vz*DT;b.y+=b.vy*DT;
+  const gh=height(L,b.x,b.z),ins=inside(L,b.x,b.z);
+  if(ins||b.y-gh<1.2){ev=wallHits(S,b,true,gh);
+   const low=b.y-gh<.32;if(low){for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,.9,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}}
+   for(const m of L.movers){const st=mover(m,S.t);
+    if(m.type==='gate'&&st.closed&&b.y-gh<1.1){const q=closest(b.x,b.z,m.a[0],m.a[1],m.b[0],m.b[1]);if(hit(b,q[0],q[1],0,0,.4,R+.04)>0)ev='wall'}
+    if(low&&m.type==='slider'){const qx=Math.max(st.x-st.hw,Math.min(st.x+st.hw,b.x)),qz=Math.max(st.z-st.hd,Math.min(st.z+st.hd,b.z));if(hit(b,qx,qz,st.vx,st.vz,.5,R)>0)ev='wall'}
+    if(low&&m.type==='spinner'){const an=st.ang,ux=Math.cos(an)*m.L,uz=Math.sin(an)*m.L,q=closest(b.x,b.z,m.c[0]-ux,m.c[1]-uz,m.c[0]+ux,m.c[1]+uz);if(hit(b,q[0],q[1],0,0,.5,R+.05)>0)ev='wall'}}}
+  const gh2=height(L,b.x,b.z);
+  if(b.y<=gh2){// 落地
+   if(!inside(L,b.x,b.z))return'ob';if(inR(L.water,b.x,b.z))return'water';
+   const hs=Math.hypot(b.vx,b.vz);if(Math.hypot(b.x-L.cup[0],b.z-L.cup[1])<CUP&&hs<VSINK*1.5)return'sink';
+   b.y=gh2;if(inR(L.sand,b.x,b.z)){b.vy=0;b.vx*=.12;b.vz*=.12;b.air=false}
+   else{b.vy=-b.vy*.38;const k=onGreen(L,b.x,b.z)?.78:.66;b.vx*=k;b.vz*=k;if(b.vy<1.1){b.vy=0;b.air=false}}
+   return'land'}
+  return ev||'fly'}
+ // ---- 地面滾動 ----
+ const g=grad(L,b.x,b.z),mu=friction(L,b.x,b.z);
  b.vx-=G*g[0]*DT;b.vz-=G*g[1]*DT;let s=Math.hypot(b.vx,b.vz);
  if(s>0){const ns=Math.max(0,s-(mu+s*.12)*DT);b.vx*=ns/s;b.vz*=ns/s;s=ns}
- b.x+=b.vx*DT;b.z+=b.vz*DT;
+ b.x+=b.vx*DT;b.z+=b.vz*DT;b.y=height(L,b.x,b.z);
  // 洞：夠慢就進；太快會在洞口被拉偏
  const cx=b.x-L.cup[0],cz=b.z-L.cup[1],cd=Math.hypot(cx,cz);
  if(cd<CUP){if(s<VSINK||(cd<CUP*.5&&s<VSINK*1.6))return'sink';b.vx-=cx/cd*9*DT;b.vz-=cz/cd*9*DT}
  else if(cd<CUP+.06&&s<1.2){b.vx-=cx/cd*2.2*DT;b.vz-=cz/cd*2.2*DT}
  if(inR(L.water,b.x,b.z))return'water';
- for(const w of L.segs){if(b.x<w.x0||b.x>w.x1||b.z<w.z0||b.z>w.z1)continue;const q=closest(b.x,b.z,w.ax,w.az,w.bx,w.bz),i=hit(b,q[0],q[1],0,0,.72,R);if(i>S.imp){S.imp=i;ev='wall'}}
+ ev=wallHits(S,b,false,0);
  for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,1.05,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}
  for(const m of L.movers){const st=mover(m,S.t);let i=0;
   if(m.type==='slider'){let qx=Math.max(st.x-st.hw,Math.min(st.x+st.hw,b.x)),qz=Math.max(st.z-st.hd,Math.min(st.z+st.hd,b.z));
@@ -272,13 +336,14 @@ function step(S){const L=S.L,b=S.b;S.t+=DT;let ev=null;S.imp=0;const px=b.x,pz=b
  s=Math.hypot(b.vx,b.vz);
  if(s<.05){const gm=G*Math.hypot(g[0],g[1]);if(gm<mu){b.vx=b.vz=0;return'rest'}}
  return ev||'move'}
-function simShot(L,x,z,t,ang,p,maxT=25){const S={L,t,b:{x,z,vx:0,vz:0},cool:0,imp:0};shoot(S,ang,p);const n=Math.round(maxT/DT);
- for(let i=0;i<n;i++){const e=step(S);if(e==='sink')return{res:'sink',x:L.cup[0],z:L.cup[1],t:S.t};if(e==='water')return{res:'water',x,z,t:S.t};if(e==='rest')return{res:'stop',x:S.b.x,z:S.b.z,t:S.t}}
+function simShot(L,x,z,t,ang,p,club,maxT=25,trace){const S={L,t,b:{x,z,y:height(L,x,z),vx:0,vz:0,vy:0,air:false},cool:0,imp:0};shoot(S,ang,p,club);const n=Math.round(maxT/DT);
+ for(let i=0;i<n;i++){const e=step(S);if(trace&&i%6===0)trace.push([S.b.x,S.b.air?S.b.y:height(L,S.b.x,S.b.z),S.b.z]);
+  if(e==='sink')return{res:'sink',x:L.cup[0],z:L.cup[1],t:S.t};if(e==='water'||e==='ob')return{res:e,x,z,t:S.t};if(e==='rest')return{res:'stop',x:S.b.x,z:S.b.z,t:S.t}}
  return{res:'stop',x:S.b.x,z:S.b.z,t:S.t}}
 
 /* ---------- 走到洞的距離（繞牆、可走傳送門；鏡頭和機器人用）---------- */
 function distField(L){const nx=L.nx,nz=L.nz,D=new Float64Array(nx*nz).fill(1e9),ok=new Uint8Array(nx*nz);
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;ok[k]=L.ins[k]&&!inR(L.water,L.gx+(i+.5)*CELL,L.gz+(j+.5)*CELL)?1:0}
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;ok[k]=L.ins[k]?(inR(L.water,L.gx+(i+.5)*CELL,L.gz+(j+.5)*CELL)?3:1):0}
  const cell=(x,z)=>Math.floor((z-L.gz)/CELL)*nx+Math.floor((x-L.gx)/CELL),q=[];
  const c0=cell(L.cup[0],L.cup[1]);D[c0]=0;q.push(c0);
  const portIn={};for(const p of L.portals){const e=cell(p.b[0],p.b[1]);(portIn[e]=portIn[e]||[]).push(cell(p.a[0],p.a[1]))}
@@ -288,11 +353,11 @@ function distField(L){const nx=L.nx,nz=L.nz,D=new Float64Array(nx*nz).fill(1e9),
  while(heap.length){let bi=0;for(let k=1;k<heap.length;k++)if(heap[k][0]<heap[bi][0])bi=k;const[d,c]=heap[bi];heap[bi]=heap[heap.length-1];heap.pop();if(d>D[c])continue;
   const ci=c%nx,cj=(c-ci)/nx;
   for(const[di,dj,w]of nb){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=nx||j>=nz)continue;const k=j*nx+i;if(!ok[k])continue;if(di&&dj&&(!ok[cj*nx+i]||!ok[j*nx+ci]))continue;
-   const nd=d+w*CELL;if(nd<D[k]){D[k]=nd;heap.push([nd,k])}}
+   const nd=d+w*CELL*ok[k];if(nd<D[k]){D[k]=nd;heap.push([nd,k])}}
   if(portIn[c])for(const k of portIn[c])if(d<D[k]){D[k]=d;heap.push([d,k])}}
  return{D,at:(x,z)=>{const i=Math.floor((x-L.gx)/CELL),j=Math.floor((z-L.gz)/CELL);return i<0||j<0||i>=nx||j>=nz?1e9:D[j*nx+i]}}}
 
-return{R,CUP,DT,VMAX,VSINK,CELL,MAXSTROKE,HOLES,hashStr,rng,dayKey,genDaily,build,inside,height,grad,mover,newSim,shoot,step,simShot,distField,inR};
+return{CLUBS,GREEN,WINDK,onGreen,friction,R,CUP,DT,VSINK,CELL,MAXSTROKE,HOLES,hashStr,rng,dayKey,genDaily,build,inside,height,grad,mover,newSim,shoot,step,simShot,distField,inR};
 })();
 </script>
 <script>
@@ -300,7 +365,7 @@ return{R,CUP,DT,VMAX,VSINK,CELL,MAXSTROKE,HOLES,hashStr,rng,dayKey,genDaily,buil
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const twNow=()=>new Date(Date.now()+8*3600e3);
-const PAL={grass:[0x86d993,0x7acf88],sand:0xf5dca0,wallTop:0xffd6e3,wall:0xff8fb1,block:0xb9a6ff,water:0x5ec8f0,bump:0xffd166,slider:0x4cc9f0,spin:0xf72585,house:0xffe3a3,roof:0xef476f,base:0xfde8f1};
+const PAL={green:0xb5f0a8,grass:[0x86d993,0x7acf88],sand:0xf5dca0,wallTop:0xffd6e3,wall:0xff8fb1,block:0xb9a6ff,water:0x5ec8f0,bump:0xffd166,slider:0x4cc9f0,spin:0xf72585,house:0xffe3a3,roof:0xef476f,base:0xfde8f1};
 
 /* ---------- 音效（WebAudio 合成） ---------- */
 let AC=null;function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
@@ -318,15 +383,15 @@ scene.add(new THREE.HemisphereLight(0xffffff,0xd8c8ff,.6));
 const sun=new THREE.DirectionalLight(0xffffff,.75);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;scene.add(sun,sun.target);
 const base=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:PAL.base}));base.rotation.x=-Math.PI/2;base.position.y=-.36;base.receiveShadow=true;scene.add(base);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(GC.R,20,14),new THREE.MeshLambertMaterial({color:0xffffff}));ball.castShadow=true;scene.add(ball);
-const aimG=new THREE.Group(),dotM=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<14;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),dotM);aimG.add(d)}aimG.visible=false;scene.add(aimG);
+const aimG=new THREE.Group(),dotM=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<36;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),dotM);aimG.add(d)}aimG.visible=false;scene.add(aimG);
 function resize(){const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 
 /* 把四邊形、方塊加進一個大幾何（低多邊形、平面陰影） */
 function Geo(){const p=[],c=[];const col=new THREE.Color();
  return{tri(a,b,d,k){col.set(k);for(const v of[a,b,d]){p.push(v[0],v[1],v[2]);c.push(col.r,col.g,col.b)}},
   quad(a,b,d,e,k){this.tri(a,b,d,k);this.tri(a,d,e,k)},
-  mesh(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
-   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;m.receiveShadow=true;return m}}}
+  mesh(mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
+   const m=new THREE.Mesh(g,mat||new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=!mat;m.receiveShadow=true;return m}}}
 const box=(w,h,d,color)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.castShadow=true;m.receiveShadow=true;return m};
 
 let course=null,dyn=[],flag=null;
@@ -336,8 +401,15 @@ function buildCourse(L){
  // 草地（每格兩個三角形；沙坑換色；水池挖掉）
  const g=Geo();
  for(let j=0;j<L.nz;j++)for(let i=0;i<L.nx;i++){if(!L.ins[j*L.nx+i])continue;const x=L.gx+i*C,z=L.gz+j*C,cx=x+C/2,cz=z+C/2;if(GC.inR(L.water,cx,cz))continue;
-  const k=GC.inR(L.sand,cx,cz)?PAL.sand:PAL.grass[Math.floor(cz/1.0)&1];
+  const hc=H(cx,cz),k=new THREE.Color(GC.inR(L.sand,cx,cz)?PAL.sand:GC.onGreen(L,cx,cz)?PAL.green:PAL.grass[Math.floor(cz/1.0)&1]);
+  if(!GC.inR(L.sand,cx,cz)){const band=Math.floor(hc/.04);k.offsetHSL(0,0,(band&1?-.045:0)+Math.max(-.12,Math.min(.12,hc*.12)))}// 等高線：每 4 公分一條色帶
   const v=(a,b)=>[a,H(a,b),b];g.quad(v(x,z),v(x,z+C),v(x+C,z+C),v(x+C,z),k)}
+ // 坡度箭頭：往下坡方向，越陡越長
+ const ag=Geo();for(let z=L.bb[1]+.5;z<L.bb[3];z+=.75)for(let x=L.bb[0]+.5;x<L.bb[2];x+=.75){if(!GC.inside(L,x,z)||GC.inR(L.water,x,z)||Math.hypot(x-L.cup[0],z-L.cup[1])<.4)continue;
+  const gr=GC.grad(L,x,z),m=Math.hypot(gr[0],gr[1]);if(m<.025)continue;const ux=-gr[0]/m,uz=-gr[1]/m,px=-uz,pz=ux,sz=.12+Math.min(.22,m*1.1),y=(a,b)=>H(a,b)+.012;
+  const tip=[x+ux*sz,0,z+uz*sz],l=[x-ux*sz*.6+px*sz*.55,0,z-uz*sz*.6+pz*sz*.55],r=[x-ux*sz*.6-px*sz*.55,0,z-uz*sz*.6-pz*sz*.55],mid=[x-ux*sz*.2,0,z-uz*sz*.2];
+  for(const q of[tip,l,r,mid])q[1]=y(q[0],q[2]);ag.tri(tip,l,mid,0xffffff);ag.tri(tip,mid,r,0xffffff)}
+ course.add(ag.mesh(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false})));
  // 圍牆：沿著邊界、跟著地形高低
  const T=.14,top=.2,bot=-.36;
  for(const s of L.segs){const len=Math.hypot(s.bx-s.ax,s.bz-s.az),ux=(s.bx-s.ax)/len,uz=(s.bz-s.az)/len;
@@ -380,6 +452,11 @@ function buildCourse(L){
  flag=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.1,6),new THREE.MeshLambertMaterial({color:0xffffff}));pole.position.y=.55;flag.add(pole);
  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.42,-.12);sh.lineTo(0,-.26);const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:PAL.roof,side:THREE.DoubleSide}));fl.position.y=1.1;flag.add(fl);flag.userData.cloth=fl;
  flag.position.set(L.cup[0],ch,L.cup[1]);flag.traverse(o=>o.castShadow=true);course.add(flag);
+ {const w=L.wind,sock=new THREE.Group();let px=L.tee[0]-2,pz=L.tee[1],bs=-9;const tdx=L.cup[0]-L.tee[0],tdz=L.cup[1]-L.tee[1],tl=Math.hypot(tdx,tdz);for(let k=0;k<24;k++){const an=k*Math.PI/12;for(const rr of[1.9,2.6]){const x=L.tee[0]+Math.cos(an)*rr,z=L.tee[1]+Math.sin(an)*rr;let ok=true;for(let j=0;j<8;j++)if(GC.inside(L,x+Math.cos(j*.785)*.45,z+Math.sin(j*.785)*.45))ok=false;const sc=(Math.cos(an)*tdx+Math.sin(an)*tdz)/tl;if(ok&&sc>bs){bs=sc;px=x;pz=z}}}
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.0,6),new THREE.MeshLambertMaterial({color:0xffffff}));pole.position.y=.5;sock.add(pole);
+  const cone=new THREE.Mesh(new THREE.CylinderGeometry(.03,.09,.42,10,1,true),new THREE.MeshLambertMaterial({color:0xff7a00,side:THREE.DoubleSide}));cone.rotation.z=Math.PI/2;cone.position.x=.21;
+  const arm=new THREE.Group();arm.add(cone);arm.position.y=.95;arm.rotation.y=-w.a;arm.rotation.z=-(1-Math.min(1,w.s/4))*1.2;sock.add(arm);
+  sock.scale.setScalar(1.1);sock.position.set(px,-.36,pz);sock.traverse(o=>o.castShadow=true);course.add(sock)}
  const tee=new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),new THREE.MeshLambertMaterial({color:0x5fbf72}));tee.rotation.x=-Math.PI/2;tee.position.set(L.tee[0],H(L.tee[0],L.tee[1])+.004,L.tee[1]);course.add(tee);
  // 裝飾：球場外圍的樹和石頭（固定種子）
  const r=GC.rng(GC.hashStr(L.H.name+L.cup.join())),bb=L.bb,near=(x,z)=>{for(let a=0;a<8;a++)if(GC.inside(L,x+Math.cos(a*.785)*.9,z+Math.sin(a*.785)*.9))return true;return false};
@@ -394,12 +471,50 @@ function updateDyn(t,now){for(const d of dyn){if(d.spin){d.spin.rotation.z=now*.
  if(d.m.type==='slider')d.o.position.set(st.x,d.h+.15,st.z);if(d.m.type==='spinner')d.o.rotation.y=-st.ang;if(d.m.type==='gate')d.o.rotation.z=st.blade}
  if(flag)flag.userData.cloth.rotation.y=Math.sin(now*.004)*.35}
 
+/* ---------- 玩家角色＋球桿（原創造型，揮桿：後拉→下桿→送桿）---------- */
+const CHARS={bear:'小熊阿圓',girl:'小桃',robot:'糖糖機器人'},STAND=.42;
+let charKind=ls.get('golf.char','bear');if(!CHARS[charKind])charKind='bear';
+let hero=null,pivot=null,clubG=null,phi=0,phiT=0,swing=null;
+function makeHero(kind){if(hero){scene.remove(hero);hero.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ hero=new THREE.Group();const M=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+ const add=(geo,c,x,y,z,p=hero)=>{const m=new THREE.Mesh(geo,M(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m};
+ let arm=0xffffff;
+ if(kind==='bear'){const fur=0xc68b59;arm=fur;add(new THREE.IcosahedronGeometry(.19,1),fur,0,.3,0).scale.set(1,1.15,.9);add(new THREE.IcosahedronGeometry(.15,1),fur,0,.6,0);
+  for(const sx of[-1,1]){add(new THREE.SphereGeometry(.05,8,6),fur,sx*.1,.73,0);add(new THREE.CylinderGeometry(.045,.05,.14,8),fur,sx*.08,.07,0);add(new THREE.SphereGeometry(.015,6,4),0x2b2140,sx*.05,.63,.13)}
+  add(new THREE.SphereGeometry(.055,8,6),0xf3d6b5,0,.57,.12);add(new THREE.SphereGeometry(.02,6,4),0x2b2140,0,.59,.17);
+  add(new THREE.CylinderGeometry(.14,.15,.05,12),0xff5d8f,0,.71,0);add(new THREE.BoxGeometry(.2,.015,.13),0xff5d8f,0,.695,.14)}
+ if(kind==='girl'){const skin=0xffd9c0;arm=skin;add(new THREE.ConeGeometry(.2,.26,10),0xff8fb1,0,.24,0);add(new THREE.CylinderGeometry(.1,.13,.2,10),0xffffff,0,.44,0);
+  add(new THREE.IcosahedronGeometry(.13,1),skin,0,.66,0);const hair=add(new THREE.SphereGeometry(.14,10,8,0,Math.PI*2,0,Math.PI*.55),0x5a3a2e,0,.68,-.01);hair.rotation.x=-.25;
+  add(new THREE.SphereGeometry(.07,8,6),0x5a3a2e,0,.66,-.15);add(new THREE.SphereGeometry(.035,6,4),0xff5d8f,0,.72,-.12);
+  for(const sx of[-1,1]){add(new THREE.CylinderGeometry(.03,.03,.14,6),skin,sx*.06,.07,0);add(new THREE.SphereGeometry(.014,6,4),0x2b2140,sx*.045,.67,.12)}
+  add(new THREE.BoxGeometry(.22,.015,.12),0x7c5cff,0,.76,.1)}
+ if(kind==='robot'){arm=0xb9a6ff;add(new THREE.BoxGeometry(.3,.28,.22),0x7c5cff,0,.32,0);add(new THREE.BoxGeometry(.24,.2,.2),0x4cc9f0,0,.6,0);
+  for(const sx of[-1,1]){add(new THREE.BoxGeometry(.05,.03,.01),0xffffff,sx*.055,.62,.105);add(new THREE.BoxGeometry(.08,.16,.1),0x9aa0b5,sx*.08,.08,0)}
+  add(new THREE.CylinderGeometry(.01,.01,.12,6),0x9aa0b5,0,.76,0);add(new THREE.SphereGeometry(.035,8,6),0xffd166,0,.83,0);add(new THREE.BoxGeometry(.18,.06,.01),0xff5d8f,0,.33,.115)}
+ // 揮桿：肩膀為軸，在斜的揮桿平面上轉；球桿從肩膀伸到球
+ pivot=new THREE.Group();pivot.position.set(0,.47,.03);hero.add(pivot);
+ const rig=new THREE.Group(),len=Math.hypot(.47-GC.R*.4,STAND-.03);pivot.rotation.x=-Math.atan2(STAND-.03,.47-GC.R*.4);pivot.add(rig);// 揮桿平面＝球桿＋目標線所在的斜面
+ const armM=add(new THREE.CylinderGeometry(.035,.035,.2,6),arm,0,-.1,0,rig);
+ add(new THREE.CylinderGeometry(.008,.008,len-.15,6),0xcfd3dc,0,-.15-(len-.15)/2,0,rig);add(new THREE.CylinderGeometry(.014,.014,.08,6),0x2b2140,0,-.2,0,rig);
+ clubG=new THREE.Group();clubG.position.y=-len+.02;rig.add(clubG);setClubHead();scene.add(hero)}
+function setClubHead(){if(!clubG)return;while(clubG.children.length)clubG.remove(clubG.children[0]);const m=new THREE.MeshLambertMaterial({color:club==='putt'?0x9aa0b5:0xe6e9f0,flatShading:true});
+ const h=new THREE.Mesh(club==='putt'?new THREE.BoxGeometry(.14,.035,.05):new THREE.BoxGeometry(.11,.06,.018),m);h.castShadow=true;if(club==='iron')h.rotation.x=.35;if(club==='wedge'){h.rotation.x=.85;h.scale.set(1,1.3,1)}h.position.x=.04;clubG.add(h)}
+function placeHero(ang){if(!hero)return;const dx=Math.cos(ang),dz=Math.sin(ang),nx=-dz,nz=dx,x=S.b.x-nx*STAND,z=S.b.z-nz*STAND;hero.position.set(x,GC.height(L,S.b.x,S.b.z),z);hero.rotation.y=Math.atan2(nx,nz);hero.visible=true}
+const backMax=()=>club==='putt'?1.0:2.8,followMax=()=>club==='putt'?.8:2.3;
+function updateHero(dt){if(!hero||!L)return;
+ if(swing){swing.t+=dt;const T=swing.t;
+  if(T<.16){const k=T/.16;phi=swing.from*(1-k*k)}else{if(!swing.hit){swing.hit=true;doShot(swing.ang,swing.p)}const k=Math.min(1,(T-.16)/.32);phi=followMax()*Math.sin(k*Math.PI/2)*(.5+swing.p*.5)}
+  if(T>1.2)swing=null}
+ else{phi+=(phiT-phi)*(1-Math.exp(-dt*14))}
+ if(pivot){pivot.rotation.z=phi;hero.children[0]&&(hero.children[0].rotation.y=phi*.25)}}
+
 /* ---------- 遊戲狀態 ---------- */
+let club='putt',diff=ls.get('golf.diff','normal');if(!GC.WINDK[diff])diff='normal';
 let mode='',holeIx=0,L=null,S=null,F=null,strokes=0,state='idle',shotFrom=null,rollT=0,t0=0,tStart=0,sinkT=0,run=ls.get('golf.run',null),dailyH=null;
-function loadHole(H){L=GC.build(H);S=GC.newSim(L);F=GC.distField(L);strokes=0;state='aim';shotFrom=null;tStart=0;buildCourse(L);
- camYaw=bestYaw();camYawT=camYaw;calcOvYaw();overview=true;introT=1.8;$('#cAll').setAttribute('aria-pressed','false');camD=5;snapCam=true;
- $('#hud').hidden=$('#cam').hidden=false;$('#hint').hidden=false;$('#hint').style.opacity=1;hud();ball.scale.setScalar(1);ball.visible=true}
-function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`每日一洞 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
+function loadHole(H){L=GC.build(H,mode==='daily'?'normal':diff);S=GC.newSim(L);F=GC.distField(L);strokes=0;state='aim';shotFrom=null;tStart=0;buildCourse(L);
+ setClub('putt');swing=null;phi=phiT=0;if(!hero)makeHero(charKind);camYaw=bestYaw();camYawT=camYaw;placeHero(camYaw);windHud();calcOvYaw();overview=true;introT=1.8;$('#cAll').setAttribute('aria-pressed','false');camD=5;snapCam=true;
+ $('#hud').hidden=$('#cam').hidden=$('#clubs').hidden=$('#hWind').hidden=false;$('#hint').hidden=false;$('#hint').style.opacity=1;hud();ball.scale.setScalar(1);ball.visible=true}
+function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`每日一洞 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='main'?` · ${({easy:'簡單',normal:'普通',hard:'困難'})[L.diff]}`:'')+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
 const sumTo=n=>{let a=0,p=0;for(let i=0;i<n;i++){if(run.scores[i]==null)continue;a+=run.scores[i];p+=GC.HOLES[i].par}return a-p};
 const fmtDiff=d=>d===0?'平標準桿':d>0?'+'+d:''+d;
 const nameOf=(n,par)=>n===1?'一桿進洞！':n-par<=-3?'信天翁！':n-par===-2?'老鷹！':n-par===-1?'小鳥！':n===par?'平標準桿':n-par===1?'柏忌':n-par===2?'雙柏忌':'加油！';
@@ -408,17 +523,17 @@ let toastT=0;function toast(a,b=''){const el=$('#toast');el.textContent=a;if(b){
 function startMain(fresh){mode='main';if(fresh||!run||run.done)run={h:0,scores:[]};holeIx=run.h;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])}
 function startDaily(){mode='daily';dailyH=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));hideAll();loadHole(dailyH)}
 function hideAll(){for(const id of['home','card','dres','board'])$('#'+id).hidden=true}
-function goHome(){hideAll();state='idle';$('#hud').hidden=$('#cam').hidden=$('#hint').hidden=true;homeInfo();$('#home').hidden=false}
+function goHome(){hideAll();state='idle';$('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;if(hero)hero.visible=false;homeInfo();$('#home').hidden=false}
 
 function finishHole(n,picked){state='done';const par=L.par;
- if(mode==='main'){run.scores[holeIx]=n;run.h=holeIx+1;if(run.h>=9){run.done=true;const tot=run.scores.reduce((a,b)=>a+b,0),best=ls.get('golf.best',0);if(!best||tot<best)ls.set('golf.best',tot);run.newBest=!best||tot<best}ls.set('golf.run',run);showCard(n,par,picked)}
+ if(mode==='main'){run.scores[holeIx]=n;run.h=holeIx+1;if(run.h>=9){run.done=true;const tot=run.scores.reduce((a,b)=>a+b,0),bb=bests(),best=bb[diff];if(!best||tot<best){bb[diff]=tot;ls.set('golf.best',bb)}run.newBest=!best||tot<best}ls.set('golf.run',run);showCard(n,par,picked)}
  else showDaily(n,par,picked)}
 function showCard(n,par,picked){const last=holeIx>=8;$('#cTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#cBig').textContent=n;$('#cSub').textContent=`桿 · 第 ${holeIx+1} 洞 標準桿 ${par}`;
  const t=$('#cTable');let h='<tr><th>洞</th>',p='<tr><th>標準</th>',y='<tr><th>你</th>';
  GC.HOLES.forEach((H,i)=>{const s=run.scores[i],c=i===holeIx?' class="cur"':'';h+=`<th>${i+1}</th>`;p+=`<td>${H.par}</td>`;y+=`<td${c}><span class="${s==null?'':s<H.par?'u':s>H.par?'o':''}">${s??'·'}</span></td>`});
  const tot=run.scores.reduce((a,b)=>a+(b||0),0),tp=GC.HOLES.reduce((a,H,i)=>a+(run.scores[i]!=null?H.par:0),0);
  t.innerHTML=h+'<th>計</th></tr>'+p+`<td>${GC.HOLES.reduce((a,H)=>a+H.par,0)}</td></tr>`+y+`<td><b>${tot}</b></td></tr>`;
- if(last){$('#cTitle').textContent=`九洞完成！${run.newBest?'🏆 新紀錄':''}`;$('#cBig').textContent=tot;$('#cSub').textContent=`桿 · ${fmtDiff(tot-tp)}（最佳 ${ls.get('golf.best',tot)} 桿）`}
+ if(last){$('#cTitle').textContent=`九洞完成！${run.newBest?'🏆 新紀錄':''}`;$('#cBig').textContent=tot;$('#cSub').textContent=`桿 · ${fmtDiff(tot-tp)}（${({easy:'簡單',normal:'普通',hard:'困難'})[diff]}最佳 ${bests()[diff]||tot} 桿）`}
  $('#cNext').textContent=last?'再打一輪':'下一洞';$('#card').hidden=false}
 $('#cNext').onclick=()=>{if(run.done)startMain(true);else{holeIx=run.h;hideAll();loadHole(GC.HOLES[holeIx])}};
 $('#cRetry').onclick=()=>{if(run.done){run.done=false}holeIx=Math.min(8,run.h-1);run.h=holeIx;run.scores.length=holeIx;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])};
@@ -433,10 +548,17 @@ function showDaily(n,par,picked){const sec=Math.min(3600,Math.max(n,Math.round((
  $('#dres').hidden=false;submitScore(row,isNew)}
 $('#dAgain').onclick=startDaily;$('#dHome').onclick=goHome;
 
-function homeInfo(){const d=twNow(),mb=myBest(),best=ls.get('golf.best',0);run=ls.get('golf.run',null);
+const bests=()=>{const b=ls.get('golf.best',null);return typeof b==='number'?{normal:b}:(b||{})};
+function homeInfo(){const d=twNow(),mb=myBest(),best=bests()[diff];
+ document.querySelectorAll('#diffSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===diff));document.querySelectorAll('#charSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===charKind));run=ls.get('golf.run',null);
  const cont=run&&!run.done&&run.h>0;$('#mainInfo').textContent=cont?`繼續第 ${run.h+1} 洞（目前 ${fmtDiff(sumTo(run.h))}）`:'風車、斜坡、推牆、旋轉門、傳送洞';$('#goRestart').hidden=!cont;
- const H=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));$('#dailyInfo').textContent=`${d.getUTCMonth()+1}/${d.getUTCDate()}「${H.name}」標準桿 ${H.par}`+(mb?` · 你今天最佳 ${mb.strokes} 桿`:'');
- $('#bestInfo').textContent=best?`九洞最佳 ${best} 桿`:''}
+ const H=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));$('#dailyInfo').textContent=`${d.getUTCMonth()+1}/${d.getUTCDate()}「${H.name}」標準桿 ${H.par} · 普通難度`+(mb?` · 你今天最佳 ${mb.strokes} 桿`:'');
+ $('#bestInfo').textContent=best?`${({easy:'簡單',normal:'普通',hard:'困難'})[diff]}九洞最佳 ${best} 桿`:''}
+document.querySelectorAll('#diffSel button').forEach(b=>b.onclick=()=>{if(run&&!run.done&&run.h>0&&b.dataset.d!==diff&&!confirm('換難度會從第 1 洞重新開始，確定？'))return;if(b.dataset.d!==diff&&run){run={h:0,scores:[]};ls.set('golf.run',run)}diff=b.dataset.d;ls.set('golf.diff',diff);homeInfo()});
+document.querySelectorAll('#charSel button').forEach(b=>b.onclick=()=>{charKind=b.dataset.k;ls.set('golf.char',charKind);makeHero(charKind);hero.visible=false;homeInfo()});
+document.querySelectorAll('#clubs button').forEach(b=>b.onclick=()=>setClub(b.dataset.c));
+function setClub(c){club=c;document.querySelectorAll('#clubs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));setClubHead()}
+function windHud(){const w=L.wind;$('#wTxt').textContent=w.s<.05?'無風':`風 ${w.s.toFixed(1)} m/s`;$('#gTxt').textContent=`果嶺 ${GC.GREEN[L.gs].name}`}
 $('#goMain').onclick=()=>{au();startMain(false)};$('#goRestart').onclick=()=>{au();startMain(true)};$('#goDaily').onclick=()=>{au();startDaily()};
 $('#goBoard').onclick=()=>{const d=twNow();$('#bTitle').textContent=`今日排行榜 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`;$('#board').hidden=false;renderBoard($('#bList'))};
 $('#bClose').onclick=()=>{$('#board').hidden=true};
@@ -466,42 +588,53 @@ cv.addEventListener('pointerdown',e=>{au();cv.setPointerCapture(e.pointerId);ptr
  if(state==='aim'&&!(S.b.vx||S.b.vz)&&ptrs.size===1)aim={x:e.clientX,y:e.clientY,ang:0,p:0}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(gest&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),x=(a.x+b.x)/2;camYawT=gest.yaw+(x-gest.x)*.01;camD=Math.max(2,Math.min(12,gest.cd*gest.d/Math.max(20,d)));return}
- if(aim){const v=aimVec(e);aim.ang=v.ang;aim.p=v.p;$('#pow').classList.toggle('on',v.p>0);$('#pow i').style.width=(v.p*100)+'%'}});
-function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)gest=null;
+ if(aim){const v=aimVec(e);aim.ang=v.ang;aim.p=v.p;phiT=-backMax()*v.p;if(v.p>0)placeHero(v.ang);$('#pow').classList.toggle('on',v.p>0);$('#pow i').style.width=(v.p*100)+'%'}});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)gest=null;if(aim&&!(e.type==='pointerup'&&aim.p>.02))phiT=0;
  if(aim&&e.type==='pointerup'&&aim.p>.02&&state==='aim'){shot(aim.ang,aim.p)}if(ptrs.size===0||e.type!=='pointerup'){aim=null;aimG.visible=false;$('#pow').classList.remove('on')}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
-function shot(ang,p){if(!tStart)tStart=performance.now();shotFrom={x:S.b.x,z:S.b.z};GC.shoot(S,ang,p);strokes++;state='roll';rollT=0;hud();SFX.hit(p);$('#hint').style.opacity=0;aim=null;aimG.visible=false;$('#pow').classList.remove('on')}
+function shot(ang,p){placeHero(ang);state='swing';swing={t:0,from:phi,ang,p,hit:false};phiT=0;$('#hint').style.opacity=0;aim=null;aimG.visible=false;$('#pow').classList.remove('on')}
+function doShot(ang,p){if(!tStart)tStart=performance.now();shotFrom={x:S.b.x,z:S.b.z};GC.shoot(S,ang,p,club);strokes++;state='roll';rollT=0;hud();SFX.hit(p)}
 
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),acc=0,wallSnd=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
  if(L&&state!=='idle'){
-  if(state==='aim'||state==='roll'){acc+=dt;while(acc>=GC.DT){acc-=GC.DT;const ev=GC.step(S);
+  if(state==='swing'||state==='aim'||state==='roll'){acc+=dt;while(acc>=GC.DT){acc-=GC.DT;const ev=GC.step(S);
     if(ev==='wall'&&S.imp>.4&&now-wallSnd>60){SFX.wall(S.imp);wallSnd=now}if(ev==='bump'&&now-wallSnd>60){SFX.bump();wallSnd=now}
     if(ev==='portal'){SFX.portal();snapCam=true}
     if(ev==='sink'){state='sink';sinkT=0;SFX.sink();const H=L.H;toast(nameOf(strokes,H.par),`${strokes} 桿`);break}
-    if(ev==='water'){SFX.water();strokes++;hud();toast('落水！','罰 1 桿');const f=shotFrom||{x:L.tee[0],z:L.tee[1]};S.b.x=f.x;S.b.z=f.z;S.b.vx=S.b.vz=0;state='aim';afterRest();break}
-    if(state==='aim'&&(S.b.vx||S.b.vz))state='roll';// 被機關推動
+    if(ev==='water'||ev==='ob'){if(ev==='water')SFX.water();else SFX.wall(1);strokes++;hud();toast(ev==='water'?'落水！':'出界！','罰 1 桿');const f=shotFrom||{x:L.tee[0],z:L.tee[1]};Object.assign(S.b,{x:f.x,z:f.z,vx:0,vz:0,vy:0,air:false,y:GC.height(L,f.x,f.z)});state='aim';afterRest();break}
+    if(ev==='land'&&now-wallSnd>60){SFX.wall(.6);wallSnd=now}
+    if(state==='aim'&&(S.b.vx||S.b.vz||S.b.air))state='roll';// 被機關推動
     if(state==='roll'&&ev==='rest'){state='aim';afterRest();break}}
    if(state==='roll'){rollT+=dt;if(rollT>25){S.b.vx=S.b.vz=0;state='aim';afterRest()}}}
   if(state==='sink'){sinkT+=dt;ball.scale.setScalar(Math.max(.01,1-sinkT*1.6));if(sinkT>1.1&&state==='sink')finishHole(strokes,false)}
-  const bh=GC.height(L,S.b.x,S.b.z);ball.position.set(S.b.x,bh+GC.R-(state==='sink'?Math.min(.12,sinkT*.3):0),S.b.z);
+  const bh=S.b.air?S.b.y:GC.height(L,S.b.x,S.b.z);ball.position.set(S.b.x,bh+GC.R-(state==='sink'?Math.min(.12,sinkT*.3):0),S.b.z);
   const sp=Math.hypot(S.b.vx,S.b.vz);if(sp>0){ball.rotation.x+=S.b.vz*dt/GC.R;ball.rotation.z-=S.b.vx*dt/GC.R}
-  updateDyn(S.t,now);
+  updateDyn(S.t,now);updateHero(dt);
+  {const vy=viewYaw(),w=L.wind,fx=Math.cos(vy),fz=Math.sin(vy),sx=w.x*-fz+w.z*fx,up=w.x*fx+w.z*fz;$('#wArrow').style.transform=`rotate(${Math.atan2(-sx,up)}rad)`;$('#wArrow').style.opacity=w.s<.05?.25:1}
   // 瞄準線
-  if(aim&&aim.p>0){aimG.visible=true;const len=.4+aim.p*3.2,dx=Math.cos(aim.ang),dz=Math.sin(aim.ang);dotM.color.setHSL(.33-.33*aim.p,.9,.55);
-   aimG.children.forEach((d,i)=>{const s=(i+1)/14*len,x=S.b.x+dx*s,z=S.b.z+dz*s;d.position.set(x,GC.height(L,x,z)+.05,z);d.visible=GC.inside(L,x,z)})}else aimG.visible=false;
+  if(aim&&aim.p>0){aimG.visible=true;const pts=previewPts(aim.ang,aim.p);dotM.color.setHSL(.33-.33*aim.p,.9,.55);
+   aimG.children.forEach((d,i)=>{const q=pts[i];d.visible=!!q;if(q)d.position.set(q[0],q[1]+.05,q[2])})}else aimG.visible=false;
   // 鏡頭
   if(introT>0){introT-=dt;if(introT<=0||(state!=='aim'&&state!=='idle')){introT=0;overview=false}}
   let dy=camYawT-camYaw;camYaw+=dy*(1-Math.exp(-dt*6));const[gp,gl]=camGoal();
   if(snapCam){camPos.copy(gp);camLook.copy(gl);snapCam=false}else{const k=1-Math.exp(-dt*(overview?3:4));camPos.lerp(gp,k);camLook.lerp(gl,k)}
   cam.position.copy(camPos);cam.lookAt(camLook)}
  rd.render(scene,cam)}
+// 瞄準提示：簡單＝實際模擬（含風、滾動）；普通＝不含風的飛行弧線；困難＝只有方向
+let pvKey='',pvPts=[];
+function previewPts(ang,p){const key=[ang.toFixed(3),p.toFixed(3),club,L.diff].join();if(key===pvKey)return pvPts;pvKey=key;const out=[],dx=Math.cos(ang),dz=Math.sin(ang),c=GC.CLUBS[club];
+ if(L.diff==='hard'){for(let i=1;i<=8;i++){const s=i*.12,x=S.b.x+dx*s,z=S.b.z+dz*s;if(GC.inside(L,x,z))out.push([x,GC.height(L,x,z),z])}}
+ else if(L.diff==='easy'){const tr=[];GC.simShot(L,S.b.x,S.b.z,S.t,ang,p,club,4,tr);const step=Math.max(1,Math.ceil(tr.length/36));for(let i=0;i<tr.length&&out.length<36;i+=step)out.push(tr[i])}
+ else if(c.loft>0){const v=c.v*Math.pow(p,1.15),vh=v*Math.cos(c.loft),vy=v*Math.sin(c.loft),y0=GC.height(L,S.b.x,S.b.z);for(let i=1;i<=36;i++){const t=i*.06,x=S.b.x+dx*vh*t,z=S.b.z+dz*vh*t,y=y0+vy*t-4.9*t*t;out.push([x,y,z]);if(y<GC.height(L,x,z)&&i>3)break}}
+ else{const len=.4+p*3.2;for(let i=1;i<=14;i++){const s=i/14*len,x=S.b.x+dx*s,z=S.b.z+dz*s;if(GC.inside(L,x,z))out.push([x,GC.height(L,x,z),z])}}
+ return pvPts=out}
 function afterRest(){if(state!=='aim')return;if(strokes>=GC.MAXSTROKE){finishHole(GC.MAXSTROKE,true);return}
- const y=bestYaw();let d=y-camYawT;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.35)camYawT+=d}
+ const y=bestYaw();let d=y-camYawT;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.35)camYawT+=d;placeHero(camYawT);phi=phiT=0;if(GC.onGreen(L,S.b.x,S.b.z))setClub('putt')}
 requestAnimationFrame(frame);
 // 首頁背景：先放第一洞當風景
-L=GC.build(GC.HOLES[0]);S=GC.newSim(L);F=GC.distField(L);buildCourse(L);calcOvYaw();overview=true;camYaw=camYawT=Math.PI/2;state='idle';
+L=GC.build(GC.HOLES[0],'normal');S=GC.newSim(L);F=GC.distField(L);buildCourse(L);calcOvYaw();overview=true;camYaw=camYawT=Math.PI/2;state='idle';
 (function idle(){const[gp,gl]=camGoal();cam.position.copy(gp);cam.lookAt(gl)})();
 homeInfo();
 

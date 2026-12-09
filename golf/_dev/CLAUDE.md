@@ -9,20 +9,24 @@
 - `golf/sw.js`：離線用。自己的檔案網路優先、three.js 和字型先用快取、排行榜不快取。改了快取清單才把 `C` 加 1。
 - `golf/manifest.webmanifest`、圖示（`_dev/tools/make-icons.py` 產生）。
 - `_dev/supabase/golf_daily.sql`：每日一洞排行榜（Supabase 專案 `gerqdagicybtyilihvvm`，與其他遊戲共用）。套用要先問使用者。
-- 測試：`node golf/_dev/test.mjs`（push 前 hook 會跑，約 15 秒）：語法、RPC、PWA 檔案；機器人實際打 9 洞和 15 天的每日洞，都要在標準桿 +2 內打進、球不能穿牆、每日種子可重現。
+- 測試：`node golf/_dev/test.mjs`（push 前 hook 會跑，約 15 秒）：語法、RPC、PWA 檔案；機器人用三支桿實際打 9 洞（困難）和 10 天的每日洞；另測落水、出界、挖起桿飛越、側風吹偏、坡道滾落，都要在標準桿 +2 內打進、球不能穿牆、每日種子可重現。
 
 ## 玩法（使用者定案）
 - 9 洞主線（原創關卡）＋每日一洞（台灣時間午夜換，種子 `hashStr('golf-'+台灣日期)`），每日比桿數，同桿比秒數；**可無限重打，只留最佳**。
-- 操作：按住任何地方往反方向拉（彈弓），放開擊球；力道看拖曳長度。↺ ↻ 轉鏡頭、⤢ 看全場、兩指轉／縮放。
-- 落水罰 1 桿、球回原位；一洞最多 10 桿（`MAXSTROKE`，SQL `strokes between 1 and 10` 要一致）。
+- 操作：先選桿，按住任何地方往反方向拉，角色跟著後揮（幅度＝力道），放開＝下桿→擊球→送桿。↺ ↻ 轉鏡頭、⤢ 看全場、兩指轉／縮放。
+- 三支桿（`CLUBS`）：推桿貼地滾、鐵桿低飛、挖起桿高拋；空中會被風吹（`KW`），飛過牆落在場外＝出界。落地會彈跳，沙坑吃球。
+- 難度（使用者定案：簡單／普通／困難）：風 ×0／×1／×1.6（`WINDK`）；瞄準提示 簡單＝實際落點軌跡、普通＝不含風的飛行弧線、困難＝只有方向。每日一洞固定普通才上榜；九洞最佳分難度存。
+- 果嶺（洞旁淺綠圓）速度快／中／慢（`GREEN`，每洞 `gs`）；坡度用地面等高色帶＋白色下坡箭頭顯示；風向在左上角＋發球台風向袋。
+- 角色（使用者定案：預設＋可換）：小熊阿圓（預設）、小桃、糖糖機器人，存在 `golf.char`。
+- 落水、出界罰 1 桿、球回原位；一洞最多 10 桿（`MAXSTROKE`，SQL `strokes between 1 and 10` 要一致）。
 - 畫面：糖果色低多邊形（使用者選的）。
 
 ## 關卡格式（`HOLES` 和 `genDaily` 共用）
-- `rects` 草地（矩形聯集，座標要是 0.25 的倍數）、`cut` 挖掉的擋塊、`segs` 斜牆、`zones` 斜坡（線性高度）、`hills` 小山丘、`sand`、`water`、`bumpers`、`portals`（單向）、`movers`：`gate`（風車門，週期開關）、`slider`（推牆）、`spinner`（旋轉門）。
+- `rects` 草地（矩形聯集，座標要是 0.25 的倍數）、`cut` 挖掉的擋塊、`segs` 斜牆、`zones` 斜坡（線性高度）、`hills` 小山丘、`tilts` 傾斜果嶺、`wind:[角度,風速]`、`gs` 果嶺速度、`sand`、`water`、`bumpers`、`portals`（單向）、`movers`：`gate`（風車門，週期開關）、`slider`（推牆）、`spinner`（旋轉門）。
 - 改關卡或物理後一定要跑測試：機器人打不進或球穿牆會擋下來。
 
 ## 規則
 - 排行榜只走 3 個 RPC：`golf_submit`（每台裝置每天只留最好）、`golf_board`（今天前 30＋昨日冠軍＋我的名次，不回傳 device）、`golf_report`（不同裝置檢舉 3 次自動隱藏）。
 - 暱稱、裝置用全站共用的 `pg.nick`／`pg.dev`（最多 12 字，第一次送分時問）。
-- localStorage：`golf.run`（主線進度）、`golf.best`（九洞最佳總桿）、`golf.daily`（今天最佳）、`pg.nick`、`pg.dev`。
+- localStorage：`golf.run`（主線進度）、`golf.best`（各難度九洞最佳總桿）、`golf.diff`、`golf.char`、`golf.daily`（今天最佳）、`pg.nick`、`pg.dev`。
 - 回覆用繁體中文，簡短。
