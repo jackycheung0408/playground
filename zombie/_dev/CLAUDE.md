@@ -11,7 +11,7 @@
 - `sw.js`：網路優先、不快取 Supabase；殼的檔案改了把 `zombie-vN` 加一。
 - `_dev/bot.mjs`：機器人玩家（測試、調平衡共用）。`_dev/tools/tune.mjs` 印每關最低過關預算；`_dev/tools/make-icons.py` 從 index.html 的像素圖重畫圖示。
 - `_dev/test.mjs`：`node zombie/_dev/test.mjs`（push 前 hook 會跑）。
-- `_dev/supabase/zb_endless.sql`：無盡模式排行榜（`zb_submit`／`zb_board`／`zb_report`，每台裝置留歷史最高）。套用要先問使用者。
+- `_dev/supabase/zb_endless.sql`：無盡模式排行榜（`zb_submit`／`zb_board`／`zb_report`，每台裝置留歷史最高）。2026-12-09 已套用（Management API，見 `town/_dev/tools/sql`）；之後再改也要先問使用者。
 
 ## 玩法（使用者定案 2026-12-09）
 - 15 關＋無盡模式（過第 15 關解鎖），8 種殭屍、9 種蔬菜、3 張符咒（定身／疾行／天雷），像素風，點卡片＋點路出兵。
