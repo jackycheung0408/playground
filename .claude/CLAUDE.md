@@ -9,6 +9,7 @@
 | `football/` | 足球員模擬器 | `football/_dev/`（先讀 `football/_dev/CLAUDE.md`） |
 | `town/` | 小豬鎮 | `town/_dev/`（先讀 `town/_dev/CLAUDE.md`；發版用 `/ship-town`） |
 | `pore/` | 毛孔小診所 | `pore/_dev/`（先讀 `pore/_dev/CLAUDE.md`） |
+| `bento/` | 今日便當 | `bento/_dev/`（先讀 `bento/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -22,3 +23,4 @@
 - 足球：`node football/_dev/test/run.js 12`
 - 小豬鎮：`node town/_dev/tools/town-test.mjs`
 - 毛孔小診所：`node pore/_dev/test.mjs`
+- 今日便當：`node bento/_dev/test.mjs`
