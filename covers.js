@@ -1,4 +1,4 @@
-// 首頁像素封面：每款一個函式 (p, f)，畫在 48×48 格上，f＝第 0～3 格。沒畫的遊戲首頁會顯示英文代號。
+// 首頁像素封面：每款一個函式 (p, f)，畫在 48×48 格上，f＝姿勢第 0～3 格。沒畫的遊戲首頁會顯示英文代號。
 (()=>{
 const INK='#1d1a2e',W='#fff8ec';
 function pen(ctx){
@@ -290,22 +290,14 @@ town(p,f){
   p.b(16,22+y,16,10,'#e77b9f');p.r(20,25+y,2,4,INK);p.r(26,25+y,2,4,INK);
 }
 };
+// 封面是靜態的（2026-12-10 使用者：動態凌亂）：每款固定用哪一格，沒寫＝第 0 格
+const POSE={life:1,football:3,chordbook:1,pore:2,goldfish:2,pool:1,zombie:1,golf:1,unbox:3,lineup:3,scrape:2,shrimp:2,balloon:1,bento:1,town:2};
 window.Covers={
   ids:Object.keys(covers),
   draw(id,ctx,f=0){ctx.clearRect(0,0,48,48);covers[id](pen(ctx),f)},
   has:id=>Object.hasOwn(covers,id),
   mount(root){
-    const items=[...root.querySelectorAll('canvas[data-cover]')].map(c=>{c.width=c.height=48;const x=c.getContext('2d');
-      return{c,x,on:false,id:c.dataset.cover}});
-    const draw=(it,f)=>{it.x.clearRect(0,0,48,48);covers[it.id](pen(it.x),f)};
-    items.forEach(it=>draw(it,0));
-    const rm=matchMedia('(prefers-reduced-motion:reduce)');
-    if(!('IntersectionObserver'in window))return;
-    const io=new IntersectionObserver(es=>es.forEach(e=>{const it=items.find(i=>i.c===e.target);if(it)it.on=e.isIntersecting}));
-    items.forEach(it=>io.observe(it.c));
-    let f=0;
-    setInterval(()=>{if(document.hidden)return;if(rm.matches){if(f){f=0;items.forEach(i=>draw(i,0))}return}
-      f=(f+1)%4;items.forEach(it=>it.on&&draw(it,f))},420);
+    root.querySelectorAll('canvas[data-cover]').forEach(c=>{c.width=c.height=48;const id=c.dataset.cover;this.draw(id,c.getContext('2d'),POSE[id]||0)});
   }
 };
 })();
