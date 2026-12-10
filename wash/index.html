@@ -190,7 +190,7 @@ let mute=ls.get('ws.mute',false),AC,jet,jf;
 function audio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;jf=AC.createBiquadFilter();jf.type='bandpass';jf.Q.value=.6;jet=AC.createGain();jet.gain.value=0;s.connect(jf).connect(jet).connect(AC.destination);s.start()}if(AC.state!='running')AC.resume()}catch(e){}}
 function jetSet(on,n,hard){if(!jet)return;const t=AC.currentTime;jet.gain.setTargetAtTime(on&&!mute?(n?.16:.2):0,t,.04);jf.frequency.setTargetAtTime((n?3600:1500)*(hard?1.25:1),t,.04)}
 function tone(f,t,d,type='triangle',v=.14,f2){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&navigator.vibrate(p)}catch(e){}};
 /* ---------- 遊戲 ---------- */
 const cv=$('cv'),cx=cv.getContext('2d',{alpha:false});let W,H,bx,by,bw,bh,game=null,view=null,mode='home',cur=null,parts=[],fin=0,tip=0,lastBuzz=0,hintT=0;
 function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
@@ -219,7 +219,7 @@ function drawGun(tx,ty){const n=game.noz,gx=fx+10,gy=fy+10;// 水柱
  cx.globalAlpha=.5;pg(cx,'#d9f1ff',ox-nx*2,oy-ny*2,ox+nx*2,oy+ny*2,tx+nx*w+j(),ty+ny*w+j(),tx-nx*w+j(),ty-ny*w+j());cx.globalAlpha=.75;for(let i=0;i<5;i++){const q=(i/4-.5)*1.7*w;ln(cx,'#fff',1.4,ox,oy,tx+nx*q+j(),ty+ny*q+j())}
  cx.globalAlpha=.45;el(cx,tx,ty,R*(n?.6:.9),R*(n?.5:.4),'#fff',a+1.57);cx.globalAlpha=1;
  cx.translate(gx,gy);cx.rotate(a);rc(cx,'#2a3038',0,-4,36,8);rc(cx,'#ffd02e',-22,-9,30,18);rc(cx,'#c98f00',-22,5,30,4);pg(cx,'#2a3038',-18,9,-6,9,-12,30,-22,28);rc(cx,n?'#e8503a':'#2f7fdc',32,-6,8,12);cx.restore()}
-let last=0;function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000||0);last=now;if(mode!='play'&&mode!='fin')return;
+let last=0;function frame(now){requestAnimationFrame(frame);let dt=Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;if(mode!='play'&&mode!='fin')return;
  const g=game;let tx=bx+g.x/GW*bw,ty=by+g.y/GH*bh;
  if(mode=='play'){const ox=g.px??g.x,oy=g.py??g.y;g.step(dt);if(g.on||g.over){const r=NOZ[g.noz].r+2;view.upd(Math.min(ox,g.x)-r,Math.min(oy,g.y)-r,Math.max(ox,g.x)+r,Math.max(oy,g.y)+r)}
   jetSet(g.on,g.noz,g.hit);
