@@ -1,0 +1,17 @@
+# 蔥抓餅快手（pancake）
+網址 https://jackycheung0408.github.io/playground/pancake/
+
+## 檔案
+- `pancake/index.html`：整個遊戲。`<script id="core">` 是規則，**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作。
+- 改了 `sw.js` 快取清單才把版本加 1。圖示由 `_dev/tools/make-icons.py` 產生。
+- 測試：`node pancake/_dev/test.mjs`（規則、每日種子、機器人分數分布）。
+
+## 規則
+- 90 秒；四爐，下排兩爐先開，20 秒、42 秒各多一爐（`OPEN`）。
+- 熟度門檻 `RAW/GOLD/OVER/BURN`；外圈顏色＝底下那面的熟度，滋滋聲跟著變。
+- 點＝下餅／送出，上滑＝翻面，左右撥＝抓鬆（4 下），下滑＝丟掉，拖料＝加料。
+- 送出自動給料完全相同、最沒耐心的客人；料不合、沒熟、焦了都送不出去。
+- 完美＝兩面金黃＋抓鬆；連擊每次多 10 分（最多 50），不完美或客人走掉歸零。
+- 每日：`hashStr('pancake-'+台灣日期)`；改 `guests` 會讓當天客人變掉。
+- 只存本機：`pc.settings`、`pc.best`、`pc.daily`、`pc.learn`（教學做完幾張）。沒有排行榜。
+- localhost 有 `window.__pc`（game、advance、draw）給測試用。
