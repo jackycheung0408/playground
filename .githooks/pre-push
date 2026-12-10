@@ -15,4 +15,5 @@ echo "$changed" | grep -q '^chunlian/' && { node chunlian/_dev/test.mjs || fail=
 echo "$changed" | grep -q '^zombie/' && { node zombie/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^golf/' && { node golf/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^balloon/' && { node balloon/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^unbox/' && { node unbox/_dev/test.mjs || fail=1; }
 exit $fail

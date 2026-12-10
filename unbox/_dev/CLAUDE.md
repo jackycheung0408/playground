@@ -5,7 +5,7 @@
 ## 檔案
 - `index.html`：整個遊戲。`<script id="core">` 是規則與 30 種小物（SVG 字串），**不能碰 DOM**；第二個 `<script>` 是 Canvas 畫面、手勢、音效、圖鑑。
 - `sw.js`：自己的檔案網路優先；改快取清單才把 `C` 加 1。圖示由 `_dev/tools/make-icons.py` 產生。
-- `_dev/games-entry.json`：合併時放進根目錄 `games.json` 的條目（`_color` 要拿掉）。
+- `_dev/games-entry.json`：根目錄 `games.json` 的條目底稿（已加入）。
 
 ## 玩法
 - 一進來就是箱子，沒有選單：劃膠帶 → 掀兩片箱蓋（點或往外滑）→ 捏泡泡（可拖曳連捏）→ 開出小物 → 再開一箱。
