@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>珍奶搖搖杯</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffe9c9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="珍奶搖搖杯">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="原創的搖飲料小遊戲：搖手機或用手指滑，把珍珠、冰塊、茶和奶搖勻。跟著力道走，太大力會溢出來。每天全站同一杯訂單。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe9c9;--ink:#3b2430;--mut:#7d6060;--acc:#e8563f;--acc2:#a9321f;--ok:#1f8a63;--panel:#fffaf0;--chip:#f8e3c4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.top{display:grid;grid-template-columns:1fr auto 44px;gap:10px;align-items:center}
+.top small{display:block;font-size:13px;color:var(--mut);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top b{display:block;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hTime{font-size:30px;font-variant-numeric:tabular-nums}#hTime.low{color:var(--acc)}
+#bPause{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:var(--panel);border:2.5px solid var(--ink);font-weight:900}
+#hPhase{margin-top:8px;text-align:center;font-size:30px;font-weight:900;line-height:1.2;color:var(--ok)}
+#hPhase.lo{color:#2b6cb0}#hPhase.hi{color:var(--acc)}
+#hNext{text-align:center;font-size:14px;color:var(--mut);min-height:21px}
+#foot{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));pointer-events:none}
+.ml{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}.ml b{font-size:24px;font-variant-numeric:tabular-nums}
+.ml #hSpill{color:var(--acc);font-size:15px}
+.bar{height:20px;border-radius:99px;border:2.5px solid var(--ink);background:var(--panel);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+#hint{text-align:center;font-size:14px;color:var(--mut);margin-top:6px}
+#banner{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:64px;font-weight:900;pointer-events:none;-webkit-text-stroke:8px var(--panel);paint-order:stroke fill;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s cubic-bezier(.2,1.6,.4,1)}
+#banner.on{opacity:1;transform:none}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:max-content;max-width:88vw;background:var(--ink);color:#fff;border-radius:14px;padding:8px 16px;font-weight:700;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
+.ov{position:fixed;inset:0;display:grid;align-items:end;justify-items:center;padding:16px 16px max(16px,env(safe-area-inset-bottom));z-index:5}
+.ov.dim{background:rgba(59,36,48,.55);align-items:center}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:24px;padding:20px;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;box-shadow:0 6px 0 var(--ink)}
+h1{margin:0;font-size:36px;font-weight:900;line-height:1.1}h2{margin:0 0 4px;font-size:24px;font-weight:900}
+p{margin:4px 0}.sub{color:var(--mut)}
+.btn{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--chip);font-weight:700;font-size:17px;margin-top:10px;padding:8px 12px;text-align:center}
+.btn.main{background:var(--acc);color:#fff;font-size:20px;box-shadow:0 5px 0 var(--acc2)}.btn.main:active{transform:translateY(3px);box-shadow:0 2px 0 var(--acc2)}
+.btn small{display:block;font-size:14px;font-weight:400}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row .btn{font-size:15px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 -10px;color:var(--mut);font-size:14px}
+.score{font-size:60px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.stars{font-size:28px;color:#d98a00;letter-spacing:.1em}
+.newbest{font-size:14px;background:var(--acc);color:#fff;border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px}.tbl td{padding:6px 0;border-top:1.5px dashed #d9bf9c}.tbl td:last-child{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}
+@media (max-height:500px){#hPhase{font-size:20px;margin-top:0}#hint{display:none}h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){#banner{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="搖搖杯：搖手機或手指左右滑動"></canvas>
+<div id="hud" hidden>
+  <div class="top"><div><small id="hWho"></small><b id="hDrink"></b></div><b id="hTime">30</b><button id="bPause" aria-label="暫停">Ⅱ</button></div>
+  <div id="hPhase"></div><div id="hNext"></div>
+</div>
+<div id="foot" hidden><div class="ml"><span>均勻度 <b id="hMix">0%</b></span><span id="hSpill"></span></div><div class="bar"><i id="hBar"></i></div><div id="hint"></div></div>
+<div id="banner" aria-live="polite"></div><div id="toast" role="status"></div>
+
+<div class="ov" id="menu"><div class="card">
+  <h1>珍奶搖搖杯</h1><p class="sub">搖勻它，別灑出來。</p>
+  <button class="btn main" id="bDaily">今日訂單<small id="dLabel"></small></button>
+  <button class="btn" id="bShop">連做 3 杯<small id="sLabel"></small></button>
+  <div class="row"><button class="btn" id="bCtl"></button><button class="btn" id="bSens"></button><button class="btn" id="bSnd"></button><button class="btn" id="bHelp">怎麼玩</button></div>
+  <a class="back" href="../">← 回遊戲間</a>
+</div></div>
+<div class="ov dim" id="help" hidden><div class="card"><h2>怎麼玩</h2>
+  <ol><li><b>搖手機</b>，或手指在畫面上<b>來回滑</b>。</li><li>讓右邊指針停在<b>綠色區</b>，搖得最快勻。</li><li>進到<b>紅色區</b>會溢出，一直扣分。</li><li>均勻度到 96% 就完成，越快越高分。</li></ol>
+  <p class="sub">搖之前握緊手機，建議先鎖定螢幕直向。</p><button class="btn main" id="bHelpX">知道了</button></div></div>
+<div class="ov dim" id="pause" hidden><div class="card"><h2>暫停中</h2><button class="btn main" id="bResume">繼續</button><button class="btn" id="bSwipe">改用手指滑</button><button class="btn" id="bQuit">回選單</button></div></div>
+<div class="ov dim" id="end" hidden><div class="card">
+  <h2 id="eTitle"></h2><p class="sub" id="eSay"></p>
+  <div><span class="score" id="eScore"></span><span class="newbest" id="eNew" hidden>新紀錄</span></div><div class="stars" id="eStars"></div>
+  <table class="tbl"><tbody id="eTbl"></tbody></table>
+  <button class="btn main" id="bNext"></button><div class="row"><button class="btn" id="bShare">分享成績</button><button class="btn" id="bHome">回選單</button></div>
+</div></div>
+
+<script id="core">
+// ===== 遊戲核心：不能碰 DOM，測試會直接拿來跑 =====
+const SK={DUR:30,DT:1/60,GX:10,GY:14,W:1,H:1.45,GOAL:.96};
+const BANDS=[{n:'輕輕搖',c:'lo',lo:.28,hi:.64},{n:'穩穩搖',c:'mid',lo:.58,hi:1.04},{n:'用力搖',c:'hi',lo:.95,hi:1.55}];
+const TEAS=[{n:'紅茶',c:[139,60,28]},{n:'烏龍',c:[158,94,38]},{n:'抹茶',c:[96,132,50]},{n:'芋頭',c:[128,86,158]},{n:'焙茶',c:[104,62,40]},{n:'玫瑰茶',c:[190,74,84]}];
+const WHO=['趕捷運的上班族','剛下課的阿哲','遛狗的奶奶','熬夜的設計師','健身房教練','練團的鼓手','準備考試的小安','隔壁理髮師'];
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(a){return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const dayKey=(now=Date.now())=>new Date(now+8*36e5).toISOString().slice(0,10);
+function makeOrder(seed,level=1){
+  const r=mulberry(seed>>>0),pick=a=>a[Math.floor(r()*a.length)],tea=pick(TEAS),ice=[3,5,8][Math.floor(r()*3)],pearls=12+Math.floor(r()*9),milk=.28+r()*.22,fill=.72+r()*.06+level*.03;
+  const ph=[];let t=0,last=-1;while(t<SK.DUR){let k=ph.length?Math.floor(r()*3):Math.floor(r()*2);if(k===last)k=(k+1)%3;last=k;const d=3.2+r()*1.6;ph.push({k,t0:t,t1:t+d});t+=d}
+  return{seed:seed>>>0,who:pick(WHO),tea,ice,pearls,milk,fill,phases:ph,name:`${tea.n}珍奶 · ${ice<4?'少冰':ice<7?'正常冰':'多冰'}`}
+}
+const dailyOrder=k=>makeOrder(hashStr('shake-'+k),1);
+const halfW=y=>.5-.1*y/SK.H;
+class Cup{
+  constructor(o){
+    this.o=o;const r=this.rng=mulberry(o.seed^0x5bd1e995);this.t=0;this.E=0;this.spill=0;this.good=0;this.over=false;this.why='';this.ev=[];this.tilt=0;this.tv=0;this.ax=0;this.ay=0;
+    const n=SK.GX*SK.GY;this.f=new Float64Array(n);this.b=new Float64Array(n);
+    for(let j=0;j<SK.GY;j++)for(let i=0;i<SK.GX;i++){const edge=o.milk*SK.GY+Math.sin(i*1.1+r()*.8)*.9;this.f[j*SK.GX+i]=j<edge?1:0}
+    this.mean=this.f.reduce((a,b)=>a+b)/n;this.s0=this.std();this.mix0=0;
+    this.p=[];for(let i=0;i<o.pearls;i++)this.p.push({k:'p',r:.052,x:((i%6)-2.5)*.115+(r()-.5)*.03,y:SK.H-.06-Math.floor(i/6)*.1,vx:0,vy:0,stuck:.45+r()*4.2,a:0,va:0});
+    for(let i=0;i<o.ice;i++)this.p.push({k:'i',r:.088,x:(r()-.5)*.7,y:this.surf()+.1+r()*.1,vx:0,vy:0,stuck:0,a:r()*6,va:0});
+  }
+  surf(){return SK.H*(1-this.o.fill*(1-this.spill*.003))}
+  std(){let s=0,m=0;for(const v of this.f)m+=v;m/=this.f.length;for(const v of this.f)s+=(v-m)**2;return Math.sqrt(s/this.f.length)}
+  phase(){return this.o.phases.find(p=>this.t<p.t1)||this.o.phases[this.o.phases.length-1]}
+  band(){return BANDS[this.phase().k]}
+  limit(){return this.band().hi+.25-(this.o.fill-.75)*.6}
+  get liquid(){return Math.max(0,Math.min(1,1-this.std()/this.s0))}
+  get loose(){return this.p.filter(q=>q.k==='p'&&q.stuck<=0).length/this.o.pearls}
+  get mix(){return .75*this.liquid+.25*this.loose}
+  step(ax=0,ay=0){ // ax,ay：這一格的搖晃量（1 ≈ 舒服的力道）
+    if(this.over)return;const dt=SK.DT,o=this.o,old=this.phase();
+    let m=Math.hypot(ax,ay);if(!Number.isFinite(m)){ax=ay=m=0}if(m>3.5){ax*=3.5/m;ay*=3.5/m;m=3.5}
+    this.ax=ax;this.ay=ay;this.E+=(m-this.E)*dt/.32;this.t+=dt;
+    const B=this.band(),E=this.E,inB=E>=B.lo&&E<=B.hi;if(inB)this.good+=dt;this.inBand=inB;
+    if(this.phase()!==old)this.ev.push({k:'phase',b:B});
+    const lim=this.limit();if(E>lim&&this.t-Math.max(0,this.phase().t0)>.8){const s=(E-lim)*26*dt;this.spill=Math.min(100,this.spill+s);this.ev.push({k:'spill',s})}
+    const q=E<.1?0:inB?1:E<B.lo?.45*E/B.lo:.6;
+    this.tv+=(ax*9-this.tilt*70-this.tv*5)*dt;this.tilt+=this.tv*dt;
+    this.mixStep(q,dt);this.bodies(q,E,dt);
+    if(this.mix>=SK.GOAL)this.end('done');else if(this.spill>=100)this.end('empty');else if(this.t>=SK.DUR-1e-9)this.end('time');
+  }
+  end(w){this.over=true;this.why=w;this.ev.push({k:'end',w})}
+  mixStep(q,dt){
+    if(!q)return;const X=SK.GX,Y=SK.GY,f=this.f,b=this.b,D=2*q*dt,sw=q*1.9*dt,ph=this.t*1.7;
+    const at=(i,j)=>f[Math.max(0,Math.min(Y-1,j))*X+Math.max(0,Math.min(X-1,i))];let mean=0;
+    for(let j=0;j<Y;j++)for(let i=0;i<X;i++){ // 渦流帶著奶走（半拉格朗日）＋擴散
+      const px=(i+.5)/X*Math.PI,py=(j+.5)/Y*Math.PI*2,u=Math.sin(px)*Math.cos(py+Math.sin(ph))*sw*1.2,v=-Math.cos(px)*Math.sin(py*.5)*Math.cos(ph*.6)*sw*2;
+      const sx=i-u,sy=j-v,x0=Math.floor(sx),y0=Math.floor(sy),fx=sx-x0,fy=sy-y0;
+      const c=(at(x0,y0)*(1-fx)+at(x0+1,y0)*fx)*(1-fy)+(at(x0,y0+1)*(1-fx)+at(x0+1,y0+1)*fx)*fy;
+      mean+=b[j*X+i]=c+D*(at(i-1,j)+at(i+1,j)+at(i,j-1)+at(i,j+1)-4*at(i,j))}
+    const k=this.mean-mean/b.length;for(let i=0;i<b.length;i++)b[i]=Math.max(0,Math.min(1,b[i]+k));this.f=b;this.b=f;
+  }
+  bodies(q,E,dt){
+    const P=this.p,sy=this.surf(),r=this.rng;
+    for(const p of P){
+      if(p.stuck>0){p.stuck-=q*dt*(.36+this.o.ice*.015);if(p.stuck<=0){p.vy=-1.2-r();p.vx=(r()-.5)*2;this.ev.push({k:'pop'})}continue}
+      const g=p.k==='p'?.9:(p.y>sy+.1?-2.4:1.2),n=E*9;
+      p.vx+=(-this.ax*7+(r()-.5)*n)*dt*(p.k==='p'?1:.8);p.vy+=(g-this.ay*7+(r()-.5)*n*1.5-(p.k==='p'?E*1.1:0))*dt;
+      if(E>.15){const s=Math.min(E,1.5)*2.2;p.vx+=Math.sin(p.y*5+this.t*3)*s*dt;p.vy+=Math.cos(p.x*6+this.t*2)*s*dt}
+      const d=Math.exp(-2.6*dt);p.vx*=d;p.vy*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.va=p.va*d+p.vx*dt*2;p.a+=p.va*dt*8}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],c=P[j],dx=c.x-a.x,dy=c.y-a.y,R=a.r+c.r,d2=dx*dx+dy*dy;if(d2>=R*R||d2<1e-9||(a.stuck>0&&c.stuck>0))continue;
+      const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=R-d,wa=a.stuck>0?0:c.stuck>0?1:.5;a.x-=nx*ov*wa;a.y-=ny*ov*wa;c.x+=nx*ov*(1-wa);c.y+=ny*ov*(1-wa);
+      const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const im=rv*1.4;a.vx+=im*nx*wa;a.vy+=im*ny*wa;c.vx-=im*nx*(1-wa);c.vy-=im*ny*(1-wa);if(rv<-1.1&&(a.k==='i'||c.k==='i'))this.ev.push({k:'clink',v:-rv})}}
+    for(const p of P){if(p.stuck>0)continue;const hw=halfW(p.y)-p.r,ty=sy+p.x*this.tilt+(p.k==='p'?p.r:0);
+      if(Math.abs(p.x)>hw){if(p.k==='i'&&Math.abs(p.vx)>1)this.ev.push({k:'clink',v:Math.abs(p.vx)});p.x=Math.sign(p.x)*hw;p.vx*=-.4}
+      if(p.y>SK.H-p.r){p.y=SK.H-p.r;p.vy*=-.3}if(p.y<ty){p.y=ty;if(p.vy<0)p.vy*=-.2}}
+  }
+  result(){const mix=this.mix,rh=this.t?Math.min(1,this.good/this.t):0,left=this.why==='done'?Math.min(1,Math.max(0,SK.DUR-this.t)/18):0;
+    const a=Math.round(500*Math.min(1,mix/SK.GOAL)),b=Math.round(300*rh),c=Math.round(200*left),d=Math.round(this.spill*6);
+    const score=Math.max(0,a+b+c-d);return{score,mixPts:a,rhythmPts:b,timePts:c,spillPts:d,mix,rhythm:rh,spill:this.spill,sec:this.t,why:this.why,stars:score>=800?3:score>=600?2:score>=350?1:0}}
+}
+// 動作感測：把 devicemotion 換成搖晃量。有扣掉重力的值就直接用；沒有就自己用低通濾掉重力。回傳 null＝這台沒給資料
+function motionVec(e,st,sens=1){
+  const ok=v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y),a=e.acceleration,K=sens/13;
+  if(ok(a)){const z=Number.isFinite(a.z)?a.z:0,m=Math.hypot(a.x,a.y,z);if(m<.6)return{x:0,y:0};const xy=Math.hypot(a.x,a.y);
+    return xy<.01?{x:0,y:m*K}:{x:a.x/xy*m*K,y:-a.y/xy*m*K}}
+  const g=e.accelerationIncludingGravity;if(!ok(g))return null;const gz=Number.isFinite(g.z)?g.z:0;
+  if(!st.g){st.g={x:g.x,y:g.y,z:gz};return{x:0,y:0}}
+  for(const k of['x','y','z'])st.g[k]+=((k==='z'?gz:g[k])-st.g[k])*.06;
+  return motionVec({acceleration:{x:g.x-st.g.x,y:g.y-st.g.y,z:gz-st.g.z}},st,sens);
+}
+// 一定要在點擊當下呼叫（iOS 規定）。回傳 'granted'／'denied'／'none'
+function askMotion(w){
+  const D=w.DeviceMotionEvent;if(!D)return Promise.resolve('none');
+  if(typeof D.requestPermission!=='function')return Promise.resolve('granted');
+  try{return Promise.resolve(D.requestPermission()).then(r=>r==='granted'?'granted':'denied',()=>'denied')}catch(e){return Promise.resolve('denied')}
+}
+// 手指滑動：一格移動的 px → 搖晃量（900px/秒＝1）
+const swipeVec=(dx,dy,dt)=>({x:dx/dt/900,y:dy/dt/900});
+</script>
+<script>
+const $=i=>document.getElementById(i),ls={get(k,d){try{const v=localStorage.getItem('sk.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sk.'+k,JSON.stringify(v))}catch(e){}}};
+const set=Object.assign({snd:true,ctl:(matchMedia('(pointer:coarse)').matches&&window.DeviceMotionEvent)?'motion':'swipe',sens:1},ls.get('settings',{}));
+const cv=$('cv'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,Ht=0,cup=null,state='menu',mode='daily',day='',idx=0,results=[],left3=0,demo=new Cup(makeOrder(777)),useMotion=false,gotMotion=0,waitMotion=0;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+// ---- 音效與震動 ----
+let AC=null,nz=null,nGain=null,nFil=null;
+function ac(){if(!set.snd)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;nz=AC.createBufferSource();nz.buffer=b;nz.loop=true;nFil=AC.createBiquadFilter();nFil.type='bandpass';nFil.frequency.value=900;nFil.Q.value=.8;nGain=AC.createGain();nGain.gain.value=0;nz.connect(nFil).connect(nGain).connect(AC.destination);nz.start()}catch(e){AC=null;return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function tone(f,d=.12,v=.12,type='sine',f2=f,at=0){const c=ac();if(!c)return;const o=c.createOscillator(),n=c.createGain(),t=c.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(c.destination);o.start(t);o.stop(t+d)}
+function slosh(m){if(AC&&nGain){nGain.gain.setTargetAtTime(set.snd?Math.min(.22,m*.11):0,AC.currentTime,.04);nFil.frequency.setTargetAtTime(600+m*900,AC.currentTime,.04)}}
+const vib=p=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+let lastClink=0,lastSplat=0;
+// ---- 操作：手指滑動 ----
+let ptr=null,acc={x:0,y:0},mv={x:0,y:0,t:0},off={x:0,y:0};
+cv.addEventListener('pointerdown',e=>{if(ptr)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}ac()});
+cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;acc.x+=e.clientX-ptr.x;acc.y+=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY});
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(ptr&&e.pointerId===ptr.id)ptr=null});
+document.addEventListener('touchmove',e=>{if(!e.target.closest('.card'))e.preventDefault()},{passive:false});
+// ---- 操作：搖手機 ----
+const mst={};let motionOn=false;
+function onMotion(e){const v=motionVec(e,mst,set.sens);if(!v)return;gotMotion=performance.now();mv={x:v.x,y:v.y,t:gotMotion}}
+function listen(){if(!motionOn){motionOn=true;addEventListener('devicemotion',onMotion)}}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+function toSwipe(why){useMotion=false;hint();if(why)toast(why)}
+function hint(){$('hint').textContent=useMotion?'握緊手機搖，也可以用手指滑':'手指在畫面上來回滑'}
+function banner(s,ms=600){$('banner').textContent=s;$('banner').classList.add('on');clearTimeout(banner.h);banner.h=setTimeout(()=>$('banner').classList.remove('on'),ms)}
+let busy=false;
+async function begin(m){ // 由點擊觸發：先要動作權限
+  if(busy)return;busy=true;ac();let p='none';try{if(set.ctl==='motion'){
+    // 權限視窗沒有回應也不能卡住：12 秒後改手指滑
+    p=await Promise.race([askMotion(window),new Promise(r=>setTimeout(r,12000,'denied'))]);
+    if(p==='granted')listen()}}finally{busy=false}
+  useMotion=p==='granted';if(set.ctl==='motion'&&!useMotion)toast(p==='denied'?'沒開動作權限，改用手指滑':'這台不支援搖晃，改用手指滑');
+  mode=m;day=dayKey();idx=0;results=[];shopSeed=(Math.random()*4294967296)>>>0;load();
+}
+let shopSeed=0;
+function load(){cup=new Cup(mode==='daily'?dailyOrder(day):makeOrder((shopSeed+idx*7919)>>>0,idx));drops=[];for(const i of['menu','end','pause'])$(i).hidden=true;$('hud').hidden=$('foot').hidden=false;
+  $('hWho').textContent=(mode==='daily'?'今日訂單':`第 ${idx+1}/3 杯`)+' · '+cup.o.who;$('hDrink').textContent=cup.o.name;state='ready';left3=2.4;lastN=0;waitMotion=0;hint();hud()}
+let lastN=0;
+function frame(dt){
+  const now=performance.now();let v=swipeVec(acc.x,acc.y,dt);off.x+=acc.x*.35;off.y+=acc.y*.35;acc.x=acc.y=0;
+  if(useMotion&&now-mv.t<150&&Math.hypot(mv.x,mv.y)>Math.hypot(v.x,v.y)){v={x:mv.x,y:mv.y};off.x+=mv.x*dt*260;off.y+=mv.y*dt*260}
+  const k=Math.exp(-dt*9);off.x=Math.max(-46,Math.min(46,off.x*k));off.y=Math.max(-32,Math.min(32,off.y*k));
+  if(state==='ready'){left3-=dt;const n=Math.ceil(left3/.8);if(n!==lastN&&n>0){lastN=n;banner(String(n),500);tone(440,.1)}if(left3<=0){state='play';banner('搖！');tone(880,.25,.15);vib(40)}}
+  else if(state==='play'){
+    if(useMotion){waitMotion+=dt;if(waitMotion>2.5&&now-gotMotion>2500)toSwipe('收不到搖晃，改用手指滑')}
+    rem+=dt;let n=0;while(rem>=SK.DT&&n++<6){cup.step(v.x,v.y);rem-=SK.DT}if(n>=6)rem=0;events();hud();slosh(cup.E);if(cup.over)finish()}
+  else if(state==='menu'){const a=Math.sin(now/260)*.7;rem+=dt;let n=0;while(rem>=SK.DT&&n++<3){demo.step(a,0);rem-=SK.DT}rem%=SK.DT;demo.ev.length=0;if(demo.over||demo.t>14)demo=new Cup(makeOrder((Math.random()*1e9)|0));off.x=calm?0:a*12}
+}
+let rem=0;
+function events(){const t=performance.now();for(const e of cup.ev){
+  if(e.k==='phase'){tone(660,.1,.12,'triangle');tone(e.b.c==='hi'?990:e.b.c==='lo'?440:770,.18,.12,'triangle',undefined,.1);vib([25,40,25])}
+  else if(e.k==='clink'&&t-lastClink>70){lastClink=t;tone(1900+Math.random()*1400,.06,Math.min(.07,e.v*.025),'triangle')}
+  else if(e.k==='pop')tone(260,.09,.09,'sine',520);
+  else if(e.k==='spill'){for(let i=0;i<2;i++)drops.push({x:(Math.random()-.5)*.8,y:-.02,vx:(Math.random()-.5)*1.6,vy:-1.4-Math.random()*1.6,r:.015+Math.random()*.025});if(t-lastSplat>220){lastSplat=t;tone(300,.16,.12,'sawtooth',90);vib(60)}}
+ }cup.ev.length=0}
+function hud(){const b=cup.band(),p=cup.phase(),l=Math.max(0,Math.ceil(SK.DUR-cup.t)),i=cup.o.phases.indexOf(p),nx=cup.o.phases[i+1];
+  $('hTime').textContent=l;$('hTime').className=l<=6?'low':'';$('hPhase').textContent=b.n;$('hPhase').className=b.c;
+  $('hNext').textContent=nx&&nx.t0<SK.DUR&&p.t1-cup.t<1.5?`接著：${BANDS[nx.k].n}`:'';
+  const m=Math.floor(Math.min(1,cup.mix/SK.GOAL)*100);$('hMix').textContent=m+'%';$('hBar').style.width=m+'%';$('hSpill').textContent=cup.spill>=1?`溢出 −${Math.round(cup.spill*6)} 分`:''}
+function finish(){state='end';slosh(0);const r=cup.result();results.push(r);vib([60,60,120]);[523,659,784,1047].slice(0,r.stars+1).forEach((f,i)=>tone(f,.25,.14,'triangle',f,i*.12));setTimeout(()=>{if(state==='end')showEnd(r)},900);banner(r.why==='done'?'搖勻了！':r.why==='empty'?'灑光了':'時間到',900)}
+const sum=()=>results.reduce((a,r)=>a+r.score,0);
+function showEnd(r){$('hud').hidden=$('foot').hidden=true;$('end').hidden=false;$('end').querySelector('.card').scrollTop=0;
+  const last=mode==='daily'||idx>=2;let nb=false;
+  if(mode==='daily'){const o=ls.get('daily',null),ob=o&&o.day===day?o.score:0;if(r.score>ob){nb=true;ls.set('daily',{day,score:r.score})}}
+  else if(last&&sum()>ls.get('best',0)){nb=true;ls.set('best',sum())}
+  $('eTitle').textContent=mode==='daily'?'今日訂單完成':last?'3 杯做完了':`第 ${idx+1} 杯完成`;
+  $('eSay').textContent=cup.o.who+'：「'+(r.why==='empty'?'杯子是空的……':r.stars===3?'完美，這杯要收錢嗎？':r.stars===2?'好喝，下次還來。':r.stars===1?'嗯……可以喝啦。':'這層次感……是沒搖吧？')+'」';
+  $('eScore').textContent=mode==='shop'&&last?sum():r.score;$('eNew').hidden=!nb;$('eStars').textContent='★'.repeat(r.stars)+'☆'.repeat(3-r.stars);
+  const rows=[['均勻度',r.mixPts],['力道剛好',r.rhythmPts],['速度',r.timePts],['溢出',r.spillPts?'−'+r.spillPts:0]];if(mode==='shop')rows.push(['三杯分數',results.map(x=>x.score).join(' + ')]);
+  $('eTbl').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  $('bNext').textContent=last?'再搖一次':'下一杯'}
+function home(){state='menu';cup=null;slosh(0);for(const i of['end','pause','hud','foot','help'])$(i).hidden=true;$('menu').hidden=false;$('menu').classList.remove('dim');labels()}
+function labels(){const k=dayKey(),d=ls.get('daily',null);$('dLabel').textContent=dailyOrder(k).name+(d&&d.day===k?` · 今日最佳 ${d.score}`:'');const b=ls.get('best',0);$('sLabel').textContent=b?`最佳 ${b}`:'隨機客人，越來越滿';
+  $('bCtl').textContent=set.ctl==='motion'?'操作 搖手機':'操作 手指滑';$('bSens').textContent='搖晃靈敏 '+(set.sens<1?'低':set.sens>1?'高':'中');$('bSnd').textContent='音效 '+(set.snd?'開':'關')}
+const save=()=>{ls.set('settings',set);labels()};
+let before='';
+function pause(){if(state!=='play'&&state!=='ready')return;before=state;state='pause';slosh(0);$('pause').hidden=false}
+$('bDaily').onclick=()=>begin('daily');$('bShop').onclick=()=>begin('shop');
+$('bCtl').onclick=()=>{set.ctl=set.ctl==='motion'?'swipe':'motion';save()};$('bSens').onclick=()=>{set.sens=set.sens===1?1.4:set.sens>1?.7:1;save()};$('bSnd').onclick=()=>{set.snd=!set.snd;save();if(set.snd)tone(660)};
+$('bHelp').onclick=()=>$('help').hidden=false;$('bHelpX').onclick=()=>$('help').hidden=true;
+$('bPause').onclick=pause;$('bResume').onclick=()=>{ac();$('pause').hidden=true;state=before;waitMotion=0;gotMotion=performance.now()};$('bSwipe').onclick=()=>{toSwipe();$('bResume').onclick()};$('bQuit').onclick=home;$('bHome').onclick=home;
+$('bNext').onclick=()=>{if(mode==='shop'&&idx<2){idx++;load()}else begin(mode)};
+$('bShare').onclick=async()=>{const s=(mode==='daily'?`珍奶搖搖杯 ${day}\n${'★'.repeat(results[0].stars)||'☆'} ${results[0].score} 分`:`珍奶搖搖杯 ${results.length} 杯\n${sum()} 分`)+'\n'+location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({text:s});else{await navigator.clipboard.writeText(s);toast('已複製成績')}}catch(e){if(e.name!=='AbortError')toast('分享失敗，再試一次')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(state==='menu')labels()});
+// ---- 畫面 ----
+const INK='#3b2430';let drops=[];const lc=document.createElement('canvas');lc.width=SK.GX;lc.height=SK.GY;const lg=lc.getContext('2d'),img=lg.createImageData(SK.GX,SK.GY);
+function cupPath(o=0){g.beginPath();g.moveTo(-.5-o,0);g.lineTo(-.4-o,SK.H-.1);g.quadraticCurveTo(-.39-o,SK.H+o,-.28,SK.H+o);g.lineTo(.28,SK.H+o);g.quadraticCurveTo(.39+o,SK.H+o,.4+o,SK.H-.1);g.lineTo(.5+o,0);g.closePath()}
+function drawCup(c,x,y,s,t,rot){
+  g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.lineJoin=g.lineCap='round';
+  g.fillStyle='rgba(255,255,255,.6)';cupPath();g.fill();g.save();cupPath();g.clip();
+  const T=c.o.tea.c,M=[255,244,222];for(let i=0;i<c.f.length;i++){const k=.12+c.f[i]*.86;for(let j=0;j<3;j++)img.data[i*4+j]=T[j]+(M[j]-T[j])*k;img.data[i*4+3]=255}lg.putImageData(img,0,0);
+  const sy=c.surf(),amp=Math.min(.05,c.E*.03),yy=u=>sy+u*c.tilt+Math.sin(u*9+t*11)*amp;
+  g.save();g.beginPath();g.moveTo(-.6,SK.H+.1);for(let u=-.6;u<=.61;u+=.05)g.lineTo(u,yy(u));g.lineTo(.6,SK.H+.1);g.closePath();g.clip();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(lc,-.6,sy-.15,1.2,SK.H-sy+.2);g.restore();
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.02;g.beginPath();for(let u=-.6;u<=.61;u+=.05)g.lineTo(u,yy(u));g.stroke();
+  for(const p of c.p){g.save();g.translate(p.x,p.y);if(p.k==='p'){g.fillStyle=p.stuck>0?'#1f1015':'#3a1c18';g.beginPath();g.arc(0,0,p.r,0,7);g.fill();g.fillStyle='rgba(255,220,190,.75)';g.beginPath();g.arc(-.017,-.019,.011,0,7);g.fill()}
+    else{g.rotate(p.a);const r=p.r*.86;g.fillStyle='rgba(225,246,255,.62)';g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=.016;g.beginPath();g.roundRect(-r,-r,2*r,2*r,.035);g.fill();g.stroke();g.beginPath();g.moveTo(-r*.5,r*.4);g.lineTo(r*.2,-r*.5);g.stroke()}g.restore()}
+  g.restore();
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.roundRect(-.4,.16,.07,.85,.04);g.fill();
+  g.strokeStyle=INK;g.lineWidth=.03;cupPath();g.stroke();
+  // 杯子的臉
+  const wild=c.E>c.limit(),ok=c.inBand;g.fillStyle=INK;g.strokeStyle='#fffaf0';g.lineWidth=.02;for(const k of[-1,1]){g.beginPath();g.ellipse(k*.17,.72,.042,wild?.066:ok?.03:.052,0,0,7);g.stroke();g.fill()}
+  g.lineWidth=.05;g.beginPath();if(wild)g.arc(0,.86,.05,0,7);else g.arc(0,.8,.07,.2,Math.PI-.2);g.stroke();g.strokeStyle=INK;g.lineWidth=.028;g.stroke();
+  // 杯蓋
+  g.fillStyle='#e8563f';g.strokeStyle=INK;g.lineWidth=.03;g.beginPath();g.roundRect(-.57,-.13,1.14,.14,.05);g.fill();g.stroke();g.beginPath();g.roundRect(-.22,-.27,.44,.14,.05);g.fill();g.stroke();
+  g.fillStyle=`rgb(${c.o.tea.c})`;for(const d of drops){g.beginPath();g.arc(d.x,d.y,d.r,0,7);g.fill()}
+  g.restore()}
+function draw(dt,t){
+  g.fillStyle='#ffe9c9';g.fillRect(0,0,W,Ht);g.fillStyle='#fbdcb0';for(let y=-40;y<Ht+40;y+=46)for(let x=((y/46)&1)*23-20;x<W+20;x+=46){g.beginPath();g.arc(x,y+(t*5)%92,5,0,7);g.fill()}
+  for(const d of drops){d.vy+=5*dt;d.x+=d.vx*dt;d.y+=d.vy*dt}drops=drops.filter(d=>d.y<4).slice(-120);
+  const menu=state==='menu',c=menu?demo:cup;if(!c)return;let s,x,y;
+  if(menu){const mh=$('menu').firstElementChild.getBoundingClientRect().top;s=Math.min(W*.5,(mh-60)/2);if(s<30)return;x=W/2;y=mh-SK.H*s-24}
+  else{const y0=Math.min(190,Ht*.3),y1=Ht-125;s=Math.max(40,Math.min(W*.56,(y1-y0)/1.8));x=W/2-22;y=y0+.3*s+((y1-y0)-1.8*s)/2}
+  const k=calm?.3:1;g.fillStyle='rgba(59,36,48,.14)';g.beginPath();g.ellipse(x,y+SK.H*s+8,s*.45,12,0,0,7);g.fill();drawCup(c,x+off.x*k,y+off.y*k,s,t,off.x*.0035*k);
+  if(!menu)gauge(c,y-.15*s,y+SK.H*s)}
+function gauge(c,y0,y1){const x=W-46,w=26,mx=2.2,h=y1-y0,Y=e=>y1-Math.min(mx,e)/mx*h,b=c.band(),lim=c.limit();
+  g.save();g.beginPath();g.roundRect(x,y0,w,h,13);g.fillStyle='#fffaf0';g.fill();g.save();g.clip();g.fillStyle='#e8563f';g.fillRect(x,y0,w,Y(lim)-y0);g.fillStyle='#f6bd4b';g.fillRect(x,Y(lim),w,Y(b.hi)-Y(lim));g.fillStyle='#35b183';g.fillRect(x,Y(b.hi),w,Y(b.lo)-Y(b.hi));g.restore();g.strokeStyle=INK;g.lineWidth=2.5;g.stroke();
+  const n=Y(c.E);g.fillStyle=INK;g.beginPath();g.moveTo(x+6,n);g.lineTo(x-14,n-11);g.lineTo(x-14,n+11);g.closePath();g.fill();g.fillRect(x,n-2,w,4);
+  g.font='900 12px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillStyle='#fff';if(Y(lim)-y0>26)g.fillText('溢',x+w/2,Math.min(y0+22,Y(lim)-6));g.fillText('勻',x+w/2,(Y(b.hi)+Y(b.lo))/2+5);g.restore()}
+let last=performance.now();function loop(now){const dt=Math.max(.001,Math.min(.1,(now-last)/1000));last=now;if(state!=='pause')frame(dt);draw(state==='pause'?0:dt,now/1000);requestAnimationFrame(loop)}
+home();requestAnimationFrame(loop);
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
