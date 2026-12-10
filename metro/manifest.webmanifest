@@ -1,0 +1,17 @@
+{
+  "name": "捷運擠車廂",
+  "short_name": "擠車廂",
+  "description": "30 秒內把月台乘客通通塞進車廂，塞越滿分越高，關門別夾到人。每天同一班車。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#23405a",
+  "theme_color": "#23405a",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
