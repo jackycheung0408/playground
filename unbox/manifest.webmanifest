@@ -1,0 +1,32 @@
+{
+  "name": "拆快遞箱",
+  "short_name": "拆快遞箱",
+  "description": "劃開膠帶、捏破泡泡紙，開出原創小物收進圖鑑。每天一個全站同款包裹。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17564f",
+  "theme_color": "#17564f",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
