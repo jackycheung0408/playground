@@ -24,6 +24,7 @@
 | `scrape/` | 黏地板除膠 | `scrape/_dev/`（先讀 `scrape/_dev/CLAUDE.md`） |
 | `scooter/` | 騎車鑽車陣 | `scooter/_dev/`（先讀 `scooter/_dev/CLAUDE.md`） |
 | `shake/` | 珍奶搖搖杯 | `shake/_dev/`（先讀 `shake/_dev/CLAUDE.md`） |
+| `apple/` | 一刀削蘋果 | `apple/_dev/`（先讀 `apple/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -55,3 +56,4 @@
 - 黏地板除膠：`node scrape/_dev/test.mjs`
 - 騎車鑽車陣：`node scooter/_dev/test.mjs`
 - 珍奶搖搖杯：`node shake/_dev/test.mjs`
+- 一刀削蘋果：`node apple/_dev/test.mjs`
