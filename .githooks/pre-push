@@ -23,4 +23,5 @@ echo "$changed" | grep -q '^shrimp/' && { node shrimp/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^scooter/' && { node scooter/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^shake/' && { node shake/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^apple/' && { node apple/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^trash/' && { node trash/_dev/test.mjs || fail=1; }
 exit $fail
