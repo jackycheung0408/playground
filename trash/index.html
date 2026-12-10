@@ -88,7 +88,7 @@ let A=null,mus=null,nb=null;
 function ac(){try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();mus=A.createGain();mus.gain.value=0;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;mus.connect(f);f.connect(A.destination)}A.resume()}catch(e){}}
 function tone(f,d,v=.12,type='triangle',f2,at=0,out){if(!A||!set.snd)return;const o=A.createOscillator(),n=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(n);n.connect(out||A.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,f,v){if(!A||!set.snd)return;if(!nb){nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),n=A.createGain(),t=A.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(n);n.connect(A.destination);s.start(t);s.stop(t+d)}
-const vib=p=>{if(set.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const vib=p=>{if(set.vib&&navigator.vibrate&&!(navigator.userActivation&&!navigator.userActivation.hasBeenActive))try{navigator.vibrate(p)}catch(e){}};
 // 原創旋律（F 大調，4/4，八分音符；0＝休止）
 const SONG=[65,0,69,72,70,69,67,0, 70,0,67,64,65,67,60,0, 65,67,69,0,74,72,69,67, 69,0,67,0,65,0,0,0, 77,0,74,72,0,69,72,0, 70,70,69,67,0,64,67,0, 72,0,70,69,67,65,62,64, 65,0,60,0,65,0,0,0],BASS=[41,46,48,41,46,48,43,41];
 let sn=0,st=0;const hz=m=>440*2**((m-69)/12);
@@ -176,7 +176,6 @@ function truck(y,bins,show){const s=TS();g.save();g.translate(W/2+(calm?0:Math.s
   T('清潔隊',0,-114,15,'#8a5a00');
   for(const a of[-112,84])R(a,-17,28,10,4,'#e2493b');T('追垃圾專用',0,-11,10,'#8a5a00');
   bins.forEach((b,i)=>{const x=(i-1)*72,[c,c2,t]=BAG[b];R(x-32,-80,64,54,8,c);R(x-27,-75,54,9,4,c2);T(t,x,-49,19,'#fff')});
-  if(show)['←','↑','→'].forEach((a,i)=>{const x=(i-1)*72,dy=calm?0:Math.sin(now/110)*3;C(x,24+dy,17,'#fffaf0');T(a,x,25+dy,22,'#d63c2f')});
   g.restore()}
 let now=0;const WALL=['#8fc7b0','#e9b99a','#b9d3df','#efd9a0','#d8a6a0','#a9c3a0'];
 function scene(d0){const m=M(),top=d0+PY()/m+4,bot=d0-(H-PY())/m-4,y=d=>PY()-(d-d0)*m,l=X(0)-LW()*.56,r=X(2)+LW()*.56;
@@ -199,6 +198,7 @@ function draw(dt,t){now=t*1000;g.save();if(shake&&!calm)g.translate(Math.sin(t*7
   list.push([PY()+12,()=>{g.globalAlpha=game.inv>0&&game.slow>0&&Math.floor(t*12)%2?.55:1;auntie(X(game.x),PY(),s*1.1,t,{bags:game.bags,j:game.j?4*u*(1-u):0,hit,still:state==='ready'||state==='over'});g.globalAlpha=1}]);
   list.sort((a,b)=>a[0]-b[0]);const tl=tail();if(tl>-80){const i=list.findIndex(a=>a[0]>tl);list.splice(i<0?list.length:i,0,[tl,()=>truck(tl,game.bins,th)])}
   for(const a of list)a[1]();
+  if(th)['←','↑','→'].forEach((a,i)=>{const x=W/2+(i-1)*72*s,y=tl+6*s+(calm?0:Math.sin(now/110)*3);C(x,y,18*s,'#fffaf0');T(a,x,y+1,23*s,'#d63c2f')});
   if(tl<-10){const z=calm?0:Math.sin(t*8)*4;R(W/2-64,104+z,128,34,17,'#fffaf0');T('▲ 垃圾車 '+Math.round(game.gap)+'m',W/2,122+z,15,'#d63c2f')}
   if(th&&game.bags.length){const b=game.bags[0],y=PY()+78*s,w=244;R(W/2-w/2,y-34,w,74,22,'#fffaf0');bag(b,W/2-82,y+2,1.15);T('丟 '+TR.KINDS[b],W/2-50,y-6,24,BAG[b][1],'left');R(W/2-50,y+18,150,9,5,'#dfe5d6');R(W/2-50,y+18,Math.max(1,150*Math.min(1,game.pt/game.throwTime)),9,5,BAG[b][0])}
   for(const f of fly){const q=Math.min(1,f.t/f.m);bag(f.b,f.x0+(f.x1-f.x0)*q,f.y0+(f.y1-f.y0)*q-Math.sin(q*Math.PI)*f.h,s*(1-.25*q),q*6)}
