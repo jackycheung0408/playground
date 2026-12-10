@@ -33,6 +33,7 @@
 | `ear/` | 掏耳朵小舖 | `ear/_dev/`（先讀 `ear/_dev/CLAUDE.md`） |
 | `mosquito/` | 半夜打蚊子 | `mosquito/_dev/`（先讀 `mosquito/_dev/CLAUDE.md`） |
 | `price/` | 猜多少錢 | `price/_dev/`（先讀 `price/_dev/CLAUDE.md`；題庫要有來源） |
+| `wire/` | 解耳機線 | `wire/_dev/`（先讀 `wire/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -73,3 +74,4 @@
 - 掏耳朵小舖：`node ear/_dev/test.mjs`
 - 半夜打蚊子：`node mosquito/_dev/test.mjs`
 - 猜多少錢：`node price/_dev/test.mjs`
+- 解耳機線：`node wire/_dev/test.mjs`
