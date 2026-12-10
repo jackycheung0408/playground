@@ -26,6 +26,7 @@
 | `shake/` | 珍奶搖搖杯 | `shake/_dev/`（先讀 `shake/_dev/CLAUDE.md`） |
 | `apple/` | 一刀削蘋果 | `apple/_dev/`（先讀 `apple/_dev/CLAUDE.md`） |
 | `trash/` | 追垃圾車 | `trash/_dev/`（先讀 `trash/_dev/CLAUDE.md`） |
+| `wash/` | 高壓洗騎樓 | `wash/_dev/`（先讀 `wash/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -59,3 +60,4 @@
 - 珍奶搖搖杯：`node shake/_dev/test.mjs`
 - 一刀削蘋果：`node apple/_dev/test.mjs`
 - 追垃圾車：`node trash/_dev/test.mjs`
+- 高壓洗騎樓：`node wash/_dev/test.mjs`
