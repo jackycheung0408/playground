@@ -1,0 +1,17 @@
+{
+  "name": "一刀削蘋果",
+  "short_name": "削蘋果",
+  "description": "拇指畫圈，把果皮一條削到底不能斷。每天全站同一顆水果。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#bfe3d8",
+  "theme_color": "#bfe3d8",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
