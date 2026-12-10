@@ -22,11 +22,13 @@
 | `unbox/` | 拆快遞箱 | `unbox/_dev/`（先讀 `unbox/_dev/CLAUDE.md`） |
 | `lineup/` | 五大聯賽排陣容 | `lineup/_dev/`（先讀 `lineup/_dev/CLAUDE.md`） |
 | `scrape/` | 黏地板除膠 | `scrape/_dev/`（先讀 `scrape/_dev/CLAUDE.md`） |
+| `scooter/` | 騎車鑽車陣 | `scooter/_dev/`（先讀 `scooter/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
 - 網頁檔放 `<遊戲>/`；不該公開或用不到的東西（SQL、測試、工具、文件、node_modules）放 `<遊戲>/_dev/`。
 - **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；每日一題的加 `daily` 欄位就會出現在「今日挑戰」區）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
+- **新遊戲做完就上架**（使用者 2026-12-10 定）：新遊戲做好、測試通過後，直接加首頁卡片並推上 main，不用再問。只適用新遊戲上架；套 Supabase SQL、改既有遊戲仍照原規則先問。
 - **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
 - **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
 - Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie／golf 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
@@ -50,3 +52,4 @@
 - 拆快遞箱：`node unbox/_dev/test.mjs`
 - 五大聯賽排陣容：`node lineup/_dev/test.mjs`
 - 黏地板除膠：`node scrape/_dev/test.mjs`
+- 騎車鑽車陣：`node scooter/_dev/test.mjs`

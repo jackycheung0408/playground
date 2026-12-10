@@ -20,4 +20,5 @@ echo "$changed" | grep -q '^metro/' && { node metro/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^lineup/' && { node lineup/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^scrape/' && { node scrape/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^shrimp/' && { node shrimp/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^scooter/' && { node scooter/_dev/test.mjs || fail=1; }
 exit $fail
