@@ -1,0 +1,17 @@
+{
+  "name": "貼膜師傅",
+  "short_name": "貼膜師傅",
+  "description": "幫客人的手機貼保護膜，把氣泡一顆顆推出去。每天一支新手機。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#262a5c",
+  "theme_color": "#262a5c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
