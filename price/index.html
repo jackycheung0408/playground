@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>猜多少錢</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffd91a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="猜多少錢">
+<meta name="description" content="看圖滑動猜台灣物價。每天 5 題，全站同一組，越接近分數越高。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 賣場特價傳單：黃底、紅爆炸貼、下面一台收銀機 */
+:root{color-scheme:light;--y:#ffd91a;--r:#e0142b;--rd:#9c0b1c;--ink:#1b1712;--reg:#2c3038;--regd:#1a1d23;--vfd:#59ffcf;--pa:#fffdf3}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;height:100dvh;background:var(--y);color:var(--ink);font:500 16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #0057d9;outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 10px 6px;background:var(--r);color:#fff;font-weight:900}
+#top button{width:44px;height:44px;font-size:20px}#top b{flex:1;text-align:center;font-size:18px}
+#mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 18px;text-align:center;position:relative;
+ background:repeating-conic-gradient(from 0deg at 50% 45%,#ffe04a 0 7.5deg,var(--y) 0 15deg)}
+#pic{font-size:min(17vh,130px);line-height:1.2;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+#mid.in #pic{animation:drop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes drop{from{transform:translateY(-40px) scale(.7);opacity:0}}
+#nm{font-size:24px;font-weight:900;line-height:1.25;margin:4px 0 2px;text-wrap:balance}#ds{font-size:14px;font-weight:700;color:#5c4a00}
+#burst{margin-top:8px;min-width:176px;height:min(15vh,116px);display:grid;place-items:center;background:var(--r);color:#fff;font-weight:900;font-size:34px;padding:0 34px;
+ clip-path:polygon(50% 0,58% 12%,68% 3%,73% 16%,84% 9%,86% 23%,97% 21%,93% 35%,100% 43%,94% 53%,100% 64%,92% 70%,94% 83%,83% 82%,79% 95%,69% 87%,60% 99%,51% 89%,41% 100%,34% 88%,23% 96%,19% 82%,7% 84%,9% 70%,0 63%,6% 53%,0 42%,8% 34%,4% 21%,15% 23%,18% 9%,28% 17%,34% 3%,43% 13%)}
+#burst.hit{animation:hit .4s}@keyframes hit{0%{transform:scale(.8)}45%{transform:scale(1.22) rotate(-4deg)}}
+#reg{background:var(--reg);color:#fff;border-radius:22px 22px 0 0;border-top:6px solid #4a505c;padding:12px 16px max(14px,env(safe-area-inset-bottom));min-height:322px;display:flex;flex-direction:column}
+.vfd{background:#03140f;border-radius:12px;border:3px solid var(--regd);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;min-height:74px}
+.vfd small{color:var(--vfd);font-weight:700;font-size:13px;line-height:1.3;opacity:.85}.seg{display:flex;gap:6px;height:50px}.seg svg{height:50px;width:auto;filter:drop-shadow(0 0 5px rgba(89,255,207,.55))}
+#sl{display:grid;grid-template-columns:56px 1fr 56px;gap:6px;align-items:center;margin:12px 0 0}
+#sl button{height:56px;border-radius:14px;background:#454b57;font-size:28px;font-weight:900;border-bottom:4px solid var(--regd)}#sl button:active{transform:translateY(2px)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:64px;margin:0;background:none;touch-action:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:repeating-linear-gradient(90deg,#737b89 0 2px,#14171c 2px 12px)}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:#14171c}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:58px;margin-top:-21px;border-radius:12px;background:linear-gradient(90deg,transparent 45%,var(--rd) 45% 55%,transparent 55%),var(--y);border:3px solid #fff;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:38px;height:52px;border-radius:12px;background:var(--y);border:3px solid #fff}
+#ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#b9c0cc;margin:0 66px}
+.btn{display:block;width:100%;min-height:58px;border-radius:16px;background:var(--r);color:#fff;font-weight:900;font-size:22px;box-shadow:0 5px 0 var(--rd);margin-top:auto;margin-bottom:5px;padding:6px 14px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--rd)}.btn:disabled{opacity:.55}.btn.sub{background:#fff;color:var(--ink);box-shadow:0 4px 0 #c9b25a;font-size:18px;min-height:52px}
+.btn small{display:block;font-size:13px;font-weight:700}
+#ans{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;animation:up .25s}@keyframes up{from{transform:translateY(14px);opacity:0}}
+#ans .pt{font-size:48px;font-weight:900;line-height:1.05;color:var(--y)}#ans .pt small{font-size:18px}#ans .sn{font-size:19px;font-weight:900;margin:2px 0}#ans .qp{font-size:15px;color:#d5dae3}#ans .cmp{font-size:15px;font-weight:700;color:#d5dae3}
+#page{position:fixed;inset:0;z-index:5;overflow:auto;background:repeating-conic-gradient(from 0deg at 50% 30%,#ffe04a 0 7.5deg,var(--y) 0 15deg)}
+.in{min-height:100%;max-width:420px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+h1{font-size:54px;font-weight:900;line-height:1.1;margin:0;color:var(--r);-webkit-text-stroke:10px #fff;paint-order:stroke fill;transform:rotate(-3deg)}
+.in p{margin:0;font-weight:700}.in .btn{margin-top:0}.em{font-size:78px;line-height:1.2}
+.sc{font-size:72px;font-weight:900;line-height:1;color:var(--r)}.sc small{font-size:22px;color:var(--ink)}.sq{font-size:32px;letter-spacing:4px}
+.ls{background:var(--pa);border-radius:4px;padding:10px 14px;text-align:left;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.15)}.ls div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:4px 0}.ls div+div{border-top:2px dashed #d8d0b4}.ls small{color:#6b6148;font-weight:700}
+.row{display:flex;justify-content:center;gap:20px;font-size:15px;font-weight:700}.row a,.row button{color:var(--ink);padding:10px;min-height:44px;text-decoration:underline;font-weight:700}
+@media(max-height:700px){#reg{min-height:290px}.vfd{min-height:62px}.seg,.seg svg{height:42px}#nm{font-size:21px}.em{font-size:56px}h1{font-size:44px}.sc{font-size:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><button id="bHome" aria-label="回選單">✕</button><b id="hd"></b><button id="bSnd" aria-label="聲音"></button></div>
+ <div id="mid"><div id="pic"></div><div id="nm"></div><div id="ds"></div><div id="burst" aria-live="polite"></div></div>
+ <div id="reg">
+  <div class="vfd"><small>你出價<br>（元）</small><div id="vfd" class="seg"></div></div>
+  <div id="ask" style="display:contents"><div id="sl"><button id="bM" aria-label="減一點">−</button><input id="rg" type="range" min="0" max="1000" step="1" aria-label="價格"><button id="bP" aria-label="加一點">＋</button></div><div id="ends"><span id="lo"></span><span id="hi"></span></div><button id="bGo" class="btn">結帳！</button></div>
+  <div id="ans" hidden></div>
+ </div>
+</div>
+<div id="page"></div>
+<script src="questions.js"></script>
+<script id="core">
+"use strict";
+// 規則：不碰 DOM、不用 Math.random
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return h>>>0};
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayKeyAt=ms=>new Date(ms+288e5).toISOString().slice(0,10); // 台灣時間
+const dayNo=k=>Math.round(Date.parse(k+"T00:00:00Z")/864e5);
+// 每日：吃 2 題，其他各 1 題。各類分兩半輪流洗牌，同一題至少隔半輪才再出現
+const MIX=["F","D","T","L","F"];
+function nth(cat,i){const all=BANK.filter(q=>q.c==cat),h=Math.floor(all.length/2),cyc=Math.floor(i/all.length),k=i%all.length,two=k>=h;
+ const half=two?all.filter((_,j)=>j%2==0||j>=2*h):all.filter((_,j)=>j%2==1&&j<2*h);return shuffle(half,rng(hash("price-"+cat+cyc+two)))[two?k-h:k]}
+function daily(key){const d=dayNo(key)-20000,r=rng(hash("price-day-"+key));return shuffle([nth("F",d*2),nth("F",d*2+1),nth("D",d),nth("T",d),nth("L",d)],r)}
+// 滑桿範圍：答案落在 20%～80% 之間的隨機位置，所以看範圍猜不出來
+const r1=v=>{const m=10**Math.floor(Math.log10(v));return Math.max(1,Math.round(v/m)*m)};
+function range(q){const u=.2+.6*(hash("rg"+q.id)%1000/1000),lo=r1(q.p/25**u);return{lo,hi:r1(lo*25)}}
+const snap=p=>{const s=p<100?1:p<500?5:p<2000?10:p<10000?50:p<50000?100:1000;return Math.round(p/s)*s};
+const fine=p=>p<500?1:p<5000?10:p<50000?100:1000;
+const toPrice=(R,t)=>Math.min(R.hi,Math.max(R.lo,snap(R.lo*(R.hi/R.lo)**t)));
+const toT=(R,p)=>Math.log(p/R.lo)/Math.log(R.hi/R.lo);
+// 100 分＝誤差在容許範圍內（固定價 3%、約價 6%，或差 1 元以內且價格滿 20 元）；猜到兩倍約 26 分
+function score(q,g){if(g==q.p||q.p>=20&&Math.abs(g-q.p)<=1)return 100;const e=Math.abs(Math.log(g/q.p))-(q.x?.03:.06);return e<=0?100:Math.max(0,Math.min(99,Math.round(100*Math.exp(-e/.5))))}
+const grade=s=>s>=95?3:s>=75?2:s>=40?1:0;
+const SQ=["⬛","🟥","🟨","🟩"];
+const shareText=(key,ss)=>"猜多少錢 "+key.slice(5).replace("-","/")+"　"+ss.reduce((a,b)=>a+b,0)+"/500\n"+ss.map(s=>SQ[grade(s)]).join("")+"\nhttps://jackycheung0408.github.io/playground/price/";
+</script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>n.toLocaleString("en-US"),pick=a=>a[Math.floor(Math.random()*a.length)],buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+// 聲音
+let mute=ls.get('pr.settings',{}).mute||false,ac;
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume()}catch(e){}};
+addEventListener("pointerdown",wake);
+function tone(f,d=.06,v=.1,ty="square",at=0){if(mute||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function drawer(at=0){if(mute||!ac)return;const n=ac.sampleRate*.18,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.25;s.buffer=b;s.connect(g).connect(ac.destination);s.start(ac.currentTime+at)}
+const kaching=()=>{drawer();for(const[f,a]of[[1760,.08],[2637,.16],[3520,.16]]){tone(f,.7,.1,"sine",a);tone(f*2.01,.4,.03,"sine",a)}};
+const sad=()=>[330,294,247].forEach((f,i)=>tone(f,.22,.09,"triangle",i*.16));
+// 七段數字
+const ON=[119,36,93,109,46,107,123,37,127,111],PATH=["M8 4H32L28 10H12Z","M4 8L10 13V30L6 33L4 31Z","M36 8L30 13V30L34 33L36 31Z","M9 34L13 31H27L31 34L27 37H13Z","M4 37L6 35L10 38V55L4 60Z","M36 37L34 35L30 38V55L36 60Z","M12 58H28L32 64H8Z"];
+const segs=n=>String(n).split("").map(c=>'<svg viewBox="0 0 40 68">'+PATH.map((d,i)=>'<path d="'+d+'" fill="#59ffcf" opacity="'+(ON[+c]>>i&1?1:.07)+'"/>').join("")+"</svg>").join("");
+let G=null; // {mode,key,qs,gs,i}
+let R,g,T;
+const today=()=>dayKeyAt(Date.now());
+function setG(p){g=Math.min(R.hi,Math.max(R.lo,p));$("vfd").innerHTML=segs(g);$("rg").setAttribute("aria-valuetext",g+" 元")}
+function show(){
+ const q=G.qs[G.i];R=range(q);$("page").hidden=true;$("app").inert=false;
+ $("hd").textContent=(G.mode=="day"?"今日 5 題　":"練習　")+(G.i+1)+" / 5";
+ $("pic").textContent=q.e;$("nm").textContent=q.n;$("ds").textContent=q.d;$("burst").textContent="$ ? ? ?";$("burst").className="";
+ $("mid").classList.remove("in");void $("mid").offsetWidth;$("mid").classList.add("in");
+ $("lo").textContent="$"+fmt(R.lo);$("hi").textContent="$"+fmt(R.hi);$("rg").value=500;setG(toPrice(R,.5));
+ $("ask").style.display="contents";$("ans").hidden=true;$("bGo").disabled=false;busy=false;
+}
+let busy=false,lastTick=0;
+$("rg").oninput=()=>{if(busy)return;const p=toPrice(R,$("rg").value/1000);if(p!=g){setG(p);if(performance.now()-lastTick>28){lastTick=performance.now();tone(500+900*$("rg").value/1000,.025,.05);buzz(4)}}};
+const nudge=k=>{if(busy)return;setG(g+k*fine(k<0?g-1:g));$("rg").value=Math.round(1000*toT(R,g));tone(k>0?980:760,.04,.06);buzz(6)};
+$("bM").onclick=()=>nudge(-1);$("bP").onclick=()=>nudge(1);
+const SAY={p:["你是收銀機轉世","店長，是你嗎？","標籤是你貼的吧"],g:["很會過日子喔","阿嬤會想帶你去買菜","差一點就能去上物價局"],lo:["你活在民國八十年","老闆聽了會哭","這價錢只能買包裝","夢裡的價格"],hi:["盤子本人來了","老闆最愛你這種客人","多的錢是小費嗎","你剛剛付了觀光客價"],mlo:["殺價殺太兇了","再加一點老闆就賣"],mhi:["錢包稍微胖了點","你家巷口比較貴喔"]};
+$("bGo").onclick=()=>{if(busy)return;busy=true;$("bGo").disabled=true;const q=G.qs[G.i];G.gs.push(g);
+ if(G.mode=="day")ls.set('pr.now',{d:G.key,g:G.gs});
+ const me=G,t0=performance.now(),D=still?1:1300;let step=0;
+ (function roll(){if(G!=me)return;const k=Math.min(1,(performance.now()-t0)/D),e=1-(1-k)**3;$("burst").textContent="$"+fmt(k==1?q.p:Math.round(q.p*e));
+  if(k<1){if(k*26>step){step++;tone(600+k*1200,.03,.06);buzz(5)}T=requestAnimationFrame(roll)}else done(q)})();
+};
+function done(q){
+ const s=score(q,g),k=grade(s),d=g-q.p,way=d<0?"lo":"hi";$("burst").className="hit";
+ if(k>0)kaching();else sad();buzz(k==3?[40,40,40,40,90]:k?60:[120]);
+ const say=s==100?SAY.p:k>=2?SAY.g:k==1?SAY["m"+way]:SAY[way];
+ const a=$("ans");a.innerHTML='<div class="pt"></div><div class="cmp"></div><div class="sn"></div><div class="qp"></div><button class="btn"></button>';
+ const[pt,cmp,sn,qp,b]=a.children;pt.innerHTML="+"+s+" <small>分 "+SQ[k]+"</small>";cmp.textContent=d==0?"一塊都沒差":Math.abs(d)>=1&&("你猜"+(d<0?"低":"高")+"了 "+fmt(Math.abs(d))+" 元");
+ sn.textContent=pick(say);qp.textContent=q.q;b.textContent=G.i<4?"下一個":"看結果";b.onclick=()=>{G.i++;G.i<5?show():end()};
+ $("ask").style.display="none";a.hidden=false;
+}
+const ssOf=()=>G.qs.map((q,i)=>score(q,G.gs[i]));
+const RANK=s=>s==500?"收銀機之神":s>=430?"物價通":s>=350?"精打細算王":s>=260?"普通消費者":s>=160?"衝動購物派":"盤子俱樂部";
+function page(h){cancelAnimationFrame(T);$("page").innerHTML='<div class="in">'+h+"</div>";$("page").hidden=false;$("page").scrollTop=0;$("app").inert=true}
+function resHtml(ss){const t=ss.reduce((a,b)=>a+b,0);return'<p>'+(G.mode=="day"?"今日成績":"練習成績")+'</p><div class="sc">'+t+' <small>/ 500</small></div><h2 style="margin:0;font-size:26px;font-weight:900">'+RANK(t)+'</h2><div class="sq">'+ss.map(s=>SQ[grade(s)]).join("")+'</div><div class="ls">'+G.qs.map((q,i)=>"<div><span>"+q.e+" "+q.n+'</span><b>$'+fmt(q.p)+"</b><small>你猜 $"+fmt(G.gs[i])+"</small><small>"+ss[i]+" 分</small></div>").join("")+"</div>"}
+function end(){
+ const ss=ssOf(),t=ss.reduce((a,b)=>a+b,0);
+ if(G.mode=="day"){const D=ls.get('pr.daily',{});if(!D[G.key]){D[G.key]={s:t,g:G.gs};for(const k of Object.keys(D).sort().slice(0,-60))delete D[k];ls.set('pr.daily',D)}ls.set('pr.now',null);
+  page(resHtml(ss)+'<button class="btn" id="pS">分享</button><button class="btn sub" id="pP">再玩（無限練習）</button><div class="row"><button id="pM">選單</button></div>');
+  $("pS").onclick=()=>share(ss)}
+ else{const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>')}
+ $("pP").onclick=practice;$("pM").onclick=menu;
+}
+async function share(ss){const t=shareText(G.key,ss),b=$("pS");try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);b.textContent="已複製，去貼上"}catch(e){if(e.name=="AbortError")return;try{await navigator.clipboard.writeText(t);b.textContent="已複製，去貼上"}catch(_){prompt("複製這段",t)}}}
+function day(){const key=today(),qs=daily(key),D=ls.get('pr.daily',{})[key],n=ls.get('pr.now',null);
+ G={mode:"day",key,qs,gs:D?D.g:n&&n.d==key?n.g.slice(0,5):[],i:0};G.i=G.gs.length;G.i>=5?end():show()}
+function practice(){const seen=ls.get('pr.seen',[]),left=BANK.filter(q=>!seen.includes(q.id)),qs=shuffle(left,Math.random).slice(0,5);ls.set('pr.seen',[...seen,...qs.map(q=>q.id)].slice(-90));G={mode:"fun",qs,gs:[],i:0};show()}
+function streak(){const D=ls.get('pr.daily',{});let n=0,t=Date.now();if(!D[dayKeyAt(t)])t-=864e5;while(D[dayKeyAt(t)]){n++;t-=864e5}return n}
+function menu(){G=null;const d=ls.get('pr.daily',{})[today()],b=ls.get('pr.best',0),n=streak(),now=ls.get('pr.now',null),mid=now&&now.d==today()&&now.g.length;
+ page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pD">'+(d?"今日 5 題　"+d.s+" 分<small>看結果、分享</small>":"今日 5 題<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button><button class="btn sub" id="pP">無限練習'+(b?"<small>最佳 "+b+" 分</small>":"")+"</button>"+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">回遊戲間</a><button id="pQ">'+(mute?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
+ $("pD").onclick=day;$("pP").onclick=practice;$("pQ").onclick=()=>{snd();menu()}}
+function snd(){mute=!mute;ls.set('pr.settings',{mute});$("bSnd").textContent=mute?"🔇":"🔊"}
+$("bSnd").textContent=mute?"🔇":"🔊";$("bSnd").onclick=snd;$("bHome").onclick=menu;
+menu();
+if("serviceWorker"in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
