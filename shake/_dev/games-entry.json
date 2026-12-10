@@ -1,0 +1,15 @@
+{
+ "_suggestedColor": "#d9825b（奶茶橘；games.json 的 color 用 shake，合併時請刪掉這一行）",
+ "id": "shake",
+ "name": "珍奶搖搖杯",
+ "code": "SHAKE",
+ "tag": "體感 · 單人 · 每日挑戰",
+ "cat": "小遊戲",
+ "color": "shake",
+ "href": "shake/",
+ "cta": "PLAY",
+ "added": "2026-12-10",
+ "desc": "搖手機或用手指滑，把珍珠、冰塊、茶和奶搖勻。跟著力道走，太大力會溢出來扣分。",
+ "chips": ["搖手機", "30 秒", "單手", "每日挑戰"],
+ "daily": "今天這杯訂單"
+}
