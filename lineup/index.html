@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五大聯賽排陣容</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#10251d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="排陣容">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="選五大聯賽的球隊和陣型，排出你的先發 11 人，也能跨隊組夢幻隊，存圖或用連結分享。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#10251d;--panel:#18352a;--line:#2d5544;--ink:#f3f7ee;--mut:#a5c0b0;--acc:#e8f36a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{max-width:520px;height:100%;margin:auto;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.row{display:flex;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;text-decoration:none;color:inherit;display:grid;place-items:center}
+.btn.p{background:var(--acc);color:#18230a;border-color:var(--acc);font-weight:700}
+.grow{flex:1;overflow:hidden;text-overflow:ellipsis}
+#team{font-weight:700;display:block;text-align:left}
+#pitch{position:relative;flex:1;border:2px solid #cfe6c677;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;background:repeating-linear-gradient(0deg,#2d7a4b 0 10%,#2a7247 10% 20%)}
+#pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tk{position:absolute;width:70px;margin:-32px 0 0 -35px;padding:0;text-align:center;touch-action:none}
+.tk b{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:50%;border:2px solid #fff;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 #0005}
+.tk.e b{background:#0004;border-style:dashed;color:#fff;font-size:20px;box-shadow:none}
+.tk span{display:block;margin-top:3px;font-size:12px;line-height:16px;background:#0b1d15d9;border-radius:4px;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk.drag{z-index:5;opacity:.85}.tk.over b{outline:3px solid var(--acc)}
+#hint{font-size:13px;color:var(--mut);text-align:center;min-height:18px}
+.bar .btn{flex:1;padding:0 4px;font-size:15px}
+#veil{position:fixed;inset:0;background:#0009;z-index:10}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;height:74dvh;background:var(--bg);border-top:2px solid var(--line);border-radius:16px 16px 0 0;z-index:11;display:flex;flex-direction:column;gap:8px;padding:12px 12px 0}
+#sheet h2{margin:0;font-size:18px;flex:1}
+#q{min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px;width:100%}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:none}.tabs .btn{flex:none;min-height:40px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#list{overflow-y:auto;flex:1;padding-bottom:max(16px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.it{display:flex;width:100%;gap:10px;align-items:center;min-height:52px;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.it i{font-style:normal;width:32px;text-align:center;color:var(--mut);flex:none;font-variant-numeric:tabular-nums}.it i.k{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+.it div{flex:1}.it small{display:block;color:var(--mut);font-size:13px}.it em{font-style:normal;font-size:13px;color:var(--mut);flex:none}.it.fit em{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="row"><a class="btn" href="../" aria-label="回 Playground">←</a><button class="btn grow" id="team">選球隊</button><button class="btn" id="form">陣型</button></div>
+<div id="pitch"><svg viewBox="0 0 100 140" preserveAspectRatio="none" fill="none" stroke="#e8f5e066" stroke-width=".5"><path d="M0 70H100M22 0V20H78V0M22 140V120H78V140M37 0V7H63V0M37 140V133H63V140"/><ellipse cx="50" cy="70" rx="14" ry="13"/></svg></div>
+<div id="hint" role="status"></div>
+<div class="row bar"><button class="btn" id="auto">自動排</button><button class="btn" id="clear">清空</button><button class="btn" id="saved">我的陣容</button><button class="btn p" id="share">分享</button></div>
+</div>
+<div id="veil" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh" hidden><div class="row"><h2 id="sh"></h2><button class="btn" id="x">關閉</button></div><input id="q" placeholder="搜尋" autocomplete="off" aria-label="搜尋"><div class="tabs" id="tabs"></div><div id="list"></div></div>
+<script src="logic.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem("lu."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("lu."+k,JSON.stringify(v));return true}catch(e){return false}}};
+let DB,T={},S,undo=null,ht;
+const full=t=>t.p.map(p=>[...p,t.id]);
+const lum=c=>{const n=parseInt(c,16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))};
+const kit=p=>T[p[4]]?.color||"444444",txt=c=>lum(c)>150?"#111":"#fff";
+const hint=(m,ms)=>{$("hint").textContent=m;clearTimeout(ht);if(ms)ht=setTimeout(tip,ms)};
+const tip=()=>{const n=S.p.filter(Boolean).length;hint(n<11?`已排 ${n}/11，點圓圈選人`:"點球員換人，按住拖到別人身上互換")};
+const teamName=id=>T[id]?.zh||"";
+const commit=s=>{S=s;LS.set("cur",S);draw()};
+// ── 球場 ──
+function draw(){
+ $("team").textContent=(S.n||teamName(S.t)||"選球隊")+" ▾";$("form").textContent=S.f+" ▾";
+ document.querySelectorAll(".tk").forEach(e=>e.remove());
+ LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],b=el("button","tk"+(p?"":" e")),c=el("b","",p?(p[2]??"–"):"+");
+  if(p){c.style.background="#"+kit(p);c.style.color=txt(kit(p))}
+  b.append(c,el("span","",p?LU.last(p[0]):LU.ZH[s.pos]));b.style.left=s.x+"%";b.style.top=s.y+"%";b.dataset.i=i;
+  b.setAttribute("aria-label",LU.ZH[s.pos]+"："+(p?p[0]:"空"));
+  b.onclick=e=>{if(e.detail==0)pick(i)};drag(b,i);$("pitch").append(b)});tip()}
+function drag(b,i){let sx,sy,mv,ov;
+ b.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;mv=false;ov=null;b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<9)return;if(!S.p[i])return;mv=true;b.classList.add("drag");b.style.transform=`translate(${dx}px,${dy}px)`;
+  ov=null;let best=44;document.querySelectorAll(".tk").forEach(o=>{o.classList.remove("over");if(o===b)return;const r=o.getBoundingClientRect(),d=Math.hypot(r.left+35-e.clientX,r.top+22-e.clientY);if(d<best){best=d;ov=o}});ov?.classList.add("over")};
+ b.onpointerup=()=>{if(sx==null)return;sx=null;if(!mv)return setTimeout(()=>pick(i),0);if(ov)commit({...S,p:LU.swap(S.p,i,+ov.dataset.i)});else draw()};
+ b.onpointercancel=()=>{sx=null;draw()}}
+// ── 抽屜 ──
+let redo=null,tab=null,back=null;
+function sheet(title,o){back=document.activeElement;$("sh").textContent=title;$("q").hidden=!o.q;$("q").value="";$("q").placeholder=o.q||"";tab=o.tab;redo=()=>{
+  $("tabs").hidden=!o.tabs;$("tabs").replaceChildren(...(o.tabs||[]).map(([k,n])=>{const b=el("button","btn",n);b.setAttribute("aria-pressed",k==tab);b.onclick=()=>{tab=k;redo();$("list").scrollTop=0};return b}));
+  const r=o.items(LU.norm($("q").value.trim()),tab);$("list").replaceChildren(...(r.length?r:[el("p","",o.empty||"找不到，換個關鍵字")]))};
+ redo();$("veil").hidden=$("sheet").hidden=false;$("list").scrollTop=0;$("x").focus()}
+const close=()=>{$("veil").hidden=$("sheet").hidden=true;back?.focus?.()};
+$("x").onclick=$("veil").onclick=close;$("q").oninput=()=>redo();addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+function item(l,t,sub,r,fn,cls){const b=el("button","it"+(cls?" "+cls:""));if(l instanceof Node)b.append(l);else if(l!=null)b.append(el("i","",l));const d=el("div");d.append(t);if(sub)d.append(el("small","",sub));b.append(d);if(r)b.append(el("em","",r));b.onclick=fn;return b}
+const dot=c=>{const i=el("i","k");i.style.background="#"+c;return i};
+function pick(i){const pos=LU.slots(S.f)[i].pos,cur=S.p[i];
+ const mine=T[S.t];
+ sheet("選"+LU.ZH[pos],{q:"搜尋球員（英文）",tabs:[["team",mine.zh],["all","全部五大聯賽"]],tab:"team",empty:"找不到，試試英文姓氏或切到全部五大聯賽",items:(q,tb)=>{
+  let a=tb=="team"?full(mine):Object.values(T).flatMap(full);if(q)a=a.filter(p=>LU.norm(p[0]).includes(q));
+  a=a.map(p=>[LU.fit(pos,p[1]),p]).sort((x,y)=>y[0]-x[0]).slice(0,120);
+  const r=a.map(([f,p])=>{const on=S.p.findIndex(o=>LU.same(o,p));return item(p[2]??"–",p[0],(tb=="all"?teamName(p[4])+" · ":"")+p[3],(on>=0?"已上場 · ":"")+LU.ZH[p[1]],()=>{close();commit({...S,p:LU.place(S.p,i,p)})},f>=2.5?"fit":"")});
+  if(cur&&!q)r.unshift(item("✕","移除 "+cur[0],"","",()=>{close();const n=S.p.slice();n[i]=null;commit({...S,p:n})}));return r}})}
+function build(id){const t=T[id];commit({t:id,n:"",f:t.f,p:LU.auto(t.f,full(t))})}
+$("team").onclick=()=>{const lg=DB.leagues.find(l=>l.teams.some(t=>t.id==S.t))||DB.leagues[0];
+ sheet("選球隊",{q:"搜尋球隊",tabs:DB.leagues.map(l=>[l.id,l.name]),tab:lg.id,items:(q,tb)=>(q?Object.values(T):DB.leagues.find(l=>l.id==tb).teams).filter(t=>!q||LU.norm(t.zh+t.en).includes(q)).map(t=>item(dot(t.color),t.zh,t.en,"",()=>{close();keep("已換成"+t.zh);build(t.id);bye()}))})};
+$("form").onclick=()=>sheet("選陣型",{items:()=>Object.keys(LU.FORM).map(f=>item(null,f,"",f==S.f?"目前":"",()=>{close();commit({...S,f,p:LU.reform(f,S.p)})}))});
+// 會蓋掉陣容的動作可以復原
+let msg="";const keep=m=>{undo=S;msg=m};const bye=()=>{hint("");const b=el("button","","復原");b.style.cssText="text-decoration:underline;color:var(--acc);padding:0 10px";b.onclick=()=>commit(undo);$("hint").append(msg+"　",b);clearTimeout(ht);ht=setTimeout(tip,7000)};
+$("auto").onclick=()=>{keep("已自動排好");commit({...S,p:LU.auto(S.f,full(T[S.t]))});bye()};
+$("clear").onclick=()=>{keep("已清空");commit({...S,p:Array(11).fill(null)});bye()};
+// ── 我的陣容 ──
+$("saved").onclick=()=>{const get=()=>LS.get("saved",[]).map(LU.clean).filter(Boolean);
+ sheet("我的陣容",{items:()=>{const a=get();return[item("＋","把目前陣容存起來","最多 20 組","",()=>{if(a.length>=20){close();return hint("已存滿 20 組，先刪一組",4000)}const n=prompt("取個名字",S.n||teamName(S.t)+" "+S.f);if(n===null)return;const s={...S,n:n.trim().slice(0,24)||teamName(S.t)};const ok=LS.set("saved",[s,...a]);commit(s);close();hint(ok?"已存到我的陣容":"存不起來，瀏覽器可能是無痕模式",3000)}),
+  ...a.map((s,k)=>{const w=el("div","row");const d=el("button","btn","刪除");d.onclick=()=>{if(confirm("刪除「"+s.n+"」？")){LS.set("saved",a.filter((_,j)=>j!=k));redo()}};const it=item(dot(T[s.t]?.color||"444444"),s.n||"未命名",s.f+" · "+s.p.filter(Boolean).length+" 人","",()=>{close();keep("已打開"+s.n);commit(T[s.t]?s:{...s,t:S.t});bye()});w.append(it,d);return w})]}})};
+// ── 分享 ──
+const link=()=>location.origin+location.pathname+"#l="+LU.encode(S);
+function image(){const W=1080,H=1440,c=document.createElement("canvas"),x=c.getContext("2d");c.width=W;c.height=H;const ff='"PingFang TC","Noto Sans TC",sans-serif';
+ x.fillStyle="#10251d";x.fillRect(0,0,W,H);x.fillStyle="#f3f7ee";x.font="700 58px "+ff;x.fillText(S.n||teamName(S.t),48,92,760);x.font="700 46px "+ff;x.textAlign="right";x.fillStyle="#e8f36a";x.fillText(S.f,W-48,92);
+ const X=40,Y=130,w=W-80,h=1220;for(let i=0;i<10;i++){x.fillStyle=i%2?"#2a7247":"#2d7a4b";x.fillRect(X,Y+h*i/10,w,h/10)}
+ x.strokeStyle="#e8f5e088";x.lineWidth=4;x.strokeRect(X,Y,w,h);x.beginPath();x.moveTo(X,Y+h/2);x.lineTo(X+w,Y+h/2);x.stroke();x.beginPath();x.arc(W/2,Y+h/2,130,0,7);x.stroke();x.strokeRect(X+w*.22,Y,w*.56,170);x.strokeRect(X+w*.22,Y+h-170,w*.56,170);
+ x.textAlign="center";LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],a=X+w*s.x/100,b=Y+h*s.y/100-14,k=p?kit(p):"1c4a32";x.beginPath();x.arc(a,b,50,0,7);x.fillStyle="#"+k;x.fill();x.strokeStyle="#fff";x.lineWidth=5;x.stroke();x.fillStyle=txt(k);x.font="700 42px "+ff;x.fillText(p?(p[2]??"–"):"",a,b+15);
+  const n=p?LU.last(p[0]):LU.ZH[s.pos];x.font="600 30px "+ff;const m=Math.min(184,x.measureText(n).width);x.fillStyle="#0b1d15d9";x.fillRect(a-m/2-10,b+60,m+20,42);x.fillStyle="#fff";x.fillText(n,a,b+92,184)});
+ x.textAlign="left";x.font="28px "+ff;x.fillStyle="#a5c0b0";x.fillText("Playground 五大聯賽排陣容 · "+DB.season,48,1404);return c}
+$("share").onclick=()=>{let blob;image().toBlob(b=>blob=b,"image/png");
+ sheet("分享陣容",{items:()=>[item("▣","存成圖片","手機可直接傳給朋友","",async()=>{if(!blob)return;const f=new File([blob],"lineup.png",{type:"image/png"});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el("a");a.href=URL.createObjectURL(blob);a.download="lineup.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}close()}catch(e){if(e.name!="AbortError"){close();hint("圖片分享失敗，請再試一次",4000)}}}),
+  item("⌁","複製連結","朋友打開就看到這組陣容，還能接著改","",async()=>{const u=link();try{await navigator.clipboard.writeText(u);close();hint("連結已複製",3000)}catch(e){prompt("長按複製這個連結",u);close()}})]})};
+// ── 開始 ──
+function fromHash(){const m=location.hash.match(/^#l=([\w-]+)$/);if(!m)return null;history.replaceState(null,"",location.pathname);const s=LU.decode(m[1]);return s&&T[s.t]?s:false}
+function openHash(){const s=fromHash();if(s){keep("已打開朋友的陣容");commit(s);bye()}else if(s===false)hint("這個連結打不開",4000)}
+(async()=>{hint("載入球員名單…");try{DB=await(await fetch("players.json")).json()}catch(e){return hint("名單載入失敗，請檢查網路後重新整理")}
+ DB.leagues.forEach(l=>l.teams.forEach(t=>T[t.id]=t));const c=LU.clean(LS.get("cur",null));
+ if(c&&T[c.t]){S=c;draw()}else build("359");openHash();addEventListener("hashchange",openHash)})();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

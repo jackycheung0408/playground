@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>拆快遞箱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17564f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="拆快遞箱">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="劃開膠帶、打開箱蓋、捏破泡泡紙，開出 30 種原創小物收進圖鑑。每天一個全站同款包裹。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* 構想：綠色切割墊上一個牛皮紙箱。一進來箱子就在眼前，沒有選單擋路。 */
+:root{color-scheme:light;--mat:#17564f;--paper:#fff8e9;--ink:#3a2a26;--mut:#766257;--tape:#e8533f;--kraft:#d3a36b;--line:#e3d3b8;--r0:#766257;--r1:#1f7f74;--r2:#a8407a;--r3:#b86a00}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--mat);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd66b;outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;display:flex;align-items:center;justify-content:space-between;color:var(--paper);pointer-events:none}
+#top>*{pointer-events:auto}
+.ic{min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;padding:0 8px}
+#top .mid{text-align:center;line-height:1.25;pointer-events:none}
+#top .mid b{font-weight:900;font-size:17px;display:block}
+#top .mid span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+#tip{position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom));text-align:center;color:var(--paper);font-weight:700;font-size:18px;pointer-events:none}
+#tip small{display:block;font-weight:400;font-size:14px;opacity:.85}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bt{min-height:56px;border-radius:14px;font-weight:700;padding:6px 14px;background:rgba(255,248,233,.14);color:var(--paper);line-height:1.25}
+.bt small{display:block;font-weight:400;font-size:12.5px;opacity:.9;font-variant-numeric:tabular-nums}
+.bt.go{background:var(--tape);color:#fff;font-weight:900;font-size:20px;min-height:64px;box-shadow:0 5px 0 #9c2c1d}
+.bt.go:active{transform:translateY(4px);box-shadow:0 1px 0 #9c2c1d}
+.bt.sub{background:#efe1c6;color:var(--ink)}
+#bRip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(260px,70%);background:var(--paper);color:var(--ink)}
+/* 開箱結果 */
+#rev{position:fixed;inset:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(26px,calc(env(safe-area-inset-top) + 14px)) 20px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
+#rev .ray{position:absolute;left:50%;top:38%;width:170vmax;height:170vmax;margin:-85vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 22%,transparent) 0 10deg,transparent 10deg 20deg);animation:spin 40s linear infinite;pointer-events:none}
+#rev[data-r="0"] .ray{opacity:.45}
+#rev .main{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:0}
+#rev .art{width:min(58vw,34vh);aspect-ratio:1;animation:pop .32s cubic-bezier(.2,1.6,.4,1) both}
+#rev .art svg,.cell svg,#det svg{width:100%;height:100%;display:block;overflow:visible}
+.tag{display:inline-block;border-radius:8px;background:var(--rc);color:#fff;font-weight:700;font-size:14px;padding:3px 12px}
+.new{background:var(--tape);margin-left:6px}
+#rev h2{font-size:28px;font-weight:900;margin:10px 0 2px;line-height:1.25}
+#rev p{margin:0;max-width:20em;text-wrap:balance}
+#rStat{font-size:14px;color:var(--mut);margin-top:10px!important;font-variant-numeric:tabular-nums}
+#rScore{font-weight:900;font-size:18px;margin-top:10px!important;font-variant-numeric:tabular-nums}
+#rev .act{position:relative;width:100%;max-width:420px;display:grid;gap:12px}
+/* 圖鑑 */
+#book{position:fixed;inset:0;background:var(--paper);display:flex;flex-direction:column}
+#book header{display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
+#book header b{font-size:20px;font-weight:900}#book header span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+#bList{flex:1;overflow-y:auto;padding:4px 16px 24px;touch-action:pan-y;overscroll-behavior:contain}
+#bList h3{font-size:15px;margin:16px 0 8px;display:flex;justify-content:space-between}#bList h3 span{font-weight:400;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 6px 6px;position:relative;text-align:center;font-size:12.5px;line-height:1.3}
+.cell .a{display:block;width:72%;margin:0 auto 4px;aspect-ratio:1}
+.cell.no{background:#f3e7d0}.cell.no svg{filter:brightness(0);opacity:.2}
+.cell i,#rev i{font-style:normal}
+.cell i{position:absolute;right:5px;top:4px;font-weight:700;font-size:12px;color:var(--mut)}
+.cell.f1{border-color:#8fa9b5}.cell.f2{border-color:#e0a21b;background:#fff6d8}
+.cell u{display:block;text-decoration:none;color:var(--rc);font-size:12px;font-weight:700}
+#det{position:fixed;inset:auto 0 0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 40px rgba(58,42,38,.25);padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:flex;gap:16px;align-items:center}
+#det .a{width:96px;height:96px;flex:none}#det h4{margin:4px 0 2px;font-size:19px}#det p{margin:0;font-size:15px}#det small{color:var(--mut);font-size:13px}
+#det.no .a svg{filter:brightness(0);opacity:.2}
+#detX{position:absolute;right:6px;top:4px;font-size:22px;color:var(--mut)}
+@keyframes pop{0%{transform:scale(.2) rotate(-14deg)}100%{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#rev .ray,#rev .art{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="紙箱：用手指劃開膠帶"></canvas>
+<div id="top"><a class="ic" href="../" aria-label="回遊戲站">‹ 首頁</a><div class="mid"><b id="tName">拆快遞箱</b><span id="tSub"></span></div><button class="ic" id="bSnd">音效開</button></div>
+<div id="tip" aria-live="polite"></div>
+<div id="bar"><button class="bt" id="bDaily">今日包裹<small id="dSub"></small></button><button class="bt" id="bBook">圖鑑<small id="kSub"></small></button></div>
+<button class="bt" id="bRip" hidden>直接撕開</button>
+<section id="rev" hidden><div class="ray"></div>
+ <div class="main"><div class="art" id="rArt"></div><div><span class="tag" id="rTag"></span><span class="tag new" id="rNew">新收藏</span></div><h2 id="rName"></h2><p id="rDesc"></p><p id="rScore"></p><p id="rStat"></p></div>
+ <div class="act"><button class="bt go" id="bAgain">再開一箱</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bt sub" id="bRevD">今日包裹</button><button class="bt sub" id="bRevB">圖鑑</button></div></div>
+</section>
+<section id="book" hidden><header><div><b>圖鑑</b> <span id="bCnt"></span></div><button class="ic" id="bClose">關閉</button></header><div id="bList"></div><div id="det" hidden><button class="ic" id="detX" aria-label="關閉">×</button><div class="a"></div><div class="t"></div></div></section>
+<script id="core">
+// 遊戲核心：不碰畫面，測試直接拿來跑
+const RAR=['普通','少見','稀有','傳說'],ODDS=[.62,.26,.10,.02],PITY=10,DUP=4,CHAIN_MS=650;
+const SERIES=['文具抽屜','廚房角落','窗台植物','舊電器','夜空掉落物'];
+// 畫圖小工具（SVG 100×100）
+const _d='#3a2a26',eye=(x,y,g=7,r=2.6)=>`<g fill="${_d}" stroke="none"><circle cx="${x-g}" cy="${y}" r="${r}"/><circle cx="${x+g}" cy="${y}" r="${r}"/></g>`,
+ smile=(x,y,w=4)=>`<path d="M${x-w} ${y}q${w} ${w} ${2*w} 0"/>`,frown=(x,y,w=4)=>`<path d="M${x-w} ${y}q${w} ${-w} ${2*w} 0"/>`,
+ zz=(x,y,g=8)=>`<path d="M${x-g-4} ${y}q4 4 8 0M${x+g-4} ${y}q4 4 8 0"/>`,blush=(x,y,g=14)=>`<g fill="#f2836b" stroke="none" opacity=".75"><circle cx="${x-g}" cy="${y}" r="3.5"/><circle cx="${x+g}" cy="${y}" r="3.5"/></g>`,
+ star=(x,y,R,r=R*.5,n=5)=>{let s='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R;s+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return s+'Z'},
+ pot='<path fill="#d9744f" d="M28 60h44l-5 32H33z"/><path fill="#e88a63" d="M24 54h52v11H24z"/>';
+const I=(id,s,r,name,hint,desc,art)=>({id,s,r,name,hint,desc,art});
+const ITEMS=[
+I('stapler',0,0,'打瞌睡釘書機','會咬紙','上班第一分鐘就睡著了，夢裡也在咬紙。',`<path fill="#f0b43c" d="M12 78h76v10H12z"/><path fill="#e8533f" d="M14 68Q10 44 34 40L84 34q8 0 8 10v10L18 74z"/><path d="M80 60v14"/>${zz(42,55)}${smile(43,61,3)}<path stroke-width="2.4" d="M60 22h8l-8 9h8M74 10h7l-7 8h7"/>`),
+I('eraser',0,0,'害羞橡皮擦','越用越小','看到寫錯字就臉紅，以為是自己的錯。',`<path fill="#fff" d="M22 26q0-8 8-8h40q8 0 8 8v24H22z"/><path fill="#4f8fc4" d="M22 48h56v36q0 6-6 6H28q-6 0-6-6z"/><path fill="#e8eef2" stroke="none" d="M24 58h52v8H24z"/>${eye(50,32)}${smile(50,39,3)}${blush(50,38)}`),
+I('tapering',0,0,'膠帶甜甜圈','不能吃','聞起來像草莓，黏起來像膠帶。不要咬。',`<circle cx="50" cy="52" r="36" fill="#e2b06c"/><path fill="#f59bb0" d="M50 18a34 34 0 0 1 34 32q-6 8-11 2t-11 5q-6 8-12 0t-12 1-11-4-11-4a34 34 0 0 1 34-32z"/><circle cx="50" cy="54" r="12" fill="#fff8e9"/><g stroke-width="3.5"><path stroke="#fff8e9" d="M30 38l4-4M48 28l5 2M66 36l4 4"/><path stroke="#1f7f74" d="M38 46l4 1M58 42l4-3M74 48l2 3"/></g>${eye(50,76,8)}${smile(50,81,3)}`),
+I('pencil',0,0,'長太高的鉛筆','箱子差點裝不下','別人越削越短，它每天偷偷長高一公分。',`<path fill="#ffd66b" d="M40 24h20v60H40z"/><path fill="#f2d2a6" d="M40 24L50 4l10 20z"/><path fill="${_d}" d="M47 10l3-6 3 6z"/><path fill="#b9c4c9" d="M40 78h20v7H40z"/><path fill="#f59bb0" d="M40 85h20v6q0 5-10 5t-10-5z"/>${eye(50,42,5)}${smile(50,48,3)}<path d="M40 58l-12 8M60 58l12-8"/>`),
+I('calc',0,1,'暴躁計算機','按了會生氣','1＋1 也來問？它回你一個驚嘆號。',`<rect x="22" y="10" width="56" height="82" rx="9" fill="#5a6b8c"/><rect x="29" y="18" width="42" height="24" rx="4" fill="#c5e0b0"/>${eye(50,32)}<path d="M38 24l8 4M62 24l-8 4"/>${frown(50,39,3)}<g stroke-width="2.4" fill="#fff8e9"><circle cx="35" cy="54" r="5"/><circle cx="50" cy="54" r="5"/><circle cx="35" cy="68" r="5"/><circle cx="50" cy="68" r="5"/><circle cx="35" cy="82" r="5"/><circle cx="50" cy="82" r="5"/></g><rect x="60" y="49" width="10" height="38" rx="4" fill="#e8533f"/>`),
+I('ink',0,2,'發光墨水瓶','晚上會亮','用它寫的字只在關燈後才看得到。',`<path fill="#f7efdd" opacity=".7" stroke="none" d="${star(50,52,48,38,12)}"/><path fill="#cfe6f2" d="M38 30h24v10q18 4 18 24v18q0 8-8 8H28q-8 0-8-8V64q0-20 18-24z"/><path fill="#7a55c8" d="M22 62q14-8 28 0t28 0v18q0 8-8 8H30q-8 0-8-8z"/><rect x="34" y="16" width="32" height="15" rx="4" fill="#3d3560"/>${eye(50,73).replace(_d,'#fff8e9')}<path stroke="#fff8e9" d="M46 79q4 4 8 0"/><path fill="#ffd66b" stroke-width="2" d="${star(82,24,9,3.5,4)}${star(14,40,7,2.8,4)}"/>`),
+I('spoon',1,0,'單身湯匙','少了另一半','叉子去年離家出走，它還在等。',`<path fill="#b9c8cf" d="M46 52h8l3 38q0 5-7 5t-7-5z"/><ellipse cx="50" cy="32" rx="22" ry="27" fill="#d8e4e8"/><path stroke="#fff" d="M37 24q3-9 10-11"/>${eye(50,34)}${frown(50,44,4)}<path fill="#7fc4e8" stroke-width="2" d="M59 39q4 6 0 8t-3-4z"/>`),
+I('toast',1,0,'逃跑的吐司','還溫溫的','烤到一半跳出來就沒回去過。',`<path d="M38 80l-8 13h-7M62 80l10 11 6-4"/><path fill="#b9763a" d="M20 34q-4-18 14-18h34q18 0 12 18v46q0 4-5 4H25q-5 0-5-4z"/><path fill="#f6d9a0" d="M27 36q-4-13 8-13h31q11 0 7 13v38q0 3-3 3H30q-3 0-3-3z"/>${eye(50,46)}<ellipse cx="50" cy="57" rx="4" ry="5" fill="${_d}"/><path stroke-width="2.4" d="M5 44h10M3 56h12M7 68h8"/>`),
+I('mug',1,0,'微笑馬克杯','裝過很多咖啡','你還沒醒，它已經笑得很燦爛。',`<path d="M70 44q20-4 20 14T68 74" stroke-width="7"/><path fill="#57a6a0" d="M16 34h56v44q0 12-12 12H28q-12 0-12-12z"/><ellipse cx="44" cy="34" rx="28" ry="7" fill="#6b4226"/>${eye(44,56,9)}${smile(44,65,8)}${blush(44,66,19)}<path stroke-width="2.4" d="M34 20q-4-6 0-11M46 20q-4-6 0-11M58 20q-4-6 0-11"/>`),
+I('teapot',1,1,'太熱的茶壺','小心燙','其實不是茶燙，是它容易激動。',`<path d="M74 46q20-2 16 14T70 76" stroke-width="6"/><path fill="#f28a5b" d="M26 56L6 38l8-5 18 10z"/><path fill="#f28a5b" d="M22 64q0-28 28-28t28 28-28 26-28-26z"/><path fill="#c9512f" d="M34 38q16-12 32 0z"/><circle cx="50" cy="28" r="5" fill="#ffd66b"/>${eye(50,62,9)}<ellipse cx="50" cy="73" rx="5" ry="6" fill="${_d}"/>${blush(50,71,19)}<path stroke-width="2.4" d="M8 28q-5-6 0-11M18 24q-5-6 0-11"/>`),
+I('egg',1,1,'蛋殼帽小子','輕拿輕放','孵出來了，但捨不得脫帽子。',`<ellipse cx="50" cy="62" rx="27" ry="29" fill="#ffd66b"/><path fill="#fff" d="M22 48q2-40 28-40t28 40l-9-7-9 9-10-9-10 9-9-9z"/>${eye(50,61,10)}<path fill="#f08a2c" stroke-width="2.4" d="M45 67h10l-5 6z"/>${blush(50,69,18)}<path d="M41 90v6M59 90v6M24 66l-9 4M76 66l9 4"/>`),
+I('onigiri',1,2,'黃金飯糰','亮得刺眼','純金打造，一粒米重三公斤，咬不動。',`<path fill="#ffc83a" d="M50 10q8 0 13 9l27 50q8 20-12 20H22q-20 0-12-20l27-50q5-9 13-9z"/><path stroke="#fff3bd" stroke-width="5" d="M42 25L28 50"/><path fill="#2f4a3a" d="M36 66h28v23H36z"/>${eye(50,52,10)}${smile(50,57,4)}<path fill="#fff" stroke-width="2" d="${star(84,24,11,4,4)}${star(13,30,8,3,4)}"/>`),
+I('cactus',2,0,'仙人掌寶寶','有點刺','很想抱抱，但大家都說下次。',`${pot}<path fill="#5aa860" d="M32 54q-4-42 18-42t18 42z"/><path fill="#5aa860" d="M66 40q14 4 14-10 0-5-5-5t-5 6-5 2M34 46q-16 2-15-12 1-5 5-4t4 6 6 4"/>${eye(50,36)}${smile(50,43,4)}<path fill="#f59bb0" stroke-width="2.4" d="${star(50,11,9,5,5)}"/><path stroke-width="2.4" d="M40 22v4M60 22v4M50 26v3"/>`),
+I('succulent',2,0,'懶惰多肉','幾乎不動','一個月澆一次水，它還嫌你太勤勞。',`${pot}<g fill="#8fcab0"><path d="M50 56Q18 58 14 34q22-2 36 22Q82 58 86 34 64 32 50 56z"/><path d="M50 56Q28 42 34 18q18 10 16 38 22-14 16-38-18 10-16 38z"/><path fill="#b4e0c8" d="M50 56q-14-16 0-36 14 20 0 36z"/></g>${zz(50,76)}<path d="M46 84h8"/>`),
+I('lampshroom',2,1,'香菇檯燈','插電長大','不會發芽，但會在睡前自動變暗。',`<ellipse cx="50" cy="91" rx="28" ry="5" fill="#8d6a4d"/><path fill="#fff1cf" d="M40 46h20l5 44H35z"/><path fill="#e8533f" d="M10 50Q12 10 50 10t40 40q0 5-6 5H16q-6 0-6-5z"/><g fill="#fff1cf" stroke="none"><circle cx="32" cy="30" r="7"/><circle cx="58" cy="22" r="6"/><circle cx="72" cy="40" r="7"/><circle cx="45" cy="45" r="5"/></g>${eye(50,66)}${smile(50,73,4)}<path stroke="#ffd66b" d="M18 64l-6 8M82 64l6 8"/>`),
+I('flytrap',2,1,'捕蠅草保全','會咬人','負責看守窗台，至今零蒼蠅入侵。',`${pot}<path d="M50 56V40" stroke="#4a8b4f" stroke-width="6"/><path fill="#6fbf5e" d="M14 30Q16 6 50 8t36 22l-36 8z"/><path fill="#e0607a" d="M16 34l34 6 34-6q-6 18-34 16T16 34z"/><path fill="#fff" stroke-width="2" d="M22 32l4 8 5-6 4 8 6-5 4 7 5-5 5 5 4-7 6 5 4-8 5 6 4-8z"/>${eye(50,21,12,3.4)}<path d="M32 13l10 4M68 13l-10 4"/>`),
+I('oneleaf',2,0,'一片葉盆栽','很輕','只有一片葉子，但它很努力。',`${pot}<path d="M50 56V36" stroke="#4a8b4f" stroke-width="4"/><path fill="#7cc46a" d="M50 38Q40 12 72 8q10 28-22 30z"/><path stroke-width="2.4" d="M52 34l12-16"/>${eye(50,76)}${smile(50,83,4)}`),
+I('walker',2,2,'會走路的樹苗','箱子自己在動','受不了窗台的風景，決定自己去旅行。',`<path stroke-width="5" d="M42 78l-10 14h-8M58 78l8 14h9"/><path fill="#a0703f" d="M38 44h24l2 36H36z"/><g fill="#6fbf5e"><circle cx="30" cy="36" r="16"/><circle cx="70" cy="36" r="16"/><circle cx="50" cy="26" r="20"/></g><path fill="#6fbf5e" stroke="none" d="M30 30h40v18H30z"/>${eye(50,58)}${smile(50,66,4)}<path d="M36 64l-14-8M64 64l14 6"/><rect x="72" y="66" width="18" height="15" rx="3" fill="#e8533f"/><path d="M77 66v-4h8v4"/><g fill="#ffd66b" stroke-width="2"><circle cx="36" cy="28" r="4"/><circle cx="62" cy="20" r="4"/></g>`),
+I('tv',3,0,'沒訊號小電視','一片雪花','只收得到一台，播的是它自己的臉。',`<path d="M50 24L34 6M50 24L68 8"/><rect x="12" y="24" width="76" height="58" rx="11" fill="#c9774a"/><rect x="20" y="32" width="46" height="42" rx="8" fill="#b9d9d4"/>${eye(43,50)}${smile(43,59,4)}<circle cx="77" cy="42" r="5" fill="#fff8e9"/><circle cx="77" cy="57" r="5" fill="#fff8e9"/><path d="M28 82l-4 10M72 82l4 10"/><path stroke-width="2" stroke="#fff" d="M26 40h10M48 66h12"/>`),
+I('radio',3,0,'心情收音機','會唱歌','你開心它放快歌，你難過它沙沙沙陪你。',`<path d="M30 30q0-16 20-16t20 16" stroke-width="5"/><path d="M72 30L88 8"/><rect x="10" y="30" width="80" height="54" rx="10" fill="#f3c85a"/><circle cx="32" cy="58" r="16" fill="#6b4226"/><circle cx="32" cy="58" r="7" fill="#f3c85a"/><rect x="54" y="40" width="28" height="12" rx="3" fill="#fff8e9"/><path stroke="#e8533f" d="M70 41v10"/>${eye(68,64,8)}${smile(68,71,5)}`),
+I('remote',3,0,'迷路遙控器','一直找不到','永遠在沙發縫裡，這次在箱子裡。',`<rect x="32" y="6" width="36" height="88" rx="13" fill="#4d4a63"/><circle cx="50" cy="18" r="5" fill="#e8533f"/>${eye(50,36,8,3.4).replace(_d,'#fff8e9')}<path stroke="#fff8e9" d="M45 47q3-4 5 0t5 0"/><g fill="#f3c85a" stroke-width="2"><circle cx="42" cy="62" r="5"/><circle cx="58" cy="62" r="5"/><circle cx="42" cy="77" r="5"/><circle cx="58" cy="77" r="5"/></g><path stroke-width="3" d="M80 20q0-9 7-9t7 8-7 9v5M87 40v.5"/>`),
+I('fan',3,1,'熱心小電扇','風很大','冬天也堅持幫你吹，攔不住。',`<path fill="#f28a5b" d="M30 92q0-8 20-8t20 8z"/><path d="M50 74v12" stroke-width="7"/><circle cx="50" cy="42" r="36" fill="#d9f0ee"/><g fill="#57a6a0"><path d="M50 42Q34 34 42 12q18 6 8 30z"/><path d="M50 42q18-8 29 12-14 13-29-12z"/><path d="M50 42q2 20-21 22-5-19 21-22z"/></g><circle cx="50" cy="42" r="13" fill="#ffd66b"/>${eye(50,40,5,2.2)}${smile(50,46,4)}`),
+I('robot',3,2,'自言自語機器人','裡面有人講話','電池壽命一百年，話題只有天氣。',`<path d="M50 20V10"/><circle cx="50" cy="8" r="5" fill="#ffd66b"/><rect x="22" y="18" width="56" height="38" rx="12" fill="#c9d6e8"/><rect x="29" y="26" width="42" height="22" rx="9" fill="#2e3a55"/>${eye(50,36,9,4).replace(_d,'#7fe3d2')}<rect x="30" y="60" width="40" height="26" rx="8" fill="#e8533f"/><path stroke="#fff8e9" d="M36 73h5l3-6 5 12 4-8 3 2h8"/><path d="M30 68l-13 8M70 68l13-10M40 86v8M60 86v8" stroke-width="5"/><path fill="#fff" stroke-width="2.4" d="M80 12h16v12H86l-6 5z"/><path stroke-width="2.4" d="M85 18h6"/>`),
+I('clock',3,3,'時間倒退鬧鐘','滴答滴答（倒著）','響的那一刻，你會回到還沒按掉它之前。',`<path fill="#ffd66b" stroke="none" opacity=".6" d="${star(50,54,50,40,16)}"/><path d="M26 84l-8 10M74 84l8 10" stroke-width="5"/><path fill="#e0a21b" d="M14 34q-6-22 18-20zM86 34q6-22-18-20z"/><circle cx="50" cy="54" r="36" fill="#7a55c8"/><circle cx="50" cy="54" r="27" fill="#fff8e9"/>${eye(50,58,9)}${smile(50,66,5)}<path stroke="#e8533f" stroke-width="4" d="M50 54V36M50 54L36 45"/><path fill="none" d="M62 34a22 22 0 0 0-24-1l-1-7m1 7l7-1" stroke-width="2.4"/><path d="M44 10h12M50 10v8" stroke-width="5"/>`),
+I('star',4,1,'掉下來的星星','閃一下就不見','摔到地上還在發光，堅持自己沒事。',`<path fill="#ffd66b" d="${star(50,52,42,23)}"/>${eye(50,50,9)}${smile(50,59,5)}${blush(50,58,17)}<path fill="#fff" stroke-width="2" d="M58 24l16-6 4 8-16 7z"/><path stroke-width="2" d="M65 23l5 5M70 22l-4 6"/>`),
+I('cloud',4,1,'罐裝雲','搖一搖會下雨','產地：三千公尺高空。開罐即食，只有水味。',`<rect x="22" y="22" width="56" height="70" rx="14" fill="#d7eff5"/><rect x="27" y="10" width="46" height="13" rx="4" fill="#e8533f"/><g fill="#fff"><path d="M34 62q-9-1-8-10t10-9q4-12 16-10t13 11q11 0 10 10t-10 8z"/></g>${eye(50,50)}${smile(50,56,3)}<path stroke="#4f8fc4" d="M38 70l-3 8M50 72l-3 9M62 70l-3 8"/>`),
+I('moon',4,2,'口袋月亮','晚上特別重','剛好放進口袋，但每個月會消失一天。',`<path fill="#ffe48a" d="M64 12a40 40 0 1 0 24 60A34 34 0 0 1 64 12z"/><g fill="#e8c65a" stroke="none"><circle cx="30" cy="34" r="6"/><circle cx="62" cy="80" r="5"/></g>${zz(38,56,9)}${smile(38,65,4)}${blush(38,64,16)}<path fill="#fff" stroke-width="2" d="${star(80,28,9,4)}${star(76,50,5,2.5)}"/>`),
+I('alien',4,1,'襪子外星人','只有一隻','洗衣機裡少掉的那一隻襪子，就是它。',`<path d="M42 16L36 5M54 14l5-9"/><g fill="#ffd66b"><circle cx="35" cy="5" r="4"/><circle cx="60" cy="5" r="4"/></g><path fill="#9ad36b" d="M32 14h34v40l18 14q10 10 0 20-8 6-18 4L40 82q-8-5-8-14z"/><path fill="#fff" d="M30 14h38v13H30z"/><path stroke="#1f7f74" d="M33 34h33M33 74l12-8"/><circle cx="49" cy="48" r="9" fill="#fff"/><circle cx="51" cy="49" r="4" fill="${_d}"/>${smile(48,64,5)}<path fill="#f59bb0" d="M74 62q14 8 13 18l-11 3q2-12-6-18z"/>`),
+I('hole',4,3,'迷你黑洞','箱子比看起來深','已經吃掉你的原子筆、耳機和一下午。',`<ellipse cx="50" cy="50" rx="48" ry="17" fill="#f28a5b" transform="rotate(-20 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="11" fill="#ffd66b" transform="rotate(-20 50 50)"/><circle cx="50" cy="50" r="27" fill="#241b3d"/><path stroke="#f28a5b" stroke-width="7" d="M6 65q18 11 50 0T94 37"/><path stroke="#ffd66b" d="M8 67q18 10 48 0t36-27"/>${eye(50,44,9,4).replace(_d,'#fff8e9')}<path stroke="#fff8e9" d="M45 53q5 4 10 0"/><path fill="#fff8e9" stroke-width="2" d="${star(14,20,8,3,4)}${star(86,82,9,3.5,4)}${star(80,14,5,2,4)}"/>`),
+I('whale',4,3,'送信鯨魚','從很高的地方寄來','夜裡游過屋頂，把寄丟的信一封封送回來。',`<path fill="#2f5d9c" d="M8 52q2-28 36-28 30 0 34 26 2-12-6-20 12 0 14 10 6-8 14-6-2 20-14 26-4 22-40 22Q8 82 8 52z"/><path fill="#cfe6f2" d="M9 60q18 10 46 6 0 12-12 16-28 0-34-22z"/>${eye(30,50,10)}${smile(30,56,5)}${blush(30,57,17)}<path fill="#fff8e9" d="M48 34h24v17H48z" transform="rotate(8 60 42)"/><path d="M50 35l10 9 13-6"/><path stroke="#4f8fc4" d="M40 22q0-10-8-10M40 22q0-12 9-12"/><path fill="#ffd66b" stroke-width="2" d="${star(16,18,7,3)}${star(74,86,6,3)}${star(70,12,5,2.5)}"/>`),
+];
+const svgOf=(it,ns='')=>`<svg ${ns} viewBox="0 0 100 100" width="300" height="300" role="img" aria-label="${it.name}"><g fill="none" stroke="${_d}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${it.art}</g></svg>`;
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rngOf(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const twDay=ms=>new Date(ms+8*3600e3).toISOString().slice(0,10),dailySeed=day=>hashStr('unbox-'+day);
+const FROM=['月球背面五金行','深夜夢境批發','三樓鄰居的貓','失物招領課','海底郵局分局','明天的你','抽屜最裡面','雲端倉庫（真的）','洗衣機深處','不知名的山頂'];
+// 泡泡排列：六角交錯，rows 列、cols 欄（奇數列少一顆）；座標 0~1（寬為 1）
+function bubbles(cols,rows){const r=.5/cols,o=[];for(let y=0;y<rows;y++){const n=cols-(y%2);for(let x=0;x<n;x++)o.push({x:r+x*2*r+(y%2)*r,y:r+y*r*1.732})}return{r,list:o,h:2*r+(rows-1)*r*1.732}}
+// 開箱：seed 決定內容；st={got,dry,dup} 是保底狀態（每日包裹不看 st，全站一樣）
+function makeBox(seed,st,daily){const R=rngOf(seed);let rar=0,x=R();
+  if(daily)rar=x<.86?2:3;else{while(rar<3&&x>=ODDS[rar])x-=ODDS[rar++];if(st&&st.dry>=PITY-1&&rar<2)rar=R()<.85?2:3}
+  let pool=ITEMS.filter(i=>i.r===rar);
+  if(!daily&&st&&st.dup>=DUP){const miss=pool.filter(i=>!st.got[i.id]),any=ITEMS.filter(i=>!st.got[i.id]&&i.r>=(st.dry>=PITY-1?2:0));if(miss.length)pool=miss;else if(any.length)pool=any}
+  const item=pool[Math.floor(R()*pool.length)],sz=daily?[5,7]:[[3,5],[4,5],[4,6]][Math.floor(R()*3)];
+  return{seed,daily:!!daily,item,cols:sz[0],rows:sz[1],from:FROM[Math.floor(R()*FROM.length)],no:String(Math.floor(R()*9000)+1000)}}
+// 收進圖鑑，回傳 {isNew,n}
+function collect(st,item){const n=(st.got[item.id]||0)+1;st.got[item.id]=n;st.opened=(st.opened||0)+1;st.dry=item.r>=2?0:(st.dry||0)+1;st.dup=n>1?(st.dup||0)+1:0;return{isNew:n===1,n}}
+// 捏泡泡：同一顆只算一次；CHAIN_MS 內接著捏算連捏
+class Wrap{constructor(n){this.n=n;this.pop=new Set();this.chain=0;this.best=0;this.pts=0;this.last=-1e9;this.t0=null}
+  hit(i,t){if(i<0||i>=this.n||this.pop.has(i))return 0;if(this.t0===null)this.t0=t;this.chain=t-this.last<=CHAIN_MS?this.chain+1:1;this.last=t;this.pop.add(i);this.best=Math.max(this.best,this.chain);this.pts+=10+Math.min(this.chain,20);return this.chain}
+  get done(){return this.pop.size>=this.n}
+  score(t){if(this.t0===null)return 0;const s=(t-this.t0)/1000;return this.pts+(this.done?200+Math.max(0,Math.round((20-s)*20)):0)}}
+</script>
+<script>
+const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const st=Object.assign({got:{},opened:0,dry:0,dup:0,chain:0},ls.get('ub.save',{})),save=()=>ls.set('ub.save',st);
+if(!st.got||typeof st.got!=='object')st.got={};
+let mute=ls.get('ub.mute',false);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RC=['#766257','#1f7f74','#a8407a','#b86a00'],today=()=>twDay(Date.now()),myDaily=()=>{const d=ls.get('ub.daily',{});return d.day===today()?d:null},have=()=>ITEMS.filter(i=>st.got[i.id]).length;
+const vib=p=>{try{if(!mute&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+// ---- 音效 ----
+let A=null,nb=null,master;
+function ac(){if(mute)return;try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();master=A.createGain();master.gain.value=.6;master.connect(A.destination);nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(A.state!=='running')A.resume().catch(()=>{})}catch(e){}}
+const ok=()=>A&&!mute;
+function tone(f,f2,dur,vol,type='sine',at=0){if(!ok())return;const t=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
+function noise(f,q,dur,vol,at=0){if(!ok())return;const t=A.currentTime+at,s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(b).connect(g).connect(master);s.start(t,Math.random()*.7);s.stop(t+dur+.02)}
+const SCALE=[0,2,4,7,9];
+const snd={pop(c){const k=Math.min(c-1,19),p=340*Math.pow(2,(SCALE[k%5]+12*Math.floor(k/5))/12/1.6);tone(p*2.3,p*.8,.085,.5);noise(2600,1.1,.035,.45)},
+  tape(){noise(1800+Math.random()*1500,2,.07,.4)},rip(){noise(2600,.8,.25,.6);noise(900,1,.18,.4)},
+  flap(){noise(420,.8,.16,.8);tone(150,70,.14,.45)},drop(){tone(130,48,.18,.8);noise(260,.7,.12,.6)},
+  win(r){const n=[[0,7],[0,4,9],[0,4,7,12],[0,4,7,12,16,19,24]][r];n.forEach((s,i)=>tone(440*Math.pow(2,s/12),440*Math.pow(2,s/12),.32+r*.1,.26,'triangle',i*.07))}};
+// ---- 畫面與階段 ----
+const cv=$('#cv'),g=cv.getContext('2d');let W=0,H=0,D=1,bx,by,bw,bh;
+let stage='tape',box,wrap,grid,sil=null,cut,flap=[0,0],fopen=[false,false],stT=0,parts=[],shake=0,popT=[],dailyDay='',gen=0;
+const BINS=18,now=()=>performance.now();
+function layout(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;
+  const avail=H-70-200;bw=Math.min(W*.74,avail/1.2,380);bh=bw*1.14;bx=W/2;by=68+avail/2;place()}
+function place(){if(!box)return;const b=bubbles(box.cols,box.rows),s=Math.min(bw*.94,bh*.94/b.h),ox=bx-s/2,oy=by-b.h*s/2;grid={r:b.r*s,list:b.list.map(p=>({x:ox+p.x*s,y:oy+p.y*s}))}}
+addEventListener('resize',layout);
+function newBox(daily){gen++;$('#rev').hidden=true;$('#book').hidden=true;dailyDay=today();
+  box=daily?makeBox(dailySeed(dailyDay),null,true):makeBox((Math.random()*4294967296)>>>0,st,false);
+  place();wrap=new Wrap(grid.list.length);cut=new Uint8Array(BINS);flap=[0,0];fopen=[false,false];popT=[];parts=[];ptr=null;sil=null;
+  const me=gen,im=new Image();im.onload=()=>{if(me!==gen)return;const c=document.createElement('canvas');c.width=c.height=300;const q=c.getContext('2d');q.drawImage(im,0,0,300,300);q.globalCompositeOperation='source-in';q.fillStyle='#5b3d22';q.fillRect(0,0,300,300);sil=c};
+  im.src='data:image/svg+xml,'+encodeURIComponent(svgOf(box.item,'xmlns="http://www.w3.org/2000/svg"'));
+  go('tape');setTimeout(()=>{if(me===gen)snd.drop()},150);hud()}
+function go(s){stage=s;stT=now();tip();$('#bar').hidden=s!=='tape';$('#bRip').hidden=true}
+function tip(){const t=$('#tip');t.innerHTML='';if(stage==='tape'){t.textContent='劃開膠帶';const s=document.createElement('small');s.textContent='提示：'+box.item.hint;t.append(s)}else if(stage==='flap')t.textContent='掀開箱蓋';else if(stage==='wrap')t.textContent=wrap.pop.size?'':'捏破泡泡紙'}
+function hud(){$('#tName').textContent=box.daily?'今日包裹':'拆快遞箱';$('#tSub').textContent=box.daily?dailyDay.slice(5).replace('-','／')+' 全站同一箱':`已開 ${st.opened} 箱`;
+  const d=myDaily();$('#bDaily').firstChild.textContent=box.daily?'換一般箱':'今日包裹';$('#dSub').textContent=box.daily?'回到隨機開箱':d?`最佳 ${d.score.toLocaleString()} 分`:'今天還沒開';$('#kSub').textContent=`${have()}／${ITEMS.length} 種`;$('#bSnd').textContent=mute?'音效關':'音效開'}
+// ---- 手勢 ----
+let ptr=null;
+const tapeTop=()=>by-bh/2,binOf=y=>Math.floor((y-tapeTop())/bh*BINS);
+function cutAt(x,y0,y1){if(Math.abs(x-bx)>bw*.2)return;const a=Math.max(0,binOf(Math.min(y0,y1))),b=Math.min(BINS-1,binOf(Math.max(y0,y1)));let hit=0;
+  for(let i=a;i<=b;i++)if(!cut[i]){cut[i]=1;hit=1;burst(bx,tapeTop()+(i+.5)*bh/BINS,2,['#ffb3a6','#e8533f'],2)}
+  if(hit){snd.tape();vib(6)}
+  if(cut.reduce((p,c)=>p+c,0)>=BINS*.85){cut.fill(1);snd.rip();vib(18);shake=5;go('flap')}}
+function openFlap(i){if(fopen[i])return;fopen[i]=true;flap[i]=now();snd.flap();vib(14);shake=4;if(fopen[0]&&fopen[1]){const me=gen;setTimeout(()=>{if(me===gen&&stage==='flap')go('wrap')},230)}}
+function popAt(x,y){const r=grid.r*1.02;for(let i=0;i<grid.list.length;i++){const p=grid.list[i];if((p.x-x)**2+(p.y-y)**2>r*r)continue;const t=now(),c=wrap.hit(i,t);if(!c)continue;
+    popT[i]=t;snd.pop(c);vib(c%5?9:20);burst(p.x,p.y,c>=8?9:5,['#fff','#bfe9f5','#8fd0e6'],3+Math.min(c,10)*.2);shake=Math.min(6,1+c*.25);
+    if(wrap.pop.size===1)tip();if(!wrap.done&&wrap.pop.size>=wrap.n*.4)$('#bRip').hidden=false;if(wrap.done)reveal(t);return}}
+function popLine(x0,y0,x1,y1){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/(grid.r*.5)));for(let k=1;k<=n&&stage==='wrap';k++)popAt(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n)}
+cv.addEventListener('pointerdown',e=>{ac();if(ptr)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(stage==='wrap')popAt(ptr.x,ptr.y);else if(stage==='tape')cutAt(ptr.x,ptr.y,ptr.y)});
+cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of evs.length?evs:[e]){const x=q.clientX,y=q.clientY;
+    if(stage==='tape')cutAt(x,ptr.y,y);else if(stage==='flap'){const dx=x-ptr.sx;if(Math.abs(dx)>34){openFlap(dx<0?0:1);ptr.sx=x}}else if(stage==='wrap')popLine(ptr.x,ptr.y,x,y);
+    ptr.x=x;ptr.y=y}});
+const up=e=>{if(!ptr||e.pointerId!==ptr.id)return;if(e.type==='pointerup'&&stage==='flap'&&Math.abs(e.clientX-ptr.sx)<12&&now()-stT>120)openFlap(e.clientX<bx?0:1);ptr=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+// ---- 開出小物 ----
+function reveal(t){if(stage!=='wrap')return;const full=wrap.done,score=wrap.score(t);stage='out';$('#bRip').hidden=true;
+  let res,dd=null,fresh=true,nb=false,it=box.item;
+  if(box.daily){const old=ls.get('ub.daily',{}),prev=old.day===dailyDay?old:null;fresh=!prev;nb=!prev||score>prev.score;dd={day:dailyDay,score:Math.max(score,prev?prev.score:0)};ls.set('ub.daily',dd)}
+  if(fresh){if(box.daily){const dry=st.dry,dup=st.dup;res=collect(st,it);st.dry=dry;st.dup=dup}else res=collect(st,it)}else res={isNew:false,n:st.got[it.id]||1};
+  const rec=wrap.best>(st.chain||0);if(rec)st.chain=wrap.best;save();
+  snd.rip();vib(it.r>=2?[20,30,60]:25);shake=10;
+  for(let i=0;i<grid.list.length;i++)if(!wrap.pop.has(i))popT[i]=t;
+  burst(bx,by,calm?0:36,['#fff','#ffd66b','#bfe9f5',RC[it.r]],8);
+  const me=gen;setTimeout(()=>{if(me!==gen)return;const v=$('#rev');v.style.setProperty('--rc',RC[it.r]);v.dataset.r=it.r;$('#rArt').innerHTML=svgOf(it);$('#rTag').textContent=RAR[it.r];$('#rNew').hidden=!res.isNew;$('#rName').textContent=it.name;$('#rDesc').textContent=it.desc;
+    $('#rScore').hidden=!box.daily;if(dd)$('#rScore').textContent=`${score.toLocaleString()} 分`+(nb?'　今日新紀錄':`　今日最佳 ${dd.score.toLocaleString()}`);
+    $('#rStat').textContent=(fresh?(res.n>1?`第 ${res.n} 個 · `:''):'今天已收過這個 · ')+(full?'全破 · ':'')+`最長連捏 ${wrap.best}`+(rec?'（新紀錄）':'')+` · 圖鑑 ${have()}／${ITEMS.length}`;
+    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日包裹';v.hidden=false;snd.win(it.r)},calm?60:210)}
+$('#bRip').onclick=()=>{ac();reveal(now())};
+$('#bAgain').onclick=()=>{ac();newBox(false)};$('#bRevD').onclick=()=>{ac();newBox(true)};
+$('#bDaily').onclick=()=>{ac();newBox(!box.daily)};
+$('#bSnd').onclick=()=>{mute=!mute;ls.set('ub.mute',mute);ac();hud();if(!mute)snd.pop(3)};
+// ---- 圖鑑 ----
+function openBook(){const l=$('#bList');l.innerHTML='';$('#det').hidden=true;$('#bCnt').textContent=`${have()}／${ITEMS.length} 種 · 共開 ${st.opened} 箱`;
+  SERIES.forEach((s,si)=>{const its=ITEMS.filter(i=>i.s===si),h=document.createElement('h3');h.innerHTML=`${s}<span>${its.filter(i=>st.got[i.id]).length}／${its.length}</span>`;const gr=document.createElement('div');gr.className='grid';
+    its.forEach(it=>{const n=+st.got[it.id]||0,b=document.createElement('button');b.className='cell '+(n?n>=8?'f2':n>=3?'f1':'':'no');b.style.setProperty('--rc',RC[it.r]);b.innerHTML=`<span class="a"${n?'':' aria-hidden="true"'}>${svgOf(it)}</span>${n?it.name:'？？？'}<u>${RAR[it.r]}</u>${n>1?`<i>×${n}</i>`:''}`;b.onclick=()=>detail(it,n);gr.append(b)});l.append(h,gr)});
+  $('#book').hidden=false;l.scrollTop=0}
+function detail(it,n){const d=$('#det');d.className=n?'':'no';d.style.setProperty('--rc',RC[it.r]);d.querySelector('.a').innerHTML=svgOf(it);d.querySelector('.t').innerHTML=`<span class="tag">${RAR[it.r]}</span><h4>${n?it.name:'還沒開到'}</h4><p>${n?it.desc:'提示：'+it.hint}</p><small>${n?`擁有 ${n} 個 · ${n>=8?'金框':n>=3?`再 ${8-n} 個換金框`:`再 ${3-n} 個換銀框`}`:''}</small>`;d.hidden=false}
+$('#bBook').onclick=$('#bRevB').onclick=openBook;$('#bClose').onclick=()=>{$('#book').hidden=true};$('#detX').onclick=()=>{$('#det').hidden=true};
+// ---- 畫圖 ----
+function burst(x,y,n,cs,v){if(parts.length>220)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=v*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-v*.4,l:1,c:cs[i%cs.length],r:2+Math.random()*3})}}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function mat(){g.fillStyle='#17564f';g.fillRect(0,0,W,H);g.lineWidth=1;for(let k=0,x=W/2%24;x<W;x+=24,k++){g.strokeStyle=k%4?'rgba(255,255,255,.045)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let k=0,y=12;y<H;y+=24,k++){g.strokeStyle=k%4?'rgba(255,255,255,.045)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+function drawFlap(side,p){ // p:0 蓋上 →1 掀開：繞外側邊翻過去
+  const dir=side?1:-1,hx=bx+dir*bw/2,w=bw/2*Math.cos(p*Math.PI*.82),L=by-bh/2,sk=Math.sin(p*Math.PI*.82)*14;
+  g.beginPath();g.moveTo(hx,L);g.lineTo(hx-dir*w,L-sk);g.lineTo(hx-dir*w,L+bh+sk);g.lineTo(hx,L+bh);g.closePath();g.fillStyle=w>0?(side?'#cf9e64':'#d6a76f'):'#b98850';g.fill();g.strokeStyle='#8a6136';g.lineWidth=2;g.stroke();return w}
+function label(){const w=bw*.34,h=bw*.25,x=bx+bw*.1,y=by+bh*.22;g.save();g.translate(x,y);g.rotate(-.04);g.fillStyle='#fff8e9';rr(0,0,w,h,4);g.fill();g.fillStyle='#3a2a26';g.textAlign='left';g.textBaseline='top';const f=Math.max(9,bw*.034);g.font=`700 ${f}px "Noto Sans TC",sans-serif`;g.fillText(box.daily?'今日 · 全站同款':'寄件人',7,6);g.font=`400 ${f}px "Noto Sans TC",sans-serif`;g.fillText(box.from,7,8+f*1.3,w-12);let sx=7;for(let i=0;sx<w-9;i++){const b=1+((box.seed>>>(i%28))&3)*.8;g.fillRect(sx,h-f*1.7,b,f*1.2);sx+=b+2}g.restore()}
+function drawBubble(p,i,r,t){if(wrap.pop.has(i)||popT[i]){const k=Math.min(1,(t-popT[i])/130);if(stage==='out')return;g.globalAlpha=.55;g.strokeStyle='#dff4fa';g.lineWidth=1.5;g.beginPath();g.arc(p.x,p.y,r*.82,0,7);g.stroke();g.beginPath();g.moveTo(p.x-r*.4,p.y-r*.1);g.quadraticCurveTo(p.x,p.y+r*.35,p.x+r*.35,p.y-r*.25);g.stroke();g.globalAlpha=1;if(k<1){g.strokeStyle=`rgba(255,255,255,${1-k})`;g.lineWidth=4*(1-k);g.beginPath();g.arc(p.x,p.y,r*(.9+k*.7),0,7);g.stroke()}return}
+  g.fillStyle='rgba(205,238,248,.80)';g.beginPath();g.arc(p.x,p.y,r*.92,0,7);g.fill();g.fillStyle='rgba(84,150,178,.35)';g.beginPath();g.arc(p.x,p.y,r*.92,.2,2.9);g.arc(p.x,p.y-r*.22,r*.9,2.7,.45,true);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.6;g.beginPath();g.arc(p.x,p.y,r*.92,0,7);g.stroke();g.lineWidth=Math.max(3,r*.13);g.lineCap='round';g.strokeStyle='#fff';g.beginPath();g.arc(p.x,p.y,r*.62,3.5,4.5);g.stroke()}
+let last=now();
+function frame(t){requestAnimationFrame(frame);if(!$('#rev').hidden||!$('#book').hidden){last=t;return}const dt=Math.min(50,t-last)/16.7;last=t;t=now();
+  g.setTransform(D,0,0,D,0,0);mat();shake*=Math.pow(.82,dt);if(!calm&&shake>.3)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  g.save();if(stage==='tape'&&!calm){const k=Math.min(1,(t-stT)/230),e=k<.7?(k/.7)**2:1,sq=k<.7?0:Math.sin((k-.7)/.3*Math.PI)*.04;g.translate(0,-(1-e)*H*.8);g.translate(bx,by);g.scale(1+sq,1-sq);g.translate(-bx,-by)}
+  // 影子、箱體
+  g.fillStyle='rgba(0,0,0,.22)';rr(bx-bw/2+6,by-bh/2+14,bw,bh,10);g.fill();
+  g.fillStyle='#9a6e3f';rr(bx-bw/2-3,by-bh/2-3,bw+6,bh+6,6);g.fill();
+  if(stage!=='tape'){g.fillStyle='#7a5430';g.fillRect(bx-bw/2+3,by-bh/2+3,bw-6,bh-6);
+    {const s=bw*.7;if(sil){g.globalAlpha=.5+.4*wrap.pop.size/wrap.n;g.fillStyle='#a87b4c';g.beginPath();g.arc(bx,by,s*.6,0,7);g.fill();g.drawImage(sil,bx-s/2,by-s/2,s,s);g.globalAlpha=1}}
+    if(stage!=='out'){g.fillStyle='rgba(205,238,248,.22)';g.fillRect(bx-bw/2+3,by-bh/2+3,bw-6,bh-6);grid.list.forEach((p,i)=>drawBubble(p,i,grid.r,t))}}
+  const P=i=>{if(!fopen[i])return 0;return Math.min(1,(t-flap[i])/200)};
+  const p0=P(0),p1=P(1);drawFlap(0,p0);drawFlap(1,p1);
+  if(stage==='tape'||stage==='flap'){const L=by-bh/2,tw=bw*.15,bhn=bh/BINS;
+    for(let i=0;i<BINS;i++){const y=L+i*bhn;if(!cut[i]){g.fillStyle='#e8533f';g.fillRect(bx-tw/2,y,tw,bhn+.6);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(bx-tw/2+4,y,4,bhn+.6)}else if(!fopen[0]||!fopen[1]){g.fillStyle='#c9412f';if(!fopen[0])g.fillRect(bx-tw/2,y,tw/2-2.5,bhn+.6);if(!fopen[1])g.fillRect(bx+2.5,y,tw/2-2.5,bhn+.6)}}
+    if(!fopen[1])label();
+    if(stage==='tape'&&!ptr&&t-stT>500){const k=((t-stT)%1500)/1500,y=L+bh*(.08+k*.8);g.globalAlpha=Math.sin(k*Math.PI);g.fillStyle='#fff';g.beginPath();g.arc(bx,y,15,0,7);g.fill();g.globalAlpha*=.35;g.beginPath();g.arc(bx,y,24,0,7);g.fill();g.globalAlpha=1}
+    if(stage==='flap')for(const d of[-1,1])if(!fopen[d>0?1:0]){const q=Math.sin(t/160)*6;g.strokeStyle='#fff8e9';g.lineWidth=6;g.lineCap='round';g.lineJoin='round';const ax=bx+d*(bw*.25+q);g.beginPath();g.moveTo(ax-d*8,by-16);g.lineTo(ax+d*8,by);g.lineTo(ax-d*8,by+16);g.stroke()}}
+  g.restore();
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.3*dt;p.l-=.035*dt;if(p.l>0){g.globalAlpha=p.l;g.fillStyle=p.c;g.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*1.4)}}g.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+  if(stage==='wrap'&&wrap.chain>=3){const a=Math.max(0,1-(t-wrap.last)/CHAIN_MS);if(a>0){const pk=Math.max(0,1-(t-wrap.last)/110);g.globalAlpha=Math.min(1,a*2);g.fillStyle='#ffd66b';g.textAlign='center';g.textBaseline='middle';g.font=`900 ${Math.round(28+pk*8)}px "Noto Sans TC",sans-serif`;g.fillText('連捏 '+wrap.chain,bx,by+bh/2+52);g.globalAlpha=1}}
+}
+layout();newBox(false);requestAnimationFrame(frame);
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

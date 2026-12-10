@@ -1,0 +1,21 @@
+{
+ "_note": "合併時拿掉 _note 與 _color；首頁請加 balloon 色，建議 #ff7a3d",
+ "_color": "#ff7a3d",
+ "id": "balloon",
+ "name": "夜市射氣球",
+ "code": "POP",
+ "tag": "街機 · 單人 · 每日挑戰",
+ "cat": "小遊戲",
+ "color": "balloon",
+ "href": "balloon/",
+ "cta": "PLAY",
+ "added": "2026-12-10",
+ "desc": "60 秒射破一面飄來飄去的氣球。風會把子彈吹偏，要抓提前量；打得越多，換到的娃娃越大隻。",
+ "chips": [
+  "60 秒",
+  "看風瞄準",
+  "16 款娃娃",
+  "每日挑戰"
+ ],
+ "daily": "今天這面氣球牆"
+}
