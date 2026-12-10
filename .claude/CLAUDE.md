@@ -19,6 +19,7 @@
 | `metro/` | 捷運擠車廂 | `metro/_dev/`（先讀 `metro/_dev/CLAUDE.md`） |
 | `balloon/` | 夜市射氣球 | `balloon/_dev/`（先讀 `balloon/_dev/CLAUDE.md`） |
 | `unbox/` | 拆快遞箱 | `unbox/_dev/`（先讀 `unbox/_dev/CLAUDE.md`） |
+| `lineup/` | 五大聯賽排陣容 | `lineup/_dev/`（先讀 `lineup/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -44,3 +45,4 @@
 - 捷運擠車廂：`node metro/_dev/test.mjs`
 - 夜市射氣球：`node balloon/_dev/test.mjs`
 - 拆快遞箱：`node unbox/_dev/test.mjs`
+- 五大聯賽排陣容：`node lineup/_dev/test.mjs`
