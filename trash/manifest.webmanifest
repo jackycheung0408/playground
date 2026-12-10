@@ -1,0 +1,17 @@
+{
+  "name": "追垃圾車",
+  "short_name": "追垃圾車",
+  "description": "垃圾車來了！提著垃圾在巷子裡狂奔，閃機車、跳水溝，追上車尾把垃圾丟對桶。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cfe8d8",
+  "theme_color": "#cfe8d8",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
