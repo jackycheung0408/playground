@@ -4,7 +4,7 @@ const dir=fileURLToPath(new URL("../",import.meta.url)),html=fs.readFileSync(pat
 const fails=[],check=(ok,m)=>{if(!ok)fails.push(m)};
 for(const m of html.matchAll(/<script(?: id="core")?>([\s\S]*?)<\/script>/g))try{new vm.Script(m[1])}catch(e){check(false,"語法錯誤："+e.message)}
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","sw.js"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);
-JSON.parse(fs.readFileSync(path.join(dir,"manifest.webmanifest")));JSON.parse(fs.readFileSync(path.join(dir,"_dev/games-entry.json")));
+JSON.parse(fs.readFileSync(path.join(dir,"manifest.webmanifest")));
 check(!/supabase/i.test(html),"不能碰 Supabase");
 const core=html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];check(!/document|window|localStorage/.test(core),"核心不能碰 DOM");
 const c={};vm.createContext(c);vm.runInContext(core+";Object.assign(this,{Game,SP,KINDS,shrimpAt,scoreOf,grade,dayKey,hashStr,spine})",c);

@@ -16,6 +16,7 @@
 | `chunlian/` | 春聯小舖 | `chunlian/_dev/`（先讀 `chunlian/_dev/CLAUDE.md`） |
 | `zombie/` | 跳跳殭屍攻菜園 | `zombie/_dev/`（先讀 `zombie/_dev/CLAUDE.md`） |
 | `golf/` | 糖果高爾夫 | `golf/_dev/`（先讀 `golf/_dev/CLAUDE.md`） |
+| `shrimp/` | 剝蝦達人 | `shrimp/_dev/`（先讀 `shrimp/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -38,3 +39,4 @@
 - 春聯小舖：`node chunlian/_dev/test.mjs`
 - 跳跳殭屍攻菜園：`node zombie/_dev/test.mjs`
 - 糖果高爾夫：`node golf/_dev/test.mjs`
+- 剝蝦達人：`node shrimp/_dev/test.mjs`
