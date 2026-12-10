@@ -29,4 +29,5 @@ echo "$changed" | grep -q '^film/' && { node film/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^ring/' && { node ring/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^pancake/' && { node pancake/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^ear/' && { node ear/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^mosquito/' && { node mosquito/_dev/test.mjs || fail=1; }
 exit $fail
