@@ -1,0 +1,17 @@
+{
+  "name": "騎車鑽車陣",
+  "short_name": "鑽車陣",
+  "description": "左右滑騎機車鑽過車陣，擦身加分，黃燈要衝還是要煞？每天同一段路。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b2340",
+  "theme_color": "#f7a072",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
