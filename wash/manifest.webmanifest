@@ -1,0 +1,17 @@
+{
+  "name": "高壓洗騎樓",
+  "short_name": "洗騎樓",
+  "description": "拿高壓水槍把髒騎樓沖乾淨，揭開底下的馬賽克圖案。每天一塊新騎樓。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c4f8f",
+  "theme_color": "#1c4f8f",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
