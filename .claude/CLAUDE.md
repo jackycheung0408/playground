@@ -30,6 +30,7 @@
 | `film/` | 貼膜師傅 | `film/_dev/`（先讀 `film/_dev/CLAUDE.md`） |
 | `ring/` | 夜市套圈圈 | `ring/_dev/`（先讀 `ring/_dev/CLAUDE.md`） |
 | `pancake/` | 蔥抓餅快手 | `pancake/_dev/`（先讀 `pancake/_dev/CLAUDE.md`） |
+| `ear/` | 掏耳朵小舖 | `ear/_dev/`（先讀 `ear/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -67,3 +68,4 @@
 - 貼膜師傅：`node film/_dev/test.mjs`
 - 夜市套圈圈：`node ring/_dev/test.mjs`
 - 蔥抓餅快手：`node pancake/_dev/test.mjs`
+- 掏耳朵小舖：`node ear/_dev/test.mjs`
