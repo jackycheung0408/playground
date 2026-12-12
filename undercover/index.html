@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>臥底是誰</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d2233">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="臥底是誰">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="一支手機輪流傳的派對遊戲：平民拿同一個詞，臥底拿相近的詞，輪流描述、投票抓臥底。3～12 人，台灣在地詞庫。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d2233;--bg2:#272e45;--ink:#f4efe4;--mut:#a9adc2;--paper:#f6f1e6;--pink:#2a2433;--chip:#343c58;--acc:#e8564a;--accd:#a8332a;--gold:#ffc84a;--civ:#3fb47a;--spy:#e8564a;--blank:#b4b8c9}
+*{box-sizing:border-box;min-width:0}html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#2e3754,var(--bg) 70%) fixed var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#app{max-width:460px;margin:0 auto;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}.top .t{flex:1;font-weight:900;font-size:17px;text-align:center}.top button{min-width:44px;min-height:44px;border-radius:12px;background:var(--chip);font-weight:900;font-size:14px;padding:0 10px}
+h1{font-size:40px;font-weight:900;margin:8px 0 0;line-height:1.15;letter-spacing:2px}h1 b{color:var(--acc)}
+h2{font-size:15px;font-weight:700;color:var(--mut);margin:18px 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}
+.box{background:var(--bg2);border-radius:18px;padding:14px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px}.step b{font-size:30px;font-weight:900;min-width:2.2em;text-align:center}
+.step button{width:52px;height:52px;border-radius:14px;background:var(--chip);font-size:26px;font-weight:900}
+.lbl{font-weight:700}.lbl small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.names input{width:100%;min-height:46px;border-radius:12px;border:2px solid transparent;background:var(--chip);padding:6px 12px;font-size:16px}
+.names input:focus{border-color:var(--gold);outline:0}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.seg button,.chips button{min-height:44px;border-radius:12px;background:var(--chip);font-weight:700;font-size:15px}
+.seg .on,.chips .on{background:var(--gold);color:#2a2000}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:0 12px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
+.tog i{flex:none;width:58px;height:34px;border-radius:20px;background:var(--chip);position:relative;transition:.2s}.tog i::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on i{background:var(--civ)}.tog.on i::after{left:28px}
+.btn{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--chip);font-weight:900;font-size:17px;margin-top:10px;padding:8px 14px}
+.btn.main{background:var(--acc);color:#fff;font-size:20px;box-shadow:0 5px 0 var(--accd);margin:16px 0 6px}
+.btn.main:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accd)}
+.btn small{display:block;font-size:13px;font-weight:700;opacity:.85}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grow{flex:1}.ctr{text-align:center}
+.home{display:block;margin-top:10px;color:var(--mut);font-size:14px;padding:10px 0;text-align:center}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:15px;padding:8px 0}details ol{margin:4px 0;padding-left:22px;font-size:15px}details li{margin:4px 0}
+/* 傳手機 */
+.pass{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.big{font-size:44px;font-weight:900;line-height:1.2;word-break:break-all}
+.peek{position:relative;margin:18px auto 0;width:min(320px,100%);aspect-ratio:4/5;border-radius:26px;background:repeating-linear-gradient(135deg,#323a57 0 16px,#2b3250 16px 32px);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 10px 0 #151927}
+.peek .cv{font-weight:900;font-size:20px;color:var(--mut);padding:20px;line-height:1.6}.peek .cv b{display:block;font-size:56px;line-height:1}
+.peek .wd{display:none;padding:18px}.peek.open{background:var(--paper);color:#22202a}.peek.open .cv{display:none}.peek.open .wd{display:block}
+.wd .k{font-size:15px;color:#6a6576;font-weight:700}.wd .w{font-size:52px;font-weight:900;line-height:1.15;margin:8px 0;word-break:break-all}.wd .w.blank{font-size:40px;color:#7b7f92}
+.done{color:var(--civ);font-weight:900}
+/* 描述 */
+.ring{position:relative;width:210px;height:210px;margin:12px auto 4px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}.ring .nm{font-size:30px;font-weight:900;line-height:1.15;padding:0 26px;word-break:break-all}.ring .sec{font-size:22px;font-weight:900;color:var(--gold)}
+.ring.late .sec{color:var(--acc)}.ring.over{animation:sh .35s 2}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.order{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.order span{padding:4px 10px;border-radius:10px;background:var(--chip);font-size:14px;font-weight:700}
+.order .now{background:var(--gold);color:#2a2000}.order .ok{opacity:.45;text-decoration:line-through}
+/* 投票 */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.vote button{min-height:64px;border-radius:16px;background:var(--chip);font-weight:900;font-size:19px;padding:6px;word-break:break-all}
+.vote button:active{background:var(--acc)}
+.dead{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dead span{padding:3px 10px;border-radius:10px;background:#20263a;font-size:13px;color:var(--mut)}
+/* 揭曉 */
+.role{display:inline-block;font-size:46px;font-weight:900;padding:6px 26px;border-radius:18px;margin:10px 0;color:#fff}.role.civ{background:var(--civ)}.role.spy{background:var(--spy)}.role.blank{background:#6d7187}
+.guess{display:flex;gap:8px;margin-top:10px}.guess input{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--gold);background:var(--chip);padding:6px 14px;font-size:20px}
+.guess button{min-width:84px;border-radius:14px;background:var(--gold);color:#2a2000;font-weight:900}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.words div{background:var(--bg2);border-radius:16px;padding:10px;text-align:center}.words b{display:block;font-size:28px;font-weight:900;line-height:1.2;word-break:break-all}
+.ppl{display:grid;gap:6px}.ppl div{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 12px;font-weight:700}
+.ppl em{font-style:normal;font-size:13px;padding:2px 10px;border-radius:8px;color:#fff}.ppl em.civ{background:var(--civ)}.ppl em.spy{background:var(--spy)}.ppl em.blank{background:#6d7187}
+.ppl .x{color:var(--mut);font-weight:400;font-size:13px;margin-left:6px}
+.win{font-size:38px;font-weight:900;text-align:center;line-height:1.2;margin:16px 0 4px}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,12,22,.75);padding:16px;z-index:5}.ov[hidden]{display:none}
+.card{background:var(--bg2);border-radius:22px;padding:20px;width:min(380px,100%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" class="ov" hidden></div>
+<script src="words.js"></script>
+<script src="core.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
+let setup=clampSetup(ls.get('uc.setup',{n:4})),opt=Object.assign({snd:true},ls.get('uc.opt',{}));
+let G=ls.get('uc.game',null),S=null; // G＝這局，S＝畫面狀態 {ph,...}
+const app=$('#app'),ov=$('#ov');
+/* 聲音、震動 */
+let AC=null;function beep(f=660,d=.12,v=.15){if(!opt.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch{}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+function save(){if(G&&!G.winner)ls.set('uc.game',{...G,S});else ls.del('uc.game')}
+function go(ph,extra){stopTimer();S=Object.assign({ph},extra||{});save();draw();window.scrollTo(0,0)}
+function draw(){({setup:vSetup,pass:vPass,talk:vTalk,vote:vVote,reveal:vReveal,end:vEnd})[S.ph]()}
+
+/* ── 設定 ── */
+function vSetup(){
+  const s=setup,mb=maxBad(s.n),cb=canBlank(s.n,s.spy),cats=Object.keys(WORDS),nPairs=pairList(s.cats).length;
+  app.innerHTML=`
+  <div class="top"><a href="../" aria-label="回 Playground" style="min-width:44px;min-height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;color:inherit;text-decoration:none;font-weight:900">←</a><span class="t"></span><span style="width:44px"></span></div>
+  <h1>臥底<b>是誰</b></h1>
+  <p class="mut">一支手機輪流傳。平民拿同一個詞，臥底拿相近的詞，輪流描述、投票抓出臥底。</p>
+  ${G&&!G.winner?`<button class="btn" id="bResume" style="background:var(--gold);color:#2a2000">繼續上一局<small>第 ${G.round} 輪 · ${G.names.length} 人</small></button>`:''}
+  <h2>人數</h2>
+  <div class="box step"><button id="nM" aria-label="少一人" ${s.n<=MIN_P?'disabled':''}>−</button><b id="nV">${s.n}</b><button id="nP" aria-label="多一人" ${s.n>=MAX_P?'disabled':''}>＋</button></div>
+  <h2>名字（可不填）</h2>
+  <div class="names">${s.names.map((nm,i)=>`<input data-i="${i}" maxlength="8" placeholder="玩家${i+1}" value="${/^玩家\d+$/.test(nm)?'':esc(nm)}" aria-label="第 ${i+1} 位名字">`).join('')}</div>
+  <h2>身分</h2>
+  <div class="box">
+   <div class="step"><span class="lbl">臥底 <small>建議 ${defaultSpies(s.n)} 個，最多 ${mb} 個</small></span><span style="display:flex;align-items:center;gap:8px"><button id="sM" aria-label="少一個臥底" ${s.spy<=1?'disabled':''}>−</button><b>${s.spy}</b><button id="sP" aria-label="多一個臥底" ${s.spy>=mb?'disabled':''}>＋</button></span></div>
+   <button class="tog ${s.blank?'on':''}" id="bBlank" ${cb?'':'disabled'} aria-pressed="${s.blank}" style="margin-top:12px"><span class="lbl">白板 <small>${cb?'拿不到詞，要邊聽邊猜；被投出可猜平民的詞，猜中直接贏':'人太少不能加（臥底＋白板要比平民少）'}</small></span><i></i></button>
+   <p class="mut" style="margin-top:10px">平民 ${s.n-s.spy-(s.blank?1:0)}・臥底 ${s.spy}${s.blank?'・白板 1':''}</p>
+  </div>
+  <h2>每人描述時間</h2>
+  <div class="seg">${[0,20,30,45,60].map(t=>`<button data-t="${t}" class="${s.timer===t?'on':''}">${t?t+' 秒':'不計時'}</button>`).join('')}</div>
+  <h2>詞庫（${nPairs} 組）</h2>
+  <div class="chips">${cats.map(c=>`<button data-c="${esc(c)}" class="${s.cats.includes(c)?'on':''}" aria-pressed="${s.cats.includes(c)}">${esc(c)}</button>`).join('')}</div>
+  <button class="tog ${opt.snd?'on':''}" id="bSnd" aria-pressed="${opt.snd}" style="margin-top:14px"><span class="lbl">聲音</span><i></i></button>
+  <button class="btn main" id="bGo">開始發詞</button>
+  <details><summary>怎麼玩？</summary><ol>
+   <li>手機輪流傳，每人<b>按住卡片</b>偷看自己的詞，放開就蓋起來，看完交給下一位。</li>
+   <li>平民的詞都一樣，臥底的詞很像但不一樣。臥底自己不知道自己是臥底！</li>
+   <li>照順序每人用一句話描述自己的詞，不能直接說出來，也不要太明顯。</li>
+   <li>大家講完，數到三一起指最可疑的人，票最多的在手機上點他出局，公布身分。平票就再講一輪。</li>
+   <li>臥底（和白板）全部出局＝平民贏；剩下的平民跟臥底一樣多＝臥底贏；白板被投出時猜中平民的詞＝白板贏。</li>
+  </ol></details>
+  <a class="home" href="../">回 Playground</a>`;
+  const upd=()=>{setup=clampSetup(setup);ls.set('uc.setup',setup);vSetup()};
+  const setN=n=>{setup.n=n;setup.spy=defaultSpies(Math.max(MIN_P,Math.min(MAX_P,n)));upd()};
+  $('#nM').onclick=()=>setN(s.n-1);$('#nP').onclick=()=>setN(s.n+1);
+  $('#sM').onclick=()=>{setup.spy--;upd()};$('#sP').onclick=()=>{setup.spy++;upd()};
+  $('#bBlank').onclick=()=>{setup.blank=!setup.blank;upd()};
+  $('#bSnd').onclick=()=>{opt.snd=!opt.snd;ls.set('uc.opt',opt);vSetup()};
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{setup.timer=+b.dataset.t;upd()});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,on=setup.cats.includes(c);
+    if(on&&setup.cats.length===1)return;setup.cats=on?setup.cats.filter(x=>x!==c):[...setup.cats,c];upd()});
+  app.querySelectorAll('.names input').forEach(inp=>inp.oninput=()=>{setup.names[+inp.dataset.i]=inp.value;ls.set('uc.setup',clampSetup(setup))});
+  if($('#bResume'))$('#bResume').onclick=()=>{S=G.S||{ph:'talk',k:0};draw()};
+  $('#bGo').onclick=()=>{
+    if(G&&!G.winner&&!confirm('放棄上一局，開新的一局？'))return;
+    setup=clampSetup(setup);ls.set('uc.setup',setup);startGame()};
+}
+function startGame(){
+  const used=ls.get('uc.used',[]);G=newGame(setup,rnd,used);
+  used.push(G.pair);ls.set('uc.used',used.slice(-150));beep(520);go('pass',{i:0,seen:false})}
+
+/* ── 傳手機看詞 ── */
+function vPass(){
+  const i=S.i,nm=G.names[i],re=!!S.re;
+  app.innerHTML=`
+  <div class="top"><button id="bBack" aria-label="返回">${re?'←':'✕'}</button><span class="t">${re?'重看自己的詞':`發詞 ${i+1} / ${G.names.length}`}</span><span style="width:44px"></span></div>
+  <div class="pass">
+   <p class="mut">把手機交給</p><div class="big">${esc(nm)}</div>
+   <p class="mut">其他人別偷看喔</p>
+   <div class="peek" id="peek" role="button" tabindex="0" aria-label="按住看詞">
+    <div class="cv"><b>👆</b>${esc(nm)}<br>按住這裡看詞<br><span style="font-size:15px">放開就蓋起來</span></div>
+    <div class="wd">${G.roles[i]==='blank'?`<div class="k">${esc(nm)}，你是</div><div class="w blank">白板</div><div class="k">你沒有詞，聽別人怎麼講，<br>假裝你也知道</div>`:`<div class="k">${esc(nm)} 的詞</div><div class="w">${esc(wordOf(G,i))}</div><div class="k">記住它，放開就蓋起來</div>`}</div>
+   </div>
+   <p id="hint" class="${S.seen?'done':'mut'}" style="min-height:24px">${S.seen?'✓ 看過了':''}</p>
+  </div>
+  <button class="btn main" id="bNext" ${S.seen?'':'disabled'}>${re?'看好了，回去描述':i+1<G.names.length?`看好了，交給 ${esc(G.names[i+1])}`:'大家都看過了，開始'}</button>`;
+  const pk=$('#peek'),open=e=>{e&&e.preventDefault();pk.classList.add('open');if(!S.seen){S.seen=true;buzz(20)}},
+    shut=()=>{if(!pk.classList.contains('open'))return;pk.classList.remove('open');$('#hint').className='done';$('#hint').textContent='✓ 看過了';$('#bNext').disabled=false;save()};
+  pk.addEventListener('pointerdown',open);['pointerup','pointercancel','pointerleave'].forEach(t=>pk.addEventListener(t,shut));
+  pk.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')open(e)});pk.addEventListener('keyup',shut);pk.addEventListener('contextmenu',e=>e.preventDefault());
+  $('#bNext').onclick=()=>{if(re)return go('talk',S.back);beep(700,.06);if(i+1<G.names.length)go('pass',{i:i+1,seen:false});else go('talk',{k:0})};
+  $('#bBack').onclick=()=>{if(re)return go('talk',S.back);quit()};
+}
+function quit(){if(confirm('結束這局，回到設定？')){G=null;ls.del('uc.game');go('setup')}}
+
+/* ── 描述 ── */
+let tmr=0;function stopTimer(){clearInterval(tmr);tmr=0}
+function vTalk(){
+  const o=speakOrder(G),k=Math.min(S.k,o.length),cur=o[k],all=k>=o.length,T=G.timer,C=2*Math.PI*96;
+  app.innerHTML=`
+  <div class="top"><button id="bX" aria-label="結束這局">✕</button><span class="t">第 ${G.round} 輪 · 描述</span><button id="bRe">重看詞</button></div>
+  <div class="grow ctr">
+   ${all?`<div class="pass" style="min-height:300px"><div class="big" style="font-size:34px">大家都講完了</div><p class="mut">數到三，一起指最可疑的人！</p></div>`:`
+   <p class="mut" style="margin-top:14px">${k===0?'從這位開始，':''}用一句話描述你的詞</p>
+   <div class="ring" id="ring"><svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="96" fill="none" stroke="#343c58" stroke-width="12"/><circle id="arc" cx="105" cy="105" r="96" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
+    <div class="in"><div><div class="nm">${esc(G.names[cur])}</div><div class="sec" id="sec">${T?T+' 秒':'不計時'}</div></div></div></div>`}
+   <div class="order">${o.map((p,j)=>`<span class="${j===k?'now':j<k?'ok':''}">${esc(G.names[p])}</span>`).join('')}</div>
+   ${G.out.length?`<div class="dead" style="justify-content:center">${G.out.map(p=>`<span>${esc(G.names[p])} 出局（${ROLE_NAME[G.roles[p]]}）</span>`).join('')}</div>`:''}
+  </div>
+  ${all?`<button class="btn main" id="bVote">開始投票</button><button class="btn" id="bAgain">再講一輪</button>`:
+  `<button class="btn main" id="bNext">${k+1<o.length?`講完了，換 ${esc(G.names[o[k+1]])}`:'講完了，去投票'}</button>`}`;
+  $('#bX').onclick=quit;
+  $('#bRe').onclick=()=>pickSelf();
+  if(all){$('#bVote').onclick=()=>go('vote');$('#bAgain').onclick=()=>go('talk',{k:0});return}
+  $('#bNext').onclick=()=>{beep(760,.06);if(k+1<o.length)go('talk',{k:k+1});else go('vote')};
+  if(T){const end=Date.now()+T*1000;let lastS=T;const arc=$('#arc'),sec=$('#sec'),ring=$('#ring');
+    const tick=()=>{const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);arc.style.strokeDashoffset=C*(1-left/(T*1000));
+      if(s!==lastS){lastS=s;sec.textContent=s?s+' 秒':'時間到！';if(s<=5&&s>0){ring.classList.add('late');beep(880,.05,.08)}
+        if(!s){ring.classList.add('over');beep(330,.4,.2);buzz([120,60,120]);stopTimer()}}};
+    tmr=setInterval(tick,100);tick()}
+}
+function pickSelf(){
+  const al=G.names.map((n,i)=>i);
+  ov.innerHTML=`<div class="card"><p style="font-weight:900;font-size:19px;margin:0 0 4px">忘記自己的詞？</p><p class="mut">點你的名字，確定只有你在看再按住。</p>
+   <div class="vote">${al.map(i=>`<button data-i="${i}">${esc(G.names[i])}</button>`).join('')}</div><button class="btn" id="oC">取消</button></div>`;ov.hidden=false;
+  ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ov.hidden=true;const back={k:S.k};go('pass',{i:+b.dataset.i,seen:false,re:true,back})});
+  $('#oC').onclick=()=>ov.hidden=true;
+}
+
+/* ── 投票 ── */
+function vVote(){
+  const al=G.names.map((n,i)=>i).filter(i=>G.alive[i]);
+  app.innerHTML=`
+  <div class="top"><button id="bB" aria-label="回描述">←</button><span class="t">第 ${G.round} 輪 · 投票</span><span style="width:44px"></span></div>
+  <p class="ctr" style="font-weight:900;font-size:22px;margin:16px 0 0">數到三，一起指！</p>
+  <p class="mut ctr">票最多的人，點他的名字出局</p>
+  <div class="vote">${al.map(i=>`<button data-i="${i}">${esc(G.names[i])}</button>`).join('')}</div>
+  <button class="btn" id="bTie">平票，再講一輪</button>
+  <div class="grow"></div>`;
+  $('#bB').onclick=()=>go('talk',{k:speakOrder(G).length});
+  $('#bTie').onclick=()=>go('talk',{k:0});
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    ov.innerHTML=`<div class="card ctr"><p class="mut">確定淘汰</p><div class="big" style="font-size:36px">${esc(G.names[i])}</div><div class="row" style="margin-top:12px"><button class="btn" id="oN">取消</button><button class="btn" id="oY" style="background:var(--acc);color:#fff">出局！</button></div></div>`;ov.hidden=false;
+    $('#oN').onclick=()=>ov.hidden=true;$('#oY').onclick=()=>{ov.hidden=true;const r=eliminate(G,i);beep(r==='civ'?300:900,.25);buzz(60);go('reveal',{i,guessed:r!=='blank'})}});
+}
+
+/* ── 揭曉出局者 ── */
+function vReveal(){
+  const i=S.i,r=G.roles[i];
+  app.innerHTML=`
+  <div class="top"><span style="width:44px"></span><span class="t">出局</span><span style="width:44px"></span></div>
+  <div class="pass">
+   <div class="big">${esc(G.names[i])}</div><p class="mut">的身分是</p>
+   <div><span class="role ${r}">${ROLE_NAME[r]}</span></div>
+   <p class="mut">${r==='civ'?'抓錯人了⋯⋯':r==='spy'?'抓到一個臥底！':'抓到白板！'}</p>
+   ${r==='blank'&&!S.guessed?`<div class="box" style="text-align:left;margin-top:8px"><p style="font-weight:900;margin:0">白板最後機會</p><p class="mut">猜平民的詞是什麼，猜中直接贏。（輸入時別讓別人看）</p>
+     <form class="guess" id="gf"><input id="gi" maxlength="10" autocomplete="off" placeholder="平民的詞"><button>猜！</button></form><button class="btn" id="gSkip">不猜了</button></div>`:''}
+   ${r==='blank'&&S.guessed&&G.guess!=null&&G.winner!=='blank'?`<p style="font-weight:900;color:var(--acc)">猜「${esc(G.guess)}」，猜錯了！</p>`:''}
+  </div>
+  ${r==='blank'&&!S.guessed?'':`<button class="btn main" id="bC">${finishPeek()?'看結果':'繼續下一輪'}</button>`}`;
+  if(r==='blank'&&!S.guessed){
+    $('#gf').onsubmit=e=>{e.preventDefault();const v=$('#gi').value.trim();if(!v)return;$('#gi').blur();
+      if(blankGuess(G,v)){beep(990,.3);finish(G);return go('end')}beep(220,.3);buzz(80);go('reveal',{i,guessed:true})};
+    $('#gSkip').onclick=()=>{G.guess=null;go('reveal',{i,guessed:true})};return}
+  $('#bC').onclick=()=>{if(finish(G))go('end');else go('talk',{k:0})};
+}
+const finishPeek=()=>!!winnerOf(G);
+
+/* ── 結果 ── */
+function vEnd(){
+  const w=G.winner,txt={civ:'平民獲勝！',spy:'臥底獲勝！',blank:'白板獲勝！'}[w];
+  app.innerHTML=`
+  <div class="top"><span style="width:44px"></span><span class="t">結果</span><span style="width:44px"></span></div>
+  <div class="win" style="color:var(--${w})">${txt}</div>
+  <p class="mut ctr">${w==='blank'?`白板猜中了「${esc(G.civ)}」`:w==='civ'?'臥底全部被抓到了':'臥底撐到最後了'}・${G.out.length} 輪</p>
+  <div class="words"><div><span class="mut">平民的詞</span><b>${esc(G.civ)}</b></div><div><span class="mut">臥底的詞</span><b>${esc(G.spy)}</b></div></div>
+  <div class="ppl">${G.names.map((n,i)=>`<div><span>${esc(n)}${G.alive[i]?'':`<span class="x">第 ${G.out.indexOf(i)+1} 個出局</span>`}</span><em class="${G.roles[i]}">${ROLE_NAME[G.roles[i]]}</em></div>`).join('')}</div>
+  <p class="mut ctr" style="margin-top:8px">詞庫：${esc(G.cat)}</p>
+  <button class="btn main" id="bAgain">同一批人再來一局</button>
+  <button class="btn" id="bSet">改設定</button>
+  <a class="home" href="../">回 Playground</a>`;
+  ls.del('uc.game');
+  $('#bAgain').onclick=startGame;$('#bSet').onclick=()=>{G=null;go('setup')};
+}
+
+if(G&&!G.winner&&G.S&&G.names&&G.names.length===G.roles.length){S={ph:'setup'};}else{G=null;S={ph:'setup'}}
+draw();
+// 測試用
+window.__uc={get G(){return G},get S(){return S}};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "臥底是誰",
+  "short_name": "臥底是誰",
+  "description": "一支手機輪流傳的派對遊戲：輪流描述、投票抓出臥底。3～12 人。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d2233",
+  "theme_color": "#1d2233",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
