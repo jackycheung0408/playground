@@ -34,4 +34,5 @@ echo "$changed" | grep -q '^price/' && { node price/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^wire/' && { node wire/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^undercover/' && { node undercover/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^draw/' && { node draw/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^claw/' && { node claw/_dev/test.mjs || fail=1; }
 exit $fail

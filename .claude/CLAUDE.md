@@ -36,6 +36,7 @@
 | `wire/` | 解耳機線 | `wire/_dev/`（先讀 `wire/_dev/CLAUDE.md`） |
 | `undercover/` | 臥底是誰 | `undercover/_dev/`（先讀 `undercover/_dev/CLAUDE.md`） |
 | `draw/` | 你畫我猜（線上） | `draw/_dev/`（先讀 `draw/_dev/CLAUDE.md`；Realtime 不用 SQL） |
+| `claw/` | 夾娃娃機台主 | `claw/_dev/`（先讀 `claw/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -44,7 +45,7 @@
 - **新遊戲做完就上架**（使用者 2026-12-10 定）：新遊戲做好、測試通過後，直接加首頁卡片並推上 main，不用再問。只適用新遊戲上架；套 Supabase SQL、改既有遊戲仍照原規則先問。
 - **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
 - **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
-- Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie／golf 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
+- Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie／golf／claw 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。
 - 舊 repo（life-sim、football-life、life-simulator）已封存，只剩舊網址轉址；不要再改。
 
 ## 測試（push 前 hook 會自動跑：`git config core.hooksPath .githooks`）
@@ -79,3 +80,4 @@
 - 解耳機線：`node wire/_dev/test.mjs`
 - 臥底是誰：`node undercover/_dev/test.mjs`
 - 你畫我猜：`node draw/_dev/test.mjs`
+- 夾娃娃機台主：`node claw/_dev/test.mjs`
