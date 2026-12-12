@@ -1,0 +1,17 @@
+{
+  "name": "夾娃娃機台主",
+  "short_name": "夾娃娃台主",
+  "description": "當夾娃娃店台主：選娃娃、調爪力、設保夾，看客人投幣，經營賺錢。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a1740",
+  "theme_color": "#2a1740",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
