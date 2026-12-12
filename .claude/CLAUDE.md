@@ -35,6 +35,7 @@
 | `price/` | 猜多少錢 | `price/_dev/`（先讀 `price/_dev/CLAUDE.md`；題庫要有來源） |
 | `wire/` | 解耳機線 | `wire/_dev/`（先讀 `wire/_dev/CLAUDE.md`） |
 | `undercover/` | 臥底是誰 | `undercover/_dev/`（先讀 `undercover/_dev/CLAUDE.md`） |
+| `draw/` | 你畫我猜（線上） | `draw/_dev/`（先讀 `draw/_dev/CLAUDE.md`；Realtime 不用 SQL） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -77,3 +78,4 @@
 - 猜多少錢：`node price/_dev/test.mjs`
 - 解耳機線：`node wire/_dev/test.mjs`
 - 臥底是誰：`node undercover/_dev/test.mjs`
+- 你畫我猜：`node draw/_dev/test.mjs`

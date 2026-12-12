@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>你畫我猜</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#24406b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="你畫我猜">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="開房間邀朋友線上你畫我猜：2～8 人輪流畫，其他人打字猜，越快猜中越多分。台灣在地題庫。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#24406b;--bg2:#1b3155;--ink:#23262f;--mut:#6b6f7c;--paper:#fffaf0;--chip:#efe7d6;--acc:#e8475b;--accd:#b92f42;--ok:#1f9d63;--gold:#ffc93c;--vh:100dvh}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans TC",system-ui,sans-serif;height:var(--vh);overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;font-size:16px}
+[hidden]{display:none!important}
+.scr{position:fixed;left:0;right:0;top:0;height:var(--vh);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
+.big{min-height:52px;border-radius:16px;background:var(--acc);color:#fff;font-weight:900;font-size:18px;padding:0 18px;box-shadow:0 4px 0 var(--accd)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.big:disabled{opacity:.45;transform:none}
+.ghost{min-height:44px;border-radius:14px;background:var(--chip);font-weight:700;padding:0 14px}
+.card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.mut{color:var(--mut);font-size:14px}
+/* ---- 首頁 ---- */
+#home{overflow:auto;align-items:center}
+#home .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;margin:auto 0}
+h1{color:#fff;text-align:center;font-size:34px;font-weight:900;margin:6px 0 0;letter-spacing:2px}
+h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.fld input,#codeIn{min-height:50px;border-radius:14px;border:2px solid #d9cfbb;background:#fff;padding:0 14px}
+.row{display:flex;gap:10px;align-items:stretch}
+#codeIn{width:0;flex:1;text-transform:uppercase;letter-spacing:6px;font-weight:900;text-align:center;font-size:22px}
+.rules{color:#cfdcf2;font-size:14px;margin:0;padding-left:20px}
+.back{color:#cfdcf2;text-align:center;font-size:14px}.back a{color:#fff}
+/* ---- 房間 ---- */
+#room{overflow:auto;align-items:center}
+#room .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
+.code{font-size:44px;font-weight:900;letter-spacing:10px;text-align:center;line-height:1.1;margin:4px 0}
+#plist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#plist li{background:var(--chip);border-radius:12px;padding:8px 10px;font-weight:700;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#plist li.off{opacity:.45}
+#plist li.me{outline:2px solid var(--acc)}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:12px;background:var(--chip);font-weight:700}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:disabled{opacity:.6}
+/* ---- 遊戲 ---- */
+#game{padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));gap:6px}
+#top{display:grid;grid-template-columns:44px 1fr 56px;align-items:center;gap:6px;color:#fff;flex:none}
+#top .x{min-height:44px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:900;font-size:18px}
+#word{text-align:center;font-weight:900;font-size:22px;letter-spacing:1px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#word small{display:block;font-size:12px;font-weight:700;color:#cfdcf2;letter-spacing:0}
+#clock{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:conic-gradient(var(--gold) calc(var(--p,1)*360deg),rgba(255,255,255,.18) 0);position:relative}
+#clock::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+#clock span{position:relative}
+#clock.hurry{animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.1)}}
+#strip{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none;padding-bottom:2px}
+#strip::-webkit-scrollbar{display:none}
+.pc{flex:none;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;line-height:1.3;text-align:center;min-width:64px;max-width:110px}
+.pc b{display:block;font-size:15px}.pc span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pc.dr{background:var(--gold);color:var(--ink)}.pc.ok{background:var(--ok)}.pc.off{opacity:.4}.pc.me span{text-decoration:underline}
+#stage{flex:none;align-self:center;position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#cv{display:block;touch-action:none;background:#fff}
+#ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,250,240,.94);text-align:center;padding:14px;overflow:auto}
+#ov h2{margin:0 0 8px;font-size:22px}
+#ov .ch{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
+#ov .ch button{min-height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:900;font-size:20px}
+#ov .ch button small{display:block;font-size:12px;font-weight:700;opacity:.7;margin-top:-4px}
+#ov .ans{font-size:30px;font-weight:900;color:var(--accd);margin:2px 0 6px}
+#ov ol{margin:6px 0 0;padding:0;list-style:none;font-weight:700;font-size:15px}
+#ov ol li{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
+#ov .gain{color:var(--ok)}
+#tools{display:flex;gap:5px;align-items:center;justify-content:center;flex:none;flex-wrap:wrap}
+.col{flex:none;width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}
+.col.on{border-color:#fff;transform:scale(1.12)}
+.tb{flex:none;min-width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:900;display:grid;place-items:center;padding:0 6px}
+.tb.on{background:#fff;color:var(--ink)}
+.dot{display:block;border-radius:50%;background:currentColor}
+#chat{flex:1;min-height:60px;overflow-y:auto;background:rgba(0,0,0,.16);border-radius:12px;padding:6px 10px;color:#fff;font-size:15px}
+#chat p{margin:1px 0;word-break:break-all}
+#chat p b{color:#cfdcf2}
+#chat p.hit{color:#8ff0b8;font-weight:700}
+#chat p.sys{color:var(--gold);font-weight:700}
+#chat p.close{color:#ffb38a;font-weight:700}
+#say{display:flex;gap:6px;flex:none}
+#sayIn{flex:1;min-height:46px;border-radius:14px;border:0;padding:0 14px;background:#fff}
+#sayIn:disabled{background:#c9d3e4}
+#say button{min-width:64px;min-height:46px;border-radius:14px;background:var(--acc);color:#fff;font-weight:900}
+#say button:disabled{opacity:.45}
+#banner{position:fixed;left:10px;right:10px;top:calc(max(6px,env(safe-area-inset-top)) + 58px);background:#ffefc2;color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;text-align:center;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;top:20%;transform:translateX(-50%);background:rgba(20,24,36,.92);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:50;pointer-events:none;max-width:86vw;text-align:center}
+.end h2{margin:0;font-size:24px}
+.end .rk{width:min(300px,100%);margin:8px auto}
+.end .rk li{font-size:17px}
+.end .rk li:first-child{font-size:20px;color:var(--accd)}
+.end .btns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<!-- 首頁 -->
+<section id="home" class="scr">
+ <div class="wrap">
+  <h1>你畫我猜</h1>
+  <p>開房間找朋友，一人畫、大家猜</p>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <label class="fld">你的暱稱<input id="nickIn" maxlength="12" placeholder="最多 12 個字" autocomplete="nickname"></label>
+   <button class="big" id="mkRoom">開新房間</button>
+   <div class="row"><input id="codeIn" maxlength="4" placeholder="房號" autocomplete="off" inputmode="latin" aria-label="房號"><button class="big" id="joinRoom" style="background:var(--ink);box-shadow:0 4px 0 #000">加入</button></div>
+  </div>
+  <ul class="rules">
+   <li>2～8 人，每人輪流畫一次，其他人打字猜。</li>
+   <li>越快猜中分數越高（50～100）；畫的人每有一個人猜中 +25。</li>
+   <li>會顯示答案幾個字；比較長的題目過一半時間會露出一個字。</li>
+  </ul>
+  <p class="back"><a href="../">← 回 Playground</a></p>
+ </div>
+</section>
+
+<!-- 房間（等人、設定） -->
+<section id="room" class="scr" hidden>
+ <div class="wrap">
+  <div class="card">
+   <div class="mut" style="text-align:center">房號（朋友輸入這 4 碼加入）</div>
+   <div class="code" id="roomCode">----</div>
+   <div class="row"><button class="ghost" id="shareLink" style="flex:1">分享邀請連結</button><button class="ghost" id="copyLink" style="flex:1">複製連結</button></div>
+  </div>
+  <div class="card" id="pcard">
+   <div style="font-weight:900;margin-bottom:8px">玩家 <span id="pcount" class="mut"></span></div>
+   <ul id="plist"></ul>
+   <p class="mut" id="roomMsg" style="margin:10px 0 0">等房主回應…</p>
+  </div>
+  <div class="card" id="optCard" style="display:flex;flex-direction:column;gap:10px">
+   <div><div style="font-weight:700;margin-bottom:6px">每人畫幾秒</div><div class="seg" id="segTime"></div></div>
+   <div><div style="font-weight:700;margin-bottom:6px">玩幾圈（每人畫一次＝一圈）</div><div class="seg" id="segRounds"></div></div>
+  </div>
+  <button class="big" id="startBtn">開始</button>
+  <button class="ghost" id="leaveRoom" style="background:rgba(255,255,255,.14);color:#fff">離開房間</button>
+ </div>
+</section>
+
+<!-- 遊戲 -->
+<section id="game" class="scr" hidden>
+ <div id="top"><button class="x" id="quitBtn" aria-label="離開">✕</button><div id="word"></div><div id="clock"><span id="clockN"></span></div></div>
+ <div id="strip"></div>
+ <div id="stage"><canvas id="cv" width="300" height="300"></canvas><div id="ov" hidden></div></div>
+ <div id="tools" hidden></div>
+ <div id="chat" aria-live="polite"></div>
+ <form id="say" autocomplete="off"><input id="sayIn" maxlength="20" placeholder="猜猜看…" enterkeyhint="send"><button id="sayBtn">送出</button></form>
+</section>
+
+<div id="banner" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="words.js"></script>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),D=window.Draw;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ss={get(k,d){try{const v=sessionStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rid=n=>{let s='';const c='abcdefghijkmnpqrstuvwxyz23456789';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
+const myNick=()=>ls.get('pg.nick','')||'';
+devId();
+let toastT=0;function toast(t,ms){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms||1800)}
+function show(id){for(const s of ['home','room','game'])$('#'+s).hidden=s!==id;if(id==='game')layout()}
+// 鍵盤彈出時跟著縮
+function setVh(){const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--vh',h+'px');if(!$('#game').hidden)layout()}
+(window.visualViewport||window).addEventListener('resize',setVh);addEventListener('resize',setVh);setVh();
+
+// ---- 聲音 ----
+let AC=null;function beep(f,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=v||.08;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sHit=()=>{beep(880,.12);setTimeout(()=>beep(1320,.18),110)};
+
+// ================= 狀態 =================
+let S=null;                 // 房間狀態（房主算、大家同步）
+let strokes=[],strokesTurn=-1; // 這一題的筆畫：{id,c,w,p:[x,y,…]}，座標 0..1000
+const chatLog=[];
+const amHost=()=>S&&S.host===NET.me;
+const me=()=>S&&S.players.find(p=>p.id===NET.me);
+const isDrawer=()=>S&&S.drawer===NET.me;
+const hostNow=()=>Date.now()+NET.off;
+
+// ================= 線上（Supabase Realtime broadcast＋presence） =================
+// 頻道 draw:<房號>。房主（S.host）是唯一會改狀態的人：收人、算分、計時，改完廣播整個 S（有版本號 ver）。
+// 筆畫由畫的人直接廣播給大家。房主斷線 6 秒，玩家名單裡第一個還在線上的人接手當房主。
+const SB_URL='https://gerqdagicybtyilihvvm.supabase.co',SB_KEY='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
+const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',GRACE=8000,HOST_GRACE=6000;
+const NET={code:null,me:null,tab:rid(6),ch:null,sb:null,status:'',online:new Set(),off:0,offSince:{},subAt:0,synced:false,idFromLs:false,
+  async lib(){if(window.supabase)return;await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('載入失敗'));document.head.append(s)})},
+  saved(code){const se=ss.get('draw.online',null);if(se&&se.code===code){this.idFromLs=false;return se}
+    const lr=ls.get('draw.room',null);if(lr&&lr.code===code&&Date.now()-lr.ts<6*36e5){this.idFromLs=true;return lr}
+    this.idFromLs=false;return null},
+  save(){if(!this.code)return;const r={code:this.code,me:this.me,ts:Date.now(),S};ss.set('draw.online',r);ls.set('draw.room',r)},
+  async join(code,create,opts){
+    this.leave(true);this.code=code;this.nick=myNick();const sv=create?null:this.saved(code);this.me=sv?sv.me:rid(8);
+    S=sv&&sv.S&&sv.S.players.some(p=>p.id===this.me)?sv.S:null;if(S)this.nick=S.players.find(p=>p.id===this.me).nick||this.nick;this.off=0;this.synced=!!create;
+    if(create)S=D.create(this.me,this.nick,opts);
+    this.save();history.replaceState(null,'','?room='+code);render();
+    await this.lib();
+    this.sb=this.sb||supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:40}}});
+    const ch=this.ch=this.sb.channel('draw:'+code,{config:{broadcast:{self:false,ack:false},presence:{key:this.tab}}});
+    ch.on('broadcast',{event:'m'},({payload})=>{try{this.recv(payload)}catch(e){console.error(e)}});
+    ch.on('presence',{event:'sync'},()=>this.presence());
+    ch.subscribe(st=>{this.status=st;
+      if(st==='SUBSCRIBED'){this.subAt=Date.now();ch.track({id:this.me,nick:this.nick});
+        // 從 localStorage 撿回的身分要先確認沒有別的分頁在用，才打招呼
+        if(this.idFromLs)setTimeout(()=>{if(this.idFromLs){this.idFromLs=false;this.hello()}},3000);else this.hello();
+        setTimeout(()=>{if(!this.synced&&S&&me()){this.synced=true;render()}},2500)}
+      banner()})},
+  leave(keep){if(this.ch){try{this.ch.untrack();this.ch.unsubscribe();this.sb.removeChannel(this.ch)}catch(e){}}this.ch=null;this.status='';this.online=new Set();this.offSince={};
+    if(!keep){this.code=null;S=null;ss.set('draw.online',null);ls.set('draw.room',null);history.replaceState(null,'',location.pathname)}$('#banner').hidden=true},
+  send(m){if(!this.ch)return;m.from=this.me;this.ch.send({type:'broadcast',event:'m',payload:m}).catch(()=>{})},
+  hello(){this.send({k:'hello',nick:this.nick,ver:S?S.ver:0})},
+  pushState(){if(!S)return;this.save();this.send({k:'state',S,now:Date.now()})},
+  // 房主改狀態的唯一入口
+  commit(S2){if(!S2||S2===S)return;const prev=S;S=S2;onState(prev,S);this.pushState();render()},
+  recv(m){if(!m||m.from===this.me)return;
+    switch(m.k){
+    case 'hello':
+      if(amHost()&&this.synced){
+        const S2=D.join(S,m.from,m.nick);
+        if(!S2){this.send({k:'full',to:m.from});return}
+        if(S2!==S)this.commit(S2);else this.pushState();
+      }
+      // 補畫面：房主（不是本人時）或名單裡第一個在線上的人送整張圖
+      if(S&&(S.phase==='draw'||S.phase==='reveal')&&strokes.length&&canvasResponder(m.from)===this.me)this.send({k:'cv',t:S.turnId,strokes});
+      return;
+    case 'state':{
+      const T=m.S;if(!T||!T.players)return;
+      const better=!S||T.ver>S.ver||(T.ver===S.ver&&T.host!==S.host&&T.host<S.host);
+      if(!better){if(amHost()&&T.ver<S.ver)this.pushState();return}
+      if(T.host===m.from)this.off=m.now-Date.now();
+      const prev=S;S=T;this.synced=true;
+      if(!S.players.some(p=>p.id===this.me)&&prev&&prev.players.some(p=>p.id===this.me)&&S.phase!=='lobby'){/* 被移出 */}
+      if(!S.players.some(p=>p.id===this.me)&&this.status==='SUBSCRIBED')this.hello();
+      onState(prev,S);this.save();render();return}
+    case 'full':if(m.to===this.me&&!me()){toast('房間滿了（最多 8 人）',3000);this.leave();show('home')}return;
+    case 'pick':if(amHost()&&m.from===S.drawer)this.commit(D.pick(S,m.from,m.i,hostNow()));return;
+    case 'guess':onGuess(m.from,m.t);return;
+    case 'bye':if(amHost())this.commit(D.leave(S,m.from));return;
+    case 's':if(S&&m.t===S.turnId&&m.from===S.drawer)addPts(m);return;
+    case 'undo':if(S&&m.t===S.turnId&&m.from===S.drawer){strokes=strokes.filter(s=>s.id!==m.id);redraw()}return;
+    case 'clear':if(S&&m.t===S.turnId&&m.from===S.drawer){strokes=[];redraw()}return;
+    case 'cv':if(S&&m.t===S.turnId&&Array.isArray(m.strokes)){const n=a=>a.reduce((t,s)=>t+s.p.length,0);if(n(m.strokes)>=n(strokes)){strokes=m.strokes;strokesTurn=m.t;redraw()}}return;
+    }},
+  presence(){if(!this.ch)return;const st=this.ch.presenceState(),metas=Object.entries(st).flatMap(([k,v])=>v.map(x=>({...x,key:k})));
+    // 同一個身分在別的分頁開著（從 localStorage 撿回來的）：換新身分重新加入
+    if(this.idFromLs&&metas.some(x=>x.key===this.tab)){this.idFromLs=false;if(metas.some(x=>x.id===this.me&&x.key!==this.tab)){this.me=rid(8);this.nick=myNick();S=null;this.synced=false;this.ch.track({id:this.me,nick:this.nick});this.save();this.hello();render();return}this.hello()}
+    const on=new Set(metas.map(x=>x.id));on.add(this.me);
+    if(S)for(const p of S.players){if(on.has(p.id))delete this.offSince[p.id];else if(!this.offSince[p.id])this.offSince[p.id]=Date.now()}
+    this.online=on;render()},
+};
+// 誰來補整張圖：房主（不是要補的那個人）優先，否則名單順序第一個在線上的
+function canvasResponder(asker){if(!S)return null;const c=[S.host,...S.players.map(p=>p.id)].filter(id=>id!==asker&&NET.online.has(id));return c[0]||null}
+// 房主算「在線上」：presence 裡有，或斷線不到 8 秒
+function onlineGrace(){const s=new Set(NET.online);const t=Date.now();for(const [id,since] of Object.entries(NET.offSince))if(t-since<GRACE)s.add(id);s.add(NET.me);return s}
+
+// 每半秒：房主推進遊戲；其他人檢查房主是不是斷線太久
+setInterval(()=>{
+  if(!S||!NET.ch||NET.status!=='SUBSCRIBED')return;
+  if(amHost()){if(NET.synced)NET.commit(D.tick(S,hostNow(),onlineGrace(),Math.random));return}
+  if(!me()||Date.now()-NET.subAt<4000)return;
+  const hostIn=S.players.some(p=>p.id===S.host);
+  const gone=!hostIn||(!NET.online.has(S.host)&&NET.offSince[S.host]&&Date.now()-NET.offSince[S.host]>HOST_GRACE);
+  if(!gone)return;
+  const cand=S.players.filter(p=>p.id!==S.host&&NET.online.has(p.id));
+  if(cand[0]&&cand[0].id===NET.me)takeOver();
+},500);
+function takeOver(){const T=D.clone(S);T.host=NET.me;T.until-=NET.off;T.t0-=NET.off;NET.off=0;T.ver++;NET.synced=true;
+  const prev=S;S=T;onState(prev,S);NET.pushState();render()}
+
+// ---- 狀態改變時要做的事（聊天室訊息、清畫布、音效） ----
+function onState(prev,cur){
+  if(!cur)return;
+  if(cur.turnId!==strokesTurn){strokes=[];strokesTurn=cur.turnId;redraw()}
+  if(!prev)return;
+  if(cur.game!==prev.game){chatLog.length=0;renderChat()}
+  const nick=id=>{const p=cur.players.find(x=>x.id===id)||prev.players.find(x=>x.id===id);return p?p.nick:'某人'};
+  for(const p of cur.players)if(!prev.players.some(q=>q.id===p.id))addChat('sys',p.nick+' 進來了');
+  for(const p of prev.players)if(!cur.players.some(q=>q.id===p.id))addChat('sys',p.nick+' 離開了');
+  if(prev.host!==cur.host&&cur.players.some(p=>p.id===cur.host))addChat('sys',cur.host===NET.me?'你現在是房主（房主離開或斷線）':`${nick(cur.host)} 接手當房主`);
+  if(prev.phase==='choose'&&cur.turnId!==prev.turnId&&cur.game===prev.game&&prev.drawer)addChat('sys',`${nick(prev.drawer)} 不在線上，跳過`);
+  if(cur.phase==='choose'&&(prev.turnId!==cur.turnId||prev.phase!=='choose')){addChat('sys',`輪到 ${nick(cur.drawer)} 畫`);if(cur.drawer===NET.me){beep(660,.15);navigator.vibrate&&navigator.vibrate(60)}}
+  if(prev.turnId===cur.turnId)for(const id of Object.keys(cur.guessed))if(prev.guessed[id]==null){
+    addChat('hit',(id===NET.me?'你':nick(id))+` 猜中了！+${cur.guessed[id]}`);if(id===NET.me||cur.drawer===NET.me){sHit();navigator.vibrate&&navigator.vibrate(40)}else beep(990,.08,.05)}
+  if(cur.phase==='reveal'&&prev.phase!=='reveal'){const w=D.dec(cur.word);addChat('sys',`答案是「${w?w.w:'?'}」（${cur.msg}）`)}
+  if(cur.phase==='end'&&prev.phase!=='end'){beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)}
+}
+
+// ---- 猜題 ----
+function onGuess(from,text){
+  if(!S||typeof text!=='string')return;text=text.slice(0,20);
+  const p=S.players.find(x=>x.id===from);if(!p)return;
+  const w=D.dec(S.word);const r=S.phase==='draw'&&w?D.judge(w,text):'miss';
+  if(r!=='hit')addChat('g',text,p.nick);   // 猜中的字不顯示
+  if(amHost()){const g=D.guess(S,from,text,hostNow());if(g.S!==S)NET.commit(g.S)}
+}
+$('#say').onsubmit=e=>{e.preventDefault();const t=$('#sayIn').value.trim().slice(0,20);if(!t||!S)return;
+  if(isDrawer()||S.phase!=='draw'||S.guessed[NET.me]!=null){$('#sayIn').value='';return}
+  $('#sayIn').value='';const w=D.dec(S.word);const r=w?D.judge(w,t):'miss';
+  NET.send({k:'guess',t});onGuess(NET.me,t);
+  if(r==='close')addChat('close',`「${t}」差一點！`);};
+function addChat(type,text,nick){chatLog.push({type,text,nick});if(chatLog.length>80)chatLog.shift();renderChat()}
+function renderChat(){const c=$('#chat');c.textContent='';for(const m of chatLog){const p=document.createElement('p');p.className=m.type;
+  if(m.nick){const b=document.createElement('b');b.textContent=m.nick+'：';p.append(b)}p.append(document.createTextNode(m.text));c.append(p)}c.scrollTop=c.scrollHeight}
+
+// ================= 畫布 =================
+const cv=$('#cv'),cx=cv.getContext('2d');let CS=300;
+const COLORS=['#23262f','#e8475b','#ff9a2e','#ffd23f','#2bb673','#2f7df0','#8a4fd1','#8b5a2b'],SIZES=[6,14,30],ERASE=[24,48,90];
+const tool={c:0,s:0,er:false};
+function layout(){
+  const g=$('#game');if(g.hidden)return;
+  const H=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh'))||innerHeight;
+  const used=[...g.children].filter(e=>e.id!=='stage'&&e.id!=='chat'&&!e.hidden).reduce((t,e)=>t+e.offsetHeight+6,0);
+  const pad=parseFloat(getComputedStyle(g).paddingTop)+parseFloat(getComputedStyle(g).paddingBottom);
+  let s=Math.floor(Math.min(g.clientWidth-16,H-pad-used-70-6,620));s=Math.max(140,s);
+  if(s!==CS||cv.width!==Math.round(s*devicePixelRatio)){CS=s;cv.style.width=cv.style.height=s+'px';$('#stage').style.width=$('#stage').style.height=s+'px';cv.width=cv.height=Math.round(s*devicePixelRatio);redraw()}}
+function redraw(){cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);for(const s of strokes)paint(s,0)}
+function paint(s,from){const k=cv.width/1000,p=s.p;if(p.length<2)return;cx.strokeStyle=cx.fillStyle=s.c;cx.lineWidth=s.w*k;cx.lineCap=cx.lineJoin='round';
+  if(p.length===2){cx.beginPath();cx.arc(p[0]*k,p[1]*k,s.w*k/2,0,7);cx.fill();return}
+  let i=Math.max(0,from-2);if(i%2)i--;cx.beginPath();cx.moveTo(p[i]*k,p[i+1]*k);
+  if(from===0&&p.length===2){cx.lineTo(p[0]*k+.01,p[1]*k)}for(let j=i+2;j<p.length;j+=2)cx.lineTo(p[j]*k,p[j+1]*k);cx.stroke()}
+function addPts(m){if(!Array.isArray(m.p))return;let s=strokes.find(x=>x.id===m.id);
+  if(!s){s={id:m.id,c:String(m.c).slice(0,9),w:+m.w||6,p:[]};strokes.push(s)}
+  if(m.i<s.p.length)return; // 重複的
+  const from=s.p.length;for(const v of m.p)s.p.push(Math.max(0,Math.min(1000,v|0)));paint(s,from)}
+// 畫的人：手指畫、每 50ms 把新的點送出去
+let cur=null,sn=0;const pend=new Map();let flushT=0;
+const canDraw=()=>S&&isDrawer()&&S.phase==='draw';
+function pos(e){const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*1000)]}
+function queue(s,from){const q=pend.get(s.id);if(q)return;pend.set(s.id,{from});if(!flushT)flushT=setTimeout(flush,50)}
+function flush(){flushT=0;if(!S)return;for(const [id,q] of pend){const s=strokes.find(x=>x.id===id);if(!s)continue;NET.send({k:'s',t:S.turnId,id,c:s.c,w:s.w,i:q.from,p:s.p.slice(q.from)})}pend.clear()}
+cv.addEventListener('pointerdown',e=>{if(!canDraw())return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  const [x,y]=pos(e);cur={id:rid(4)+(++sn),c:tool.er?'#ffffff':COLORS[tool.c],w:tool.er?ERASE[tool.s]:SIZES[tool.s],p:[x,y]};strokes.push(cur);paint(cur,0);queue(cur,0)});
+cv.addEventListener('pointermove',e=>{if(!cur)return;if(!canDraw()){cur=null;return}
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const from=cur.p.length;
+  for(const ev of (evs.length?evs:[e])){const [x,y]=pos(ev);const lx=cur.p[cur.p.length-2],ly=cur.p[cur.p.length-1];if(Math.hypot(x-lx,y-ly)<3)continue;cur.p.push(x,y)}
+  if(cur.p.length>from){paint(cur,from);if(!pend.has(cur.id))queue(cur,from)}});
+const endStroke=()=>{if(cur){cur=null;clearTimeout(flushT);flush()}};addEventListener('pagehide',()=>flush());cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+function undo(){if(!canDraw())return;const s=strokes.pop();if(!s)return;pend.delete(s.id);redraw();NET.send({k:'undo',t:S.turnId,id:s.id})}
+function clearAll(){if(!canDraw()||!strokes.length)return;strokes=[];pend.clear();redraw();NET.send({k:'clear',t:S.turnId})}
+function buildTools(){const t=$('#tools');t.textContent='';
+  COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='col'+(!tool.er&&tool.c===i?' on':'');b.style.background=c;b.setAttribute('aria-label','顏色'+(i+1));b.onclick=()=>{tool.c=i;tool.er=false;buildTools()};t.append(b)});
+  SIZES.forEach((z,i)=>{const b=document.createElement('button');b.className='tb'+(tool.s===i?' on':'');b.setAttribute('aria-label','粗細'+(i+1));const d=document.createElement('i');d.className='dot';d.style.width=d.style.height=(6+i*6)+'px';b.append(d);b.onclick=()=>{tool.s=i;buildTools()};t.append(b)});
+  const mk=(txt,lbl,fn,on)=>{const b=document.createElement('button');b.className='tb'+(on?' on':'');b.textContent=txt;b.setAttribute('aria-label',lbl);b.onclick=fn;t.append(b)};
+  mk('擦','橡皮擦',()=>{tool.er=!tool.er;buildTools()},tool.er);mk('復原','復原',undo);mk('清','全部清掉',clearAll)}
+
+// ================= 畫面 =================
+function render(){
+  if(!NET.code){show('home');return}
+  if(!S||!me()){show('room');renderRoom();return}
+  if(S.phase==='lobby'){show('room');renderRoom();banner();return}
+  if($('#game').hidden){show('game');renderChat()}
+  renderGame();banner()}
+function renderRoom(){
+  $('#roomCode').textContent=NET.code||'----';
+  const ul=$('#plist');ul.textContent='';
+  const ps=S&&me()?S.players:[];
+  for(const p of ps){const li=document.createElement('li');li.className=(NET.online.has(p.id)?'':'off')+(p.id===NET.me?' me':'');li.textContent=(p.id===S.host?'👑 ':'')+p.nick;ul.append(li)}
+  $('#pcount').textContent=ps.length?`${ps.length}/8`:'';
+  const host=amHost()&&me();
+  $('#optCard').hidden=!S||!me();
+  const seg=(el,vals,cur,suf,key)=>{el.textContent='';for(const v of vals){const b=document.createElement('button');b.textContent=v+suf;b.className=v===cur?'on':'';b.disabled=!host;b.onclick=()=>NET.commit(D.setOpts(S,{[key]:v}));el.append(b)}};
+  if(S&&me()){seg($('#segTime'),D.TIMES,S.opts.time,' 秒','time');seg($('#segRounds'),D.ROUNDS,S.opts.rounds,' 圈','rounds')}
+  const onN=ps.filter(p=>NET.online.has(p.id)).length;
+  $('#startBtn').hidden=!host;$('#startBtn').disabled=onN<2||!NET.synced;
+  $('#roomMsg').textContent=!S||!me()?(NET.status==='SUBSCRIBED'?'等房主回應…（房主要開著畫面）':'連線中…'):host?(onN<2?'把房號或連結傳給朋友，2 人以上就能開始':`${onN} 人在線上，可以開始了`):'等房主開始…';
+}
+function renderGame(){
+  const now=hostNow(),dr=S.players.find(p=>p.id===S.drawer);
+  // 上方：題目／提示、第幾圈
+  const wd=$('#word');wd.textContent='';const w=D.dec(S.word);
+  let main='',sub='';
+  const nOrder=S.order.length,turnNo=(S.round-1)*nOrder+S.idx+1;
+  sub=`第 ${Math.min(S.round,S.opts.rounds)}/${S.opts.rounds} 圈 · ${dr?dr.nick:''} 畫`;
+  if(S.phase==='choose')main=isDrawer()?'選一個題目':'選題中…';
+  else if(S.phase==='draw')main=!w?'':isDrawer()||S.guessed[NET.me]!=null?w.w:D.hint(S,now)+`（${[...w.w].length} 字）`;
+  else if(S.phase==='reveal')main=w?w.w:'';
+  else if(S.phase==='end'){main='遊戲結束';sub=''}
+  wd.append(document.createTextNode(main));if(sub){const sm=document.createElement('small');sm.textContent=sub;wd.append(sm)}
+  // 玩家條
+  const st=$('#strip');st.textContent='';
+  for(const p of S.players){const d=document.createElement('div');d.className='pc'+(p.id===S.drawer&&S.phase!=='end'?' dr':'')+(S.guessed[p.id]!=null&&S.phase!=='end'?' ok':'')+(NET.online.has(p.id)?'':' off')+(p.id===NET.me?' me':'');
+    const n=document.createElement('span');n.textContent=(p.id===S.drawer&&S.phase!=='end'?'✏️':'')+p.nick;const b=document.createElement('b');b.textContent=p.score;d.append(n,b);st.append(d)}
+  // 工具列、輸入框
+  const drawing=canDraw();$('#tools').hidden=!drawing;if(drawing&&!$('#tools').children.length)buildTools();
+  const inp=$('#sayIn'),can=S.phase==='draw'&&!isDrawer()&&S.guessed[NET.me]==null;
+  inp.disabled=$('#sayBtn').disabled=!can;
+  inp.placeholder=isDrawer()&&S.phase==='draw'?'你在畫，大家在猜':S.guessed[NET.me]!=null&&S.phase==='draw'?'你猜中了！等其他人':S.phase==='draw'?'猜猜看…':'等一下…';
+  cv.style.cursor=drawing?'crosshair':'default';
+  renderOverlay();layout();tickUI()}
+function renderOverlay(){
+  const ov=$('#ov');ov.textContent='';ov.className='';
+  const dr=S.players.find(p=>p.id===S.drawer);
+  if(S.phase==='choose'){ov.hidden=false;const box=document.createElement('div');
+    if(isDrawer()){const h=document.createElement('h2');h.textContent='輪到你畫！選一個';const c=document.createElement('div');c.className='ch';
+      S.choices.forEach((e,i)=>{const w=D.dec(e);const b=document.createElement('button');b.textContent=w.w;b.onclick=()=>{if(amHost())NET.commit(D.pick(S,NET.me,i,hostNow()));else{NET.send({k:'pick',i});b.disabled=true}};c.append(b)});
+      const t=document.createElement('p');t.className='mut';t.id='ovT';box.append(h,c,t)}
+    else{const h=document.createElement('h2');h.textContent=`${dr?dr.nick:''} 正在選題目…`;const t=document.createElement('p');t.className='mut';t.textContent='準備好在下面打字猜！';box.append(h,t)}
+    ov.append(box);return}
+  if(S.phase==='reveal'){ov.hidden=false;const box=document.createElement('div');const w=D.dec(S.word);
+    const m=document.createElement('div');m.className='mut';m.textContent=S.msg;const a=document.createElement('div');a.className='ans';a.textContent=w?w.w:'';
+    const ol=document.createElement('ol');const gs=Object.entries(S.gain).sort((a,b)=>b[1]-a[1]);
+    for(const [id,v] of gs){const p=S.players.find(x=>x.id===id);if(!p)continue;const li=document.createElement('li');const n=document.createElement('span');n.textContent=p.nick+(id===S.drawer?'（畫）':'');const g=document.createElement('span');g.className='gain';g.textContent='+'+v;li.append(n,g);ol.append(li)}
+    if(!gs.length){const li=document.createElement('li');li.textContent='沒有人猜中';li.style.justifyContent='center';ol.append(li)}
+    box.append(m,a,ol);ov.append(box);ov.style.background='rgba(255,250,240,.86)';return}
+  if(S.phase==='end'){ov.hidden=false;ov.style.background='rgba(255,250,240,.97)';const box=document.createElement('div');box.className='end';
+    const h=document.createElement('h2');const rk=D.ranking(S);h.textContent=rk[0]?`🏆 ${rk[0].nick} 贏了！`:'遊戲結束';
+    const ol=document.createElement('ol');ol.className='rk';rk.forEach((p,i)=>{const li=document.createElement('li');const n=document.createElement('span');n.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+p.nick;const g=document.createElement('span');g.textContent=p.score;li.append(n,g);ol.append(li)});
+    const bt=document.createElement('div');bt.className='btns';
+    if(amHost()){const a=document.createElement('button');a.className='big';a.textContent='再來一局';a.onclick=()=>{const on=onlineGrace();if(S.players.filter(p=>on.has(p.id)).length<2){toast('至少要 2 人在線上');return}NET.commit(D.start(S,hostNow(),Math.random,on))};
+      const r=document.createElement('button');r.className='ghost';r.textContent='回房間改設定';r.onclick=()=>{const T=D.clone(S);T.phase='lobby';T.ver++;NET.commit(T)};bt.append(a,r)}
+    else{const p=document.createElement('p');p.className='mut';p.textContent='等房主開下一局…';bt.append(p)}
+    const q=document.createElement('button');q.className='ghost';q.textContent='離開';q.onclick=quit;bt.append(q);
+    box.append(h,ol,bt);ov.append(box);return}
+  ov.hidden=true;ov.style.background=''}
+// 倒數（每 0.25 秒）
+function tickUI(){
+  if(!S||$('#game').hidden)return;const now=hostNow();
+  const left=S.phase==='end'||S.phase==='lobby'?0:Math.max(0,Math.ceil((S.until-now)/1000));
+  const tot=S.phase==='draw'?S.opts.time*1000:S.phase==='choose'?D.CHOOSE:D.REVEAL;
+  $('#clockN').textContent=S.phase==='end'?'🏁':left;$('#clock').style.setProperty('--p',S.phase==='end'?0:Math.max(0,Math.min(1,(S.until-now)/tot)));
+  $('#clock').classList.toggle('hurry',S.phase==='draw'&&left<=10&&left>0);
+  const t=$('#ovT');if(t)t.textContent=`${left} 秒後自動選`;
+  if(S.phase==='draw'&&!isDrawer()&&S.guessed[NET.me]==null){const w=D.dec(S.word);if(w){const h=D.hint(S,now)+`（${[...w.w].length} 字）`;const n=$('#word').firstChild;if(n&&n.nodeType===3&&n.textContent!==h)n.textContent=h}}
+  if(S.phase==='draw'&&left>0&&left<=5&&left!==tickUI.last){tickUI.last=left;beep(440,.05,.04)}}
+setInterval(tickUI,250);
+function banner(){const b=$('#banner');if(!NET.code||!S||!me()){b.hidden=true;return}
+  if(NET.ch&&NET.status&&NET.status!=='SUBSCRIBED'){b.hidden=false;b.textContent='連線中斷，重新連線中…';return}
+  if(S.phase!=='lobby'&&S.phase!=='end'){const on=S.players.filter(p=>NET.online.has(p.id)).length;if(NET.status==='SUBSCRIBED'&&on<2&&Date.now()-NET.subAt>4000){b.hidden=false;b.textContent='其他人都斷線了，等他們回來…';return}}
+  b.hidden=true}
+setInterval(banner,1000);
+
+// ================= 首頁／房間按鈕 =================
+function needNick(){const v=$('#nickIn').value.trim().slice(0,12);if(!v){toast('先取個暱稱');$('#nickIn').focus();return false}ls.set('pg.nick',v);return true}
+$('#nickIn').value=myNick();
+$('#mkRoom').onclick=async()=>{if(!needNick())return;let c='';for(let i=0;i<4;i++)c+=CODE_CH[Math.floor(Math.random()*CODE_CH.length)];
+  chatLog.length=0;try{await NET.join(c,true,{time:80,rounds:1})}catch(e){toast('連不上伺服器，等一下再試',3000)}};
+async function joinCode(c){chatLog.length=0;try{await NET.join(c,false)}catch(e){toast('連不上伺服器，等一下再試',3000)}}
+$('#joinRoom').onclick=()=>{if(!needNick())return;const c=$('#codeIn').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){toast('房號是 4 碼');return}joinCode(c)};
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinRoom').click()});
+const link=()=>location.origin+location.pathname+'?room='+NET.code;
+$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(link());toast('已複製邀請連結')}catch(e){prompt('複製這個連結給朋友',link())}};
+$('#shareLink').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'你畫我猜',text:`來玩你畫我猜！房號 ${NET.code}`,url:link()})}catch(e){}}else $('#copyLink').click()};
+$('#startBtn').onclick=()=>{if(!amHost())return;const on=onlineGrace();if(S.players.filter(p=>on.has(p.id)).length<2){toast('至少要 2 人在線上');return}chatLog.length=0;NET.commit(D.start(S,hostNow(),Math.random,on))};
+function quit(){
+  if(S&&me()){
+    if(amHost()){let T=D.leave(S,NET.me);const nx=T.players.find(p=>NET.online.has(p.id));if(nx){T=D.clone(T);T.host=nx.id;T.ver++;S=T;NET.pushState()}}
+    else NET.send({k:'bye'})}
+  setTimeout(()=>{NET.leave();show('home')},150)}
+$('#leaveRoom').onclick=quit;
+$('#quitBtn').onclick=()=>{if(S&&S.phase!=='end'&&!confirm('確定離開這局？'))return;quit()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.ch&&NET.status==='SUBSCRIBED')NET.hello()});
+addEventListener('online',()=>{if(NET.ch)NET.hello()});
+
+// ---- 啟動：網址有 ?room= 就直接進房 ----
+{const q=new URLSearchParams(location.search).get('room');
+ if(q&&/^[A-Za-z0-9]{4}$/.test(q)){const c=q.toUpperCase();if(myNick())joinCode(c);else{$('#codeIn').value=c;show('home');toast('取個暱稱就能加入',2500)}}
+ else show('home')}
+// 瀏覽器自動測試用
+window.DrawApp={NET,D,get S(){return S},get strokes(){return strokes},addChat};
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
