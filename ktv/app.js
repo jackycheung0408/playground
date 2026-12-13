@@ -1,0 +1,135 @@
+// KTV 點歌王：畫面、Web Audio 伴奏、點擊判定
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s), cv = $('#game'), g = cv.getContext('2d');
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
+  const today = () => KTV.twDate();
+  let ac, master, noiseBuf, chart, sc, t0, playing = false, fx = [], song, isDaily;
+  // ---------- 標題 ----------
+  try { $('#nick').value = localStorage.getItem('pg.nick') || '' } catch (e) { }
+  $('#nick').onchange = () => { try { localStorage.setItem('pg.nick', $('#nick').value.trim().slice(0, 12)) } catch (e) { } };
+  function renderSongs() {
+    const d = KTV.dailySong(today()), best = LS.get('ktv.best', {}), box = $('#songs'); box.textContent = '';
+    [d, ...KTV.SONGS.filter(s => s !== d)].forEach(s => {
+      const b = document.createElement('button'); b.className = 'song' + (s === d ? ' today' : ''); b.style.setProperty('--c', s.color);
+      const l = document.createElement('span'), nm = document.createElement('b'), sm = document.createElement('small');
+      nm.textContent = s.name; sm.textContent = s.bpm + ' BPM・' + s.lines[0][0] + '…'; l.append(nm, sm);
+      const tg = document.createElement('span'); tg.className = 'tag';
+      tg.textContent = s === d ? '今日點播 🏆' + (best.date === today() ? ' ' + best.score : '') : '練唱';
+      b.append(l, tg); b.onclick = () => start(s); box.append(b);
+    });
+  }
+  renderSongs();
+  $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('ktv') };
+  $('#again').onclick = () => start(song);
+  $('#back').onclick = () => { $('#res').hidden = true; $('#title').hidden = false; renderSongs() };
+  $('#quit').onclick = () => { stop(); $('#title').hidden = false; renderSongs() };
+  // ---------- 聲音 ----------
+  function initAudio() {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 }
+    if (ac.state !== 'running') ac.resume();
+  }
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function tone(t, m, len, type, vol, out = master) { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.value = hz(m);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .01); v.gain.setValueAtTime(vol, t + Math.max(.02, len - .06)); v.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(v); v.connect(out); o.start(t); o.stop(t + len + .02); return o }
+  function noise(t, len, vol, freq, type = 'highpass') { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+    v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(v); v.connect(master); s.start(t); s.stop(t + len + .02) }
+  function kick(t) { const o = ac.createOscillator(), v = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+    v.gain.setValueAtTime(.9, t); v.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(v); v.connect(master); o.start(t); o.stop(t + .3) }
+  const jingle = (t, vol = .35) => { for (let i = 0; i < 3; i++) noise(t + i * .025, .09, vol * (1 - i * .25), 7000) };
+  const nodes = [];
+  function schedule() {
+    const s = chart.song, e8 = chart.e8, bar = e8 * 8;
+    for (let b = 0; b < chart.bars; b++) {
+      const tb = t0 + b * bar, deg = s.prog[b % 4], ch = KTV.chordOf(s.key, deg), inBell = chart.sections.some(x => tb - t0 >= x.start - 1e-6 && tb - t0 < x.end - 1e-6);
+      for (let i = 0; i < 8; i++) { const t = tb + i * e8;
+        if (i % 4 === 0) kick(t); if (i % 4 === 2) noise(t, .16, .35, 1800, 'bandpass'); noise(t, .04, i % 2 ? .08 : .14, 8000);
+        tone(t, ch[0] - 12, e8 * .9, 'triangle', .22);
+        if (b >= 2 && i % 2 === 0) ch.forEach(m => tone(t, m + 12, e8 * 1.6, 'sawtooth', .022));
+        if (inBell && i % 2 === 1) jingle(t, .12);
+      }
+      if (b < 2) [0, 2, 4, 6].forEach(i => tone(tb + i * e8, b ? 84 : 79, .05, 'square', .12));
+    }
+    // 導唱旋律（小聲）
+    for (const n of chart.notes) if (n.kind === 'lyric') tone(t0 + n.t, KTV.midiOf(s.key, n.deg) + 12, Math.min(n.len, .9), 'square', .045);
+  }
+  // ---------- 遊戲 ----------
+  let W, H, dpr;
+  function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  addEventListener('resize', resize); resize();
+  const now = () => ac.currentTime - t0 - (ac.outputLatency || ac.baseLatency || 0);
+  function start(s) {
+    initAudio(); stop(); song = s; isDaily = s === KTV.dailySong(today());
+    chart = KTV.buildChart(s); chart.notes.sort((a, b) => a.t - b.t); sc = KTV.scorer(); fx = [];
+    $('#title').hidden = true; $('#res').hidden = true; cv.hidden = false; $('#quit').hidden = false;
+    t0 = ac.currentTime + .4; master.gain.cancelScheduledValues(0); master.gain.value = .55; schedule(); playing = true; requestAnimationFrame(loop);
+  }
+  function stop() { if (!ac) return; playing = false; cv.hidden = true; $('#quit').hidden = true;
+    master.disconnect(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination) }
+  const LANE = () => H * .7, TX = () => W * .2, SPEED = () => W * .5;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (!playing) return; const t = now(), n = KTV.nearest(chart.notes, t), gr = n && KTV.judge(t - n.t);
+    if (gr) { n.done = true; const add = sc.hit(n.kind, gr); n.kind === 'bell' ? jingle(ac.currentTime, .4) : tone(ac.currentTime, 96, .08, 'sine', .12);
+      fx.push({ t, txt: (gr === 'perfect' ? '完美' : '不錯') + ' +' + add, c: gr === 'perfect' ? '#ffd23f' : '#7fe3ff', x: TX(), y: LANE() - 50 }); ring(n) }
+    else { sc.strayTap(); fx.push({ t, txt: '走音 -20', c: '#ff6b6b', x: e.clientX, y: e.clientY - 30 }); tone(ac.currentTime, 50, .12, 'sawtooth', .08) } });
+  const rings = []; function ring(n) { rings.push({ t: now(), c: n.kind === 'bell' ? '#ffd23f' : song.color }) }
+  function loop() {
+    if (!playing) return; const t = now();
+    for (const n of chart.notes) { if (n.t > t) break; if (!n.done && t - n.t > KTV.GOOD) { n.done = n.missed = true; sc.missed(); fx.push({ t, txt: '漏拍', c: '#aaa', x: TX(), y: LANE() - 50 }) } }
+    draw(t); if (t > chart.total) return finish(); requestAnimationFrame(loop);
+  }
+  function draw(t) {
+    const beat = t / (chart.e8 * 2), pulse = Math.max(0, 1 - (beat - Math.floor(beat)) * 2.5);
+    g.fillStyle = '#1a0b2e'; g.fillRect(0, 0, W, H);
+    // 包廂燈光
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) { const a = t * .7 + i * 1.6, x = W * (.15 + .7 * i / 3); g.fillStyle = ['#ff4fa3', '#3fd0ff', '#ffd23f', '#9b6bff'][i] + '22';
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + Math.sin(a) * W * .6 - 40, H); g.lineTo(x + Math.sin(a) * W * .6 + 40, H); g.fill() }
+    g.restore();
+    // 電視框
+    const sy = H * .14, sh = H * .38; g.fillStyle = 'rgba(0,0,0,.45)'; g.strokeStyle = song.color; g.lineWidth = 3 + pulse * 3;
+    g.beginPath(); g.roundRect(12, sy, W - 24, sh, 16); g.fill(); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#d7b8f0'; g.font = '700 14px "Noto Sans TC"'; g.fillText('♪ ' + song.name + (isDaily ? '・今日點播' : ''), W / 2, sy + 20);
+    // 歌詞
+    const li = chart.lines.findIndex(l => t < l.end), cur = chart.lines[li], bell = chart.sections.find(s => t >= s.start - 1 && t < s.end);
+    if (bell && (!cur || t < cur.start - .5 || li < 0)) { g.font = '900 30px "Noto Sans TC"'; g.fillStyle = '#ffd23f'; g.fillText('🔔 搖鈴時間！跟拍點', W / 2, sy + sh * .45); g.font = '700 15px "Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText('氣氛 ' + '🎉'.repeat(Math.min(8, sc.bells % 9 || (sc.bells ? 8 : 0))), W / 2, sy + sh * .7) }
+    else if (cur) { lyric(cur, t, sy + sh * .45, Math.min(34, (W - 48) / [...cur.text].length)); const nx = chart.lines[li + 1]; if (nx) { g.globalAlpha = .5; g.font = '700 18px "Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText(nx.text, W / 2, sy + sh * .78); g.globalAlpha = 1 } }
+    if (t < chart.lines[0].start) { const c = Math.ceil((chart.lines[0].start - t) / (chart.e8 * 2)); if (c <= 4) { g.font = '900 30px "Noto Sans TC"'; g.fillStyle = '#ff4fa3'; g.fillText('●'.repeat(c), W / 2, sy + sh * .78) } }
+    // HUD
+    g.textAlign = 'left'; g.font = '900 22px "Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText(sc.score.toLocaleString(), 16, H * .08 + 8);
+    g.textAlign = 'right'; g.fillStyle = sc.combo >= 10 ? '#ffd23f' : '#fff'; g.fillText(sc.combo ? sc.combo + ' 連擊' : '', W - 16, H * .58);
+    // 軌道
+    const ly = LANE(), tx = TX(), sp = SPEED(); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, ly - 34, W, 68);
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(tx, ly, 28 + pulse * 4, 0, 7); g.stroke();
+    for (const r of rings) { const a = t - r.t; if (a < .35) { g.strokeStyle = r.c; g.globalAlpha = 1 - a / .35; g.lineWidth = 4; g.beginPath(); g.arc(tx, ly, 30 + a * 120, 0, 7); g.stroke(); g.globalAlpha = 1 } }
+    g.textAlign = 'center'; g.font = '900 20px "Noto Sans TC"';
+    for (const n of chart.notes) { const x = tx + (n.t - t) * sp; if (x > W + 40) break; if (x < -40 || (n.done && !n.missed)) continue;
+      g.globalAlpha = n.missed ? .3 : 1; g.fillStyle = n.kind === 'bell' ? '#ffd23f' : song.color; g.beginPath(); g.arc(x, ly, 24, 0, 7); g.fill();
+      g.fillStyle = n.kind === 'bell' ? '#5a3a00' : '#fff'; g.fillText(n.kind === 'bell' ? '🔔' : n.ch, x, ly + 1); g.globalAlpha = 1 }
+    g.fillStyle = '#b79fd0'; g.font = '14px "Noto Sans TC"'; g.fillText('圓圈到白框時，點畫面任何地方', W / 2, ly + 62);
+    // 判定字
+    fx = fx.filter(f => t - f.t < .6); for (const f of fx) { g.globalAlpha = 1 - (t - f.t) / .6; g.fillStyle = f.c; g.font = '900 20px "Noto Sans TC"'; g.fillText(f.txt, f.x, f.y - (t - f.t) * 40) } g.globalAlpha = 1;
+    // 進度
+    g.fillStyle = song.color; g.fillRect(0, H - 4, W * Math.min(1, t / chart.total), 4);
+  }
+  function lyric(l, t, y, size) {
+    g.font = '900 ' + size + 'px "Noto Sans TC"'; const chars = [...l.text], w = size * 1.05, x0 = W / 2 - w * chars.length / 2 + w / 2;
+    chars.forEach((c, i) => { const n = l.notes[i], p = Math.max(0, Math.min(1, (t - n.t) / Math.min(n.len, .4))), x = x0 + i * w;
+      g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(c, x, y); g.fillStyle = '#fff'; g.fillText(c, x, y);
+      if (p > 0) { g.save(); g.beginPath(); g.rect(x - w / 2, y - size, w * p, size * 2); g.clip(); g.fillStyle = n.missed ? '#8a7aa0' : song.color; g.fillText(c, x, y); g.restore() } });
+  }
+  function finish() {
+    playing = false; cv.hidden = true; $('#quit').hidden = true; const mx = KTV.maxScore(chart), rk = KTV.rank(sc.score, mx);
+    $('#rSong').textContent = '♪ ' + song.name + (isDaily ? '・今日點播' : '・練唱'); $('#rRank').textContent = rk; $('#rScore').textContent = sc.score.toLocaleString() + ' 分';
+    const st = $('#rStats'); st.textContent = '';
+    [['完美', sc.perfect], ['不錯', sc.good], ['漏拍', sc.miss], ['最高連擊', sc.maxCombo], ['走音', sc.stray], ['搖鈴', sc.bells + '/16']].forEach(([k, v]) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = v; d.append(b, k); st.append(d) });
+    let msg = '';
+    if (isDaily) { const best = LS.get('ktv.best', {}); if (best.date !== today() || sc.score > best.score) { LS.set('ktv.best', { date: today(), score: sc.score }); msg = '今日新紀錄！' } else msg = '今日最佳 ' + best.score.toLocaleString() }
+    else msg = '練唱不上榜，今日點播是《' + KTV.dailySong(today()).name + '》';
+    $('#rBest').textContent = msg; $('#board').textContent = ''; $('#res').hidden = false;
+    if (window.PGBoard) try { PGBoard.submit('ktv', isDaily && KTV.validScore(sc.score) ? sc.score : null, $('#board')) } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', () => { if (!ac || !playing) return; document.hidden ? ac.suspend() : ac.resume() });
+  window.__ktv = { get chart() { return chart }, get sc() { return sc }, now: () => now(), start };
+})();

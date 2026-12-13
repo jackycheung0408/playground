@@ -1001,5 +1001,25 @@
   ],
   "daily": "今天最高一碗",
   "image": "covers/shaveice.webp"
+ },
+ {
+  "id": "ktv",
+  "name": "KTV 點歌王",
+  "line": "字幕跑到就點下去",
+  "code": "KTV",
+  "tag": "節奏 · 自創歌 · 每日一首",
+  "cat": "小遊戲",
+  "color": "ktv",
+  "href": "ktv/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "包廂字幕一字一字變色，照節奏點畫面；間奏跟拍搖鈴炒氣氛。5 首自創歌，每天一首今日點播比全球分數。",
+  "chips": [
+   "節奏",
+   "自創歌",
+   "每日一首"
+  ],
+  "daily": "今天同一首歌",
+  "image": "covers/ktv.webp"
  }
 ]

@@ -52,4 +52,5 @@ echo "$changed" | grep -q '^yuelao/' && { node yuelao/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^restock/' && { node restock/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^notes/' && { node notes/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^shaveice/' && { node shaveice/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^ktv/' && { node ktv/_dev/test.mjs || fail=1; }
 exit $fail
