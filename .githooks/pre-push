@@ -50,4 +50,5 @@ echo "$changed" | grep -q '^pg-board.js\|^_dev/' && { node _dev/pg-board-test.mj
 echo "$changed" | grep -q '^parking/' && { node parking/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^yuelao/' && { node yuelao/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^restock/' && { node restock/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^notes/' && { node notes/_dev/test.mjs || fail=1; }
 exit $fail

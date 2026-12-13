@@ -1,0 +1,17 @@
+{
+  "name": "補習班抄筆記",
+  "short_name": "抄筆記",
+  "description": "老師寫完就擦，照順序點字卡在擦掉前抄完。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f3d2e",
+  "theme_color": "#1f3d2e",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

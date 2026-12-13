@@ -51,6 +51,7 @@
 | `pachi/` | 夜市彈珠台 | `pachi/_dev/`（先讀 `pachi/_dev/CLAUDE.md`） |
 | `parking/` | 騎樓停機車 | `parking/_dev/`（先讀 `parking/_dev/CLAUDE.md`；排行榜 pg_games SQL 待套用） |
 | `restock/` | 便利商店補貨 | `restock/_dev/`（先讀 `restock/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `notes/` | 補習班抄筆記 | `notes/_dev/`（先讀 `notes/_dev/CLAUDE.md`；pg_games 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -110,3 +111,4 @@
 - 夜市彈珠台：`node pachi/_dev/test.mjs`
 - 騎樓停機車：`node parking/_dev/test.mjs`
 - 便利商店補貨：`node restock/_dev/test.mjs`
+- 補習班抄筆記：`node notes/_dev/test.mjs`

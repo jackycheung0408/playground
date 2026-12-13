@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>補習班抄筆記</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f3d2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="抄筆記">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="補習班老師板書寫完就擦，照順序點字卡在擦掉前抄完，點錯扣分，越後面擦越快。一堂課 60 秒，每日同一堂比分數。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--board:#1f3d2e;--chalk:#f4f1e4;--paper:#fffdf4;--line:#b9d3ee;--ink:#1d3a8a;--y:#ffd54a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2a2320;color:#fff;font:16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+#title,#end{align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(circle at 50% 25%,#2f5a44,#1a2b22 75%)}
+h1{margin:0;font-size:34px;letter-spacing:3px;color:var(--chalk)}
+.sub{margin:0;color:#cfe3d4;font-size:14px;max-width:330px}
+.btn{width:100%;max-width:320px;padding:14px;border-radius:16px;background:rgba(255,255,255,.14);font-weight:700}
+.btn.main{background:linear-gradient(180deg,#ffe07a,#e6b020);color:#3a2a00;font-weight:900;box-shadow:0 4px 0 #8a6a10}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cfe3d4;font-size:14px;text-decoration:none}
+#game{gap:10px;background:#3b2d25}
+.hud{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.hud b{color:var(--y)}
+#board{position:relative;background:var(--board);border:8px solid #7a5434;border-radius:10px;padding:14px 12px 22px;min-height:118px;box-shadow:inset 0 0 30px rgba(0,0,0,.45)}
+#chalk{font:700 23px/1.45 "Kaiti TC","STKaiti",serif;color:var(--chalk);letter-spacing:1px;text-shadow:0 0 1px #fff;transition:opacity .25s}
+#chalk span.done{opacity:.35}
+#eraser{position:absolute;left:0;bottom:6px;height:6px;border-radius:3px;background:var(--y);width:100%;transform-origin:left}
+#erase{position:absolute;top:8px;bottom:12px;width:44px;border-radius:6px;background:linear-gradient(90deg,#5a3a20 0 30%,#ddd 30%);opacity:0;pointer-events:none}
+#teacher{font-size:13px;color:#e8d8c8;min-height:20px;text-align:center}
+#note{flex:1;background:var(--paper) repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);border-radius:6px 10px 10px 6px;border-left:6px solid #e87a7a;padding:4px 12px;color:var(--ink);font:600 19px/32px "Kaiti TC","STKaiti",serif;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#note div.miss{color:#c0392b;text-decoration:line-through wavy}
+#note div.cur{color:#1d3a8a}
+#cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:112px;align-content:flex-start}
+.card{padding:10px 13px;border-radius:12px;background:#fff7d6;color:#3a2a10;font-weight:800;font-size:18px;box-shadow:0 3px 0 #b8a060}
+.card:active{transform:translateY(2px)}
+.card.used{visibility:hidden}
+.card.bad{background:#ff8a80;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#float{position:fixed;left:50%;top:40%;transform:translate(-50%);font-weight:900;font-size:28px;pointer-events:none;opacity:0;transition:opacity .2s}
+#score{font-size:52px;font-weight:900;color:var(--y);margin:0}
+#stats{color:#cfe3d4;font-size:14px}
+#pgb{width:100%;max-width:340px}
+</style>
+</head>
+<body>
+<a class="home" href="../">‹ Playground</a>
+<section id="title" class="scr">
+  <h1>補習班抄筆記</h1>
+  <p class="sub">老師寫完就擦！照板書順序點字卡，擦掉前抄完。點錯扣分，越後面擦越快。</p>
+  <button class="btn main" id="goDaily">今日這堂課（上榜）</button>
+  <button class="btn" id="goFree">隨堂練習</button>
+  <button class="btn" id="rank">看排行榜</button>
+  <p class="sub" id="best"></p>
+</section>
+<section id="game" class="scr" hidden>
+  <div class="hud"><span>⏱ <b id="t">60</b></span><span>第 <b id="k">1</b> 句</span><span>分數 <b id="s">0</b></span></div>
+  <div id="board"><div id="chalk"></div><div id="erase"></div><div id="eraser"></div></div>
+  <div id="teacher"></div>
+  <div id="note"></div>
+  <div id="cards"></div>
+</section>
+<section id="end" class="scr" hidden>
+  <h1>下課！</h1>
+  <p id="score">0</p>
+  <p id="stats"></p>
+  <div id="pgb"></div>
+  <button class="btn main" id="again">再上一堂</button>
+  <button class="btn" id="back">回教室門口</button>
+</section>
+<div id="float"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

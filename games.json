@@ -961,5 +961,25 @@
   ],
   "daily": "今天同一批貨",
   "image": "covers/restock.webp"
+ },
+ {
+  "id": "notes",
+  "name": "補習班抄筆記",
+  "line": "板書擦掉前抄完",
+  "code": "NOTE",
+  "tag": "手速 · 點字卡 · 每日一堂",
+  "cat": "小遊戲",
+  "color": "notes",
+  "href": "notes/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "補習班老師寫完就擦！照板書順序點字卡抄進筆記，點錯扣分、漏抄就沒了，越後面擦越快。一堂課 60 秒，每天同一堂比分數。",
+  "chips": [
+   "手速",
+   "點字卡",
+   "每日一堂"
+  ],
+  "daily": "今天同一堂課",
+  "image": "covers/notes.webp"
  }
 ]
