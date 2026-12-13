@@ -119,6 +119,7 @@ h1{font-size:32px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .board .nick{display:block}.board input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #cdbb98;margin-top:8px;user-select:text;-webkit-user-select:text}
 .rep{font-size:12px;color:var(--mut);padding:2px 6px}
 </style>
+<script src="../pg-board.js"></script>
 </head>
 <body>
 <div id="app">
@@ -318,14 +319,15 @@ async function share(){const t=`早餐店老闆娘${mode==='daily'?' '+day:''}\n
 
 /* ── 每日排行榜（Supabase，只走 bf_submit／bf_board／bf_report） ── */
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
 function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
 const myNick=()=>ls.get('pg.nick','')||'';
 const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
 let pending=null;
 // 結算送分的唯一入口：全站共用排行榜（pg-board.js／pg_scores）上線後改走它，現在先用 bf_daily
-function reportScore(row){if(window.pgBoard&&typeof pgBoard.submit==='function'){try{pgBoard.submit('breakfast',row.score)}catch(e){submitScore(row)}return}submitScore(row)}
+function reportScore(row){submitScore(row)}  // bf_* 由 PGBoard.legacy 轉到 pg_scores
 function submitScore(row){pending=row;if(!myNick()){askNick();return}sendPending()}
 function askNick(){const el=$('#rBoard');if(!el)return;el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出分數</button></li>';
   const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};

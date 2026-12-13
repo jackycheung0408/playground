@@ -203,9 +203,10 @@ function drawSignal(x, y, s, t) {
 
 /* ---------- 排行榜：之後接全站共用的 pg-board.js（pg_scores），這裡只留呼叫位置 ---------- */
 // 結算時呼叫 submitScore(row)；pg-board.js 上線後在 index.html 載入它，提供 window.pgBoard.submit(game, row) 與 window.pgBoard.open(game)
-const hasBoard = () => !!(window.pgBoard && window.pgBoard.submit);
-function submitScore(row) { if (hasBoard()) try { window.pgBoard.submit('crossing', row) } catch (e) { } }
-function openBoard() { if (window.pgBoard && window.pgBoard.open) window.pgBoard.open('crossing') }
+const hasBoard = () => !!window.PGBoard;
+// 只有今日挑戰上榜；自由模式傳 null 會把上一局的榜塊收掉
+function submitScore(row) { if (hasBoard()) try { PGBoard.submit('crossing', row.mode === 'daily' ? row.score : null, document.querySelector('#oSub')) } catch (e) { } }
+function openBoard() { if (window.PGBoard) PGBoard.open('crossing') }
 
 // 測試用
 window.__cr = { get G() { return G }, hold(v) { hold = v }, start };

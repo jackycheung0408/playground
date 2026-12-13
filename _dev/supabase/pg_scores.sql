@@ -169,6 +169,9 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('dishes',    0,    60000, false, 10),
   ('scratch',   0,   300000, false, 10),
   ('onestroke', 5000, 3600000, true, 10), -- 毫秒，越少越好
-  ('eggcake',   0,    60000, false, 10)
+  ('eggcake',   0,    60000, false, 10),
+  ('breakfast', 0,    12000, false, 10),  -- 沿用 bf_daily 上限
+  ('zongzi',    0,     1000, false, 10),  -- 一串 10 顆 × 100
+  ('crossing',  0,   100000, false, 10)   -- 公尺，先抓寬
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

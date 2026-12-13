@@ -35,14 +35,17 @@
     golf: { n: '糖果高爾夫', f: s => Math.floor(s / 10000) + ' 桿 ' + (s % 10000) + ' 秒', what: '今日球洞' },
     claw: { n: '夾娃娃機台主', f: s => '$' + s.toLocaleString(), what: '總資產' }, dishes: { n: '洗碗槽大作戰', f: pts, what: '今日挑戰' },
     scratch: { n: '刮刮樂老闆', f: pts, what: '今日挑戰' }, onestroke: { n: '一筆畫台灣', f: s => (s / 1000).toFixed(1) + ' 秒', what: '今日一筆畫' },
-    eggcake: { n: '跳房子雞蛋糕', f: pts, what: '今日挑戰' }
+    eggcake: { n: '跳房子雞蛋糕', f: pts, what: '今日挑戰' },
+    breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
+    zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
+    crossing: { n: '紅綠燈過馬路', f: s => s.toLocaleString() + ' 公尺', what: '今日挑戰' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {
     pore: { g: 'pore' }, bento: { g: 'bento' }, gf: { g: 'goldfish' }, boba: { g: 'boba', s: 'p_asset' },
     cl: { g: 'chunlian' }, zb: { g: 'zombie', scope: 'all' }, cw: { g: 'claw', s: 'p_assets', scope: 'all' },
     golf: { g: 'golf', c: b => b.p_strokes * 10000 + Math.min(9999, b.p_sec) }, dish: { g: 'dishes' },
-    sc: { g: 'scratch' }, stroke: { g: 'onestroke', s: 'p_ms' }, egg: { g: 'eggcake' }
+    sc: { g: 'scratch' }, stroke: { g: 'onestroke', s: 'p_ms' }, egg: { g: 'eggcake' }, bf: { g: 'breakfast' }
   };
 
   const ls = {

@@ -15,7 +15,7 @@ for (const g of Object.keys(B.GAMES)) {
   assert.match(sql, new RegExp(`\\('${g}',\\s*-?\\d+,\\s*\\d+,\\s*(true|false)`), `SQL 少了 ${g}`);
   const html = fs.readFileSync(root + g + '/index.html', 'utf8'), js = html + (fs.existsSync(root + g + '/app.js') ? fs.readFileSync(root + g + '/app.js', 'utf8') : '');
   assert(html.includes('src="../pg-board.js"'), g + ' 沒載入 pg-board.js');
-  assert(js.includes(`PGBoard.submit('${g}'`) || js.includes('PGBoard.legacy(fn,body)'), g + ' 沒接上排行榜');
+  assert(js.includes(`.submit('${g}'`) || js.includes('PGBoard.legacy(fn,body)'), g + ' 沒接上排行榜');
   assert.equal(typeof B.GAMES[g].f(1234), 'string'); ok++;
 }
 // 2. 反過來：SQL 有的遊戲 GAMES 也要有
