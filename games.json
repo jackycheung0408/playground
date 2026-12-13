@@ -1041,5 +1041,25 @@
   ],
   "daily": "今天同一批客人",
   "image": "covers/fryer.webp"
+ },
+ {
+  "id": "pigeon",
+  "name": "鴿子餵食廣場",
+  "line": "丟飼料讓鴿子排圖形",
+  "code": "COO",
+  "tag": "解謎 · 引導 · 每日一題",
+  "cat": "小遊戲",
+  "color": "pigeon",
+  "href": "pigeon/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "在廣場丟飼料，最近的餓鴿子會走過去吃。用有限的飼料把鴿群排成愛心、字母、星星；兩隻一樣近會打架。12 關＋每日一題比誰用的飼料少。",
+  "chips": [
+   "解謎",
+   "引導",
+   "每日一題"
+  ],
+  "daily": "今天這群鴿子",
+  "image": "covers/pigeon.webp"
  }
 ]

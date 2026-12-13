@@ -1,0 +1,104 @@
+(function () {
+  const P = window.PG_PIGEON, $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
+  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+  const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
+  let g, mode, lvN = 0, pos, hun, hist, used, anim = null, msg = null, cell, ox, oy, over = false;
+  const cleared = () => +(ls.get('pigeon.lv') || 0);
+  function buildMenu() {
+    const el = $('lv'); el.innerHTML = '';
+    P.LEVELS.forEach((_, i) => { const b = document.createElement('button'); b.textContent = i + 1; if (i < cleared()) b.className = 'ok'; b.disabled = i > cleared(); b.onclick = () => play('lv', i); el.appendChild(b); });
+    const db = ls.get('pigeon.d.' + today); $('dbest').innerHTML = db ? '<p>今日最佳：' + db + ' 份飼料</p>' : '';
+  }
+  function play(m, n) {
+    mode = m; lvN = n; g = m === 'daily' ? P.daily(today) : P.level(n);
+    pos = g.start.slice(); hun = g.hun.slice(); hist = []; used = 0; over = false; anim = null; msg = null;
+    $('nm').textContent = (m === 'daily' ? '今日 · ' : '第 ' + (n + 1) + ' 關 · ') + g.name;
+    $('start').hidden = true; $('end').hidden = true; tip('排成虛線的' + g.name + '（參考 ' + g.sol.length + ' 份）'); hud();
+  }
+  const hud = () => $('fd').textContent = (g.limit - used) + ' / ' + g.limit;
+  const tip = t => $('tip').textContent = t;
+  function resize() {
+    const dpr = devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cell = Math.floor(Math.min((innerWidth - 16) / P.W, (innerHeight - 150) / P.H));
+    ox = (innerWidth - cell * P.W) / 2; oy = 70 + (innerHeight - 140 - cell * P.H) / 2;
+  }
+  addEventListener('resize', resize); resize();
+  cv.addEventListener('pointerdown', e => {
+    if (!g || anim || over) return;
+    const x = Math.floor((e.clientX - ox) / cell), y = Math.floor((e.clientY - oy) / cell);
+    if (x < 0 || y < 0 || x >= P.W || y >= P.H) return;
+    drop(P.idx(x, y));
+  });
+  function drop(c) {
+    const snap = { pos: pos.slice(), hun: hun.slice(), used };
+    const r = P.feed(pos, hun, c);
+    if (!r.ok) return;
+    hist.push(snap); used++; hud();
+    if (r.kind === 'none') { msg = { c, t: '沒鴿子看到…', at: performance.now() }; tip('4 格內沒有餓鴿子，飼料浪費了'); }
+    else if (r.kind === 'fight') { msg = { c, t: '打架！', who: r.who, at: performance.now() }; tip('兩隻一樣近，打起來誰都沒吃到'); }
+    else { anim = { p: r.p, path: path(r.from, r.to), at: performance.now() }; tip(''); }
+    if (!anim) check();
+  }
+  function path(a, b) { const out = [a]; let x = P.X(a), y = P.Y(a); while (x !== P.X(b)) { x += Math.sign(P.X(b) - x); out.push(P.idx(x, y)); } while (y !== P.Y(b)) { y += Math.sign(P.Y(b) - y); out.push(P.idx(x, y)); } return out; }
+  function check() {
+    if (P.solved(pos, g.tgt)) return setTimeout(() => win(), 350);
+    if (used >= g.limit) { over = true; setTimeout(() => end(false), 400); }
+  }
+  function win() { over = true; end(true); }
+  function end(ok) {
+    $('end').hidden = false; $('nb').innerHTML = '';
+    $('eh').textContent = ok ? '排好了！🎉' : '飼料用完了';
+    $('ep').textContent = ok ? '用了 ' + used + ' 份飼料（參考解 ' + g.sol.length + ' 份）' : '鴿子還沒排好，按「上一步」或重來試試';
+    $('next').hidden = !(ok && mode === 'lv' && lvN < P.LEVELS.length - 1);
+    $('next').textContent = '下一關';
+    if (ok && mode === 'lv' && lvN + 1 > cleared()) ls.set('pigeon.lv', lvN + 1);
+    if (mode === 'daily') {
+      if (ok) { const b = +(ls.get('pigeon.d.' + today) || 99); if (used < b) ls.set('pigeon.d.' + today, used); }
+      if (window.PGBoard) PGBoard.submit('pigeon', ok ? used : null, $('nb'));
+    }
+  }
+  $('next').onclick = () => play('lv', lvN + 1);
+  $('retry').onclick = () => play(mode, lvN);
+  $('reset').onclick = () => g && play(mode, lvN);
+  $('undo').onclick = () => { if (!g || anim || !hist.length) return; const s = hist.pop(); pos = s.pos; hun = s.hun; used = s.used; over = false; $('end').hidden = true; hud(); tip(''); };
+  $('menu').onclick = () => { buildMenu(); $('start').hidden = false; };
+  $('goDaily').onclick = () => play('daily', 0);
+  buildMenu();
+  // 繪圖
+  function bird(x, y, h, t, fight) {
+    const s = cell * .36, bob = fight ? Math.sin(t / 40) * 3 : 0;
+    cx.save(); cx.translate(x + bob, y);
+    cx.fillStyle = h > 0 ? '#8b93a6' : '#b7bcc8'; cx.beginPath(); cx.ellipse(0, s * .25, s, s * .75, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#6a7287'; cx.beginPath(); cx.arc(s * .45, -s * .45, s * .5, 0, 7); cx.fill();
+    cx.fillStyle = '#4fa58a'; cx.fillRect(s * .1, -s * .1, s * .6, s * .18);
+    cx.fillStyle = '#e8a13a'; cx.beginPath(); cx.moveTo(s * .9, -s * .5); cx.lineTo(s * 1.25, -s * .38); cx.lineTo(s * .9, -s * .3); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s * .6, -s * .55, s * .13, 0, 7); cx.fill();
+    cx.fillStyle = '#c33'; cx.beginPath(); cx.arc(s * .63, -s * .55, s * .07, 0, 7); cx.fill();
+    cx.restore();
+    cx.font = 'bold ' + Math.round(cell * .32) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    if (h > 0) { cx.fillStyle = '#e8a13a'; cx.beginPath(); cx.arc(x - s * .7, y - s * .8, cell * .2, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(h, x - s * .7, y - s * .78); }
+    else { cx.fillStyle = '#5a4d38'; cx.fillText('z', x - s * .6, y - s * .8); }
+  }
+  function frame(t) {
+    requestAnimationFrame(frame);
+    cx.fillStyle = '#d9cbb0'; cx.fillRect(0, 0, innerWidth, innerHeight);
+    if (!g) return;
+    for (let y = 0; y < P.H; y++) for (let x = 0; x < P.W; x++) { cx.fillStyle = (x + y) % 2 ? '#e7dcc4' : '#eee5d0'; cx.fillRect(ox + x * cell, oy + y * cell, cell, cell); }
+    const done = new Set(g.tgt.filter(c => pos.includes(c)));
+    cx.lineWidth = 2.5; cx.setLineDash([5, 4]);
+    for (const c of g.tgt) { cx.strokeStyle = done.has(c) ? '#3f9a4a' : '#b5651d'; cx.fillStyle = done.has(c) ? '#3f9a4a22' : '#b5651d1a'; const x = ox + P.X(c) * cell + 3, y = oy + P.Y(c) * cell + 3; cx.fillRect(x, y, cell - 6, cell - 6); cx.strokeRect(x, y, cell - 6, cell - 6); }
+    cx.setLineDash([]);
+    let ap = -1, axy = null;
+    if (anim) {
+      const k = (t - anim.at) / 90, i = Math.min(anim.path.length - 1, Math.floor(k)), f = Math.min(1, k - i), a = anim.path[i], b = anim.path[Math.min(anim.path.length - 1, i + 1)];
+      ap = anim.p; axy = [ox + (P.X(a) + (P.X(b) - P.X(a)) * f + .5) * cell, oy + (P.Y(a) + (P.Y(b) - P.Y(a)) * f + .5) * cell];
+      const to = anim.path[anim.path.length - 1]; cx.fillStyle = '#c9a24a'; for (let j = 0; j < 5; j++) { cx.beginPath(); cx.arc(ox + (P.X(to) + .5) * cell + Math.cos(j * 1.3) * cell * .15, oy + (P.Y(to) + .5) * cell + Math.sin(j * 2.1) * cell * .15, cell * .05, 0, 7); cx.fill(); }
+      if (k >= anim.path.length - 1 + .3) { anim = null; check(); }
+    }
+    const fighting = msg && msg.who && t - msg.at < 900 ? msg.who : [];
+    pos.forEach((c, i) => { const [x, y] = i === ap ? axy : [ox + (P.X(c) + .5) * cell, oy + (P.Y(c) + .5) * cell]; bird(x, y + cell * .05, i === ap ? hun[i] + 1 : hun[i], t, fighting.includes(i)); });
+    if (msg && t - msg.at < 1100) { const x = ox + (P.X(msg.c) + .5) * cell, y = oy + (P.Y(msg.c) + .5) * cell; cx.fillStyle = '#c9a24a'; cx.beginPath(); cx.arc(x, y, cell * .12, 0, 7); cx.fill(); cx.fillStyle = '#2b2418'; cx.font = 'bold 14px system-ui'; cx.fillText(msg.t, x, y - cell * .5); }
+  }
+  requestAnimationFrame(frame);
+  window.__pigeon = { get g() { return g }, get pos() { return pos }, get used() { return used }, play, drop, get anim() { return anim } };
+})();

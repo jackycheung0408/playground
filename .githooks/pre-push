@@ -54,4 +54,5 @@ echo "$changed" | grep -q '^notes/' && { node notes/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^shaveice/' && { node shaveice/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^ktv/' && { node ktv/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^fryer/' && { node fryer/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^pigeon/' && { node pigeon/_dev/test.mjs || fail=1; }
 exit $fail
