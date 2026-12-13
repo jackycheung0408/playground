@@ -38,7 +38,8 @@
     eggcake: { n: '跳房子雞蛋糕', f: pts, what: '今日挑戰' },
     breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
-    crossing: { n: '紅綠燈過馬路', f: s => s.toLocaleString() + ' 公尺', what: '今日挑戰' }
+    crossing: { n: '紅綠燈過馬路', f: s => s.toLocaleString() + ' 公尺', what: '今日挑戰' },
+    redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {

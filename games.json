@@ -842,5 +842,24 @@
   ],
   "daily": "今天同一組路口",
   "image": "covers/crossing.webp"
+ },
+ {
+  "id": "redpacket",
+  "name": "搶紅包",
+  "line": "劃過紅包別碰問話",
+  "code": "$$$",
+  "tag": "反應 · 60 秒",
+  "cat": "小遊戲",
+  "color": "redpacket",
+  "href": "redpacket/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "過年紅包滿天飛！手指一劃就搶，連搶有加成；小心長輩的「什麼時候結婚」泡泡，劃到會被問住。60 秒比誰搶最多（遊戲幣）。",
+  "chips": [
+   "單指",
+   "60 秒",
+   "過年"
+  ],
+  "image": "covers/redpacket.webp"
  }
 ]
