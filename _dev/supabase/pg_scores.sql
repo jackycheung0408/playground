@@ -187,5 +187,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('tiltmaze', 2000,  900000, true,  10)   -- 每日一關毫秒，越少越好（機器人約 2 萬）
   ,('parade',    0,   100000, false, 10)   -- 塔防 15 波，過關約 6 萬
   ,('drumfight', 0,    30000, false, 10)   -- 一局遶境，全中約 1.5 萬
+  ,('betel',     0,    30000, false, 10)   -- 一晚營收，記住暗號的機器人約 4700
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

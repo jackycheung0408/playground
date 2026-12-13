@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>檳榔攤包葉</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#14241a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="檳榔攤">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="顧路邊攤一晚：同時三張單，排順序、批次抹灰包葉，記住熟客的「老樣子」。只包不吃。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#14241a;--neon:#ff4fa3;--g:#7fe08a;--ink:#2a2a1a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.35 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ff7ac0,#d02e7e);color:#fff;font-weight:900;box-shadow:0 4px 0 #7a1048}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c8e8c8;font-size:14px;text-decoration:none;z-index:2}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 15%,#3a2a4a,#14241a 70%)}
+#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:var(--neon);text-shadow:0 0 12px #ff4fa3,0 0 2px #fff}
+#title p{margin:0;color:#d0e8d0;font-size:14px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.3);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dff0df}
+.rule b{color:#ffd84a}
+.warn{font-size:12px;color:#9ab09a}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:7px;max-width:520px;margin:0 auto}
+#hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;padding-left:96px}
+#hud .t{color:#ffd84a}
+#line{display:flex;gap:6px;overflow-x:auto;min-height:84px;padding-bottom:2px}
+#line .empty{color:#7a9a7a;font-size:13px;margin:auto}
+.cu{flex:0 0 108px;background:#fffbe8;color:var(--ink);border-radius:12px;padding:6px 7px;text-align:left;position:relative;overflow:hidden;font-size:12px}
+.cu b{display:block;font-size:13px}
+.cu .od{font-weight:900;color:#a0105a;font-size:13px}
+.cu.reg{background:#ffe0f0}
+.cu .new{position:absolute;right:4px;top:3px;font-size:10px;background:var(--neon);color:#fff;border-radius:6px;padding:0 4px}
+.pb{position:absolute;left:0;bottom:0;height:4px;background:#3fbf5f}
+#boards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-height:0}
+.bd{background:#e8d8b8;color:var(--ink);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;border:3px solid transparent;background-image:repeating-linear-gradient(0deg,#e2d0ac 0 2px,#ead9b8 2px 10px)}
+.bd.sel{border-color:var(--neon);box-shadow:0 0 10px var(--neon)}
+.bd.free{opacity:.5;align-items:center;justify-content:center;font-weight:800;color:#7a6a4a}
+.bd .tk{background:#fff;border-radius:8px;padding:4px 5px;font-size:12px}
+.bd .tk b{font-size:12px}
+.bd .tk .od{font-weight:900;color:#a0105a}
+.bd .tk.code .od{color:#555;font-style:italic}
+.nuts{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;min-height:40px}
+.nut{width:15px;height:20px;border-radius:50% 50% 45% 45%;background:#9cc85a;box-shadow:inset -2px -3px 0 rgba(0,0,0,.2)}
+.nut.red{background:radial-gradient(circle at 50% 40%,#e05a5a 35%,#9cc85a 40%)}
+.nut.white{background:radial-gradient(circle at 50% 40%,#fff 35%,#9cc85a 40%)}
+.nut.leaf{background:#3f8a3a;border-radius:40% 40% 20% 20%;box-shadow:inset 3px 0 0 #5aa84f}
+.st{font-size:11px;color:#6a5a3a;text-align:center;min-height:14px}
+.sv{padding:7px 0;border-radius:10px;background:#2f6a3a;color:#fff;font-weight:900;font-size:14px}
+.sv:disabled{opacity:.35}
+.bd .pb{height:5px}
+#work{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#work i{display:block;height:100%;background:#ffd84a;width:0}
+#acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ab{padding:11px 2px;border-radius:12px;background:#fff3d8;color:var(--ink);font-weight:900;font-size:15px;box-shadow:0 3px 0 #9a8050}
+.ab:active{transform:translateY(2px);box-shadow:0 1px 0 #9a8050}
+.ab small{display:block;font-weight:600;font-size:10px;color:#7a6a4a}
+.ab.r{background:#ffd0d0}.ab.w{background:#fff}.ab.l{background:#bfe6a0}.ab.x{background:#ddd}
+#acts:has(.dis) .ab{}
+.lab{font-size:11px;color:#9ab09a;margin-bottom:-3px}
+#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.82);padding:8px 14px;border-radius:14px;font-weight:900;font-size:15px;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;max-width:90vw;z-index:5}
+#toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,10,4,.82);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.card{background:#fffbe8;color:var(--ink);border-radius:20px;padding:18px;width:100%;max-width:380px;max-height:90dvh;overflow:auto;text-align:center}
+.card h2{margin:0 0 4px}
+.big{font-size:40px;font-weight:900;color:#a0105a}
+.stat{font-size:14px;color:#5a5a3a;margin:6px 0 12px}
+.card .btn{background:#eee6c8;margin-top:8px}
+.card .btn.main{background:linear-gradient(180deg,#ff7ac0,#d02e7e)}
+</style>
+</head>
+<body>
+<a class="home" href="../">← Playground</a>
+<section id="title">
+  <h1>檳榔攤包葉</h1>
+  <p>路邊霓虹攤顧一晚，三張單一起跑</p>
+  <div class="box">
+    <div class="rule">① 點排隊的客人，他的單會放上<b>砧板</b>（最多 3 張）<br>② 點砧板選取（可<b>多選</b>），按下面：<b>拿幾顆 → 抹灰 → 包葉</b><br>③ 弄好按該砧板的<b>出貨</b><br><b>同一步一次做好幾張比較快</b>，但手只有一雙，忙的時候要等。<br><b>熟客</b>第一次會講清楚，之後只說「老樣子」——記不住就包錯。</div>
+    <button class="btn main" id="start">開攤（今晚客人）</button>
+    <button class="btn" id="rank">今晚排行榜</button>
+    <p id="best"></p>
+    <p class="warn">遊戲而已：老闆只包不吃。嚼檳榔跟口腔癌有關，現實裡別學。</p>
+  </div>
+</section>
+<section id="game" hidden>
+  <div id="hud"><span class="t" id="time">3:00</span><span id="score">$0</span></div>
+  <div class="lab">排隊（點他接單）</div>
+  <div id="line"></div>
+  <div id="boards"></div>
+  <div id="work"><i id="wk"></i></div>
+  <div class="lab">拿料（選取的砧板）</div>
+  <div id="acts1" class="acts" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+  <div id="acts"><button class="ab r" data-s="red">紅灰</button><button class="ab w" data-s="white">白灰</button><button class="ab l" data-s="wrap">包葉</button><button class="ab x" data-s="trash">倒掉<small>重做</small></button></div>
+</section>
+<div id="toast"></div>
+<div class="modal" id="end" hidden><div class="card">
+  <h2>收攤！</h2>
+  <div class="big" id="endScore"></div>
+  <div class="stat" id="endStat"></div>
+  <div id="board"></div>
+  <button class="btn main" id="again">再顧一晚</button>
+  <button class="btn" id="back">回首頁</button>
+</div></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

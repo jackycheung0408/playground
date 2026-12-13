@@ -1043,6 +1043,26 @@
   "image": "covers/fryer.webp"
  },
  {
+  "id": "betel",
+  "name": "檳榔攤包葉",
+  "line": "三張單一起包，記熟客暗號",
+  "code": "BTL",
+  "tag": "排程 · 記憶 · 每日客人",
+  "cat": "小遊戲",
+  "color": "betel",
+  "href": "betel/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "路邊霓虹攤顧一晚：三張砧板同時跑單，批次抹紅灰白灰、包葉省時間；熟客第一次講清楚，之後只說「老樣子」。只包不吃。",
+  "chips": [
+   "排程",
+   "記憶",
+   "每日客人"
+  ],
+  "daily": "今晚同一批客人",
+  "image": "covers/betel.webp"
+ },
+ {
   "id": "pigeon",
   "name": "鴿子餵食廣場",
   "line": "丟飼料讓鴿子排圖形",
