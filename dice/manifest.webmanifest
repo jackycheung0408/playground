@@ -1,0 +1,17 @@
+{
+  "name": "廟口十八仔",
+  "short_name": "廟口十八仔",
+  "description": "滑骰子進碗，跟廟口攤主比十八仔。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c120c",
+  "theme_color": "#1c120c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

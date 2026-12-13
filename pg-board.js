@@ -53,7 +53,8 @@
     tiltmaze: { n: '重力迷宮', f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' },
     parade: { n: '陣頭護遶境', f: pts, what: '今日關卡' },
     drumfight: { n: '鑼鼓打妖', f: pts, what: '今日廟會' },
-    betel: { n: '檳榔攤包葉', f: s => '$' + s.toLocaleString(), what: '今晚客人' }
+    betel: { n: '檳榔攤包葉', f: s => '$' + s.toLocaleString(), what: '今晚客人' },
+    dice: { n: '廟口十八仔', f: pts, what: '今日廟口' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {

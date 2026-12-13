@@ -1140,5 +1140,21 @@
   ],
   "daily": "今天同一張路線",
   "image": "covers/drumfight.webp"
+ },
+ {
+  "id": "dice",
+  "name": "廟口十八仔",
+  "line": "滑骰子進碗闖六攤",
+  "code": "DICE",
+  "tag": "擲骰 · 心理戰 · 闖關",
+  "cat": "小遊戲",
+  "color": "dice",
+  "href": "dice/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "往上滑把四顆骰子丟進大碗公，跟廟口六位攤主比十八仔。攤主會加碼，是真大還是唬你？用照妖鏡、重擲符翻盤，把每攤本錢贏光。純遊戲幣。",
+  "chips": ["擲骰", "心理戰", "闖關"],
+  "daily": "今天同一組骰運",
+  "image": "covers/dice.webp"
  }
 ]

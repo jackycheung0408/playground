@@ -59,4 +59,5 @@ echo "$changed" | grep -q '^tiltmaze/' && { node tiltmaze/_dev/test.mjs || fail=
 echo "$changed" | grep -q '^parade/' && { node parade/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^drumfight/' && { node drumfight/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^betel/' && { node betel/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^dice/' && { node dice/_dev/test.mjs || fail=1; }
 exit $fail
