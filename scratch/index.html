@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>刮刮樂老闆</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2b1238">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="刮刮樂老闆">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="開一間彩券行：進自創刮刮樂、用手指幫客人刮開銀漆（會掉碎屑、有刮擦聲），開出大獎人氣暴增，賺錢升級店面。全部是遊戲幣，非真實彩券。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b1238;--bg2:#3b1a4c;--ink:#2a1630;--paper:#fff8ec;--gold:#ffc93c;--acc:#ff5a7a;--mint:#5fe0b5;--mut:#c7b2d4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.45 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:14px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:17px}
+.btn.main{background:linear-gradient(180deg,#ffd75a,#ffaa1f);color:#3a1d00;font-weight:900;box-shadow:0 4px 0 #b86a00}
+.btn.main:active{transform:translateY(2px);box-shadow:0 2px 0 #b86a00}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.85}
+/* 標題畫面 */
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 18%,#6a2a7a,transparent 60%),var(--bg);max-width:480px;margin:0 auto}
+#title h1{margin:0;font-size:44px;font-weight:900;text-align:center;letter-spacing:2px;color:var(--gold);text-shadow:0 4px 0 #8a2a3a}
+#title .sub{text-align:center;color:var(--mut);margin:0 0 10px}
+#title .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#title .tiny{text-align:center;font-size:12px;color:var(--mut);margin-top:6px}
+#title .link{font-size:13px;color:var(--mut);text-decoration:underline;padding:6px}
+.tg{display:flex;gap:8px;justify-content:center}
+.tg button{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}
+/* 遊戲畫面 */
+#game{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+#hud{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
+#hud .b{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:900}
+.st{background:rgba(0,0,0,.25);border-radius:12px;padding:4px 8px;text-align:center;line-height:1.15}
+.st b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.st span{font-size:11px;color:var(--mut)}
+#scene{position:relative;flex:0 0 auto;height:min(40vh,300px);margin:0 10px;border-radius:20px;overflow:hidden;background:linear-gradient(#1b0b26,#3d1a4a 55%,#5a2a3a 55%,#4a2030)}
+.sign{position:absolute;left:10px;right:10px;top:8px;height:40px;border-radius:12px;background:#ff4f6e;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:19px;color:#fff;box-shadow:0 0 18px rgba(255,79,110,.7),inset 0 -4px 0 rgba(0,0,0,.2)}
+.sign i{font-style:normal;font-size:12px;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:8px}
+.sign.neon1{box-shadow:0 0 26px 4px rgba(255,79,110,.9)}.sign.neon2,.sign.neon3{box-shadow:0 0 34px 8px rgba(255,201,60,.8);background:linear-gradient(90deg,#ff4f6e,#ff9a3c)}
+.awning{position:absolute;left:0;right:0;top:52px;height:22px;background:repeating-linear-gradient(90deg,#fff 0 22px,#e83a5a 22px 44px);border-radius:0 0 50% 50%/0 0 100% 100%}
+#shelf{position:absolute;left:12px;right:12px;top:82px;display:flex;gap:6px;justify-content:center}
+.mini{width:52px;height:70px;border-radius:8px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:#000;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.mini b{font-size:11px;font-weight:900}
+.mini em{position:absolute;bottom:-8px;right:-4px;font-style:normal;font-size:11px;background:#111;color:#fff;border-radius:8px;padding:0 5px}
+.mini .hot{position:absolute;top:-8px;left:-4px;font-size:13px}
+.mini.empty{background:rgba(255,255,255,.08);color:rgba(255,255,255,.3);font-size:12px}
+#extras{position:absolute;left:12px;bottom:58px;font-size:22px;display:flex;gap:4px}
+#ac{position:absolute;right:12px;top:82px;font-size:18px}
+.counter{position:absolute;left:0;right:0;bottom:0;height:50px;background:linear-gradient(#a8643a,#7a4224);border-top:5px solid #c98552;display:flex;align-items:center;justify-content:center;font-size:13px;color:#ffe2c4}
+#cust{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);text-align:center;transition:transform .45s ease,opacity .45s}
+#cust.away{transform:translateX(160px);opacity:0}
+#cust.gone{transform:translateX(-260px);opacity:0}
+#who{font-size:56px;line-height:1;filter:drop-shadow(0 4px 2px rgba(0,0,0,.3))}
+#bub{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--ink);font-size:14px;font-weight:700;padding:6px 12px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#bub:empty{display:none}
+#bub.win{background:var(--gold)}
+#queue{position:absolute;right:10px;bottom:52px;font-size:26px;letter-spacing:-6px;opacity:.75}
+#dock{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 10px max(10px,env(safe-area-inset-bottom));min-height:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button{padding:9px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700}
+.tabs button.on{background:#fff;color:var(--ink)}
+#list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.item{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 10px}
+.item .ic{width:46px;height:58px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.item h4{margin:0;font-size:16px}.item p{margin:0;font-size:12px;color:var(--mut)}
+.item .acts{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.item .acts button{padding:7px 10px;border-radius:10px;background:var(--gold);color:#3a1d00;font-weight:900;font-size:14px;white-space:nowrap}
+.item .acts button.ghost{background:rgba(255,255,255,.12);color:#fff;font-weight:400;font-size:12px;padding:4px 8px}
+.item.lock{opacity:.5}
+#log{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#log div{background:rgba(255,255,255,.07);border-radius:12px;padding:7px 10px;animation:pop .3s}
+#log .w{background:rgba(255,201,60,.22)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#prog{font-size:13px;color:var(--mut);text-align:center}
+/* 刮票 */
+#scr{position:fixed;inset:0;background:rgba(20,6,28,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:5;touch-action:none}
+#scrTop{display:flex;align-items:center;gap:10px;width:100%;max-width:400px}
+#scrWho{font-size:40px}
+#scrSay{flex:1;background:#fff;color:var(--ink);border-radius:14px;padding:6px 12px;font-weight:700;font-size:15px}
+#scrSay.win{background:var(--gold)}
+#scrN{font-size:13px;color:var(--mut);white-space:nowrap}
+#tbar{width:100%;max-width:400px;height:8px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+#tbar i{display:block;height:100%;width:100%;background:var(--mint);transform-origin:left}
+#tbar.slow i{background:#888}
+#tk{position:relative;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#tk canvas{position:absolute;left:0;top:0;border-radius:18px}
+#coat{touch-action:none;transition:opacity .5s}
+#stamp{position:absolute;left:50%;top:19%;transform:translate(-50%,-50%) rotate(-12deg) scale(.4);opacity:0;font-size:40px;font-weight:900;color:#e0202f;border:6px solid #e0202f;border-radius:16px;padding:2px 16px;background:rgba(255,255,255,.85);white-space:nowrap;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.5,1),opacity .2s}
+#stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+#stamp.lose{color:#555;border-color:#555;font-size:32px}
+#scrHint{font-size:13px;color:var(--mut)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+/* 視窗 */
+.modal{position:fixed;inset:0;background:rgba(10,2,16,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:18px;width:100%;max-width:400px;max-height:88dvh;overflow:auto}
+.card h2{margin:0 0 8px;font-size:22px;text-align:center}
+.card p{margin:6px 0;font-size:14px}
+.card .btn{background:#eee2f2;margin-top:8px}.card .btn.main{background:linear-gradient(180deg,#ffd75a,#ffaa1f)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sum div{background:#f3e7f6;border-radius:12px;padding:8px;text-align:center}
+.sum b{display:block;font-size:20px}.sum span{font-size:12px;color:#7a6280}
+.big{font-size:34px;font-weight:900;text-align:center;color:#c2185b}
+ol.board{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+ol.board li{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;padding:7px 6px;border-bottom:1px solid #eadcef}
+ol.board li.me{background:#fff2c4;border-radius:10px}
+ol.board .rk{font-weight:900;text-align:center}.ol small{color:#7a6280}
+ol.board small{display:block;color:#7a6280;font-size:12px}
+ol.board .sc{font-weight:900}
+ol.board .msg{grid-column:1/-1;text-align:center;color:#7a6280}
+ol.board .rep{font-size:12px;color:#aa8fb0;padding:0 4px}
+ol.board input{grid-column:1/-1;padding:10px;border-radius:10px;border:2px solid #d9c6df;font:inherit}
+ol.board li.nick{display:flex;flex-direction:column;gap:6px}
+.help li{margin:4px 0;font-size:14px}
+</style>
+</head>
+<body>
+<section id="title">
+  <h1>刮刮樂老闆</h1>
+  <p class="sub">開一間彩券行：進貨、幫客人刮、賺錢升級店面</p>
+  <button class="btn main" id="tFree">▶ 開一間店</button>
+  <button class="btn" id="tDaily">⭐ 今日挑戰<small id="tDailySub">7 天賺最多，全台同一批客人</small></button>
+  <div class="row"><button class="btn" id="tBoard">🏆 排行榜</button><button class="btn" id="tHelp">❓ 玩法</button></div>
+  <div class="tg"><button id="tSnd">🔊 聲音開</button><button id="tVib">📳 震動開</button></div>
+  <button class="link" id="tReset" hidden>把店收掉、重新開一間</button>
+  <p class="tiny">全部是遊戲幣模擬，彩券名稱與獎項都是虛構的，不涉及真錢。</p>
+</section>
+
+<section id="game" hidden>
+  <div id="hud">
+    <button class="b" id="bMenu" aria-label="回選單">≡</button>
+    <div class="st"><b id="hCash">$0</b><span>現金</span></div>
+    <div class="st"><b id="hDay">第 1 天</b><span id="hMode">經營</span></div>
+    <div class="st"><b id="hPop">10</b><span>人氣</span></div>
+  </div>
+  <div id="scene">
+    <div class="sign" id="sign">好手氣彩券行<i id="lvTag">1 級店</i></div>
+    <div class="awning"></div>
+    <div id="shelf"></div>
+    <div id="ac"></div>
+    <div id="extras"></div>
+    <div id="queue"></div>
+    <div id="cust" class="away"><div id="bub"></div><div id="who"></div></div>
+    <div class="counter">🧑‍🦱 老闆（你）</div>
+  </div>
+  <div id="dock">
+    <div id="prep">
+      <div class="tabs"><button id="tabStock" class="on">📦 進貨</button><button id="tabUp">🔧 升級</button></div>
+    </div>
+    <div id="list"></div>
+    <div id="log" hidden></div>
+    <div id="prog" hidden></div>
+    <button class="btn main" id="bOpen">開門營業 ▶</button>
+  </div>
+</section>
+
+<section id="scr" hidden>
+  <div id="scrTop"><div id="scrWho"></div><div id="scrSay"></div><div id="scrN"></div></div>
+  <div id="tbar"><i></i></div>
+  <div id="tk"><canvas id="under"></canvas><canvas id="coat"></canvas><div id="stamp"></div></div>
+  <div id="scrHint">用手指刮開銀色區域</div>
+</section>
+
+<canvas id="fx"></canvas>
+
+<div class="modal" id="mSum" hidden><div class="card" id="sumCard"></div></div>
+<div class="modal" id="mBoard" hidden><div class="card">
+  <h2 id="bTitle">今日排行榜</h2>
+  <p style="text-align:center;font-size:13px;color:#7a6280">今日挑戰：7 天後的總資產（現金＋庫存＋半價升級）</p>
+  <ol class="board" id="bList"></ol>
+  <button class="btn" id="bClose">關閉</button>
+</div></div>
+<div class="modal" id="mHelp" hidden><div class="card help">
+  <h2>玩法</h2>
+  <ol>
+    <li><b>開店前進貨</b>：每包 10 張，進價是面額 8 折。貨架格數有限，升級店面會多一格、解鎖更貴的彩券。</li>
+    <li><b>開門營業</b>：客人照預算挑彩券。很多人會說「老闆幫我刮！」——用手指把銀漆刮開。</li>
+    <li><b>手速快</b>（綠條還沒跑完）小費 ×1.5、人氣 +1。</li>
+    <li>客人中獎會包紅包給你；開出 10 倍以上大獎，人氣上升，那款變熱門。</li>
+    <li>沒有客人要的彩券，他會走掉、人氣 -2。</li>
+    <li><b>開一間店</b>：無限經營、自動存檔。<b>今日挑戰</b>：同一天大家同一批客人與彩券，7 天後比總資產。</li>
+  </ol>
+  <p style="font-size:12px;color:#7a6280">全部是遊戲幣模擬。彩券名稱、獎項、中獎機率都是虛構的。</p>
+  <button class="btn main" id="hClose">知道了</button>
+</div></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

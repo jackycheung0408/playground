@@ -1,0 +1,17 @@
+{
+  "name": "刮刮樂老闆",
+  "short_name": "刮刮樂老闆",
+  "description": "開一間彩券行：進自創刮刮樂、幫客人刮開銀漆、看誰中大獎，賺錢升級店面。全部是遊戲幣。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b1238",
+  "theme_color": "#2b1238",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
