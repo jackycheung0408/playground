@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>剉冰堆山</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#7fd3e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="剉冰堆山">
+<meta name="description" content="左右滑控制刨冰機落點，把冰堆成又高又正的冰山，歪了會塌！最後淋煉乳、放芒果紅豆粉圓芋圓。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#7fd3e8;color:#123;font:16px/1.5 system-ui,"PingFang TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;font-weight:800;pointer-events:none}
+#hud span{background:rgba(255,255,255,.8);padding:3px 10px;border-radius:12px}
+a.home{pointer-events:auto;color:#123;text-decoration:none}
+#tip{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 36px);left:0;right:0;text-align:center;font-weight:800;color:#fff;text-shadow:0 1px 3px #0068}
+#tools{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:6px;justify-content:center;padding:0 8px}
+#tools button{flex:1;max-width:76px;padding:8px 0;border-radius:14px;background:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 #0003}
+#tools button.on{background:#ffd34a;transform:translateY(2px)}
+#tools #done{background:#ff6b6b;color:#fff}
+.ov{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:360px;text-align:center;max-height:92dvh;overflow:auto}
+.card h1{margin:0 0 4px;font-size:32px}
+.card p{margin:6px 0;font-size:14px;color:#456}
+.big{display:block;width:100%;margin-top:12px;padding:13px;border-radius:16px;background:#ff6b6b;color:#fff;font-weight:900;font-size:18px;box-shadow:0 4px 0 #c33}
+table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right;font-weight:800}
+.tot{font-size:30px;font-weight:900;color:#e2453c}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><span><a class="home" href="../">←</a> <b id="t">40</b>s</span><span id="h">0 cm</span></div>
+<div id="tip"></div>
+<div id="tools" hidden>
+ <button data-k="milk" class="on">煉乳</button><button data-k="mango">芒果</button><button data-k="bean">紅豆</button><button data-k="ball">粉圓</button><button data-k="taro">芋圓</button><button id="done">完成</button>
+</div>
+<div class="ov" id="start"><div class="card">
+ <h1>🍧 剉冰堆山</h1>
+ <p>手指<b>左右滑</b>移動刨冰機，冰會一直落下。</p>
+ <p>堆得<b>越高越正</b>分越多；越高越不能歪，歪了會<b>塌</b>！</p>
+ <p>40 秒後淋煉乳、放配料加分。</p>
+ <p id="best"></p>
+ <button class="big" id="go">開刨！</button>
+</div></div>
+<div class="ov" id="end" hidden><div class="card" id="endcard">
+ <h1>完成一碗</h1>
+ <table id="tb"></table>
+ <div class="tot" id="tot"></div>
+ <p id="nb"></p>
+ <button class="big" id="again">再刨一碗</button>
+</div></div>
+<script src="core.js"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

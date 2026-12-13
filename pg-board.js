@@ -43,6 +43,7 @@
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
+    shaveice: { n: '剉冰堆山', f: pts, what: '今日一碗' },
     parking: { n: '騎樓停機車', f: s => s + ' 步', what: '今日一題（步數越少越好）' },
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
     notes: { n: '補習班抄筆記', f: pts, what: '今日這堂課' }

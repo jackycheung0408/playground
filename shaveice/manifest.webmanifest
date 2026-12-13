@@ -1,0 +1,17 @@
+{
+  "name": "剉冰堆山",
+  "short_name": "剉冰堆山",
+  "description": "左右滑控制刨冰機把冰堆成山，淋煉乳放配料，歪了會塌。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7fd3e8",
+  "theme_color": "#7fd3e8",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

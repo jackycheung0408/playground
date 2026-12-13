@@ -180,5 +180,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('yuelao',    3,       99, true,  10),  -- 擲幾次連三聖筊，越少越好
   ('restock',   0,     5000, false, 10),  -- 60 秒補貨分數
   ('notes',     0,     5000, false, 10)   -- 60 秒抄筆記，好手約 1300
+  ,('shaveice', 0,     2000, false, 10)   -- 一碗剉冰，滿分約 1400
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

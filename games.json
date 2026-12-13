@@ -981,5 +981,25 @@
   ],
   "daily": "今天同一堂課",
   "image": "covers/notes.webp"
+ },
+ {
+  "id": "shaveice",
+  "name": "剉冰堆山",
+  "line": "滑動刨冰堆成高冰山",
+  "code": "ICE",
+  "tag": "堆疊 · 平衡 · 今日一碗",
+  "cat": "小遊戲",
+  "color": "shaveice",
+  "href": "shaveice/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "左右滑控制刨冰機落點，把冰堆得又高又正，越高越不能歪，歪了會塌！最後淋煉乳、放芒果紅豆粉圓芋圓加分。",
+  "chips": [
+   "堆疊",
+   "平衡",
+   "今日一碗"
+  ],
+  "daily": "今天最高一碗",
+  "image": "covers/shaveice.webp"
  }
 ]
