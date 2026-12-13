@@ -189,5 +189,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('drumfight', 0,    30000, false, 10)   -- 一局遶境，全中約 1.5 萬
   ,('betel',     0,    30000, false, 10)   -- 一晚營收，記住暗號的機器人約 4700
   ,('dice',      0,     5000, false, 10)   -- 今日廟口：剩餘錢＋過關攤數×150，通關約 2500
+  ,('snakeevo', 100000, 9999999, false, 10)   -- 層數×10萬＋分數
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

@@ -61,6 +61,7 @@
 | `drumfight/` | 鑼鼓打妖 | `drumfight/_dev/`（先讀 `drumfight/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `betel/` | 檳榔攤包葉 | `betel/_dev/`（先讀 `betel/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `dice/` | 廟口十八仔 | `dice/_dev/`（先讀 `dice/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `snakeevo/` | 蛇的進化 | `snakeevo/_dev/`（先讀 `snakeevo/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -130,3 +131,4 @@
 - 鑼鼓打妖：`node drumfight/_dev/test.mjs`
 - 檳榔攤包葉：`node betel/_dev/test.mjs`
 - 廟口十八仔：`node dice/_dev/test.mjs`
+- 蛇的進化：`node snakeevo/_dev/test.mjs`

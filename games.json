@@ -1120,7 +1120,8 @@
    "每日關卡"
   ],
   "daily": "今天同一張地圖",
-  "image": "covers/parade.webp" },
+  "image": "covers/parade.webp"
+ },
  {
   "id": "drumfight",
   "name": "鑼鼓打妖",
@@ -1153,8 +1154,32 @@
   "cta": "PLAY",
   "added": "2026-12-13",
   "desc": "往上滑把四顆骰子丟進大碗公，跟廟口六位攤主比十八仔。攤主會加碼，是真大還是唬你？用照妖鏡、重擲符翻盤，把每攤本錢贏光。純遊戲幣。",
-  "chips": ["擲骰", "心理戰", "闖關"],
+  "chips": [
+   "擲骰",
+   "心理戰",
+   "闖關"
+  ],
   "daily": "今天同一組骰運",
   "image": "covers/dice.webp"
+ },
+ {
+  "id": "snakeevo",
+  "name": "蛇的進化",
+  "line": "吃顏色長突變爬塔",
+  "code": "EVO",
+  "tag": "貪吃蛇 · 構築 · 爬塔",
+  "cat": "小遊戲",
+  "color": "snakeevo",
+  "href": "snakeevo/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "貪吃蛇加突變構築：吃夠食物開門上樓，每層三選一突變——穿牆、分身、磁吸、尾巴變牆、毒鱗會互相加成。敵蛇搶食、王蛇守關。",
+  "chips": [
+   "貪吃蛇",
+   "構築",
+   "爬塔"
+  ],
+  "daily": "今天同一座塔",
+  "image": "covers/snakeevo.webp"
  }
 ]
