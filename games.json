@@ -1081,5 +1081,25 @@
   ],
   "daily": "今天同一關",
   "image": "covers/tiltmaze.webp"
+ },
+ {
+  "id": "parade",
+  "name": "陣頭護遶境",
+  "line": "路旁佈陣頭擋妖怪",
+  "code": "TD",
+  "tag": "塔防 · 策略 · 每日關卡",
+  "cat": "小遊戲",
+  "color": "parade",
+  "href": "parade/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "廟會塔防：在遶境路線旁佈下鑼鼓、舞獅、炮仗、令旗陣頭，相鄰有組合技、可升級；路會分岔，妖怪各有抗性，擋住 15 波。",
+  "chips": [
+   "塔防",
+   "策略",
+   "每日關卡"
+  ],
+  "daily": "今天同一張地圖",
+  "image": "covers/parade.webp"
  }
 ]

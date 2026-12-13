@@ -1,0 +1,17 @@
+{
+  "name": "陣頭護遶境",
+  "short_name": "陣頭護遶境",
+  "description": "廟會塔防：路旁佈陣頭、相鄰組合技，擋住 15 波妖怪。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a0d0d",
+  "theme_color": "#2a0d0d",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
