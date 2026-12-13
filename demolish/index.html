@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>物理拆樓</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d2733">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="物理拆樓">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="物理解謎：在違建柱子上放有限的炸藥，一次引爆，讓整棟倒進黃框、不能砸到隔壁。12 關＋每日一關比最少炸藥。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1d2733;--gold:#ffc83c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffd76a,#e09a20);color:#4a2200;font-weight:900;box-shadow:0 4px 0 #8a5a10}
+.btn.red{background:linear-gradient(180deg,#ff6a4a,#c8301a);font-weight:900;box-shadow:0 4px 0 #7a1a0a}
+.btn:disabled{opacity:.4}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#bcd;font-size:14px;text-decoration:none;z-index:2}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 20%,#3a5068,#1d2733 70%)}
+#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffd98a}
+#title p{margin:0;color:#cde;font-size:14px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dde8f0}
+.rule b{color:var(--gold)}
+#lvs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.lv{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 2px;font-weight:900;font-size:18px}
+.lv small{display:block;font-size:11px;font-weight:700;color:var(--gold);min-height:15px}
+.lv:disabled{opacity:.35}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px;max-width:560px;margin:0 auto;justify-content:center}
+#hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px;gap:8px}
+#hud .b{color:var(--gold)}
+#quit{font-size:14px;color:#bcd;font-weight:700}
+#tip{font-size:13px;color:#cde;text-align:center;min-height:18px}
+#wrap{flex:1;position:relative;border-radius:16px;overflow:hidden;background:#87b8dc}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#bar{display:flex;gap:8px}
+#bar .btn{flex:1}
+#bar #fire{flex:2}
+#end{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#end .card{background:#26323f;border-radius:20px;padding:18px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:9px}
+#end h2{margin:0;font-size:26px}
+#stars{font-size:30px;color:var(--gold);letter-spacing:4px}
+#detail{font-size:14px;color:#cde}
+#score{font-size:30px;font-weight:900;color:var(--gold)}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:rgba(0,0,0,.75);padding:8px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<a class="home" href="../">‹ 遊樂場</a>
+<div id="title">
+  <h1>物理拆樓</h1>
+  <p>放炸藥、一次引爆，讓違建倒進黃框</p>
+  <div class="box">
+    <div class="rule">① 點柱子放<b>炸藥</b>（再點拿掉），炸藥有限<br>② 按<b>引爆</b>，看樓怎麼倒<br>③ 瓦礫要九成以上在<b>黃框</b>、低過<b>紅色限高線</b>，而且<b>不能碰到隔壁房子</b><br>炸藥用越少分越高。拆掉一邊的柱子，樓就往那邊倒。</div>
+    <button class="btn main" id="daily">今日一關</button>
+    <div id="dbest" class="rule" hidden></div>
+    <div id="lvs"></div>
+    <button class="btn" id="rank">今日排行榜</button>
+  </div>
+</div>
+<div id="game" hidden>
+  <div id="hud"><button id="quit">‹ 選單</button><span id="lname"></span><span>炸藥 <span class="b" id="bn"></span></span></div>
+  <div id="tip"></div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="bar"><button class="btn" id="clear">清除</button><button class="btn red" id="fire">引爆 💥</button></div>
+</div>
+<div id="end" hidden>
+  <div class="card">
+    <h2 id="res"></h2>
+    <div id="stars"></div>
+    <div id="detail"></div>
+    <div id="score"></div>
+    <div id="board"></div>
+    <button class="btn main" id="next">下一關</button>
+    <button class="btn" id="retry">再試一次</button>
+    <button class="btn" id="menu">回選單</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

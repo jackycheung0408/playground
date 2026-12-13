@@ -1221,5 +1221,25 @@
    "每日"
   ],
   "image": "covers/sudoku.webp"
+ },
+ {
+  "id": "demolish",
+  "name": "物理拆樓",
+  "line": "放炸藥讓違建倒進框",
+  "code": "BOOM",
+  "tag": "物理 · 解謎 · 每日一關",
+  "cat": "小遊戲",
+  "color": "demolish",
+  "href": "demolish/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "物理解謎：在違建柱子上放有限的炸藥、一次引爆，讓整棟倒進黃框、壓低過限高線，不能砸到隔壁。12 關＋每日一關比最少炸藥。",
+  "chips": [
+   "物理",
+   "解謎",
+   "每日一關"
+  ],
+  "daily": "今天同一棟",
+  "image": "covers/demolish.webp"
  }
 ]
