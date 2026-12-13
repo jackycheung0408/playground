@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>便利商店補貨</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="補貨">
+<meta name="description" content="60 秒把箱子裡的飲料、便當、牛奶拖上架：對準價標、舊效期放前面、過期品丟掉。每天同一批貨比分數。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#e9f3ef;font-family:-apple-system,"Noto Sans TC",sans-serif;color:#1d2b27;overflow:hidden;touch-action:none}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+header{display:flex;align-items:center;justify-content:space-between;background:#1f6f5c;color:#fff;border-radius:12px;padding:6px 10px;font-weight:700}
+header .sign{font-size:15px}header .sign small{display:block;font-size:11px;opacity:.8;font-weight:400}
+#hud{display:flex;gap:10px;font-size:15px;align-items:center}#time{min-width:42px;text-align:right}
+#shelf{flex:1;display:flex;flex-direction:column;gap:5px;margin:8px 0;min-height:0}
+.lane{flex:1;display:flex;align-items:stretch;background:#fff;border-radius:10px;border-bottom:5px solid #b9c7c1;position:relative;min-height:0}
+.lane.hot{outline:3px solid #1f9e7a}.lane.bad{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tag{width:74px;flex:none;background:#fff8d6;border-right:2px dashed #e0cf86;border-radius:10px 0 0 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;line-height:1.2;text-align:center;padding:2px}
+.tag b{font-size:18px;color:#c0392b}
+.slots{flex:1;display:flex;gap:4px;padding:4px;align-items:stretch;position:relative}
+.slots::before{content:"前";position:absolute;left:-2px;bottom:-16px;font-size:10px;color:#7a8a84}
+.it{flex:0 0 calc(25% - 3px);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;text-shadow:0 1px 1px #0005;position:relative}
+.it .e{font-size:22px;line-height:1}.it .dt{background:#fff;color:#1d2b27;border-radius:4px;padding:0 3px;margin-top:2px;text-shadow:none;font-size:11px}
+.it.sold{animation:sold .35s forwards}@keyframes sold{to{transform:translateY(-20px);opacity:0}}
+.ins{position:absolute;top:4px;bottom:4px;width:4px;background:#1f9e7a;border-radius:2px;display:none}
+#dock{display:flex;gap:10px;align-items:stretch;height:118px}
+#box{flex:1;background:#c99a62;border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center;border-top:10px solid #a87b46}
+#box .it{width:86px;height:92px;flex:none;font-size:13px}#box .it .e{font-size:34px}#box .it .dt{font-size:13px}
+#box .left{position:absolute;right:8px;bottom:4px;font-size:12px;color:#fff}
+#bin{width:96px;background:#596b66;color:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;text-align:center}
+#bin .e{font-size:34px}#bin.hot{background:#c0392b}
+#drag{position:fixed;pointer-events:none;width:70px;height:76px;z-index:9;display:none;transform:translate(-50%,-70%)}
+#pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:22px;font-weight:900;pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 2px 0 #fff}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:20}
+.card{background:#fff;border-radius:16px;padding:18px;width:min(92vw,400px);max-height:90vh;overflow:auto;text-align:center}
+.card h1{margin:0 0 6px;font-size:24px;color:#1f6f5c}.card p{font-size:14px;line-height:1.6;margin:6px 0;text-align:left}
+.btn{display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#1f9e7a;color:#fff}
+.btn.g{background:#e3ece8;color:#1d2b27}
+.big{font-size:40px;font-weight:900;color:#1f6f5c}
+a.home{color:#7a8a84;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="sign">好鄰角落商店<small id="today">今天 12/13</small></div><div id="hud"><span>⭐ <span id="score">0</span></span><span id="combo"></span><span id="time">60</span></div></header>
+  <div id="shelf"></div>
+  <div id="dock"><div id="box"><span class="left" id="left"></span></div><div id="bin"><span class="e">🗑️</span>過期丟這</div></div>
+</div>
+<div id="drag"></div><div id="pop"></div>
+<div class="ov" id="start"><div class="card">
+  <h1>便利商店補貨</h1>
+  <p>📦 把箱子裡的商品<b>拖到對的價標</b>那排。</p>
+  <p>📅 每排<b>左邊是最前面</b>，效期越早的要放越前面（先進先出），放到中間也可以。</p>
+  <p>🗑️ 比「今天」還早的就是<b>過期品</b>，丟垃圾桶。新鮮的丟掉會扣分。</p>
+  <p>🧍 客人會一直買走最前面的，貨架空了會扣分。60 秒拚高分！</p>
+  <button class="btn" id="bDaily">今日這批貨（上榜）</button>
+  <button class="btn g" id="bFree">練習（隨機）</button>
+  <button class="btn g" id="rank">看排行榜</button>
+  <a class="home" href="../">← 回 Playground</a>
+</div></div>
+<div class="ov" id="end" style="display:none"><div class="card">
+  <h1>打烊！</h1><div class="big" id="eScore">0</div>
+  <p id="eStat" style="text-align:center"></p><div id="board"></div>
+  <button class="btn" id="bAgain">再補一次</button><button class="btn g" id="bMenu">回選單</button>
+</div></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

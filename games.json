@@ -941,5 +941,25 @@
   ],
   "daily": "今天同一支籤",
   "image": "covers/yuelao.webp"
+ },
+ {
+  "id": "restock",
+  "name": "便利商店補貨",
+  "line": "拖貨上架先進先出",
+  "code": "SHOP",
+  "tag": "拖曳 · 效期 · 限時",
+  "cat": "小遊戲",
+  "color": "restock",
+  "href": "restock/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "60 秒把箱子裡的飲料、便當、牛奶拖上架：對準價標、效期早的放前面、過期品丟垃圾桶，客人一直買走貨架不能空。",
+  "chips": [
+   "單指",
+   "限時",
+   "每日挑戰"
+  ],
+  "daily": "今天同一批貨",
+  "image": "covers/restock.webp"
  }
 ]

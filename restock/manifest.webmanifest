@@ -1,0 +1,17 @@
+{
+  "name": "便利商店補貨",
+  "short_name": "補貨",
+  "description": "60 秒把飲料、便當、牛奶拖上架：對價標、先進先出、丟過期品。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f6f5c",
+  "theme_color": "#1f6f5c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

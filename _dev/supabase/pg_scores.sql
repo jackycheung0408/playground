@@ -177,6 +177,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('stirfry',   0,    30000, false, 10),   -- 一晚營收（記對機器人約 9500）
   ('pachi',     0,    20000, false, 10),  -- 60 秒彈珠，好手約 7000
   ('parking',   1,      500, true,  10),   -- 步數，越少越好
-  ('yuelao',    3,       99, true,  10)   -- 擲幾次連三聖筊，越少越好
+  ('yuelao',    3,       99, true,  10),  -- 擲幾次連三聖筊，越少越好
+  ('restock',   0,     5000, false, 10)   -- 60 秒補貨分數
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;
