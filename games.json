@@ -17,7 +17,8 @@
    "北漂",
    "房價",
    "長照"
-  ]
+  ],
+  "image": "covers/life.webp"
  },
  {
   "id": "football",
@@ -36,7 +37,8 @@
    "轉會",
    "國家隊",
    "世界盃"
-  ]
+  ],
+  "image": "covers/football.webp"
  },
  {
   "id": "town",
@@ -55,7 +57,8 @@
    "送禮",
    "惡作劇",
    "扁他一頓"
-  ]
+  ],
+  "image": "covers/town.webp"
  },
  {
   "id": "chordbook",
@@ -74,7 +77,8 @@
    "移調",
    "看指型",
    "一起改譜"
-  ]
+  ],
+  "image": "covers/chordbook.webp"
  },
  {
   "id": "pore",
@@ -94,7 +98,8 @@
    "每日挑戰",
    "粉刺貼"
   ],
-  "daily": "今天這張臉"
+  "daily": "今天這張臉",
+  "image": "covers/pore.webp"
  },
  {
   "id": "bento",
@@ -114,7 +119,8 @@
    "分享成績",
    "練習模式"
   ],
-  "daily": "今天這盒便當"
+  "daily": "今天這盒便當",
+  "image": "covers/bento.webp"
  },
  {
   "id": "goldfish",
@@ -134,7 +140,8 @@
    "每日挑戰",
    "連擊"
   ],
-  "daily": "今天這池魚"
+  "daily": "今天這池魚",
+  "image": "covers/goldfish.webp"
  },
  {
   "id": "boba",
@@ -153,7 +160,8 @@
    "員工養成",
    "隱藏配方",
    "一季挑戰"
-  ]
+  ],
+  "image": "covers/boba.webp"
  },
  {
   "id": "pool",
@@ -173,7 +181,8 @@
    "英式",
    "14-1",
    "線上對戰"
-  ]
+  ],
+  "image": "covers/pool.webp"
  },
  {
   "id": "chunlian",
@@ -193,7 +202,8 @@
    "每日字帖",
    "2027 羊年"
   ],
-  "daily": "今天的字帖"
+  "daily": "今天的字帖",
+  "image": "covers/chunlian.webp"
  },
  {
   "id": "zombie",
@@ -212,7 +222,8 @@
    "8 種殭屍",
    "道士符咒",
    "無盡模式"
-  ]
+  ],
+  "image": "covers/zombie.webp"
  },
  {
   "id": "golf",
@@ -232,7 +243,8 @@
    "拖曳擊球",
    "每日一洞"
   ],
-  "daily": "今天這一洞"
+  "daily": "今天這一洞",
+  "image": "covers/golf.webp"
  },
  {
   "id": "balloon",
@@ -252,7 +264,8 @@
    "16 款娃娃",
    "每日挑戰"
   ],
-  "daily": "今天這面氣球牆"
+  "daily": "今天這面氣球牆",
+  "image": "covers/balloon.webp"
  },
  {
   "id": "unbox",
@@ -272,7 +285,8 @@
    "稀有度",
    "每日包裹"
   ],
-  "daily": "今天這個包裹"
+  "daily": "今天這個包裹",
+  "image": "covers/unbox.webp"
  },
  {
   "id": "metro",
@@ -292,7 +306,8 @@
    "腳踏車",
    "每日班車"
   ],
-  "daily": "今天這班車"
+  "daily": "今天這班車",
+  "image": "covers/metro.webp"
  },
  {
   "id": "lineup",
@@ -311,7 +326,8 @@
    "10 種陣型",
    "夢幻隊",
    "存圖分享"
-  ]
+  ],
+  "image": "covers/lineup.webp"
  },
  {
   "id": "scrape",
@@ -330,7 +346,8 @@
    "單手",
    "每日挑戰"
   ],
-  "daily": "今天這塊地板"
+  "daily": "今天這塊地板",
+  "image": "covers/scrape.webp"
  },
  {
   "id": "shrimp",
@@ -350,7 +367,8 @@
    "4 種蝦",
    "每日一盤"
   ],
-  "daily": "今天這盤蝦"
+  "daily": "今天這盤蝦",
+  "image": "covers/shrimp.webp"
  },
  {
   "id": "scooter",
@@ -370,7 +388,8 @@
    "無盡",
    "每日一段路"
   ],
-  "daily": "今天這段路"
+  "daily": "今天這段路",
+  "image": "covers/scooter.webp"
  },
  {
   "id": "shake",
@@ -390,7 +409,8 @@
    "單手",
    "每日挑戰"
   ],
-  "daily": "今天這杯訂單"
+  "daily": "今天這杯訂單",
+  "image": "covers/shake.webp"
  },
  {
   "id": "apple",
@@ -410,7 +430,8 @@
    "8 種水果",
    "每日一顆"
   ],
-  "daily": "今天這顆水果"
+  "daily": "今天這顆水果",
+  "image": "covers/apple.webp"
  },
  {
   "id": "trash",
@@ -430,7 +451,8 @@
    "垃圾分類",
    "每日挑戰"
   ],
-  "daily": "今天這條巷子"
+  "daily": "今天這條巷子",
+  "image": "covers/trash.webp"
  },
  {
   "id": "wash",
@@ -450,7 +472,8 @@
    "16 種圖案",
    "每日一塊"
   ],
-  "daily": "今天這塊騎樓"
+  "daily": "今天這塊騎樓",
+  "image": "covers/wash.webp"
  },
  {
   "id": "film",
@@ -470,7 +493,8 @@
    "單手",
    "每日挑戰"
   ],
-  "daily": "今天這支手機"
+  "daily": "今天這支手機",
+  "image": "covers/film.webp"
  },
  {
   "id": "ring",
@@ -490,7 +514,8 @@
    "18 款獎品",
    "每日一攤"
   ],
-  "daily": "今天這攤獎品"
+  "daily": "今天這攤獎品",
+  "image": "covers/ring.webp"
  },
  {
   "id": "pancake",
@@ -510,7 +535,8 @@
    "四爐齊開",
    "每日客人"
   ],
-  "daily": "今天這批客人"
+  "daily": "今天這批客人",
+  "image": "covers/pancake.webp"
  },
  {
   "id": "ear",
@@ -530,7 +556,8 @@
    "20 款圖鑑",
    "每日一位"
   ],
-  "daily": "今天這位客人"
+  "daily": "今天這位客人",
+  "image": "covers/ear.webp"
  },
  {
   "id": "mosquito",
@@ -550,7 +577,8 @@
    "戴耳機更好玩",
    "每日一晚"
   ],
-  "daily": "今天這晚"
+  "daily": "今天這晚",
+  "image": "covers/mosquito.webp"
  },
  {
   "id": "price",
@@ -570,7 +598,8 @@
    "141 題",
    "每日一組"
   ],
-  "daily": "今天這 5 題"
+  "daily": "今天這 5 題",
+  "image": "covers/price.webp"
  },
  {
   "id": "wire",
@@ -590,7 +619,8 @@
    "可復原",
    "每日一團"
   ],
-  "daily": "今天這團線"
+  "daily": "今天這團線",
+  "image": "covers/wire.webp"
  },
  {
   "id": "undercover",
@@ -609,7 +639,8 @@
    "不用連線",
    "226 組詞",
    "可加白板"
-  ]
+  ],
+  "image": "covers/undercover.webp"
  },
  {
   "id": "draw",
@@ -628,7 +659,8 @@
    "房間碼",
    "80 秒一輪",
    "台灣題庫"
-  ]
+  ],
+  "image": "covers/draw.webp"
  },
  {
   "id": "claw",
@@ -647,7 +679,8 @@
    "8 台機台",
    "保夾",
    "線上排行"
-  ]
+  ],
+  "image": "covers/claw.webp"
  },
  {
   "id": "joss",
@@ -665,7 +698,8 @@
    "60 秒",
    "刈金・壽金",
    "火光紙灰"
-  ]
+  ],
+  "image": "covers/joss.webp"
  },
  {
   "id": "dishes",
@@ -684,6 +718,7 @@
    "搓洗",
    "疊碗",
    "線上排行"
-  ]
+  ],
+  "image": "covers/dishes.webp"
  }
 ]
