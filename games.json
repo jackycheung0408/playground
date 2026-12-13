@@ -1100,6 +1100,25 @@
    "每日關卡"
   ],
   "daily": "今天同一張地圖",
-  "image": "covers/parade.webp"
+  "image": "covers/parade.webp" },
+ {
+  "id": "drumfight",
+  "name": "鑼鼓打妖",
+  "line": "跟著鑼鼓拍子出招",
+  "code": "DRUM",
+  "tag": "節奏 · 戰鬥 · 路線選擇",
+  "cat": "小遊戲",
+  "color": "drumfight",
+  "href": "drumfight/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "廟會鑼鼓響起，照拍子點＝打、滑＝閃、按住＝蓄力。7 層路線自己選，打贏挑符咒強化，最後收服萬年鼓魔。",
+  "chips": [
+   "節奏",
+   "戰鬥",
+   "路線"
+  ],
+  "daily": "今天同一張路線",
+  "image": "covers/drumfight.webp"
  }
 ]

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>鑼鼓打妖</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a0d0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鑼鼓打妖">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="跟著廟會鑼鼓的拍子出招：點＝打、滑＝閃、按住＝蓄力。一路選路線、撿符咒，打到萬年鼓魔。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0d0a;--red:#e8402a;--gold:#ffcf3f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700}
+.btn.main{background:linear-gradient(180deg,#ff6a4a,#c8261a);font-weight:900;box-shadow:0 4px 0 #6e130b}
+.btn:active{transform:translateY(2px)}
+.pane{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(48px,env(safe-area-inset-top)) 18px 24px;text-align:center;background:radial-gradient(circle at 50% 12%,#6b1f12,#2a0d0a 70%)}
+h1{margin:0;font-weight:900;font-size:38px;letter-spacing:3px;color:#ffe9b0;text-shadow:0 0 12px #ff5a2a,0 3px 0 #7a1a0a}
+h2{margin:0;font-size:22px;color:#ffe9b0}
+.sub{color:#f2c9a8;font-size:14px;margin:0}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
+#nick{width:100%;padding:11px 14px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:center}
+.note{color:#d9aa8a;font-size:12px;margin:0}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:380px}
+.how div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 2px;font-size:13px}.how b{display:block;font-size:22px}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2c9a8;font-size:14px;text-decoration:none;z-index:3}
+#game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
+.bar{width:100%;max-width:380px;display:flex;justify-content:space-between;font-size:14px;color:#ffe9b0}
+.charms{width:100%;max-width:380px;font-size:12px;color:#f2c9a8;min-height:18px}
+.floors{width:100%;max-width:380px;display:flex;flex-direction:column-reverse;gap:6px}
+.row{display:flex;gap:6px;justify-content:center;align-items:center}
+.row .lv{width:34px;font-size:12px;color:#a8775c}
+.nd{flex:1;padding:12px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-size:14px;color:#a8775c}
+.row.cur .nd{background:linear-gradient(180deg,#ff6a4a,#c8261a);color:#fff;font-weight:900;box-shadow:0 3px 0 #6e130b;animation:pulse 1.2s infinite}
+.row.done .nd{opacity:.35}
+.nd.chosen{opacity:1!important;outline:2px solid var(--gold)}
+@keyframes pulse{50%{filter:brightness(1.2)}}
+.card{text-align:left;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.1);border-left:6px solid var(--gold)}
+.card b{font-size:18px;color:#ffe9b0}.card small{display:block;color:#f2c9a8}
+#res .big{font-size:56px;font-weight:900;line-height:1.1;color:var(--gold);text-shadow:0 0 18px #ff8a00}
+#res .sc{font-size:30px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:380px;font-size:13px}
+.stats div{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 2px}.stats b{display:block;font-size:18px}
+#quit{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:3;color:#f2c9a8;font-size:14px;padding:4px 8px}
+</style>
+</head>
+<body>
+<a class="home" href="../">← 遊戲廳</a>
+<section id="title" class="pane">
+  <h1>鑼鼓打妖</h1>
+  <p class="sub">跟著廟會鑼鼓的拍子出招，一路打到萬年鼓魔</p>
+  <div class="how"><div><b>👆</b>點＝打</div><div><b>👉</b>滑＝閃</div><div><b>✊</b>按住＝蓄力</div></div>
+  <div class="box">
+    <input id="nick" maxlength="12" placeholder="暱稱（上榜用）">
+    <button class="btn main" id="daily">今日廟會（上榜）</button>
+    <button class="btn" id="free">自由遶境（隨機路線）</button>
+    <button class="btn" id="rank">🏆 今日排行榜</button>
+    <p class="note">圓圈滑到左邊白圈時出招。紅「打」點一下、藍「閃」往任何方向滑、金「蓄」按住到尾巴放開。<br>7 層路線自己選：小妖、精英、歇腳、求符。打贏挑一張符咒。記得開聲音。</p>
+    <p class="note" id="best"></p>
+  </div>
+</section>
+<section id="map" class="pane" hidden>
+  <h2 id="mTitle">遶境路線</h2>
+  <div class="bar"><span id="mHp"></span><span id="mFloor"></span></div>
+  <div class="charms" id="mCharms"></div>
+  <p class="sub" id="mMsg"></p>
+  <div class="floors" id="floors"></div>
+  <button class="btn" id="giveup" style="max-width:380px">放棄這局</button>
+</section>
+<section id="pick" class="pane" hidden>
+  <h2 id="pTitle">挑一張符咒</h2>
+  <p class="sub" id="pSub"></p>
+  <div class="box" id="cards"></div>
+</section>
+<canvas id="game" hidden></canvas>
+<button id="quit" hidden>✕ 放棄</button>
+<section id="res" class="pane" hidden>
+  <p class="sub" id="rMode"></p>
+  <div class="big" id="rTitle"></div>
+  <div class="sc" id="rScore"></div>
+  <p class="sub" id="rBest"></p>
+  <div class="stats" id="rStats"></div>
+  <div class="box" id="board"></div>
+  <div class="box"><button class="btn main" id="again">再打一局</button><button class="btn" id="back">回標題</button></div>
+</section>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

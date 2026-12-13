@@ -58,6 +58,7 @@
 | `pigeon/` | 鴿子餵食廣場 | `pigeon/_dev/`（先讀 `pigeon/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `tiltmaze/` | 重力迷宮 | `tiltmaze/_dev/`（先讀 `tiltmaze/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `parade/` | 陣頭護遶境 | `parade/_dev/`（先讀 `parade/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `drumfight/` | 鑼鼓打妖 | `drumfight/_dev/`（先讀 `drumfight/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -124,3 +125,4 @@
 - 鴿子餵食廣場：`node pigeon/_dev/test.mjs`
 - 重力迷宮：`node tiltmaze/_dev/test.mjs`
 - 陣頭護遶境：`node parade/_dev/test.mjs`
+- 鑼鼓打妖：`node drumfight/_dev/test.mjs`
