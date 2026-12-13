@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>鹽酥雞炸鍋</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a1608">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鹽酥雞">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="鹽酥雞攤 90 秒接單：客人夾料，丟進油鍋看顏色撈起、瀝油、撒胡椒鹽或辣粉裝袋。炸太久會焦、太短是生的。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#2a1608;--gold:#ffc23c;--ink:#3a2410}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffd76a,#e09a20);color:#4a2200;font-weight:900;box-shadow:0 4px 0 #8a5a10}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0d0a8;font-size:14px;text-decoration:none;z-index:2}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 20%,#6a3810,#2a1608 70%)}
+#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffd98a}
+#title p{margin:0;color:#f0d0a8;font-size:14px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#f3dcc0}
+.rule b{color:var(--gold)}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px;max-width:520px;margin:0 auto}
+#hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px}
+#hud .t{color:var(--gold)}
+#queue{display:flex;gap:6px;align-items:stretch}
+#order{flex:1;background:#fff8e8;color:var(--ink);border-radius:14px;padding:8px 10px;position:relative;overflow:hidden}
+#order .who{font-size:13px;color:#8a6040}
+#order .its{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.tag{font-size:13px;font-weight:800;padding:2px 8px;border-radius:9px;background:#f3e0c0}
+.tag.ok{background:#bfe6a0}
+#order .ss{font-weight:900;color:#c0391b;font-size:14px}
+#pat{position:absolute;left:0;bottom:0;height:5px;background:#3fbf5f;width:100%}
+#wait{width:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;color:#e8c8a0;background:rgba(0,0,0,.2);border-radius:14px}
+#wait b{font-size:22px}
+#pot{flex:1;min-height:150px;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#d89a2a,#9a5a10 60%,#4a2a08);border:6px solid #555;box-shadow:inset 0 0 30px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.bk{border:3px dashed rgba(255,255,255,.35);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;font-weight:900;color:rgba(255,255,255,.6);font-size:13px}
+.bk.on{border-style:solid;border-color:#ccc;background:rgba(0,0,0,.12)}
+.food{width:62px;height:44px;border-radius:40% 45% 42% 48%;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#3a2410}
+.bk.on .food{animation:bub .5s infinite alternate}
+@keyframes bub{to{transform:translateY(-2px) rotate(2deg)}}
+.bar{width:84%;height:9px;border-radius:5px;background:rgba(0,0,0,.45);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;background:rgba(255,230,120,.45)}
+.bar u{position:absolute;top:0;bottom:0;left:0;background:#fff;width:0}
+.bk .lb{font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+#tray{min-height:62px;background:#d8d8d0;border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;background-image:repeating-linear-gradient(90deg,#c8c8c0 0 3px,#dcdcd4 3px 9px)}
+#tray .empty{color:#666;font-size:13px;width:100%;text-align:center}
+#tray .food{width:52px;height:38px;font-size:11px;position:relative}
+#tray .food.oil::after{content:"💧";position:absolute;top:-8px;right:-6px;font-size:12px}
+#tray .food .g{position:absolute;bottom:-9px;font-size:10px;background:#333;color:#fff;border-radius:5px;padding:0 3px}
+#act{display:flex;gap:6px}
+.sb{flex:1;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:14px}
+.sb.on{background:#c0391b;box-shadow:0 0 0 2px #ffd0a0 inset}
+#bag{flex:1.3;background:linear-gradient(180deg,#ffd76a,#e09a20);color:#4a2200}
+#bag:disabled{opacity:.4}
+#bins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bin{background:#fff3dc;color:var(--ink);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:14px;box-shadow:0 3px 0 #a07a50}
+.bin:active{transform:translateY(2px);box-shadow:0 1px 0 #a07a50}
+.bin small{font-weight:600;color:#8a6040;font-size:11px}
+.bin .sw{width:26px;height:14px;border-radius:7px;margin-bottom:2px}
+#toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:8px 16px;border-radius:14px;font-weight:900;font-size:17px;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;white-space:nowrap;z-index:5}
+#toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(20,8,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.card{background:#fff8e8;color:var(--ink);border-radius:20px;padding:18px;width:100%;max-width:380px;max-height:90dvh;overflow:auto;text-align:center}
+.card h2{margin:0 0 4px}
+.big{font-size:40px;font-weight:900;color:#c0391b}
+.stat{font-size:14px;color:#6a4a30;margin:6px 0 12px}
+.card .btn{background:#eee0c8;margin-top:8px}
+.card .btn.main{background:linear-gradient(180deg,#ffd76a,#e09a20)}
+</style>
+</head>
+<body>
+<a class="home" href="../">← Playground</a>
+<section id="title">
+  <h1>鹽酥雞炸鍋</h1>
+  <p>90 秒顧攤，看顏色撈起來</p>
+  <div class="box">
+    <div class="rule">① 點下面的料<b>丟進油鍋</b>（最多 4 籃）<br>② 變<b>金黃</b>、計時條進黃色區就點籃子撈起<br>③ 放盤上<b>瀝油</b>一下（💧 消失）<br>④ 照客人選<b>胡椒鹽／辣粉</b>，按裝袋<br>太短是生的、太久會焦，客人等太久會走掉。</div>
+    <button class="btn main" id="start">開店（今日客人）</button>
+    <button class="btn" id="rank">今日排行榜</button>
+    <p id="best"></p>
+  </div>
+</section>
+<section id="game" hidden>
+  <div id="hud"><span class="t" id="time">90</span><span id="score">$0</span><span id="combo"></span></div>
+  <div id="queue"><div id="order"><div class="who" id="who"></div><div class="its" id="its"></div><div class="ss" id="ss"></div><div id="pat"></div></div><div id="wait"><b id="wn">0</b>排隊</div></div>
+  <div id="pot"></div>
+  <div id="tray"></div>
+  <div id="act"><button class="sb" id="s-salt">胡椒鹽</button><button class="sb" id="s-spicy">辣粉</button><button class="sb" id="bag">裝袋</button></div>
+  <div id="bins"></div>
+</section>
+<div id="toast"></div>
+<div class="modal" id="end" hidden><div class="card">
+  <h2>收攤！</h2>
+  <div class="big" id="endScore"></div>
+  <div class="stat" id="endStat"></div>
+  <div id="board"></div>
+  <button class="btn main" id="again">再開一次</button>
+  <button class="btn" id="back">回首頁</button>
+</div></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

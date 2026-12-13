@@ -1021,5 +1021,25 @@
   ],
   "daily": "今天同一首歌",
   "image": "covers/ktv.webp"
+ },
+ {
+  "id": "fryer",
+  "name": "鹽酥雞炸鍋",
+  "line": "看顏色撈起鹽酥雞",
+  "code": "FRY",
+  "tag": "炸物 · 接單 · 每日客人",
+  "cat": "小遊戲",
+  "color": "fryer",
+  "href": "fryer/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "90 秒顧鹽酥雞攤：客人夾料，丟進油鍋看顏色撈起、瀝油、照客製撒胡椒鹽或辣粉裝袋。炸太短生、太久焦。",
+  "chips": [
+   "炸物",
+   "接單",
+   "每日客人"
+  ],
+  "daily": "今天同一批客人",
+  "image": "covers/fryer.webp"
  }
 ]
