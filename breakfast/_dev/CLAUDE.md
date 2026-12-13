@@ -18,5 +18,5 @@
 - 分數＝營收＋小費－浪費－多找的錢。
 - 每日：`hashStr('breakfast-'+台灣日期)`；改 `guests()` 會讓當天客人變掉。
 - 本機存：`bf.settings`、`bf.best`、`bf.daily`、`bf.learn`；暱稱／裝置共用 `pg.nick`／`pg.dev`。
-- 排行榜：`_dev/supabase/bf_daily.sql`（2026-12-13 已套用），前端只呼叫 `bf_submit`／`bf_board`／`bf_report`；SQL 上限每位客人 ≤ $220，改價錢要一起改。
+- 排行榜：結算只呼叫 `reportScore(row)`；全站共用 `pg-board.js`／`pg_scores` 上 main 後改接那裡（`window.pgBoard.submit('breakfast', 分數)`，跟綁粽子同一個寫法；分數 0～約 2500，越高越好），現在走 `_dev/supabase/bf_daily.sql`（2026-12-13 已套用），前端只呼叫 `bf_submit`／`bf_board`／`bf_report`；SQL 上限每位客人 ≤ $220，改價錢要一起改。
 - localhost 有 `window.__bf`（game、advance、act、start）給測試用。
