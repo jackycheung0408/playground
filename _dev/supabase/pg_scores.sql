@@ -174,6 +174,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('zongzi',    0,     1000, false, 10),  -- 一串 10 顆 × 100
   ('crossing',  0,   100000, false, 10),  -- 公尺，先抓寬
   ('redpacket', 0,   400000, false, 10),  -- 60 秒搶到的遊戲幣
-  ('stirfry',   0,    30000, false, 10)   -- 一晚營收（記對機器人約 9500）
+  ('stirfry',   0,    30000, false, 10),   -- 一晚營收（記對機器人約 9500）
+  ('pachi',     0,    20000, false, 10)   -- 60 秒彈珠，好手約 7000
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

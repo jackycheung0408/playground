@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>夜市彈珠台</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a0f2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="彈珠台">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="夜市直立彈珠台！按住拉桿、放開彈珠，60 秒內打進收珠口拚高分，換彈珠汽水、雞蛋糕到鎮店大獎。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#2a0f2e;--gold:#ffc93c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.45 system-ui,"PingFang TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:14px;border-radius:16px;background:rgba(255,255,255,.14);font-weight:700;font-size:17px}
+.btn.main{background:linear-gradient(180deg,#ffd96a,#f0a414);color:#4a2500;font-weight:900;box-shadow:0 4px 0 #a86a00}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,#5a1f5e,#2a0f2e 70%)}
+#title h1{margin:0;font-size:40px;font-weight:900;letter-spacing:2px;color:#ffe9a8;text-shadow:0 0 14px #ff5fa8}
+#title .sub{color:#f2cde8;font-size:15px;margin:0 0 6px}
+#title .menu{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+#title .best{color:#ffe9a8;font-size:14px;min-height:20px}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2cde8;font-size:14px;text-decoration:none}
+#game{position:fixed;inset:0;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;font-weight:900;font-size:22px;pointer-events:none;text-shadow:0 2px 3px #000}
+#hud small{font-size:12px;color:#f2cde8;display:block}
+#hint{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));text-align:center;font-weight:900;pointer-events:none;text-shadow:0 2px 4px #000}
+.modal{position:fixed;inset:0;background:rgba(10,0,12,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.card{background:#fff8ee;color:#3a1a2a;border-radius:22px;padding:18px;width:100%;max-width:400px;max-height:88dvh;overflow:auto;text-align:center}
+.card h2{margin:0 0 6px}.card .big{font-size:46px;font-weight:900;margin:2px 0}
+.card .prize{font-size:20px;font-weight:900;color:#c2410c;margin:6px 0}
+.card p{margin:4px 0;font-size:14px}
+.card .btn{background:#f1e4ea;margin-top:8px}
+</style>
+<script src="../pg-board.js" defer></script>
+</head>
+<body>
+<section id="title">
+  <a class="home" href="../">← Playground</a>
+  <h1>夜市彈珠台</h1>
+  <p class="sub">按住拉桿、放開彈珠<br>60 秒無限珠，打進收珠口換獎品</p>
+  <div class="best" id="tBest"></div>
+  <div class="menu">
+    <button class="btn main" id="bDaily">今日挑戰（上榜）</button>
+    <button class="btn" id="bFree">隨便玩</button>
+    <button class="btn" id="bBoard">今日排行榜</button>
+  </div>
+</section>
+<section id="game" hidden>
+  <canvas id="cv"></canvas>
+  <div id="hud"><div><small>分數</small><span id="hS">0</span></div><div style="text-align:right"><small>剩下</small><span id="hT">60</span></div></div>
+  <div id="hint">按住任何地方拉桿，放開發射</div>
+</section>
+<div class="modal" id="over" hidden><div class="card">
+  <h2>時間到！</h2><div class="big" id="oS">0</div>
+  <div class="prize" id="oP"></div><p id="oN"></p><p id="oB"></p><div id="oSub"></div>
+  <button class="btn main" id="oAgain">再玩一次</button><button class="btn" id="oHome">回主選單</button>
+</div></div>
+<script src="core.js"></script>
+<script>
+'use strict';
+const P=PachiCore,$=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d');
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let g=null,mode='free',hold=null,pow=0,fx=[],last=0,sc=1,ox=0,oy=0,ac=null;
+function showBest(){const b=ls.get('pc.best')||0,d=ls.get('pc.dbest');$('#tBest').textContent=(b?'最高 '+b+' 分':'')+(d&&d.d==P.twDate()?'　今日 '+d.s+' 分':'')}
+function beep(f,t=.06,v=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+function resize(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;sc=Math.min(w/P.W,(h-70)/P.H);ox=(w-P.W*sc)/2;oy=Math.max(50,(h-P.H*sc)/2+10);cx.setTransform(d*sc,0,0,d*sc,d*ox,d*oy)}
+addEventListener('resize',resize);
+function start(m){mode=m;g=P.newGame(m=='daily'?'pachi-'+P.twDate():'free-'+Date.now());fx=[];$('#title').hidden=true;$('#over').hidden=true;$('#game').hidden=false;resize();last=performance.now();requestAnimationFrame(loop)}
+$('#bDaily').onclick=()=>start('daily');$('#bFree').onclick=()=>start('free');
+$('#bBoard').onclick=()=>window.PGBoard&&PGBoard.open('pachi');
+$('#oAgain').onclick=()=>start(mode);$('#oHome').onclick=()=>{$('#over').hidden=true;$('#game').hidden=true;$('#title').hidden=false;showBest()};
+const game=$('#game');
+game.addEventListener('pointerdown',e=>{if(!g||g.over||g.t>=P.TIME)return;hold=performance.now();e.preventDefault()});
+addEventListener('pointerup',()=>{if(hold==null||!g)return;if(P.launch(g,pow)){beep(220+pow*400,.08);navigator.vibrate&&navigator.vibrate(10);$('#hint').textContent=''}hold=null;pow=0});
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(hold!=null){const t=(now-hold)/1000;pow=Math.min(1,t/1.1)}
+ P.step(g,dt);
+ for(const e of g.events){if(e.pts){fx.push({x:e.x,y:Math.min(e.y,550),t:0,s:'+'+e.pts,big:e.pts>=100});beep(e.pts>=300?1200:e.pts>=100?900:600,.12,.1);if(e.pts>=300&&navigator.vibrate)navigator.vibrate([30,40,30])}else if(e.back)fx.push({x:336,y:540,t:0,s:'力道不夠',big:0})}
+ draw();$('#hS').textContent=g.score;$('#hT').textContent=Math.ceil(P.timeLeft(g));
+ if(g.over)return end();requestAnimationFrame(loop)}
+function draw(){const c=cx;c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#2a0f2e';c.fillRect(0,0,cv.width,cv.height);c.restore();
+ // 台身
+ c.fillStyle='#14324a';c.beginPath();c.arc(P.CX,P.CY,P.R,Math.PI,0);c.lineTo(P.CX+P.R,575);c.lineTo(P.CX-P.R,575);c.closePath();c.fill();
+ c.lineWidth=8;c.strokeStyle='#e8b23a';c.stroke();
+ const gr=c.createRadialGradient(P.CX,240,20,P.CX,240,220);gr.addColorStop(0,'rgba(255,120,200,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(10,20,340,560);
+ c.fillStyle='#ffe9a8';c.font='900 18px system-ui';c.textAlign='center';c.fillText('★ 夜市彈珠台 ★',P.CX,70);
+ // 發射道
+ c.strokeStyle='#e8b23a';c.lineWidth=3;c.beginPath();c.moveTo(P.LANE,200);c.lineTo(P.LANE,575);c.stroke();
+ // 釘子
+ c.fillStyle='#e6e9ef';for(const p of g.board.pegs){c.beginPath();c.arc(p.x,p.y,P.PR,0,7);c.fill()}
+ // 收珠口
+ for(const u of g.board.cups){c.fillStyle=u.v>=300?'#ff4fa0':'#ffb23c';c.beginPath();c.moveTo(u.x-u.w-3,u.y-8);c.lineTo(u.x-u.w,u.y+8);c.lineTo(u.x+u.w,u.y+8);c.lineTo(u.x+u.w+3,u.y-8);c.lineTo(u.x+u.w-2,u.y-8);c.lineTo(u.x,u.y+3);c.lineTo(u.x-u.w+2,u.y-8);c.fill();c.fillStyle='#fff';c.font='900 10px system-ui';c.fillText(u.v,u.x,u.y+20)}
+ // 底部格子
+ const sw=(P.LANE-10)/7;for(let i=0;i<7;i++){const v=P.SLOTS[i];c.fillStyle=v>=100?'#c2185b':v>=50?'#7b3fa0':'#2c4f6e';c.fillRect(10+i*sw+1,548,sw-2,27);c.fillStyle='#fff';c.font='900 13px system-ui';c.fillText(v,10+i*sw+sw/2,566);if(i){c.fillStyle='#e8b23a';c.fillRect(10+i*sw-1,530,2,45)}}
+ // 拉桿
+ const py=580+pow*22;c.fillStyle='#888';c.fillRect(330,575,12,pow*22+5);c.fillStyle='#ff4fa0';c.beginPath();c.arc(336,py+6,9,0,7);c.fill();
+ if(hold!=null){c.fillStyle='rgba(0,0,0,.5)';c.fillRect(250,600,100,10);c.fillStyle=pow>.72&&pow<.84?'#3ee07a':'#ffc93c';c.fillRect(250,600,100*pow,10)}
+ // 珠子
+ for(const b of g.balls){const bg=c.createRadialGradient(b.x-2,b.y-2,1,b.x,b.y,P.BR);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#8d96a8');c.fillStyle=bg;c.beginPath();c.arc(b.x,b.y,P.BR,0,7);c.fill()}
+ if(!g.balls.length&&g.t>=P.TIME){}
+ // 分數飄字
+ fx=fx.filter(f=>(f.t+=1/60)<1);for(const f of fx){c.globalAlpha=1-f.t;c.fillStyle=f.big?'#ffe14a':'#fff';c.font='900 '+(f.big?20:14)+'px system-ui';c.fillText(f.s,f.x,f.y-30*f.t)}c.globalAlpha=1}
+function end(){const s=g.score,pz=P.prize(s);$('#oS').textContent=s+' 分';$('#oP').textContent='🎁 '+pz.name;
+ $('#oN').textContent=pz.next?'再 '+(pz.next[0]-s)+' 分換「'+pz.next[1]+'」':'全部獎品都拿到了！';
+ if(s>(ls.get('pc.best')||0))ls.set('pc.best',s);
+ if(mode=='daily'){const d=ls.get('pc.dbest');if(!d||d.d!=P.twDate()||s>d.s)ls.set('pc.dbest',{d:P.twDate(),s})}
+ $('#oB').textContent=mode=='daily'?'今日挑戰：每個人同一台釘子配置':'隨便玩不上榜';$('#oSub').innerHTML='';
+ $('#over').hidden=false;try{window.PGBoard&&PGBoard.submit('pachi',mode=='daily'?s:null,$('#oSub'))}catch(e){}}
+showBest();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
