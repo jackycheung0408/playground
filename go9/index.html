@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>迷你圍棋</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2b2118">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="迷你圍棋">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="9 路迷你圍棋：跟電腦對下（三種難度、提示、悔棋、新手教學），中國規則數子貼 7 目；每日 3 題吃子題比速度。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#2b2118;--wood:#dcb36a;--ink:#3a2a14;--acc:#ffcf5a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a);color:#3a2a10;font-weight:900;box-shadow:0 4px 0 #8a5d10}
+.btn:disabled{opacity:.4}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#e8d6b8;font-size:14px;text-decoration:none;z-index:3}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(48px,calc(env(safe-area-inset-top) + 38px)) 14px max(16px,env(safe-area-inset-bottom))}
+#title{text-align:center;background:radial-gradient(circle at 50% 12%,#5a4028,#2b2118 70%)}
+#title h1{margin:0;font-size:36px;letter-spacing:4px;color:var(--acc)}
+#title p{margin:0;color:#e8d6b8;font-size:14px}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.lv{padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
+.lv.on{background:var(--acc);color:#3a2a10}
+.small{font-size:12px;color:#c8b89a}
+#hud{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding-left:70px;min-height:28px}
+#msg{width:100%;max-width:460px;min-height:42px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 11px;font-size:14px;color:#f3e6cc}
+#msg b{color:var(--acc)}
+canvas{width:min(100%,460px,calc(100dvh - 270px));aspect-ratio:1;touch-action:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#bar{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#bar .btn{padding:11px 2px;font-size:15px}
+.stone{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:3px}
+.stone.b{background:#111;border:1px solid #666}.stone.w{background:#fff}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov .card{background:#fff8ea;color:var(--ink);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
+#ov h2{margin:0;font-size:24px}
+#ov .btn{background:#eadcc0}#ov .btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a)}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.ok{background:#7fe08a}.dots i.now{background:var(--acc)}
+</style>
+</head>
+<body>
+<a class="home" href="../">← Playground</a>
+
+<div id="title" class="scr">
+  <h1>迷你圍棋</h1>
+  <p>9 路小棋盤・中國規則・貼 7 目</p>
+  <div class="box">
+    <button class="btn main" id="goTut">📖 新手教學（5 步）</button>
+    <div class="small" style="margin-top:6px">跟電腦下（你執黑先下）</div>
+    <div class="row" id="lvs"><button class="lv" data-l="easy">簡單</button><button class="lv" data-l="normal">普通</button><button class="lv" data-l="hard">困難</button></div>
+    <button class="btn main" id="goPlay">開始對局</button>
+    <button class="btn" id="goResume" hidden>繼續上一盤</button>
+    <div class="small" style="margin-top:6px">每日吃子題：3 題比速度，錯一次 +30 秒</div>
+    <button class="btn main" id="goDaily">🔥 今日 3 題</button>
+    <div class="row"><button class="btn" id="goDrill">練習題</button><button class="btn" id="rank">🏆 排行榜</button></div>
+    <p class="small" id="best"></p>
+  </div>
+</div>
+
+<div id="game" class="scr" hidden>
+  <div id="hud"><span id="hl"></span><span id="hr"></span></div>
+  <div id="dots" class="dots" hidden></div>
+  <canvas id="cv"></canvas>
+  <div id="msg"></div>
+  <div id="bar"></div>
+</div>
+
+<div id="ov" hidden><div class="card" id="card"></div></div>
+
+<script src="core.js"></script>
+<script src="puzzles.js"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

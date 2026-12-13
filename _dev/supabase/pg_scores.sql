@@ -187,6 +187,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('tiltmaze', 2000,  900000, true,  10)   -- 每日一關毫秒，越少越好（機器人約 2 萬）
   ,('parade',    0,   100000, false, 10)   -- 塔防 15 波，過關約 6 萬
   ,('drumfight', 0,    30000, false, 10)   -- 一局遶境，全中約 1.5 萬
+  ,('go9',       50,   36000, true,  10)   -- 今日 3 題總秒數×10（含罰秒），越少越好
   ,('betel',     0,    30000, false, 10)   -- 一晚營收，記住暗號的機器人約 4700
   ,('dice',      0,     5000, false, 10)   -- 今日廟口：剩餘錢＋過關攤數×150，通關約 2500
   ,('snakeevo', 100000, 9999999, false, 10)   -- 層數×10萬＋分數
