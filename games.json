@@ -901,5 +901,6 @@
   ],
   "daily": "今天同一台釘子",
   "image": "covers/pachi.webp"
-}
+},
+  {"id": "parking", "name": "騎樓停機車", "line": "推開旁車倒車入位", "code": "PARK", "tag": "益智 · 關卡 · 每日一題", "cat": "小遊戲", "color": "parking", "href": "parking/", "cta": "PLAY", "added": "2026-12-13", "desc": "騎樓塞滿機車！前後推開旁邊的車和三輪貨車，繞過柱子，把你的紅色機車倒進空位。30 關＋每日一題，步數越少越好。", "chips": ["單指", "益智", "每日一題"], "daily": "今天同一排騎樓", "image": "covers/parking.webp"}
 ]

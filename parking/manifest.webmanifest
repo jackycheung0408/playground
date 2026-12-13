@@ -1,13 +1,13 @@
 {
-  "name": "搶紅包",
-  "short_name": "搶紅包",
-  "description": "過年紅包滿天飛，手指一劃就搶，避開長輩問話泡泡，60 秒比金額。",
+  "name": "騎樓停機車",
+  "short_name": "停機車",
+  "description": "前後推開旁邊的車，把你的機車倒進騎樓空位。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#7a0f14",
-  "theme_color": "#7a0f14",
+  "background_color": "#3a2f28",
+  "theme_color": "#3a2f28",
   "lang": "zh-Hant",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},

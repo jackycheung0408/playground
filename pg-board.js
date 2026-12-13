@@ -41,7 +41,8 @@
     crossing: { n: '紅綠燈過馬路', f: s => s.toLocaleString() + ' 公尺', what: '今日挑戰' },
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
-    pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' }
+    pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
+    parking: { n: '騎樓停機車', f: s => s + ' 步', what: '今日一題（步數越少越好）' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {
