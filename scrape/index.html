@@ -274,7 +274,7 @@ function results(){const r=game.result;let best,isNew;if(mode==='daily'){const d
   else{const b=ls.get('sg.best',{});best=b[lvIdx]?b[lvIdx].score:0;isNew=r.total>best;if(isNew){b[lvIdx]={score:r.total,stars:r.stars};ls.set('sg.best',b)}if(lvIdx>=ls.get('sg.open',0)&&lvIdx<LEVELS.length-1)ls.set('sg.open',lvIdx+1)}
   $('#rTitle').textContent=game.lv.name+(r.pct===1?'・亮到反光！':'・完工！');$('#rStars').innerHTML='<b>'+'★'.repeat(r.stars)+'</b>'+'★'.repeat(3-r.stars);$('#rScore').textContent=r.total;$('#rBest').textContent=isNew?(best?'新紀錄！':'已存成最佳成績'):'最佳 '+best+' 分';
   $('#rStats').innerHTML=`<div><span>乾淨 ${Math.floor(r.pct*100)}%</span><b>${r.clean}/60</b></div><div><span>刮痕 ${r.scars} 道</span><b>${r.safe}/25</b></div><div><span>時間 ${mmss(r.time)}</span><b>${r.speed}/15</b></div>`;
-  const last=mode==='daily'||lvIdx===LEVELS.length-1;$('#rNext').textContent=last?'去刮關卡':'下一關';$('#rNext').onclick=()=>last?(mode==='daily'?start('lv',ls.get('sg.open',0)):menu()):start('lv',lvIdx+1);state='res';show('oRes')}
+  const last=mode==='daily'||lvIdx===LEVELS.length-1;$('#rNext').textContent=last?'去刮關卡':'下一關';$('#rNext').onclick=()=>last?(mode==='daily'?start('lv',ls.get('sg.open',0)):menu()):start('lv',lvIdx+1);state='res';show('oRes');window.PGBoard&&PGBoard.submit('scrape',(mode==='daily')?r.total:null,$('#rBest'))}
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 $('#bDaily').onclick=()=>start('daily',0);$('#bHelp').onclick=()=>show('oHelp');$('#bHelpX').onclick=()=>menu();
 $('#bSnd').onclick=()=>{settings.snd=!settings.snd;ls.set('sg.settings',settings);menu()};$('#bVib').onclick=()=>{settings.vib=!settings.vib;ls.set('sg.settings',settings);menu();vib(30)};
@@ -342,5 +342,6 @@ addEventListener('resize',resize);
 menu();requestAnimationFrame(frame);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

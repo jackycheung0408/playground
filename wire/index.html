@@ -167,10 +167,11 @@ function result(){const s=starsOf(game.moves,lv.m),m=game.moves;
   if(mode==='daily'){if(!daily[day]||m<daily[day].m){daily[day]={m,s};const ks=Object.keys(daily).sort();while(ks.length>60)delete daily[ks.shift()];ls.set('wr.daily',daily)}}else{stars[idx]=Math.max(stars[idx]||0,s);for(let i=0;i<idx;i++)stars[i]=stars[i]||0;ls.set('wr.stars',stars)}
   [523,659,784,1047].forEach((f,i)=>tone(f,.25,.16,'triangle',f,i*.09));vib([30,40,60]);const more=mode==='level'&&idx+1<LEVELS.length;
   card(`<h2>${mode==='daily'?'今日的線解開了':'全部解開！'}</h2><div class="star">${'★'.repeat(s)+'☆'.repeat(3-s)}</div><p style="text-align:center;font-weight:700">${m} 步・最少 ${lv.m} 步</p>${more?'<button class="btn main" id="n">下一關</button>':`<button class="btn main" id="r">${s<3?'再挑戰三顆星':'再玩一次'}</button>`}<div class="row">${more?`<button class="btn" id="r">${s<3?'拿三顆星':'再玩一次'}</button>`:'<button class="btn" id="sh">分享</button>'}<button class="btn" id="c">回首頁</button></div>`);
-  on('#n',()=>start('level',idx+1));on('#r',begin);on('#c',home);on('#sh',async()=>{const x=`解耳機線 ${mode==='daily'?day:'第 '+(idx+1)+' 關'}\n${'★'.repeat(s)+'☆'.repeat(3-s)} ${m} 步（最少 ${lv.m}）\nhttps://jackycheung0408.github.io/playground/wire/`;try{if(navigator.share)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);const b=ov.querySelector('#sh');if(b)b.textContent='已複製'}}catch{}})}
+  window.PGBoard&&PGBoard.submit('wire',(mode==='daily')?m:null,ov.querySelector('.star'));on('#n',()=>start('level',idx+1));on('#r',begin);on('#c',home);on('#sh',async()=>{const x=`解耳機線 ${mode==='daily'?day:'第 '+(idx+1)+' 關'}\n${'★'.repeat(s)+'☆'.repeat(3-s)} ${m} 步（最少 ${lv.m}）\nhttps://jackycheung0408.github.io/playground/wire/`;try{if(navigator.share)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);const b=ov.querySelector('#sh');if(b)b.textContent='已複製'}}catch{}})}
 addEventListener('resize',size);for(const t of['gesturestart','contextmenu'])document.addEventListener(t,e=>e.preventDefault());
 hudInit();function hudInit(){load('level',0);game=new Game(lv,LAYOUTS);hud();size();home();requestAnimationFrame(frame)}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

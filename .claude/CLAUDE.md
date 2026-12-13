@@ -51,6 +51,7 @@
 - 網頁檔放 `<遊戲>/`；不該公開或用不到的東西（SQL、測試、工具、文件、node_modules）放 `<遊戲>/_dev/`。
 - **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；`line` 寫 12 字內的一句玩法；每日一題的加 `daily` 欄位，封面就會標「今日」）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；封面用遊戲畫面 `covers/<id>.webp`（360×360，截實際遊玩中的畫面），在 `games.json` 填 `image`；沒填就退回代表色＋`code` 英文大字（使用者 2026-12-13 定：改用遊戲畫面）；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
 - **新遊戲做完就上架**（使用者 2026-12-10 定）：新遊戲做好、測試通過後，直接加首頁卡片並推上 main，不用再問。只適用新遊戲上架；套 Supabase SQL、改既有遊戲仍照原規則先問。
+- **全球排行榜一律用 pg-board**（2026-12-13 定）：全站共用一張 `pg_scores`（每款×每天×每裝置留最佳）＋設定表 `pg_games`（分數上下限、越低越好）。新遊戲：`<script src="../pg-board.js" defer></script>`，結算時 `PGBoard.submit('<id>', 分數或 null, 結算畫面某元素)`（null＝這局不上榜），在 `pg-board.js` 的 `GAMES` 加一筆、在 `_dev/supabase/pg_scores.sql` 的 `pg_games` 加上下限（套 SQL 要先問）。不要再開新的 `xx_daily` 表。舊有自己榜的遊戲用 `PGBoard.legacy` 轉接（畫面不變）。測試 `node _dev/pg-board-test.mjs`。
 - **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
 - **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
 - Supabase：life／football／town／pore／bento／goldfish／boba／pool／chunlian／zombie／golf／claw／breakfast 共用專案 `gerqdagicybtyilihvvm`；SQL 只放在各遊戲的 `_dev/supabase/`，套用要先問使用者。

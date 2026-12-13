@@ -153,9 +153,9 @@ function page(h){cancelAnimationFrame(T);$("page").innerHTML='<div class="in">'+
 function resHtml(ss){const t=ss.reduce((a,b)=>a+b,0);return'<p>'+(G.mode=="day"?"今日成績":"練習成績")+'</p><div class="sc">'+t+' <small>/ 500</small></div><h2 style="margin:0;font-size:26px;font-weight:900">'+RANK(t)+'</h2><div class="sq">'+ss.map(s=>SQ[grade(s)]).join("")+'</div><div class="ls">'+G.qs.map((q,i)=>"<div><span>"+q.e+" "+q.n+'</span><b>$'+fmt(q.p)+"</b><small>你猜 $"+fmt(G.gs[i])+"</small><small>"+ss[i]+" 分</small></div>").join("")+"</div>"}
 function end(){
  const ss=ssOf(),t=ss.reduce((a,b)=>a+b,0);
- if(G.mode=="day"){const D=ls.get('pr.daily',{});if(!D[G.key]){D[G.key]={s:t,g:G.gs};for(const k of Object.keys(D).sort().slice(0,-60))delete D[k];ls.set('pr.daily',D)}ls.set('pr.now',null);
+ if(G.mode=="day"){const D=ls.get('pr.daily',{}),first=!D[G.key];if(first){D[G.key]={s:t,g:G.gs};for(const k of Object.keys(D).sort().slice(0,-60))delete D[k];ls.set('pr.daily',D)}ls.set('pr.now',null);
   page(resHtml(ss)+'<button class="btn" id="pS">分享</button><button class="btn sub" id="pP">再玩（無限練習）</button><div class="row"><button id="pM">選單</button></div>');
-  $("pS").onclick=()=>share(ss)}
+  $("pS").onclick=()=>share(ss);window.PGBoard&&PGBoard.submit('price',(first)?t:null,$("pS"))}
  else{const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>')}
  $("pP").onclick=practice;$("pM").onclick=menu;
 }
@@ -172,5 +172,6 @@ $("bSnd").textContent=mute?"🔇":"🔊";$("bSnd").onclick=snd;$("bHome").onclic
 menu();
 if("serviceWorker"in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

@@ -54,6 +54,7 @@ h1{font-size:30px;font-weight:900;margin:0;line-height:1.2}h2{font-size:22px;fon
 input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #0002;margin-top:8px}
 .home{display:inline-block;margin-top:12px;color:var(--mut);font-size:14px;padding:8px 0}
 </style>
+<script src="../pg-board.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -336,7 +337,8 @@ function menu(){if(mode==='night')return;const o=showOv(`<h1>夾娃娃機台主<
 $('#bMenu').onclick=()=>{sClick();menu()};
 // ---- 排行榜（Supabase RPC，只比最高總資產）----
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
 function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
 const myNick=()=>ls.get('pg.nick','')||'';
 const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等一下再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，成績先記在這台手機。'};

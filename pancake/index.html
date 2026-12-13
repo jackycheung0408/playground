@@ -307,7 +307,7 @@ function settings(back){const t=k=>set[k]?'開':'關';card(`<h2>設定</h2><butt
   const tog=k=>{set[k]=!set[k];ls.set('pc.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('pc.learn',0);back()});on('#c',back)}
 function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;if(mode==='daily'){const d=ls.get('pc.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('pc.daily',d)}}else{best=s>ls.get('pc.best',0);if(best)ls.set('pc.best',s)}
   card(`<h2 class="c">${rankOf(s)}</h2><div class="big">${s}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<div class="st"><span><b>${game.served}</b>送出</span><span><b>${game.perfect}</b>完美</span><span><b>${game.bestCombo}</b>最高連擊</span><span><b>${game.lost}</b>走掉</span></div><button class="btn main" id="a">再來一局</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);
-  on('#a',()=>start(mode));on('#c',home);on('#d',share)}
+  on('#a',()=>start(mode));on('#c',home);on('#d',share);window.PGBoard&&PGBoard.submit('pancake',(mode==='daily')?s:null,ov.querySelector('.st'))}
 async function share(){const t=`蔥抓餅快手${mode==='daily'?' '+day:''}\n${game.log.map(l=>l===2?'🟡':l===1?'⚪':l===0?'🟤':'💨').join('')}\n${game.score} 分・${rankOf(game.score)}`,url='https://jackycheung0408.github.io/playground/pancake/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
 $('#bPause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -315,5 +315,6 @@ layout();home();requestAnimationFrame(frame);document.fonts?.ready.then(layout);
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__pc={get game(){return game},get L(){return L},advance,draw};
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

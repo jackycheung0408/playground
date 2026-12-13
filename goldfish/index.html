@@ -83,6 +83,7 @@ h3{margin:18px 0 8px;font-size:17px}
 .mine div{background:var(--chip);border-radius:12px;padding:10px;text-align:center}.mine b{display:block;font-size:22px;font-weight:900;color:var(--gold)}.mine span{font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){#banner{transition:none}}
 </style>
+<script src="../pg-board.js"></script>
 </head>
 <body>
 <canvas id="cv" aria-label="撈金魚的水池：按住放下紙網，放開撈起"></canvas>
@@ -481,7 +482,8 @@ menuInfo();
 
 /* ---------- 每日排行榜（Supabase，只走 gf_submit／gf_board／gf_report） ---------- */
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
 function devId(){let d=ls.get('pg.dev',null)||ls.get('gf.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}else if(!ls.get('pg.dev',null))ls.set('pg.dev',d);return d}
 const myNick=()=>{const n=ls.get('pg.nick',null);if(n!==null)return n;const o=ls.get('gf.nick','');if(o)ls.set('pg.nick',o);return o};

@@ -255,7 +255,7 @@ function showEnd(r){$('hud').hidden=$('foot').hidden=true;$('end').hidden=false;
   $('eScore').textContent=mode==='shop'&&last?sum():r.score;$('eNew').hidden=!nb;$('eStars').textContent='★'.repeat(r.stars)+'☆'.repeat(3-r.stars);
   const rows=[['均勻度',r.mixPts],['力道剛好',r.rhythmPts],['速度',r.timePts],['溢出',r.spillPts?'−'+r.spillPts:0]];if(mode==='shop')rows.push(['三杯分數',results.map(x=>x.score).join(' + ')]);
   $('eTbl').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
-  $('bNext').textContent=last?'再搖一次':'下一杯'}
+  $('bNext').textContent=last?'再搖一次':'下一杯';window.PGBoard&&PGBoard.submit('shake',(mode==='daily')?r.score:null,$('eTbl'))}
 function home(){state='menu';cup=null;slosh(0);for(const i of['end','pause','hud','foot','help'])$(i).hidden=true;$('menu').hidden=false;$('menu').classList.remove('dim');labels()}
 function labels(){const k=dayKey(),d=ls.get('daily',null);$('dLabel').textContent=dailyOrder(k).name+(d&&d.day===k?` · 今日最佳 ${d.score}`:'');const b=ls.get('best',0);$('sLabel').textContent=b?`最佳 ${b}`:'隨機客人，越來越滿';
   $('bCtl').textContent=set.ctl==='motion'?'操作 搖手機':'操作 手指滑';$('bSens').textContent='搖晃靈敏 '+(set.sens<1?'低':set.sens>1?'高':'中');$('bSnd').textContent='音效 '+(set.snd?'開':'關')}
@@ -307,5 +307,6 @@ let last=performance.now();function loop(now){const dt=Math.max(.001,Math.min(.1
 home();requestAnimationFrame(loop);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

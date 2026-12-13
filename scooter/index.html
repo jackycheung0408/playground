@@ -205,7 +205,7 @@ function finish(){state='end';$('#hud').hidden=true;$('#lamp').hidden=true;const
   if(nw)key?ls.set('sc.daily',{day:playDay,score:s.score}):ls.set('sc.best',s.score);
   $('#rWhy').textContent={car:'撞上汽車了',taxi:'撞上計程車了',truck:'撞上菜車了',bus:'追撞公車了',hole:'摔進坑洞了',cone:'衝進施工區了',cross:'闖紅燈被橫向來車撞了'}[s.by]||'出車禍了';
   $('#rScore').textContent=s.score.toLocaleString();$('#rNew').hidden=!nw;$('#rBest').textContent=(key?'今日挑戰':'無盡騎')+' 最佳 '+Math.max(prev,s.score).toLocaleString();
-  $('#rDist').textContent=s.dist+'m';$('#rNear').textContent=s.near;$('#rRush').textContent=s.rush;$('#rCombo').textContent=s.combo;show('res')}
+  $('#rDist').textContent=s.dist+'m';$('#rNear').textContent=s.near;$('#rRush').textContent=s.rush;$('#rCombo').textContent=s.combo;show('res');window.PGBoard&&PGBoard.submit('scooter',(key)?s.score:null,$('#rBest'))}
 function lamp(cls,t,s,l=9){const e=$('#lamp');e.className=cls;e.hidden=false;$('#lampT').textContent=t;$('#lampS').textContent=s;lampT=l}
 function events(){for(const e of game.ev)switch(e.t){
   case'near':e.sq?sfx.sq():sfx.near();vib(e.sq?[15,30,15]:12);pop((e.sq?'鑽縫！+':'擦身 +')+e.p,e.sq?'#ffc93c':'#fff',e.sq?32:24,PX(game.x,0)+(e.side||0)*50);burst(PX(game.x,0)-e.side*18,PY(.4,0),5,['#ffe6a3','#fff'],120);break;
@@ -251,5 +251,6 @@ $('#bSnd').onclick=()=>{set.snd=!set.snd;ls.set('sc.settings',set);ac();opts();s
 menu();requestAnimationFrame(frame);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

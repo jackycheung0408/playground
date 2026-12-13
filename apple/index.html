@@ -249,7 +249,7 @@ function finish(){
  const tip=r.done?(r.q>=88?'漂亮，整條沒斷。':'整條沒斷！再穩一點拿三星。'):({fast:'太快扯斷了，放慢一點。',slow:'停太久，皮太薄斷了。',off:'偏離刀路，皮削斷了。',bruise:'碰傷的皮比較脆，要繞開。'}[G.state]||'皮斷了。');
  dlg(`<h2>${r.done?'一刀到底！':'皮斷了'}</h2><div class="stars">${star(r.stars)}</div><div class="score">${r.score} <small>分</small>${nb&&r.score?'<span class="nb">新紀錄</span>':''}</div><p>${tip}</p>
  <table class="tbl"><tr><td>果皮長度</td><td>${r.cm} cm</td></tr><tr><td>完整度</td><td>${r.q}%</td></tr><tr><td>${isD?'今日最佳':'這顆最佳'}</td><td>${bs} 分</td></tr></table>
- ${nx&&r.done?'<button class="btn main" data-a="next">下一顆</button><button class="btn" data-a="again">再削一次</button>':'<button class="btn main" data-a="again">再削一次</button>'+(nx?'<button class="btn" data-a="next">下一顆</button>':'')}<button class="btn" data-a="menu">選水果</button>`);mode='res'}
+ ${nx&&r.done?'<button class="btn main" data-a="next">下一顆</button><button class="btn" data-a="again">再削一次</button>':'<button class="btn main" data-a="again">再削一次</button>'+(nx?'<button class="btn" data-a="next">下一顆</button>':'')}<button class="btn" data-a="menu">選水果</button>`);mode='res';window.PGBoard&&PGBoard.submit('apple',(isD)?r.score*10:null,$('dlg').querySelector('.tbl'))}
 function menu(){
  mode='menu';G=null;$('hud').hidden=$('dlg').hidden=true;const m=$('menu'),d=dayKey(),td=daily&&daily.day==d?daily:null;
  m.innerHTML=`<div><a class="back" href="../">← Playground</a><h1>一刀削蘋果</h1><p class="sub">拇指畫圈，皮不能斷。</p>
@@ -287,5 +287,6 @@ function frame(t){
 menu();requestAnimationFrame(frame);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

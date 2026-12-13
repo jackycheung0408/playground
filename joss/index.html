@@ -118,7 +118,7 @@ function end(){const r=g.result(),nb=r.score>best();if(nb)localStorage.setItem('
 <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div>${nb&&r.score>0?'<p><b>新紀錄！</b></p>':''}
 <table class="tbl"><tr><td>放進金爐</td><td>${r.n} 張</td></tr><tr><td>好火時放入</td><td>${r.good} 張</td></tr><tr><td>最長連擊</td><td>${r.best}</td></tr><tr><td>紙灰飛出</td><td>${r.ash} 次</td></tr></table>
 <button class="btn main" id="bAgain">再燒一爐</button><button class="btn" id="bMenu">回選單</button>`);
- $('bAgain').onclick=start;$('bMenu').onclick=menu}
+ $('bAgain').onclick=start;$('bMenu').onclick=menu;window.PGBoard&&PGBoard.submit('joss',r.score,$('bAgain').previousElementSibling)}
 // 畫面
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function drawPaper(x,y,s,p,f,a=1,rot=0){const k=f>=p.need?.42:1-f/p.need*.5;const w=110*p.w*s*(f>=p.need?.82:1),h=140*p.h*s*k;
@@ -171,5 +171,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 menu();requestAnimationFrame(frame);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

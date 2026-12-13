@@ -350,7 +350,7 @@ function hud(){const S=G.S;if(!S)return;
 
 // ================= 回合流程 =================
 function startGame(mode,opt){
-  G.mode=mode;G.counted=false;cancelAI();G.anim=null;G.busy=false;G.remoteAim=null;G.aiAim=null;
+  G.mode=mode;G.counted=false;G.pgPts=0;cancelAI();G.anim=null;G.busy=false;G.remoteAim=null;G.aiAim=null;
   G.rule=opt.rule||G.rule||'8';
   if(mode==='ai'){G.lv=opt.lv;G.ctl=['me','ai'];G.names=['你',`電腦·${P.LV_NAMES[opt.lv]}`];G.breaker=opt.breaker!=null?opt.breaker:0;G.S=P.newGame(rnd(),G.breaker,G.rule)}
   else if(mode==='local'){G.ctl=['me','me'];G.names=['玩家 1','玩家 2'];G.breaker=opt.breaker||0;G.S=P.newGame(rnd(),G.breaker,G.rule)}
@@ -448,12 +448,12 @@ function showEnd(){const S=G.S;if(!S||S.winner==null)return;
   let t,win=false;if(G.mode==='local')t=`${G.names[S.winner]} 贏了`;else{win=G.ctl[S.winner]==='me';t=win?'你贏了！':'你輸了'}
   $('#endT').textContent=t;$('#endR').textContent=S.reason||'';
   const sk=statKey(S.mode,G.lv);
-  if(!G.counted){G.counted=true;if(G.mode==='ai'){const r=stats.ai[sk]||{w:0,l:0};win?r.w++:r.l++;stats.ai[sk]=r;ls.set('pool.stats',stats)}
+  if(!G.counted){G.counted=true;if(G.mode==='ai'){const r=stats.ai[sk]||{w:0,l:0};win?r.w++:r.l++;stats.ai[sk]=r;ls.set('pool.stats',stats);if(win){const dk=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),pd=ls.get('pool.pgday',null),pts=(pd&&pd.day===dk?pd.pts:0)+G.lv+1;ls.set('pool.pgday',{day:dk,pts});G.pgPts=pts}}
     else if(G.mode==='online'){win?stats.online.w++:stats.online.l++;ls.set('pool.stats',stats)}}
   if(S.mode==='141')$('#endR').textContent+=`（${G.names[0]} ${S.score[0]} : ${S.score[1]} ${G.names[1]}）`;
   $('#endS').textContent=G.mode==='ai'?`${P.MODES[S.mode].name}對${P.LV_NAMES[G.lv]}：${(stats.ai[sk]||{}).w||0} 勝 ${(stats.ai[sk]||{}).l||0} 敗`:G.mode==='online'?`線上戰績：${stats.online.w} 勝 ${stats.online.l} 敗`:'';
   $('#again').textContent=G.mode==='online'?(NET.again[NET.seat]?'等對方按再來一局…':'再來一局'):'再來一局';$('#again').disabled=G.mode==='online'&&NET.again[NET.seat];
-  if(win||G.mode==='local')snd('win');$('#end').hidden=false}
+  if(win||G.mode==='local')snd('win');$('#end').hidden=false;window.PGBoard&&PGBoard.submit('pool',G.mode==='ai'&&win&&G.pgPts?G.pgPts:null,$('#endS'))}
 $('#again').onclick=()=>{if(G.mode==='online'){NET.rematch();return}$('#end').hidden=true;G.counted=false;startGame(G.mode,{lv:G.lv,breaker:1-G.breaker,rule:G.S.mode})};
 $('#endQuit').onclick=()=>{$('#end').hidden=true;quit()};
 function quit(){cancelAI();G.anim=null;G.S=null;if(G.mode==='online')NET.leave();G.mode=null;history.replaceState(null,'',location.pathname);show('menu');menu()}
@@ -592,5 +592,6 @@ menu();
 window.PoolApp={G,NET,P,startGame,playerShoot,draw};
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

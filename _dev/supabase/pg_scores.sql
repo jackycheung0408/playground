@@ -1,0 +1,174 @@
+-- Playground 全站共用排行榜（可重複執行）
+-- 一張 pg_scores（每款遊戲 × 每天 × 每台裝置一列，只留最佳）＋ pg_games 設定表（分數範圍、高分好或低分好）。
+-- 前端只能呼叫 pg_submit／pg_board／pg_report；表不可公開讀寫、不回傳 device。
+-- 日期由伺服器用台灣時間決定；限制頻率；擋髒話；不同裝置檢舉 3 次自動隱藏（該裝置在該遊戲的所有列都隱藏）。
+-- has_bad_words 與 gf_daily.sql 共用（內容相同）。
+
+create or replace function public.has_bad_words(t text) returns boolean language sql immutable as $$
+  select coalesce(lower(t),'') ~ '(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)'
+$$;
+
+create table if not exists public.pg_games (
+  game text primary key check (game ~ '^[a-z][a-z0-9_]{1,19}$'),
+  min_score bigint not null default 0,
+  max_score bigint not null,
+  low_better boolean not null default false,   -- true：越低越好（步數、秒數）
+  min_gap_sec int not null default 10          -- 同裝置兩次送分最少間隔（擋連發）
+);
+
+create table if not exists public.pg_scores (
+  id bigint generated always as identity primary key,
+  game text not null references public.pg_games(game) on delete cascade,
+  day date not null,
+  device text not null check (char_length(device) between 8 and 40),
+  name text not null check (char_length(name) between 1 and 12),
+  score bigint not null,
+  extra jsonb check (extra is null or (jsonb_typeof(extra) = 'object' and octet_length(extra::text) <= 400)),  -- 舊榜的附加欄位（魚數、秒數…），榜上原樣回傳
+  reports int not null default 0,
+  hidden boolean not null default false,
+  plays int not null default 1,
+  updated_at timestamptz not null default now(),  -- 拿到這個最佳分的時間（同分先到先贏）
+  last_at timestamptz not null default now(),     -- 最後一次送分（擋連發）
+  unique (game, day, device)
+);
+create index if not exists pg_scores_day on public.pg_scores (game, day, score) where not hidden;
+create index if not exists pg_scores_dev on public.pg_scores (game, device);
+
+create table if not exists public.pg_reports (
+  game text not null,
+  target text not null,   -- 被檢舉的裝置
+  device text not null check (char_length(device) between 8 and 40),
+  created_at timestamptz not null default now(),
+  primary key (game, target, device)
+);
+
+alter table public.pg_games enable row level security;
+alter table public.pg_scores enable row level security;
+alter table public.pg_reports enable row level security;
+revoke all on public.pg_games, public.pg_scores, public.pg_reports from anon, authenticated;
+
+create or replace function public.pg_today() returns date language sql stable as $$
+  select (now() at time zone 'Asia/Taipei')::date
+$$;
+
+-- 送出：回傳 {res:'best'|'kept', rank, total}
+drop function if exists public.pg_submit(text,text,text,int);
+create or replace function public.pg_submit(p_game text, p_device text, p_name text, p_score bigint, p_extra jsonb default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare d date := pg_today(); cfg pg_games; old pg_scores; res text; better boolean;
+begin
+  select * into cfg from pg_games where game = p_game;
+  if not found then raise exception 'bad game'; end if;
+  if char_length(coalesce(p_device,'')) not between 8 and 40 then raise exception 'bad device'; end if;
+  p_name := btrim(coalesce(p_name,''));
+  if p_name = '' or char_length(p_name) > 12 then raise exception 'bad name'; end if;
+  if has_bad_words(p_name) then raise exception 'bad words'; end if;
+  if p_extra is not null and (jsonb_typeof(p_extra) <> 'object' or octet_length(p_extra::text) > 400) then raise exception 'bad extra'; end if;
+  if p_score is null or p_score < cfg.min_score or p_score > cfg.max_score then raise exception 'bad score'; end if;
+  if (select count(*) from pg_scores where last_at > now() - interval '1 minute') >= 120 then raise exception 'busy'; end if;
+  select * into old from pg_scores where game = p_game and day = d and device = p_device;
+  if found then
+    if old.last_at > now() - make_interval(secs => cfg.min_gap_sec) then raise exception 'too fast'; end if;
+    better := case when cfg.low_better then p_score < old.score else p_score > old.score end;
+    if better then
+      update pg_scores set name = p_name, score = p_score, extra = p_extra, plays = plays + 1, updated_at = now(), last_at = now() where id = old.id;
+      res := 'best';
+    else
+      update pg_scores set name = p_name, plays = plays + 1, last_at = now() where id = old.id;
+      res := 'kept';
+    end if;
+  else
+    insert into pg_scores(game, day, device, name, score, extra) values (p_game, d, p_device, p_name, p_score, p_extra);
+    -- 被隱藏過的裝置，新列也隱藏
+    update pg_scores set hidden = true where game = p_game and day = d and device = p_device
+      and exists (select 1 from pg_scores h where h.game = p_game and h.device = p_device and h.hidden);
+    res := 'best';
+  end if;
+  -- 同名字全部更新（總榜顯示最新暱稱）
+  update pg_scores set name = p_name where game = p_game and device = p_device and name <> p_name;
+  return json_build_object('res', res);
+end $$;
+
+-- 排行榜：p_scope = 'day'（今天）、'week'（本週，週一起）或 'all'（每台裝置歷史最佳）；前 30 名＋我的名次＋總人數；不回傳 device
+create or replace function public.pg_board(p_game text, p_device text, p_scope text default 'day')
+returns json language plpgsql stable security definer set search_path = public as $$
+declare lb boolean; r json;
+begin
+  select low_better into lb from pg_games where game = p_game;
+  if not found then raise exception 'bad game'; end if;
+  with base as (
+    select distinct on (device) device, name, score, extra, updated_at
+    from pg_scores
+    where game = p_game and not hidden and (p_scope = 'all' or (p_scope = 'week' and day >= date_trunc('week', pg_today())::date) or day = pg_today())
+    order by device, case when lb then score else -score end, updated_at
+  ), t as (
+    select md5(p_game || device) as k, name, score, extra, device = p_device as me,
+           rank() over (order by case when lb then score else -score end, updated_at) as rk
+    from base
+  )
+  select json_build_object(
+    'day', pg_today(), 'scope', p_scope, 'low', lb,
+    'top', coalesce((select json_agg(coalesce(x.extra, '{}'::jsonb) || jsonb_build_object('k', x.k, 'name', x.name, 'score', x.score, 'me', x.me, 'rk', x.rk) order by x.rk) from t x where x.rk <= 30), '[]'::json),
+    'mine', (select coalesce(x.extra, '{}'::jsonb) || jsonb_build_object('k', x.k, 'name', x.name, 'score', x.score, 'me', x.me, 'rk', x.rk) from t x where x.me limit 1),
+    'total', (select count(*) from t),
+    'yesterday', (select coalesce(y.extra, '{}'::jsonb) || jsonb_build_object('name', y.name, 'score', y.score) from pg_scores y
+                  where y.game = p_game and y.day = pg_today() - 1 and not y.hidden order by case when lb then y.score else -y.score end, y.updated_at limit 1)
+  ) into r;
+  return r;
+end $$;
+
+-- 檢舉：p_key 是 pg_board 回的 k（md5(game||device)）；每台裝置算一次，3 台檢舉就把那台裝置在這款遊戲的成績全部隱藏
+create or replace function public.pg_report(p_game text, p_key text, p_device text) returns void
+language plpgsql security definer set search_path = public as $$
+declare tgt text; n int;
+begin
+  if char_length(coalesce(p_device,'')) not between 8 and 40 then return; end if;
+  select device into tgt from pg_scores where game = p_game and md5(p_game || device) = p_key limit 1;
+  if tgt is null or tgt = p_device then return; end if;
+  insert into pg_reports(game, target, device) values (p_game, tgt, p_device) on conflict do nothing;
+  if found then
+    select count(*) into n from pg_reports where game = p_game and target = tgt;
+    update pg_scores set reports = n, hidden = hidden or n >= 3 where game = p_game and device = tgt;
+  end if;
+end $$;
+
+revoke all on function public.pg_submit(text,text,text,bigint,jsonb), public.pg_board(text,text,text), public.pg_report(text,text,text) from public;
+grant execute on function public.pg_submit(text,text,text,bigint,jsonb), public.pg_board(text,text,text), public.pg_report(text,text,text) to anon, authenticated;
+
+-- 每款遊戲的設定（上限＝測試／機器人跑出的最高分再留餘裕；改這裡後重跑本檔即可）
+insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec) values
+  ('pool',     0,    500, false, 20),   -- 今天打贏電腦：每勝 (難度+1) 分，累計
+  ('balloon',  0,  10000, false, 10),   -- 今日挑戰命中率 ×100（萬分比）
+  ('unbox',    0,   3000, false, 10),
+  ('metro',    0,   3000, false, 10),
+  ('scrape',   0,    100, false, 10),
+  ('shrimp',   0,  20000, false, 10),
+  ('scooter',  0, 200000, false, 10),
+  ('shake',    0,   3000, false, 10),
+  ('apple',    0,  20000, false, 10),   -- 分數×10（原本有一位小數）
+
+  ('trash',    0,  20000, false, 10),
+  ('wash',     0,  39999, false, 10),   -- 星數×10000 −（秒數×10）
+  ('film',     0,    100, false, 10),
+  ('ring',     0,   1000, false, 10),
+  ('pancake',  0,  20000, false, 10),
+  ('ear',      0,   5000, false, 10),
+  ('mosquito', 0,  20000, false, 10),
+  ('price',    0,    500, false, 10),
+  ('wire',     1,    500, true,  10),   -- 步數，越少越好
+  ('joss',     0,  20000, false, 10),
+  -- 原本有自己榜的遊戲（上限沿用舊 SQL 的 check）
+  ('pore',      0,     6000, false, 10),
+  ('bento',   100,     3000, false, 10),
+  ('goldfish',  0,    60000, false, 10),
+  ('boba', -200000, 50000000, false, 10),  -- 一季資產；榜用 week／all
+  ('chunlian',  0,      400, false, 10),
+  ('zombie',    0, 50000000, false, 10),  -- 無盡模式，只看 all
+  ('golf',  10001,   109999, true,  10),  -- 桿數×10000＋秒數
+  ('claw',      0, 10000000000, false, 10),  -- 總資產，只看 all
+  ('dishes',    0,    60000, false, 10),
+  ('scratch',   0,   300000, false, 10),
+  ('onestroke', 5000, 3600000, true, 10), -- 毫秒，越少越好
+  ('eggcake',   0,    60000, false, 10)
+on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
+  low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

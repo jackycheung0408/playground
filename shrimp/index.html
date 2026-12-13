@@ -231,7 +231,7 @@ function start(m){mode=m;day=dayKey(Date.now());game=new Game(m==='daily'?'shrim
 const rank=s=>s>=2400?'剝蝦達人':s>=1600?'海鮮攤頭手':s>=900?'熱炒店老手':s>=350?'有在練的':'被蝦剝的人';
 function finish(){const r=game.summary(),b=ls.get('best',0);sfx.over();vib([40,60,80]);let nw=r.score>b;if(nw)ls.set('best',r.score);
  let bt='歷史最佳 '+Math.max(b,r.score);if(mode==='daily'){const d=ls.get('daily',null),o=d&&d.day===day?d.score:-1;if(r.score>o)ls.set('daily',{day,score:r.score});bt=`今天最佳 ${Math.max(o,r.score)} · `+bt}
- $('rMode').textContent=mode==='daily'?`${day} 這盤蝦`:'隨便剝';$('rRank').textContent=rank(r.score);$('rScore').textContent=r.score;$('rNew').textContent=nw?'新紀錄':'';$('rN').textContent=r.n;$('rP').textContent=r.perfect;$('rC').textContent=r.combo;$('rBest').textContent=bt;$('bShare').textContent='分享成績';show('end')}
+ $('rMode').textContent=mode==='daily'?`${day} 這盤蝦`:'隨便剝';$('rRank').textContent=rank(r.score);$('rScore').textContent=r.score;$('rNew').textContent=nw?'新紀錄':'';$('rN').textContent=r.n;$('rP').textContent=r.perfect;$('rC').textContent=r.combo;$('rBest').textContent=bt;$('bShare').textContent='分享成績';show('end');window.PGBoard&&PGBoard.submit('shrimp',(mode==='daily')?r.score:null,$('rBest'))}
 $('bDaily').onclick=()=>start('daily');$('bFree').onclick=()=>start('free');$('bAgain').onclick=$('bRe').onclick=()=>start(mode);$('bHome').onclick=$('bQuit').onclick=()=>{fx=[];show('menu')};$('bPause').onclick=()=>show('pause');$('bResume').onclick=()=>{ac();show('play')};
 $('bShare').onclick=async()=>{const r=game.summary(),t=`🦐 剝蝦達人 ${mode==='daily'?day:''}\n${r.score} 分 · 剝 ${r.n} 隻 · 完美 ${r.perfect}`,url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);$('bShare').textContent='已複製'}}catch(e){if(e.name!=='AbortError')$('bShare').textContent='分享失敗'}};
 function labels(){document.querySelectorAll('.tSnd').forEach(b=>{b.textContent='音效'+(settings.snd?'：開':'：關');b.classList.toggle('off',!settings.snd)});document.querySelectorAll('.tVib').forEach(b=>{b.hidden=!navigator.vibrate;b.textContent='震動'+(settings.vib?'：開':'：關');b.classList.toggle('off',!settings.vib)});ls.set('settings',settings)}
@@ -240,5 +240,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 fit();labels();show('menu');requestAnimationFrame(loop);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

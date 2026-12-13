@@ -84,6 +84,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
 .chars button{font-size:26px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
+<script src="../pg-board.js"></script>
 </head>
 <body>
 <canvas id="cv" aria-label="迷你高爾夫球場：按住往後拉，放開擊球"></canvas>
@@ -640,7 +641,8 @@ homeInfo();
 
 /* ---------- 每日排行榜（Supabase，只走 golf_submit／golf_board／golf_report） ---------- */
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
 function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
 const myNick=()=>ls.get('pg.nick','')||'';

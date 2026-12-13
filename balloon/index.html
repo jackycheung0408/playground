@@ -239,7 +239,7 @@ function finish(){state='res';$('#hud').hidden=true;const s=game.summary(),own=l
   else{const old=ls.get('best',0);isNew=s.pts>old;if(isNew)ls.set('best',s.pts);$('#rT').textContent='時間到';$('#rBig').innerHTML=`${s.pts} <small>張票</small>`;note.textContent=`命中率 ${accText(s.hits,s.shots)} · ${isNew?'新紀錄！':'最佳 '+old+' 張'}`}
   const pz=$('#rPrize');if(d){const first=!own[d.id];own[d.id]=(own[d.id]||0)+1;ls.set('dolls',own);const nx=BL.TIERS[tierOf(s.pts)];pz.innerHTML=svg(d.id)+`<div><span>${s.pts} 張票換到${TIER_NAME[d.t]}</span><b>${d.n}</b>${first?'<em class="tag" style="font-style:normal">新娃娃</em>':`<span>第 ${own[d.id]} 隻</span>`}${nx?`<br><span>${nx} 張票換${TIER_NAME[d.t+1]}</span>`:''}</div>`}
   else pz.innerHTML=`<div><b>這次沒換到娃娃</b><span>${BL.TIERS[0]} 張票就能換第一隻。</span></div>`;
-  $('#bShare').hidden=false;show('res');sfx.end(!!d);vib(d?[30,40,60]:30)}
+  window.PGBoard&&PGBoard.submit('balloon',(mode==='daily'&&qualified({...s,day})&&s.shots)?s.hits/s.shots*10000:null,$('#rNote'));$('#bShare').hidden=false;show('res');sfx.end(!!d);vib(d?[30,40,60]:30)}
 const todayBest=()=>{const b=ls.get('daily',null);return b&&b.day===dayKey()?b:null};
 function menu(){state='menu';game=null;$('#hud').hidden=true;$('#banner').textContent='';const b=todayBest(),own=ls.get('dolls',{}),best=ls.get('best',0);
   $('#dLabel').textContent=b?`今天最佳 ${accText(b.hits,b.shots)}（${b.hits}／${b.shots}）`:`同一面牆，比命中率 · 至少 ${BL.MIN} 發`;$('#fLabel').textContent=best?`最佳 ${best} 張票`:'隨機的牆，換娃娃';
@@ -259,5 +259,6 @@ $('#bShare').onclick=async()=>{const r=lastRes,txt=(r.mode==='daily'?`夜市射�
 addEventListener('resize',resize);resize();menu();requestAnimationFrame(loop);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

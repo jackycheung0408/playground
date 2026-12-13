@@ -307,7 +307,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) save(
 
 /* ---------- 今日排行榜（Supabase，只走 sc_submit／sc_board／sc_report） ---------- */
 const SB = 'https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn, body) {
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn, body){
   const r = await fetch(SB + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null } catch (e) { } if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status)); return j;
 }

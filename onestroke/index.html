@@ -49,6 +49,7 @@ input{font:inherit;padding:10px;border-radius:12px;border:0;width:100%;backgroun
 #toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 14px;border-radius:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s}
 #toast.on{opacity:1}
 </style>
+<script src="../pg-board.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -183,7 +184,8 @@ function showBest(){const b=ls.get('os.daily',null);$('#myBest').textContent=b&&
 
 // 排行榜（Supabase RPC，台灣時間每日）
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
 function errMsg(e){const m=String(e&&e.message||e);if(/bad words|bad name/.test(m))return '這個名字不能用，換一個';if(/too fast|busy/.test(m))return '送太快了，等一下再試';return '排行榜暫時連不上'}
 function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
 const myNick=()=>ls.get('pg.nick','')||'';

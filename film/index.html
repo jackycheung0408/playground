@@ -331,7 +331,7 @@ function result(){mode='res';const r=g.result,bad=r.stars===0;face($('rFace'),cu
  $('rStats').innerHTML=[['氣泡 '+(r.left?r.left+' 顆':'零！'),r.bubble,45],['對齊 '+(r.err<.01?'完美':'偏了 '+r.err.toFixed(1)),r.align,25],['灰塵 '+(r.dust?r.dust+' 處':'零'),r.clean,20],['手腳 '+Math.round(r.t)+' 秒',r.speed,10]].map(([a,b,c])=>`<div><span>${a}</span><b>${b} / ${c}</b></div>`).join('');
  let prevBest,n;if(cur.day){prevBest=daily&&daily.day===cur.day?daily.score:0;if(r.total>prevBest){daily={day:cur.day,score:r.total};ls.set('fm.daily',daily)}n='再挑戰一次'}
  else{prevBest=best[cur.i]?best[cur.i].score:0;if(r.total>prevBest){best[cur.i]={score:r.total,stars:r.stars};ls.set('fm.best',best)}if(!bad&&cur.i+2>open&&cur.i<LEVELS.length-1){open=cur.i+2;ls.set('fm.open',open)}n=bad?'再貼一次':cur.i<LEVELS.length-1?'下一位客人':'挑戰今日手機'}
- $('rBest').textContent=r.total>prevBest?'新紀錄！':`最佳 ${prevBest} 分`;$('rNext').textContent=n;$('rAgain').textContent='再貼一次';$('rShare').textContent='分享';$('bot').hidden=$('hud').hidden=true;$('oRes').hidden=false;
+ $('rBest').textContent=r.total>prevBest?'新紀錄！':`最佳 ${prevBest} 分`;$('rNext').textContent=n;$('rAgain').textContent='再貼一次';$('rShare').textContent='分享';$('bot').hidden=$('hud').hidden=true;$('oRes').hidden=false;window.PGBoard&&PGBoard.submit('film',(cur.day)?r.total:null,$('rStats'));
  V.y=Math.min(V.y,60)}
 $('rNext').onclick=()=>{if(cur.day)return startDaily();if(g.result.stars===0)return startLv(cur.i);cur.i<LEVELS.length-1?startLv(cur.i+1):startDaily()};
 const again=()=>cur.day?startDaily():startLv(cur.i);$('rAgain').onclick=again;$('rMenu').onclick=menu;
@@ -347,5 +347,6 @@ window.__fm={get g(){return g},get V(){return V}};
 size();menu();size();V.y=56;requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

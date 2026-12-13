@@ -1,0 +1,200 @@
+/* Playground 全站共用排行榜（pg_scores）。遊戲用法：
+ *   <script src="../pg-board.js" defer></script>
+ *   結算時：PGBoard.submit('metro', 分數, 結算畫面裡某個元素)   → 在該元素後面插一塊「全球榜」：自動上傳＋看榜按鈕
+ *   只想開榜：PGBoard.open('metro')
+ * 新遊戲：在下面 GAMES 加一筆，並在 _dev/supabase/pg_scores.sql 的 pg_games 加上下限（套 SQL 要先問使用者）。
+ * 暱稱／裝置：localStorage pg.nick／pg.dev（全站共用）。名字一律用 textContent 顯示。 */
+(function (root) {
+  'use strict';
+  const SB = 'https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
+  const pts = s => s.toLocaleString() + ' 分';
+  const GAMES = {
+    pool: { n: '撞球間', f: s => s + ' 勝分', what: '今天打贏電腦的累計分（入門每勝 2 分…職業 6 分）' },
+    balloon: { n: '夜市射氣球', f: s => (s / 100).toFixed(1) + '%', what: '今日挑戰命中率' },
+    unbox: { n: '拆快遞箱', f: pts, what: '今日包裹' },
+    metro: { n: '捷運擠車廂', f: pts, what: '今日班車' },
+    scrape: { n: '黏地板除膠', f: pts, what: '今日地板' },
+    shrimp: { n: '剝蝦達人', f: pts, what: '今日這盤蝦' },
+    scooter: { n: '騎車鑽車陣', f: pts, what: '今日挑戰' },
+    shake: { n: '珍奶搖搖杯', f: pts, what: '今日訂單' },
+    apple: { n: '一刀削蘋果', f: s => (s / 10) + ' 分', what: '今日水果' },
+    trash: { n: '追垃圾車', f: pts, what: '今日挑戰' },
+    wash: { n: '高壓洗騎樓', f: s => s ? '★'.repeat(Math.floor(s / 10000)) + ' ' + ((9999 - s % 10000) / 10).toFixed(1) + ' 秒' : '—', what: '今日騎樓（星數優先，再比秒數）' },
+    film: { n: '貼膜師傅', f: pts, what: '今日手機' },
+    ring: { n: '夜市套圈圈', f: pts, what: '今日攤位' },
+    pancake: { n: '蔥抓餅快手', f: pts, what: '今日挑戰' },
+    ear: { n: '掏耳朵小舖', f: pts, what: '今日客人' },
+    mosquito: { n: '半夜打蚊子', f: pts, what: '今日這晚' },
+    price: { n: '猜多少錢', f: pts, what: '今日 5 題（只算第一次）' },
+    wire: { n: '解耳機線', f: s => s + ' 步', what: '今日的線（步數越少越好）' },
+    joss: { n: '燒金紙', f: pts, what: '燒一爐' },
+    // 原本有自己榜的遊戲：畫面沿用各自的榜，靠下面 legacy() 轉接到 pg_scores
+    pore: { n: '毛孔小診所', f: pts, what: '今日病人' }, bento: { n: '今日便當', f: pts, what: '今日便當' },
+    goldfish: { n: '夜市撈撈樂', f: pts, what: '今日挑戰' }, boba: { n: '手搖大亨', f: s => '$' + s.toLocaleString(), what: '一季資產' },
+    chunlian: { n: '春聯小舖', f: pts, what: '今日春聯' }, zombie: { n: '跳跳殭屍攻菜園', f: pts, what: '無盡模式' },
+    golf: { n: '糖果高爾夫', f: s => Math.floor(s / 10000) + ' 桿 ' + (s % 10000) + ' 秒', what: '今日球洞' },
+    claw: { n: '夾娃娃機台主', f: s => '$' + s.toLocaleString(), what: '總資產' }, dishes: { n: '洗碗槽大作戰', f: pts, what: '今日挑戰' },
+    scratch: { n: '刮刮樂老闆', f: pts, what: '今日挑戰' }, onestroke: { n: '一筆畫台灣', f: s => (s / 1000).toFixed(1) + ' 秒', what: '今日一筆畫' },
+    eggcake: { n: '跳房子雞蛋糕', f: pts, what: '今日挑戰' }
+  };
+  // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
+  const LEGACY = {
+    pore: { g: 'pore' }, bento: { g: 'bento' }, gf: { g: 'goldfish' }, boba: { g: 'boba', s: 'p_asset' },
+    cl: { g: 'chunlian' }, zb: { g: 'zombie', scope: 'all' }, cw: { g: 'claw', s: 'p_assets', scope: 'all' },
+    golf: { g: 'golf', c: b => b.p_strokes * 10000 + Math.min(9999, b.p_sec) }, dish: { g: 'dishes' },
+    sc: { g: 'scratch' }, stroke: { g: 'onestroke', s: 'p_ms' }, egg: { g: 'eggcake' }
+  };
+
+  const ls = {
+    get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+    set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }
+  };
+  function devId() {
+    let d = ls.get('pg.dev');
+    if (!d || d.length < 8) { d = (root.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 32); ls.set('pg.dev', d) }
+    return d;
+  }
+  const myNick = () => { const v = ls.get('pg.nick'); if (!v) return ''; try { const j = JSON.parse(v); return typeof j === 'string' ? j : '' } catch (e) { return v } };   // 各遊戲用 JSON 存
+  const setNick = n => ls.set('pg.nick', JSON.stringify(n));
+  const badNick = n => !n || n.length > 12 || /(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)/i.test(n);
+
+  const api = {
+    fetch: (...a) => root.fetch(...a),
+    async rpc(fn, body) {
+      const r = await api.fetch(SB + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) { let m = ''; try { m = (await r.json()).message || '' } catch (e) {} throw new Error(m || 'http ' + r.status) }
+      return r.status === 204 ? null : r.json();
+    }
+  };
+  const ERR = { 'bad words': '暱稱有不雅字，換一個', 'bad name': '暱稱要 1～12 字', 'bad score': '這個分數不合理，沒上傳', 'busy': '排行榜有點忙，等一下再試', 'too fast': '送太快了，等幾秒' };
+  const errText = e => ERR[e && e.message] || '連不上排行榜，等一下再試';
+
+  /* ---------- 舊榜轉接：遊戲裡 rpc('gf_submit'…) 換成 PGBoard.legacy('gf_submit', body)，回傳舊格式 ---------- */
+  async function legacy(fn, body) {
+    const m = /^([a-z]+)_(submit|board|report)$/.exec(fn), L = m && LEGACY[m[1]];
+    if (!L) throw new Error('bad game');
+    body = body || {};
+    if (m[2] === 'submit') {
+      const extra = {}; for (const k in body) if (k !== 'p_device' && k !== 'p_name') extra[k.slice(2)] = body[k];
+      const score = L.c ? L.c(body) : body[L.s || 'p_score'];
+      const r = await api.rpc('pg_submit', { p_game: L.g, p_device: body.p_device, p_name: body.p_name, p_score: Math.round(score), p_extra: extra });
+      return r && r.res;
+    }
+    if (m[2] === 'report') return api.rpc('pg_report', { p_game: L.g, p_key: String(body.p_id), p_device: body.p_device });
+    const d = await api.rpc('pg_board', { p_game: L.g, p_device: body.p_device, p_scope: L.scope || body.p_scope || 'day' });
+    const fix = r => r && Object.assign(r, { id: r.k });   // 舊畫面用 r.id 檢舉
+    (d.top || []).forEach(fix); fix(d.mine);
+    return d;
+  }
+
+  /* ---------- 樣式（只注入一次；用 pgb- 前綴，不碰遊戲本身） ---------- */
+  function css() {
+    if (typeof document === 'undefined' || document.getElementById('pgb-css')) return;
+    const s = document.createElement('style'); s.id = 'pgb-css';
+    s.textContent = `
+.pgb-box{margin:10px auto;max-width:340px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.92);color:#2a2320;font:600 14px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.pgb-box .pgb-st{min-height:20px}.pgb-box .pgb-row{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.pgb-btn{appearance:none;border:0;border-radius:999px;padding:8px 14px;font:700 14px system-ui,-apple-system,"PingFang TC",sans-serif;background:#2a2320;color:#fff;cursor:pointer;min-height:36px}
+.pgb-btn.pgb-l{background:#eee6dc;color:#2a2320}
+.pgb-in{border:1px solid #c9bcae;border-radius:10px;padding:7px 10px;font:600 16px system-ui,sans-serif;width:9em;max-width:60%}
+#pgb-ov{position:fixed;inset:0;z-index:99999;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2a2320}
+#pgb-ov .pgb-card{background:#fffaf3;border-radius:18px;width:100%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#pgb-ov h3{margin:0;padding:14px 16px 4px;font-size:18px}#pgb-ov .pgb-sub{padding:0 16px;color:#7a6a5c;font-size:13px}
+#pgb-ov .pgb-tabs{display:flex;gap:6px;padding:10px 16px}#pgb-ov .pgb-tabs button{flex:1}
+#pgb-ov .pgb-tabs .on{background:#2a2320;color:#fff}#pgb-ov .pgb-tabs button:not(.on){background:#eee6dc;color:#2a2320}
+#pgb-ov ol{list-style:none;margin:0;padding:0 10px 6px;overflow:auto;flex:1}
+#pgb-ov li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px}
+#pgb-ov li:nth-child(odd){background:rgba(0,0,0,.035)}#pgb-ov li.me{background:#ffe7a8}
+#pgb-ov .pgb-rk{width:2.2em;text-align:right;font-weight:800;color:#7a6a5c}
+#pgb-ov .pgb-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#pgb-ov .pgb-sc{font-weight:800;font-variant-numeric:tabular-nums}
+#pgb-ov .pgb-rp{border:0;background:none;color:#b0a090;font-size:12px;padding:4px;cursor:pointer}
+#pgb-ov .pgb-msg{padding:14px;text-align:center;color:#7a6a5c}
+#pgb-ov .pgb-foot{display:flex;gap:6px;padding:10px 16px 14px;align-items:center;justify-content:space-between;border-top:1px solid #eee2d4;font-size:13px;color:#7a6a5c}`;
+    document.head.appendChild(s);
+  }
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e };
+
+  /* ---------- 送分 ---------- */
+  const pend = {};   // game → {score, box}
+  function submit(game, score, anchor) {
+    const g = GAMES[game]; if (!g) return;
+    let box = anchor && anchor.parentNode && anchor.parentNode.querySelector(':scope > .pgb-box');
+    if (score == null || !Number.isFinite(score)) { if (box) box.remove(); delete pend[game]; return }   // 這局不上榜（例如自由模式）
+    score = Math.round(score);
+    css();
+    if (!box && anchor) { box = el('div', 'pgb-box'); anchor.insertAdjacentElement('afterend', box) }
+    if (box) box.replaceChildren(el('div', 'pgb-st', '全球榜：上傳中…'));
+    pend[game] = { score, box };
+    if (!myNick()) return askNick(game);
+    send(game);
+  }
+  function status(game, text, withNick) {
+    const p = pend[game]; if (!p || !p.box) return;
+    const row = el('div', 'pgb-row'), b = el('button', 'pgb-btn', '看全球榜');
+    b.type = 'button'; b.onclick = () => open(game); row.append(b);
+    if (withNick) { const c = el('button', 'pgb-btn pgb-l', '改暱稱'); c.type = 'button'; c.onclick = () => askNick(game, true); row.append(c) }
+    p.box.replaceChildren(el('div', 'pgb-st', text), row);
+  }
+  function askNick(game, again) {
+    const p = pend[game]; if (!p || !p.box) return;
+    const inp = el('input', 'pgb-in'); inp.maxLength = 12; inp.placeholder = '暱稱（12 字內）'; inp.value = myNick();
+    const ok = el('button', 'pgb-btn', again ? '確定' : '上傳'); ok.type = 'button';
+    const skip = el('button', 'pgb-btn pgb-l', '不用'); skip.type = 'button';
+    const st = el('div', 'pgb-st', again ? '換一個暱稱' : '取個暱稱，上全球排行榜');
+    const go = () => { const n = inp.value.trim(); if (badNick(n)) { st.textContent = n ? '暱稱有不雅字或太長，換一個' : '先打個暱稱'; return } setNick(n); p.box.replaceChildren(el('div', 'pgb-st', '全球榜：上傳中…')); send(game) };
+    ok.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go() };
+    skip.onclick = () => status(game, '這次不上傳');
+    const row = el('div', 'pgb-row'); row.append(inp, ok, skip);
+    p.box.replaceChildren(st, row);
+  }
+  async function send(game, retry) {
+    const p = pend[game]; if (!p) return;
+    try {
+      const r = await api.rpc('pg_submit', { p_game: game, p_device: devId(), p_name: myNick(), p_score: p.score });
+      let rank = '';
+      try { const b = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: 'day' }); if (b && b.mine) rank = `今天第 ${b.mine.rk} 名／${b.total} 人` } catch (e) {}
+      status(game, (r && r.res === 'best' ? '已上傳！' : '已上傳（今天最佳沒變）') + (rank ? ' ' + rank : ''), true);
+    } catch (e) {
+      if (e.message === 'too fast' && !retry) { status(game, '等幾秒再上傳…'); setTimeout(() => send(game, true), 11000); return }
+      if (e.message === 'bad words' || e.message === 'bad name') return askNick(game, true);
+      status(game, errText(e));
+    }
+  }
+
+  /* ---------- 看榜 ---------- */
+  async function open(game, scope) {
+    const g = GAMES[game]; if (!g) return;
+    css(); scope = scope || 'day';
+    let ov = document.getElementById('pgb-ov'); if (ov) ov.remove();
+    ov = el('div'); ov.id = 'pgb-ov'; ov.setAttribute('role', 'dialog');
+    const card = el('div', 'pgb-card'), list = el('ol');
+    const tabs = el('div', 'pgb-tabs'), tD = el('button', 'pgb-btn' + (scope === 'day' ? ' on' : ''), '今日'), tA = el('button', 'pgb-btn' + (scope === 'all' ? ' on' : ''), '歷史最佳');
+    tD.onclick = () => open(game, 'day'); tA.onclick = () => open(game, 'all'); tabs.append(tD, tA);
+    const foot = el('div', 'pgb-foot'), who = el('span', '', myNick() ? '你的暱稱：' + myNick() : '還沒取暱稱'), x = el('button', 'pgb-btn', '關閉');
+    x.onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove() };
+    foot.append(who, x);
+    card.append(el('h3', '', '🏆 ' + g.n + ' 全球榜'), el('div', 'pgb-sub', g.what), tabs, list, foot);
+    ov.append(card); document.body.append(ov);
+    list.append(el('li', 'pgb-msg', '載入中…'));
+    let d;
+    try { d = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: scope }) }
+    catch (e) { list.replaceChildren(el('li', 'pgb-msg', errText(e))); return }
+    list.replaceChildren();
+    if (!d.top.length) list.append(el('li', 'pgb-msg', scope === 'day' ? '今天還沒有人上榜，搶頭香！' : '還沒有人上榜'));
+    const row = r => {
+      const li = el('li', r.me ? 'me' : ''); li.append(el('span', 'pgb-rk', r.rk), el('span', 'pgb-nm', r.name), el('span', 'pgb-sc', g.f(r.score)));
+      if (!r.me) {
+        const b = el('button', 'pgb-rp', '檢舉'); b.type = 'button'; b.title = '檢舉不雅暱稱或作弊';
+        b.onclick = async () => { if (!confirm(`檢舉「${r.name}」？3 人檢舉就會隱藏。`)) return; b.disabled = true; try { await api.rpc('pg_report', { p_game: game, p_key: r.k, p_device: devId() }); b.textContent = '已檢舉' } catch (e) { b.textContent = '失敗' } };
+        li.append(b);
+      }
+      return li;
+    };
+    d.top.forEach(r => list.append(row(r)));
+    if (d.mine && d.mine.rk > 30) { list.append(el('li', 'pgb-msg', '⋯')); list.append(row(d.mine)) }
+    list.append(el('li', 'pgb-msg', `共 ${d.total} 人`));
+  }
+
+  root.PGBoard = { submit, open, legacy, GAMES, api, devId, myNick, _badNick: badNick };
+})(typeof window !== 'undefined' ? window : globalThis);

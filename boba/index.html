@@ -239,6 +239,7 @@ input[type=text]{border:2px solid var(--ol);box-shadow:inset 2px 2px 0 #f2c6a8}
 #title canvas{width:150px;height:170px}
 b,strong,h2,h3{font-weight:400}
 </style>
+<script src="../pg-board.js"></script>
 </head>
 <body>
 <div id="app">
@@ -1001,7 +1002,8 @@ function helpHtml(){return`<h2>怎麼玩</h2>
 
 // ───────── 線上排行榜（只有一季模式） ─────────
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
+async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null}
 function devId(){let d=localStorage.getItem('pg.dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pg.dev',d)}return d}
 async function submitScore(btn){
@@ -1020,7 +1022,7 @@ async function openBoard(scope='week'){
     $('#lbBody').innerHTML=(r.top.length?`<ol>${r.top.map(row).join('')}</ol>`:'<p class="mute">還沒有人上榜，第一名就是你！</p>')+(r.mine&&!r.top.some(x=>x.me)?`<p class="small">你的名次：</p><ol>${row(r.mine)}</ol>`:'')+`<p class="small mute">共 ${r.total} 人</p>`};
   d.addEventListener('click',async e=>{const s=e.target.closest('[data-s]');if(s){draw(s.dataset.s);return}
     if(e.target.closest('[data-x]')){close();return}
-    const rp=e.target.closest('[data-rep]');if(rp){if(!confirm('檢舉這個名字？3 人檢舉就會隱藏。'))return;rp.disabled=true;try{await rpc('boba_report',{p_id:+rp.dataset.rep,p_device:devId()});rp.textContent='已檢舉'}catch(err){rp.textContent='失敗'}}});
+    const rp=e.target.closest('[data-rep]');if(rp){if(!confirm('檢舉這個名字？3 人檢舉就會隱藏。'))return;rp.disabled=true;try{await rpc('boba_report',{p_id:rp.dataset.rep,p_device:devId()});rp.textContent='已檢舉'}catch(err){rp.textContent='失敗'}}});
   draw(scope);
 }
 

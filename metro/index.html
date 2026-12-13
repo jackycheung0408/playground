@@ -173,7 +173,7 @@ function finish(){const s=g.summary(),D=LS.get('daily',null),old=mode==='daily'?
  $('eTitle').textContent=s.rate<40?'還很空耶':s.rate<65?'有位子坐':s.rate<85?'尖峰時段':s.rate<100?'擠成沙丁魚':'門關得上是奇蹟';
  $('eScore').textContent=s.score;$('eBest').innerHTML=nw?'<span class="new">新紀錄！</span>':(mode==='daily'?'今日最佳 ':'最高紀錄 ')+old;
  $('eRows').innerHTML=`<tr><td>上車 ${s.n} 人</td><td>+${s.pts}</td></tr><tr><td>乘載率 ${s.rate}%</td><td>+${s.bonus}</td></tr>`+(s.clamped?`<tr class="bad"><td>夾到 ${s.clamped} 人</td><td>−${s.clamped*MT.PEN}</td></tr>`:'<tr><td>沒夾到人</td><td>👍</td></tr>');
- $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');if(nw&&s.score){sfx.win();buzz([30,40,30])}
+ $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');window.PGBoard&&PGBoard.submit('metro',(mode==='daily')?s.score:null,$('eBest'));if(nw&&s.score){sfx.win();buzz([30,40,30])}
  shareTxt=`捷運擠車廂 ${mode==='daily'?g.day+' 今日班車':'隨機班車'}\n🚃 ${s.score} 分｜${s.n} 人｜乘載率 ${s.rate}%${s.clamped?'｜夾到 '+s.clamped+' 人':''}`}
 let shareTxt='';
 $('bDaily').onclick=()=>start('daily');$('bFree').onclick=()=>start('free');$('bAgain').onclick=()=>start(mode);$('bHome').onclick=$('bQuit').onclick=menu;
@@ -259,5 +259,6 @@ function draw(now){const d=X.d||1;X.setTransform(d,0,0,d,0,0);X.fillStyle='#2340
 size();menu();requestAnimationFrame(tick);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

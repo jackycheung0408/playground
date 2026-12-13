@@ -297,10 +297,11 @@ function finish(){const g=game,s=g.score,ok=g.done,got=g.e.items.filter(i=>i.st=
   else{const d=ls.get('er.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('er.daily',d)}}
   const st=!ok?0:g.hurts===0?3:g.comfort>=60?2:1;
   card(`<h2>${ok?pick(['好舒服～','聽得好清楚！','整個世界都亮了']):g.c.n+'痛到跑走了'}</h2><div class="hero"><canvas id="hf" width="224" height="224"></canvas></div><p class="ct" style="font-size:26px;color:#8a5a00;letter-spacing:4px">${'★'.repeat(st)+'☆'.repeat(3-st)}</p><div class="big">${tot}</div><p class="ct">${mode==='free'?`服務 ${served} 位客人`:`挖出 ${got.length} / ${g.e.items.length}`}${ok?`・舒服度 ${Math.round(g.comfort)}`:''}${best&&tot&&!more?'・<b>新紀錄！</b>':''}</p><div class="won">${got.map(i=>`<span><canvas data-i="${i.id}"></canvas>${news.has(i.id)?'<em>新</em>':''}</span>`).join('')}</div><button class="btn main" id="a">${more?'下一位客人':'再掏一次'}</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="h">${more?'打烊':'回首頁'}</button></div>`);
-  icons();faceIcon(ov.querySelector('#hf'),g.c,ok?'calm':'ow');on('#a',()=>{if(more){lv++;begin(makeEar(rs(),lv,g.e.ci),Math.min(100,g.comfort+35))}else start(mode)});on('#h',home);on('#d',()=>share(tot,g,st))}
+  icons();faceIcon(ov.querySelector('#hf'),g.c,ok?'calm':'ow');window.PGBoard&&PGBoard.submit('ear',(mode==='daily')?s:null,ov.querySelector('.big'));on('#a',()=>{if(more){lv++;begin(makeEar(rs(),lv,g.e.ci),Math.min(100,g.comfort+35))}else start(mode)});on('#h',home);on('#d',()=>share(tot,g,st))}
 async function share(n,g,st){const t=`掏耳朵小舖${mode==='daily'?' '+day:''}\n${mode==='daily'?g.c.n+' '+'👂'.repeat(Math.max(1,st)):'服務 '+served+' 位客人'}\n${n} 分`,url='https://jackycheung0408.github.io/playground/ear/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
 home();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>

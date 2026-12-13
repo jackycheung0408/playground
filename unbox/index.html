@@ -222,7 +222,7 @@ function reveal(t){if(stage!=='wrap')return;const full=wrap.done,score=wrap.scor
   const me=gen;setTimeout(()=>{if(me!==gen)return;const v=$('#rev');v.style.setProperty('--rc',RC[it.r]);v.dataset.r=it.r;$('#rArt').innerHTML=svgOf(it);$('#rTag').textContent=RAR[it.r];$('#rNew').hidden=!res.isNew;$('#rName').textContent=it.name;$('#rDesc').textContent=it.desc;
     $('#rScore').hidden=!box.daily;if(dd)$('#rScore').textContent=`${score.toLocaleString()} 分`+(nb?'　今日新紀錄':`　今日最佳 ${dd.score.toLocaleString()}`);
     $('#rStat').textContent=(fresh?(res.n>1?`第 ${res.n} 個 · `:''):'今天已收過這個 · ')+(full?'全破 · ':'')+`最長連捏 ${wrap.best}`+(rec?'（新紀錄）':'')+` · 圖鑑 ${have()}／${ITEMS.length}`;
-    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日包裹';v.hidden=false;snd.win(it.r)},calm?60:210)}
+    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日包裹';v.hidden=false;window.PGBoard&&PGBoard.submit('unbox',box.daily?score:null,$('#rScore'));snd.win(it.r)},calm?60:210)}
 $('#bRip').onclick=()=>{ac();reveal(now())};
 $('#bAgain').onclick=()=>{ac();newBox(false)};$('#bRevD').onclick=()=>{ac();newBox(true)};
 $('#bDaily').onclick=()=>{ac();newBox(!box.daily)};
@@ -268,5 +268,6 @@ function frame(t){requestAnimationFrame(frame);if(!$('#rev').hidden||!$('#book')
 layout();newBox(false);requestAnimationFrame(frame);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-board.js" defer></script>
 </body>
 </html>
