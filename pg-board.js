@@ -39,6 +39,7 @@
     breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
     crossing: { n: '紅綠燈過馬路', f: s => s.toLocaleString() + ' 公尺', what: '今日挑戰' },
+    yuelao: { n: '拜月老求籤', f: s => s + ' 擲', what: '今日連三聖筊（擲越少越好）' },
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },

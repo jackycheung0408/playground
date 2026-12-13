@@ -1,0 +1,17 @@
+{
+  "name": "拜月老求籤",
+  "short_name": "拜月老",
+  "description": "往上滑或甩手機擲筊，連三聖筊才能抽籤，自創感情籤詩附白話解。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3a0f0f",
+  "theme_color": "#3a0f0f",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

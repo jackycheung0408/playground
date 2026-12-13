@@ -45,6 +45,7 @@
 | `zongzi/` | 綁粽子 | `zongzi/_dev/`（先讀 `zongzi/_dev/CLAUDE.md`） |
 | `breakfast/` | 早餐店老闆娘 | `breakfast/_dev/`（先讀 `breakfast/_dev/CLAUDE.md`；排行榜 bf_daily 已套用，pg-board 上線後改接） |
 | `crossing/` | 紅綠燈過馬路 | `crossing/_dev/`（先讀 `crossing/_dev/CLAUDE.md`；排行榜待接 pg-board.js） |
+| `yuelao/` | 拜月老求籤 | `yuelao/_dev/`（先讀 `yuelao/_dev/CLAUDE.md`） |
 | `redpacket/` | 搶紅包 | `redpacket/_dev/`（先讀 `redpacket/_dev/CLAUDE.md`） |
 | `stirfry/` | 熱炒店喊菜 | `stirfry/_dev/`（先讀 `stirfry/_dev/CLAUDE.md`；pg_games 待套用） |
 | `pachi/` | 夜市彈珠台 | `pachi/_dev/`（先讀 `pachi/_dev/CLAUDE.md`） |
@@ -102,6 +103,7 @@
 - 綁粽子：`node zongzi/_dev/test.mjs`
 - 早餐店老闆娘：`node breakfast/_dev/test.mjs`
 - 紅綠燈過馬路：`node crossing/_dev/test.mjs`
+- 拜月老求籤：`node yuelao/_dev/test.mjs`
 - 搶紅包：`node redpacket/_dev/test.mjs`
 - 熱炒店喊菜：`node stirfry/_dev/test.mjs`
 - 夜市彈珠台：`node pachi/_dev/test.mjs`
