@@ -44,5 +44,6 @@ echo "$changed" | grep -q '^zongzi/' && { node zongzi/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^breakfast/' && { node breakfast/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^crossing/' && { node crossing/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^redpacket/' && { node redpacket/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^stirfry/' && { node stirfry/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^pg-board.js\|^_dev/' && { node _dev/pg-board-test.mjs || fail=1; }
 exit $fail

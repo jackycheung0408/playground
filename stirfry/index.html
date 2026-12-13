@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>熱炒店喊菜</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a1410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="熱炒喊菜">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="熱炒店晚上客滿！客人一桌桌點菜，簡稱、改口一大堆，聽一次記下來喊給廚房，再把出菜口的菜端到對的桌，上錯就被念。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1410;--paper:#fff6e6;--ink:#2b1a12;--red:#e8452c;--gold:#ffc93c;--green:#4cd07d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.45 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:14px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:17px}
+.btn.main{background:linear-gradient(180deg,#ff7a52,#d8361c);color:#fff;font-weight:900;box-shadow:0 4px 0 #8c1f0c}
+.btn.main:active{transform:translateY(2px);box-shadow:0 2px 0 #8c1f0c}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,#5a2a1c,#2a1410 70%)}
+#title h1{margin:0;font-size:40px;font-weight:900;letter-spacing:2px}
+#title .wok{font-size:64px;line-height:1}
+#title .sub{color:#f2cdb8;font-size:15px;margin:0 0 6px}
+#title .menu{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+#title .best{color:#f6dccb;font-size:14px;min-height:20px}
+#title .tog{display:flex;gap:8px}#title .tog .btn{font-size:14px;padding:10px}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2cdb8;font-size:14px;text-decoration:none}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
+#hud{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+#hud .m{font-size:24px;color:var(--gold)}#hud small{font-size:13px;color:#f2cdb8;font-weight:700}
+#pause{font-size:13px;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px}
+#tbls{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px;min-height:0}
+.tb{position:relative;border-radius:18px;background:#4a2418;border:3px solid #6b3523;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;overflow:hidden}
+.tb .no{position:absolute;top:4px;left:8px;font-weight:900;font-size:15px;color:#f2cdb8}
+.tb .ic{font-size:30px;line-height:1.1}
+.tb .tx{font-size:14px;font-weight:700;text-align:center}
+.tb .bar{position:absolute;left:0;bottom:0;height:6px;background:var(--green)}
+.tb.call{border-color:var(--gold);animation:pulse 1s infinite}
+.tb.wait{border-color:#b8704f}
+.tb.empty{opacity:.55}
+.tb.hot{outline:3px dashed #fff}
+.tb.flash{background:#a3241a}.tb.good{background:#2f7a45}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,201,60,.35)}}
+#passW{background:#1a0c08;border-radius:16px;padding:6px 8px;min-height:72px}
+#passW .lb{font-size:12px;color:#c9a08c;display:flex;justify-content:space-between;align-items:center}
+#toss{font-size:12px;background:#5a2a1c;border-radius:8px;padding:2px 10px}
+#pass{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;min-height:40px}
+.dish{background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 10px;font-weight:900;font-size:15px;box-shadow:0 3px 0 #b58f6c}
+.dish.sel{background:var(--gold);transform:translateY(-3px)}
+#cook{font-size:12px;color:#c9a08c;min-height:16px}
+#hint{text-align:center;font-size:13px;color:#f2cdb8;min-height:18px}
+#ord{position:fixed;inset:0;background:rgba(20,8,4,.82);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 10px max(12px,env(safe-area-inset-bottom));z-index:5}
+#bub{background:var(--paper);color:var(--ink);border-radius:22px;padding:16px;font-size:22px;font-weight:900;line-height:1.5;margin-bottom:auto;margin-top:max(60px,12dvh);position:relative}
+#bub .who{font-size:14px;color:#8b5a3c}
+#bub .tm{height:6px;background:#e8452c;border-radius:3px;margin-top:10px}
+#bub small{display:block;font-size:12px;color:#8b5a3c;font-weight:700}
+#pick{background:var(--paper);color:var(--ink);border-radius:22px;padding:12px}
+#pick h3{margin:0 0 6px;font-size:17px}
+#tk{min-height:34px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#tk span{background:#ffe1a0;border-radius:10px;padding:4px 10px;font-weight:900}
+#tk em{color:#a07a62;font-size:14px}
+#mn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#mn button{background:#f3dcc0;border-radius:12px;padding:10px 2px;font-weight:900;font-size:15px;color:var(--ink)}
+#mn button.on{background:var(--red);color:#fff}
+#pick .row{display:flex;gap:8px;margin-top:8px}#pick .row .btn{background:#ead3bb;color:var(--ink)}#pick .row .btn.main{color:#fff;background:linear-gradient(180deg,#ff7a52,#d8361c)}
+.modal{position:fixed;inset:0;background:rgba(20,8,4,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:18px;width:100%;max-width:400px;max-height:88dvh;overflow:auto}
+.card h2{margin:0 0 8px;font-size:22px;text-align:center}
+.card p{margin:6px 0;font-size:14px}
+.card .big{font-size:44px;font-weight:900;text-align:center;margin:4px 0}
+.card .btn{background:#f0dcc6;margin-top:8px}.card .btn.main{color:#fff;background:linear-gradient(180deg,#ff7a52,#d8361c)}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:10px 16px;border-radius:14px;font-weight:900;max-width:90%;text-align:center;pointer-events:none;transition:opacity .3s;z-index:8}
+</style>
+<script src="../pg-board.js" defer></script>
+</head>
+<body>
+<section id="title">
+  <a class="home" href="../">← Playground</a>
+  <div class="wok">🥘</div>
+  <h1>熱炒店喊菜</h1>
+  <p class="sub">客人一桌桌點菜，簡稱、改口一大堆<br>聽一次記下來、喊給廚房、端到對的桌</p>
+  <div class="best" id="tBest"></div>
+  <div class="menu">
+    <button class="btn main" id="bDaily">今日挑戰</button>
+    <button class="btn" id="bFree">練習一晚</button>
+    <button class="btn" id="bBoard">今日排行榜</button>
+    <div class="tog"><button class="btn" id="tSnd"></button><button class="btn" id="tVib"></button></div>
+  </div>
+</section>
+<section id="game" hidden>
+  <div id="hud"><div><span class="m" id="hM">$0</span> <small id="hS"></small></div><div><small id="hT"></small> <button id="pause">暫停</button></div></div>
+  <div id="tbls"></div>
+  <div id="passW"><div class="lb"><span>出菜口（點菜→點桌子）</span><button id="toss" hidden>倒掉</button></div><div id="pass"></div><div id="cook"></div></div>
+  <div id="hint">🙋 亮黃框的桌子在叫你，點它聽點菜</div>
+</section>
+<div id="ord" hidden>
+  <div id="bub"></div>
+  <div id="pick" hidden><h3 id="pkT"></h3><div id="tk"></div><div id="mn"></div><div class="row"><button class="btn" id="bLater">等等再點</button><button class="btn main" id="bShout">喊出去！</button></div></div>
+</div>
+<div id="toast" style="opacity:0"></div>
+<div class="modal" id="mOver" hidden><div class="card" id="overCard"></div></div>
+<div class="modal" id="mPause" hidden><div class="card"><h2>暫停</h2><button class="btn main" id="bResume">繼續</button><button class="btn" id="bQuit">打烊不做了</button></div></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

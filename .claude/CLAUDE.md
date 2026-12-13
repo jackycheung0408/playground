@@ -46,6 +46,7 @@
 | `breakfast/` | 早餐店老闆娘 | `breakfast/_dev/`（先讀 `breakfast/_dev/CLAUDE.md`；排行榜 bf_daily 已套用，pg-board 上線後改接） |
 | `crossing/` | 紅綠燈過馬路 | `crossing/_dev/`（先讀 `crossing/_dev/CLAUDE.md`；排行榜待接 pg-board.js） |
 | `redpacket/` | 搶紅包 | `redpacket/_dev/`（先讀 `redpacket/_dev/CLAUDE.md`） |
+| `stirfry/` | 熱炒店喊菜 | `stirfry/_dev/`（先讀 `stirfry/_dev/CLAUDE.md`；pg_games 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -100,3 +101,4 @@
 - 早餐店老闆娘：`node breakfast/_dev/test.mjs`
 - 紅綠燈過馬路：`node crossing/_dev/test.mjs`
 - 搶紅包：`node redpacket/_dev/test.mjs`
+- 熱炒店喊菜：`node stirfry/_dev/test.mjs`
