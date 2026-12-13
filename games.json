@@ -822,5 +822,25 @@
   ],
   "daily": "今天這批客人",
   "image": "covers/breakfast.webp"
+ },
+ {
+  "id": "crossing",
+  "name": "紅綠燈過馬路",
+  "line": "按住走放開停閃車",
+  "code": "WALK",
+  "tag": "反應 · 無盡 · 每日挑戰",
+  "cat": "小遊戲",
+  "color": "crossing",
+  "href": "crossing/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "小綠人倒數中！按住走、放開停，閃過左轉車、搶黃燈機車、外送員和推車阿伯，一個路口接一個路口，比誰走得遠。",
+  "chips": [
+   "單指",
+   "無盡",
+   "每日挑戰"
+  ],
+  "daily": "今天同一組路口",
+  "image": "covers/crossing.webp"
  }
 ]

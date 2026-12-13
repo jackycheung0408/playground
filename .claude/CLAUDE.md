@@ -44,6 +44,7 @@
 | `eggcake/` | 跳房子雞蛋糕 | `eggcake/_dev/`（先讀 `eggcake/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `zongzi/` | 綁粽子 | `zongzi/_dev/`（先讀 `zongzi/_dev/CLAUDE.md`） |
 | `breakfast/` | 早餐店老闆娘 | `breakfast/_dev/`（先讀 `breakfast/_dev/CLAUDE.md`；排行榜 bf_daily 已套用，pg-board 上線後改接） |
+| `crossing/` | 紅綠燈過馬路 | `crossing/_dev/`（先讀 `crossing/_dev/CLAUDE.md`；排行榜待接 pg-board.js） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -95,3 +96,4 @@
 - 一筆畫台灣：`node onestroke/_dev/test.mjs`
 - 綁粽子：`node zongzi/_dev/test.mjs`
 - 早餐店老闆娘：`node breakfast/_dev/test.mjs`
+- 紅綠燈過馬路：`node crossing/_dev/test.mjs`

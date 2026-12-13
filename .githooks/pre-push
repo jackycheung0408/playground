@@ -42,4 +42,5 @@ echo "$changed" | grep -q '^onestroke/' && { node onestroke/_dev/test.mjs || fai
 echo "$changed" | grep -q '^eggcake/' && { node eggcake/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^zongzi/' && { node zongzi/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^breakfast/' && { node breakfast/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^crossing/' && { node crossing/_dev/test.mjs || fail=1; }
 exit $fail
