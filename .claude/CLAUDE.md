@@ -39,6 +39,7 @@
 | `claw/` | 夾娃娃機台主 | `claw/_dev/`（先讀 `claw/_dev/CLAUDE.md`） |
 | `joss/` | 燒金紙 | `joss/_dev/`（先讀 `joss/_dev/CLAUDE.md`） |
 | `dishes/` | 洗碗槽大作戰 | `dishes/_dev/`（先讀 `dishes/_dev/CLAUDE.md`） |
+| `scratch/` | 刮刮樂老闆 | `scratch/_dev/`（先讀 `scratch/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -85,3 +86,4 @@
 - 夾娃娃機台主：`node claw/_dev/test.mjs`
 - 洗碗槽大作戰：`node dishes/_dev/test.mjs`
 - 燒金紙：`node joss/_dev/test.mjs`
+- 刮刮樂老闆：`node scratch/_dev/test.mjs`

@@ -720,5 +720,26 @@
    "線上排行"
   ],
   "image": "covers/dishes.webp"
+ },
+ {
+  "id": "scratch",
+  "name": "刮刮樂老闆",
+  "line": "幫客人刮彩券開店",
+  "code": "LUCKY",
+  "tag": "經營 · 療癒 · 每日挑戰",
+  "cat": "小遊戲",
+  "color": "scratch",
+  "href": "scratch/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "開一間彩券行：進自創刮刮樂、用手指幫客人刮開銀漆，開出大獎人氣暴增，賺錢升級店面。全部是遊戲幣。",
+  "chips": [
+   "無限經營",
+   "單手",
+   "7 天挑戰",
+   "排行榜"
+  ],
+  "daily": "今天 7 天挑戰",
+  "image": "covers/scratch.webp"
  }
 ]
