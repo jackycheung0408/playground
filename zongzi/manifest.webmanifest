@@ -1,0 +1,17 @@
+{
+  "name": "綁粽子",
+  "short_name": "綁粽子",
+  "description": "折粽葉、放料、包好、拉緊棉繩，綁得漂亮一串掛起來。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#24442a",
+  "theme_color": "#24442a",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

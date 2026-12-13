@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>綁粽子</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#24442a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="綁粽子">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="折粽葉、放糯米和餡料、包起來、拉緊棉繩打結。綁得越漂亮越不會散，一串十顆掛起來比分數。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#24442a;--paper:#fbf5e6;--ink:#2b2a22;--mut:#6f6a58;--leaf:#3f8a3a;--acc:#d9532b;--gold:#f2c14e;--ok:#2f8f4e;--bad:#c94040}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+#hud{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 6px;color:#fff}
+#hud .t{flex:1;font-weight:900;font-size:17px;line-height:1.2}#hud .t small{display:block;font-size:12px;opacity:.8;font-weight:700}
+.ib{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.15);font-size:19px;font-weight:900}
+#stage{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tip{position:absolute;left:12px;right:12px;top:6px;text-align:center;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 2px #0006;pointer-events:none}
+#pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-weight:900;font-size:30px;color:#fff;text-shadow:0 2px 6px #0008;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#ctl{padding:8px 12px 6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:76px}
+.big{flex:1;max-width:420px;height:62px;border-radius:18px;background:var(--gold);color:#3a2a00;font-weight:900;font-size:20px;box-shadow:0 4px 0 #b98a1c}
+.big:active,.big.on{transform:translateY(3px);box-shadow:0 1px 0 #b98a1c}
+.ing{width:calc(25% - 6px);max-width:96px;height:58px;border-radius:14px;background:var(--paper);font-weight:800;font-size:14px;line-height:1.1;box-shadow:0 3px 0 #c9bc98}
+.ing b{display:block;font-size:20px}.ing.on{background:#ffe08a;transform:translateY(2px);box-shadow:0 1px 0 #c9bc98}
+.sm{height:58px;padding:0 18px;border-radius:14px;background:var(--acc);color:#fff;font-weight:900}
+#rope{height:96px;padding-bottom:env(safe-area-inset-bottom);flex:none}
+#rope canvas{width:100%;height:96px;display:block}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.card{background:var(--paper);border-radius:22px;padding:20px 18px;width:100%;max-width:400px;max-height:92dvh;overflow:auto;text-align:center}
+.card h1{margin:0 0 4px;font-size:30px;font-weight:900}.card h2{margin:4px 0 8px;font-size:22px}
+.card p{margin:6px 0;color:var(--mut)}
+.row{display:flex;gap:10px;margin:12px 0}.row button{flex:1}
+.pick{border-radius:16px;padding:12px 8px;background:#fff;box-shadow:0 3px 0 #d8cca8;font-weight:900;font-size:18px}
+.pick small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.lnk{background:none;color:var(--acc);font-weight:800;padding:8px}
+ol.board{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:15px}
+ol.board li{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #e6dcc2}
+ol.board li.me{background:#fff1c2}ol.board .rk{width:28px;font-weight:900}ol.board .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.board .rp{font-size:12px;color:var(--mut);background:none;padding:2px 4px}
+.msg{flex:1;text-align:center;color:var(--mut)}
+input[type=text]{font:inherit;padding:8px;border-radius:10px;border:2px solid #d8cca8;width:100%;margin:6px 0}
+.gr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;margin:8px auto;max-width:260px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="hud"><button class="ib" id="bHome" aria-label="選單">☰</button><div class="t" id="title">綁粽子<small id="sub"></small></div><button class="ib" id="bBoard" aria-label="排行榜">🏆</button></div>
+<div id="stage"><canvas id="cv"></canvas><div id="tip"></div><div id="pop"></div></div>
+<div id="ctl"></div>
+<div id="rope"><canvas id="rc"></canvas></div>
+
+<div class="ov" id="ovHome"><div class="card">
+ <h1>🎋 綁粽子</h1>
+ <p>折葉、放料、包好、綁緊。<br>綁得漂亮才不會散，一串 10 顆比總分。</p>
+ <div class="row"><button class="pick" data-st="south">南部粽<small>花生・栗子・水煮</small></button><button class="pick" data-st="north">北部粽<small>蝦米・油蔥・炒米蒸</small></button></div>
+ <p id="best"></p>
+ <button class="lnk" id="bHow">怎麼玩</button><button class="lnk" id="bBoard2">排行榜</button>
+</div></div>
+<div class="ov" id="ovHow" hidden><div class="card" style="text-align:left">
+ <h2>怎麼玩</h2>
+ <p>① <b>捲葉</b>：按住捲成漏斗，指針到綠區放手。太久葉子會裂。</p>
+ <p>② <b>糯米</b>：按住倒米，到虛線放手。</p>
+ <p>③ <b>餡料</b>：照上面的單子點 5 樣，南北不一樣，點錯扣分。</p>
+ <p>④ <b>再鋪米</b>：蓋過餡料到上虛線。</p>
+ <p>⑤ <b>蓋葉</b>：葉子晃到正中間點一下。</p>
+ <p>⑥ <b>繞繩</b>：手指繞著粽子畫圈，繞 3 圈剛好。</p>
+ <p>⑦ <b>拉緊</b>：按住拉，到綠區放手，太大力繩子會斷。</p>
+ <p>55 分以上才掛得上去，不然會散掉。</p>
+ <div class="row"><button class="big" id="bHowOk">知道了</button></div>
+</div></div>
+<div class="ov" id="ovEnd" hidden><div class="card">
+ <h2 id="endT"></h2><canvas id="endC" width="360" height="110" style="width:100%;height:110px"></canvas>
+ <p id="endP"></p>
+ <ol class="board" id="sendBox"></ol>
+ <div class="row"><button class="big" id="bAgain">再綁一串</button></div>
+ <button class="lnk" id="bEndHome">換口味</button><button class="lnk" id="bBoard3">排行榜</button>
+</div></div>
+<div class="ov" id="ovBoard" hidden><div class="card">
+ <h2>🏆 一串總分排行</h2><ol class="board" id="board"></ol>
+ <div class="row"><button class="big" id="bBoardOk">關閉</button></div>
+</div></div>
+
+<script id="core">
+// 規則：純函式，不碰畫面、不用亂數
+const ING={peanut:['🥜','花生'],chest:['🌰','栗子'],yolk:['🟠','鹹蛋黃'],mush:['🍄','香菇'],pork:['🥩','滷肉'],shrimp:['🦐','蝦米'],shallot:['🧅','油蔥酥'],bean:['🫘','綠豆']};
+const STYLES={south:{name:'南部粽',fill:['peanut','chest','yolk','mush','pork']},north:{name:'北部粽',fill:['yolk','mush','pork','shrimp','shallot']}};
+const TRAY=['peanut','chest','yolk','mush','pork','shrimp','shallot','bean'];
+const PER=10;
+const T={fold:.66,rice1:.42,rice2:.86,tie:.78};
+const W={fold:.15,rice1:.1,fill:.2,rice2:.1,wrap:.15,loops:.1,tie:.2};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// 離目標 tol 內滿分，之後線性掉到 0（再 3 倍 tol）
+function band(x,ideal,tol){const d=Math.max(0,Math.abs(x-ideal)-tol);return Math.round(100*clamp(1-d/(tol*3),0,1))}
+function sFold(c){return c>=1?0:band(c,T.fold,.04)}
+function sRice1(v){return v>=1?0:band(v,T.rice1,.04)}
+function sRice2(v){return v>=1?0:band(v,T.rice2,.035)}
+function sFill(style,picked){const want=STYLES[style].fill;let ok=0,bad=0;for(const p of new Set(picked))want.includes(p)?ok++:bad++;return clamp(Math.round(ok*20-bad*25),0,100)}
+function sWrap(off){return band(Math.abs(off),0,.07)}
+function sLoops(n){n=Math.floor(n);return n===3?100:n===4?85:(n===2||n===5)?60:n<=0?0:30}
+function sTie(t){return t>=1?0:band(t,T.tie,.045)}
+function total(p){let s=0;for(const k in W)s+=W[k]*p[k];return Math.round(s)}
+function grade(s){return s>=92?['完美',3]:s>=78?['漂亮',2]:s>=55?['還行',1]:['散掉了',0]}
+function hangs(s){return s>=55}
+function ropeScore(list){return list.reduce((a,s)=>a+(hangs(s)?s:0),0)}
+</script>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d'),rc=$('#rc'),rx=rc.getContext('2d');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let G=null,S=null,W0=0,H0=0,DPR=1;
+// ---------- 聲音 ----------
+let AC=null;function snd(f,d=.08,type='sine',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch{}}
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch{}};
+// ---------- 版面 ----------
+function fit(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W0=r.width;H0=r.height;cv.width=W0*DPR;cv.height=H0*DPR;const q=rc.getBoundingClientRect();rc.width=q.width*DPR;rc.height=q.height*DPR;drawRope()}
+addEventListener('resize',fit);
+// 粽子幾何：漏斗三角，尖在下
+function geo(){const s=Math.min(W0*.8,H0*.62,340),cxp=W0/2,top=H0*.52-s*.42;return{s,cx:cxp,top,bot:top+s*.85,half:s*.42}}
+// ---------- 流程 ----------
+const STEPS=['fold','rice1','fill','rice2','wrap','loops','tie'];
+const TIPS={fold:'按住捲葉，指針到綠區放手',rice1:'按住倒糯米，到下虛線放手',fill:'照單子點 5 樣餡料',rice2:'按住再鋪米，到上虛線放手',wrap:'葉子晃到正中間時點「蓋」',loops:'手指繞著粽子畫圈，繞 3 圈',tie:'按住拉緊棉繩，綠區放手'};
+function startRope(style){G={style,list:[],stars:0};ls.set('zz.style',style);$('#ovHome').hidden=true;$('#ovEnd').hidden=true;newZong()}
+function newZong(){S={step:0,v:0,hold:false,parts:{},picked:[],ang:0,loops:0,last:null,flap:0,t0:performance.now(),done:false};setStep()}
+function setStep(){const k=STEPS[S.step];S.v=0;S.hold=false;$('#tip').textContent=TIPS[k];hud();const c=$('#ctl');c.innerHTML='';
+ if(k==='fill'){for(const id of TRAY){const b=document.createElement('button');b.className='ing';b.innerHTML=`<b>${ING[id][0]}</b>${ING[id][1]}`;b.onclick=()=>{const i=S.picked.indexOf(id);if(i>=0)S.picked.splice(i,1);else if(S.picked.length<5){S.picked.push(id);snd(500+S.picked.length*80)}b.classList.toggle('on',S.picked.includes(id));ok.disabled=S.picked.length<5};c.append(b)}
+  const ok=document.createElement('button');ok.className='big';ok.textContent='放好了';ok.disabled=true;ok.onclick=()=>finish(sFill(G.style,S.picked));c.append(ok);return}
+ if(k==='wrap'){const b=bigBtn('蓋！');b.onclick=()=>{finish(sWrap(S.flap),S.flap)};return}
+ if(k==='loops'){const b=bigBtn('繞好了');b.disabled=true;S.loopBtn=b;b.onclick=()=>finish(sLoops(S.loops));return}
+ const b=bigBtn(k==='fold'?'按住捲葉':k==='tie'?'按住拉緊':'按住倒米');
+ const down=e=>{e.preventDefault();if(S.done)return;S.hold=true;b.classList.add('on')},up=e=>{if(!S.hold)return;S.hold=false;b.classList.remove('on');release()};
+ b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)}
+function bigBtn(t){const b=document.createElement('button');b.className='big';b.textContent=t;$('#ctl').append(b);return b}
+function release(){const k=STEPS[S.step],f={fold:sFold,rice1:sRice1,rice2:sRice2,tie:sTie}[k];finish(f(S.v),S.v)}
+function finish(score,val){const k=STEPS[S.step];S.parts[k]=score;if(val!=null)S['val_'+k]=val;
+ pop(score>=90?'剛好！':score>=60?'不錯':score>0?'差一點':k==='tie'?'繩子斷了！':k==='fold'?'葉子裂了！':'糟糕',score>=60?'#fff':'#ffb0a0');snd(score>=90?880:score>=60?660:220,.12,score>0?'sine':'square');if(score>=90)buzz(15);
+ S.step++;$('#ctl').innerHTML='';if(S.step>=STEPS.length){setTimeout(endZong,500)}else setTimeout(setStep,380)}
+function endZong(){const s=total(S.parts),[g]=grade(s);S.done=true;S.score=s;G.list.push(s);if(hangs(s)){snd(523,.1);setTimeout(()=>snd(784,.15),110)}else{snd(180,.3,'sawtooth',.08);buzz([30,40,30])}
+ $('#tip').textContent=`${g}　${s} 分`+(hangs(s)?'　掛上去！':'　米撒了一地…');pop(g+' '+s,hangs(s)?'#ffe08a':'#ffb0a0');drawRope();hud();
+ const c=$('#ctl');c.innerHTML='';const b=bigBtn(G.list.length>=PER?'看這串成績':'下一顆');b.onclick=()=>G.list.length>=PER?endRope():newZong()}
+function hud(){if(!G)return;$('#sub').textContent=`${STYLES[G.style].name}・第 ${Math.min(G.list.length+(S&&!S.done?1:0),PER)}/${PER} 顆・${ropeScore(G.list)} 分`}
+let popT=0;function pop(t,c){const p=$('#pop');p.textContent=t;p.style.color=c||'#fff';p.style.opacity=1;clearTimeout(popT);popT=setTimeout(()=>p.style.opacity=0,800)}
+function endRope(){const sc=ropeScore(G.list),n=G.list.filter(hangs).length,pf=G.list.filter(s=>s>=92).length,best=ls.get('zz.best',0);
+ if(sc>best)ls.set('zz.best',sc);$('#endT').textContent=`這串 ${sc} 分`;$('#endP').textContent=`掛上 ${n}/${PER} 顆・完美 ${pf} 顆`+(sc>best?'・新紀錄！':`・最佳 ${Math.max(sc,best)}`);
+ const ec=$('#endC').getContext('2d');ec.clearRect(0,0,360,110);ropeDraw(ec,360,110,G.list,1);$('#ovEnd').hidden=false;submitBest($('#sendBox'))}
+// ---------- 操作：畫圈 ----------
+cv.addEventListener('pointerdown',e=>{if(S&&STEPS[S.step]==='loops'){S.last=angAt(e);cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!S||STEPS[S.step]!=='loops'||S.last==null)return;const a=angAt(e);let d=a-S.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;S.ang+=Math.abs(d);S.last=a;const L=Math.floor(S.ang/(2*Math.PI));if(L>S.loops){S.loops=L;snd(400+L*90,.08);buzz(10);pop(L+' 圈')}if(S.loopBtn)S.loopBtn.disabled=S.loops<1});
+const endDrag=()=>{if(S)S.last=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function angAt(e){const r=cv.getBoundingClientRect(),g=geo();return Math.atan2(e.clientY-r.top-(g.top+g.s*.4),e.clientX-r.left-g.cx)}
+// ---------- 迴圈 ----------
+const SPD={fold:.5,rice1:.32,rice2:.32,tie:.55};let lastT=0;
+function tick(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+ if(S&&!S.done){const k=STEPS[S.step];if(S.hold&&SPD[k]){S.v+=SPD[k]*dt*(k==='tie'?1+S.v*.8:1);if(S.v>=1.02){S.hold=false;document.querySelector('.big.on')?.classList.remove('on');release()}}
+  if(k==='wrap')S.flap=Math.sin((t-S.t0)/1000*2.6+1)*.9}
+ draw(t);requestAnimationFrame(tick)}
+// ---------- 畫 ----------
+function draw(t){const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W0,H0);if(!S)return;
+ const g=geo(),k=STEPS[S.step]||'end',P=S.parts;
+ // 單子
+ if(G){c.fillStyle='#fbf5e6';c.globalAlpha=.92;rr(c,10,30,W0-20,30,10);c.fill();c.globalAlpha=1;c.fillStyle='#2b2a22';c.font='700 14px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(STYLES[G.style].name+'：'+STYLES[G.style].fill.map(i=>ING[i][1]).join('・'),W0/2,45)}
+ const curl=k==='fold'?S.v:1;
+ if(k==='fold'){drawLeafCurl(c,g,curl);gauge(c,g,S.v,T.fold,.04);return}
+ const tornFold=P.fold===0;
+ drawCone(c,g,tornFold);
+ // 米與餡
+ const r1=S.val_rice1??(k==='rice1'?S.v:0),r2=S.val_rice2??(k==='rice2'?S.v:0);
+ riceFill(c,g,Math.min(r1,1));
+ if(STEPS.indexOf(k)>=3||k==='end'){fillings(c,g,(S.picked.length?S.picked:[]),r1)}
+ else if(k==='fill'){fillings(c,g,S.picked,r1)}
+ if(r2>0)riceFill(c,g,Math.min(r2,1),r1);
+ if(k==='rice1'||k==='rice2'){dash(c,g,k==='rice1'?T.rice1:T.rice2);pour(c,g,S.hold,t)}
+ if(k==='rice1')gauge(c,g,S.v,T.rice1,.04);if(k==='rice2')gauge(c,g,S.v,T.rice2,.035);
+ if(k==='wrap'){flap(c,g,S.flap,.75)}
+ if(STEPS.indexOf(k)>4||k==='end'){flap(c,g,S.val_wrap??0,1,1)}
+ if(k==='loops'||k==='tie'||k==='end'){strings(c,g,S.loops,k==='tie'?S.v:(S.val_tie??0),k==='end'&&P.tie===0)}
+ if(k==='loops'){c.strokeStyle='rgba(255,255,255,.5)';c.setLineDash([6,8]);c.lineWidth=3;c.beginPath();c.arc(g.cx,g.top+g.s*.4,g.s*.62,0,7);c.stroke();c.setLineDash([]);
+  c.fillStyle='#fff';c.font='900 22px "Noto Sans TC",sans-serif';c.fillText(`${S.loops} 圈`,g.cx,g.bot+30);
+  const a=t/500;c.beginPath();c.arc(g.cx+Math.cos(a)*g.s*.62,g.top+g.s*.4+Math.sin(a)*g.s*.62,10,0,7);c.fill()}
+ if(k==='tie')gauge(c,g,S.v,T.tie,.045);
+ if(k==='end'&&!hangs(S.score)){c.fillStyle='#fff';for(let i=0;i<26;i++){const a=i*2.4,d=(i*37%60)+g.s*.35;c.beginPath();c.ellipse(g.cx+Math.cos(a)*d,g.bot+10+Math.abs(Math.sin(a))*30,5,3,a,0,7);c.fill()}}
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function drawLeafCurl(c,g,v){const w=g.half*2*(1.2-Math.min(v,1)*.2),h=g.s*.85,top=g.top;
+ c.save();c.translate(g.cx,top);const pinch=Math.min(v,1);
+ c.fillStyle=v>=1?'#7a6a2a':'#4f9a3f';c.strokeStyle='#2c5e25';c.lineWidth=3;c.beginPath();
+ c.moveTo(-w/2,0);c.quadraticCurveTo(-w/2*(1-pinch*.9),h*.6,0,h*(.4+pinch*.6));c.quadraticCurveTo(w/2*(1-pinch*.9),h*.6,w/2,0);c.quadraticCurveTo(0,-20+pinch*30,-w/2,0);c.fill();c.stroke();
+ c.strokeStyle='#6dba58';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(0,h*(.4+pinch*.6)-6);c.stroke();
+ if(v>=1){c.strokeStyle='#3a2a10';c.lineWidth=3;c.beginPath();c.moveTo(-10,h*.3);c.lineTo(8,h*.5);c.lineTo(-4,h*.7);c.stroke()}c.restore()}
+function drawCone(c,g,torn){c.fillStyle=torn?'#7a6a2a':'#4f9a3f';c.strokeStyle='#2c5e25';c.lineWidth=3;c.beginPath();c.moveTo(g.cx-g.half,g.top);c.lineTo(g.cx+g.half,g.top);c.lineTo(g.cx,g.bot);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='#6dba58';c.lineWidth=2;for(const f of[-.5,0,.5]){c.beginPath();c.moveTo(g.cx+f*g.half,g.top);c.lineTo(g.cx,g.bot-4);c.stroke()}}
+// 由下往上填 lv（0~1 對應高度），from 起點
+function riceFill(c,g,lv,from=0){if(lv<=from)return;c.save();c.beginPath();c.moveTo(g.cx-g.half+6,g.top+4);c.lineTo(g.cx+g.half-6,g.top+4);c.lineTo(g.cx,g.bot-8);c.closePath();c.clip();
+ const h=g.bot-g.top,y1=g.bot-h*lv,y0=g.bot-h*from;c.fillStyle=from?'#fffaf0':'#f6efdc';c.fillRect(g.cx-g.half,y1,g.half*2,y0-y1);
+ c.fillStyle='#e3d6b5';for(let i=0;i<40;i++){const x=g.cx-g.half+((i*53)%100)/100*g.half*2,y=y1+((i*29)%100)/100*(y0-y1);c.fillRect(x,y,3,2)}c.restore()}
+function fillings(c,g,list,lv){const h=g.bot-g.top,y=g.bot-h*Math.max(lv,.2);c.font='26px serif';c.textAlign='center';c.textBaseline='middle';
+ list.forEach((id,i)=>{const n=list.length,w=g.half*2*(1-Math.max(lv,.2))*.8,x=g.cx+(n>1?(i/(n-1)-.5)*w:0);c.fillText(ING[id][0],x,y-8-(i%2)*10)})}
+function dash(c,g,lv){const y=g.bot-(g.bot-g.top)*lv;c.strokeStyle='#fff';c.setLineDash([8,6]);c.lineWidth=2;c.beginPath();c.moveTo(g.cx-g.half-14,y);c.lineTo(g.cx+g.half+14,y);c.stroke();c.setLineDash([])}
+function pour(c,g,on,t){if(!on)return;c.fillStyle='#fffaf0';for(let i=0;i<14;i++){const y=g.top-60+((t/3+i*23)%90);c.fillRect(g.cx-8+(i*7%16),y,3,3)}}
+function flap(c,g,off,a,full){c.save();c.globalAlpha=a;const x=g.cx+off*g.half*1.1,dp=full?g.bot-g.top+4:g.s*.36;c.fillStyle='#5aa648';c.strokeStyle='#2c5e25';c.lineWidth=3;c.beginPath();c.moveTo(x-g.half,g.top);c.lineTo(x+g.half,g.top);c.lineTo(x,g.top+dp);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='#7cc466';c.lineWidth=2;c.beginPath();c.moveTo(x,g.top);c.lineTo(x,g.top+dp-6);c.stroke();c.restore();
+ if(a<1){c.strokeStyle='#ffe08a';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.moveTo(g.cx,g.top-30);c.lineTo(g.cx,g.top+g.s*.4);c.stroke();c.setLineDash([])}}
+function strings(c,g,n,tv,broke){const col=broke?'#c94040':tv>.9?'#ffb0a0':'#fff';c.strokeStyle=col;c.lineWidth=3;const sq=1-Math.min(tv,1)*.12;
+ for(let i=0;i<Math.min(n,7);i++){const y=g.top+g.s*(.15+i*.09);const w=g.half*(1-(y-g.top)/(g.bot-g.top))*sq+6;c.beginPath();c.ellipse(g.cx,y,w,6,0,0,7);c.stroke()}
+ if(n>0){c.beginPath();c.moveTo(g.cx,g.top+g.s*.15);c.lineTo(g.cx+(broke?40:0),g.top-60);c.stroke()}}
+function gauge(c,g,v,ideal,tol){const x=W0-30,y0=g.top,y1=g.bot,h=y1-y0;c.fillStyle='rgba(0,0,0,.3)';rr(c,x-9,y0,18,h,9);c.fill();
+ c.fillStyle='#6fd36a';const a=y1-h*(ideal+tol),b=y1-h*(ideal-tol);c.fillRect(x-9,a,18,b-a);c.fillStyle='#ff7a6a';c.fillRect(x-9,y0,18,4);
+ const yy=y1-h*Math.min(v,1);c.fillStyle='#fff';c.beginPath();c.moveTo(x-16,yy);c.lineTo(x-26,yy-7);c.lineTo(x-26,yy+7);c.fill();c.fillRect(x-9,yy-2,18,4)}
+// ---------- 粽子串 ----------
+function drawRope(){const w=rc.width/DPR,h=rc.height/DPR;rx.setTransform(DPR,0,0,DPR,0,0);rx.clearRect(0,0,w,h);ropeDraw(rx,w,h,G?G.list:[],0)}
+function ropeDraw(c,w,h,list,bg){c.fillStyle=bg?'#24442a':'#1b3320';c.fillRect(0,0,w,h);c.strokeStyle='#d9c79a';c.lineWidth=3;c.beginPath();c.moveTo(6,10);c.lineTo(w-6,10);c.stroke();
+ const step=(w-20)/PER;for(let i=0;i<PER;i++){const x=10+step*(i+.5),s=list[i];
+  if(s==null){c.strokeStyle='rgba(255,255,255,.15)';c.setLineDash([3,4]);c.beginPath();c.moveTo(x,10);c.lineTo(x,36);c.stroke();c.setLineDash([]);continue}
+  if(!hangs(s)){c.fillStyle='#fff8';c.font='12px sans-serif';c.textAlign='center';c.fillText('散',x,48);continue}
+  const z=Math.min(step*.42,22),sw=Math.sin(performance.now()/900+i)*0;c.strokeStyle='#f3ecd8';c.lineWidth=1.5;c.beginPath();c.moveTo(x,10);c.lineTo(x,30);c.stroke();
+  c.fillStyle=s>=92?'#4f9a3f':s>=78?'#5d9a45':'#7d9a4a';c.beginPath();c.moveTo(x-z,30);c.lineTo(x+z,30);c.lineTo(x+sw,30+z*1.6);c.closePath();c.fill();
+  c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.moveTo(x-z*.6,38);c.lineTo(x+z*.6,38);c.stroke();
+  c.fillStyle=s>=92?'#f2c14e':'#fff';c.font='700 11px sans-serif';c.textAlign='center';c.fillText(s,x,30+z*1.6+13)}}
+// ---------- 排行榜：全站共用 pg-board.js（pg_scores）上線後接上 ----------
+// 結算時呼叫 PG.submit('zongzi', 一串總分 0～1000)；排行榜按鈕呼叫 PG.show('zongzi')。
+const PG=window.pgBoard||null;
+function submitBest(el){const b=ls.get('zz.best',0);el.innerHTML='';if(PG&&b){try{PG.submit('zongzi',b,{el})}catch{}}}
+function showBoard(){if(PG){try{PG.show('zongzi');return}catch{}}$('#ovBoard').hidden=false;const b=ls.get('zz.best',0);$('#board').innerHTML=`<li><span class="msg">線上排行榜即將開放。<br>你的最佳一串：${b} 分</span></li>`}
+// ---------- 選單 ----------
+function home(){$('#ovHome').hidden=false;$('#ovEnd').hidden=true;const b=ls.get('zz.best',0);$('#best').textContent=b?`最佳一串 ${b} 分`:'';}
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>startRope(b.dataset.st));
+$('#bHome').onclick=home;$('#bEndHome').onclick=home;$('#bAgain').onclick=()=>startRope(G.style);
+$('#bHow').onclick=()=>$('#ovHow').hidden=false;$('#bHowOk').onclick=()=>{$('#ovHow').hidden=true;ls.set('zz.how',1)};
+for(const id of['#bBoard','#bBoard2','#bBoard3'])$(id).onclick=showBoard;$('#bBoardOk').onclick=()=>$('#ovBoard').hidden=true;
+fit();home();if(!ls.get('zz.how',0))$('#ovHow').hidden=false;requestAnimationFrame(tick);
+window.__zz={get S(){return S},get G(){return G},finish,startRope};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
