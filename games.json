@@ -762,5 +762,26 @@
   ],
   "daily": "今天這張地圖",
   "image": "covers/onestroke.webp"
+ },
+ {
+  "id": "eggcake",
+  "name": "跳房子雞蛋糕",
+  "line": "翻面烤黃跳起接住",
+  "code": "EGG",
+  "tag": "小遊戲 · 單人 · 排行榜",
+  "cat": "小遊戲",
+  "color": "eggcake",
+  "href": "eggcake/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "夜市雞蛋糕烤盤九格：倒麵糊、抓時機翻面烤到金黃，雞蛋糕會從模具跳出來，點一下接進紙袋。太早沒熟、太久會焦，越後面越快。60 秒每日挑戰。",
+  "chips": [
+   "60 秒",
+   "翻面",
+   "接住",
+   "每日挑戰"
+  ],
+  "daily": "今天這一爐",
+  "image": "covers/eggcake.webp"
  }
 ]

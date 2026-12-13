@@ -41,6 +41,7 @@
 | `dishes/` | 洗碗槽大作戰 | `dishes/_dev/`（先讀 `dishes/_dev/CLAUDE.md`） |
 | `scratch/` | 刮刮樂老闆 | `scratch/_dev/`（先讀 `scratch/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `onestroke/` | 一筆畫台灣 | `onestroke/_dev/`（先讀 `onestroke/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
+| `eggcake/` | 跳房子雞蛋糕 | `eggcake/_dev/`（先讀 `eggcake/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -88,4 +89,5 @@
 - 洗碗槽大作戰：`node dishes/_dev/test.mjs`
 - 燒金紙：`node joss/_dev/test.mjs`
 - 刮刮樂老闆：`node scratch/_dev/test.mjs`
+- 跳房子雞蛋糕：`node eggcake/_dev/test.mjs`
 - 一筆畫台灣：`node onestroke/_dev/test.mjs`
