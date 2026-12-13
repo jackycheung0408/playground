@@ -64,4 +64,5 @@ echo "$changed" | grep -q '^snakeevo/' && { node snakeevo/_dev/test.mjs || fail=
 echo "$changed" | grep -q '^go9/' && { node go9/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^sudoku/' && { node sudoku/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^demolish/' && { node demolish/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^drawline/' && { node drawline/_dev/test.mjs || fail=1; }
 exit $fail

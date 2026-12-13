@@ -1241,5 +1241,25 @@
   ],
   "daily": "今天同一棟",
   "image": "covers/demolish.webp"
+ },
+ {
+  "id": "drawline",
+  "name": "畫線物理",
+  "line": "畫線變木條送球進框",
+  "code": "LINE",
+  "tag": "物理 · 解謎 · 每日一關",
+  "cat": "小遊戲",
+  "color": "drawline",
+  "href": "drawline/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "手指畫線，線會掉下來變成真的木條。架在釘子上當斜坡、當橋，讓每顆球滾進籃框；避開尖刺、禁畫區，墨水有限。20 關三星，每日一關比最少筆數。",
+  "chips": [
+   "物理",
+   "解謎",
+   "每日一關"
+  ],
+  "daily": "今天同一關",
+  "image": "covers/drawline.webp"
  }
 ]

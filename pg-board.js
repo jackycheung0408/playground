@@ -50,6 +50,7 @@
     notes: { n: '補習班抄筆記', f: pts, what: '今日這堂課' },
     pigeon: { n: '鴿子餵食廣場', f: s => s + ' 份飼料', what: '今日一題（飼料越少越好）' },
     fryer: { n: '鹽酥雞炸鍋', f: s => '$' + s.toLocaleString(), what: '今日客人' },
+    drawline: { n: '畫線物理', f: s => Math.floor(s / 10000) + ' 筆・墨水 ' + (s % 10000), what: '今日一關（筆數越少越好）' },
     tiltmaze: { n: '重力迷宮', f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' },
     parade: { n: '陣頭護遶境', f: pts, what: '今日關卡' },
     drumfight: { n: '鑼鼓打妖', f: pts, what: '今日廟會' },
