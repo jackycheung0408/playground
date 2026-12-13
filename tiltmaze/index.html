@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>重力迷宮</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#14202e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="重力迷宮">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="轉動手機讓鋼珠滾過迷宮：躲洞、彈簧、磁鐵、開關門、移動平台。12 關越來越刁鑽，每日一關比秒數。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#14202e;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffe08a,#f0a020);color:#3a2400;font-weight:900;box-shadow:0 4px 0 #8a5a10}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#b8cce0;font-size:14px;text-decoration:none;z-index:2}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 15%,#2c4a6a,#14202e 70%)}
+#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffe08a}
+#title p{margin:0;color:#b8cce0;font-size:14px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#d0e0f0}
+.rule b{color:var(--gold)}
+#lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.lv{padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:17px}
+.lv small{display:block;font-size:10px;font-weight:600;color:#b8cce0}
+.lv.done{background:#2f6a4c}.lv[disabled]{opacity:.35}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
+#hud .t{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
+#hud .n{font-size:14px;color:#d0e0f0}
+.sm{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none}
+canvas{display:block;border-radius:10px;touch-action:none}
+#hint{text-align:center;font-size:12px;color:#b8cce0;min-height:16px}
+#end{position:fixed;inset:0;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:3}
+#end .card{background:#22344a;border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:9px}
+#endT{font-size:40px;font-weight:900;color:var(--gold)}
+#toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.2s;background:rgba(0,0,0,.7);padding:8px 16px;border-radius:12px;font-weight:900;pointer-events:none;z-index:4}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<a class="home" href="../">← 遊樂場</a>
+<div id="title">
+  <h1>重力迷宮</h1>
+  <p>轉動手機，讓鋼珠滾到終點</p>
+  <div class="box">
+    <div class="rule">🕳 <b>洞</b>掉下去回起點　🌀 <b>彈簧</b>會把你彈飛<br>🧲 <b>磁鐵</b>把珠子吸過去　🔘 踩<b>開關</b>打開同色<b>門</b><br>🟫 <b>移動平台</b>：等它來再上去，軌道沒平台會掉</div>
+    <button class="btn main" id="daily">每日一關（比秒數）</button>
+    <div id="dbest" class="rule" style="text-align:center"></div>
+    <div id="lvls"></div>
+    <button class="btn" id="rank">今日排行榜</button>
+    <button class="btn" id="mode"></button>
+  </div>
+</div>
+<div id="game" hidden>
+  <div id="hud"><button class="sm" id="quit">離開</button><span class="n" id="lvn"></span><span class="t" id="time">0.00</span><button class="sm" id="cal">歸零</button></div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="hint"></div>
+</div>
+<div id="end" hidden><div class="card">
+  <div id="endN"></div><div id="endT"></div><div id="endS"></div>
+  <button class="btn main" id="next">下一關</button>
+  <button class="btn" id="again">再一次</button>
+  <button class="btn" id="back">回選單</button>
+  <div id="board"></div>
+</div></div>
+<div id="toast"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

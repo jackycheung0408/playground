@@ -1061,5 +1061,25 @@
   ],
   "daily": "今天這群鴿子",
   "image": "covers/pigeon.webp"
+ },
+ {
+  "id": "tiltmaze",
+  "name": "重力迷宮",
+  "line": "轉手機滾珠過機關",
+  "code": "TILT",
+  "tag": "重力 · 闖關 · 每日一關",
+  "cat": "小遊戲",
+  "color": "tiltmaze",
+  "href": "tiltmaze/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "轉動手機讓鋼珠滾到終點：躲洞、被彈簧彈飛、被磁鐵吸走、踩開關開門、等移動平台過河。12 關越來越刁鑽，每日一關比秒數。",
+  "chips": [
+   "重力",
+   "闖關",
+   "每日一關"
+  ],
+  "daily": "今天同一關",
+  "image": "covers/tiltmaze.webp"
  }
 ]

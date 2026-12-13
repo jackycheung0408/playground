@@ -56,6 +56,7 @@
 | `ktv/` | KTV 點歌王 | `ktv/_dev/`（先讀 `ktv/_dev/CLAUDE.md`；pg_games 待套用） |
 | `fryer/` | 鹽酥雞炸鍋 | `fryer/_dev/`（先讀 `fryer/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `pigeon/` | 鴿子餵食廣場 | `pigeon/_dev/`（先讀 `pigeon/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `tiltmaze/` | 重力迷宮 | `tiltmaze/_dev/`（先讀 `tiltmaze/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -120,3 +121,4 @@
 - KTV 點歌王：`node ktv/_dev/test.mjs`
 - 鹽酥雞炸鍋：`node fryer/_dev/test.mjs`
 - 鴿子餵食廣場：`node pigeon/_dev/test.mjs`
+- 重力迷宮：`node tiltmaze/_dev/test.mjs`

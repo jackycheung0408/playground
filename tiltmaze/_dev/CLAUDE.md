@@ -1,0 +1,13 @@
+# 重力迷宮（tiltmaze）
+網址 https://jackycheung0408.github.io/playground/tiltmaze/
+
+## 檔案
+- `core.js`：純邏輯——迷宮產生 `gen`（DFS＋打通部分牆，再放門／開關、移動平台、洞、彈簧、磁鐵，每放一個都確認還走得到）、`level(i)`／`daily(台灣日期)`、物理 `step`（單位：格）。
+- `app.js`：canvas 畫面、陀螺儀（iOS 按開始時要授權，沒陀螺儀 1.5 秒後自動改拖曳）、拖曳、方向鍵、排行榜。
+- `sw.js` 改了快取清單才把 `C` 加 1。圖示：`python3 tiltmaze/_dev/tools/make-icons.py`。
+- 測試：`node tiltmaze/_dev/test.mjs`（含機器人沿最短路實際滾完 12 關＋每日關）。
+
+## 玩法（使用者 2026-12-13 定：闖關＋每日一關計時）
+- 格子：# 牆、O 洞（掉了回起點、時間照算）、J 彈簧（彈飛，速度至少 9）、M 磁鐵（2.6 格內吸）、K 開關開同色 D 門、~ 軌道（平台兩端停 0.9 秒，沒平台會掉）。
+- 12 關固定種子；每日一關 seed＝hashStr('tm'+日期)。
+- 排行榜：pg-board `tiltmaze`，分數＝毫秒（2000~900000，越少越好）。localStorage `tm.prog`（各關最佳、解鎖）、`tm.daily`、`tm.mode`。

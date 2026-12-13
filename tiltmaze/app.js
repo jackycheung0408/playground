@@ -1,0 +1,147 @@
+// 重力迷宮：畫面與操作
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
+  const cv = $('#cv'), ctx = cv.getContext('2d');
+  const DOORC = ['#4fc3f7', '#ff7ab8', '#9be15d'];
+  let S = null, cur = null, raf = 0, last = 0, ts = 30;
+  let mode = ls.get('tm.mode') || 'tilt', gyro = null, base = null, gotGyro = false, drag = null, keys = {};
+  const tilt = { x: 0, y: 0 };
+
+  function prog() { try { return JSON.parse(ls.get('tm.prog') || '{}') } catch (e) { return {} } }
+  const fmt = ms => (ms / 1000).toFixed(2);
+  function menu() {
+    const p = prog(), un = p.un || 0;
+    $('#lvls').innerHTML = TM.LEVELS.map((L, i) => `<button class="lv ${p['b' + i] ? 'done' : ''}" data-i="${i}" ${i > un ? 'disabled' : ''}>${i + 1}<small>${p['b' + i] ? fmt(p['b' + i]) + 's' : L.n}</small></button>`).join('');
+    let d = {}; try { d = JSON.parse(ls.get('tm.daily') || '{}') } catch (e) { }
+    $('#dbest').textContent = d.day === TM.twDate() ? `今日最佳 ${fmt(d.ms)} 秒` : '今天還沒挑戰';
+    $('#mode').textContent = mode === 'tilt' ? '操作：轉手機（點換成拖曳）' : '操作：手指拖曳（點換成轉手機）';
+  }
+  $('#lvls').onclick = e => { const b = e.target.closest('.lv'); if (b && !b.disabled) begin(+b.dataset.i) };
+  $('#daily').onclick = () => begin('d');
+  $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('tiltmaze') };
+  $('#mode').onclick = () => { mode = mode === 'tilt' ? 'drag' : 'tilt'; ls.set('tm.mode', mode); menu() };
+  $('#quit').onclick = $('#back').onclick = () => { stop(); S = null; $('#end').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; menu() };
+  $('#again').onclick = () => begin(cur);
+  $('#next').onclick = () => begin(cur === 'd' ? 'd' : Math.min(11, cur + 1));
+  $('#cal').onclick = () => { base = gyro ? { ...gyro } : null; toast('已歸零') };
+
+  let tt = 0;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 900) }
+  function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.08, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
+  function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
+
+  addEventListener('deviceorientation', e => {
+    if (e.beta == null) return; gotGyro = true; gyro = { b: e.beta, g: e.gamma };
+    if (!base) base = { ...gyro };
+  });
+  async function askGyro() {
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') { try { const r = await D.requestPermission(); if (r !== 'granted') { mode = 'drag'; toast('沒開陀螺儀，改用拖曳') } } catch (e) { mode = 'drag' } }
+  }
+  // 拖曳：從按下的地方往哪拉，就往哪傾
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; try { cv.setPointerCapture(e.pointerId) } catch (er) { } });
+  cv.addEventListener('pointermove', e => { if (drag) { drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y } });
+  const up = () => drag = null; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  addEventListener('keydown', e => keys[e.key] = 1); addEventListener('keyup', e => keys[e.key] = 0);
+  const cl = v => Math.max(-1, Math.min(1, v));
+  function readTilt() {
+    let x = 0, y = 0;
+    if (mode === 'tilt' && gyro && base) {
+      let dg = gyro.g - base.g, db = gyro.b - base.b;
+      const o = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+      if (o == 90) [dg, db] = [db, -dg]; else if (o == -90 || o == 270) [dg, db] = [-db, dg];
+      x = cl(dg / 22); y = cl(db / 22);
+    } else if (drag) { x = cl(drag.dx / 70); y = cl(drag.dy / 70) }
+    if (keys.ArrowLeft) x = -1; if (keys.ArrowRight) x = 1; if (keys.ArrowUp) y = -1; if (keys.ArrowDown) y = 1;
+    if (window.__tmTilt) { x = __tmTilt.x; y = __tmTilt.y }
+    tilt.x = x; tilt.y = y;
+  }
+
+  async function begin(which) {
+    if (mode === 'tilt') await askGyro();
+    cur = which; const day = TM.twDate();
+    const L = which === 'd' ? TM.daily(day) : TM.level(which);
+    S = TM.newState(L); S.day = day; base = gyro ? { ...gyro } : null; shrink = 0;
+    $('#title').hidden = true; $('.home').hidden = true; $('#end').hidden = true; $('#game').hidden = false;
+    $('#lvn').textContent = which === 'd' ? '每日一關 ' + day.slice(5) : `第 ${which + 1} 關・${L.name}`;
+    $('#hint').textContent = mode === 'tilt' ? '轉動手機滾珠子；拿不平就按「歸零」' : '手指按住往想滾的方向拉';
+    fit(); stop(); last = performance.now(); raf = requestAnimationFrame(loop);
+    setTimeout(() => { if (S && mode === 'tilt' && !gotGyro) { mode = 'drag'; $('#hint').textContent = '這台沒有陀螺儀，改用拖曳：按住往方向拉' } }, 1500);
+  }
+  function stop() { cancelAnimationFrame(raf) }
+  function fit() {
+    const w = $('#wrap').clientWidth, h = $('#wrap').clientHeight, L = S.L;
+    ts = Math.floor(Math.min(w / L.W, h / L.H)); const dpr = devicePixelRatio || 1;
+    cv.style.width = ts * L.W + 'px'; cv.style.height = ts * L.H + 'px'; cv.width = ts * L.W * dpr; cv.height = ts * L.H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', () => S && fit());
+  let shrink = 0;
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    readTilt();
+    if (shrink > 0) { shrink -= dt; S.t += dt; draw(); return }
+    const n = Math.max(1, Math.ceil(dt * 120));
+    for (let i = 0; i < n && !S.done; i++) {
+      TM.step(S, tilt.x, tilt.y, dt / n);
+      for (const e of S.ev) {
+        if (e === 'fall') { shrink = .45; beep(160, .3); vib(80); toast('掉下去了！') }
+        else if (e === 'spring') { beep(700, .08); vib(20) }
+        else if (e === 'switch') { beep(880, .15); toast('門打開了') }
+        else if (e === 'bump') beep(220, .03);
+      }
+      if (shrink > 0) break;
+    }
+    $('#time').textContent = S.t.toFixed(2);
+    draw();
+    if (S.done) finish();
+  }
+  function finish() {
+    stop(); beep(990, .3); vib([30, 40, 30]);
+    const ms = Math.round(S.t * 1000);
+    $('#endT').textContent = fmt(ms) + ' 秒'; $('#endS').textContent = `掉洞 ${S.falls} 次`;
+    $('#board').innerHTML = '';
+    if (cur === 'd') {
+      $('#endN').textContent = '每日一關完成！'; $('#next').hidden = true;
+      let d = {}; try { d = JSON.parse(ls.get('tm.daily') || '{}') } catch (e) { }
+      if (d.day !== S.day || ms < d.ms) ls.set('tm.daily', JSON.stringify({ day: S.day, ms }));
+      if (window.PGBoard) try { PGBoard.submit('tiltmaze', TM.validScore(ms) ? ms : null, $('#board')) } catch (e) { }
+    } else {
+      const p = prog(), old = p['b' + cur];
+      if (!old || ms < old) p['b' + cur] = ms; p.un = Math.max(p.un || 0, cur + 1); ls.set('tm.prog', JSON.stringify(p));
+      $('#endN').textContent = `第 ${cur + 1} 關過關！` + (old && ms < old ? '新紀錄' : old ? `（最佳 ${fmt(old)}）` : '');
+      $('#next').hidden = cur >= 11;
+    }
+    window.__tm = { ms, falls: S.falls, lv: cur };
+    $('#end').hidden = false;
+  }
+
+  function draw() {
+    const L = S.L, g = L.g, T = ts;
+    ctx.fillStyle = '#2a3e56'; ctx.fillRect(0, 0, T * L.W, T * L.H);
+    for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+      const c = g[y][x], X = x * T, Y = y * T, cx = X + T / 2, cy = Y + T / 2;
+      if (c === '#') { ctx.fillStyle = '#0d1622'; ctx.fillRect(X, Y, T, T); ctx.fillStyle = '#1d2b3c'; ctx.fillRect(X, Y, T, T * .82); continue }
+      ctx.fillStyle = (x + y) % 2 ? '#c9a46a' : '#c29b60'; ctx.fillRect(X, Y, T, T);
+      if (c === '~') { ctx.fillStyle = '#05080c'; ctx.fillRect(X + 1, Y + 1, T - 2, T - 2) }
+      else if (c === 'O') { const r = ctx.createRadialGradient(cx, cy, 1, cx, cy, T * .45); r.addColorStop(0, '#000'); r.addColorStop(.8, '#1a1208'); r.addColorStop(1, '#6a4a20'); ctx.fillStyle = r; circ(cx, cy, T * .45) }
+      else if (c === 'G') { ctx.fillStyle = '#ffd166'; circ(cx, cy, T * .42); ctx.fillStyle = '#7a4a00'; circ(cx, cy, T * .3); ctx.fillStyle = '#ffe9a8'; ctx.font = `900 ${T * .4}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', cx, cy + 1) }
+      else if (c === 'S') { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, T * .35, 0, 7); ctx.stroke() }
+      else if (c === 'J') { ctx.fillStyle = '#7a1020'; circ(cx, cy + 2, T * .34); ctx.fillStyle = '#ff4d6d'; circ(cx, cy, T * .34); ctx.fillStyle = '#ffc2cc'; circ(cx, cy, T * .14) }
+      else if (c === 'M') { ctx.lineWidth = T * .16; ctx.strokeStyle = '#d33'; ctx.beginPath(); ctx.arc(cx, Y + T * .45, T * .24, Math.PI, 0); ctx.stroke(); ctx.strokeStyle = '#ddd'; ctx.beginPath(); ctx.moveTo(X + T * .26, Y + T * .45); ctx.lineTo(X + T * .26, Y + T * .74); ctx.moveTo(X + T * .74, Y + T * .45); ctx.lineTo(X + T * .74, Y + T * .74); ctx.stroke() }
+      else if (c === 'K') { const id = L.sw[x + ',' + y], on = S.open.has(id); ctx.fillStyle = '#333'; circ(cx, cy, T * .36); ctx.fillStyle = on ? '#555' : DOORC[id]; circ(cx, cy + (on ? 2 : 0), T * .27) }
+      else if (c === 'D') { const id = L.door[x + ',' + y]; if (!S.open.has(id)) { ctx.fillStyle = DOORC[id]; ctx.fillRect(X + 2, Y + 2, T - 4, T - 4); ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 1; i < 4; i++) ctx.fillRect(X + i * T / 4 - 1, Y + 2, 2, T - 4) } else { ctx.strokeStyle = DOORC[id]; ctx.lineWidth = 2; ctx.strokeRect(X + 3, Y + 3, T - 6, T - 6) } }
+    }
+    for (const p of L.plats) { const q = TM.platPos(p, S.t); ctx.fillStyle = '#8a5a2a'; ctx.fillRect((q.x - .48) * T, (q.y - .48) * T, T * .96, T * .96); ctx.strokeStyle = '#d9a56a'; ctx.lineWidth = 2; ctx.strokeRect((q.x - .42) * T, (q.y - .42) * T, T * .84, T * .84) }
+    const k = shrink > 0 ? shrink / .45 : 1, r = TM.BR * T * k, bx = S.x * T, by = S.y * T;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; circ(bx + 2, by + 3, r);
+    const gr = ctx.createRadialGradient(bx - r * .35, by - r * .35, r * .1, bx, by, Math.max(r, .2)); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, '#c8d2dc'); gr.addColorStop(1, '#4a5a6a');
+    ctx.fillStyle = gr; circ(bx, by, r);
+    if (Math.hypot(tilt.x, tilt.y) > .05) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + tilt.x * T * .8, by + tilt.y * T * .8); ctx.stroke() }
+  }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fill() }
+  window.__tmS = () => S;
+  menu();
+})();

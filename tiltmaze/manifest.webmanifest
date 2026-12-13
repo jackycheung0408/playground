@@ -1,0 +1,17 @@
+{
+  "name": "重力迷宮",
+  "short_name": "重力迷宮",
+  "description": "轉動手機讓鋼珠滾過迷宮機關，每日一關比秒數。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14202e",
+  "theme_color": "#14202e",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

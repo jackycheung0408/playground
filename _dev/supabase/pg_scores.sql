@@ -184,5 +184,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('shaveice', 0,     2000, false, 10)   -- 一碗剉冰，滿分約 1400
   ,('fryer',     0,    30000, false, 10)   -- 90 秒營收，完美機器人約 5300
   ,('pigeon',    1,       60, true,  10)   -- 每日一題用幾份飼料，越少越好
+  ,('tiltmaze', 2000,  900000, true,  10)   -- 每日一關毫秒，越少越好（機器人約 2 萬）
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

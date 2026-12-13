@@ -49,7 +49,8 @@
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
     notes: { n: '補習班抄筆記', f: pts, what: '今日這堂課' },
     pigeon: { n: '鴿子餵食廣場', f: s => s + ' 份飼料', what: '今日一題（飼料越少越好）' },
-    fryer: { n: '鹽酥雞炸鍋', f: s => '$' + s.toLocaleString(), what: '今日客人' }
+    fryer: { n: '鹽酥雞炸鍋', f: s => '$' + s.toLocaleString(), what: '今日客人' },
+    tiltmaze: { n: '重力迷宮', f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {
