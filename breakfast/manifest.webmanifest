@@ -1,0 +1,17 @@
+{
+  "name": "早餐店老闆娘",
+  "short_name": "早餐店",
+  "description": "一個人顧早餐店：煎蛋、組蛋餅漢堡、倒大冰奶、找零錢，還要記得熟客的老樣子。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c8402a",
+  "theme_color": "#c8402a",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
