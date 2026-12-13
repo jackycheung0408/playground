@@ -23,6 +23,6 @@ check(dayKeyAt(Date.UTC(2026,11,9,15,59))==="2026-12-09"&&dayKeyAt(Date.UTC(2026
 // 寬噴頭沖不掉黑垢，窄的可以
 for(const[n,ok]of[[0,false],[1,true]]){const g=new Game(LEVELS[1],1),o=g.blobs[0],i=Math.round(o.y)*GW+Math.round(o.x),k=g.K[i];g.noz=n;g.begin(o.x,o.y);for(let j=0;j<120;j++)g.step(dt);check(g.A[i]===0,"泥要能沖掉");check(ok?g.K[i]===0:g.K[i]===k,"噴頭 "+n+" 對黑垢不對")}
 // 貓、沒開始不計時、評星
-{const g=new Game({pat:0,dirt:0,hard:0,cat:true},2),c=g.cat;g.step(1);check(g.t===0,"還沒噴不計時");c.t=1;const x=c.x;g.begin(c.x,c.y);g.step(dt);check(g.t>3&&c.x!==x,"噴到貓要 +3 秒並跳走")}
+{const g=new Game({pat:0,dirt:0,hard:0,cat:true},2),c=g.cat;g.step(1);check(g.t===0,"還沒噴不計時");g.started=true;let dash=0,mv=0;for(let i=0;i<600;i++){const x=c.x;g.step(dt);mv+=c.x!==x;dash+=c.dash>0;check(c.x>=9&&c.x<=81&&c.y>=13&&c.y<=137,"貓跑出地板")}check(mv>590&&dash>20,"貓要一直走、會衝刺");c.t=1;g.begin(c.x,c.y);const t0=g.t;g.step(dt);check(g.t-t0>3&&c.dash>0,"噴到貓要 +3 秒並衝走")}
 check(starsOf(9,9,{t:9,w:9})===3&&starsOf(10,9,{t:9,w:9})===2&&starsOf(10,10,{t:9,w:9})===1,"評星");
 if(fails.length){console.error("✗ 高壓洗騎樓\n"+fails.join("\n"));process.exit(1)}console.log("✓ 高壓洗騎樓：全部通過");

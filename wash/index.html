@@ -101,20 +101,23 @@ class Game{
   for(let n=0;n<lv.hard;n++){const o={x:8+R()*(GW-16),y:8+R()*(GH-16),rx:4+R()*5,ry:4+R()*5,a:R()*3.14,p:R()*6};this.blobs.push(o);
    for(let y=Math.max(0,o.y-12|0);y<Math.min(GH,o.y+13);y++)for(let x=Math.max(0,o.x-12|0);x<Math.min(GW,o.x+13);x++){const dx=x-o.x,dy=y-o.y,c=Math.cos(o.a),s=Math.sin(o.a),X=(dx*c+dy*s)/o.rx,Y=(dy*c-dx*s)/o.ry,d=Math.hypot(X,Y)+.13*Math.sin(Math.atan2(Y,X)*5+o.p);if(d<1)this.K[y*GW+x]=Math.max(this.K[y*GW+x],Math.min(1,(1-d)*4+.4))}}
   this.tot=0;for(let i=0;i<N;i++)this.tot+=this.A[i]+this.K[i];this.rem=this.tot;
-  this.cat=lv.cat?{x:0,y:0,i:-1,t:0,spots:Array.from({length:9},()=>[12+R()*66,16+R()*118])}:null;if(this.cat)this.hop()}
+  this.R=R;this.cat=lv.cat?{x:12+R()*66,y:16+R()*118,tx:0,ty:0,t:1,dash:0,nd:1.5+R()*2.5,dir:1}:null;if(this.cat)this.aim()}
  get pct(){return Math.max(0,1-this.rem/this.tot)}
- hop(){const c=this.cat;c.i=(c.i+1)%c.spots.length;[c.x,c.y]=c.spots[c.i];c.t=0}
+ // 貓一直走，不定時突然衝刺；被噴到就衝去遠的地方
+ aim(far){const c=this.cat,R=this.R;for(let k=0;k<8;k++){c.tx=10+R()*70;c.ty=14+R()*122;if(!far||Math.hypot(c.tx-c.x,c.ty-c.y)>45)break}c.dir=c.tx<c.x?-1:1}
+ catStep(dt){const c=this.cat;c.t+=dt;if(c.dash>0)c.dash-=dt;else if((c.nd-=dt)<=0){c.dash=.5+this.R()*.4;c.nd=2+this.R()*3;this.aim()}
+  const v=c.dash>0?38:7,d=Math.hypot(c.tx-c.x,c.ty-c.y),s=Math.min(d,v*dt);if(d<.5)this.aim();else{c.x+=(c.tx-c.x)/d*s;c.y+=(c.ty-c.y)/d*s}}
  begin(x,y){if(this.over)return;this.on=this.started=true;this.x=this.px=x;this.y=this.py=y}
  move(x,y){this.x=x;this.y=y}
  end(){this.on=false}
  step(dt){if(this.over)return;for(let i=0;i<N;i++)if(this.wet[i]>0)this.wet[i]=Math.max(0,this.wet[i]-dt*.4);
   if(!this.started)return;this.t+=dt;
-  if(this.cat&&(this.cat.t+=dt)>9)this.hop();
+  if(this.cat)this.catStep(dt);
   if(!this.on)return;const z=NOZ[this.noz];this.water+=z.lps*dt;
   const d=Math.hypot(this.x-this.px,this.y-this.py),n=Math.max(1,Math.ceil(d/(z.r*.4)));let got=0,hard=0;
   for(let k=1;k<=n;k++){const[a,b]=this.spray(this.px+(this.x-this.px)*k/n,this.py+(this.y-this.py)*k/n,z,dt/n);got+=a;hard+=b}
   this.px=this.x;this.py=this.y;this.got=got;this.hit=hard;
-  const c=this.cat;if(c&&c.t>.8&&Math.hypot(c.x-this.x,c.y-this.y)<z.r*.6+5){this.t+=CAT_PEN;this.hop();this.ev.push("cat")}
+  const c=this.cat;if(c&&c.t>.6&&Math.hypot(c.x-this.x,c.y-this.y)<z.r*.6+5){this.t+=CAT_PEN;c.t=0;c.dash=.9;this.aim(true);this.ev.push("cat")}
   if(this.pct>=GOAL){this.over=true;this.on=false;this.ev.push("win");this.result={t:this.t,w:this.water,stars:starsOf(this.t,this.water,this.par)}}}
  // 水往下流：下方會先變濕，濕的泥比較好沖 → 由上往下沖比較快
  spray(cx,cy,z,dt){let got=0,block=0;const r=z.r,x0=Math.max(0,Math.ceil(cx-r)),x1=Math.min(GW-1,cx+r|0),y0=Math.max(0,Math.ceil(cy-r)),y1=Math.min(GH-1,cy+r+16|0);
@@ -213,7 +216,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.a
 document.addEventListener('visibilitychange',()=>{if(document.hidden){up();if(mode=='play'&&game&&!game.over)pause()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 function splash(x,y,n,hard){const c=[DIRT[game.lv.dirt][0],'#dff3ff','#ffffff','#a9dcff'];for(let k=0;k<n&&parts.length<220;k++){const a=Math.random()*TAU,v=40+Math.random()*150;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.25+Math.random()*.35,r:1.2+Math.random()*2.6,c:game.got>.3&&Math.random()<.45?c[0]:hard?'#26231f':c[1+(Math.random()*3|0)]})}}
-function drawCat(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);el(c,0,6,15,4,'#0004');el(c,2,0,14,9,'#f2a44a');pg(c,'#f2a44a',-15,-5,-14,-15,-8,-10);pg(c,'#f2a44a',-3,-5,-2,-15,-8,-10);el(c,-8,-4,8,7,'#f2a44a');for(const q of[2,7,12])ln(c,'#c9732a',2,q,-7,q,-2);ln(c,'#2b1a10',1.3,-12,-4,-10,-3);ln(c,'#2b1a10',1.3,-6,-4,-4,-3);el(c,-8,-1.5,1.2,1,'#c4605a');arc(c,'#f2a44a',4,12,2,6,-.5,2.4);c.restore()}
+function drawCat(c,x,y,s,dir=1,run){c.save();c.translate(x,y);c.scale(-s*dir,s);if(run){c.globalAlpha=.5;for(const q of[14,22])ln(c,'#fff',2,q,-6,q+8,-6),ln(c,'#fff',2,q+2,2,q+9,2);c.globalAlpha=1}el(c,0,6,15,4,'#0004');el(c,2,0,14,9,'#f2a44a');pg(c,'#f2a44a',-15,-5,-14,-15,-8,-10);pg(c,'#f2a44a',-3,-5,-2,-15,-8,-10);el(c,-8,-4,8,7,'#f2a44a');for(const q of[2,7,12])ln(c,'#c9732a',2,q,-7,q,-2);ln(c,'#2b1a10',1.3,-12,-4,-10,-3);ln(c,'#2b1a10',1.3,-6,-4,-4,-3);el(c,-8,-1.5,1.2,1,'#c4605a');arc(c,'#f2a44a',4,12,2,6,-.5,2.4);c.restore()}
 function drawGun(tx,ty){const n=game.noz,gx=fx+10,gy=fy+10;// 水柱
  const R=NOZ[n].r/GW*bw;cx.save();const a=Math.atan2(ty-gy,tx-gx),nx=Math.cos(a+1.57),ny=Math.sin(a+1.57),w=n?R*.45:R*.95,j=()=>(Math.random()-.5)*4,ox=gx+Math.cos(a)*34,oy=gy+Math.sin(a)*34;
  cx.globalAlpha=.5;pg(cx,'#d9f1ff',ox-nx*2,oy-ny*2,ox+nx*2,oy+ny*2,tx+nx*w+j(),ty+ny*w+j(),tx-nx*w+j(),ty-ny*w+j());cx.globalAlpha=.75;for(let i=0;i<5;i++){const q=(i/4-.5)*1.7*w;ln(cx,'#fff',1.4,ox,oy,tx+nx*q+j(),ty+ny*q+j())}
@@ -231,7 +234,7 @@ let last=0;function frame(now){requestAnimationFrame(frame);let dt=Math.max(0,Ma
  cx.fillStyle='#1c4f8f';cx.fillRect(0,0,W,H);cx.fillStyle='#143c70';cx.fillRect(bx-4,by-4,bw+8,bh+8);
  view.draw(cx,bx,by,bw,bh,mode=='play'?1:Math.max(0,1-fin*1.6));
  if(mode!='play'&&fin<1){const y=by+bh*fin,q=cx.createLinearGradient(0,y-90,0,y+20);q.addColorStop(0,'#fff0');q.addColorStop(.8,'#fffb');q.addColorStop(1,'#fff0');cx.save();cx.beginPath();cx.rect(bx,by,bw,bh);cx.clip();cx.fillStyle=q;cx.fillRect(bx,y-90,bw,110);cx.restore()}
- if(g.cat&&mode=='play')drawCat(cx,bx+g.cat.x/GW*bw,by+g.cat.y/GH*bh-Math.max(0,.25-g.cat.t)*80,1.35);
+ if(g.cat&&mode=='play')drawCat(cx,bx+g.cat.x/GW*bw,by+g.cat.y/GH*bh-Math.max(0,.25-g.cat.t)*80-(g.cat.dash>0?Math.abs(Math.sin(now/40))*5:Math.abs(Math.sin(now/120))*2),1.35,g.cat.dir,g.cat.dash>0);
  if(g.on)drawGun(tx,ty);
  else if(mode=='play'&&!g.started){const q=(now/1400)%1,X=bx+bw*(.25+.5*Math.abs(q*2-1)),Y=by+bh*.6;el(cx,X,Y,22,22,'#ffffff66');el(cx,X,Y,12,12,'#fff')}
  parts=parts.filter(p=>{p.l-=dt;if(p.l<=0)return false;p.vy+=p.star?0:420*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.star){const k=p.r*Math.sin(p.l/.6*Math.PI);pg(cx,'#fff',p.x,p.y-k*2,p.x+k*.4,p.y-k*.4,p.x+k*2,p.y,p.x+k*.4,p.y+k*.4,p.x,p.y+k*2,p.x-k*.4,p.y+k*.4,p.x-k*2,p.y,p.x-k*.4,p.y-k*.4)}else{cx.globalAlpha=Math.min(1,p.l*4);el(cx,p.x,p.y,p.r,p.r,p.c);cx.globalAlpha=1}return true})}
