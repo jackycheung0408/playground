@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>數獨變體</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="數獨變體">
+<meta name="description" content="一般、殺手（籠子加總）、箭頭數獨，程式出題保證唯一解；筆記、悔棋、每日一題比秒數。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{--bg:#f6f1e7;--ink:#24303f;--line:#24303f;--thin:#b9b2a3;--acc:#3a6ed8;--giv:#24303f;--usr:#2f5fc4;--sel:#cfe0ff;--hl:#e9e2d2;--same:#b7cdf7;--bad:#d9413a;--cell:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#161b24;--ink:#e6e9ef;--line:#cdd3dd;--thin:#4a5262;--acc:#7aa6ff;--giv:#e6e9ef;--usr:#8fb4ff;--sel:#2c4a82;--hl:#232b38;--same:#33507f;--bad:#ff6b63;--cell:#1d2330}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
+.scr{position:fixed;inset:0;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
+#menu h1{margin:18px 0 0;font-size:34px;letter-spacing:4px}
+#menu p{margin:0;opacity:.75;text-align:center}
+.card{width:100%;max-width:380px;background:var(--cell);border:1px solid var(--thin);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0;font-size:17px}.card small{opacity:.7}
+.row{display:flex;gap:8px}
+.b{flex:1;padding:11px 6px;border-radius:12px;background:var(--hl);font-weight:700}
+.b.main{background:var(--acc);color:#fff}
+.b.on{background:var(--acc);color:#fff}
+.top{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;font-weight:700}
+.top .sp{flex:1;text-align:center}
+#board{position:relative;width:min(100%,460px,calc(100dvh - 250px));aspect-ratio:1;flex:none}
+#grid{position:absolute;inset:0;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);border:2.5px solid var(--line);background:var(--cell)}
+.c{position:relative;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);display:flex;align-items:center;justify-content:center;font-size:min(6.4vw,28px);font-weight:600;color:var(--usr)}
+.c:nth-child(9n){border-right:0}.c:nth-child(n+73){border-bottom:0}
+.c.br{border-right:2px solid var(--line)}.c.bb{border-bottom:2px solid var(--line)}
+.c.g{color:var(--giv);font-weight:800}.c.hl{background:var(--hl)}.c.same{background:var(--same)}.c.sel{background:var(--sel)}
+.c.bad{color:var(--bad)}.c.bad.g{color:var(--giv)}
+.c .n{position:absolute;inset:6%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);font-size:min(2.6vw,11px);font-weight:600;color:var(--ink);opacity:.8;text-align:center;line-height:1}
+.c .n span{display:flex;align-items:center;justify-content:center}.c .n span.m{color:var(--acc);opacity:1;font-weight:900}
+.c .sum{position:absolute;left:2px;top:0;font-size:min(2.4vw,10px);font-weight:800;color:var(--ink);background:var(--cell);line-height:1.1;padding:0 1px;z-index:2;border-radius:2px}
+svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#pad{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+#pad button{padding:10px 0 4px;border-radius:10px;background:var(--cell);border:1px solid var(--thin);font-size:22px;font-weight:700;color:var(--acc);display:flex;flex-direction:column;align-items:center;line-height:1}
+#pad button small{font-size:10px;color:var(--ink);opacity:.55;margin-top:2px}
+#pad button.done{opacity:.25}
+#tools{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tools button{padding:8px 0;border-radius:12px;background:var(--hl);font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px}
+#tools button b{font-size:19px}
+#tools button.on{background:var(--acc);color:#fff}
+.rule{font-size:12px;opacity:.75;max-width:460px;text-align:center;margin:0}
+#busy,#win{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#busy div{background:var(--cell);padding:18px 26px;border-radius:14px;font-weight:700}
+#win .card{text-align:center}
+#win h2{font-size:24px}
+.tog{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<section id="menu" class="scr">
+  <div class="top"><a class="home" href="../">← Playground</a></div>
+  <h1>數獨變體</h1>
+  <p>每題由程式產生，保證唯一解</p>
+  <div class="card" id="dailyCard">
+    <h2>今日一題 <small id="dailyName"></small></h2>
+    <small id="dailyInfo">全球比秒數，每天換一種變體</small>
+    <button class="b main" id="dailyBtn">開始今日一題</button>
+  </div>
+  <div class="card" id="contCard" hidden><button class="b" id="contBtn">繼續上一局</button></div>
+  <div class="card"><h2>一般數獨</h2><small>每行、每列、每宮 1–9 各一次</small><div class="row" data-v="classic"></div></div>
+  <div class="card"><h2>殺手數獨</h2><small>虛線籠子內數字相加＝左上角的數，籠內不重複</small><div class="row" data-v="killer"></div></div>
+  <div class="card"><h2>箭頭數獨</h2><small>圓圈裡的數＝箭身格子相加（箭身可重複數字）</small><div class="row" data-v="arrow"></div></div>
+  <div class="card"><div class="tog">錯誤提示（填錯變紅）<button class="b" style="flex:none;padding:8px 14px" id="errTog"></button></div><small id="best"></small></div>
+</section>
+<section id="game" class="scr" hidden>
+  <div class="top"><button id="back">← 選單</button><span class="sp" id="gname"></span><span id="timer">0:00</span></div>
+  <div id="board"><div id="grid"></div><svg id="ov" viewBox="0 0 9 9"></svg></div>
+  <p class="rule" id="rule"></p>
+  <div id="tools">
+    <button id="undo"><b>↶</b>悔棋</button><button id="erase"><b>⌫</b>擦除</button><button id="note"><b>✎</b>筆記</button><button id="errBtn"><b>!</b>錯誤提示</button>
+  </div>
+  <div id="pad"></div>
+</section>
+<div id="busy" hidden><div>出題中…</div></div>
+<div id="win" hidden><div class="card"><h2>完成！</h2><div id="winInfo"></div><div id="winBoard"></div><button class="b main" id="winBtn">回選單</button></div></div>
+<script src="core.js"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js"></script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

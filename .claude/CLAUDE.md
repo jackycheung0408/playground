@@ -63,6 +63,7 @@
 | `dice/` | 廟口十八仔 | `dice/_dev/`（先讀 `dice/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `snakeevo/` | 蛇的進化 | `snakeevo/_dev/`（先讀 `snakeevo/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `go9/` | 迷你圍棋 | `go9/_dev/`（先讀 `go9/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `sudoku/` | 數獨變體 | `sudoku/_dev/`（先讀 `sudoku/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -134,3 +135,4 @@
 - 廟口十八仔：`node dice/_dev/test.mjs`
 - 蛇的進化：`node snakeevo/_dev/test.mjs`
 - 迷你圍棋：`node go9/_dev/test.mjs`（約 30 秒，含 AI 對戰）
+- 數獨變體：`node sudoku/_dev/test.mjs`

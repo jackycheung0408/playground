@@ -1201,5 +1201,25 @@
   ],
   "daily": "今天同一座塔",
   "image": "covers/snakeevo.webp"
+ },
+ {
+  "id": "sudoku",
+  "name": "數獨變體",
+  "line": "殺手箭頭數獨每日一題",
+  "code": "SDK",
+  "tag": "數獨 · 邏輯 · 每日",
+  "cat": "小遊戲",
+  "color": "sudoku",
+  "href": "sudoku/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "daily": "今天這題數獨",
+  "desc": "一般、殺手（籠子加總）、箭頭數獨，程式出題保證唯一解，三種難度。筆記、悔棋、高亮同數字、錯誤提示可關；每日一題全球比秒數。",
+  "chips": [
+   "數獨",
+   "邏輯",
+   "每日"
+  ],
+  "image": "covers/sudoku.webp"
  }
 ]
