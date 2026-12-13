@@ -1,0 +1,17 @@
+{
+  "name": "一筆畫台灣",
+  "short_name": "一筆畫台灣",
+  "description": "在台灣地圖格子上一筆連過所有景點，每日三關比速度，線上排行榜。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2a3a",
+  "theme_color": "#0f2a3a",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

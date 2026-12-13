@@ -38,4 +38,5 @@ echo "$changed" | grep -q '^claw/' && { node claw/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^joss/' && { node joss/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^dishes/' && { node dishes/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^scratch/' && { node scratch/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^onestroke/' && { node onestroke/_dev/test.mjs || fail=1; }
 exit $fail

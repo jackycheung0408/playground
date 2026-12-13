@@ -741,5 +741,26 @@
   ],
   "daily": "今天 7 天挑戰",
   "image": "covers/scratch.webp"
+ },
+ {
+  "id": "onestroke",
+  "name": "一筆畫台灣",
+  "line": "一筆連完全台景點",
+  "code": "LINE",
+  "tag": "小遊戲 · 每日 · 排行榜",
+  "cat": "小遊戲",
+  "color": "onestroke",
+  "href": "onestroke/",
+  "cta": "PLAY",
+  "added": "2026-12-13",
+  "desc": "在台灣地圖格子上從星星出發，一筆劃過每個縣市景點，不能走回頭、不能翻山。每日三關同題比總秒數，另有無限練習。",
+  "chips": [
+   "每日三關",
+   "一筆畫",
+   "練習模式",
+   "線上排行"
+  ],
+  "daily": "今天這張地圖",
+  "image": "covers/onestroke.webp"
  }
 ]

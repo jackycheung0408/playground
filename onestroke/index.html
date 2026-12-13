@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>一筆畫台灣</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f2a3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一筆畫台灣">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="原創一筆畫謎題：在台灣地圖格子上一筆連過所有景點，不能走回頭路、不能跨過山。每日三關同題比速度，線上排行榜；也有無限練習。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a3a;--ink:#f3fbff;--mut:#9fc0cf;--acc:#ff8a3d;--gold:#ffd45e;--panel:#173b4f;--chip:#22506a;--ok:#7fe0a8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 30%,#1a4a63,var(--bg) 70%);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+#cv{position:fixed;left:0;right:0;top:64px;bottom:76px;width:100%;height:calc(100% - 140px);display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 14px 0;height:64px}
+#hud b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+#hud small{display:block;font-size:12px;color:var(--mut);line-height:1.1}
+#bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;justify-content:center;padding:10px 14px max(14px,env(safe-area-inset-bottom))}
+.btn{background:var(--chip);border-radius:16px;padding:10px 18px;font-weight:900;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.main{background:var(--acc);color:#2a1200}
+.ov{position:fixed;inset:0;background:rgba(6,20,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;overflow:auto}
+.ov[hidden],#hud[hidden],#bar[hidden]{display:none}
+.card{background:var(--panel);border-radius:22px;padding:20px;width:min(380px,100%);text-align:center;max-height:100%;overflow:auto}
+h1{margin:4px 0;font-size:32px;font-weight:900;letter-spacing:2px}
+h2{margin:4px 0 8px;font-size:22px}
+p{margin:6px 0;color:var(--mut)}
+.col{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.row{display:flex;gap:8px;justify-content:center}
+.big{font-size:40px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+ol{list-style:none;padding:0;margin:10px 0;text-align:left;font-size:15px}
+ol li{display:flex;gap:8px;padding:4px 6px;border-radius:8px;align-items:center}
+ol li.me{background:#2d6280}
+ol li .rk{width:28px;color:var(--mut)}ol li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol li .tm{font-variant-numeric:tabular-nums;font-weight:700}
+ol li .rp{font-size:11px;color:var(--mut);padding:2px 6px}
+ol li .msg{color:var(--mut);flex:1;text-align:center}
+input{font:inherit;padding:10px;border-radius:12px;border:0;width:100%;background:#0d2230;color:var(--ink)}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 14px;border-radius:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden><div><small id="hMode">今日挑戰</small><b id="hLv">1/3</b></div><div style="text-align:center"><small>時間</small><b id="hTime">0.0</b></div><div style="text-align:right"><small>景點</small><b id="hCnt">0/0</b></div></div>
+<div id="bar" hidden><button class="btn" id="bMenu">選單</button><button class="btn" id="bUndo">↶ 退一步</button><button class="btn" id="bReset">重畫</button></div>
+<div id="toast"></div>
+
+<div class="ov" id="ovMenu"><div class="card">
+<div style="font-size:44px">🗺️</div>
+<h1>一筆畫台灣</h1>
+<p>從 ⭐ 出發，手指一筆劃過<b style="color:var(--ink)">每一個</b>景點。<br>只能上下左右走、不能走回頭、不能翻山。</p>
+<div class="col">
+<button class="btn main" id="bDaily">今日挑戰（3 關）</button>
+<div class="row"><button class="btn" data-p="0">練習 小</button><button class="btn" data-p="1">練習 中</button><button class="btn" data-p="2">練習 大</button></div>
+<button class="btn" id="bBoard">今日排行榜</button>
+</div>
+<p id="myBest" style="font-size:13px"></p>
+<p style="font-size:12px"><a href="../" style="color:var(--mut)">← 回 Playground</a></p>
+</div></div>
+
+<div class="ov" id="ovDone" hidden><div class="card">
+<h2 id="dTitle">完成！</h2>
+<div class="big" id="dTime">0.0 秒</div>
+<p id="dSub"></p>
+<div id="nickBox" hidden><p>取個暱稱上排行榜（12 字內）</p><div class="row"><input id="nickIn" maxlength="12" placeholder="暱稱"><button class="btn main" id="nickGo">送出</button></div></div>
+<ol id="board"></ol>
+<div class="col"><button class="btn main" id="dNext">再一題</button><button class="btn" id="dMenu">回選單</button></div>
+</div></div>
+
+<div class="ov" id="ovBoard" hidden><div class="card"><h2>今日排行榜</h2><p id="yest" style="font-size:13px"></p><ol id="board2"></ol><button class="btn" id="bBack">關閉</button></div></div>
+
+<script id="core">
+// 一筆畫台灣：核心（不碰 DOM，測試直接跑）
+const OS={SIZES:[[5,9],[6,11],[7,13]],MINCOVER:.8};
+// 台灣輪廓（0..1，x 往右、y 往下）
+const TW=[[.62,0],[.85,.04],[.97,.12],[.86,.25],[.82,.4],[.74,.6],[.62,.8],[.52,.95],[.42,1],[.36,.86],[.2,.7],[.06,.54],[.03,.4],[.13,.25],[.28,.12],[.44,.03]];
+const COUNTIES=[["基隆",.72,.03],["台北",.62,.08],["新北",.52,.11],["桃園",.4,.11],["新竹",.32,.18],["宜蘭",.8,.2],["苗栗",.26,.26],["台中",.28,.33],["彰化",.14,.4],["南投",.45,.42],["花蓮",.72,.42],["雲林",.12,.48],["嘉義",.2,.56],["台南",.14,.64],["高雄",.3,.74],["台東",.6,.72],["屏東",.42,.88]];
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function mask(W,H){const m=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)m.push(inPoly((x+.5)/W,(y+.5)/H,TW));return m}
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function hashStr(t){let h=2166136261;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function nbrs(i,W,H){const x=i%W,y=i/W|0,r=[];if(x>0)r.push(i-1);if(x<W-1)r.push(i+1);if(y>0)r.push(i-W);if(y<H-1)r.push(i+W);return r}
+// 產生：在地圖內隨機走一條不重複的路（Warnsdorff＋亂數），走到的格子就是景點，沒走到的變山 → 保證有解
+function generate(seed,lv){const [W,H]=OS.SIZES[lv],m=mask(W,H),R=rng(seed),land=m.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  let best=null;
+  for(let t=0;t<400;t++){const used=new Uint8Array(W*H),path=[land[R()*land.length|0]];used[path[0]]=1;
+    for(;;){const c=path[path.length-1],opts=nbrs(c,W,H).filter(n=>m[n]&&!used[n]);if(!opts.length)break;
+      const deg=n=>nbrs(n,W,H).filter(k=>m[k]&&!used[k]&&k!==n).length;
+      let mn=1e9;for(const o of opts)mn=Math.min(mn,deg(o));const pool=R()<.85?opts.filter(o=>deg(o)===mn):opts;
+      const n=pool[R()*pool.length|0];used[n]=1;path.push(n)}
+    if(!best||path.length>best.length)best=path;if(best.length>=land.length*OS.MINCOVER&&t>20)break}
+  const nodes=new Uint8Array(W*H);for(const i of best)nodes[i]=1;
+  // 縣市標籤：每個縣市貼在最近、還沒貼的景點
+  const labels={},taken=new Set();
+  for(const [nm,cx,cy] of COUNTIES){let bi=-1,bd=1e9;for(const i of best){if(taken.has(i))continue;const d=((i%W+.5)/W-cx)**2+(((i/W|0)+.5)/H-cy)**2*.4;if(d<bd){bd=d;bi=i}}if(bi>=0&&bd<.8/(W*W)){taken.add(bi);labels[bi]=nm}}
+  return {W,H,land:m,nodes,start:best[0],sol:best,count:best.length,labels}}
+class Puzzle{constructor(p){this.p=p;this.path=[p.start];this.on=new Set(this.path)}
+  get done(){return this.path.length===this.p.count}
+  // 試著走到 i：相鄰且沒走過就前進；是前一格就退回；是路上的格子就剪到那裡
+  go(i){const P=this.p,last=this.path[this.path.length-1];if(i===last||i<0||i>=P.W*P.H)return 'same';
+    if(this.path.length>1&&i===this.path[this.path.length-2]){this.on.delete(this.path.pop());return 'back'}
+    if(this.on.has(i)){while(this.path[this.path.length-1]!==i)this.on.delete(this.path.pop());return 'cut'}
+    if(!P.nodes[i]||!nbrs(last,P.W,P.H).includes(i))return 'no';
+    this.path.push(i);this.on.add(i);return this.done?'win':'step'}
+  undo(){if(this.path.length>1)this.on.delete(this.path.pop())}
+  reset(){this.path=[this.p.start];this.on=new Set(this.path)}}
+function dailySeed(day,lv){return hashStr('onestroke|'+day+'|'+lv)}
+</script>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const twDay=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+let S=null; // {mode:'daily'|'prac',lv,pz,t0,acc,running}
+let geo={cs:0,ox:0,oy:0};
+function fmt(ms){return (ms/1000).toFixed(1)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1200)}
+let AC=null;function beep(f,d=.06,v=.08){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);layout();draw()}
+function layout(){if(!S)return;const P=S.pz.p,r=cv.getBoundingClientRect();geo.cs=Math.floor(Math.min((r.width-20)/P.W,(r.height-10)/P.H));geo.ox=(r.width-geo.cs*P.W)/2;geo.oy=(r.height-geo.cs*P.H)/2}
+const ctr=i=>{const P=S.pz.p;return[geo.ox+(i%P.W+.5)*geo.cs,geo.oy+((i/P.W|0)+.5)*geo.cs]};
+function draw(){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);if(!S)return;const pz=S.pz,P=pz.p,cs=geo.cs;
+  // 陸地
+  for(let i=0;i<P.W*P.H;i++){if(!P.land[i])continue;const x=geo.ox+(i%P.W)*cs,y=geo.oy+(i/P.W|0)*cs;cx.fillStyle=P.nodes[i]?'#2f7a4f':'#5b5a46';cx.fillRect(x+1,y+1,cs-2,cs-2);
+    if(!P.nodes[i]){cx.font=`${cs*.5}px system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('⛰️',x+cs/2,y+cs/2)}}
+  // 路
+  cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=pz.done?'#ffd45e':'#ff8a3d';cx.lineWidth=cs*.32;cx.beginPath();pz.path.forEach((i,k)=>{const [x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+  for(let i=0;i<P.W*P.H;i++){if(!P.nodes[i])continue;const [x,y]=ctr(i),on=pz.on.has(i);
+    cx.fillStyle=on?'#fff3d6':'#d9f2e3';cx.beginPath();cx.arc(x,y,cs*(i===P.start?.3:.17),0,7);cx.fill();
+    if(i===P.start){cx.font=`${cs*.36}px system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('⭐',x,y+1)}
+    const lb=P.labels[i];if(lb){cx.font=`900 ${Math.max(10,cs*.24)}px "Noto Sans TC",sans-serif`;cx.textAlign='center';cx.textBaseline='top';cx.fillStyle='rgba(0,0,0,.55)';cx.fillText(lb,x+1,y+cs*.2+1);cx.fillStyle='#fff';cx.fillText(lb,x,y+cs*.2)}}
+  const [hx,hy]=ctr(pz.path[pz.path.length-1]);cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(hx,hy,cs*.26,0,7);cx.stroke();
+  $('#hCnt').textContent=pz.path.length+'/'+P.count}
+
+function cellAt(e){const r=cv.getBoundingClientRect(),P=S.pz.p,x=(e.clientX-r.left-geo.ox)/geo.cs,y=(e.clientY-r.top-geo.oy)/geo.cs;if(x<0||y<0||x>=P.W||y>=P.H)return -1;
+  // 只在格子中心附近才算，斜著劃比較不會誤觸
+  const fx=x%1-.5,fy=y%1-.5;if(fx*fx+fy*fy>.2)return -2;return (y|0)*P.W+(x|0)}
+let drag=false;
+function stepTo(i){if(!S||!S.running||i<0)return;const pz=S.pz,last=pz.path[pz.path.length-1],P=pz.p;
+  // 手指一次跳過好幾格（劃很快）：同一行／列就逐格補上
+  if(!pz.on.has(i)&&P.nodes[i]&&!nbrs(last,P.W,P.H).includes(i)){const lx=last%P.W,ly=last/P.W|0,x=i%P.W,y=i/P.W|0;
+    if(lx===x||ly===y){const dx=Math.sign(x-lx),dy=Math.sign(y-ly);let c=last;while(c!==i){c+=dx+dy*P.W;if(stepTo1(c)!=='step')return}return}}
+  stepTo1(i)}
+function stepTo1(i){const pz=S.pz;if(!S.t0)S.t0=performance.now();const r=pz.go(i);
+  if(r==='step'){beep(520+pz.path.length*6)}else if(r==='back'||r==='cut')beep(300);else if(r==='win'){beep(880,.2);win()}
+  draw();return r}
+cv.addEventListener('pointerdown',e=>{if(!S)return;drag=true;cv.setPointerCapture(e.pointerId);stepTo(cellAt(e))});
+cv.addEventListener('pointermove',e=>{if(drag)stepTo(cellAt(e))});
+addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);
+
+function elapsed(){return S.acc+(S.t0?performance.now()-S.t0:0)}
+function tick(){if(S&&S.running){$('#hTime').textContent=fmt(elapsed())}requestAnimationFrame(tick)}
+function startLevel(){S.pz=new Puzzle(S.mode==='daily'?generate(dailySeed(S.day,S.lv),S.lv):generate((Math.random()*4e9)>>>0,S.lv));S.t0=0;S.running=true;
+  $('#hLv').textContent=S.mode==='daily'?(S.lv+1)+'/3':['小','中','大'][S.lv];$('#hMode').textContent=S.mode==='daily'?'今日挑戰':'練習';
+  ['#ovMenu','#ovDone','#ovBoard'].forEach(s=>$(s).hidden=true);$('#hud').hidden=$('#bar').hidden=false;resize()}
+function startDaily(){S={mode:'daily',day:twDay(),lv:0,acc:0};startLevel()}
+function startPrac(lv){S={mode:'prac',lv,acc:0};startLevel()}
+function win(){S.acc=elapsed();S.t0=0;S.running=false;draw();
+  if(S.mode==='daily'&&S.lv<2){toast(`第 ${S.lv+1} 關完成！`);setTimeout(()=>{S.lv++;startLevel();S.running=true},900);return}
+  setTimeout(()=>showDone(),700)}
+function showDone(){const ms=Math.round(S.acc);$('#dTime').textContent=fmt(ms)+' 秒';$('#board').innerHTML='';$('#nickBox').hidden=true;
+  if(S.mode==='daily'){$('#dTitle').textContent='今日三關完成！';$('#dNext').textContent='再挑戰一次';const b=ls.get('os.daily',null);const nb=!b||b.day!==S.day||ms<b.ms;
+    $('#dSub').textContent=nb?'今天的最佳紀錄！':`今天最佳：${fmt(b.ms)} 秒`;if(nb)ls.set('os.daily',{day:S.day,ms});submit(ms)}
+  else{$('#dTitle').textContent='完成！';$('#dNext').textContent='再一題';$('#dSub').textContent=`練習・${['小','中','大'][S.lv]}地圖・${S.pz.p.count} 個景點`}
+  $('#ovDone').hidden=false}
+$('#bDaily').onclick=startDaily;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPrac(+b.dataset.p));
+$('#bUndo').onclick=()=>{if(S&&S.running){S.pz.undo();draw()}};$('#bReset').onclick=()=>{if(S&&S.running){S.pz.reset();draw()}};
+const menu=()=>{if(S)S.running=false;S=null;$('#hud').hidden=$('#bar').hidden=true;['#ovDone','#ovBoard'].forEach(s=>$(s).hidden=true);$('#ovMenu').hidden=false;showBest();draw()};
+$('#bMenu').onclick=menu;$('#dMenu').onclick=menu;$('#dNext').onclick=()=>S.mode==='daily'?startDaily():startPrac(S.lv);
+$('#bBoard').onclick=()=>{$('#ovBoard').hidden=false;loadBoard($('#board2'))};$('#bBack').onclick=()=>$('#ovBoard').hidden=true;
+function showBest(){const b=ls.get('os.daily',null);$('#myBest').textContent=b&&b.day===twDay()?`你今天最快：${fmt(b.ms)} 秒`:'今天還沒挑戰'}
+
+// 排行榜（Supabase RPC，台灣時間每日）
+const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
+function errMsg(e){const m=String(e&&e.message||e);if(/bad words|bad name/.test(m))return '這個名字不能用，換一個';if(/too fast|busy/.test(m))return '送太快了，等一下再試';return '排行榜暫時連不上'}
+function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
+const myNick=()=>ls.get('pg.nick','')||'';
+let pending=null;
+function submit(ms){pending=ms;if(!myNick()){$('#nickBox').hidden=false;$('#nickIn').value='';return}send()}
+$('#nickGo').onclick=()=>{const v=$('#nickIn').value.trim();if(!v)return;ls.set('pg.nick',v.slice(0,12));$('#nickBox').hidden=true;send()};
+async function send(){const el=$('#board');el.innerHTML='<li><span class="msg">送出中…</span></li>';
+  try{await rpc('stroke_submit',{p_device:devId(),p_name:myNick(),p_ms:pending});pending=null}
+  catch(e){const m=errMsg(e);el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m)){ls.set('pg.nick','');$('#nickBox').hidden=false}return}
+  loadBoard(el)}
+async function loadBoard(el){el.innerHTML='<li><span class="msg">載入中…</span></li>';let d;
+  try{d=await rpc('stroke_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
+  el.innerHTML='';const rows=[...d.top];if(d.mine&&!rows.some(r=>r.me))rows.push(d.mine);
+  if(!rows.length)el.innerHTML='<li><span class="msg">今天還沒有人上榜，搶第一！</span></li>';
+  for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';li.innerHTML='<span class="rk"></span><span class="nm"></span><span class="tm"></span>';
+    li.querySelector('.rk').textContent=r.rk;li.querySelector('.nm').textContent=r.name;li.querySelector('.tm').textContent=fmt(r.ms)+' 秒';
+    if(!r.me){const b=document.createElement('button');b.className='rp';b.textContent='檢舉';b.onclick=async()=>{if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('stroke_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};li.append(b)}
+    el.append(li)}
+  const y=$('#yest');if(y)y.textContent=d.yesterday?`昨日冠軍：${d.yesterday.name}（${fmt(d.yesterday.ms)} 秒）`:'';
+  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人上榜`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
+
+addEventListener('resize',resize);showBest();resize();tick();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
