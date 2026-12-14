@@ -135,6 +135,13 @@
     document.head.appendChild(s);
   }
   loadPG();
+  // 加到主畫面引導（pg-install.js 自己判斷手機／已安裝／14 天內按過之後再說）
+  (function loadInstall() {
+    if (typeof document === 'undefined' || document.getElementById('pginstall')) return;
+    const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));
+    const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=1'; s.defer = true;
+    document.head.appendChild(s);
+  })();
   async function tok() {
     try {
       if (!root.PG && typeof document !== 'undefined' && document.getElementById('pgjs')) for (let i = 0; i < 20 && !root.PG; i++) await new Promise(r => setTimeout(r, 50));   // pg.js 剛插入，最多等 1 秒
