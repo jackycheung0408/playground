@@ -72,6 +72,7 @@
 | `battleship/` | 戰艦對決 | `battleship/_dev/`（先讀 `battleship/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `parkour/` | 屋頂跑酷 | `parkour/_dev/`（先讀 `parkour/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `tiaoqi/` | 跳棋 | `tiaoqi/_dev/`（先讀 `tiaoqi/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `xiangqi/` | 象棋 | `xiangqi/_dev/`（先讀 `xiangqi/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -152,3 +153,4 @@
 - 戰艦對決：`node battleship/_dev/test.mjs`
 - 屋頂跑酷：`node parkour/_dev/test.mjs`（約 10 秒，含搜尋機器人跑 3000m）
 - 跳棋：`node tiaoqi/_dev/test.mjs`
+- 象棋：`node xiangqi/_dev/test.mjs`（約 25 秒，含 AI 對戰）

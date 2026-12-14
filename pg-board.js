@@ -64,6 +64,7 @@
     demolish: { n: '物理拆樓', f: pts, what: '今日一關' },
     gemrpg: { n: '寶石地城', f: pts, what: '最佳一局（越高越好）' },
     circuit: { n: '電路連線', f: s => s + ' 步', what: '今日一題（步數越少越好）' },
+    xiangqi: { n: '象棋', f: s => s + ' 手', what: '打贏大師 AI 用的手數（越少越好，不用悔棋提示）' },
     parkour: { n: '屋頂跑酷', f: s => s.toLocaleString() + ' 公尺', what: '今日地圖（跑越遠越好）' },
     tiaoqi: { n: '跳棋', f: s => s + ' 手', what: '2 人局打贏困難 AI 的手數（越少越好）' }
   };
