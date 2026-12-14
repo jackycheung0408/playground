@@ -1043,6 +1043,25 @@
   "image": "covers/fryer.webp"
  },
  {
+  "id": "gomoku",
+  "name": "五子棋",
+  "line": "15 路連五，鬥電腦",
+  "code": "GOMOKU",
+  "tag": "五子棋 · 對弈 · 雙人",
+  "cat": "小遊戲",
+  "color": "gomoku",
+  "href": "gomoku/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "15 路五子棋跟電腦下（簡單／普通／困難），可選執黑或執白、開不開黑方禁手（三三、四四、長連）；能悔棋、顯示手順，也能兩人同機對下。打贏困難比誰用的手數少。",
+  "chips": [
+   "五子棋",
+   "對弈",
+   "雙人同機"
+  ],
+  "image": "covers/gomoku.webp"
+ },
+ {
   "id": "go9",
   "name": "迷你圍棋",
   "line": "9 路跟電腦下圍棋",

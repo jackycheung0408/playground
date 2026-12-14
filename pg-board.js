@@ -56,6 +56,7 @@
     tiltmaze: { n: '重力迷宮', f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' },
     parade: { n: '陣頭護遶境', f: pts, what: '今日關卡' },
     drumfight: { n: '鑼鼓打妖', f: pts, what: '今日廟會' },
+    gomoku: { n: '五子棋', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好，不能悔棋）' },
     go9: { n: '迷你圍棋', f: s => (s / 10).toFixed(1) + ' 秒', what: '今日 3 題吃子題（越快越好）' },
     betel: { n: '檳榔攤包葉', f: s => '$' + s.toLocaleString(), what: '今晚客人' },
     dice: { n: '廟口十八仔', f: pts, what: '今日廟口' },
