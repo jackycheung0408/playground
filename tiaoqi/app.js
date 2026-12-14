@@ -1,0 +1,163 @@
+// 跳棋：畫面。人類固定座位 0（下方紅色），其他座位電腦。
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const cv = $('#cv'), cx = cv.getContext('2d');
+  const LS = { get: (k, d) => { try { const v = localStorage.getItem('tq.' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem('tq.' + k, JSON.stringify(v)) } catch (e) { } } };
+  const COL = ['#ff5a5a', '#4aa3ff', '#4cd07a', '#ffd23f', '#b67cff', '#ff9a3c'];
+  const NAME = ['你', '藍', '綠', '黃', '紫', '橘'];
+  let n = LS.get('n', 2), lv = LS.get('lv', 'easy'), g = null, sel = -1, opts = null, anim = null, busy = false, undoUsed = false, token = 0, lastPath = null, done = false;
+  // 每個座位用的顏色：依座位（人類紅）
+  const colOf = p => COL[[0, 1, 2, 3, 4, 5][p]];
+
+  // ---------- 座標 ----------
+  const S3 = Math.sqrt(3) / 2;
+  const P = TQ.cells.map(([q, r]) => [q + r / 2, r * S3]);
+  let scale = 1, ox = 0, oy = 0, R = 10;
+  function resize() {
+    const w = cv.clientWidth || 360, d = Math.min(devicePixelRatio || 1, 2.5);
+    cv.width = cv.height = Math.round(w * d);
+    scale = cv.width / 18.2; ox = oy = cv.width / 2; R = scale * 0.36; draw();
+  }
+  addEventListener('resize', resize);
+  const px = i => [ox + P[i][0] * scale, oy + P[i][1] * scale];
+
+  // ---------- 畫 ----------
+  function draw() {
+    if (!g) return;
+    const W = cv.width; cx.clearRect(0, 0, W, W);
+    // 星形底
+    cx.save(); cx.fillStyle = '#e9dcc0';
+    for (const tri of [[[4, -8], [4, 4], [-8, 4]], [[-4, 8], [-4, -4], [8, -4]]]) {
+      cx.beginPath(); tri.forEach(([q, r], k) => { const s = 1.25, x = ox + (q + r / 2) * scale * s, y = oy + r * S3 * scale * s; k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.closePath(); cx.fill();
+    }
+    cx.restore();
+    // 營地上色
+    for (let k = 0; k < 6; k++) {
+      const owner = g.seats.indexOf(k), tgtOf = g.seats.findIndex(s => (s + 3) % 6 === k);
+      const c = owner >= 0 ? colOf(owner) : tgtOf >= 0 ? colOf(tgtOf) : null;
+      if (!c) continue;
+      cx.fillStyle = c + '33';
+      for (const i of TQ.CAMP[k]) { const [x, y] = px(i); cx.beginPath(); cx.arc(x, y, R * 1.25, 0, 7); cx.fill() }
+    }
+    // 格子線（相鄰）
+    cx.strokeStyle = 'rgba(90,70,40,.25)'; cx.lineWidth = Math.max(1, scale * 0.04);
+    for (let i = 0; i < TQ.N; i++) { const [q, r] = TQ.cells[i]; for (const [dq, dr] of TQ.DIRS.slice(0, 3)) { const j = TQ.cells.findIndex(c => c[0] === q + dq && c[1] === r + dr); if (j >= 0) { const a = px(i), b = px(j); cx.beginPath(); cx.moveTo(...a); cx.lineTo(...b); cx.stroke() } } }
+    // 上一手路徑
+    if (lastPath && !anim) pathLine(lastPath.path, colOf(lastPath.p) + '99', 0.12);
+    // 洞
+    for (let i = 0; i < TQ.N; i++) { const [x, y] = px(i); cx.fillStyle = '#b9a47a'; cx.beginPath(); cx.arc(x, y, R * 0.45, 0, 7); cx.fill() }
+    // 可走
+    if (opts) for (const [d, path] of opts) {
+      const [x, y] = px(d); cx.fillStyle = path.length > 2 ? 'rgba(255,209,102,.85)' : 'rgba(255,255,255,.85)';
+      cx.beginPath(); cx.arc(x, y, R * 0.55, 0, 7); cx.fill();
+      if (path.length > 2) { cx.fillStyle = '#3a2a10'; cx.font = `bold ${R * 0.7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
+    }
+    if (hover) pathLine(hover, 'rgba(255,209,102,.9)', 0.1);
+    // 棋子
+    for (let i = 0; i < TQ.N; i++) { const p = g.b[i]; if (p < 0 || (anim && anim.to === i)) continue; stone(...px(i), p, i === sel) }
+    if (anim) { const t = Math.min(1, (performance.now() - anim.t0) / anim.dur), segs = anim.path.length - 1, f = t * segs, k = Math.min(segs - 1, Math.floor(f)), u = f - k; const a = px(anim.path[k]), b = px(anim.path[k + 1]); const hop = anim.path.length > 2 || segs > 1 ? Math.sin(u * Math.PI) * R * 0.9 : 0; pathLine(anim.path, colOf(anim.p) + '88', 0.1); stone(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - hop, anim.p, false) }
+  }
+  let hover = null;
+  function pathLine(path, c, w) { cx.strokeStyle = c; cx.lineWidth = scale * w; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); path.forEach((i, k) => { const [x, y] = px(i); k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.stroke() }
+  function stone(x, y, p, on) {
+    const gr = cx.createRadialGradient(x - R * .35, y - R * .35, R * .1, x, y, R);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(.25, colOf(p)); gr.addColorStop(1, shade(colOf(p)));
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.arc(x + R * .1, y + R * .15, R, 0, 7); cx.fill();
+    cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+    if (on) { cx.strokeStyle = '#fff'; cx.lineWidth = R * .22; cx.beginPath(); cx.arc(x, y, R * 1.15, 0, 7); cx.stroke() }
+  }
+  function shade(h) { const v = parseInt(h.slice(1), 16); return `rgb(${(v >> 16) * .55 | 0},${(v >> 8 & 255) * .55 | 0},${(v & 255) * .55 | 0})` }
+
+  // ---------- 流程 ----------
+  function title() {
+    token++; g = null; $('#title').hidden = false; $('#game').hidden = true; $('#ov').hidden = true;
+    document.querySelectorAll('#nOpt .opt').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+    document.querySelectorAll('#lvOpt .opt').forEach(b => b.classList.toggle('on', b.dataset.l === lv));
+    $('#goResume').hidden = !LS.get('save', null);
+    const r = LS.get('rec', {}), b = LS.get('best', 0);
+    $('#best').textContent = Object.keys(r).map(k => k.replace('-', ' 人・').replace('easy', '簡單').replace('hard', '困難') + ' ' + r[k][0] + '勝' + r[k][1] + '敗').join('　') + (b ? '　最少 ' + b + ' 手打贏困難' : '');
+  }
+  document.querySelectorAll('#nOpt .opt').forEach(b => b.onclick = () => { n = +b.dataset.n; LS.set('n', n); title() });
+  document.querySelectorAll('#lvOpt .opt').forEach(b => b.onclick = () => { lv = b.dataset.l; LS.set('lv', lv); title() });
+  $('#goPlay').onclick = () => { LS.set('save', null); start(null) };
+  $('#goResume').onclick = () => { const s = LS.get('save', null); if (s) { n = s.n; lv = s.lv; start(s) } };
+  $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('tiaoqi') };
+
+  function start(save) {
+    token++; g = TQ.newGame(n); undoUsed = false; done = false; sel = -1; opts = null; anim = null; lastPath = null; busy = false;
+    if (save) { undoUsed = save.undo; for (const h of save.hist) { if (h.pass) TQ.pass(g); else TQ.play(g, { from: h.from, to: h.to, path: h.path }) } lastPath = g.hist.length ? g.hist[g.hist.length - 1] : null }
+    $('#title').hidden = true; $('#game').hidden = false; $('#ov').hidden = true;
+    $('#who').innerHTML = g.seats.map((_, p) => `<span style="background:${colOf(p)}44">${NAME[p]}</span>`).join('');
+    const bar = $('#bar'); bar.innerHTML = ''; bar.style.gridTemplateColumns = 'repeat(3,1fr)';
+    for (const [t, f] of [['↶ 悔棋', doUndo], ['💡 提示', hint], ['選單', () => { save_(); title() }]]) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = f; bar.appendChild(b) }
+    resize(); next();
+  }
+  function save_() { if (g && !done) LS.set('save', { n, lv, undo: undoUsed, hist: g.hist.map(h => h.pass ? { pass: 1 } : { from: h.from, to: h.to, path: h.path }) }) }
+  function hud() {
+    [...$('#who').children].forEach((el, p) => el.classList.toggle('on', p === g.turn));
+    $('#cnt').textContent = '第 ' + (g.moves[0] + 1) + ' 手' + (undoUsed ? '・悔過' : '');
+  }
+  function msg(h) { $('#msg').innerHTML = h }
+  function next() {
+    hud(); draw();
+    if (g.winner >= 0) return finish();
+    if (g.turn === 0) {
+      if (!TQ.allMoves(g, 0).length) { TQ.pass(g); msg('你沒有棋可以走，跳過。'); return setTimeout(next, 600) }
+      msg(sel < 0 ? '點一顆<b>紅棋</b>，再點亮起來的格子。黃點＝連跳（數字是跳幾次）。' : '');
+      return;
+    }
+    busy = true; const my = token; msg(NAME[g.turn] + ' 色思考中…');
+    setTimeout(() => {
+      if (my !== token) return;
+      const m = TQ.aiMove(g, lv);
+      if (!m) { TQ.pass(g); busy = false; return next() }
+      animate(g.turn, m, () => { TQ.play(g, m); lastPath = g.hist[g.hist.length - 1]; busy = false; save_(); next() });
+    }, n === 6 ? 120 : 260);
+  }
+  function animate(p, m, cb) {
+    const my = token; anim = { p, path: m.path, to: m.from, t0: performance.now(), dur: 170 * (m.path.length - 1) + 60 };
+    const tick = () => { if (my !== token) return; draw(); if (performance.now() - anim.t0 < anim.dur) requestAnimationFrame(tick); else { anim = null; cb() } };
+    requestAnimationFrame(tick);
+  }
+  function finish() {
+    done = true; LS.set('save', null);
+    const win = g.winner === 0, key = n + '-' + lv, rec = LS.get('rec', {}); rec[key] = rec[key] || [0, 0]; rec[key][win ? 0 : 1]++; LS.set('rec', rec);
+    const ranked = win && n === 2 && lv === 'hard' && !undoUsed, mv = g.moves[0];
+    if (ranked) { const b = LS.get('best', 0); if (!b || mv < b) LS.set('best', mv) }
+    const c = $('#card');
+    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div>你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + '<div id="pgSlot"></div>';
+    for (const [t, f, main] of [['再一局', () => { LS.set('save', null); start(null) }, 1], ['回選單', title]]) { const b = document.createElement('button'); b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.onclick = f; c.appendChild(b) }
+    $('#ov').hidden = false;
+    if (n === 2 && lv === 'hard' && window.PGBoard) try { PGBoard.submit('tiaoqi', ranked && mv >= 10 && mv <= 300 ? mv : null, $('#pgSlot')) } catch (e) { }
+  }
+  function doUndo() {
+    if (busy || done || !g) return;
+    if (!TQ.undo(g)) return msg('已經是開局了。');
+    undoUsed = true; sel = -1; opts = null; hover = null; lastPath = g.hist.length ? g.hist[g.hist.length - 1] : null; save_(); next(); msg('悔了一手（這局不上排行榜）。');
+  }
+  function hint() {
+    if (busy || done || g.turn !== 0) return;
+    const m = TQ.aiMove(g, 'hard'); if (!m) return;
+    sel = m.from; opts = TQ.dests(g.b, sel); hover = m.path; draw(); msg('建議：走這條' + (m.path.length > 2 ? '（連跳 ' + (m.path.length - 1) + ' 次）' : '') + '。');
+  }
+  // ---------- 點擊 ----------
+  function hit(e) {
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    let bi = -1, bd = Infinity; for (let i = 0; i < TQ.N; i++) { const [a, b] = px(i), d = (a - x) ** 2 + (b - y) ** 2; if (d < bd) { bd = d; bi = i } }
+    return bd < (scale * 0.75) ** 2 ? bi : -1;
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!g || busy || done || g.turn !== 0 || anim) return;
+    const i = hit(e); if (i < 0) { sel = -1; opts = null; hover = null; draw(); return }
+    if (g.b[i] === 0) { sel = i; opts = TQ.dests(g.b, i); hover = null; draw(); msg(opts.size ? '選好了，點亮起來的格子。' : '這顆現在動不了，換一顆。'); return }
+    if (sel >= 0 && opts && opts.has(i)) {
+      const m = { from: sel, to: i, path: opts.get(i) }; sel = -1; opts = null; hover = null; busy = true;
+      animate(0, m, () => { TQ.play(g, m); lastPath = g.hist[g.hist.length - 1]; busy = false; save_(); next() });
+      return;
+    }
+    sel = -1; opts = null; hover = null; draw();
+  });
+  cv.addEventListener('pointermove', e => { if (!opts || e.pointerType !== 'mouse') return; const i = hit(e), h = i >= 0 && opts.has(i) ? opts.get(i) : null; if (h !== hover) { hover = h; draw() } });
+  title();
+})();
