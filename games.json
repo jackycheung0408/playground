@@ -1281,5 +1281,25 @@
   ],
   "daily": "今天同一題",
   "image": "covers/iceslide.webp"
+ },
+ {
+  "id": "gemrpg",
+  "name": "寶石地城",
+  "line": "消寶石打怪爬地城",
+  "code": "GEM",
+  "tag": "3 消 · RPG · 爬塔",
+  "cat": "小遊戲",
+  "color": "gemrpg",
+  "href": "gemrpg/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "3 消 RPG：紅攻擊、藍護盾、綠補血、黃集氣、紫魔法、骷髏兩敗俱傷。看敵人意圖出招，三職業各兩技能，爬 12 層打三隻魔王，層間升級挑遺物。",
+  "chips": [
+   "3消",
+   "RPG",
+   "爬塔",
+   "遺物"
+  ],
+  "image": "covers/gemrpg.webp"
  }
 ]

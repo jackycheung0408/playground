@@ -60,7 +60,8 @@
     dice: { n: '廟口十八仔', f: pts, what: '今日廟口' },
     snakeevo: { n: '蛇的進化', f: s => '第 ' + Math.floor(s / 1e5) + ' 層 · ' + (s % 1e5) + ' 分', what: '今日之塔' },
     sudoku: { n: '數獨變體', f: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), what: '今日一題（秒數越少越好）' },
-    demolish: { n: '物理拆樓', f: pts, what: '今日一關' }
+    demolish: { n: '物理拆樓', f: pts, what: '今日一關' },
+    gemrpg: { n: '寶石地城', f: pts, what: '最佳一局（越高越好）' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {

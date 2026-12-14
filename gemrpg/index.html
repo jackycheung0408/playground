@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>寶石地城</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1a1626">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="寶石地城">
+<meta name="description" content="3 消 RPG：消紅攻擊、藍護盾、綠補血、黃集氣、紫魔法，看敵人意圖出招，爬 12 層地城打魔王，層間升級挑遺物。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{--bg:#1a1626;--panel:#262038;--line:#3d3456;--ink:#efeaf8;--dim:#a99fc2;--acc:#f2b84b;--hp:#e5484d;--sh:#4c8dff;--en:#f2c94c;--cell:#2e2744}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
+.scr{position:fixed;inset:0;overflow:auto;touch-action:pan-y;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+#menu h1{margin:14px 0 0;font-size:32px;letter-spacing:4px}
+#menu p{margin:0;color:var(--dim);text-align:center;max-width:380px}
+.card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0;font-size:17px}
+.cls{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px;border:2px solid transparent}
+.cls .e{font-size:34px}.cls small{color:var(--dim);display:block}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
+.b{flex:1;padding:11px 6px;border-radius:12px;background:var(--cell);font-weight:700}
+.b.main{background:var(--acc);color:#2a1d00}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.top .sp{flex:1;text-align:center}
+.unit{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;gap:10px;align-items:center;position:relative}
+.unit .face{font-size:40px;line-height:1;width:50px;text-align:center}
+.unit .info{flex:1;display:flex;flex-direction:column;gap:4px}
+.unit .nm{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.bar{height:12px;border-radius:6px;background:#0006;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--hp);transition:width .3s}
+.bar.e i{background:var(--en)}
+.bar span{position:absolute;inset:0;font-size:10px;font-weight:800;text-align:center;line-height:12px;color:#fff;text-shadow:0 1px 2px #000}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.tags b{background:var(--cell);border-radius:8px;padding:1px 6px;font-weight:700}
+#intent{background:#5a2232;border:1px solid #a33c55;border-radius:10px;padding:3px 8px;font-weight:800;font-size:13px;white-space:nowrap}
+#intent.calm{background:#21364f;border-color:#3d6aa3}
+#board{position:relative;width:min(100%,440px,calc(100dvh - 330px));aspect-ratio:1;flex:none;display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);gap:3px;background:var(--line);border-radius:12px;padding:3px}
+.g{border-radius:9px;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:min(7vw,30px);transition:transform .15s,opacity .15s;position:relative}
+.g.r{background:#7a2330}.g.b{background:#1f4a8c}.g.g{background:#226b3a}.g.y{background:#8a6a12}.g.p{background:#5b2a8c}.g.k{background:#3a3a3a}
+.g.sel{outline:3px solid #fff;z-index:2}
+.g.pop{transform:scale(.2);opacity:0}
+.g.drop{animation:drop .22s ease-out}
+.g.hint{animation:hint 1s infinite}
+@keyframes drop{from{transform:translateY(-60%);opacity:0}}
+@keyframes hint{50%{transform:scale(.85)}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fx{position:absolute;right:12px;top:-6px;font-weight:900;font-size:20px;pointer-events:none;animation:fx .9s forwards;text-shadow:0 2px 3px #000;z-index:5}
+@keyframes fx{to{transform:translateY(-28px);opacity:0}}
+#skills{width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#skills button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;font-size:12px;color:var(--dim)}
+#skills button b{color:var(--ink);font-size:14px;display:flex;justify-content:space-between}
+#skills button.ready{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+#skills button:disabled{opacity:.45}
+#relics{width:100%;max-width:440px;display:flex;gap:6px;flex-wrap:wrap;font-size:20px;min-height:24px}
+#msg{min-height:20px;font-size:13px;color:var(--acc);font-weight:700;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px;overflow:auto}
+.ov .card{text-align:center}
+.pick{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px}
+.pick .e{font-size:28px}.pick small{color:var(--dim);display:block}
+.pick.relic{border:1px solid var(--acc)}
+.big{font-size:30px;font-weight:900;color:var(--acc)}
+</style>
+</head>
+<body>
+<section id="menu" class="scr">
+  <div class="top"><a class="home" href="../">← Playground</a></div>
+  <h1>寶石地城</h1>
+  <p>換一次寶石＝一回合。看敵人頭上的意圖決定先攻擊、疊護盾還是補血，爬 12 層打倒深淵之王。</p>
+  <div class="card">
+    <h2>選擇職業</h2>
+    <div id="clsList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+  <div class="card">
+    <h2>寶石</h2>
+    <div class="legend">
+      <div>🗡️ 紅：攻擊（會被格擋）</div><div>🛡️ 藍：護盾</div>
+      <div>🍀 綠：補血</div><div>⭐ 黃：集氣放技能</div>
+      <div>🔮 紫：魔法（穿透格擋）</div><div>💀 骷髏：敵我都受傷</div>
+    </div>
+    <small style="color:var(--dim)">連鎖每層 +25%；一次消 4 顆加一顆威力；消 5 顆再動一次。護盾每回合減半。每 4 層一隻魔王，打完挑遺物。</small>
+  </div>
+  <div class="card"><div class="row" style="display:flex;justify-content:space-between"><span>最佳紀錄</span><b id="best">—</b></div>
+    <button class="b" id="boardBtn">🏆 全球排行榜</button></div>
+</section>
+
+<section id="game" class="scr" hidden>
+  <div class="top"><button class="home" id="quit">← 放棄</button><span class="sp" id="floorTxt"></span><span id="turnTxt" style="opacity:.6"></span></div>
+  <div class="unit" id="enemyBox">
+    <div class="face" id="eFace"></div>
+    <div class="info">
+      <div class="nm"><span id="eName"></span><span id="intent"></span></div>
+      <div class="bar"><i id="eHp"></i><span id="eHpT"></span></div>
+      <div class="tags" id="eTags"></div>
+    </div>
+  </div>
+  <div id="msg"></div>
+  <div id="board"></div>
+  <div class="unit" id="meBox">
+    <div class="face" id="pFace"></div>
+    <div class="info">
+      <div class="bar"><i id="pHp"></i><span id="pHpT"></span></div>
+      <div class="bar e"><i id="pEn"></i><span id="pEnT"></span></div>
+      <div class="tags" id="pTags"></div>
+    </div>
+  </div>
+  <div id="skills"></div>
+  <div id="relics"></div>
+</section>
+
+<div class="ov" id="reward" hidden><div class="card"><h2 id="rwTitle"></h2><small id="rwSub" style="color:var(--dim)"></small><div id="rwList" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2 id="endTitle"></h2><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div><div id="endBoard"></div>
+  <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div></div></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
