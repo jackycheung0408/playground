@@ -42,7 +42,7 @@
   // ---------- 介面 ----------
   function ui() {
     if (!st) return;
-    $('wv').textContent = st.phase == 'fight' ? `第 ${st.wave} 波` : `備戰 → 第 ${st.wave + 1} 波`;
+    $('wv').textContent = st.over ? `第 ${st.wave} 波失守` : st.phase == 'fight' ? `第 ${st.wave} 波` : `備戰 → 第 ${st.wave + 1} 波`;
     $('hp').textContent = `😈 ${st.lord}/${st.lordMax}`;
     $('gd').textContent = `💰 ${st.gold}`;
     $('build').hidden = st.phase != 'build'; $('fight').hidden = st.phase == 'build';
