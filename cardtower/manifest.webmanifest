@@ -1,0 +1,17 @@
+{
+  "name": "小吃爬塔",
+  "short_name": "小吃爬塔",
+  "description": "台灣小吃牌組構築爬塔：三幕 36 層，每局隨機。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a1622",
+  "theme_color": "#2a1622",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

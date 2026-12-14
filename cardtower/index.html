@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>小吃爬塔</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a1622">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小吃爬塔">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="台灣小吃牌組構築爬塔：鹽酥雞師傅或珍奶店員，走分岔夜市地圖，戰鬥、商店、休息、事件、菁英、魔王，三幕 36 層，每局隨機。有能量、格擋、敵人意圖、遺物。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#2a1622;--pan:#3b2230;--ink:#fff3e4;--acc:#ffc94a;--red:#ff5d5d;--blu:#6fb7ff;--grn:#6fe08f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffd86b,#e89a1c);color:#3a2208;font-weight:900;box-shadow:0 4px 0 #8a5410}
+.btn.alt{background:linear-gradient(180deg,#7fd6ff,#2f8fd0);color:#062238;font-weight:900;box-shadow:0 4px 0 #1a5a88}
+.btn:disabled{opacity:.4}
+.sm{padding:8px 12px;font-size:14px;width:auto;display:inline-block}
+a.home{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;color:#e8cfd8;font-size:13px;text-decoration:none;z-index:5}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+#title{align-items:center;justify-content:center;gap:10px;text-align:center;background:radial-gradient(circle at 50% 15%,#6a2f45,#2a1622 70%);overflow:auto}
+#title h1{font-size:38px;margin:30px 0 0;letter-spacing:4px;text-shadow:0 3px 0 #8a2a3a}
+#title .sub{color:#f0c8d0;margin-bottom:6px}
+.col{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+.chars{display:flex;gap:10px;width:100%;max-width:360px}
+.chr{flex:1;padding:12px 8px;border-radius:16px;background:rgba(255,255,255,.08);border:2px solid transparent;text-align:center}
+.chr.on{border-color:var(--acc);background:rgba(255,201,74,.15)}
+.chr b{display:block;font-size:40px}
+.chr small{display:block;color:#e8cfd8;font-size:12px;margin-top:4px}
+.mini{font-size:12px;color:#cfa9b8}
+/* 頂列 */
+.top{display:flex;align-items:center;gap:8px;padding:4px 0 6px 52px;font-weight:700;flex-wrap:wrap}
+.top .rel{display:flex;gap:2px;flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;margin-left:-52px;min-height:0}.top .rel:empty{display:none}
+.top .rel button{font-size:18px;padding:0 1px}
+.pill{background:rgba(0,0,0,.3);padding:2px 8px;border-radius:99px;white-space:nowrap}
+/* 地圖 */
+#map .wrap{flex:1;overflow:auto;border-radius:16px;background:linear-gradient(#3a1d2c,#2a1622);position:relative}
+#map svg{display:block;width:100%}
+.node{cursor:pointer}
+.node circle{fill:#4a2c3a;stroke:#8a6070;stroke-width:2}
+.node.can circle{fill:#6a3a20;stroke:var(--acc);stroke-width:3;animation:pul 1s infinite alternate}
+.node.done circle{fill:#2a1622;stroke:#5a4050}
+.node.cur circle{stroke:#fff;stroke-width:4}
+@keyframes pul{to{stroke-width:6}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;color:#e8cfd8;padding:6px 0}
+/* 戰鬥 */
+#fight{gap:4px;overflow:hidden}
+.foes{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:0}
+.foe{flex:1;max-width:130px;text-align:center;padding:6px 4px;border-radius:14px;border:2px solid transparent;position:relative;transition:transform .12s}
+.foe.tg{border-color:var(--red);background:rgba(255,93,93,.12)}
+.foe.dead{opacity:.15;pointer-events:none}
+.foe .em{font-size:52px;line-height:1.1}
+.foe.big .em{font-size:72px}
+.foe .nm{font-weight:800;font-size:13px}
+.int{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.4);border-radius:99px;padding:2px 8px;font-weight:900;font-size:14px;min-height:24px}
+.int .a{color:#ff8a7a}.int .b{color:var(--blu)}.int .u{color:var(--acc)}.int .w{color:#c49bff}
+.hpb{height:12px;background:#140a10;border-radius:99px;overflow:hidden;position:relative;margin:3px 0}
+.hpb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff7a7a,#c22b2b);border-radius:99px}
+.hpb span{position:absolute;inset:0;font-size:10px;line-height:12px;font-weight:800;text-align:center}
+.blk{display:inline-block;background:#2b6cb0;border-radius:6px;padding:0 5px;font-size:12px;font-weight:900;margin-left:2px}
+.sts{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;min-height:18px}
+.sts button{font-size:11px;background:rgba(255,255,255,.12);border-radius:6px;padding:0 4px;font-weight:700}
+.sts .bad{background:rgba(196,155,255,.25)}.sts .good{background:rgba(255,201,74,.22)}
+.me{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:14px;padding:6px 8px}
+.me .em{font-size:34px}
+.me .info{flex:1}
+.orb{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a0,#e88a1c);color:#3a2208;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 3px #7a3a10}
+.pearl{color:#f5e6d0;font-weight:900}
+.piles{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
+.piles button.pl{background:rgba(255,255,255,.1);padding:4px 8px;border-radius:8px}
+#endBtn{width:auto;padding:10px 16px}
+.hint{flex:1;text-align:center;font-size:11.5px;line-height:1.2;color:#e8cfd8;min-height:17px}
+.hand{display:flex;gap:4px;justify-content:center;padding:4px 0 2px;min-height:128px;align-items:flex-end}
+.card{width:min(72px,18vw);flex:none;height:118px;border-radius:10px;background:#f6ead8;color:#3a2230;padding:4px;position:relative;display:flex;flex-direction:column;box-shadow:0 3px 0 rgba(0,0,0,.4);transition:transform .12s;border:2px solid #c9a888;text-align:left}
+.hand{width:100%}.hand.many .card{margin-left:calc((100% - min(72px,18vw)*var(--n))/(var(--n) - 1))}.hand.many .card:first-child{margin-left:0}
+.card.atk{background:linear-gradient(#ffe3d6,#f6cdbb);border-color:#d0705a}
+.card.skl{background:linear-gradient(#dcefff,#c4dff4);border-color:#5a8fc0}
+.card.pow{background:linear-gradient(#f3e3ff,#dfc8f4);border-color:#9a6ac8}
+.card.junk{background:#6a5a60;border-color:#3a2a30;color:#ddd}
+.card .co{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#e88a1c;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff3e4;font-size:13px}
+.card .cn{font-weight:900;font-size:12.5px;text-align:center;margin-top:6px;line-height:1.15}
+.card.up .cn{color:#1f8a4c}
+.card .cd{font-size:10px;line-height:1.25;margin-top:3px;overflow:hidden;flex:1}
+.card .ct{font-size:9px;text-align:center;opacity:.6}
+.card.no{filter:grayscale(.6) brightness(.75)}
+.card.sel{transform:translateY(-18px) scale(1.08);z-index:2;box-shadow:0 0 0 3px var(--acc),0 6px 10px rgba(0,0,0,.5)}
+.card.big{width:150px;height:220px;padding:10px}.card.big .cn{font-size:18px}.card.big .cd{font-size:14px}.card.big .co{width:34px;height:34px;font-size:18px}
+.fl{position:fixed;font-weight:900;font-size:22px;pointer-events:none;animation:fl .9s ease-out forwards;z-index:30;text-shadow:0 2px 0 #000}
+@keyframes fl{to{transform:translateY(-46px);opacity:0}}
+.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* 房間 */
+#room{overflow:auto;align-items:center;gap:10px}
+#room h2{margin:30px 0 0;font-size:24px}
+.desc{max-width:340px;text-align:center;color:#f0d8e0}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.relic{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;max-width:340px;width:100%;text-align:left}
+.relic b{font-size:28px}
+.price{font-weight:900;color:var(--acc)}
+.sold{opacity:.3;pointer-events:none}
+/* 覆蓋 */
+.ov{position:fixed;inset:0;background:rgba(10,4,8,.82);z-index:20;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));gap:10px}
+.ov .grid{flex:1;overflow:auto;display:flex;flex-wrap:wrap;gap:14px 8px;justify-content:center;align-content:flex-start;padding:12px 4px;width:100%}
+.ov h3{margin:4px 0 0}
+.toast{position:fixed;left:50%;bottom:36%;transform:translateX(-50%);background:#140a10ee;color:#fff;padding:10px 14px;border-radius:12px;z-index:40;max-width:86vw;text-align:center;font-size:14px;pointer-events:none}
+.big-res{font-size:44px;font-weight:900;color:var(--acc)}
+#pgSlot{width:100%;max-width:340px}
+.help{max-width:360px;text-align:left;line-height:1.6;font-size:14px;overflow:auto}
+</style>
+</head>
+<body>
+<a class="home" href="../">← 遊戲間</a>
+
+<section id="title" class="scr">
+  <h1>小吃爬塔</h1>
+  <div class="sub">牌組構築 · 三幕 36 層 · 每局隨機</div>
+  <div class="chars" id="chars"></div>
+  <div class="col">
+    <button class="btn main" id="goNew">開始爬塔</button>
+    <button class="btn" id="goCont" hidden>繼續上一局</button>
+    <button class="btn alt" id="goDaily">今日固定種子（不上榜）</button>
+    <div class="row"><button class="btn sm" id="goRank">🏆 排行榜</button><button class="btn sm" id="goHelp">怎麼玩</button></div>
+    <div class="mini" id="stats"></div>
+  </div>
+</section>
+
+<section id="map" class="scr" hidden>
+  <div class="top" id="mapTop"></div>
+  <div class="wrap" id="mapWrap"></div>
+  <div class="legend">⚔️戰鬥 💀菁英 ❓事件 🪙商店 🔥休息 🎁寶箱 👹魔王</div>
+</section>
+
+<section id="fight" class="scr" hidden>
+  <div class="top" id="fTop"></div>
+  <div class="foes" id="foes"></div>
+  <div class="me" id="me"></div>
+  <div class="piles"><button class="pl" id="pDraw">抽牌堆 0</button><span class="hint" id="hint"></span><button class="pl" id="pDisc">棄牌堆 0</button></div>
+  <div class="hand" id="hand"></div>
+  <div class="piles"><button class="pl" id="pExh">消耗 0</button><button class="btn main" id="endBtn">結束回合</button></div>
+</section>
+
+<section id="room" class="scr" hidden></section>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

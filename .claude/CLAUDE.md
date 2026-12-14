@@ -81,6 +81,7 @@
 | `reversi/` | 黑白棋 | `reversi/_dev/`（先讀 `reversi/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `bomber/` | 爆米花大亂鬥 | `bomber/_dev/`（先讀 `bomber/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `siege/` | 夜市攻城戰 | `siege/_dev/`（先讀 `siege/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `cardtower/` | 小吃爬塔 | `cardtower/_dev/`（先讀 `cardtower/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -173,3 +174,4 @@
 - 全站帳號（pg.js、帳號頁、條款隱私）：`node _dev/tests/pg.test.mjs`
 - 爆米花大亂鬥：`node bomber/_dev/test.mjs`（約 15 秒，含 AI 對戰）
 - 夜市攻城戰：`node siege/_dev/test.mjs`（約 2 秒，含 AI 對戰）
+- 小吃爬塔：`node cardtower/_dev/test.mjs`（約 5 秒，含機器人爬塔）

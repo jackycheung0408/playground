@@ -210,6 +210,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('origami',  1000,  30999, true,  10)   -- 每日一題：折數×1000＋秒數（≤999），越少越好
   ,('dungeonlord', 0, 3000000, false, 30)   -- 一局：擊殺分＋波數×100＋每波剩血×20，機器人平均約 18 萬
   ,('reversi',   2,       64, false, 30)   -- 打贏大師 AI 的子數差（沒悔棋），越多越好
+  ,('cardtower',   1,   3000, false, 60)   -- 小吃爬塔一局分數，越高越好
   ,('bomber',      1,    200, false, 60)   -- 3 個電腦混戰的連勝場數（每場至少 1 分鐘），越多越好
   -- 雙榜：<id>_d＝每日一題小榜（主榜改成自由／無盡模式），上下限通常跟主榜一樣
   ,('goldfish_d',  0,  60000, false, 10)   -- 夜市撈撈樂今日挑戰（主榜 goldfish 改成自由玩）
