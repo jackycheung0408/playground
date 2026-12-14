@@ -14,7 +14,7 @@
   });
   // 常用字：在二字詞裡出現 ≥4 次的字（隨機發字只從這裡抽，之後才接得出詞）
   var COMMON = Object.keys(DEG).filter(function (c) { return DEG[c] >= 4 }).sort();
-  var W = 7, H = 11, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+  var W = 7, H = 12, DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
 
   function rng(seed) { var s = seed >>> 0; var f = function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 }; f.get = function () { return s }; f.set = function (v) { s = v >>> 0 }; return f }
   function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
