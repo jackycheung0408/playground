@@ -40,7 +40,7 @@
 | `claw/` | 夾娃娃機台主 | `claw/_dev/`（先讀 `claw/_dev/CLAUDE.md`） |
 | `joss/` | 燒金紙 | `joss/_dev/`（先讀 `joss/_dev/CLAUDE.md`） |
 | `dishes/` | 洗碗槽大作戰 | `dishes/_dev/`（先讀 `dishes/_dev/CLAUDE.md`） |
-| `scratch/` | 刮刮樂老闆 | `scratch/_dev/`（先讀 `scratch/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
+| `scratch/` | 刮刮樂老闆 | `scratch/_dev/`（先讀 `scratch/_dev/CLAUDE.md`） |
 | `onestroke/` | 一筆畫台灣 | `onestroke/_dev/`（先讀 `onestroke/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `eggcake/` | 跳房子雞蛋糕 | `eggcake/_dev/`（先讀 `eggcake/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `zongzi/` | 綁粽子 | `zongzi/_dev/`（先讀 `zongzi/_dev/CLAUDE.md`） |

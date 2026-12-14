@@ -5,7 +5,7 @@
 - `core.js`：規則（彩券、客人、升級、經濟、每日種子），**不碰 DOM、localStorage、亂數函式**，測試直接拿來跑。
 - `app.js`：畫面、刮票（銀漆 canvas＋碎屑＋刮擦聲＋震動）、存檔、排行榜。
 - `index.html`：外殼與 CSS。`sw.js` 改了快取清單才把 `C` 加 1。
-- `_dev/supabase/sc_daily.sql`：今日挑戰排行榜（`sc_submit`／`sc_board`／`sc_report`）。**套用要先問使用者。**
+- 排行榜走全站共用 `pg_scores`（`PGBoard.legacy`；正式站 `pg_games` 已有 `scratch` 列，0–300000、越高越好）。`_dev/supabase/sc_daily.sql` 已停用，不要套。
 - 測試：`node scratch/_dev/test.mjs`（票面判讀、每日可重現、進貨規則、機器人 200 天挑戰分數在 SQL 上限內、無限經營升級速度）。
 - `_dev/preview.html`：本機 Browser 預覽用（把 core.js／app.js 內嵌），不進 git。
 - 圖示：`python3 scratch/_dev/tools/make-icons.py`。
@@ -19,4 +19,4 @@
 
 ## 規則
 - localStorage：`sc.save`、`sc.daily`、`sc.dbest`、`sc.set`、`sc.seen`；暱稱／裝置共用 `pg.nick`／`pg.dev`。
-- 改經濟或計分要一起看 SQL 的 `sc_sane` 與上限 300000，測試會抓。
+- 改經濟或計分要一起看 `pg_games` 的 scratch 上限 300000（測試會抓舊 SQL 的同一組數字）。
