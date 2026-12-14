@@ -1,5 +1,5 @@
 # 重力迷宮（tiltmaze）
-網址 https://jackycheung0408.github.io/playground/tiltmaze/
+網址 https://playgroundtw.com/tiltmaze/
 
 ## 檔案
 - `core.js`：純邏輯——迷宮產生 `gen`（DFS＋打通部分牆，再放門／開關、移動平台、洞、彈簧、磁鐵，每放一個都確認還走得到）、`level(i)`／`daily(台灣日期)`、物理 `step`（單位：格）。

@@ -12,3 +12,4 @@ node_modules/
 .claude/worktrees/
 .claude/settings.local.json
 .claude/launch.json
+_site/

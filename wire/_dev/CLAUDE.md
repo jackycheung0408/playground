@@ -1,5 +1,5 @@
 # 解耳機線（wire）
-網址 https://jackycheung0408.github.io/playground/wire/
+網址 https://playgroundtw.com/wire/
 
 ## 檔案
 - `core.js`：規則＋求解器，**不能碰 DOM 或 Math.random**。`index.html`：畫面、繩子晃動、聲音、操作。

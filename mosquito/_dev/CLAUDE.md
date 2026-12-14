@@ -1,5 +1,5 @@
 # 半夜打蚊子（mosquito）
-網址 https://jackycheung0408.github.io/playground/mosquito/
+網址 https://playgroundtw.com/mosquito/
 
 ## 檔案
 - `mosquito/index.html`：整個遊戲。`<script id="core">` 是規則，**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作。

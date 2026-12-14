@@ -1,5 +1,5 @@
 # 夜市攻城戰（siege）
-網址 https://jackycheung0408.github.io/playground/siege/
+網址 https://playgroundtw.com/siege/
 
 ## 檔案
 - `core.js`：物理、城堡、砲彈、電腦（瀏覽器 `SG`／node 共用）。世界 1200×700、地面 GY=620、中間帆布小丘 `ty(x)`。固定步長 1/120 秒。

@@ -1,5 +1,5 @@
 # 陣頭護遶境（parade）
-網址 https://jackycheung0408.github.io/playground/parade/
+網址 https://playgroundtw.com/parade/
 
 ## 檔案
 - `core.js`：純邏輯——3 張地圖（分岔路）、4 種陣頭、5 種妖怪（抗性）、相鄰組合技、每日 15 波 `makeDay(台灣日期)`、固定步長模擬 `step`。

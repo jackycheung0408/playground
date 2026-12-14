@@ -3,13 +3,13 @@
 > **2026-12-09 起的結構（以這段為準，下面舊文的路徑和網址照這裡換算）**
 > - 正本只有一份：`jackycheung0408/playground` repo（本機 `~/Documents/sim-games/playground`）的 `town/`。舊 repo 已封存，不要再改。
 > - 網頁檔在 `town/`；SQL、測試、工具、這份文件在 `town/_dev/`（底線開頭，GitHub Pages 不會發布）。
-> - 下面提到的 `supabase/`、`tests/`、`test/`、`tools/`、`docs/` 一律讀成 `town/_dev/…`；網址一律是 `https://jackycheung0408.github.io/playground/town/`。
+> - 下面提到的 `supabase/`、`tests/`、`test/`、`tools/`、`docs/` 一律讀成 `town/_dev/…`；網址一律是 `https://playgroundtw.com/town/`。
 > - 測試：在 playground 根目錄跑 `node town/_dev/tools/town-test.mjs`（push 前 hook 會自動跑）。
 
 純靜態網站，推到 main 就由 GitHub Pages 部署：https://jackycheung0408.github.io/life-simulator/（根目錄是三個遊戲的入口導覽頁 `index.html`／`hub/index.html`，小豬鎮在 `town/`，`football/` 只剩轉址頁）
 
 > 這個遊戲和另外兩個已拆成各自的 GitHub repo（2026-11 拆分；原本同在 `jackycheung0408/life-simulator`）：
-> - 小豬鎮（含入口導覽頁）：`jackycheung0408/life-simulator`，網址 `https://jackycheung0408.github.io/playground/town/`（網址不變，玩家從主畫面開 web app）
+> - 小豬鎮（含入口導覽頁）：`jackycheung0408/life-simulator`，網址 `https://playgroundtw.com/town/`（網址不變，玩家從主畫面開 web app）
 > - 足球員模擬器：`jackycheung0408/football-life`，網址 `https://jackycheung0408.github.io/football-life/`
 > - 人生模擬器：`jackycheung0408/life-sim`，網址 `https://jackycheung0408.github.io/life-sim/`
 > 三個遊戲共用同一個 Supabase 專案 `gerqdagicybtyilihvvm`（各 repo 的 `supabase/` 只放自己那一份 SQL，見 `docs/supabase-shared.md`）和同一個網站網域（`jackycheung0408.github.io`，所以瀏覽器的 localStorage 存檔跨 repo 仍共用；各遊戲的鍵都有前綴 `life-`／`fb-`／`town-`，不要改名）。

@@ -1,6 +1,6 @@
 # 撞球間（pool）
 
-> 正本在 playground repo 的 `pool/`；網址 https://jackycheung0408.github.io/playground/pool/
+> 正本在 playground repo 的 `pool/`；網址 https://playgroundtw.com/pool/
 
 ## 檔案
 - `pool/engine.js`：物理、8 號球規則、電腦對手（`Pool`），**不碰 DOM**；瀏覽器用 `<script src>`，測試用 `require`。

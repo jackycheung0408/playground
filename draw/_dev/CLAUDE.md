@@ -1,5 +1,5 @@
 # 你畫我猜（draw）
-網址 https://jackycheung0408.github.io/playground/draw/
+網址 https://playgroundtw.com/draw/
 
 ## 檔案
 - `words.js`：題庫（自編、台灣在地，約 470 題、11 類）。一題一個字串，`|` 後面是也算對的別名。題目要「畫得出來」。

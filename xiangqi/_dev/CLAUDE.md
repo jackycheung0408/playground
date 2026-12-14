@@ -1,5 +1,5 @@
 # 象棋（xiangqi）
-網址 https://jackycheung0408.github.io/playground/xiangqi/
+網址 https://playgroundtw.com/xiangqi/
 
 ## 檔案
 - `core.js`：規則＋AI（瀏覽器／Worker／node 共用，`XQ`）。棋盤 sq=r*9+c，r=0 黑方底線；正＝紅、負＝黑；著法 from<<8|to。

@@ -1,6 +1,6 @@
 # 春聯小舖（chunlian）
 
-> 正本在 playground repo 的 `chunlian/`；網址 https://jackycheung0408.github.io/playground/chunlian/
+> 正本在 playground repo 的 `chunlian/`；網址 https://playgroundtw.com/chunlian/
 
 ## 檔案
 - `chunlian/index.html`：整個遊戲（Canvas 2D；音效 WebAudio 合成；沒有外部圖片）。

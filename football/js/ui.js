@@ -385,7 +385,7 @@ function cycleTheme(){let t="auto";try{t=localStorage.getItem("fb-theme")||"auto
 // 圖片用的配色
 function IMG(){return themeNow()=="light"?{bg0:"#f6f8f0",bg1:"#dfe8d6",stripe:"#00000008",fg:"#1d2b20",mut:"#5a6b5d",acc:"#a36a00",line:"#00000022",frame:"#a36a00"}:{bg0:"#0f2a1a",bg1:"#050a06",stripe:"#ffffff07",fg:"#f4f1de",mut:"#a9c2ad",acc:"#ffd23f",line:"#ffffff22",frame:"#ffd23f"}}
 // ── 分享：圖片預覽 + 系統分享（IG、LINE）、下載、複製、LINE / FB 連結 ──
-const SITE="https://jackycheung0408.github.io/playground/football/";
+const SITE="https://playgroundtw.com/football/";
 function showShare(cv,fn,text){const url=cv.toDataURL("image/png"),enc=encodeURIComponent;
  document.body.insertAdjacentHTML("beforeend",`<div id="cardPv"><img src="${url}"><div class="mut" style="font-size:13px">手機可以長按圖片儲存，或按「分享」直接傳到 IG、LINE</div><div class="pvb">${navigator.canShare?'<button class="pri" id="cpShare">📤 分享到 IG / LINE…</button>':""}<a class="btn${navigator.canShare?"":" pri"}" id="cpDl" href="${url}" download="${fn}">⬇ 下載圖片</a><button id="cpCopy">📋 複製圖片</button><button id="cpLine">💬 LINE 分享連結</button><button id="cpFb">📘 FB 分享連結</button><button id="cpX">關閉</button></div></div>`);
  const close=()=>$("cardPv").remove();$("cpX").onclick=close;$("cardPv").onclick=e=>{if(e.target.id=="cardPv")close()};
@@ -424,7 +424,7 @@ function playerCardCanvas(p){const W=1080,H=1080,cv=document.createElement("canv
  const st=[["出賽",p.apps],[p.pos=="GK"?"零封":"進球",p.pos=="GK"?p.cleans:p.goals],["冠軍",p.trophies.length],["身價",p.club?eur(value(p)):"—"]];
  st.forEach(([k,v],i)=>{const x=RX+(i%2)*(RW/2),y=TOP+640+Math.floor(i/2)*120;g.fillStyle=C.acc;g.font=F(50);g.fillText(String(v),x,y);g.fillStyle=C.mut;g.font=F(24,500);g.fillText(k,x,y+38)});
  // 底部網址置中
- g.fillStyle=C.line;g.fillRect(L,BOT+50,1000-L,2);g.fillStyle=C.mut;g.textAlign="center";g.font=F(24,500);g.fillText("jackycheung0408.github.io/playground/football",W/2,BOT+98);g.textAlign="left";return cv}
+ g.fillStyle=C.line;g.fillRect(L,BOT+50,1000-L,2);g.fillStyle=C.mut;g.textAlign="center";g.font=F(24,500);g.fillText("playgroundtw.com/football",W/2,BOT+98);g.textAlign="left";return cv}
 function sharePlayer(){const p=P;if(!p||p.age<p.touchAge){toast("還沒開始踢球，等長大一點再匯出");return}const wasPaused=paused;paused=true;
  showShare(playerCardCanvas(p),`${p.name}-球員卡.png`,`我的球員 ${p.name}：${p.c}・${DPN[dpOf(p)]}，綜合 ${Math.round(ovr(p))}，球風「${styleOf(p)}」，${p.age} 歲在${p.club||p.stage}。來足球員模擬器養一個你的球員！`);
  const x=$("cpX");const old=x.onclick;x.onclick=()=>{old();paused=wasPaused}}

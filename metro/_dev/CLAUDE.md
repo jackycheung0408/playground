@@ -1,6 +1,6 @@
 # 捷運擠車廂（metro）
 
-> 網址 https://jackycheung0408.github.io/playground/metro/
+> 網址 https://playgroundtw.com/metro/
 
 ## 檔案
 - `metro/index.html`：整個遊戲（2D Canvas、WebAudio）。`<script id="core">` 是規則核心，**不能碰 DOM**，測試直接拿來跑。

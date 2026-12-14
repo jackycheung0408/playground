@@ -1,6 +1,6 @@
 # 糖果高爾夫（golf）
 
-> 正本在 playground repo 的 `golf/`；網址 https://jackycheung0408.github.io/playground/golf/
+> 正本在 playground repo 的 `golf/`；網址 https://playgroundtw.com/golf/
 
 ## 檔案
 - `golf/index.html`：整個遊戲（Three.js r128 從 cdnjs 載入；音效用 WebAudio 合成）。

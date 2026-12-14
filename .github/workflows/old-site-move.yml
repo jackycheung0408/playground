@@ -1,0 +1,22 @@
+# 舊網址 jackycheung0408.github.io/playground/ 的搬家站：只發布搬家頁（index.html＋404.html），
+# 任何舊路徑都會把 localStorage／IndexedDB 備份帶到 https://playgroundtw.com/move.html 再轉到對應新路徑。
+# 正站在 Cloudflare Pages。啟用：repo 的 Pages 來源改成 GitHub Actions 後手動跑一次。
+name: old-site-move
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['_dev/move/**']
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir out && cp _dev/move/shim.html out/index.html && cp _dev/move/shim.html out/404.html && touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out }
+      - id: d
+        uses: actions/deploy-pages@v4

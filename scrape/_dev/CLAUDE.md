@@ -1,5 +1,5 @@
 # 黏地板除膠（scrape）
-網址 https://jackycheung0408.github.io/playground/scrape/
+網址 https://playgroundtw.com/scrape/
 
 ## 檔案
 - `scrape/index.html`：整個遊戲。`<script id="core">` 是規則核心（`Game`、`LEVELS`、`scoreOf`），**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作。

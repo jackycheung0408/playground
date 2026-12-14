@@ -1,5 +1,5 @@
 # 電路連線（circuit）
-網址 https://jackycheung0408.github.io/playground/circuit/
+網址 https://playgroundtw.com/circuit/
 
 ## 檔案
 - `core.js`：格子（e 空／w 電線／s 電源／b 燈泡／x 跨線橋／g 邏輯閘）、`evaluate`（union-find 算網路，閘反覆迭代到穩定；紅藍同網＝短路）、`gen`（程式出題）、32 關 `SPECS`、每日 `DAILY`。

@@ -1,6 +1,7 @@
 # Playground（所有遊戲的唯一正本）
 
-網址 https://jackycheung0408.github.io/playground/ ，推到 main 就由 GitHub Pages 部署（Jekyll，底線開頭的資料夾不會被發布）。
+網址 https://playgroundtw.com/ ，推到 main 就由 Cloudflare Pages 部署（建置 `sh _dev/tools/cf-build.sh` → `_site`，底線／點開頭的資料夾不會被發布；網站一律用根路徑 `/`）。
+舊網址 jackycheung0408.github.io/playground/ 的 GitHub Pages 只發布搬家頁（`_dev/move/shim.html`，workflow `old-site-move`）：把舊網址的 localStorage／IndexedDB 備份帶到新站 `move.html`（只補新站沒有的 key，`pg.movedIn` 防重複搬），再轉到對應新路徑。不要在這個 repo 加 CNAME（會讓 GitHub 301，搬家頁跑不到）。
 
 ## 結構：一款遊戲一個資料夾
 | 資料夾 | 遊戲 | 開發資料（SQL／測試／工具／說明） |

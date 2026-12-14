@@ -1,5 +1,5 @@
 # 夜市套圈圈（ring）
-網址 https://jackycheung0408.github.io/playground/ring/
+網址 https://playgroundtw.com/ring/
 
 ## 檔案
 - `ring/index.html`：整個遊戲。`<script id="core">` 是規則與物理，**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作。

@@ -1,6 +1,6 @@
 # 一筆畫台灣（onestroke）
 
-> 網址 https://jackycheung0408.github.io/playground/onestroke/
+> 網址 https://playgroundtw.com/onestroke/
 
 ## 檔案
 - `onestroke/index.html`：整個遊戲（Canvas）。`<script id="core">` 是核心（產生器 `generate`、`Puzzle`），不能碰 DOM，測試直接跑。

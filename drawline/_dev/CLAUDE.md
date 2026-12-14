@@ -1,5 +1,5 @@
 # 畫線物理（drawline）
-網址 https://jackycheung0408.github.io/playground/drawline/
+網址 https://playgroundtw.com/drawline/
 
 ## 檔案
 - `core.js`：畫線規則（`canDraw`／`buildStroke`，間距 SP=6、半徑 LR=5）、自寫剛體物理（線＝一串圓綁成剛體，球也是；對靜態牆線段／釘子；sequential impulse 8 次、120Hz、限速防穿透）、判定（全部球在籃框 0.5 秒＝過；碰尖刺／掉出畫面／14 秒＝失敗）、`stars`、`score`。

@@ -1,5 +1,5 @@
 # KTV 點歌王（ktv）
-網址 https://jackycheung0408.github.io/playground/ktv/
+網址 https://playgroundtw.com/ktv/
 
 ## 檔案
 - `core.js`：純邏輯——5 首自創歌（歌名／歌詞／旋律全原創）、譜面 `buildChart`、判定（完美 ±70ms、不錯 ±140ms）、計分、每日一首 `dailySong(台灣日期)`。

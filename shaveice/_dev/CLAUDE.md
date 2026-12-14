@@ -1,5 +1,5 @@
 # 剉冰堆山（shaveice）
-網址 https://jackycheung0408.github.io/playground/shaveice/
+網址 https://playgroundtw.com/shaveice/
 
 ## 檔案
 - `core.js`：純邏輯——60 欄沙堆（坡度 ≤2 會滑、碗外掉地）、`stats` 算重心與搖晃度 risk（越高越不能歪、>48 格太高）、`collapse`、配料／煉乳、`score`。

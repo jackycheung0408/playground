@@ -1,5 +1,5 @@
 # 詞語接龍對戰（wordchain）
-網址 https://jackycheung0408.github.io/playground/wordchain/
+網址 https://playgroundtw.com/wordchain/
 
 ## 檔案
 - `_dev/words2.txt`（二字詞）、`_dev/idioms.txt`（四字成語）：**詞庫正本**，手寫的常見詞，空白分隔。只收常見詞，冷僻的別加。

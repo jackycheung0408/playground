@@ -1,6 +1,6 @@
 # 夜市射氣球（balloon）
 
-網址 https://jackycheung0408.github.io/playground/balloon/ 。測試：`node balloon/_dev/test.mjs`
+網址 https://playgroundtw.com/balloon/ 。測試：`node balloon/_dev/test.mjs`
 
 - `index.html`：整個遊戲。`<script id="core">` 是規則（`Game`、`DOLLS`），**不能碰 DOM**，測試直接跑；第二段是畫面、音效、流程。
 - `sw.js`：自己的檔案網路優先。圖示由 `_dev/tools/make-icons.py` 產生。

@@ -1,5 +1,5 @@
 # 紅綠燈過馬路（crossing）
-網址 https://jackycheung0408.github.io/playground/crossing/
+網址 https://playgroundtw.com/crossing/
 
 ## 檔案
 - `core.js`：規則（路口生成、號誌、車流、危險源、碰撞、計分、每日種子），純邏輯，測試直接拿來跑。

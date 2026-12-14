@@ -1,5 +1,5 @@
 # 小吃爬塔（cardtower）
-網址 https://jackycheung0408.github.io/playground/cardtower/
+網址 https://playgroundtw.com/cardtower/
 
 ## 檔案
 - `core.js`：全部規則（Node／頁面共用，確定性：同種子＋同選擇＝同結果；亂數狀態存在 `r.rs`）。

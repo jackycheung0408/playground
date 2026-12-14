@@ -1,5 +1,5 @@
 # 熱炒店喊菜（stirfry）
-網址 https://jackycheung0408.github.io/playground/stirfry/
+網址 https://playgroundtw.com/stirfry/
 
 ## 檔案
 - `core.js`：規則（菜單、客人點菜／簡稱／改口、炒鍋、出菜口、上菜、計分、每日種子），純邏輯。

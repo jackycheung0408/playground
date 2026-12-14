@@ -1,5 +1,5 @@
 # 跳棋（tiaoqi）
-網址 https://jackycheung0408.github.io/playground/tiaoqi/
+網址 https://playgroundtw.com/tiaoqi/
 
 ## 檔案
 - `core.js`：六角星盤 121 格（cube 座標）、走法 `dests`（BFS 連跳，回傳路徑）、勝負、悔棋、AI。

@@ -1,5 +1,5 @@
 # 屋頂跑酷（parkour）
-網址 https://jackycheung0408.github.io/playground/parkour/
+網址 https://playgroundtw.com/parkour/
 
 ## 檔案
 - `core.js`：全部邏輯（固定步長 1/120 秒、1 公尺＝20px）。`newState(seed)`、`step(s,{j,d})`、`dist(s)`、`clone(s)`。地形 `gen()` 一棟一棟往前接，種子放 `s.rs`（mulberry32）所以整個 state 可複製、可重現。

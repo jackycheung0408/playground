@@ -1,6 +1,6 @@
 # 追垃圾車（trash）
 
-> 網址 https://jackycheung0408.github.io/playground/trash/
+> 網址 https://playgroundtw.com/trash/
 
 ## 檔案
 - `core.js`：規則核心（`Alley` 巷子、`Game` 規則），**不能碰 DOM**，測試直接跑它。

@@ -1,6 +1,6 @@
 # 夜市撈撈樂（goldfish）
 
-> 正本在 playground repo 的 `goldfish/`；網址 https://jackycheung0408.github.io/playground/goldfish/
+> 正本在 playground repo 的 `goldfish/`；網址 https://playgroundtw.com/goldfish/
 
 ## 檔案
 - `goldfish/index.html`：整個遊戲（2D Canvas；音效用 WebAudio 合成）。

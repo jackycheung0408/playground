@@ -1,5 +1,5 @@
 # 高壓洗騎樓（wash）
-網址 https://jackycheung0408.github.io/playground/wash/
+網址 https://playgroundtw.com/wash/
 
 - `wash/index.html` 是整個遊戲：`<script id="core">` 是規則（不能碰 DOM、Math.random），第二個 script 是圖案、畫面、聲音、操作。
 - 地 90×150 格：`A` 泥、`K` 黑垢、`wet` 濕度（濕的好沖，水往下流，所以由上往下快）。寬噴頭沖不掉 `K`。洗到 96% 自動過關。

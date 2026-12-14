@@ -1,5 +1,5 @@
 # 騎樓停機車（parking）
-網址 https://jackycheung0408.github.io/playground/parking/
+網址 https://playgroundtw.com/parking/
 
 ## 檔案
 - `core.js`：規則（5×7 騎樓格、滑動範圍、BFS 最少步數、關卡／每日產生器），純邏輯，測試直接跑。

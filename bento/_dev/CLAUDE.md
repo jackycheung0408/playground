@@ -1,6 +1,6 @@
 # 今日便當（bento）
 
-> 正本在 playground repo 的 `bento/`；網址 https://jackycheung0408.github.io/playground/bento/
+> 正本在 playground repo 的 `bento/`；網址 https://playgroundtw.com/bento/
 
 ## 檔案
 - `bento/index.html`：畫面、拖曳／旋轉、計時、提示、排行榜、分享（音效用 WebAudio 合成）。

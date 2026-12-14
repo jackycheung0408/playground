@@ -1,5 +1,5 @@
 # 貼膜師傅（film）
-網址 https://jackycheung0408.github.io/playground/film/
+網址 https://playgroundtw.com/film/
 
 - `film/index.html`：整個遊戲。`<script id="core">` 是規則核心，**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作。
 - 圖示：`_dev/tools/make-icons.py`。改 `sw.js` 快取清單才把 `C` 加 1。

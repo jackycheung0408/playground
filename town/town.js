@@ -2254,7 +2254,7 @@ async function meetModal(form){UT.hit("meet:open");$("modal").classList.remove("
  else $("mkNew").onclick=()=>meetModal(true);
  document.querySelectorAll("[data-m] [data-b]").forEach(b=>b.onclick=async()=>{const id=+b.closest("[data-m]").dataset.m,m=j.meets.find(x=>x.id==id),a=b.dataset.b;UT.hit("meet:"+a);
   try{if(a=="go"){const pl=m.place;$("modal").classList.add("hide");pendingThen=null;walkTo(pl,PLACES[pl].door);return}
-   if(a=="sh"){const tx=`${nm(m.host)} 揪了${kn(m.k)}，${Math.max(0,Math.round(ms(m)/6e4))} 分鐘後在${pn(m.place)}集合！${m.note?"「"+m.note+"」":""} https://jackycheung0408.github.io/playground/town/?t=${TID}`;
+   if(a=="sh"){const tx=`${nm(m.host)} 揪了${kn(m.k)}，${Math.max(0,Math.round(ms(m)/6e4))} 分鐘後在${pn(m.place)}集合！${m.note?"「"+m.note+"」":""} https://playgroundtw.com/town/?t=${TID}`;
     if(navigator.share){try{await navigator.share({text:tx})}catch(e){}}else{try{await navigator.clipboard.writeText(tx);toast("已複製，貼到群組吧")}catch(e){toast(tx)}}return}
    await rpc("town_meet",{rid:me,pin,op:a=="jn"?"join":a=="lv"?"leave":"cancel",id});await refresh();meetModal()}catch(e){toast(e.message)}})}
 async function meetPoll(){if(!me||!pin||!R[me]||document.hidden)return;try{const j=await rpc("town_meet",{rid:me,pin,op:"list"}),t0=Date.parse(j.now);for(const m of j.meets){if(!m.members.includes(me))continue;const left=Date.parse(m.at)-t0;if(left>0&&left<=3e5&&!meetRemind[m.id]){meetRemind[m.id]=1;toast(`${m.hn} 揪的${(MEET_K.find(x=>x[0]==m.k)||[0,"聚會"])[1]}快開始了，去${PLACES[m.place].name}集合`)}}}catch(e){}}

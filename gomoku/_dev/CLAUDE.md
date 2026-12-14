@@ -1,5 +1,5 @@
 # 五子棋（gomoku）
-網址 https://jackycheung0408.github.io/playground/gomoku/
+網址 https://playgroundtw.com/gomoku/
 
 ## 檔案
 - `core.js`：規則與 AI（Node／Worker 共用）。棋型表 `SHAPE`（一條線 ±4 格 3^8 種 → 眠二…五連）、`ptScore` 點評分、`winLine`（禁手時黑長連不算、白長連算）、`forbidKind`（黑三三／四四／長連；三三只算「真活三」，遞迴 2 層）。

@@ -1,5 +1,5 @@
 # 檳榔攤包葉（betel）
-網址 https://jackycheung0408.github.io/playground/betel/
+網址 https://playgroundtw.com/betel/
 
 ## 檔案
 - `core.js`：純邏輯——每晚客人 `makeNight(台灣日期)`（熟客第一次講清楚，之後 `code` 只說老樣子）、狀態機 `newGame/tick/seat/act/serve`、批次耗時 `cost`。

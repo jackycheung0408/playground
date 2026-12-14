@@ -1,5 +1,5 @@
 # 廟口十八仔（dice）
-網址 https://jackycheung0408.github.io/playground/dice/
+網址 https://playgroundtw.com/dice/
 純遊戲幣：沒有儲值、不能換錢，不要加任何真錢相關功能。
 
 ## 檔案

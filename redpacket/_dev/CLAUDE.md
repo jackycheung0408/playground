@@ -1,5 +1,5 @@
 # 搶紅包（redpacket）
-網址 https://jackycheung0408.github.io/playground/redpacket/
+網址 https://playgroundtw.com/redpacket/
 
 ## 玩法（使用者 2026-12-13 定：滑過就搶、只有 60 秒無盡）
 - 紅包從下方拋上來，手指劃過就搶到；1.2 秒內連搶有加成（每連 +10%，最多 ×2）。

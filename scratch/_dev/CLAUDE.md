@@ -1,5 +1,5 @@
 # 刮刮樂老闆（scratch）
-網址 https://jackycheung0408.github.io/playground/scratch/
+網址 https://playgroundtw.com/scratch/
 
 ## 檔案
 - `core.js`：規則（彩券、客人、升級、經濟、每日種子），**不碰 DOM、localStorage、亂數函式**，測試直接拿來跑。

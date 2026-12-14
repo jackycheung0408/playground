@@ -1,5 +1,5 @@
 # 拜月老求籤（yuelao）
-網址 https://jackycheung0408.github.io/playground/yuelao/
+網址 https://playgroundtw.com/yuelao/
 
 ## 檔案
 - `core.js`：純邏輯——20 首自創籤詩（5 類×4）、擲筊判定 `judge(力道, 角度)`、`roll` 機率、每日籤 `dailyPoem(類, 台灣日期)`。

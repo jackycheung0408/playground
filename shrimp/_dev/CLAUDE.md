@@ -1,6 +1,6 @@
 # 剝蝦達人（shrimp）
 
-網址 https://jackycheung0408.github.io/playground/shrimp/ ；測試 `node shrimp/_dev/test.mjs`
+網址 https://playgroundtw.com/shrimp/ ；測試 `node shrimp/_dev/test.mjs`
 
 - `index.html`：整個遊戲。`<script id="core">` 是規則（不能碰 DOM，測試直接跑）；第二個 script 是畫面、音效、操作。
 - `sw.js`：改快取清單才把 `C` 加 1。圖示：`python3 shrimp/_dev/tools/make-icons.py`。

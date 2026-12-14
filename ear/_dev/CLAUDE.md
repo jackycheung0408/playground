@@ -1,5 +1,5 @@
 # 掏耳朵小舖（ear）
-網址 https://jackycheung0408.github.io/playground/ear/
+網址 https://playgroundtw.com/ear/
 
 ## 檔案
 - `ear/index.html`：整個遊戲。`<script id="core">` 是規則，**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作。

@@ -1,5 +1,5 @@
 # 夾娃娃機台主（claw）
-網址 https://jackycheung0408.github.io/playground/claw/
+網址 https://playgroundtw.com/claw/
 
 ## 檔案
 - `claw/index.html`：整個遊戲。`<script id="core">` 是規則（營業模擬、阿伯的台），**不能碰 DOM 或 Math.random**；第二個 script 是畫面、聲音、操作、排行榜。

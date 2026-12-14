@@ -1,5 +1,5 @@
 # 拼字方塊（wordblock）
-網址 https://jackycheung0408.github.io/playground/wordblock/
+網址 https://playgroundtw.com/wordblock/
 
 ## 檔案
 - `_dev/words2.txt`（二字詞）、`_dev/idioms.txt`（四字成語）：**詞庫正本**，手寫常見詞、空白分隔（起點抄自 wordchain，之後各自維護）。冷僻的別加。

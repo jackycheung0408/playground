@@ -1,6 +1,6 @@
 # 拆快遞箱（unbox）
 
-> 網址 https://jackycheung0408.github.io/playground/unbox/ ；測試 `node unbox/_dev/test.mjs`
+> 網址 https://playgroundtw.com/unbox/ ；測試 `node unbox/_dev/test.mjs`
 
 ## 檔案
 - `index.html`：整個遊戲。`<script id="core">` 是規則與 30 種小物（SVG 字串），**不能碰 DOM**；第二個 `<script>` 是 Canvas 畫面、手勢、音效、圖鑑。

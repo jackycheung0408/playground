@@ -3,7 +3,7 @@
 > **2026-12-09 起的結構（以這段為準，下面舊文的路徑和網址照這裡換算）**
 > - 正本只有一份：`jackycheung0408/playground` repo（本機 `~/Documents/sim-games/playground`）的 `football/`。舊 repo 已封存，不要再改。
 > - 網頁檔在 `football/`；SQL、測試、工具、這份文件在 `football/_dev/`（底線開頭，GitHub Pages 不會發布）。
-> - 下面提到的 `supabase/`、`tests/`、`test/`、`tools/`、`docs/` 一律讀成 `football/_dev/…`；網址一律是 `https://jackycheung0408.github.io/playground/football/`。
+> - 下面提到的 `supabase/`、`tests/`、`test/`、`tools/`、`docs/` 一律讀成 `football/_dev/…`；網址一律是 `https://playgroundtw.com/football/`。
 > - 測試：在 playground 根目錄跑 `node football/_dev/test/run.js 12`（push 前 hook 會自動跑）。
 
 純靜態網站，推到 main 就由 GitHub Pages 部署：https://jackycheung0408.github.io/football-life/

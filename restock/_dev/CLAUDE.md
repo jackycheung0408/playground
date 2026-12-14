@@ -1,5 +1,5 @@
 # 便利商店補貨（restock）
-網址 https://jackycheung0408.github.io/playground/restock/
+網址 https://playgroundtw.com/restock/
 
 ## 檔案
 - `core.js`：規則（6 排貨架、插入檢查、客人買走、計分、每日種子），純邏輯。

@@ -1,5 +1,5 @@
 # 夜市彈珠台（pachi）
-網址 https://jackycheung0408.github.io/playground/pachi/
+網址 https://playgroundtw.com/pachi/
 
 ## 檔案
 - `core.js`：物理（釘子碰撞、圓弧頂、發射道）、計分、獎品表、每日種子。純邏輯，測試直接跑。

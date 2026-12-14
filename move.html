@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Playground 搬家中…</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14121f;color:#eee;font:16px system-ui,sans-serif;text-align:center}a{color:#ffd36b}</style></head>
+<body><div><p>正在把存檔搬進新家…</p><p><a id="go" href="./">沒自動跳轉就點這裡</a></p></div>
+<script>
+// 新網址的匯入頁：收舊網址搬家頁帶來的 #hash。只寫入新網址還沒有的 key（不覆蓋新資料），搬過一次就不再搬（pg.movedIn）。
+(function(){
+var h=location.hash.slice(1);try{history.replaceState(null,'',location.pathname)}catch(e){}
+var q={};h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=x.slice(i+1)});
+var to='/';try{var t=decodeURIComponent(q.to||'/');if(/^\/(?!\/)/.test(t)&&!/^\/move\.html/.test(t))to=t}catch(e){}
+function go(){document.getElementById('go').href=to;location.replace(to)}
+var M='pg.movedIn';
+try{if(!q.d||localStorage.getItem(M))return go()}catch(e){return go()}
+var d;try{var b=q.d.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';d=JSON.parse(decodeURIComponent(escape(atob(b))))}catch(e){return go()}
+var put=0;try{var ls=d.ls||{};for(var k in ls){if(typeof ls[k]==='string'&&localStorage.getItem(k)===null){localStorage.setItem(k,ls[k]);put++}}
+ localStorage.setItem(M,JSON.stringify({at:Date.now(),n:put}))}catch(e){}
+var dbs=Object.keys(d.idb||{}),n=dbs.length;if(!n)return go();
+var t=setTimeout(go,1500);function fin(){if(--n===0){clearTimeout(t);go()}}
+dbs.forEach(function(name){try{var r=indexedDB.open(name,1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onerror=fin;
+ r.onsuccess=function(){var db=r.result;try{var tx=db.transaction('k','readwrite'),s=tx.objectStore('k'),o=d.idb[name];
+  Object.keys(o).forEach(function(k){var g=s.get(k);g.onsuccess=function(){if(g.result===undefined)s.put(o[k],k)}});
+  tx.oncomplete=function(){db.close();fin()};tx.onerror=function(){fin()}}catch(e){fin()}}}catch(e){fin()}});
+})();
+</script></body></html>

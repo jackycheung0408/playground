@@ -1,5 +1,5 @@
 # 迷你圍棋（go9）
-網址 https://jackycheung0408.github.io/playground/go9/
+網址 https://playgroundtw.com/go9/
 
 ## 檔案
 - `core.js`：規則（提子、簡單劫、自殺禁手、中國數子＋貼 7）、MCTS（UCT＋RAVE，隨機對局有「提一氣子」與「不自打吃」啟發）、死子判定（終局隨機下 120 次）、吃子題解題器 `canKill/defends/bestDefense/solutions`。

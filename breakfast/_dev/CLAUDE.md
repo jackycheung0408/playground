@@ -1,5 +1,5 @@
 # 早餐店老闆娘（breakfast）
-網址 https://jackycheung0408.github.io/playground/breakfast/
+網址 https://playgroundtw.com/breakfast/
 
 ## 檔案
 - `core.js`：規則、客人產生器、教學提示 `hint()`／`nextFor()`，**不能碰 DOM 或 Math.random**（index.html 和測試共用）。

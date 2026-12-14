@@ -1,6 +1,6 @@
 # 跳跳殭屍攻菜園（zombie/）
 
-> 網址 https://jackycheung0408.github.io/playground/zombie/
+> 網址 https://playgroundtw.com/zombie/
 
 原創像素風「反向塔防」：玩家當進攻方，燒冥紙派台式跳跳殭屍，攻破阿嬤菜園的蔬菜，打破 5 個醬菜甕。
 **只做同類型玩法**：不可用《植物大戰殭屍》的名字、角色、畫風、音樂或關卡（測試會擋原作名稱）。角色、像素圖、文字都是原創。

@@ -254,7 +254,7 @@ $('#bDaily').onclick=()=>start('daily');$('#bFree').onclick=()=>start('free');$(
 $('#bBook').onclick=()=>book('menu');$('#bBook2').onclick=()=>book('res');$('#bHelp').onclick=()=>{back='menu';show('help')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>back==='menu'?menu():show(back));
 $('#bSnd').onclick=()=>{settings.snd=!settings.snd;ls.set('settings',settings);menu();sfx.tick()};
-$('#bShare').onclick=async()=>{const r=lastRes,txt=(r.mode==='daily'?`夜市射氣球 ${r.day}\n命中率 ${accText(r.hits,r.shots)}（${r.hits}／${r.shots}）`:`夜市射氣球 自由玩\n${r.pts} 張票，命中率 ${accText(r.hits,r.shots)}`)+'\nhttps://jackycheung0408.github.io/playground/balloon/',b=$('#bShare');
+$('#bShare').onclick=async()=>{const r=lastRes,txt=(r.mode==='daily'?`夜市射氣球 ${r.day}\n命中率 ${accText(r.hits,r.shots)}（${r.hits}／${r.shots}）`:`夜市射氣球 自由玩\n${r.pts} 張票，命中率 ${accText(r.hits,r.shots)}`)+'\nhttps://playgroundtw.com/balloon/',b=$('#bShare');
   try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);b.textContent='已複製';setTimeout(()=>b.textContent='分享',1500)}}catch(e){if(e.name!=='AbortError'){b.textContent='分享失敗';setTimeout(()=>b.textContent='分享',1500)}}};
 addEventListener('resize',resize);resize();menu();requestAnimationFrame(loop);
 </script>

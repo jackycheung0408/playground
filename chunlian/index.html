@@ -811,7 +811,7 @@ async function tresDraw(score,n){const cv=$('#tresCv'),W=1080,H=1080;fitCanvas(c
   x.save();x.translate(W/2+230,ty-40);x.rotate(-.12);x.fillStyle='rgba(120,0,0,.25)';x.fillRect(-90,-90,180,180);x.strokeStyle='#ffd36b';x.lineWidth=9;x.strokeRect(-90,-90,180,180);x.fillStyle='#ffd36b';x.font=`700 ${gd.length>1?70:110}px "LXGW WenKai TC"`;x.textBaseline='middle';
   if(gd.length>1){x.fillText(gd[0],0,-38);x.fillText(gd[1],0,44)}else x.fillText(gd,0,8);x.restore();
   x.font='36px "LXGW WenKai TC"';x.fillStyle='#ffe7a8';x.textAlign='center';const {miss}=sumScore(TR.tracers);x.fillText(`用時 ${TR.sec/60|0} 分 ${TR.sec%60} 秒 · 筆順錯 ${miss} 次`,W/2,H-130);
-  x.font='30px "LXGW WenKai TC"';x.fillStyle='rgba(255,231,168,.75)';x.fillText('jackycheung0408.github.io/playground/chunlian',W/2,H-60)}
+  x.font='30px "LXGW WenKai TC"';x.fillStyle='rgba(255,231,168,.75)';x.fillText('playgroundtw.com/chunlian',W/2,H-60)}
 $('#tresAgain').onclick=()=>{if(!TR)return show('m3');trStart(TR.chars,TR.daily)};
 $('#tresSave').onclick=()=>saveCanvas($('#tresCv'),'寫字成績');
 $('#tresShare').onclick=()=>{const s=sumScore(TR.tracers).score;shareCanvas($('#tresCv'),'寫字成績',`春聯小舖${TR.daily?'今日字帖「'+TR.chars.join('')+'」':''}：我拿了 ${s} 分！`)};

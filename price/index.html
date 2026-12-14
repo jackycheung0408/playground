@@ -97,7 +97,7 @@ const toT=(R,p)=>Math.log(p/R.lo)/Math.log(R.hi/R.lo);
 function score(q,g){if(g==q.p||q.p>=20&&Math.abs(g-q.p)<=1)return 100;const e=Math.abs(Math.log(g/q.p))-(q.x?.03:.06);return e<=0?100:Math.max(0,Math.min(99,Math.round(100*Math.exp(-e/.5))))}
 const grade=s=>s>=95?3:s>=75?2:s>=40?1:0;
 const SQ=["⬛","🟥","🟨","🟩"];
-const shareText=(key,ss)=>"猜多少錢 "+key.slice(5).replace("-","/")+"　"+ss.reduce((a,b)=>a+b,0)+"/500\n"+ss.map(s=>SQ[grade(s)]).join("")+"\nhttps://jackycheung0408.github.io/playground/price/";
+const shareText=(key,ss)=>"猜多少錢 "+key.slice(5).replace("-","/")+"　"+ss.reduce((a,b)=>a+b,0)+"/500\n"+ss.map(s=>SQ[grade(s)]).join("")+"\nhttps://playgroundtw.com/price/";
 </script>
 <script>
 "use strict";

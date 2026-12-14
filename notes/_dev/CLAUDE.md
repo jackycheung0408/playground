@@ -1,5 +1,5 @@
 # 補習班抄筆記（notes）
-網址 https://jackycheung0408.github.io/playground/notes/
+網址 https://playgroundtw.com/notes/
 
 ## 檔案
 - `core.js`：純邏輯——35 句自創板書（`/` 切字卡）、誘餌字卡、`lesson(seed)` 每堂順序、`stay` 板書停留秒數、計分。

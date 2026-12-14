@@ -5,8 +5,8 @@
 <meta property="og:site_name" content="人生模擬器">
 <meta property="og:title" content="人生模擬器｜你會出生在哪裡？">
 <meta property="og:description" content="隨機出生在 173 國，或活一次台灣人生。聯考、當兵、北漂、921……每個人的一生都不一樣。">
-<meta property="og:type" content="website"><meta property="og:url" content="https://jackycheung0408.github.io/playground/life/">
-<meta property="og:image" content="https://jackycheung0408.github.io/playground/life/og.png">
+<meta property="og:type" content="website"><meta property="og:url" content="https://playgroundtw.com/life/">
+<meta property="og:image" content="https://playgroundtw.com/life/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="人生模擬器：像素風的液晶螢幕小人和人生血條">
 <meta property="og:locale" content="zh_TW">
@@ -788,7 +788,7 @@ async function finish(){playHit("finish");
  sibEnd.innerHTML=S.map(s=>`<div class="card"><b>${s.name}</b> <span class="mut">${s.c.name} · ${s.sex} · ${s.age}歲</span><p>${story(s)}</p></div>`).join("");
 }
 $("shareBtn").onclick=async()=>{
- const url="https://jackycheung0408.github.io/playground/life/?ref=share",text=`我在人生模擬器裡活了一次：${P.name}，${P.c.tw?"台灣"+P.c.tw.county:P.c.name}，${P.c.y0}–${P.c.y0+P.age}，享年 ${P.age} 歲。你會出生在哪裡？`;
+ const url="https://playgroundtw.com/life/?ref=share",text=`我在人生模擬器裡活了一次：${P.name}，${P.c.tw?"台灣"+P.c.tw.county:P.c.name}，${P.c.y0}–${P.c.y0+P.age}，享年 ${P.age} 歲。你會出生在哪裡？`;
  try{if(navigator.share){await navigator.share({title:"人生模擬器",text,url});return}await navigator.clipboard.writeText(text+" "+url);toast("已複製分享文字和網址")}catch{toast("可以複製網址分享："+url)}
 };
 save.onclick=()=>{

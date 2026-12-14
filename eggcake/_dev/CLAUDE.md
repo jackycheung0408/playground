@@ -1,6 +1,6 @@
 # 跳房子雞蛋糕（eggcake）
 
-> 正本在 playground repo 的 `eggcake/`；網址 https://jackycheung0408.github.io/playground/eggcake/
+> 正本在 playground repo 的 `eggcake/`；網址 https://playgroundtw.com/eggcake/
 
 ## 檔案
 - `eggcake/index.html`：整個遊戲（2D Canvas；音效 WebAudio 合成）。

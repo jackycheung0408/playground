@@ -1,6 +1,6 @@
 # 一刀削蘋果（apple）
 
-> 網址 https://jackycheung0408.github.io/playground/apple/ ；測試：`node apple/_dev/test.mjs`
+> 網址 https://playgroundtw.com/apple/ ；測試：`node apple/_dev/test.mjs`
 
 - `apple/index.html`：整個遊戲。`<script id="core">` 是規則核心（`Peel`、`buildTrack`、`dailyFruit`），**不能碰 DOM**，測試直接拿來跑。第二段是畫面、果皮繩子（verlet）、音效、選單。
 - 操作：相對拖曳，手指在下方畫圈、刀尖在上方水果上，手指不會擋住。`set.gain` 是拇指圈大小。`step()` 會把刀尖輕輕拉回刀路（輔助）。

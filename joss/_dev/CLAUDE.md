@@ -1,6 +1,6 @@
 # 燒金紙（joss）
 
-> 網址 https://jackycheung0408.github.io/playground/joss/ ；測試：`node joss/_dev/test.mjs`
+> 網址 https://playgroundtw.com/joss/ ；測試：`node joss/_dev/test.mjs`
 
 - 情境：初一十五拜拜完顧金爐。民間信仰題材，文字保持尊重、溫馨，不嘲弄。
 - `joss/index.html`：整個遊戲。`<script id="core">` 是規則核心（`BZ`、`PAPERS`、`Burn`），**不能碰 DOM**，測試直接拿來跑。第二段是畫面、粒子（火、火星、紙灰）、音效、選單。

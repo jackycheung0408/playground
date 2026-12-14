@@ -1,5 +1,5 @@
 # 滑冰撞牆（iceslide）
-網址 https://jackycheung0408.github.io/playground/iceslide/
+網址 https://playgroundtw.com/iceslide/
 
 ## 檔案
 - `core.js`：規則（`step` 一次滑到撞牆）、`solve`（BFS 最少步數，狀態＝位置×已吃星星×碎掉的薄冰）、產生器 `generate`、每日一題 `daily(台灣日期)`、`stars`。瀏覽器與 node 共用。

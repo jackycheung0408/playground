@@ -1,5 +1,5 @@
 # 物理拆樓（demolish）
-網址 https://jackycheung0408.github.io/playground/demolish/
+網址 https://playgroundtw.com/demolish/
 
 ## 檔案
 - `core.js`：純邏輯——自寫 Verlet 物理（每塊 4 角點＋6 桿、邊上探針碰撞、鄰居靜態碰撞）、接點（每個接觸面一個鉸接點，炸斷／落地撞擊 IMP 震斷）、`LV` 12 關（`sol` 是測過的解）、`daily(台灣日期)`、`evaluate`。

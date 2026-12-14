@@ -1,6 +1,6 @@
 # 珍奶搖搖杯（shake）
 
-> 正本在 playground repo 的 `shake/`；網址 https://jackycheung0408.github.io/playground/shake/
+> 正本在 playground repo 的 `shake/`；網址 https://playgroundtw.com/shake/
 
 ## 檔案
 - `shake/index.html`：整個遊戲（2D Canvas、WebAudio 合成音效）。

@@ -1,5 +1,5 @@
 # 折紙解謎（origami）
-網址 https://jackycheung0408.github.io/playground/origami/
+網址 https://playgroundtw.com/origami/
 
 ## 檔案
 - `core.js`：規則（`fold` 一次折）、`solve`（BFS 最少折數，狀態＝每格由下到上的紙層＋朝上面）、`decoys`、產生器 `genLevel`、每日一題 `daily(台灣日期)`、`stars`、`score`。瀏覽器與 node 共用。

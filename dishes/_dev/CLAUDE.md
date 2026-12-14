@@ -1,6 +1,6 @@
 # 洗碗槽大作戰（dishes）
 
-> 正本在 playground repo 的 `dishes/`；網址 https://jackycheung0408.github.io/playground/dishes/
+> 正本在 playground repo 的 `dishes/`；網址 https://playgroundtw.com/dishes/
 
 ## 檔案
 - `dishes/index.html`：整個遊戲（2D Canvas；音效 WebAudio 合成）。

@@ -1,5 +1,5 @@
 # 戰艦對決（battleship）
-網址 https://jackycheung0408.github.io/playground/battleship/
+網址 https://playgroundtw.com/battleship/
 
 ## 檔案
 - `core.js`：規則與 AI（瀏覽器 `BS`／node 共用）。8×8、艦隊 4/3/3/2（可相鄰）。`fire`／`radar`／`heat`（機率熱圖）／`aiMove`／`simulate`。

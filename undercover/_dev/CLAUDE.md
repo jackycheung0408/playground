@@ -1,5 +1,5 @@
 # 臥底是誰（undercover）
-網址 https://jackycheung0408.github.io/playground/undercover/
+網址 https://playgroundtw.com/undercover/
 
 一支手機輪流傳的派對遊戲，不連線、不存排行榜。
 

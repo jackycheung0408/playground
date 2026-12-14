@@ -1,5 +1,5 @@
 # 猜多少錢（price）
-網址 https://jackycheung0408.github.io/playground/price/
+網址 https://playgroundtw.com/price/
 
 ## 檔案
 - `price/index.html`：遊戲。`<script id="core">` 是規則，不能碰 DOM 或 Math.random。

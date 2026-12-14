@@ -1,6 +1,6 @@
 # 毛孔小診所（pore）
 
-> 正本在 playground repo 的 `pore/`；網址 https://jackycheung0408.github.io/playground/pore/
+> 正本在 playground repo 的 `pore/`；網址 https://playgroundtw.com/pore/
 
 ## 檔案
 - `pore/index.html`：整個遊戲（Three.js r128 從 cdnjs 載入；音效用 WebAudio 合成）。

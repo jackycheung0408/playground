@@ -1,5 +1,5 @@
 # 鴿子餵食廣場（pigeon）
-網址 https://jackycheung0408.github.io/playground/pigeon/
+網址 https://playgroundtw.com/pigeon/
 
 ## 檔案
 - `core.js`：純邏輯——9×11 格、`feed(pos,hun,cell)`：4 格內（曼哈頓）最近的「還餓」鴿子走過去吃、hun-1；一樣近＝打架都不吃；沒人看到＝浪費。`generate` 從目標圖形倒推打散（倒推時只檢查之後還會吃的鴿子），保證參考解可行。

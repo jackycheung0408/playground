@@ -1,5 +1,5 @@
 # 綁粽子（zongzi）
-網址 https://jackycheung0408.github.io/playground/zongzi/
+網址 https://playgroundtw.com/zongzi/
 
 ## 檔案
 - `zongzi/index.html`：整個遊戲。`<script id="core">` 是計分規則（純函式，不碰 DOM、不用 Math.random）；第二個 script 是畫面（canvas）、聲音、操作、排行榜。

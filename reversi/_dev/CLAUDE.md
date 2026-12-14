@@ -1,5 +1,5 @@
 # 黑白棋（reversi）
-網址 https://jackycheung0408.github.io/playground/reversi/
+網址 https://playgroundtw.com/reversi/
 
 ## 檔案
 - `core.js`：規則與 AI（Node／Worker／頁面共用）。外部 64 格陣列（0 空、1 黑、2 白）；引擎 `Engine` 內部 10×10 加框、空格雙向串列、Zobrist 置換表。

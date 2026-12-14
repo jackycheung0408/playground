@@ -1,5 +1,5 @@
 # 鑼鼓打妖（drumfight）
-網址 https://jackycheung0408.github.io/playground/drumfight/
+網址 https://playgroundtw.com/drumfight/
 
 ## 檔案
 - `core.js`：純邏輯——譜面（8 格一小節：T 打／S 閃／H 蓄兩拍）、7 層路線圖 `makeMap(seed)`、妖怪、9 種符咒、`Battle`（逐小節產譜、扣血、連擊）、計分、每日種子。

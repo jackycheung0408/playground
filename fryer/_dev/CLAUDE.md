@@ -1,5 +1,5 @@
 # 鹽酥雞炸鍋（fryer）
-網址 https://jackycheung0408.github.io/playground/fryer/
+網址 https://playgroundtw.com/fryer/
 
 ## 檔案
 - `core.js`：純邏輯——6 種料（各自金黃秒數）、熟度 `grade(d)`、顏色 `color`、每日客人 `makeOrders(台灣日期)`、湊單 `pick`、算分 `scoreBag`。

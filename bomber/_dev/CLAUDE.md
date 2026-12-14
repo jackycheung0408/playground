@@ -1,5 +1,5 @@
 # 爆米花大亂鬥（bomber）
-網址 https://jackycheung0408.github.io/playground/bomber/
+網址 https://playgroundtw.com/bomber/
 
 ## 檔案
 - `core.js`：規則與 AI（瀏覽器 `BM`／node 共用）。11×13 格、(奇,奇) 是柱子；座標單位一格 `U=120`，60 步／秒。`newRound`／`step`／`moveP`（含轉角輔助、踢彈）／`placeBomb`／`blastCells`／`dangerMap`／`aiThink`。
