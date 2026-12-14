@@ -62,8 +62,8 @@
     if (G.daily) {
       const d = NT.twDate(Date.now()), b = JSON.parse(ls.get('nt.best') || '{}');
       if (b.d !== d || s > b.s) ls.set('nt.best', JSON.stringify({ d, s }));
-      if (window.PGBoard) try { PGBoard.submit('notes', NT.validScore(s) ? s : null, $('#pgb')) } catch (e) { }
     }
+    if (window.PGBoard) try { { const v = NT.validScore(s) ? s : null; if (G.daily) PGBoard.submitDaily('notes', v, $('#pgb')); else PGBoard.submit('notes', v, $('#pgb')) } } catch (e) { }
     const daily = G.daily; G = null; $('#again').onclick = () => start(daily);
   }
   $('#goDaily').onclick = () => start(true); $('#goFree').onclick = () => start(false);

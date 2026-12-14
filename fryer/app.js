@@ -15,7 +15,7 @@
   $('#s-salt').onclick = () => toggle('salt');
   $('#s-spicy').onclick = () => toggle('spicy');
   $('#bag').onclick = bag;
-  $('#start').onclick = start; $('#again').onclick = start;
+  $('#start').onclick = () => start(false); $('#startDaily').onclick = () => start(true); $('#again').onclick = () => start(lastDaily);
   $('#back').onclick = () => { $('#end').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; showBest() };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('fryer') };
 
@@ -24,9 +24,10 @@
   function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.08, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
   function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
 
-  function start() {
-    const day = FR.twDate();
-    S = { day, orders: FR.makeOrders(day, 40), oi: 0, t: FR.GAME_SEC, score: 0, combo: 0, served: 0, gone: 0, gold: 0, burnt: 0,
+  let lastDaily = false;
+  function start(daily) {
+    const day = FR.twDate(); lastDaily = !!daily;
+    S = { day, daily: !!daily, orders: FR.makeOrders(daily ? day : 'r' + ((Math.random() * 4e9) >>> 0), 40), oi: 0, t: FR.GAME_SEC, score: 0, combo: 0, served: 0, gone: 0, gold: 0, burnt: 0,
       baskets: Array(NB).fill(null), tray: [], salt: false, spicy: false, pat: 0 };
     S.pat = S.orders[0].patience;
     $('#title').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('.home').hidden = true;
@@ -129,10 +130,10 @@
     $('#endScore').textContent = '$' + sc;
     $('#endStat').textContent = `出了 ${S.served} 袋・金黃 ${S.gold} 塊・焦掉 ${S.burnt} 塊・跑掉 ${S.gone} 位`;
     const key = 'fr.best', b = JSON.parse(ls.get(key) || '{}');
-    if (b.day !== S.day || sc > b.s) ls.set(key, JSON.stringify({ day: S.day, s: sc }));
+    if (S.daily && (b.day !== S.day || sc > b.s)) ls.set(key, JSON.stringify({ day: S.day, s: sc }));
     $('#board').innerHTML = '';
     $('#end').hidden = false;
-    if (window.PGBoard) try { PGBoard.submit('fryer', FR.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { { const v = FR.validScore(sc) ? sc : null; if (S.daily) PGBoard.submitDaily('fryer', v, $('#board')); else PGBoard.submit('fryer', v, $('#board')) } } catch (e) { }
     window.__fr = { score: sc, served: S.served };
     S = null;
   }

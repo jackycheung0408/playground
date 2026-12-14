@@ -8,9 +8,9 @@ JSON.parse(fs.readFileSync(path.join(dir,"manifest.webmanifest")));
 const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");check(/breakfast-v\d+/.test(sw)&&/core\.js/.test(sw),"sw 快取名或清單不對");
 for(const k of html.matchAll(/ls\.(?:get|set)\('([^']+)'/g))check(/^(bf\.|pg\.)/.test(k[1]),"前綴要是 bf.：" +k[1]);
 check(!/document\.|window\.|localStorage|Math\.random/.test(core),"核心不能碰 DOM 或 Math.random");
-for(const fn of html.matchAll(/rpc\('([a-z_]+)'/g))check(/^bf_(submit|board|report)$/.test(fn[1]),"只能呼叫 bf_ 的三個函式："+fn[1]);
+check(/PGBoard\.submit\('breakfast',/.test(html)&&/PGBoard\.submitDaily\('breakfast',/.test(html)&&/PGBoard\.open\('breakfast'\)/.test(html)&&!/PGBoard\.legacy|rpc\(/.test(html),"雙榜：自由營業 submit、今日客人 submitDaily、看榜 open，不再走舊 rpc");
+check(/class="btn main" id="b">開店・自由營業/.test(html),"主按鈕要是自由營業");
 const sql=fs.readFileSync(path.join(dir,"_dev/supabase/bf_daily.sql"),"utf8");
-const m=html.match(/rpc\('bf_submit',\{([^}]*)\}/);check(m&&["p_device","p_name","p_score","p_served","p_lost","p_wrong"].every(k=>m[1].includes(k)),"送分參數要跟 SQL 一樣");
 check(/score <= served\*220/.test(sql),"SQL 分數上限");
 
 const ctx={};vm.createContext(ctx);vm.runInContext(core+";this.X={Game,guests,dailySeed,dayKeyAt,stageOf,needOf,foodDiff,drinkDiff,priceOf,totalOf,nextFor,hint,clockOf,rankOf,HOT,MENU,CUST,DRINK,COINS,ROUND,QWAIT,GREET}",ctx);

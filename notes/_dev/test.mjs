@@ -27,4 +27,7 @@ function sim(per, errRate, seed) {
 const pro = sim(0.45, 0.03, 1), mid = sim(0.8, 0.1, 2), slow = sim(1.4, 0.15, 3);
 assert(pro > mid && mid > slow, [pro, mid, slow]); assert(NT.validScore(pro) && pro < 3000, pro); ok++;
 assert.equal(NT.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14'); assert(!NT.validScore(5001) && !NT.validScore(-1)); ok++;
+// 雙榜：自由模式上主榜、每日題上 notes_d
+{ const _fs = await import('node:fs'), _app = _fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  if (!_app.includes("PGBoard.submitDaily('notes'") || !_app.includes("PGBoard.submit('notes'")) throw new Error('雙榜接線不見了'); }
 console.log(`notes OK ${ok}（快手 ${pro}／普通 ${mid}／慢 ${slow} 分）`);

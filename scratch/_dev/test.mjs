@@ -71,6 +71,12 @@ check(sumDaily / N > X.START_CASH * 1.15, "7 天平均要賺錢");
   let lv = 0, days = []; for (let i = 0; i < 20; i++) { const S = X.newShop("free", "free" + i); let d = 0; while (d++ < 120 && X.lvlOf(S) < 5) bot(S); days.push(d); if (X.lvlOf(S) >= 5) lv++ }
   days.sort((a, b) => a - b); console.log(`  無限經營升到 5 級店：中位數第 ${days[10]} 天（${lv}/20 家在 120 天內做到）`);
   check(lv >= 15, "無限經營要升得到 5 級店"); check(days[10] >= 15, "升太快了：" + days[10]) }
+// 4b. 雙榜：自由挑戰（隨機種子 7 天）上主榜、今日挑戰上 scratch_d；舊自畫榜要刪光
+{ const app = fs.readFileSync(path.join(dir, "app.js"), "utf8"), html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+  check(/PGBoard\.submit\('scratch', score,/.test(app) && /PGBoard\.submitDaily\('scratch', score,/.test(app) && /PGBoard\.open\('scratch'\)/.test(app), "雙榜：自由挑戰送 submit、今日挑戰送 submitDaily、🏆 開 PGBoard.open");
+  check(!/PGBoard\.legacy|rpc\('sc_|mBoard/.test(app + html), "舊自畫榜（sc_submit／mBoard）要刪掉");
+  check(/id="tRun"/.test(html) && html.indexOf('id="tRun"') < html.indexOf('id="tDaily"'), "主按鈕要是自由挑戰，今日挑戰第二");
+  const S = X.newShop("run", "run-1"); while (!S.done) bot(S); check(S.day > X.DAYS && X.assets(S) <= 300000, "自由挑戰也是 7 天結束、分數在上限內") }
 // 5. SQL 上限要和這裡一致
 const sql = fs.readFileSync(path.join(dir, "_dev/supabase/sc_daily.sql"), "utf8");
 check(/score between 0 and 300000/.test(sql) && /score <= 3000 \+ sold\*400 \+ wins\*5000/.test(sql), "SQL 上限要和測試一致");

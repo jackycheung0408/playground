@@ -111,12 +111,6 @@ h1{font-size:32px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .big{font-size:56px;font-weight:900;line-height:1.1;color:var(--acc);text-align:center}
 .st{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:8px 0;font-size:13px;color:var(--mut)}.st b{display:block;font-size:22px;color:var(--ink)}
 .home{display:inline-block;margin-top:12px;color:var(--mut);font-size:14px;padding:8px 0}
-.board{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
-.board li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #eadfca}
-.board li.me{background:#fff1c9;border-radius:8px}.board li.yday{color:var(--mut)}
-.board .rk{font-weight:900;text-align:center}.board .nm{font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board small{color:var(--mut);font-size:12px}.board .sc{font-weight:900;font-variant-numeric:tabular-nums}
-.board .msg{grid-column:1/-1;color:var(--mut);font-size:14px;text-align:center}
-.board .nick{display:block}.board input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #cdbb98;margin-top:8px;user-select:text;-webkit-user-select:text}
 .rep{font-size:12px;color:var(--mut);padding:2px 6px}
 </style>
 <script src="../pg-board.js"></script>
@@ -302,8 +296,8 @@ const today=()=>dayKeyAt(Date.now());
 const HOW='<div class="how"><b>點客人</b><span>第一下打招呼（帥哥美女早！），之後送餐、結帳</span><b>做餐</b><span>先拿底（餅皮／麵包／吐司），蛋和豬排要上鐵板煎</span><b>看單</b><span>紅字是客製：不要美乃滋、蛋煎熟一點…</span><b>飲料</b><span>先切冰熱、中大，再點飲料</span><b>找錢</b><span>自己算，點錢再按「找錢」</span><b>熟客</b><span>說「老樣子」要記得上次點什麼</span></div>';
 function reset(s){game=new Game(s);for(const k in keys)delete keys[k];for(const el of $$('#app *'))el._k=undefined;nagT=0;lastSec=-1;fxEl.innerHTML='';$('#grill').innerHTML=''}
 function home(){mode='daily';day=today();reset(dailySeed(day));const d=ls.get('bf.daily',{})[day],b=ls.get('bf.best',0);
-  card(`<h1>早餐店老闆娘</h1><p>6 點開門，10 點打烊，一個人顧店。</p>${HOW}<button class="btn main" id="a">今日客人<small>${d!=null?'今天最高 $'+d:'全站同一批客人・有排行榜'}</small></button><div class="row"><button class="btn" id="b">自由練習<small>${b?'最高 $'+b:'每次不同客人'}</small></button><button class="btn" id="r">排行榜<small>今日</small></button></div><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
-  on('#a',()=>start('daily'));on('#b',()=>start('free'));on('#r',()=>board(home));on('#s',()=>settings(home))}
+  card(`<h1>早餐店老闆娘</h1><p>6 點開門，10 點打烊，一個人顧店。</p>${HOW}<button class="btn main" id="b">開店・自由營業<small>${b?'最高 $'+b:'每次不同客人・上全球榜'}</small></button><div class="row"><button class="btn" id="a">今日客人<small>${d!=null?'今天最高 $'+d:'全站同一批客人'}</small></button><button class="btn" id="r">排行榜<small>全球</small></button></div><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
+  on('#a',()=>start('daily'));on('#b',()=>start('free'));on('#r',()=>PGBoard.open('breakfast'));on('#s',()=>settings(home))}
 function start(m){mode=m;day=today();reset(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);ov.hidden=true;paused=false}
 function pause(){if(paused||game.over)return;card(`<h2>暫停</h2>${HOW}<button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div><button class="btn" id="s">設定</button>`);
   on('#a',()=>{ov.hidden=true;paused=false});on('#b',()=>start(mode));on('#c',home);on('#s',()=>settings(()=>{paused=false;pause()}))}
@@ -312,46 +306,10 @@ function settings(back){const t=k=>set[k]?'開':'關';card(`<h2>設定</h2><butt
 function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;
   if(mode==='daily'){const d=ls.get('bf.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('bf.daily',d)}}else{best=s>ls.get('bf.best',0);if(best)ls.set('bf.best',s)}
   card(`<h2 class="c">${rankOf(s)}</h2><div class="big">$${s.toLocaleString()}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<p class="c mut">營收 $${game.rev}・小費 $${game.tips}・浪費 $${game.waste}${game.overpay?'・多找 $'+game.overpay:''}</p><div class="st"><span><b>${game.served}</b>客人</span><span><b>${game.lost}</b>走掉</span><span><b>${game.wrong}</b>找錯</span><span><b>${game.miss}</b>送錯</span></div>
-  ${mode==='daily'?'<ul class="board" id="rBoard"></ul>':''}<button class="btn main" id="a">再開一天</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);
+  <div id="rBoardAt"></div><button class="btn main" id="a">再開一天</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);
   on('#a',()=>start(mode));on('#c',home);on('#d',share);
-  if(mode==='daily'&&s>0)reportScore({score:s,served:game.served,lost:game.lost,wrong:game.wrong});else if(mode==='daily')renderBoard($('#rBoard'))}
+  const extra={served:game.served,lost:game.lost,wrong:game.wrong};if(mode==='daily')PGBoard.submitDaily('breakfast',s,$('#rBoardAt'),extra);else PGBoard.submit('breakfast',s,$('#rBoardAt'),extra)}
 async function share(){const t=`早餐店老闆娘${mode==='daily'?' '+day:''}\n${game.log.map(l=>l===3?'😍':l===2?'🙂':l===1?'💸':'💨').join('')}\n$${game.score}・${rankOf(game.score)}`,url='https://playgroundtw.com/breakfast/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
-
-/* ── 每日排行榜（Supabase，只走 bf_submit／bf_board／bf_report） ── */
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
-const myNick=()=>ls.get('pg.nick','')||'';
-const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
-let pending=null;
-// 結算送分的唯一入口：全站共用排行榜（pg-board.js／pg_scores）上線後改走它，現在先用 bf_daily
-function reportScore(row){submitScore(row)}  // bf_* 由 PGBoard.legacy 轉到 pg_scores
-function submitScore(row){pending=row;if(!myNick()){askNick();return}sendPending()}
-function askNick(){const el=$('#rBoard');if(!el)return;el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出分數</button></li>';
-  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
-  $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
-async function sendPending(){const el=$('#rBoard'),row=pending;if(!el)return;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
-  try{await rpc('bf_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_served:row.served,p_lost:row.lost,p_wrong:row.wrong});pending=null}
-  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
-  renderBoard(el)}
-function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
-  li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
-  li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
-  li.querySelector('small').textContent=`客人 ${r.served} 位`+(r.lost?` · 走掉 ${r.lost}`:'')+(r.wrong?` · 找錯 ${r.wrong}`:'');li.querySelector('.sc').textContent='$'+(+r.score).toLocaleString();
-  if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
-    b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('bf_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
-    li.querySelector('small').append(' ',b)}
-  return li}
-async function renderBoard(el){if(!el)return;el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
-  try{d=await rpc('bf_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
-  el.innerHTML='';const y=d&&d.yesterday;
-  if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
-  const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人挑戰，你可以當第一名。</span>';el.append(li);return}
-  top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
-  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人挑戰`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
-function board(back){card(`<h2>今日排行榜</h2><p class="mut">每天台灣午夜換一批客人，只算「今日客人」。</p><ul class="board" id="rBoard"></ul><button class="btn main" id="c">好</button>`);on('#c',back);renderBoard($('#rBoard'))}
 
 $('#menu').innerHTML='<h3>價目表</h3>'+Object.values(MENU).map(m=>`<span>${m.n}<b>${m.p}</b></span>`).join('')+DRINK.map(d=>`<span>${d.n}<b>${d.p}</b></span>`).join('')+`<span>大杯／加起司<b>+10</b></span>`;
 const fitMenu=()=>{const m=$('#menu');m.classList.remove('no');m.classList.toggle('no',$('#counter').clientHeight<m.offsetHeight+150)};addEventListener('resize',fitMenu);document.fonts?.ready.then(fitMenu);

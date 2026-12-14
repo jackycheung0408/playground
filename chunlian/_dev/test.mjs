@@ -9,10 +9,11 @@ const r=spawnSync("node",["--check",tmp],{encoding:"utf8"});check(r.status===0,"
 check(!/claude\.use|DBG|debugger|console\.log/.test(html),"有殘留的除錯碼");
 check(/function charScore\(miss,qs\)\{const order=Math\.max\(0,40-10\*miss\),acc=Math\.round\(60\*/.test(html),"每字計分公式改了：要一起改 SQL 的 cl_sane");
 check(/constraint cl_sane check \(score <= 400 - least\(40, miss\*10\)\)/.test(sql)&&/score between 0 and 400/.test(sql),"SQL 的 cl_sane 和前端計分公式對不上");
-check(/rpc\('cl_submit'/.test(html)&&/rpc\('cl_board'/.test(html)&&/rpc\('cl_report'/.test(html),"排行榜要走 cl_submit／cl_board／cl_report");
+check(/PGBoard\.submit\('chunlian',score,/.test(html)&&/PGBoard\.submitDaily\('chunlian',score,/.test(html)&&/PGBoard\.open\('chunlian'\)/.test(html),"雙榜：自由寫送 PGBoard.submit、今日字帖送 submitDaily、🏆 開 PGBoard.open");
+check(!/PGBoard\.legacy|rpc\('cl_|id="boardOv"/.test(html),"自己畫的舊榜（cl_submit／boardOv）要整段刪掉");
 check(/revoke all on public\.cl_daily/.test(sql)&&/security definer/.test(sql),"SQL 要擋前端直接碰資料表");
 check(/8\*3600e3/.test(html)&&/Asia\/Taipei/.test(sql),"每日換字帖要用台灣時間（前端和 SQL 都是）");
-check(/maxlength="12"/.test(html)&&/char_length\(name\) between 1 and 12/.test(sql),"暱稱上限要前後端都是 12 字");
+check(/char_length\(name\) between 1 and 12/.test(sql),"舊 SQL 暱稱上限 12 字（暱稱框改由 pg-board.js 處理）");
 check(/'pg\.nick'/.test(html)&&/'pg\.dev'/.test(html),"暱稱／裝置要用全站共用的 pg.nick／pg.dev");
 const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");check(/supabase/.test(sw)&&/hanzi\.json/.test(sw),"sw.js 不能快取排行榜，且要快取 hanzi.json");
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","sw.js","hanzi.json","ARPHICPL.TXT"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);

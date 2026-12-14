@@ -167,11 +167,12 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('boba', -200000, 50000000, false, 10),  -- 一季資產；榜用 week／all
   ('chunlian',  0,      400, false, 10),
   ('zombie',    0, 50000000, false, 10),  -- 無盡模式，只看 all
-  ('golf',  10001,   109999, true,  10),  -- 桿數×10000＋秒數
+  ('golf',  90000,   909999, true,  10),  -- 九洞總桿×10000＋總秒數（今日一洞在 golf_d）
   ('claw',      0, 10000000000, false, 10),  -- 總資產，只看 all
   ('dishes',    0,    60000, false, 10),
   ('scratch',   0,   300000, false, 10),
-  ('onestroke', 5000, 3600000, true, 10), -- 毫秒，越少越好
+  ('onestroke', 5000, 3600000, true, 10), -- 毫秒，越少越好（自由挑戰）
+  ('onestroke_d', 5000, 3600000, true, 10), -- 今日三關
   ('eggcake',   0,    60000, false, 10),
   ('breakfast', 0,    12000, false, 10),  -- 沿用 bf_daily 上限
   ('zongzi',    0,     1000, false, 10),  -- 一串 10 顆 × 100
@@ -225,6 +226,17 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('pancake_d',   0,  20000, false, 10)   -- 蔥抓餅今日客人（主榜＝自由開攤）
   ,('ring_d',      0,   1000, false, 10)   -- 套圈圈今日攤位（主榜＝自由攤）
   ,('scooter_d',   0, 200000, false, 10)   -- 騎車今日挑戰（主榜＝無盡騎）
+  ,('pore_d',      0,    6000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('bento_d',    100,    3000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('chunlian_d',      0,     400, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('golf_d',  10001,  109999, true, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('scratch_d',      0,  300000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('eggcake_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('dishes_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('breakfast_d',      0,   12000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('notes_d',      0,    5000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('fryer_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('betel_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,

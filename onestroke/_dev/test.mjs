@@ -6,10 +6,10 @@ const fails=[],check=(ok,msg)=>{if(!ok)fails.push(msg)};
 const js=[...html.matchAll(/<script(?: id="core")?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join("\n;\n"),tmp=path.join(os.tmpdir(),"onestroke-check.js");fs.writeFileSync(tmp,js);
 const r=spawnSync("node",["--check",tmp],{encoding:"utf8"});check(r.status===0,"程式語法錯誤：\n"+r.stderr);
 check(!/debugger|DBG/.test(html),"有殘留的除錯碼");
-check(/rpc\('stroke_submit'/.test(html)&&/rpc\('stroke_board'/.test(html)&&/rpc\('stroke_report'/.test(html),"排行榜要走 stroke_submit／board／report");
+check(/PGBoard\.submit\('onestroke'/.test(html)&&/PGBoard\.submitDaily\('onestroke'/.test(html),"雙榜：自由挑戰送主榜、今日三關送 onestroke_d");
 check(/Date\.now\(\)\+8\*3600e3/.test(html)&&/Asia\/Taipei/.test(sql),"每日要用台灣時間");
-check(/maxlength="12"/.test(html)&&/char_length\(name\) between 1 and 12/.test(sql),"暱稱上限要前後端都是 12 字");
-check(/pg\.nick/.test(html)&&/pg\.dev/.test(html),"要用全站共用的 pg.nick／pg.dev");
+
+check(/pg\.nick/.test(html)&&/pg\.dev/.test(html)&&/pg-board\.js/.test(html),"要用 pg-board 與全站 pg.nick／pg.dev");
 const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");check(/supabase/.test(sw)&&/onestroke-v/.test(sw),"sw.js 不能快取排行榜");
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","sw.js"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);
 const core=(html.match(/<script id="core">([\s\S]*?)<\/script>/)||[])[1];

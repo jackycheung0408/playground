@@ -227,8 +227,9 @@ details[open] summary{margin-bottom:8px}
   <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>寫字評分</h2><button class="back" id="m3Board" aria-label="排行榜">🏆</button></div>
   <div class="today"><small id="m3Date">今日字帖</small><div class="ph" id="m3Phrase">吉祥如意</div><small>每天台灣時間午夜換一組，大家寫同樣四個字</small></div>
   <div class="stats" id="m3Stats"></div>
-  <button class="btn main" id="m3Go">開始寫今日字帖</button>
-  <p class="lbl">練習（不上排行榜）</p>
+  <button class="btn main" id="m3Free">自由寫：隨機一組字帖（上主榜）</button>
+  <button class="btn" id="m3Go">寫今日字帖（今日題小榜）</button>
+  <p class="lbl">練習（自己挑字，不上排行榜）</p>
   <div class="phlist" id="m3Phr"></div>
   <p class="lbl">單字練習</p>
   <div class="pickgrid" id="m3Chars"></div>
@@ -249,18 +250,10 @@ details[open] summary{margin-bottom:8px}
   <div class="top"><button class="back" data-go="m3" aria-label="回字帖">‹</button><h2 id="tresTitle">成績</h2><span class="tsp"></span></div>
   <div class="cvwrap"><canvas id="tresCv"></canvas></div>
   <div class="res" id="tresChars"></div>
-  <div id="tresRank" style="display:none"><p class="lbl">今日排行榜</p><ul class="board" id="rBoard"></ul></div>
+  <div id="tresRank"></div>
   <div class="row"><button class="btn main" id="tresAgain">再寫一次</button><button class="btn" id="tresShare">分享成績</button></div>
   <div class="row"><button class="btn sm" id="tresSave">存圖</button><button class="btn sm" data-go="home">回首頁</button></div>
 </section>
-
-<!-- 排行榜 -->
-<div class="ov" id="boardOv" role="dialog" aria-modal="true" aria-labelledby="bTitle"><div class="card">
-  <h3 id="bTitle">今日排行榜</h3>
-  <div class="stats" id="bMine" style="grid-template-columns:repeat(2,1fr)"></div>
-  <ul class="board" id="bList"></ul>
-  <button class="btn" data-close>關閉</button>
-</div></div>
 
 <!-- 列印版 -->
 <div class="ov" id="printOv" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="card">
@@ -740,20 +733,23 @@ $('#genPrint').onclick=()=>{const t=genTexts(),P=[];const top=[...t.top];
 
 /* ---------- 玩法三：寫字評分 ---------- */
 const twNow=()=>new Date(Date.now()+8*3600e3);
-let TR=null;// {chars, idx, tracers, hands, daily, t0, sec}
+let TR=null;// {chars, idx, tracers, hands, daily, free, t0, sec}
 function myBest(){const b=ls.get('cl.daily',null);return b&&b.day===dayKey(Date.now())?b:null}
 SCREENS.m3=()=>{const ph=dailyPhrase(Date.now()),d=twNow();$('#m3Date').textContent=`${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 · 今日字帖`;$('#m3Phrase').textContent=ph;
-  const mb=myBest();$('#m3Stats').innerHTML=`<div><b>${mb?mb.score:'—'}</b><span>今天最高分／400</span></div><div><b>${mb?grade(mb.score/4):'—'}</b><span>評等</span></div><div><b>${ls.get('cl.streak',{n:0}).n||0}</b><span>連續天數</span></div>`;
+  const mb=myBest();$('#m3Stats').innerHTML=`<div><b>${mb?mb.score:'—'}</b><span>今天最高分／400</span></div><div><b>${ls.get('cl.best',0)||'—'}</b><span>自由寫最高分</span></div><div><b>${ls.get('cl.streak',{n:0}).n||0}</b><span>連續天數</span></div>`;
   const pl=$('#m3Phr');pl.innerHTML='';PHRASES.forEach(p=>{const b=document.createElement('button');b.textContent=p;b.onclick=()=>trStart([...p],false);pl.append(b)});
   const cg=$('#m3Chars');cg.innerHTML='';[...new Set(POOL)].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>trStart([c],false);cg.append(b)})};
 $('#m3Go').onclick=()=>trStart([...dailyPhrase(Date.now())],true);
-$('#m3Board').onclick=()=>{$('#boardOv').classList.add('on');openBoard()};
+// 自由寫：從每日字帖池隨機抽一組 4 字（上主榜 chunlian）
+const freePhrase=()=>PHRASES[Math.floor(Math.random()*PHRASES.length)];
+$('#m3Free').onclick=()=>trStart([...freePhrase()],false,true);
+$('#m3Board').onclick=()=>PGBoard.open('chunlian');
 $('#homeDaily').textContent='今日字帖「'+dailyPhrase(Date.now())+'」';
 
 const tr={cv:$('#trCv'),cur:null,timer:0};
-async function trStart(chars,daily){await hzReady;const ds=await Promise.all(chars.map(glyph));if(ds.some(d=>!d)){toast('字帖載入失敗，檢查網路','bad');return}
-  TR={chars,daily,idx:0,tracers:chars.map((c,i)=>new Tracer(c,ds[i])),data:ds,hands:chars.map(()=>[]),t0:performance.now(),day:dayKey(Date.now())};
-  $('#trTitle').textContent=daily?'今日字帖':'練習';show('trace');trLayout();trOpen();clearInterval(tr.timer);tr.timer=setInterval(trTick,250)}
+async function trStart(chars,daily,free){await hzReady;const ds=await Promise.all(chars.map(glyph));if(ds.some(d=>!d)){toast('字帖載入失敗，檢查網路','bad');return}
+  TR={chars,daily,free:!!free,idx:0,tracers:chars.map((c,i)=>new Tracer(c,ds[i])),data:ds,hands:chars.map(()=>[]),t0:performance.now(),day:dayKey(Date.now())};
+  $('#trTitle').textContent=daily?'今日字帖':free?'自由寫':'練習';show('trace');trLayout();trOpen();clearInterval(tr.timer);tr.timer=setInterval(trTick,250)}
 function trTick(){if(!TR)return;const s=(performance.now()-TR.t0)/1000;$('#trT').textContent=`${s/60|0}:${String(s%60|0).padStart(2,'0')}`}
 function trLayout(){const w=Math.min($('#trace').clientWidth-32,window.innerHeight-300,560),px=Math.max(240,Math.round(w));tr.px=px;tr.cv.width=px*DPR;tr.cv.height=px*DPR;tr.cv.style.width=px+'px';tr.cv.style.height=px+'px'}
 function trT(){return TR.tracers[TR.idx]}
@@ -790,14 +786,16 @@ $('#trBack').onclick=()=>{if(TR&&!confirm('離開這次練習？'))return;clearI
 function trCharDone(){trBusy=true;const sc=trT().score();toast(`${TR.chars[TR.idx]}：${sc.total} 分 · ${grade(sc.total)}`,'good');
   setTimeout(()=>{trBusy=false;if(TR.idx<TR.chars.length-1){TR.idx++;trOpen()}else trFinish()},1100)}
 async function trFinish(){clearInterval(tr.timer);TR.sec=Math.max(1,Math.round((performance.now()-TR.t0)/1000));const {score,miss}=sumScore(TR.tracers),n=TR.chars.length;
-  beep('fire');$('#tresTitle').textContent=TR.daily?'今日字帖成績':'練習成績';show('tres');
+  beep('fire');$('#tresTitle').textContent=TR.daily?'今日字帖成績':TR.free?'自由寫成績':'練習成績';show('tres');
   $('#tresChars').innerHTML=TR.tracers.map(t=>{const s=t.score();return `<div><b>${s.total}</b><span>${t.ch} · ${grade(s.total)}<br>筆順 ${s.order}／40<br>準確 ${s.acc}／60</span></div>`}).join('');
   $('#tresChars').style.gridTemplateColumns=`repeat(${Math.min(4,n)},1fr)`;
   await tresDraw(score,n);
-  $('#tresRank').style.display=TR.daily?'':'none';
-  if(TR.daily){const row={day:TR.day,score,sec:TR.sec,miss};if(TR.day===dayKey(Date.now())){
+  // 全站榜（../pg-board.js）：自由寫上主榜 chunlian，今日字帖上小榜 chunlian_d；自己挑字的練習不上榜
+  const extra={sec:TR.sec,miss},at=$('#tresRank');at.innerHTML='';
+  if(TR.daily){if(TR.day===dayKey(Date.now())){const mb=myBest();if(!mb||score>mb.score)ls.set('cl.daily',{day:TR.day,score,...extra});
       const st=ls.get('cl.streak',{n:0,last:null});if(st.last!==TR.day){st.n=st.last===dayKey(Date.now()-86400e3)?st.n+1:1;st.last=TR.day;ls.set('cl.streak',st)}
-      submitScore(row)}else{$('#rBoard').innerHTML='<li><span class="msg">已經過了午夜，這組字帖不能上今天的榜。</span></li>'}}}
+      PGBoard.submitDaily('chunlian',score,at,extra)}else{at.innerHTML='<p class="note">已經過了午夜，這組字帖不能上今天的榜。</p>'}}
+  else if(TR.free){if(score>ls.get('cl.best',0))ls.set('cl.best',score);PGBoard.submit('chunlian',score,at,extra)}}
 async function tresDraw(score,n){const cv=$('#tresCv'),W=1080,H=1080;fitCanvas(cv,W,H);const x=cv.getContext('2d');drawPaper(x,0,0,W,H,paperOf('flake'),77);
   x.fillStyle='#ffe7a8';x.textAlign='center';x.font='700 54px "LXGW WenKai TC"';const d=twNow();x.fillText(TR.daily?`春聯小舖 · ${d.getUTCMonth()+1}/${d.getUTCDate()} 今日字帖`:'春聯小舖 · 寫字練習',W/2,96);
   const cols=Math.min(4,n),cs=n===1?360:220,gx=(W-(cols*(cs+20)-20))/2,gy=160;
@@ -812,45 +810,14 @@ async function tresDraw(score,n){const cv=$('#tresCv'),W=1080,H=1080;fitCanvas(c
   if(gd.length>1){x.fillText(gd[0],0,-38);x.fillText(gd[1],0,44)}else x.fillText(gd,0,8);x.restore();
   x.font='36px "LXGW WenKai TC"';x.fillStyle='#ffe7a8';x.textAlign='center';const {miss}=sumScore(TR.tracers);x.fillText(`用時 ${TR.sec/60|0} 分 ${TR.sec%60} 秒 · 筆順錯 ${miss} 次`,W/2,H-130);
   x.font='30px "LXGW WenKai TC"';x.fillStyle='rgba(255,231,168,.75)';x.fillText('playgroundtw.com/chunlian',W/2,H-60)}
-$('#tresAgain').onclick=()=>{if(!TR)return show('m3');trStart(TR.chars,TR.daily)};
+$('#tresAgain').onclick=()=>{if(!TR)return show('m3');trStart(TR.free?[...freePhrase()]:TR.chars,TR.daily,TR.free)};
 $('#tresSave').onclick=()=>saveCanvas($('#tresCv'),'寫字成績');
 $('#tresShare').onclick=()=>{const s=sumScore(TR.tracers).score;shareCanvas($('#tresCv'),'寫字成績',`春聯小舖${TR.daily?'今日字帖「'+TR.chars.join('')+'」':''}：我拿了 ${s} 分！`)};
 
-/* ---------- 每日排行榜（Supabase，只走 cl_submit／cl_board／cl_report） ---------- */
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
-const myNick=()=>ls.get('pg.nick','')||'';
-const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
-let pending=null;
-function submitScore(row){const mb=myBest();if(!mb||row.score>mb.score)ls.set('cl.daily',row);pending=row;if(!myNick()){askNick();return}sendPending()}
-function askNick(){const el=$('#rBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input type="text" id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出分數</button></li>';
-  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
-  $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
-async function sendPending(){const el=$('#rBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
-  try{await rpc('cl_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_sec:row.sec,p_miss:row.miss});pending=null}
-  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
-  renderBoard(el)}
-function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
-  li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
-  li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
-  li.querySelector('small').textContent=`${grade(r.score/4)} · 錯 ${r.miss} 次 · ${r.sec/60|0}:${String(r.sec%60).padStart(2,'0')}`;li.querySelector('.sc').textContent=r.score;
-  if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
-    b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('cl_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
-    li.querySelector('small').append(' ',b)}
-  return li}
-async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
-  try{d=await rpc('cl_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
-  el.innerHTML='';const y=d&&d.yesterday;
-  if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日狀元 · '+y.name;el.append(li)}
-  const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人交字帖，你可以當第一名。</span>';el.append(li);return}
-  top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
-  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人交字帖`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
-function openBoard(){const d=twNow(),mb=myBest();$('#bTitle').textContent=`今日排行榜 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日「${dailyPhrase(Date.now())}」`;
-  $('#bMine').innerHTML=mb?`<div><b>${mb.score}</b><span>你今天的最高分</span></div><div><b>${grade(mb.score/4)}</b><span>評等</span></div>`:'<div><b>—</b><span>你今天還沒寫</span></div><div><b>每天換</b><span>台灣午夜換字帖</span></div>';
-  renderBoard($('#bList'))}
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由寫 chunlian，今日字帖小榜＝chunlian_d） ---------- */
+// 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
+if(!localStorage.getItem('pg.nick')&&ls.get('cl.nick',''))ls.set('pg.nick',ls.get('cl.nick',''));
+if(!localStorage.getItem('pg.dev')&&localStorage.getItem('cl.dev'))localStorage.setItem('pg.dev',ls.get('cl.dev',''));
 
 // 測試用：?test 時把內部狀態掛出來
 if(/[?&]test\b/.test(location.search))window.__cl={TR:()=>TR,trJudge,M1,pad,G,genDraw,glyph,Tracer,show,renderPrint,printPlan,openPrint,prFiles:()=>prFiles};

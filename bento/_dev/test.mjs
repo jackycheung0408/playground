@@ -43,9 +43,9 @@ check(B.scoreOf(0,0)===3000&&B.scoreOf(200,0)===1000&&B.scoreOf(999,9)===100,"�
 const t=B.shareText({key:"2026-12-09",sec:83,hints:1,score:B.scoreOf(83,1),order:["🍳","💡"]});
 check(/#1 /.test(t)&&/1:23/.test(t)&&/1,870/.test(t)&&t.includes(B.URL),"分享文字格式不對");
 // 排行榜只走 RPC、不快取
-check(/rpc\('bento_submit'/.test(html)&&/rpc\('bento_board'/.test(html)&&/rpc\('bento_report'/.test(html),"排行榜要走 bento_submit／bento_board／bento_report");
+check(/PGBoard\.submit\('bento',r\.score/.test(html)&&/PGBoard\.submitDaily\('bento',r\.score/.test(html),"隨機一盒送 PGBoard.submit('bento')、今日便當送 submitDaily('bento')");
+check(!/PGBoard\.legacy|rpc\('bento_/.test(html),"不該再有自己畫的榜（legacy rpc）");
 check(!/rest\/v1\/bento_daily/.test(html),"前端不能直接讀寫資料表");
-check(/maxlength="12"/.test(html)&&/char_length\(name\) between 1 and 12/.test(sql),"暱稱上限要前後端都是 12 字");
 check(/supabase/.test(sw)&&/"core\.js"/.test(sw),"sw.js 要快取 core.js、不能快取排行榜");
 check(!/claude\.use|__t=|DBG|debugger/.test(html+core),"有殘留的除錯碼");
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","core.js","sw.js"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);

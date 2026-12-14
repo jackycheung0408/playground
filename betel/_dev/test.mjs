@@ -43,4 +43,7 @@ assert(good.score > 3000 && good.score < 30000 && good.wrong === 0);
 assert(dumb.score < good.score - 300, '記不住暗號要吃虧');
 assert(BT.validScore(0) && !BT.validScore(-1) && !BT.validScore(30001));
 assert.equal(BT.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14');
+// 雙榜：自由模式上主榜、每日題上 betel_d
+{ const _fs = await import('node:fs'), _app = _fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  if (!/PGBoard\.submitDaily\('betel'/.test(_app) || !/PGBoard\.submit\('betel'/.test(_app)) throw new Error('雙榜接線不見了'); }
 console.log('betel OK');

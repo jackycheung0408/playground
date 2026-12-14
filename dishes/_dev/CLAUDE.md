@@ -16,5 +16,5 @@
 - 沖好後碗盤在碗架上方左右晃（起點在左或右端，越高晃越快），點一下放下。和上一個差 <0.07 吸齊＝完美。
 - 倒：和上一個差 >0.45（放歪）、整疊平均偏移 >0.3（太偏）、第 11 個（太高）。倒了整疊沒分。
 - 按「收進櫃子」才得分：`round(基本分加總 × (1+0.25×(n-1)))`，盤子 10、飯碗 15、大碗公 25。時間到自動收。**改計分要一起改 SQL 的 `dish_sane`**，測試會抓。
-- 排行榜：每日（台灣時間）每台裝置留最高分；RPC `dish_submit`／`dish_board`／`dish_report`；暱稱 `pg.nick`、裝置 `pg.dev`。
+- 雙榜（2026-12-14）：主按鈕「自由洗」隨機種子 → `PGBoard.submit('dishes', 分數, #rBoardAt, {dishes,best,falls})`＝主榜；第二顆「今日一槽」種子 `hashStr('dishes-'+台灣日期)`（全台同一批碗盤）→ `PGBoard.submitDaily('dishes', …)`＝小榜 `dishes_d`。看榜 `PGBoard.open('dishes')`。自己畫的榜與 `dish_*` RPC 已刪；`dish_daily.sql` 只剩歷史參考（`dish_sane` 計分檢查測試仍會比對）。
 - localStorage：`ds.snd`、`ds.best`、`ds.daily`。

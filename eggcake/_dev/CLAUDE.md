@@ -15,6 +15,6 @@
 - 3×3 烤盤。點空模具倒麵糊 → 火候條到金色區（c 0.85～1.1）點一下翻面；c<0.6 翻＝沒熟、c>1.45＝焦。
 - 翻面後烤熟會跳出模具，空中點它接進紙袋；跳到 ≥80% 高度接＝完美。沒接到＝掉了。
 - 每顆 `10＋金黃5＋完美5＋min(連續-1,10)`，所以 10～30 分。**改計分要一起改 SQL 的 `egg_sane`**，測試會抓。
-- 速度隨時間從 1 到 2.3 倍。每日挑戰：種子 `hashStr('eggcake-'+台灣日期)`，每次重玩同一爐。
-- 排行榜：RPC `egg_submit`／`egg_board`／`egg_report`；暱稱 `pg.nick`、裝置 `pg.dev`。
+- 速度隨時間從 1 到 2.3 倍。
+- 雙榜（2026-12-14）：主按鈕「自由烤」隨機種子 → `PGBoard.submit('eggcake', 分數, #rBoardAt, {cakes,best,miss})`＝主榜；第二顆「今日挑戰」種子 `hashStr('eggcake-'+台灣日期)` → `PGBoard.submitDaily('eggcake', …)`＝小榜 `eggcake_d`。看榜 `PGBoard.open('eggcake')`。自己畫的榜與 `egg_*` RPC 已刪；`egg_daily.sql` 只剩歷史參考。
 - localStorage：`ec.snd`、`ec.best`、`ec.daily`。

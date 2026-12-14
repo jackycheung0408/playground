@@ -51,15 +51,6 @@ h3{margin:18px 0 8px;font-size:17px}
 .newbest{display:inline-block;margin-left:8px;font-size:14px;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;vertical-align:middle}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}
 .stats div{background:var(--chip);border-radius:12px;padding:8px 4px}.stats b{display:block;font-size:20px;font-weight:900}.stats span{font-size:12px;color:var(--mut)}
-.board{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:8px 12px}
-.board li.me{box-shadow:inset 0 0 0 2px var(--gold)}.board .rk{font-weight:900;font-variant-numeric:tabular-nums}.board .sc{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.board small{display:block;color:var(--mut);font-size:13px}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;display:block}
-.board .msg{display:block;color:var(--mut);text-align:center;padding:14px}
-.board li:has(.msg){grid-template-columns:1fr}.board li.yday{opacity:.85;border:1px dashed var(--mut)}
-.board li.nick{grid-template-columns:1fr;gap:8px}.board li.nick .msg{padding:4px}
-.board input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--mut);background:#fff;color:#222}
-.board .rep{font-size:12px;color:var(--mut);padding:0 4px}
 .help{padding-left:1.2em;margin:8px 0 0}.help li{margin:6px 0}.help b{color:var(--gold)}
 .mine{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .mine div{background:var(--chip);border-radius:12px;padding:10px;text-align:center}.mine b{display:block;font-size:22px;font-weight:900;color:var(--gold)}.mine span{font-size:13px;color:var(--mut)}
@@ -80,7 +71,8 @@ h3{margin:18px 0 8px;font-size:17px}
   <div class="card">
     <h1>跳房子雞蛋糕</h1>
     <p class="sub">夜市烤盤九格，倒麵糊、翻面、烤到金黃，雞蛋糕會跳出來，點一下接進紙袋！60 秒，越後面越快。</p>
-    <button class="btn main" id="bStart">開爐 · 今日挑戰</button>
+    <button class="btn main" id="bStart">開爐 · 自由烤</button>
+    <button class="btn" id="bDaily">今日挑戰（全台同一爐）</button>
     <div class="row"><button class="btn" id="bBoard">排行榜</button><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd">音效 開</button></div>
     <div class="foot"><a href="../">← Playground</a><span id="mBest"></span></div>
   </div>
@@ -94,20 +86,9 @@ h3{margin:18px 0 8px;font-size:17px}
       <li>外圈的火候條走到<b>金色區</b>時點一下<b>翻面</b>。太早翻＝沒熟爛掉，放太久＝燒焦。</li>
       <li>翻面後再烤一下，雞蛋糕會<b>跳出模具</b>，趁它在空中<b>點它</b>接進紙袋。跳到最高點接＝完美！</li>
       <li>每個 10 分，金黃 +5、完美接 +5，連續接住還有加分（最多 +10）。失手連續就歸零。</li>
-      <li>每天的火候節奏都一樣，全台灣比同一爐。60 秒，越後面烤越快。</li>
+      <li>「自由烤」每爐都不一樣，上全球主榜；「今日挑戰」每天同一爐，全台灣比同一爐，另有今日榜。60 秒，越後面烤越快。</li>
     </ol>
     <button class="btn main" data-close>知道了</button>
-  </div>
-</div>
-
-<div class="ov" id="board" hidden>
-  <div class="card">
-    <h2 id="bTitle">今日排行榜</h2>
-    <div class="mine" id="bMine"></div>
-    <h3>前 30 名</h3>
-    <ul class="board" id="bList"></ul>
-    <button class="btn main" id="bBoardGo">去烤</button>
-    <button class="btn" data-close>關閉</button>
   </div>
 </div>
 
@@ -125,7 +106,7 @@ h3{margin:18px 0 8px;font-size:17px}
     <h2>收攤！</h2>
     <div><span class="score" id="rScore">0</span><span class="newbest" id="rNew" hidden>新紀錄</span></div>
     <div class="stats" id="rStats"></div>
-    <div><h3>今日排行榜</h3><ul class="board" id="rBoard"></ul></div>
+    <div id="rBoardAt"></div>
     <button class="btn main" id="rAgain">再烤一爐</button>
     <button class="btn" id="rMenu">回選單</button>
   </div>
@@ -266,16 +247,17 @@ function loop(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;
 /* ---------- 開局、結束、選單 ---------- */
 const twNow=()=>new Date(Date.now()+8*3600e3),dayKey=()=>twNow().toISOString().slice(0,10);
 const myBest=()=>{const b=ls.get('ec.daily',null);return b&&b.day===dayKey()?b:null};
-function start(){audio();g=new Game(hashStr('eggcake-'+dayKey()));state='play';parts=[];flyers=[];last=0;lastTick=0;show(null);$('#hud').hidden=false;banner('點空模具倒麵糊！')}
+let mode='free';
+function start(m){audio();mode=m==='daily'?'daily':'free';g=new Game(mode==='daily'?hashStr('eggcake-'+dayKey()):(Math.random()*4294967296)>>>0);state='play';parts=[];flyers=[];last=0;lastTick=0;show(null);$('#hud').hidden=false;banner('點空模具倒麵糊！')}
 function finish(){state='end';const s=g.summary();sfx.end();banner('收攤！');
   setTimeout(()=>{if(state!=='end')return;$('#hud').hidden=true;$('#rScore').textContent=s.score.toLocaleString();
     $('#rStats').innerHTML=`<div><b>${s.cakes}</b><span>接到幾顆</span></div><div><b>${s.best}</b><span>最長連續</span></div><div><b>${s.miss}</b><span>失手</span></div>`;
     const pb=ls.get('ec.best',0),isNew=s.score>pb;if(isNew)ls.set('ec.best',s.score);$('#rNew').hidden=!isNew||s.score===0;show('res');
-    if(s.score>0)submitScore({day:dayKey(),...s});else renderBoard($('#rBoard'));menuInfo()},1200)}
+    const extra={cakes:s.cakes,best:s.best,miss:s.miss};if(mode==='daily'){const mb=myBest();if(!mb||s.score>mb.score)ls.set('ec.daily',{day:dayKey(),score:s.score,...extra});PGBoard.submitDaily('eggcake',s.score,$('#rBoardAt'),extra)}else PGBoard.submit('eggcake',s.score,$('#rBoardAt'),extra);menuInfo()},1200)}
 function menuInfo(){const pb=ls.get('ec.best',0),mb=myBest();$('#mBest').textContent=[mb?`今天最高 ${mb.score.toLocaleString()}`:'',pb?`歷史最高 ${pb.toLocaleString()}`:''].filter(Boolean).join(' · ')}
-$('#bStart').onclick=start;$('#rAgain').onclick=start;$('#bBoardGo').onclick=start;
+$('#bStart').onclick=()=>start('free');$('#bDaily').onclick=()=>start('daily');$('#rAgain').onclick=()=>start(mode);
 $('#rMenu').onclick=()=>{state='menu';g=null;show('menu');menuInfo()};
-$('#bHelp').onclick=()=>show('help');$('#bBoard').onclick=()=>{show('board');openBoard()};
+$('#bHelp').onclick=()=>show('help');$('#bBoard').onclick=()=>PGBoard.open('eggcake');
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>show(state==='pause'?'pause':'menu');
 $('#bPause').onclick=()=>{if(state==='play'){state='pause';show('pause')}};
 $('#bResume').onclick=()=>{state='play';show(null);last=0};
@@ -284,41 +266,6 @@ const sndLbl=()=>$('#bSnd').textContent='音效 '+(snd?'開':'關');sndLbl();$('
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){state='pause';show('pause')}});
 layout();menuInfo();requestAnimationFrame(loop);
 
-/* ---------- 每日排行榜（Supabase，只走 egg_submit／egg_board／egg_report） ---------- */
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
-const myNick=()=>ls.get('pg.nick','')||'';
-const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
-let pending=null;
-function submitScore(row){const mb=myBest();if(!mb||row.score>mb.score)ls.set('ec.daily',row);pending=row;if(!myNick()){askNick();return}sendPending()}
-function askNick(){const el=$('#rBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出分數</button></li>';
-  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
-  $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
-async function sendPending(){const el=$('#rBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
-  try{await rpc('egg_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_cakes:row.cakes,p_best:row.best,p_miss:row.miss});pending=null}
-  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
-  renderBoard(el)}
-function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
-  li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
-  li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
-  li.querySelector('small').textContent=`接 ${r.cakes} 顆 · 連續 ${r.best}`;li.querySelector('.sc').textContent=(+r.score).toLocaleString();
-  if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
-    b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('egg_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
-    li.querySelector('small').append(' ',b)}
-  return li}
-async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
-  try{d=await rpc('egg_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
-  el.innerHTML='';const y=d&&d.yesterday;
-  if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
-  const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人上榜，你可以當第一名。</span>';el.append(li);return}
-  top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
-  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人上榜`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
-function openBoard(){const d=twNow(),mb=myBest();$('#bTitle').textContent=`今日排行榜 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`;
-  $('#bMine').innerHTML=mb?`<div><b>${(+mb.score).toLocaleString()}</b><span>你今天的最高分</span></div><div><b>${+mb.cakes}</b><span>那次接幾顆</span></div>`:'<div><b>—</b><span>你今天還沒上榜</span></div><div><b>每天換</b><span>台灣午夜重算</span></div>';
-  renderBoard($('#bList'))}
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>

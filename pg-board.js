@@ -47,7 +47,7 @@
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
-    shaveice: { n: '剉冰堆山', f: pts, what: '今日一碗' },
+    shaveice: { n: '剉冰堆山', f: pts, what: '一碗剉冰' },
     parking: { n: '騎樓停機車', f: s => s + ' 步', what: '今日一題（步數越少越好）' },
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
     notes: { n: '補習班抄筆記', f: pts, what: '今日這堂課' },
@@ -97,6 +97,19 @@
   dual('pancake', '自由開攤 90 秒', { what: '今日客人（全站同一批）' });
   dual('ring', '自由攤', { what: '今日攤位（全站同一攤）' });
   dual('scooter', '無盡騎', { what: '今日挑戰（全站同一條路）' });
+  const D = what => ({ daily: { what } });
+  Object.assign(GAMES.pore, { what: '看診一位客人', x: r => r.pct != null ? `清除 ${r.pct}% · 稀有 ${r.rare}` : '' }, D('今日挑戰（同一張臉）'));
+  Object.assign(GAMES.bento, { what: '隨機一盒（困難）', x: r => r.sec != null ? `${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')} · 提示 ${r.hints}` : '' }, D('今日便當'));
+  Object.assign(GAMES.chunlian, { what: '自由寫（隨機 4 字字帖）', x: r => r.miss != null ? `錯 ${r.miss} 次 · ${r.sec} 秒` : '' }, D('今日字帖'));
+  Object.assign(GAMES.golf, { what: '九洞主線（普通，總桿＋總秒數）' }, D('今日一洞'));
+  Object.assign(GAMES.scratch, { what: '自由挑戰（隨機 7 天總資產）' }, D('今日挑戰'));
+  Object.assign(GAMES.eggcake, { what: '自由烤 60 秒', x: r => r.cakes != null ? `接 ${r.cakes} 顆 · 連續 ${r.best}` : '' }, D('今日挑戰（同一爐）'));
+  Object.assign(GAMES.dishes, { what: '自由洗 90 秒', x: r => r.dishes != null ? `收 ${r.dishes} 個 · 最高 ${r.best} 疊` : '' }, D('今日一槽（同一批碗盤）'));
+  Object.assign(GAMES.breakfast, { what: '自由營業', x: r => r.served != null ? `客人 ${r.served} 位` + (r.lost ? ` · 走掉 ${r.lost}` : '') : '' }, D('今日客人（同一批）'));
+  Object.assign(GAMES.notes, { what: '隨堂練習 60 秒' }, D('今日這堂課'));
+  Object.assign(GAMES.fryer, { what: '隨機客人 90 秒' }, D('今日客人'));
+  Object.assign(GAMES.onestroke, { what: '自由挑戰（隨機 3 關總秒數）' }, D('今日三關（大家同一組）'));
+  Object.assign(GAMES.betel, { what: '隨機客人一晚' }, D('今晚客人'));
   const DS = '_d';
   // 代號 → 設定；'xx_d' 是 xx 的今日題小榜
   function conf(game) {
@@ -106,11 +119,11 @@
   }
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {
-    pore: { g: 'pore' }, bento: { g: 'bento' }, gf: { g: 'goldfish_d' },   // gf：改版前快取的舊頁面送的是每日挑戰
+    pore: { g: 'pore_d' }, bento: { g: 'bento_d' }, gf: { g: 'goldfish_d' },   // gf：改版前快取的舊頁面送的是每日挑戰
  boba: { g: 'boba', s: 'p_asset' },
-    cl: { g: 'chunlian' }, zb: { g: 'zombie', scope: 'all' }, cw: { g: 'claw', s: 'p_assets', scope: 'all' },
-    golf: { g: 'golf', c: b => b.p_strokes * 10000 + Math.min(9999, b.p_sec) }, dish: { g: 'dishes' },
-    sc: { g: 'scratch' }, stroke: { g: 'onestroke', s: 'p_ms' }, egg: { g: 'eggcake' }, bf: { g: 'breakfast' }
+    cl: { g: 'chunlian_d' }, zb: { g: 'zombie', scope: 'all' }, cw: { g: 'claw', s: 'p_assets', scope: 'all' },
+    golf: { g: 'golf_d', c: b => b.p_strokes * 10000 + Math.min(9999, b.p_sec) }, dish: { g: 'dishes_d' },
+    sc: { g: 'scratch_d' }, stroke: { g: 'onestroke_d', s: 'p_ms' }, egg: { g: 'eggcake_d' }, bf: { g: 'breakfast_d' }
   };
 
   const ls = {
