@@ -49,9 +49,9 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
   <p class="sub">按住拉桿、放開彈珠<br>60 秒無限珠，打進收珠口換獎品</p>
   <div class="best" id="tBest"></div>
   <div class="menu">
-    <button class="btn main" id="bDaily">今日挑戰（上榜）</button>
-    <button class="btn" id="bFree">隨便玩</button>
-    <button class="btn" id="bBoard">今日排行榜</button>
+    <button class="btn main" id="bFree">自由玩（上榜）</button>
+    <button class="btn" id="bDaily">今日挑戰（大家同一台）</button>
+    <button class="btn" id="bBoard">排行榜</button>
   </div>
 </section>
 <section id="game" hidden>
@@ -113,8 +113,8 @@ function end(){const s=g.score,pz=P.prize(s);$('#oS').textContent=s+' 分';$('#o
  $('#oN').textContent=pz.next?'再 '+(pz.next[0]-s)+' 分換「'+pz.next[1]+'」':'全部獎品都拿到了！';
  if(s>(ls.get('pc.best')||0))ls.set('pc.best',s);
  if(mode=='daily'){const d=ls.get('pc.dbest');if(!d||d.d!=P.twDate()||s>d.s)ls.set('pc.dbest',{d:P.twDate(),s})}
- $('#oB').textContent=mode=='daily'?'今日挑戰：每個人同一台釘子配置':'隨便玩不上榜';$('#oSub').innerHTML='';
- $('#over').hidden=false;try{window.PGBoard&&PGBoard.submit('pachi',mode=='daily'?s:null,$('#oSub'))}catch(e){}}
+ $('#oB').textContent=mode=='daily'?'今日挑戰：每個人同一台釘子配置':'自由玩：上全球主榜';$('#oSub').innerHTML='';
+ $('#over').hidden=false;try{window.PGBoard&&(mode=='daily'?PGBoard.submitDaily('pachi',s,$('#oSub')):PGBoard.submit('pachi',s,$('#oSub')))}catch(e){}}
 showBest();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>

@@ -85,6 +85,18 @@
   // 雙榜：主榜改自由模式的遊戲。what 改成主榜說明，daily 是今日題小榜（f 預設跟主榜同，x＝名字下面的小字，r 有 extra 欄位）
   Object.assign(GAMES.goldfish, { what: '自由玩 90 秒（每局隨機一池魚）', x: r => r.fish != null ? `撈 ${r.fish} 隻` + (r.gold ? ` · 金鱗 ${r.gold}` : '') : '',
     daily: { what: '今日挑戰（大家同一池魚）' } });
+  const dual = (id, what, daily) => Object.assign(GAMES[id], { what, daily });
+  dual('apple', '自由削（每次一顆隨機水果）', { what: '今日水果（全站同一顆）' });
+  dual('balloon', '自由玩 60 秒換到的票數', { f: s => (s / 100).toFixed(1) + '%', what: '今日挑戰命中率（同一面牆）' });
+  GAMES.balloon.f = s => s + ' 張'; GAMES.balloon.x = r => r.acc != null ? `命中率 ${r.acc}%` : '';
+  dual('ear', '開店營業累計分數（客人一直來）', { what: '今日客人（全站同一位）' });
+  dual('film', '連續接單累計分數（貼到被嫌為止）', { what: '今日手機（全站同一支）' });
+  dual('metro', '隨機班車', { what: '今日班車（全站同一班）' });
+  dual('mosquito', '連續守夜累計分數', { what: '今天這晚（全站同一晚）' });
+  dual('pachi', '自由玩一局', { what: '今日這台（同一台釘子配置）' });
+  dual('pancake', '自由開攤 90 秒', { what: '今日客人（全站同一批）' });
+  dual('ring', '自由攤', { what: '今日攤位（全站同一攤）' });
+  dual('scooter', '無盡騎', { what: '今日挑戰（全站同一條路）' });
   const DS = '_d';
   // 代號 → 設定；'xx_d' 是 xx 的今日題小榜
   function conf(game) {

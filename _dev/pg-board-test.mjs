@@ -28,11 +28,11 @@ for (const g of Object.keys(B.GAMES)) {
 }
 // 2. 反過來：SQL 有的遊戲 GAMES 也要有（<id>_d 要對到有 daily 的遊戲）
 for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*-?\d+/gm)) assert(B.conf(m[1]), 'GAMES 少了 ' + m[1] + (m[1].endsWith('_d') ? '（或少了 daily 設定）' : ''));
-assert.equal(B.conf('metro_d'), null);   // 沒 daily 的遊戲不會冒出小榜
+assert.equal(B.conf('tiaoqi_d'), null);   // 沒 daily 的遊戲不會冒出小榜
 const gd = B.conf('goldfish_d'); assert.equal(gd.base, 'goldfish'); assert.equal(gd.n, '夜市撈撈樂'); assert.equal(gd.f(1234), B.GAMES.goldfish.f(1234));
 // 3. 格式
 assert.equal(B.GAMES.wash.f(3 * 10000 + 9999 - 123), '★★★ 12.3 秒');
-assert.equal(B.GAMES.balloon.f(8750), '87.5%');
+assert.equal(B.GAMES.balloon.daily.f(8750), '87.5%'); assert.equal(B.GAMES.balloon.f(87), '87 張');
 // 4. 暱稱：JSON 存、舊的純字串也讀得到；擋髒話
 store['pg.nick'] = JSON.stringify('小明'); assert.equal(B.myNick(), '小明');
 store['pg.nick'] = '舊名'; assert.equal(B.myNick(), '舊名');
@@ -51,7 +51,7 @@ await new Promise(r => setTimeout(r, 20)); calls.length = 0;
 B.submitDaily('goldfish', 777, null, { fish: 8 }); await new Promise(r => setTimeout(r, 10));
 assert.deepEqual(calls[0], ['pg_submit', { p_game: 'goldfish_d', p_device: d, p_name: '小明', p_score: 777, p_extra: { fish: 8 } }]);
 assert.deepEqual(calls[1][1], { p_game: 'goldfish_d', p_device: d, p_scope: 'day' });
-B.submitDaily('metro', 5, null); B.submit('nope_d', 5, null); await new Promise(r => setTimeout(r, 10)); assert.equal(calls.length, 2);
+B.submitDaily('tiaoqi', 5, null); B.submit('nope_d', 5, null); await new Promise(r => setTimeout(r, 10)); assert.equal(calls.length, 2);
 // 7. 舊榜轉接：gf_submit → pg_submit（附加欄位進 extra；goldfish 改版前的快取頁面送的是每日挑戰 → goldfish_d）、golf 組合分、boba 榜的 week、檢舉用 k
 calls.length = 0;
 await B.legacy('gf_submit', { p_device: d, p_name: '小明', p_score: 900, p_fish: 9 });

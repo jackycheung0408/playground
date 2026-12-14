@@ -60,8 +60,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;text-align:left}td{padd
 <div class="ov" id="menu"><div class="card">
  <h1>捷運擠車廂</h1><p class="sub">30 秒，塞到關不了門！</p>
  <ul class="how"><li><span>👆</span>把人拖進車廂</li><li><span>📈</span>塞越滿分越高</li><li><span>🚪</span>卡門口會扣分</li></ul>
- <button class="btn main" id="bDaily">今日班車<small id="mDaily"></small></button>
- <button class="btn" id="bFree">隨機班車<small id="mBest"></small></button>
+ <button class="btn main" id="bFree">隨機班車<small id="mBest"></small></button>
+ <button class="btn" id="bDaily">今日班車<small id="mDaily"></small></button>
  <div class="foot"><a href="../">← 遊戲廳</a><button id="bMute"></button></div>
 </div></div>
 <div class="ov" id="pause" hidden><div class="card"><h2>暫停中</h2><button class="btn main" id="bResume">繼續</button><button class="btn" id="bQuit">回首頁</button></div></div>
@@ -173,7 +173,7 @@ function finish(){const s=g.summary(),D=LS.get('daily',null),old=mode==='daily'?
  $('eTitle').textContent=s.rate<40?'還很空耶':s.rate<65?'有位子坐':s.rate<85?'尖峰時段':s.rate<100?'擠成沙丁魚':'門關得上是奇蹟';
  $('eScore').textContent=s.score;$('eBest').innerHTML=nw?'<span class="new">新紀錄！</span>':(mode==='daily'?'今日最佳 ':'最高紀錄 ')+old;
  $('eRows').innerHTML=`<tr><td>上車 ${s.n} 人</td><td>+${s.pts}</td></tr><tr><td>乘載率 ${s.rate}%</td><td>+${s.bonus}</td></tr>`+(s.clamped?`<tr class="bad"><td>夾到 ${s.clamped} 人</td><td>−${s.clamped*MT.PEN}</td></tr>`:'<tr><td>沒夾到人</td><td>👍</td></tr>');
- $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');window.PGBoard&&PGBoard.submit('metro',(mode==='daily')?s.score:null,$('eBest'));if(nw&&s.score){sfx.win();buzz([30,40,30])}
+ $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('metro',s.score,$('eBest')):PGBoard.submit('metro',s.score,$('eBest')));if(nw&&s.score){sfx.win();buzz([30,40,30])}
  shareTxt=`捷運擠車廂 ${mode==='daily'?g.day+' 今日班車':'隨機班車'}\n🚃 ${s.score} 分｜${s.n} 人｜乘載率 ${s.rate}%${s.clamped?'｜夾到 '+s.clamped+' 人':''}`}
 let shareTxt='';
 $('bDaily').onclick=()=>start('daily');$('bFree').onclick=()=>start('free');$('bAgain').onclick=()=>start(mode);$('bHome').onclick=$('bQuit').onclick=menu;

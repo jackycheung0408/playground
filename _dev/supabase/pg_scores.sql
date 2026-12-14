@@ -152,11 +152,11 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
 
   ('trash',    0,  20000, false, 10),
   ('wash',     0,  39999, false, 10),   -- 星數×10000 −（秒數×10）
-  ('film',     0,    100, false, 10),
+  ('film',     0,  20000, false, 10),   -- 主榜＝連續接單累計（每支最多 100）
   ('ring',     0,   1000, false, 10),
   ('pancake',  0,  20000, false, 10),
-  ('ear',      0,   5000, false, 10),
-  ('mosquito', 0,  20000, false, 10),
+  ('ear',      0,  50000, false, 10),   -- 主榜＝開店營業累計
+  ('mosquito', 0, 200000, false, 10),   -- 主榜＝連續守夜累計
   ('price',    0,    500, false, 10),
   ('wire',     1,    500, true,  10),   -- 步數，越少越好
   ('joss',     0,  20000, false, 10),
@@ -215,6 +215,16 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('bomber',      1,    200, false, 60)   -- 3 個電腦混戰的連勝場數（每場至少 1 分鐘），越多越好
   -- 雙榜：<id>_d＝每日一題小榜（主榜改成自由／無盡模式），上下限通常跟主榜一樣
   ,('goldfish_d',  0,  60000, false, 10)   -- 夜市撈撈樂今日挑戰（主榜 goldfish 改成自由玩）
+  ,('apple_d',     0,  20000, false, 10)   -- 一刀削蘋果今日水果（主榜＝自由削隨機水果）
+  ,('balloon_d',   0,  10000, false, 10)   -- 夜市射氣球今日命中率×100（主榜改成自由玩票數，上限照舊 10000）
+  ,('ear_d',       0,   5000, false, 10)   -- 掏耳朵今日客人（主榜＝開店營業累計）
+  ,('film_d',      0,    100, false, 10)   -- 貼膜今日手機（主榜＝連續接單累計）
+  ,('metro_d',     0,   3000, false, 10)   -- 捷運今日班車（主榜＝隨機班車）
+  ,('mosquito_d',  0,  20000, false, 10)   -- 打蚊子今天這晚（主榜＝連續守夜累計）
+  ,('pachi_d',     0,  20000, false, 10)   -- 彈珠台今日這台（主榜＝自由玩）
+  ,('pancake_d',   0,  20000, false, 10)   -- 蔥抓餅今日客人（主榜＝自由開攤）
+  ,('ring_d',      0,   1000, false, 10)   -- 套圈圈今日攤位（主榜＝自由攤）
+  ,('scooter_d',   0, 200000, false, 10)   -- 騎車今日挑戰（主榜＝無盡騎）
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,

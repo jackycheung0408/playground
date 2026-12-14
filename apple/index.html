@@ -83,8 +83,8 @@ function shapeR(k,a,p){const c=Math.cos,x=Math.sin(a),y=c(a);
  if(k=='odd')return .9+.05*c(2*a+1)+.035*c(3*a+2)+.015*c(5*a);
  return .9+p.reduce((s,q)=>s+q.a*c(q.f*a+q.p),0)}
 function a2(a){a=Math.atan2(Math.sin(a),Math.cos(a));return a*a}
-function dailyFruit(day){const h=hashStr('apple-'+day),r=rng(h),b=FRUITS[r()*FRUITS.length|0];
- return{...b,id:'daily',n:'今日水果',shape:'free',turns:3.8+r()*.9,bruises:2+(r()*3|0),soft:r()*3|0,seed:h,
+function dailyFruit(day,free){const h=free?(Math.random()*4294967296)>>>0:hashStr('apple-'+day),r=rng(h),b=FRUITS[r()*FRUITS.length|0];
+ return{...b,id:free?'free':'daily',n:free?'神秘水果':'今日水果',shape:'free',turns:3.8+r()*.9,bruises:2+(r()*3|0),soft:r()*3|0,seed:h,
   parts:[{f:2,a:.02+r()*.045,p:r()*6.28},{f:3,a:.015+r()*.035,p:r()*6.28},{f:5,a:r()*.012,p:r()*6.28}]}}
 function buildTrack(f){
  const r=rng(f.seed||hashStr(f.id)),end=f.turns*2*Math.PI,n=Math.ceil(f.turns*180),P=f.parts||[],br=[],so=[];
@@ -245,15 +245,16 @@ function finish(){
  const r=G.result(),isD=cur.id=='daily',old=isD?(daily&&daily.day==cur.day?daily:null):best[cur.id],nb=!old||r.score>old.score;
  if(isD){if(nb)daily={day:cur.day,...r,stars:Math.max(r.stars,old?old.stars:0)};else if(r.stars>old.stars)daily.stars=r.stars;save('daily',daily)}
  else{const st=Math.max(r.stars,old?old.stars:0);best[cur.id]=nb?{...r,stars:st}:{...old,stars:st};save('best',best)}
- const bs=(isD?daily:best[cur.id]).score,ix=FRUITS.findIndex(f=>f.id==cur.id),nx=!isD&&FRUITS[ix+1]&&best[cur.id].stars>0;
+ const bs=(isD?daily:best[cur.id]).score,ix=FRUITS.findIndex(f=>f.id==cur.id),nx=!isD&&ix>=0&&FRUITS[ix+1]&&best[cur.id].stars>0;
  const tip=r.done?(r.q>=88?'漂亮，整條沒斷。':'整條沒斷！再穩一點拿三星。'):({fast:'太快扯斷了，放慢一點。',slow:'停太久，皮太薄斷了。',off:'偏離刀路，皮削斷了。',bruise:'碰傷的皮比較脆，要繞開。'}[G.state]||'皮斷了。');
  dlg(`<h2>${r.done?'一刀到底！':'皮斷了'}</h2><div class="stars">${star(r.stars)}</div><div class="score">${r.score} <small>分</small>${nb&&r.score?'<span class="nb">新紀錄</span>':''}</div><p>${tip}</p>
- <table class="tbl"><tr><td>果皮長度</td><td>${r.cm} cm</td></tr><tr><td>完整度</td><td>${r.q}%</td></tr><tr><td>${isD?'今日最佳':'這顆最佳'}</td><td>${bs} 分</td></tr></table>
- ${nx&&r.done?'<button class="btn main" data-a="next">下一顆</button><button class="btn" data-a="again">再削一次</button>':'<button class="btn main" data-a="again">再削一次</button>'+(nx?'<button class="btn" data-a="next">下一顆</button>':'')}<button class="btn" data-a="menu">選水果</button>`);mode='res';window.PGBoard&&PGBoard.submit('apple',(isD)?r.score*10:null,$('dlg').querySelector('.tbl'))}
+ <table class="tbl"><tr><td>果皮長度</td><td>${r.cm} cm</td></tr><tr><td>完整度</td><td>${r.q}%</td></tr><tr><td>${isD?'今日最佳':cur.id=='free'?'自由削最佳':'這顆最佳'}</td><td>${bs} 分</td></tr></table>
+ ${nx&&r.done?'<button class="btn main" data-a="next">下一顆</button><button class="btn" data-a="again">再削一次</button>':'<button class="btn main" data-a="again">再削一次</button>'+(nx?'<button class="btn" data-a="next">下一顆</button>':'')}<button class="btn" data-a="menu">選水果</button>`);mode='res';if(window.PGBoard){const el=$('dlg').querySelector('.tbl');if(isD)PGBoard.submitDaily('apple',r.score*10,el);else PGBoard.submit('apple',cur.id=='free'?r.score*10:null,el)}}
 function menu(){
  mode='menu';G=null;$('hud').hidden=$('dlg').hidden=true;const m=$('menu'),d=dayKey(),td=daily&&daily.day==d?daily:null;
  m.innerHTML=`<div><a class="back" href="../">← Playground</a><h1>一刀削蘋果</h1><p class="sub">拇指畫圈，皮不能斷。</p>
- <button class="btn main" data-a="daily">今日水果<small>${td?`今日最佳 ${td.score} 分　${star(td.stars)}`:'全站同一顆，挑戰最長果皮'}</small></button>
+ <button class="btn main" data-a="free">自由削<small>${best.free?`最佳 ${best.free.score} 分　${star(best.free.stars)}`:'每次一顆沒看過的水果，上全球榜'}</small></button>
+ <button class="btn" data-a="daily">今日水果<small>${td?`今日最佳 ${td.score} 分　${star(td.stars)}`:'全站同一顆，挑戰最長果皮'}</small></button>
  <div class="grid">${FRUITS.map((f,i)=>{const b=best[f.id],ok=!i||(best[FRUITS[i-1].id]||{}).stars>0||b;return`<button class="fr" data-a="f${i}" ${ok?'':'disabled'}><canvas width="168" height="168"></canvas>${f.n}<small>${ok?(b?`<span class="st">${star(b.stars)}</span> ${b.score}`:'還沒削'):'上一顆拿 1 星'}</small></button>`}).join('')}</div>
  <div class="row"><button class="btn" data-a="how">玩法</button><button class="btn" data-a="set">設定</button></div></div>`;m.hidden=false;
  m.querySelectorAll('.fr canvas').forEach((k,i)=>{const c=k.getContext('2d');drawFruit(c,FRUITS[i],84,92,.47,null);face(c,84,94,.95,FRUITS[i],'',.3,.2)})}
@@ -262,8 +263,9 @@ function setDlg(){const gs=[[1,'大圈'],[1.25,'中圈'],[1.65,'小圈']];dlg(`<
 let afterHow=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;audio();
  if(a=='daily'){const day=dayKey();start({...dailyFruit(day),day})}
+ else if(a=='free')start(dailyFruit('',1));
  else if(/^f\d/.test(a))start(FRUITS[+a.slice(1)]);
- else if(a=='again')play(cur.id=='daily'&&cur.day!=dayKey()?{...dailyFruit(dayKey()),day:dayKey()}:cur);else if(a=='next')play(FRUITS[FRUITS.findIndex(f=>f.id==cur.id)+1]);
+ else if(a=='again')play(cur.id=='free'?dailyFruit('',1):cur.id=='daily'&&cur.day!=dayKey()?{...dailyFruit(dayKey()),day:dayKey()}:cur);else if(a=='next')play(FRUITS[FRUITS.findIndex(f=>f.id==cur.id)+1]);
  else if(a=='menu')menu();else if(a=='resume'){mode='play';mdx=mdy=0;$('dlg').hidden=true}
  else if(a=='how')howTo();else if(a=='set')setDlg();
  else if(a=='snd'||a=='vib'){set[a]=!set[a];save('set',set);audio();buzz(30);setDlg()}

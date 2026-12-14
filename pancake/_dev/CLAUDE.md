@@ -15,3 +15,6 @@
 - 每日：`hashStr('pancake-'+台灣日期)`；改 `guests` 會讓當天客人變掉。
 - 只存本機：`pc.settings`、`pc.best`、`pc.daily`、`pc.learn`（教學做完幾張）。沒有排行榜。
 - localhost 有 `window.__pc`（game、advance、draw）給測試用。
+
+## 排行榜（2026-12-14 雙榜）
+自由開攤→主榜 pancake；今日客人→pancake_d。主入口是自由模式，今日題是第二顆按鈕。

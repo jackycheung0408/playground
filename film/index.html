@@ -75,7 +75,8 @@ ol{padding-left:24px;margin:10px 0}li{margin:7px 0}
 <div id="bot" hidden><div id="tip" aria-live="polite"></div><div id="acts"><button id="bBack">再擦一下</button><button id="bNext"></button></div></div>
 
 <div class="ov" id="oMenu"><div class="card"><h1>貼膜師傅</h1><p class="sub">把氣泡一顆顆推出去。</p>
-  <button class="btn main" id="bDaily">今日手機<small id="dInfo"></small></button><div id="lvls"></div>
+  <button class="btn main" id="bFree">連續接單<small id="fInfo"></small></button>
+  <button class="btn" id="bDaily">今日手機<small id="dInfo"></small></button><div id="lvls"></div>
   <div class="row"><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd"></button><button class="btn" id="bVib"></button></div>
   <a class="foot" href="../" style="color:inherit">回 Playground</a></div></div>
 <div class="ov" id="oHelp" hidden><div class="card"><h2>怎麼玩</h2><ol>
@@ -122,7 +123,8 @@ const LEVELS=[
  L('fold',18,4,10,115,64,70,'中間那條別壓壞。',{rain:6}),
  L('flip',20,4,11,110,62,75,'啪一聲蓋起來很帥。',{wind:1.3,rain:6}),
  L('gold',24,5,13,105,60,85,'有一顆氣泡我就退貨。',{wind:1.6,rain:5})];
-function dailyLevel(day){const r=rngOf(dailySeed(day)^0x51ed),k=Object.keys(PHONES),R=(a,b)=>a+r()*(b-a);
+const dailyLevel=day=>levelOf(dailySeed(day));
+function levelOf(seed){const r=rngOf(seed^0x51ed),k=Object.keys(PHONES),R=(a,b)=>a+r()*(b-a);
  const says=['今天出門前要貼好。','聽說你是鎮上最強的。','拜託，零氣泡！','昨天剛摔過，這次要顧好。','我趕車，但不催你。'];
  return L(k[r()*k.length|0],R(12,20)|0,R(1,5)|0,R(7,12)|0,R(112,135)|0,R(64,78)|0,70,says[r()*says.length|0],{...(r()<.4?{rain:6}:{}),...(r()<.4?{wind:1.2}:{})})}
 function sdBox(x,y,cx,cy,hw,hh,r){const a=Math.abs(x-cx)-hw+r,b=Math.abs(y-cy)-hh+r;return Math.min(Math.max(a,b),0)+Math.hypot(Math.max(a,0),Math.max(b,0))-r}
@@ -320,23 +322,24 @@ function frame(ms){requestAnimationFrame(frame);const real=clamp((ms-prev)/1000,
 // ── 流程
 const today=()=>dayKeyAt(Date.now());
 function start(c){audio();cur=c;g=new Game(c.lv,c.seed);mode='play';paused=false;lit=0;fx=[];endT=0;down=null;for(const o of['oMenu','oRes','oPause','oHelp'])$(o).hidden=true;$('hud').hidden=$('bot').hidden=false;face($('hFace'),c.seed,0);$('hSay').textContent=`「${c.lv.say}」`;view();ui()}
-const startLv=i=>start({lv:LEVELS[i],seed:hashStr('film-lv-'+i),i}),startDaily=()=>{const d=today();start({lv:dailyLevel(d),seed:dailySeed(d),day:d})};
+const startLv=i=>start({lv:LEVELS[i],seed:hashStr('film-lv-'+i),i}),startFree=(n=1,bank=0)=>{const sd=(Math.random()*4294967296)>>>0;start({lv:levelOf(sd),seed:sd,free:{n,bank}})},startDaily=()=>{const d=today();start({lv:dailyLevel(d),seed:dailySeed(d),day:d})};
 function menu(){mode='menu';paused=false;down=null;fx=[];rub(800,1,0);$('hud').hidden=$('bot').hidden=$('oRes').hidden=$('oPause').hidden=true;$('oMenu').hidden=false;
  // 選單背景：一支貼到一半的手機
  cur={seed:5};g=new Game({...LEVELS[3]},5);g.dust=[];g.phase='squeeze';g.dx=g.dy=g.a=0;g.front=999;g.seeds.forEach(s=>g.cluster(s.x,s.y,s.n+5));g.seeds=[];lit=1;view();V.y=56;
- const d=today(),l=dailyLevel(d);daily=ls.get('fm.daily',null);$('dInfo').textContent=PHONES[l.phone].name+(daily&&daily.day===d?` · 最佳 ${daily.score} 分`:'');
+ const d=today(),l=dailyLevel(d);daily=ls.get('fm.daily',null);$('dInfo').textContent=PHONES[l.phone].name+(daily&&daily.day===d?` · 最佳 ${daily.score} 分`:'');{const fb=ls.get('fm.free',0);$('fInfo').textContent=fb?`最佳累計 ${fb} 分`:'客人一直來，貼到被嫌為止'}
  $('lvls').innerHTML='';LEVELS.forEach((l,i)=>{const b=document.createElement('button'),s=best[i];b.innerHTML=`${i+1}<small>${s?'★'.repeat(s.stars)||s.score:'&nbsp;'}</small>`;b.ariaLabel=`第 ${i+1} 關 ${PHONES[l.phone].name}`;b.disabled=i>=open;if(i===open-1&&!s)b.className='cur';b.onclick=()=>startLv(i);$('lvls').append(b)});toggles()}
 function result(){mode='res';const r=g.result,bad=r.stars===0;face($('rFace'),cur.seed,r.stars>1?2:r.stars?0:-1);$('rTitle').textContent=r.left===0&&r.stars===3?'完美交貨！':['客人臉很臭','勉強收下','貼得不錯！','客人超滿意！'][r.stars];
  $('rStars').innerHTML='<b>'+'★'.repeat(r.stars)+'</b>'+'★'.repeat(3-r.stars);$('rScore').textContent=r.total;
  $('rStats').innerHTML=[['氣泡 '+(r.left?r.left+' 顆':'零！'),r.bubble,45],['對齊 '+(r.err<.01?'完美':'偏了 '+r.err.toFixed(1)),r.align,25],['灰塵 '+(r.dust?r.dust+' 處':'零'),r.clean,20],['手腳 '+Math.round(r.t)+' 秒',r.speed,10]].map(([a,b,c])=>`<div><span>${a}</span><b>${b} / ${c}</b></div>`).join('');
- let prevBest,n;if(cur.day){prevBest=daily&&daily.day===cur.day?daily.score:0;if(r.total>prevBest){daily={day:cur.day,score:r.total};ls.set('fm.daily',daily)}n='再挑戰一次'}
+ let prevBest,n,tot=r.total;if(cur.free){tot=cur.free.bank+r.total;prevBest=ls.get('fm.free',0);if(tot>prevBest)ls.set('fm.free',tot);n=bad?'重新開店':'下一位客人'}
+ else if(cur.day){prevBest=daily&&daily.day===cur.day?daily.score:0;if(r.total>prevBest){daily={day:cur.day,score:r.total};ls.set('fm.daily',daily)}n='再挑戰一次'}
  else{prevBest=best[cur.i]?best[cur.i].score:0;if(r.total>prevBest){best[cur.i]={score:r.total,stars:r.stars};ls.set('fm.best',best)}if(!bad&&cur.i+2>open&&cur.i<LEVELS.length-1){open=cur.i+2;ls.set('fm.open',open)}n=bad?'再貼一次':cur.i<LEVELS.length-1?'下一位客人':'挑戰今日手機'}
- $('rBest').textContent=r.total>prevBest?'新紀錄！':`最佳 ${prevBest} 分`;$('rNext').textContent=n;$('rAgain').textContent='再貼一次';$('rShare').textContent='分享';$('bot').hidden=$('hud').hidden=true;$('oRes').hidden=false;window.PGBoard&&PGBoard.submit('film',(cur.day)?r.total:null,$('rStats'));
+ $('rBest').textContent=cur.free?`第 ${cur.free.n} 位客人 · 累計 ${tot} 分`+(bad?' · 被嫌了，收店':'')+(tot>prevBest?' · 新紀錄！':''):r.total>prevBest?'新紀錄！':`最佳 ${prevBest} 分`;$('rNext').textContent=n;$('rAgain').textContent=cur.free?'從頭開店':'再貼一次';$('rShare').textContent='分享';$('bot').hidden=$('hud').hidden=true;$('oRes').hidden=false;if(window.PGBoard){if(cur.day)PGBoard.submitDaily('film',r.total,$('rStats'));else if(cur.free)PGBoard.submit('film',tot,$('rStats'))}
  V.y=Math.min(V.y,60)}
-$('rNext').onclick=()=>{if(cur.day)return startDaily();if(g.result.stars===0)return startLv(cur.i);cur.i<LEVELS.length-1?startLv(cur.i+1):startDaily()};
-const again=()=>cur.day?startDaily():startLv(cur.i);$('rAgain').onclick=again;$('rMenu').onclick=menu;
-$('rShare').onclick=async()=>{const r=g.result,t=`貼膜師傅 ${cur.day||'第 '+(cur.i+1)+' 關'}：${r.total} 分 ${'★'.repeat(r.stars)}${r.left?'':'（零氣泡）'}\nhttps://jackycheung0408.github.io/playground/film/`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('rShare').textContent='已複製'}}catch(e){if(e.name!=='AbortError')$('rShare').textContent='無法分享'}};
-$('bDaily').onclick=startDaily;$('bNext').onclick=()=>{audio();g.next();events();ui()};$('bBack').onclick=()=>{g.back();ui()};
+$('rNext').onclick=()=>{if(cur.free){const r=g.result;return r.stars===0?startFree():startFree(cur.free.n+1,cur.free.bank+r.total)}if(cur.day)return startDaily();if(g.result.stars===0)return startLv(cur.i);cur.i<LEVELS.length-1?startLv(cur.i+1):startDaily()};
+const again=()=>cur.free?startFree():cur.day?startDaily():startLv(cur.i);$('rAgain').onclick=again;$('rMenu').onclick=menu;
+$('rShare').onclick=async()=>{const r=g.result,t=`貼膜師傅 ${cur.free?'連續接單 '+cur.free.n+' 位':cur.day||'第 '+(cur.i+1)+' 關'}：${cur.free?cur.free.bank+r.total:r.total} 分 ${'★'.repeat(r.stars)}${r.left?'':'（零氣泡）'}\nhttps://jackycheung0408.github.io/playground/film/`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('rShare').textContent='已複製'}}catch(e){if(e.name!=='AbortError')$('rShare').textContent='無法分享'}};
+$('bDaily').onclick=startDaily;$('bFree').onclick=()=>startFree();$('bNext').onclick=()=>{audio();g.next();events();ui()};$('bBack').onclick=()=>{g.back();ui()};
 function pause(){if(mode!=='play'||!g||g.over)return;up();paused=true;$('oPause').hidden=false}
 $('bPause').onclick=pause;$('bResume').onclick=()=>{paused=false;$('oPause').hidden=true};$('bRetry').onclick=again;$('bQuit').onclick=menu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});

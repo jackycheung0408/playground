@@ -298,7 +298,7 @@ const today=()=>dayKeyAt(Date.now());
 const HOW='<div class="how"><b>點一下</b><span>下餅；熟了再點就送出</span><b>↑ 上滑</b><span>翻面</span><b>←→ 快撥</b><span>抓鬆</span><b>拖配料</b><span>照客人的單加</span><b>↓ 下滑</b><span>丟掉</span></div>';
 function reset(s){game=new Game(s);fx=[];anim=Array.from({length:PANS},()=>({}));seatA=Array.from({length:SEATS},()=>({}));nagT=0;hudS='';ptrs.clear()}
 function home(){mode='daily';day=today();reset(dailySeed(day));const d=ls.get('pc.daily',{})[day],b=ls.get('pc.best',0);
-  card(`<h1>蔥抓餅快手</h1><p>90 秒，兩面煎到金黃。</p>${HOW}<button class="btn main" id="a">今日客人<small>${d!=null?'今天最高 '+d+' 分':'全站同一批客人'}</small></button><button class="btn" id="b">自由練習<small>${b?'最高 '+b+' 分':'每次都不同客人'}</small></button><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
+  card(`<h1>蔥抓餅快手</h1><p>90 秒，兩面煎到金黃。</p>${HOW}<button class="btn main" id="b">自由開攤<small>${b?'最高 '+b+' 分':'每次都不同客人'}</small></button><button class="btn" id="a">今日客人<small>${d!=null?'今天最高 '+d+' 分':'全站同一批客人'}</small></button><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
   on('#a',()=>start('daily'));on('#b',()=>start('free'));on('#s',()=>settings(home))}
 function start(m){mode=m;day=today();reset(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);ov.hidden=true;paused=false}
 function pause(){if(paused||game.over)return;card(`<h2>暫停</h2>${HOW}<button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div><button class="btn" id="s">設定</button>`);
@@ -307,7 +307,7 @@ function settings(back){const t=k=>set[k]?'開':'關';card(`<h2>設定</h2><butt
   const tog=k=>{set[k]=!set[k];ls.set('pc.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('pc.learn',0);back()});on('#c',back)}
 function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;if(mode==='daily'){const d=ls.get('pc.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('pc.daily',d)}}else{best=s>ls.get('pc.best',0);if(best)ls.set('pc.best',s)}
   card(`<h2 class="c">${rankOf(s)}</h2><div class="big">${s}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<div class="st"><span><b>${game.served}</b>送出</span><span><b>${game.perfect}</b>完美</span><span><b>${game.bestCombo}</b>最高連擊</span><span><b>${game.lost}</b>走掉</span></div><button class="btn main" id="a">再來一局</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);
-  on('#a',()=>start(mode));on('#c',home);on('#d',share);window.PGBoard&&PGBoard.submit('pancake',(mode==='daily')?s:null,ov.querySelector('.st'))}
+  on('#a',()=>start(mode));on('#c',home);on('#d',share);window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('pancake',s,ov.querySelector('.st')):PGBoard.submit('pancake',s,ov.querySelector('.st')))}
 async function share(){const t=`蔥抓餅快手${mode==='daily'?' '+day:''}\n${game.log.map(l=>l===2?'🟡':l===1?'⚪':l===0?'🟤':'💨').join('')}\n${game.score} 分・${rankOf(game.score)}`,url='https://jackycheung0408.github.io/playground/pancake/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
 $('#bPause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
