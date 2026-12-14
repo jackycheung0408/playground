@@ -204,6 +204,7 @@ begin
   end;
   if r.id is null then return 'bad'; end if;
   insert into pg_town_links(resident_id, user_id) values (rid, u) on conflict do nothing;
+  if to_regprocedure('public.pg_town_grant(uuid)') is not null then perform pg_town_grant(u); end if;
   return 'ok';
 end $$;
 
@@ -383,7 +384,8 @@ insert into public.pg_shop(item, kind, name, icon, price, ord) values
   ('av_unicorn','avatar','獨角獸','🦄',120,1),('av_dragon','avatar','小龍','🐲',200,2),('av_whale','avatar','鯨魚','🐳',120,3),
   ('av_dino','avatar','恐龍','🦖',150,4),('av_penguin','avatar','企鵝','🐧',80,5),('av_owl','avatar','貓頭鷹','🦉',80,6),
   ('av_boba','avatar','珍奶','🧋',100,7),('av_crown','avatar','皇冠','👑',500,8),
-  ('tt_sweet','title','螞蟻人','🍬',60,10),('tt_night','title','夜市之王','🏮',150,11),('tt_owl','title','夜貓子','🌙',100,12),('tt_lucky','title','歐皇','🍀',300,13)
+  ('tt_sweet','title','螞蟻人','🍬',60,10),('tt_night','title','夜市之王','🏮',150,11),('tt_owl','title','夜貓子','🌙',100,12),('tt_lucky','title','歐皇','🍀',300,13),
+  ('ucandy','town','糖果罐','🍭',150,20),('uneon','town','霓虹招牌','💡',300,21),('uarcade','town','迷你機台','🕹️',400,22),('utrophy','town','宇宙獎盃','🏆',800,23)
 on conflict (item) do update set name = excluded.name, icon = excluded.icon, price = excluded.price, ord = excluded.ord, kind = excluded.kind;
 
 -- 成就表（code, 名稱, 說明, 獎勵）：改這裡就好
@@ -482,10 +484,12 @@ begin
   select * into it from pg_shop where item = p_item;
   if not found then raise exception '沒有這個商品'; end if;
   if exists (select 1 from pg_owned where user_id = u and item = p_item) then raise exception '已經有了'; end if;
+  if it.kind = 'town' and not exists (select 1 from pg_town_links where user_id = u) then raise exception '要先在這台裝置登入小豬鎮，角色綁到帳號後才能買'; end if;
   bal := pg_balance(u);
   if bal < it.price then raise exception '糖果不夠（還差 % 顆）', it.price - bal; end if;
   insert into pg_candy(user_id, delta, reason) values (u, -it.price, 'buy:' || p_item);
   insert into pg_owned(user_id, item) values (u, p_item);
+  if it.kind = 'town' then perform pg_town_grant(u); end if;
   return json_build_object('ok', true, 'candy', bal - it.price);
 end $$;
 
@@ -531,3 +535,22 @@ language sql stable security definer set search_path = public as $$
     union all select s.name, 2 from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'title'
     union all select l.title, 3 from pg_eggs e join pg_egg_list() l on l.code = e.code where e.user_id = u) x $$;
 revoke all on function public.pg_titles(uuid) from public, anon, authenticated;
+
+-- ════════ 小豬鎮宇宙限定裝飾：買了自動放進綁在帳號上的每個小豬鎮角色背包（items.f），用小豬鎮原本的「佈置」擺 ════════
+-- 代號只能是小寫英文（town_furn 的格式），不在 town_shop，所以家具行買不到；小豬鎮沒有賣家具的指令
+create or replace function public.pg_town_grant(u uuid) returns int
+language plpgsql security definer set search_path = public as $$
+declare codes jsonb; n int := 0; rr record; add jsonb;
+begin
+  select coalesce(jsonb_agg(o.item), '[]'::jsonb) into codes from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'town';
+  if jsonb_array_length(codes) = 0 then return 0; end if;
+  for rr in select r.id, r.items from town_residents r join pg_town_links l on l.resident_id = r.id where l.user_id = u loop
+    add := coalesce((select jsonb_agg(c) from jsonb_array_elements(codes) c where not (coalesce(rr.items->'f','[]'::jsonb) @> jsonb_build_array(c))), '[]'::jsonb);
+    if jsonb_array_length(add) > 0 then
+      update town_residents set items = jsonb_set(coalesce(items,'{}'::jsonb), '{f}', coalesce(items->'f','[]'::jsonb) || add, true) where id = rr.id;
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.pg_town_grant(uuid) from public, anon, authenticated;

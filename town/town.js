@@ -389,7 +389,7 @@ const PEV={
 const JT={restaurant:"分一盤點心",market:"逛特價區",cafe:"喝下午茶",cinema:"看電影",gym:"互相打氣練一組",park:"散步",plaza:"看街頭表演",office:"趕進度",arena:"看比賽",stock:"研究股票",rafi:"一起摸魚",carshop:"看車",slaughter:"探險"};
 
 // 更新通知：每次改版都要在最前面加一則（新的在前）。id 不可重複，11/17 起 1～3 條、每條 ≤ 18 字的簡述。
-const UPDATES=[{id:"egg-tank-1214",date:"12/14",title:"金魚魚缸",items:["撈撈樂撈到金鱗魚","你家牆上會多一個魚缸"]},{id:"pg-account-1210",date:"12/10",title:"全站帳號",items:["角色自動綁到 Playground 帳號","條款與隱私改成全站版","可在「我的帳號」刪除帳號"]},{id:"pop-queue-1204",date:"12/04",title:"彈窗不再連發",items:["自動彈窗至少隔 60 秒","新手期只留導覽"]},{id:"readable-1203",date:"12/03",title:"文字更好讀",items:["說明字變亮","建鎮表單更精簡"]},{id:"solo-bar-1203",date:"12/03",title:"一個人也有事做",items:["人少時顯示今日任務"]},{id:"first-calm-1203",date:"12/03",title:"新手少彈窗",items:["先看導覽，再設密碼"]},{id:"invite-direct-1203",date:"12/03",title:"邀請連結更好進",items:["點連結直接填名字搬進來"]},{id:"ledger-1201",date:"12/01",title:"錢的流水帳",items:["選單可看每筆收支","按類別看近 7 天"]},{id:"sup-polish-1201",date:"12/01",title:"鎮旗更好選",items:["鎮旗標上顏色與圖案名","贊助入口移到選單上方"]},{id:"flag-1201",date:"12/01",title:"鎮旗與贊助",items:["鎮長可選 16 種鎮旗","選單新增「請喝杯飲料」"]},{id:"farmap-1201",date:"12/01",title:"全鎮地圖放大",items:["手機看全鎮更大、更清楚","可以拖曳看其他區"]},{id:"polish-1201",date:"12/01",title:"小細節修正",items:["新手橫幅不再擋住按鈕","餐廳說明不被截字"]},{id:"invite-1126",date:"11/26",title:"邀請更方便",items:["可分享、只複製連結或邀請碼","手機主畫面也能換小鎮"]},{id:"home-move-1126",date:"11/26",title:"可以搬家了",items:["不動產公司按「搬家」","搬到鎮上的空位 $40,000","家具莊園全帶走"]},{id:"polish-1126",date:"11/26",title:"小細節修正",items:["選中的卡片說明字看得清","活動橫幅不截字、不壓彈窗","新手提示不再和選單搶畫面"]},
+const UPDATES=[{id:"ufurn-1214",date:"12/14",title:"宇宙限定裝飾",items:["Playground 用糖果換裝飾","自動放進背包，可擺在家裡"]},{id:"egg-tank-1214",date:"12/14",title:"金魚魚缸",items:["撈撈樂撈到金鱗魚","你家牆上會多一個魚缸"]},{id:"pg-account-1210",date:"12/10",title:"全站帳號",items:["角色自動綁到 Playground 帳號","條款與隱私改成全站版","可在「我的帳號」刪除帳號"]},{id:"pop-queue-1204",date:"12/04",title:"彈窗不再連發",items:["自動彈窗至少隔 60 秒","新手期只留導覽"]},{id:"readable-1203",date:"12/03",title:"文字更好讀",items:["說明字變亮","建鎮表單更精簡"]},{id:"solo-bar-1203",date:"12/03",title:"一個人也有事做",items:["人少時顯示今日任務"]},{id:"first-calm-1203",date:"12/03",title:"新手少彈窗",items:["先看導覽，再設密碼"]},{id:"invite-direct-1203",date:"12/03",title:"邀請連結更好進",items:["點連結直接填名字搬進來"]},{id:"ledger-1201",date:"12/01",title:"錢的流水帳",items:["選單可看每筆收支","按類別看近 7 天"]},{id:"sup-polish-1201",date:"12/01",title:"鎮旗更好選",items:["鎮旗標上顏色與圖案名","贊助入口移到選單上方"]},{id:"flag-1201",date:"12/01",title:"鎮旗與贊助",items:["鎮長可選 16 種鎮旗","選單新增「請喝杯飲料」"]},{id:"farmap-1201",date:"12/01",title:"全鎮地圖放大",items:["手機看全鎮更大、更清楚","可以拖曳看其他區"]},{id:"polish-1201",date:"12/01",title:"小細節修正",items:["新手橫幅不再擋住按鈕","餐廳說明不被截字"]},{id:"invite-1126",date:"11/26",title:"邀請更方便",items:["可分享、只複製連結或邀請碼","手機主畫面也能換小鎮"]},{id:"home-move-1126",date:"11/26",title:"可以搬家了",items:["不動產公司按「搬家」","搬到鎮上的空位 $40,000","家具莊園全帶走"]},{id:"polish-1126",date:"11/26",title:"小細節修正",items:["選中的卡片說明字看得清","活動橫幅不截字、不壓彈窗","新手提示不再和選單搶畫面"]},
   {id:"btn-style-1125",date:"11/25",title:"按鈕換新造型",items:["看全鎮、回家改成藍色像素鈕"]},
   {id:"tablet-feed-1125",date:"11/25",title:"平板動態頁修好",items:["平板的動態、排行改全螢幕顯示"]},
   {id:"ux-fix-1125",date:"11/25",title:"新手與面板更清爽",items:["新手彈窗不再疊在一起","個性、願望可稍後選","走路中可按「停下」"]},
@@ -1887,7 +1887,9 @@ function shopModal(mode){const it=R[me].items||{},w=new Set(it.w||[]),d=new Set(
  $("mbody").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const k=b.dataset.go;UT.hit("shop:go:"+k);$("modal").classList.add("hide");walkTo(k,PLACES[k].door)});
  $("mbody").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const [k0,id0]=b.dataset.b.split(":"),it0=(k0=="w"?["style","top","acc"].flatMap(q=>WEAR[q]):k0=="d"?DECO:FURN).find(x=>x[0]==id0),p0=it0?it0[2]||0:0;bigGo(`買這件要花 $${p0.toLocaleString()}，確定？`,p0,async()=>{b.disabled=true;const [k,id]=b.dataset.b.split(":"),had=((R[me].items||{})[k]||[]).includes(id);await act("buy",{item:b.dataset.b});if(k=="w"&&!had&&((R[me].items||{}).w||[]).includes(id))await wearOn(id);if(!had&&((R[me].items||{})[k]||[]).includes(id))playRoomFx(k=="w"?"buyw":"buyf");shopModal(mode)})})}
 // 背包：把 snack、gift、rg、w、f、d 整理成分類（讀取層，不搬資料）
-const FIC={bed:"🛏️",sofa:"🛋️",fridge:"🧊",plant:"🪴",shelf:"📚",massage:"💺",rug:"🟥",tvcab:"📺",frame:"🖼️",painting:"🎨",desklamp:"💡",toy:"🎲",books:"📚",toilet:"🚽",shower:"🚿"},DIC={flowers:"🌷",mailbox:"✉️",lamp:"💡",bench:"🪑",tree:"🌳",pigstatue:"🏛️"};
+// Playground 宇宙限定裝飾（帳號頁用糖果買，自動放進背包；家具行買不到、純裝飾）
+const UFURN=[["ucandy","糖果罐"],["uneon","霓虹招牌"],["uarcade","迷你機台"],["utrophy","宇宙獎盃"]];
+const FIC={ucandy:"🍭",uneon:"💡",uarcade:"🕹️",utrophy:"🏆",bed:"🛏️",sofa:"🛋️",fridge:"🧊",plant:"🪴",shelf:"📚",massage:"💺",rug:"🟥",tvcab:"📺",frame:"🖼️",painting:"🎨",desklamp:"💡",toy:"🎲",books:"📚",toilet:"🚽",shower:"🚿"},DIC={flowers:"🌷",mailbox:"✉️",lamp:"💡",bench:"🪑",tree:"🌳",pigstatue:"🏛️"};
 const BAG_TABS=[["food","食物"],["goods","物品"],["gift","禮物"],["wear","服飾"],["furn","家具"],["deco","擺飾"]];
 const bagCount=r=>{const it=r.items||{};return (it.snack||0)+(it.gift||0)+(it.rg||[]).length+(it.w||[]).length+(it.f||[]).length+(it.d||[]).length};
 // 考駕照：三題選擇題（答案順序要和 town.sql 的 license 一致：機車 1、2、0；汽車 2、0、1）
@@ -1947,7 +1949,7 @@ function bagModal(tab){tab=tab||"food";const r=R[me],it=r.items||{},look=normLoo
  if(tab=="gift")body=(it.gift?row("🎁","禮物",`× ${it.gift} · 到朋友面板「送禮物」送出`,""):"")+rg.map(g=>row("📦",`${g.name} 的禮物`,"未拆",`<button data-u="${g.id}">拆開</button><button data-g="${g.id}">轉送</button>`)).join("")||(body||"")
  if(tab=="gift"&&!body)body='<p class="mut">沒有禮物。超市可以買，朋友送的也會在這裡</p>';
  if(tab=="wear")body=(it.w||[]).map(id=>{const k=["style","top","acc"].find(k=>WEAR[k].some(a=>a[0]==id)),a=k&&wInfo(k,id),on=k&&look[k]==id;return row("👗",a?a[1]:id,on?"穿著中":"",on?"":`<button data-w="${id}">穿上</button>`)}).join("")||'<p class="mut">沒有特別款服飾。超市可以買</p>';
- if(tab=="furn")body=(it.f||[]).map(k=>{const a=FURN.find(x=>x[0]==k)||[k,k],pl=fu.includes(k);return row(FIC[k]||"🛍️",a[1],pl?"已擺在家裡":"在背包，還沒擺",pl?"":`<button data-p="1">去擺放</button>`)}).join("")||'<p class="mut">沒有家具。超市可以買</p>';
+ if(tab=="furn")body=(it.f||[]).map(k=>{const a=FURN.find(x=>x[0]==k)||UFURN.find(x=>x[0]==k)||[k,k],pl=fu.includes(k);return row(FIC[k]||"🛍️",a[1],pl?"已擺在家裡":"在背包，還沒擺",pl?"":`<button data-p="1">去擺放</button>`)}).join("")||'<p class="mut">沒有家具。超市可以買</p>';
  if(tab=="deco")body=(it.d||[]).map(k=>{const a=DECO.find(x=>x[0]==k)||[k,k];return row(DIC[k]||"🛍️",a[1],"放在門口","")}).join("")||'<p class="mut">沒有擺飾。超市可以買</p>';
  $("mbody").innerHTML=`<h2>🛍️ 背包</h2><div class="chips">${BAG_TABS.map(([k,n])=>`<button data-t="${k}" class="${tab==k?"on":""}">${n}${cnt[k]?" "+cnt[k]:""}</button>`).join("")}</div>${body}<div class="row"><button id="bagShop">去買更多</button><button id="mc">關閉</button></div>`;
  if($("bagShop"))$("bagShop").onclick=()=>shopModal();$("mc").onclick=()=>$("modal").classList.add("hide");
@@ -1981,7 +1983,11 @@ function furnDraw(m,id,x,y,s){const u=s/12,R=(a,b,w,h,c)=>{m.fillStyle=c;m.fillR
  if(id=="painting"){R(1,2,10,7,"#5a3a1a");R(2,3,8,5,"#6fc6ff");R(2,6,8,2,"#2e9e5b");R(7,4,2,2,"#fee761")}
  if(id=="desklamp"){R(4,10,4,1,"#555");R(5,5,2,5,"#888");R(3,2,6,4,"#fee761")}
  if(id=="toy"){R(3,6,6,4,"#e74c3c");R(3,4,6,2,"#3b7dd8");R(5,2,2,2,"#f1c40f")}
- if(id=="books"){R(2,7,8,3,"#c0392b");R(3,5,7,2,"#3b7dd8");R(2,4,5,1,"#f1c40f")}}
+ if(id=="books"){R(2,7,8,3,"#c0392b");R(3,5,7,2,"#3b7dd8");R(2,4,5,1,"#f1c40f")}
+ if(id=="ucandy"){R(3,3,6,8,"#bfe6ff");R(3,2,6,1,"#e0779b");R(4,1,4,1,"#e0779b");R(4,5,2,2,"#ff5d8f");R(6,7,2,2,"#fee761");R(4,8,2,2,"#2e9e5b");R(6,4,2,2,"#3b7dd8")}
+ if(id=="uneon"){R(5,8,2,3,"#555");R(1,2,10,6,"#1b1b2f");R(2,3,8,4,"#2a1f47");R(3,4,2,2,"#ff5d8f");R(5,4,2,2,"#5fcde4");R(7,4,2,2,"#fee761")}
+ if(id=="uarcade"){R(2,1,8,10,"#7c5cff");R(3,2,6,4,"#1b1b2f");R(4,3,4,2,"#5fcde4");R(3,7,6,2,"#2a1f47");R(4,7,1,1,"#ff5d8f");R(6,7,1,1,"#fee761");R(7,8,1,1,"#2e9e5b");R(2,10,8,1,"#4a3aa8")}
+ if(id=="utrophy"){R(4,9,4,2,"#8b5a2b");R(5,7,2,2,"#f1c40f");R(3,2,6,5,"#f1c40f");R(2,3,1,2,"#f1c40f");R(9,3,1,2,"#f1c40f");R(4,3,2,2,"#fff6a8");R(5,10,2,1,"#fee761")}}
 // 室內畫面：自由擺放（座標 items.fp，房間大小依房子等級，見 HOME_DIM）；自己的家可以擺、移動、收回、升級；朋友的家只能看
 function drawHomeEdit(cv,rm,sel,oid){const C=RC,W=rw(rm),H=rh(rm),c=cv.getContext("2d");c.imageSmoothingEnabled=false;c.clearRect(0,0,W*C,H*C);
  c.fillStyle=rm.wall;c.fillRect(0,0,W*C,C);for(let y=1;y<H;y++)for(let x=0;x<W;x++){c.fillStyle=rm.floor[(x+y)%2];c.fillRect(x*C,y*C,C,C)}
@@ -1995,7 +2001,7 @@ function drawOwner(c,rm,o,C){const W=rw(rm),H=rh(rm),spots=roomSpots(rm),sp=spot
  if(o.sleeping){const bd=rm.items.find(q=>q[0]=="bed"),bx=bd?(bd[1]+.5)*C:(sp[0]+.5)*C,by=bd?bd[2]*C+C-4:sp[1]*C+C-4;c.save();c.translate(bx,by-2);c.rotate(-Math.PI/2);drawChar(c,0,0,1.05,o.look,{moving:false},0);c.restore();c.strokeText("Z z",bx+4,by-C+2);c.fillText("Z z",bx+4,by-C+2);return}
  const x=(sp[0]+.5)*C,y=sp[1]*C+2;drawChar(c,x,y,1.05,o.look,{moving:false},0);c.strokeText(o.name.slice(0,4),x,Math.max(11,y-30));c.fillText(o.name.slice(0,4),x,Math.max(11,y-30))}
 function interiorModal(id,sel){const o=R[id],mine=id==me,it=o.items||{},hl=hlc(it.hl),rm=homeRoom({id,items:it}),W=rw(rm),H=rh(rm),fp=rm.items,placed=new Set(fp.map(a=>a[0])),cap=HOUSES[hl-1][2],nx=HOUSES[hl],owned=(it.f||[]).filter(k=>!placed.has(k));
- const nm=k=>(FURN.find(a=>a[0]==k)||[0,k])[1];sel=sel||null;
+ const nm=k=>(FURN.find(a=>a[0]==k)||UFURN.find(a=>a[0]==k)||[0,k])[1];sel=sel||null;
  $("modal").classList.remove("hide");
  const ctl=mine?(sel?`<div class="mrow"><span><b>${nm(sel)}</b> <small class="mut">${placed.has(sel)?"點空格移到那裡":(WALLF.includes(sel)?"點上面那排牆放上去":"點地板放下去")}</small></span>${placed.has(sel)?`<button data-x="${sel}">收回</button>`:""}</div>`:'<p class="mut">點家具選取，再點空格移動；背包的家具點下面的名字，再點空格放下。</p>'):"";
  const bag=mine?(owned.length?`<h3>背包的家具</h3><div class="row" style="justify-content:flex-start">${owned.map(k=>`<button data-s="${k}" class="${sel==k?"pri":""}" style="min-height:44px">${nm(k)}</button>`).join("")}</div>`:'<p class="mut">背包沒有要擺的家具，去超市買</p>'):"";
@@ -2027,7 +2033,7 @@ function drawEstEdit(cv,rm,sel){const C=RC,W=rw(rm),H=rh(rm),c=cv.getContext("2d
   const so=rm.items.find(o=>(o[3]||o[0])==sel);if(so){c.strokeStyle="#fee761";c.lineWidth=2;c.strokeRect(so[1]*C+1,so[2]*C+1,C-2,C-2)}}}
 function estateEditModal(sel){UT.hit("estate:edit");const o=R[me];if(!o)return;const it=o.items||{},lx=it.lx||{},rm=estRoomOf(it),W=rw(rm),H=rh(rm),fp=Array.isArray(lx.efp)?lx.efp:[],placedF=new Set(fp.map(a=>a[0])),owned=(it.f||[]).filter(k=>!placedF.has(k)),ro=lx.ro||{},
   gone=EST_DEF.filter(d=>d[4]==1&&Object.prototype.hasOwnProperty.call(ro,d[0])&&!Array.isArray(ro[d[0]])),
-  nm=k=>{const d=EST_DEF.find(a=>a[0]==k);return d?ITEM[d[1]][1]+(/1$/.test(k)?"①":/2$/.test(k)?"②":""):(FURN.find(a=>a[0]==k)||[0,k])[1]};sel=sel||null;
+  nm=k=>{const d=EST_DEF.find(a=>a[0]==k);return d?ITEM[d[1]][1]+(/1$/.test(k)?"①":/2$/.test(k)?"②":""):(FURN.find(a=>a[0]==k)||UFURN.find(a=>a[0]==k)||[0,k])[1]};sel=sel||null;
  const dd=sel?EST_DEF.find(a=>a[0]==sel):null,fixed=!!dd&&dd[4]!=1,wallS=dd?false:!!sel&&WALLF.includes(sel),isPlaced=!sel?false:dd?!gone.includes(dd):placedF.has(sel);
  $("modal").classList.remove("hide");
  const ctl=sel?(fixed?`<div class="mrow"><span><b>${nm(sel)}</b> <small class="mut">固定的，不能移動</small></span></div>`:`<div class="mrow"><span><b>${nm(sel)}</b> <small class="mut">${isPlaced?"點空格移到那裡":(wallS?"點上面那排牆放上去":"點地板放下去")}</small></span>${isPlaced?`<button data-x="${sel}">收回</button>`:""}</div>`):'<p class="mut">點擺設選取，再點空格移動；背包的家具、收起來的擺設點下面的名字，再點空格放下。</p>';
@@ -2967,7 +2973,7 @@ function roomTap(fx,fy){const r=R[me],rm=roomOf(r,R);if(!rm)return;if(rm.visit&&
  if(rm.npc&&!rm.home&&cx==rm.npc[0]&&(cy==rm.npc[1]||cy==rm.npc[1]-1)){npcModal(r.place);return}
  {const n2=(rm.npc2||[]).find(a=>cx==a[1]&&(cy==a[2]||cy==a[2]-1));if(n2){npcModal(n2[0]);return}}
  if(pid){sel=sel==+pid?null:+pid;renderPanel();return}const o=rm.items.find(o=>o[1]==cx&&o[2]==cy);if(!o){if(rm.home&&!r.sleeping&&!rm.visit)interiorModal(me);else if(rm.est&&r.place=="estate:"+me&&!r.sleeping)estateEditModal();return}
- const mineE=rm.est&&r.place=="estate:"+me,d=rm.home?[0,(FURN.find(a=>a[0]==o[0])||[0,o[0]])[1],HACT[o[0]]?HACT[o[0]][0]:null]:ITEM[o[0]]&&!(mineE&&HACT[o[0]]&&o[0]!="plant")?ITEM[o[0]]:[0,ITEM[o[0]]?ITEM[o[0]][1]:(FURN.find(a=>a[0]==o[0])||[0,o[0]])[1],HACT[o[0]]?HACT[o[0]][0]:null];if(!d[2]){if(rm.home)interiorModal(me);else if(mineE&&!r.sleeping)estateEditModal();else toast(d[1]);return}
+ const mineE=rm.est&&r.place=="estate:"+me,d=rm.home?[0,(FURN.find(a=>a[0]==o[0])||UFURN.find(a=>a[0]==o[0])||[0,o[0]])[1],HACT[o[0]]?HACT[o[0]][0]:null]:ITEM[o[0]]&&!(mineE&&HACT[o[0]]&&o[0]!="plant")?ITEM[o[0]]:[0,ITEM[o[0]]?ITEM[o[0]][1]:(FURN.find(a=>a[0]==o[0])||UFURN.find(a=>a[0]==o[0])||[0,o[0]])[1],HACT[o[0]]?HACT[o[0]][0]:null];if(!d[2]){if(rm.home)interiorModal(me);else if(mineE&&!r.sleeping)estateEditModal();else toast(d[1]);return}
  const i=panelFns.findIndex(f=>d[2].test(f.label));let el=i<0?null:document.querySelector(`#panel button[data-i="${i}"]`);if(i>=0&&!el){panelFnTab(panelFns[i]);el=document.querySelector(`#panel button[data-i="${i}"]`)}if(el)el.click();else toast(`${d[1]}現在不能用`)}
 {const cv=typeof document!=="undefined"&&document.getElementById("room");if(cv)cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect();roomTap((ev.clientX-b.left)/b.width,(ev.clientY-b.top)/b.height)})}
 // 主畫面帶屋內：自己人在室內（設施裡、自己家屋裡、朋友家屋裡；醫院住院的人也算）而且沒在走路時，主畫面改畫室內（放大），不再畫地圖；點物件、點人和面板按鈕一樣用

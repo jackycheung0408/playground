@@ -149,8 +149,15 @@ begin
   rep := rep || case when j ->> 'title' = '便當獵人' and '便當獵人' = any(pg_titles(ub)) and (select count(*) from pg_eggs e where e.user_id = ub) = 1 and (pg_whoami() -> 'eggs')::jsonb ? 'bento' then ' ✓彩蛋稱號' else ' ❌彩蛋 ' || coalesce(j::text,'null') end;
   ok := false; begin perform pg_egg('nope'); exception when others then ok := true; end;
   rep := rep || case when ok then ' ✓假彩蛋擋下' else ' ❌假彩蛋擋下' end;
+  perform pg_buy('ucandy');
+  rep := rep || case when (select count(*) from town_residents r join pg_town_links l on l.resident_id = r.id where l.user_id = ub and r.items->'f' ? 'ucandy') = 2 then ' ✓限定裝飾放進兩個角色背包' else ' ❌限定裝飾 ' || coalesce((select json_agg(r.items->'f')::text from town_residents r join pg_town_links l on l.resident_id = r.id where l.user_id = ub),'') end;
+  perform pg_town_grant(ub);
+  rep := rep || case when not exists (select 1 from town_residents r join pg_town_links l on l.resident_id = r.id where l.user_id = ub
+      and (select count(*) from jsonb_array_elements_text(r.items->'f')) <> (select count(distinct e) from jsonb_array_elements_text(r.items->'f') e)) then ' ✓重發不重複' else ' ❌重發重複' end;
+  ok := not exists (select 1 from town_shop ts where to_jsonb(ts)::text like '%ucandy%');
+  rep := rep || case when ok then ' ✓家具行買不到限定裝飾' else ' ❌家具行買得到' end;
   j := pg_wallet();
-  rep := rep || case when (j ->> 'candy')::int = pg_balance(ub) and json_array_length(j -> 'shop') >= 12 and json_array_length(j -> 'ach') = 10 then ' ✓錢包' else ' ❌錢包 ' || left(j::text, 200) end;
+  rep := rep || case when (j ->> 'candy')::int = pg_balance(ub) and json_array_length(j -> 'shop') >= 16 and json_array_length(j -> 'ach') = 10 then ' ✓錢包' else ' ❌錢包 ' || left(j::text, 200) end;
   perform set_config('request.jwt.claims', '', true);
   ok := false; begin perform pg_buy('tt_owl'); exception when others then ok := true; end;
   rep := rep || case when ok then ' ✓沒登入不能買' else ' ❌沒登入不能買' end;

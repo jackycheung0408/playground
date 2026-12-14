@@ -141,11 +141,11 @@ async function render(){
   hide('email',!(u.anon&&PG.emailOn));hide('out',u.anon);hide('del',false);
 }
 // 糖果、商店、成就
-const KIND={avatar:'頭像',title:'稱號'};
+const KIND={avatar:'頭像',title:'稱號',town:'小豬鎮裝飾'};
 async function wallet(){let w;try{w=await PG.wallet()}catch(e){return}if(!w)return;hide('candy',false);
   $('cdBal').textContent=`${w.candy} 顆`+(w.today?`（今天 +${w.today}）`:'');
   $('shop').replaceChildren(...Object.keys(KIND).map(k=>{const its=(w.shop||[]).filter(x=>x.kind===k);const box=document.createElement('div');
-    const h=document.createElement('p');h.className='small';h.style.margin='8px 0 0';h.textContent=KIND[k]+(k==='town'?'（綁到帳號的小豬鎮角色會收到，純裝飾）':'');
+    const h=document.createElement('p');h.className='small';h.style.margin='8px 0 0';h.textContent=KIND[k]+(k==='town'?'（自動放進綁在帳號上的小豬鎮角色背包，到家裡「佈置」擺出來；純裝飾）':'');
     const g=document.createElement('div');g.className='shop';
     its.forEach(x=>{const d=document.createElement('div');d.className='it';const ic=document.createElement('span');ic.className='ic';ic.textContent=x.icon;
       const nm=document.createElement('span');nm.textContent=x.name;const pr=document.createElement('small');pr.textContent=x.own?'✔ 已擁有':`🍬 ${x.price}`;
