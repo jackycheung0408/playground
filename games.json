@@ -1261,5 +1261,25 @@
   ],
   "daily": "今天同一關",
   "image": "covers/drawline.webp"
+ },
+ {
+  "id": "iceslide",
+  "name": "滑冰撞牆",
+  "line": "滑到撞牆才停的解謎",
+  "code": "ICE",
+  "tag": "解謎 · 每日一題",
+  "cat": "小遊戲",
+  "color": "iceslide",
+  "href": "iceslide/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "企鵝一滑就停不下來，撞到牆或石頭才會停。規劃路線滑進出口、吃完全部星星；雪地會讓你停、傳送門換位置、薄冰走過就碎。36 關最少步數三星，每日一題比步數。",
+  "chips": [
+   "解謎",
+   "益智",
+   "每日一題"
+  ],
+  "daily": "今天同一題",
+  "image": "covers/iceslide.webp"
  }
 ]

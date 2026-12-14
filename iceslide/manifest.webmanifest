@@ -1,0 +1,17 @@
+{
+  "name": "滑冰撞牆",
+  "short_name": "滑冰撞牆",
+  "description": "在冰上滑到撞牆才停，規劃路線滑進出口、吃完星星。36 關＋每日一題比步數。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16324a",
+  "theme_color": "#16324a",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

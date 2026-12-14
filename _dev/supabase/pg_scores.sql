@@ -194,5 +194,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('sudoku', 30, 36000, true, 10)   -- 秒數，越少越好
   ,('demolish',  0,     3000, false, 10)   -- 今日一關拆樓分數，上限約 2600
   ,('drawline', 10000, 99999, true,  10)   -- 每日一關：筆數×10000＋墨水，越少越好
+  ,('iceslide',  1,      200, true,  10)   -- 每日一題步數，越少越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

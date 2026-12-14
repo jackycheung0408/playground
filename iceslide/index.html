@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>滑冰撞牆</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#16324a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="滑冰撞牆">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="在冰上滑，撞到牆才停。規劃路線滑進出口、吃完星星；雪地、傳送門、薄冰。36 關最少步數三星＋每日一題比步數。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#16324a;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#9ee6ff,#3aa6e0);color:#06283d;font-weight:900;box-shadow:0 4px 0 #1d5f86}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c8dcec;font-size:14px;text-decoration:none;z-index:2}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 15%,#2f6a92,#16324a 70%)}
+#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#bfefff}
+#title p{margin:0;color:#c8dcec;font-size:14px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dde9f2}
+.rule b{color:var(--gold)}
+#lvls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lv{padding:6px 2px;border-radius:12px;background:rgba(255,255,255,.13);font-weight:900;font-size:16px}
+.lv small{display:block;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:-1px;min-height:13px}
+.lv.done{background:#2e6f8e}.lv[disabled]{opacity:.35}
+.sec{font-size:12px;color:#9fc3dc;text-align:left;margin-top:4px}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;padding-left:64px}
+#hud .n{font-size:15px;color:#dde9f2}
+#hud .s{color:var(--gold);font-size:15px;white-space:nowrap}
+#goal{font-size:13px;color:#bfefff;text-align:center}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}
+#pad button{background:rgba(255,255,255,.13);border-radius:12px;font-size:20px;font-weight:900}
+#bar{display:flex;gap:8px}
+#bar .btn{padding:12px 4px;flex:1;width:auto}
+#msg{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(10,24,36,.95);border-radius:20px;padding:18px 20px;width:min(320px,88vw);text-align:center;display:flex;flex-direction:column;gap:9px;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#msg h2{margin:0;font-size:26px;color:#bfefff}
+#msg .st{font-size:34px;letter-spacing:4px;color:var(--gold)}
+#msg p{margin:0;color:#dde9f2}
+</style>
+</head>
+<body>
+<a class="home" href="../">‹ 遊戲</a>
+<div id="title">
+  <h1>滑冰撞牆</h1>
+  <p>一滑就停不下來，撞到牆才會停</p>
+  <div class="box">
+    <button class="btn main" id="dailyBtn">今日一題</button>
+    <p id="dbest"></p>
+    <div id="lvls"></div>
+    <button class="btn" id="rank">今日排行榜</button>
+    <div class="rule">
+      <b>玩法</b>：滑動手指（或按方向鍵）讓企鵝朝那個方向滑，<b>一路滑到撞牆或石頭才停</b>。<br>
+      有<b>旗子</b>的關卡滑進出口；沒有旗子的要<b>吃完所有星星</b>。<br>
+      <b>雪地</b>：滑上去就停住。<b>傳送門</b>：從另一個門出來，方向不變。<b>薄冰</b>：離開後碎成水，再滑過去會掉下去。<br>
+      用<b>最少步數</b>過關拿三星。今日一題比步數，越少越好。
+    </div>
+  </div>
+</div>
+<div id="game" hidden>
+  <div id="hud"><span class="n" id="lname"></span><span class="s" id="lstat"></span></div>
+  <div id="goal"></div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="pad"><span></span><button data-d="0">▲</button><span></span><button data-d="3">◀</button><button data-d="2">▼</button><button data-d="1">▶</button></div>
+  <div id="bar">
+    <button class="btn" id="back">選關</button>
+    <button class="btn" id="undo">↶ 悔一步</button>
+    <button class="btn" id="reset">重來</button>
+  </div>
+</div>
+<div id="msg" hidden>
+  <h2 id="mt"></h2><div class="st" id="mst"></div><p id="mp"></p><div id="board"></div>
+  <button class="btn main" id="mnext"></button>
+  <button class="btn" id="mretry">再玩一次</button>
+</div>
+<script src="levels.js"></script>
+<script src="core.js"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
