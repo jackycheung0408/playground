@@ -15,4 +15,5 @@
 
 ## 規則
 - localStorage：`pk.cur`、`pk.stars`、`pk.daily`；暱稱／裝置共用 `pg.nick`／`pg.dev`。
-- 排行榜：pg-board.js，每日一題結算 `PGBoard.submit('parking', 步數, #oSub)`，步數越少越好（1–500）。關卡模式不上榜。
+- **限時連解（主榜，2026-12-14）**：4 分鐘（`PK.RUSH_SEC`）內停好幾台＝分數，跳過扣 20 秒（`SKIP_SEC`），`PK.rush` 出隨機題。
+- 排行榜（雙榜）：主榜 pg-board `parking`＝連解台數（1–200，越多越好，0 送 null）；小榜 `parking_d`＝每日一題步數（1–500，越少越好，`submitDaily`）。關卡模式不上榜。
