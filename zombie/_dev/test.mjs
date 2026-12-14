@@ -46,4 +46,6 @@ let maxR=0;for(let s=1;s<=20;s++){const g=play(new Z.Game({endless:true,seed:s*7
   check(sane,`無盡第 ${s} 局分數超出 SQL 允許範圍：${JSON.stringify(m)}`)}
 check(maxR>=1,"機器人無盡模式一座菜園都攻不破");
 console.log(`  15 關機器人全過；無盡模式最多攻破 ${maxR} 座`);
+{const pm=html.match(/const PIG=\{name:'[^']+',lv:(\d+),map:(\[[^\]]+\])\}/);check(!!pm,"找不到小豬鎮菜園隱藏關 PIG");
+ if(pm){const g=new Z.Game({level:+pm[1]});g.load(eval(pm[2]));play(g);check(g.state==='win',"機器人打不贏小豬鎮菜園隱藏關")}}
 if(fails.length){console.log("❌ 測試失敗：\n- "+fails.join("\n- "));process.exit(1)}console.log("✅ 全部通過");

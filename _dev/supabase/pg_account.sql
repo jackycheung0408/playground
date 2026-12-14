@@ -510,7 +510,7 @@ create table if not exists public.pg_eggs (
 alter table public.pg_eggs enable row level security;
 -- 彩蛋清單（code, 稱號）：改這裡就好
 create or replace function public.pg_egg_list() returns table(code text, title text)
-language sql immutable as $$ values ('bento','便當獵人'), ('goldfish','金魚達人') $$;
+language sql immutable as $$ values ('bento','便當獵人'), ('goldfish','金魚達人'), ('zombie','菜園入侵者') $$;
 create or replace function public.pg_egg(p_code text) returns json
 language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid(); t text;
