@@ -139,7 +139,7 @@
   (function loadInstall() {
     if (typeof document === 'undefined' || document.getElementById('pginstall')) return;
     const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));
-    const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=1'; s.defer = true;
+    const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=2'; s.defer = true;
     document.head.appendChild(s);
   })();
   async function tok() {

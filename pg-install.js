@@ -1,9 +1,9 @@
 // 全站「加到主畫面」引導：首頁直接載入，遊戲頁由 pg-board.js 帶進來。
-// 只在手機、還沒安裝時出現；按「之後再說」14 天內不再出現（全站共用）。
+// 只在手機、還沒安裝時出現；已安裝（桌面開過／安裝成功／按「我已經加了」）就永遠不再出現；按「之後再說」14 天內不再出現（全站共用）。
 // LINE／FB／IG 內建瀏覽器不能加主畫面 → 引導改用 Safari／Chrome 開。
 (function(){
 if(window.__pgInstall)return;window.__pgInstall=1;
-var K='pg.installSnooze',DAY=864e5,ua=navigator.userAgent,dp=null;
+var K='pg.installSnooze',I='pg.installed',DAY=864e5,ua=navigator.userAgent,dp=null;
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function standalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}}
@@ -12,20 +12,23 @@ var android=/Android/i.test(ua);
 var inapp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|Threads/i.test(ua);
 var line=/Line\//i.test(ua);
 var iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua);
-if(!(ios||android)||standalone())return;
+// 從桌面圖示開過（或安裝成功、或按過「我已經加了」）→ 永遠不再提醒
+if(standalone()){set(I,'1');return}
+if(!(ios||android)||get(I))return;
 if(Date.now()-(+get(K)||0)<14*DAY)return;
 function name(){var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');return (m&&m.content)||(document.title||'Playground').split(/[｜|]/)[0].trim()}
 function css(){var s=document.createElement('style');s.textContent=
 '#pgi{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;max-width:420px;margin:0 auto;background:#221f33;color:#eee;border:2px solid #ffd36b;border-radius:16px;padding:14px 14px 10px;font:15px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 8px 30px #0008;text-align:left}'+
 '#pgi h3{margin:0 0 6px;font-size:17px;color:#ffd36b}#pgi ol{margin:6px 0;padding-left:22px}#pgi li{margin:5px 0}'+
 '#pgi .k{display:inline-block;padding:0 7px;border-radius:6px;background:#3a3550;color:#fff;font-weight:700;white-space:nowrap}'+
-'#pgi .r{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}#pgi button,#pgi a.b{min-height:44px;padding:0 16px;border:0;border-radius:10px;font:inherit;font-weight:700;background:#ffd36b;color:#14121f;text-decoration:none;display:inline-flex;align-items:center}'+
+'#pgi .r{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:8px}#pgi button,#pgi a.b{min-height:44px;padding:0 16px;border:0;border-radius:10px;font:inherit;font-weight:700;background:#ffd36b;color:#14121f;text-decoration:none;display:inline-flex;align-items:center}'+
 '#pgi button.g{background:none;color:#aaa;font-weight:400}#pgi .x{position:absolute;top:4px;right:6px;min-height:36px;padding:0 10px;background:none;color:#aaa;font-size:20px}';
 document.head.appendChild(s)}
 function snooze(){set(K,String(Date.now()));hide()}
+function done(){set(I,'1');hide()}
 function hide(){var b=document.getElementById('pgi');if(b)b.remove()}
 function show(){
- if(document.getElementById('pgi')||standalone())return;
+ if(document.getElementById('pgi')||standalone()||get(I))return;
  var n=name(),body,btn='';
  if(inapp){
   var ext=location.href+(location.search?'&':'?')+'openExternalBrowser=1';
@@ -45,13 +48,13 @@ function show(){
    '<li>點右上角 <span class="k">⋮</span></li><li>點 <span class="k">加到主畫面</span> 或 <span class="k">安裝應用程式</span></li><li>按 <span class="k">安裝</span>／<span class="k">新增</span>，桌面就多一個圖示 ✅</li></ol>';
  }
  css();var b=document.createElement('div');b.id='pgi';b.setAttribute('role','dialog');
- b.innerHTML='<button class="x" aria-label="關閉">×</button>'+body+'<div class="r"><button class="g" id="pgiNo">之後再說</button>'+btn+'</div>';
+ b.innerHTML='<button class="x" aria-label="關閉">×</button>'+body+'<div class="r"><button class="g" id="pgiDone">我已經加了</button><button class="g" id="pgiNo">之後再說</button>'+btn+'</div>';
  document.body.appendChild(b);
- b.querySelector('.x').onclick=snooze;document.getElementById('pgiNo').onclick=snooze;
- var g=document.getElementById('pgiGo');if(g)g.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(r){dp=null;if(r&&r.outcome==='accepted')hide();else snooze()})};
+ b.querySelector('.x').onclick=snooze;document.getElementById('pgiNo').onclick=snooze;document.getElementById('pgiDone').onclick=done;
+ var g=document.getElementById('pgiGo');if(g)g.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(r){dp=null;if(r&&r.outcome==='accepted')done();else snooze()})};
 }
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(document.getElementById('pgi')){hide();show()}});
-addEventListener('appinstalled',hide);
+addEventListener('appinstalled',done);
 // 先讓玩家看一下畫面再出現；首頁 4 秒，遊戲頁 20 秒（避免一進來就擋到操作）
 var home=/^\/(index\.html)?$/.test(location.pathname);
 setTimeout(show,home?4000:20000);
