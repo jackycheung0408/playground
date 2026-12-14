@@ -27,13 +27,13 @@
   // ---------- 盤面 ----------
   function buildBoard() {
     const bd = $('board'); bd.innerHTML = ''; cells = [];
-    for (let i = 0; i < G.N; i++) { const d = document.createElement('div'); d.className = 'g'; d.dataset.i = i; bd.append(d); cells.push(d) }
+    for (let i = 0; i < G.N; i++) { const d = document.createElement('div'); d.className = 'gem'; d.dataset.i = i; bd.append(d); cells.push(d) }
   }
   function drawBoard(b, fresh) {
-    for (let i = 0; i < G.N; i++) { const d = cells[i]; d.className = 'g ' + b[i] + (i == sel ? ' sel' : '') + (fresh && fresh.includes(i) ? ' drop' : ''); d.textContent = ICON[b[i]] }
+    for (let i = 0; i < G.N; i++) { const d = cells[i]; d.className = 'gem ' + b[i] + (i == sel ? ' sel' : '') + (fresh && fresh.includes(i) ? ' drop' : ''); d.textContent = ICON[b[i]] }
   }
   let down = null;
-  $('board').addEventListener('pointerdown', e => { const d = e.target.closest('.g'); if (!d || busy) return; down = { i: +d.dataset.i, x: e.clientX, y: e.clientY }; e.preventDefault() });
+  $('board').addEventListener('pointerdown', e => { const d = e.target.closest('.gem'); if (!d || busy) return; down = { i: +d.dataset.i, x: e.clientX, y: e.clientY }; e.preventDefault() });
   window.addEventListener('pointermove', e => {
     if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) < 18) return;
     const i = down.i, x = i % G.W, y = Math.floor(i / G.W); down = null; let j;
