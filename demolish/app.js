@@ -24,14 +24,25 @@
     $('#lvs').innerHTML = DM.LV.map((L, i) => { const p = P[i], ok = open; if (!p) open = false; return `<button class="lv" data-i="${i}" ${ok ? '' : 'disabled'}>${i + 1}<small>${p ? '★'.repeat(p.st) : ok ? '' : '🔒'}</small></button>` }).join('');
     const db = ls.get('dm.daily'); const el = $('#dbest');
     if (db && db.day === DM.twDate()) { el.hidden = false; el.textContent = `今日最佳 ${db.score} 分（${db.used} 個炸藥）` } else el.hidden = true;
-    $('#title').hidden = false; $('#game').hidden = true; $('#end').hidden = true; $('.home').hidden = false;
+    const rb = ls.get('dm.rush'), re = $('#rbest'); re.hidden = !rb; if (rb) re.textContent = `連解最佳 ${rb} 棟`;
+    rush = null; $('#title').hidden = false; $('#game').hidden = true; $('#end').hidden = true; $('.home').hidden = false;
   }
   $('#lvs').onclick = e => { const b = e.target.closest('.lv'); if (b && !b.disabled) play(+b.dataset.i) };
   $('#daily').onclick = () => play('daily');
+  let rush = null; const rnext = () => play(DM.rushPick(rush.n, (Math.random() * 4294967296) >>> 0));
+  $('#rush').onclick = () => { rush = { n: 0, left: DM.RUSH_T }; rnext() };
+  $('#skip').onclick = () => { if (!rush || !S || S.mode !== 'plan') return; rush.left -= DM.RUSH_SKIP; toast('跳過 -' + DM.RUSH_SKIP + ' 秒'); if (rush.left <= 0) rushEnd(); else rnext() };
+  function rushEnd() {
+    cancelAnimationFrame(raf); rush.left = 0; S.mode = 'over'; const n = rush.n, best = ls.get('dm.rush') || 0; if (n > best) ls.set('dm.rush', n);
+    $('#res').textContent = '時間到！拆了 ' + n + ' 棟'; $('#stars').textContent = ''; $('#detail').textContent = n > best && n ? '新紀錄！' : best ? `最佳 ${best} 棟` : '';
+    $('#score').textContent = ''; $('#board').innerHTML = ''; $('#next').hidden = true; $('#retry').textContent = '再挑戰一次';
+    if (window.PGBoard) try { PGBoard.submit('demolish', DM.validRush(n) ? n : null, $('#board')) } catch (err) { }
+    window.__dmRush = n; $('#end').hidden = false;
+  }
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('demolish') };
   $('#quit').onclick = () => { cancelAnimationFrame(raf); menu() };
   $('#menu').onclick = menu;
-  $('#retry').onclick = () => play(S.id);
+  $('#retry').onclick = () => { if (S.mode === 'over') { $('#rush').click(); return } play(S.id) };
   $('#next').onclick = () => play(S.id === 'daily' ? 0 : S.id + 1);
   $('#clear').onclick = () => { if (S && S.mode === 'plan') { S.bombs = []; hud() } };
   $('#fire').onclick = fire;
@@ -40,7 +51,9 @@
     const L = DM.level(id);
     S = { id, L, W: DM.makeWorld(L), bombs: [], mode: 'plan', fx: [], shake: 0, day: DM.twDate() };
     $('#title').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('.home').hidden = true;
-    $('#lname').textContent = id === 'daily' ? '今日一關' : `${id + 1}. ${L.n}`;
+    if (!Array.isArray(id)) rush = null;
+    $('#skip').hidden = !rush; $('#retry').textContent = '再試一次';
+    $('#lname').textContent = rush ? `連解第 ${rush.n + 1} 棟・剩 ${Math.ceil(rush.left)} 秒` : id === 'daily' ? '今日一關' : `${id + 1}. ${L.n}`;
     hud(); fit(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function hud() {
@@ -98,20 +111,27 @@
     $('#detail').textContent = e.pass ? `用了 ${e.used} 個炸藥（三星 ≤ ${L.par}）· 黃框內 ${Math.round(e.pct * 100)}%` : e.why + (e.hit ? '' : `（黃框內 ${Math.round(e.pct * 100)}%）`);
     $('#score').textContent = e.pass ? e.score + ' 分' : '';
     $('#board').innerHTML = '';
+    if (rush) {
+      if (e.pass) { rush.n++; toast(`拆掉第 ${rush.n} 棟！`); setTimeout(() => { if (rush && S.mode === 'done') rnext() }, 900); return }
+      $('#next').hidden = true; $('#score').textContent = '';
+      setTimeout(() => { if (S.mode === 'done') $('#end').hidden = false }, 700); return;
+    }
     $('#next').hidden = !(e.pass && (S.id === 'daily' || S.id < DM.LV.length - 1));
     $('#next').textContent = S.id === 'daily' ? '去玩關卡' : '下一關';
     if (S.id === 'daily') {
       const db = ls.get('dm.daily');
       if (e.pass && (!db || db.day !== S.day || e.score > db.score)) ls.set('dm.daily', { day: S.day, score: e.score, used: e.used });
-      if (window.PGBoard) try { PGBoard.submit('demolish', e.pass && DM.validScore(e.score) ? e.score : null, $('#board')) } catch (err) { }
+      if (window.PGBoard) try { PGBoard.submitDaily('demolish', e.pass && DM.validScore(e.score) ? e.score : null, $('#board')) } catch (err) { }
     } else if (e.pass) {
       const P = prog(), o = P[S.id]; if (!o || e.score > o.s) P[S.id] = { s: e.score, st: Math.max(e.stars, o ? o.st : 0) }; ls.set('dm.lv', P);
     }
     setTimeout(() => { if (S.mode === 'done') $('#end').hidden = false }, 700);
   }
 
-  function loop() {
+  let lastT = 0;
+  function loop(t) {
     raf = requestAnimationFrame(loop);
+    if (rush) { const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t; rush.left -= dt; if (rush.left <= 0) return rushEnd(); $('#lname').textContent = `連解第 ${rush.n + 1} 棟・剩 ${Math.ceil(rush.left)} 秒` }
     if (S.mode === 'boom') { DM.step(S.W); if (S.W.done) finish() }
     draw();
   }

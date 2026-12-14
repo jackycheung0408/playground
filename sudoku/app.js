@@ -13,11 +13,25 @@
   document.querySelectorAll('[data-v]').forEach(row => DN.forEach((n, d) => { const b = document.createElement('button'); b.className = 'b'; b.textContent = n; b.onclick = () => start(row.dataset.v, d, 'r' + Date.now()); row.appendChild(b) }));
   const dv = dailyVariant(today()); $('dailyName').textContent = '· ' + VN[dv] + '數獨（中）';
   $('dailyBtn').onclick = () => { const sv = ls.get('sdk.save'); if (sv && sv.daily == today() && !sv.done) return resume(sv); start(dv, 1, 'day-' + today(), today()) };
+  // 限時連解：10 分鐘，題數＝分數（主榜 sudoku）
+  const RUN_SEC = 600, SKIP_SEC = 60;
+  $('runBtn').onclick = () => { const run = { k: 0, left: RUN_SEC, seed: 'run' + Date.now(), skips: 0 }; nextRun(run) };
+  function nextRun(run) { $('busy').hidden = false;
+    setTimeout(() => { P = S.generateRun(run.k, run.seed + 's' + run.skips); $('busy').hidden = true;
+      st = { v: P.variant, d: P.diff, seed: run.seed, daily: null, run, val: P.givens.slice(), notes: new Array(81).fill(0), hist: [], t: 0, mist: 0, done: false };
+      enter() }, 30) }
+  $('skipBtn').onclick = () => { if (!st || !st.run || st.done) return; st.run.left -= SKIP_SEC; st.run.skips++; if (st.run.left <= 0) return endRun(); nextRun(st.run) };
+  function endRun() { const run = st.run; st.done = true; clearInterval(tick); run.left = Math.max(0, run.left);
+    const best = ls.get('sdk.runBest', 0), nb = run.k > best; if (nb) ls.set('sdk.runBest', run.k);
+    $('winTitle').textContent = '時間到！';
+    $('winInfo').innerHTML = `限時連解 10 分鐘　解出 <b>${run.k}</b> 題${nb ? '（新紀錄）' : ''}<br>跳過 ${run.skips} 題`;
+    $('winBoard').innerHTML = ''; $('win').hidden = false;
+    if (window.PGBoard) PGBoard.submit('sudoku', run.k > 0 ? run.k : null, $('winBoard')) }
   $('contBtn').onclick = () => resume(ls.get('sdk.save'));
   const setErr = () => { $('errTog').textContent = errOn ? '開' : '關'; $('errBtn').classList.toggle('on', errOn) };
   $('errTog').onclick = $('errBtn').onclick = () => { errOn = !errOn; ls.set('sdk.err', errOn); setErr(); if (P) draw() };
   function menu() {
-    clearInterval(tick); $('game').hidden = true; $('menu').hidden = false; P = null;
+    clearInterval(tick); $('game').hidden = true; $('runInfo').textContent = ls.get('sdk.runBest', 0) ? '最佳：' + ls.get('sdk.runBest', 0) + ' 題（越解越難，跳過扣 60 秒）' : '時間內解出幾題＝分數，越解越難；跳過扣 60 秒'; $('menu').hidden = false; P = null;
     const sv = ls.get('sdk.save'); $('contCard').hidden = !(sv && !sv.done && !sv.daily);
     const dd = ls.get('sdk.daily', {}); $('dailyInfo').textContent = dd[today()] ? '今天已完成：' + fmt(dd[today()]) + '（可重玩，只算第一次）' : '全球比秒數，每天換一種變體';
     const b = ls.get('sdk.best', {}); $('best').textContent = Object.keys(b).length ? '最快：' + Object.entries(b).map(([k, v]) => VN[k.split('-')[0]] + DN[k.split('-')[1]] + ' ' + fmt(v)).join('、') : '';
@@ -32,12 +46,15 @@
   function resume(sv) { if (!sv) return; $('busy').hidden = false; setTimeout(() => { P = S.generate(sv.v, sv.d, sv.seed); st = sv; $('busy').hidden = true; enter() }, 30) }
   function enter() {
     $('menu').hidden = true; $('game').hidden = false; sel = -1; noteMode = false; $('note').classList.remove('on');
-    $('gname').textContent = (st.daily ? '今日 · ' : '') + VN[st.v] + ' · ' + DN[st.d]; $('rule').textContent = RULE[st.v];
+    $('gname').textContent = (st.run ? '連解 · ' : st.daily ? '今日 · ' : '') + VN[st.v] + ' · ' + DN[st.d];
+    $('runBar').hidden = !st.run; if (st.run) $('runCnt').textContent = '已解 ' + st.run.k + ' 題'; $('rule').textContent = RULE[st.v];
     build(); draw(); clearInterval(tick);
-    tick = setInterval(() => { if (document.hidden || st.done) return; st.t++; $('timer').textContent = fmt(st.t); if (st.t % 5 == 0) save() }, 1000);
-    $('timer').textContent = fmt(st.t);
+    const shown = () => st.run ? fmt(Math.max(0, st.run.left)) : fmt(st.t);
+    tick = setInterval(() => { if (document.hidden || st.done) return; st.t++; if (st.run) { st.run.left--; $('timer').textContent = shown(); if (st.run.left <= 0) endRun(); return }
+      $('timer').textContent = shown(); if (st.t % 5 == 0) save() }, 1000);
+    $('timer').textContent = shown();
   }
-  const save = () => ls.set('sdk.save', st);
+  const save = () => { if (!st.run) ls.set('sdk.save', st) };
   // ---- 盤面 ----
   const cells = [];
   function build() {
@@ -93,22 +110,24 @@
   $('erase').onclick = () => { if (sel < 0 || P.givens[sel] || st.done) return; push(); st.val[sel] = 0; st.notes[sel] = 0; draw(); save() };
   $('undo').onclick = () => { const h = st.hist.pop(); if (!h) return; st.val = h[0]; st.notes = h[1]; draw(); save() };
   $('note').onclick = () => { noteMode = !noteMode; $('note').classList.toggle('on', noteMode) };
-  $('back').onclick = () => { save(); menu() };
+  $('back').onclick = () => { if (st && st.run && !st.done) { if (confirm('結束這局限時連解？（會以目前題數結算）')) endRun(); return } save(); menu() };
   addEventListener('keydown', e => { if (!P || $('game').hidden) return; const k = e.key;
     if (k >= '1' && k <= '9') input(+k); else if (k == 'Backspace' || k == '0') $('erase').onclick(); else if (k == 'n') $('note').onclick();
     else if (k.startsWith('Arrow') && sel >= 0) { const r = S.R(sel), c = S.C(sel); sel = k == 'ArrowUp' ? Math.max(0, r - 1) * 9 + c : k == 'ArrowDown' ? Math.min(8, r + 1) * 9 + c : k == 'ArrowLeft' ? r * 9 + Math.max(0, c - 1) : r * 9 + Math.min(8, c + 1); draw() } });
   function check() {
     for (let i = 0; i < 81; i++) if (st.val[i] != P.solution[i]) return;
+    if (st.run) { st.run.k++; if (st.run.left <= 0) return endRun(); return nextRun(st.run) }
     st.done = true; clearInterval(tick); save();
+    $('winTitle').textContent = '完成！';
     const key = st.v + '-' + st.d, best = ls.get('sdk.best', {}); let nb = false; if (!best[key] || st.t < best[key]) { best[key] = st.t; nb = true; ls.set('sdk.best', best) }
     $('winInfo').innerHTML = `${VN[st.v]} · ${DN[st.d]}　用時 <b>${fmt(st.t)}</b>${nb ? '（新紀錄）' : ''}<br>填錯 ${st.mist} 次`;
     $('winBoard').innerHTML = ''; $('win').hidden = false;
     if (st.daily) { const dd = ls.get('sdk.daily', {}); const first = !dd[st.daily];
       if (first) { dd[st.daily] = st.t; ls.set('sdk.daily', dd) }
-      if (window.PGBoard) PGBoard.submit('sudoku', first && st.daily == today() ? st.t : null, $('winBoard')) }
+      if (window.PGBoard) PGBoard.submitDaily('sudoku', first && st.daily == today() ? st.t : null, $('winBoard')) }
   }
   $('winBtn').onclick = () => { $('win').hidden = true; menu() };
   // 測試掛鉤
-  window.__sdk = { get P() { return P }, get st() { return st }, input, select: i => { sel = i; draw() }, start };
+  window.__sdk = { get P() { return P }, get st() { return st }, input, select: i => { sel = i; draw() }, start, endRun, nextRun };
   setErr(); menu();
 })();

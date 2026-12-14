@@ -193,7 +193,7 @@
     var back = document.createElement('button'); back.className = 'btn'; back.textContent = '回主選單';
     back.onclick = function () { m.hidden = true; $('#game').hidden = true; $('#title').hidden = false; g = null; dinfo() }; m.appendChild(back);
     m.hidden = false;
-    if (g.daily && window.PGBoard) try { PGBoard.submit('wordblock', WB.validScore(s) ? s : null, anchor) } catch (e) { }
+    if (window.PGBoard) try { var sc = WB.validScore(s) ? s : null; if (g.daily) PGBoard.submitDaily('wordblock', sc, anchor); else PGBoard.submit('wordblock', sc, anchor) } catch (e) { }
     beep(160, .5, .06);
   }
   function setPause(v) {

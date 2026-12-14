@@ -71,6 +71,23 @@
     const keys = Object.keys(SHAPES).filter(k => k !== 'plus'), h = hash('pigeon' + date), key = keys[h % keys.length];
     const g = generate(key, 12 + (h >> 8) % 6, h); g.limit = g.sol.length + 3; return g;
   }
-  const P = { W, H, R, SHAPES, LEVELS, idx, X, Y, dist, targetCells, feed, solved, generate, level, daily };
+  // 限時連解：第 n 題（從 0），圖形越來越大、倒推步數越來越多；生成後照參考解模擬驗證
+  const SPRINT_SHAPES = [['plus', 'L', 'T'], ['L', 'T', 'O', 'arrow', 'smile'], ['O', 'arrow', 'smile', 'Z', 'H', 'star'], ['Z', 'H', 'star', 'heart']];
+  const SPRINT_TIME = 300, SPRINT_SKIP = 20;
+  function verify(g) {
+    const pos = g.start.slice(), hun = g.hun.slice();
+    if (solved(pos, g.tgt) || new Set(pos).size !== pos.length) return false;
+    for (const c of g.sol) if (feed(pos, hun, c).kind !== 'eat') return false;
+    return solved(pos, g.tgt) && g.sol.length <= g.limit;
+  }
+  function sprint(n, seed) {
+    const tier = SPRINT_SHAPES[Math.min(SPRINT_SHAPES.length - 1, n >> 2)], k = Math.min(20, 4 + n);
+    for (let t = 0; t < 50; t++) {
+      const r = rng(seed + t * 104729), key = tier[(r() * tier.length) | 0];
+      try { const g = generate(key, k, (r() * 4294967296) >>> 0); if (verify(g)) return g; } catch (e) { }
+    }
+    return sprint(Math.max(0, n - 1), seed + 1);
+  }
+  const P = { W, H, R, SHAPES, LEVELS, idx, X, Y, dist, targetCells, feed, solved, generate, level, daily, verify, sprint, SPRINT_TIME, SPRINT_SKIP };
   if (typeof module !== 'undefined') module.exports = P; else root.PG_PIGEON = P;
 })(this);

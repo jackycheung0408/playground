@@ -10,7 +10,8 @@
 
   function unlocked(i) { return i === 0 || prog.best[i - 1] != null || prog.best[i] != null }
   function menu() {
-    $('#game').hidden = true; $('#msg').hidden = true; $('#title').hidden = false; G = null;
+    $('#game').hidden = true; $('#msg').hidden = true; $('#title').hidden = false; G = null; RUN = null; clearInterval(runTick);
+    const rb = ld('is.runBest', 0); $('#rbest').textContent = rb ? '最佳：' + rb + ' 題（越來越難，跳過扣 20 秒）' : '時間內滑過幾題＝分數，越來越難；跳過扣 20 秒';
     const box = $('#lvls'); box.innerHTML = '';
     let lastT = '';
     LV.forEach((l, i) => {
@@ -23,18 +24,31 @@
     const today = IS.twDate();
     $('#dbest').textContent = dl.date === today && dl.best ? '今天最佳：' + dl.best + ' 步' : '';
   }
+  // 限時連解：4 分鐘，題數＝分數（主榜 iceslide）
+  const RUN_SEC = 240, SKIP_SEC = 20; let RUN = null, runTick = null;
+  const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function startRun() { RUN = { k: 0, left: RUN_SEC, seed: String(Date.now()), skips: 0, done: false }; clearInterval(runTick);
+    runTick = setInterval(() => { if (!RUN || RUN.done || document.hidden) return; RUN.left--; hud(); if (RUN.left <= 0) endRun() }, 1000); start('run') }
+  function skip() { if (!RUN || RUN.done || (G && G.anim)) return; RUN.left -= SKIP_SEC; RUN.skips++; if (RUN.left <= 0) return endRun(); start('run') }
+  function endRun() { if (!RUN || RUN.done) return; RUN.done = true; RUN.left = Math.max(0, RUN.left); clearInterval(runTick); if (G) G.over = true;
+    const k = RUN.k, rb = ld('is.runBest', 0), nb = k > rb; if (nb) sv('is.runBest', k);
+    $('#board').innerHTML = '';
+    show('時間到！', '', '限時連解解出 ' + k + ' 題' + (nb ? '（新紀錄）' : '') + '，跳過 ' + RUN.skips + ' 題', '回選單', menu);
+    $('#board').innerHTML = ''; $('#mretry').textContent = '再來一局'; $('#mretry').onclick = startRun;
+    if (window.PGBoard) try { PGBoard.submit('iceslide', k > 0 ? k : null, $('#board')) } catch (e) { } }
   function start(i) {
     let rows, par, name;
-    if (i === 'daily') { const d = IS.daily(IS.twDate()); rows = d.rows; par = d.par; name = '今日一題 ' + IS.twDate().slice(5) }
+    if (i === 'run') { const d = IS.runLevel(RUN.k, RUN.seed + 's' + RUN.skips); rows = d.rows; par = d.par; name = '連解第 ' + (RUN.k + 1) + ' 題' }
+    else if (i === 'daily') { const d = IS.daily(IS.twDate()); rows = d.rows; par = d.par; name = '今日一題 ' + IS.twDate().slice(5) }
     else { rows = LV[i].rows; par = LV[i].par; name = '第 ' + (i + 1) + ' 關・' + LV[i].t }
     const L = IS.parse(rows);
-    G = { L, par, name, daily: i === 'daily', idx: i, st: IS.init(L), hist: [], steps: 0, anim: null, over: false, fell: null };
+    G = { L, par, name, daily: i === 'daily', run: i === 'run', idx: i, st: IS.init(L), hist: [], steps: 0, anim: null, over: false, fell: null };
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true;
-    $('#lname').textContent = name;
+    $('#lname').textContent = name; $('#skip').hidden = i !== 'run'; $('#back').textContent = i === 'run' ? '結束' : '選關';
     $('#goal').textContent = L.mode === 'exit' ? '目標：滑進 🚩 出口' : '目標：吃完全部 ' + L.stars.length + ' 顆星星';
     hud(); resize();
   }
-  function hud() { if (G) $('#lstat').textContent = G.steps + ' 步｜最少 ' + G.par }
+  function hud() { if (G) $('#lstat').textContent = G.run && RUN ? '⏱ ' + mmss(Math.max(0, RUN.left)) + '｜已解 ' + RUN.k : G.steps + ' 步｜最少 ' + G.par }
   function move(d) {
     if (!G || G.anim || G.over) return;
     const r = IS.step(G.L, G.st, d);
@@ -54,11 +68,12 @@
   function win() {
     G.over = true; const n = G.steps, s = IS.stars(G.par, n);
     $('#board').innerHTML = '';
+    if (G.run) { if (!RUN || RUN.done) return; RUN.k++; if (RUN.left <= 0) return endRun(); return start('run') }
     if (G.daily) {
       const today = IS.twDate(); if (dl.date !== today) dl = { date: today };
       if (!dl.best || n < dl.best) dl.best = n; sv('is.daily', dl);
       show('今日一題完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 步（最少 ' + G.par + ' 步）', '回選單', menu);
-      if (window.PGBoard) try { PGBoard.submit('iceslide', IS.validScore(n) ? n : null, $('#board')) } catch (e) { }
+      if (window.PGBoard) try { PGBoard.submitDaily('iceslide', IS.validScore(n) ? n : null, $('#board')) } catch (e) { }
     } else {
       const i = G.idx; if (prog.best[i] == null || n < prog.best[i]) prog.best[i] = n; sv('is.prog', prog);
       const last = i === LV.length - 1;
@@ -163,9 +178,10 @@
     if (m != null) { e.preventDefault(); move(m) } else if (e.key === 'z' || e.key === 'Backspace') undo(); else if (e.key === 'r') reset();
   });
   document.querySelectorAll('#pad button').forEach(b => b.onclick = () => move(+b.dataset.d));
-  $('#undo').onclick = undo; $('#reset').onclick = reset; $('#back').onclick = menu;
+  $('#undo').onclick = undo; $('#reset').onclick = reset; $('#back').onclick = () => { if (G && G.run && RUN && !RUN.done) { if (confirm('結束這局限時連解？（以目前題數結算）')) endRun() } else menu() };
+  $('#skip').onclick = skip; $('#runBtn').onclick = startRun;
   $('#dailyBtn').onclick = () => start('daily');
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('iceslide') };
-  window.__is = { start, move, get G() { return G } };
+  window.__is = { start, move, startRun, endRun, skip, get RUN() { return RUN }, get G() { return G } };
   menu();
 })();

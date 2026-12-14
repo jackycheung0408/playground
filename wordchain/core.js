@@ -55,7 +55,21 @@
   var STARTS = WORDS.map(function (r) { return info[r[0]] }).filter(function (o) { return (byChar[o.l] || []).length >= 8 });
   function startWord(rnd) { return STARTS[Math.floor(rnd() * STARTS.length)] }
   function daily(date) { var seed = hashStr('wc' + date); var r = rng(seed); return { seed: seed, start: startWord(r) } }
+  // 限時連解：第 n 題的起始詞。越後面尾字越難接（可接的詞越少），但保證詞庫裡至少有 1 個沒用過的詞可接
+  var SPRINT_TIME = 180, SPRINT_SKIP = 15;
+  var TIERS = [[8, 1e9], [4, 7], [2, 3], [1, 1]];
+  function sprintWord(rnd, n, used) {
+    used = used || {};
+    for (var t = Math.min(TIERS.length - 1, Math.floor(n / 6)); t >= 0; t--) {
+      var lo = TIERS[t][0], hi = TIERS[t][1];
+      var pool = WORDS.map(function (r) { return info[r[0]] }).filter(function (o) {
+        if (used[o.w]) return false; var c = candidates(o, used, false).filter(function (x) { return x.w != o.w }).length; return c >= lo && c <= hi;
+      });
+      if (pool.length) return pool[Math.floor(rnd() * pool.length)];
+    }
+    return null;
+  }
   function validScore(n) { return Number.isInteger(n) && n >= 0 && n <= 999 }
-  G.WC = { WORDS: WORDS, info: info, byChar: byChar, rng: rng, hashStr: hashStr, links: links, candidates: candidates, check: check, aiPick: aiPick, options: options, timeLimit: timeLimit, startWord: startWord, daily: daily, validScore: validScore, STARTS: STARTS };
+  G.WC = { WORDS: WORDS, info: info, byChar: byChar, rng: rng, hashStr: hashStr, links: links, candidates: candidates, check: check, aiPick: aiPick, options: options, timeLimit: timeLimit, startWord: startWord, daily: daily, validScore: validScore, sprintWord: sprintWord, SPRINT_TIME: SPRINT_TIME, SPRINT_SKIP: SPRINT_SKIP, STARTS: STARTS };
   if (typeof module != 'undefined') module.exports = G.WC;
 })(typeof window != 'undefined' ? window : globalThis);

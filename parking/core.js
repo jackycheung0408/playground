@@ -67,6 +67,10 @@
   function twDate(t = Date.now()) { return new Date(t + 8 * 3600e3).toISOString().slice(0, 10) }
   const daily = (d = twDate()) => gen("parking-" + d, 22);
   const level = n => gen('parking-L' + n, n);
-  root.PK = { W, H, cells, grid, range, solve, gen, stars, daily, level, twDate, won, LEVELS: 30 };
+  // 限時連解：第 k 題（0 起）難度隨解題數往上，gen 內 BFS 驗證有解
+  const RUSH_SEC = 240, SKIP_SEC = 20;
+  const rushLv = k => Math.min(2 + k * 2, 26);
+  const rush = (seed, k, solved = k) => gen('parking-R' + seed + '-' + k, rushLv(solved));
+  root.PK = { W, H, cells, grid, range, solve, gen, stars, daily, level, twDate, won, LEVELS: 30, RUSH_SEC, SKIP_SEC, rushLv, rush };
   if (typeof module !== 'undefined') module.exports = root.PK;
 })(typeof window !== 'undefined' ? window : globalThis);

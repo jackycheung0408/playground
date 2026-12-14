@@ -9,7 +9,8 @@
   const RED = '#ff5a4f', BLUE = '#4fa3ff', DIM = '#59607a', BOTH = '#ffd23f';
 
   function title() {
-    $('#title').hidden = false; $('#game').hidden = true; $('#msg').hidden = true;
+    $('#title').hidden = false; $('#game').hidden = true; $('#msg').hidden = true; RUN = null; clearInterval(runTick);
+    const rb = load('cc.runBest', 0); $('#rbest').textContent = rb ? '最佳：' + rb + ' 題（越來越難，跳過扣 20 秒）' : '時間內點亮幾題＝分數，越來越難；跳過扣 20 秒';
     const g = $('#lvls'); g.innerHTML = '';
     for (let i = 0; i < CC.N; i++) {
       const b = document.createElement('button'), r = prog.best[i]; b.className = 'lv' + (r ? ' done' : ''); b.disabled = i >= prog.open;
@@ -19,20 +20,38 @@
     $('#dbest').textContent = dd.day === CC.twDate() ? `今日最佳 ${dd.n} 步` : '今天還沒挑戰';
   }
   $('#dailyBtn').onclick = () => start('d');
+  // 限時連解：5 分鐘，題數＝分數（主榜 circuit）
+  const RUN_SEC = 300, SKIP_SEC = 20; let RUN = null, runTick = null;
+  const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function startRun() { RUN = { k: 0, left: RUN_SEC, seed: String(Date.now()), skips: 0, done: false }; clearInterval(runTick);
+    runTick = setInterval(() => { if (!RUN || RUN.done || document.hidden) return; RUN.left--; if (cur === 'r') hud(); if (RUN.left <= 0) endRun() }, 1000); start('r') }
+  function skip() { if (!RUN || RUN.done || done) return; RUN.left -= SKIP_SEC; RUN.skips++; if (RUN.left <= 0) return endRun(); start('r') }
+  function endRun() { if (!RUN || RUN.done) return; RUN.done = true; done = true; RUN.left = Math.max(0, RUN.left); clearInterval(runTick);
+    const k = RUN.k, rb = load('cc.runBest', 0), nb = k > rb; if (nb) save('cc.runBest', k);
+    $('#mst').textContent = ''; $('#board').innerHTML = ''; $('#mt').textContent = '時間到！';
+    $('#mp').textContent = `限時連解解出 ${k} 題${nb ? '（新紀錄）' : ''}，跳過 ${RUN.skips} 題`; $('#mnext').textContent = '回首頁'; $('#mretry').textContent = '再來一局';
+    $('#msg').hidden = false;
+    if (window.PGBoard) try { PGBoard.submit('circuit', k > 0 ? k : null, $('#board')) } catch (e) { } }
+  $('#runBtn').onclick = startRun; $('#skip').onclick = skip;
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('circuit') };
-  $('#back').onclick = title;
-  $('#reset').onclick = () => start(cur);
-  $('#mretry').onclick = () => start(cur);
-  $('#mnext').onclick = () => { if (cur === 'd' || cur + 1 >= CC.N) title(); else start(cur + 1) };
+  $('#back').onclick = () => { if (cur === 'r' && RUN && !RUN.done) { if (confirm('結束這局限時連解？（以目前題數結算）')) endRun() } else title() };
+  $('#reset').onclick = () => { if (cur === 'r') { if (!RUN || RUN.done) return; L = CC.clone(runL); n = 0; done = false; anim = {}; E = CC.evaluate(L); hud() } else start(cur) };
+  $('#mretry').onclick = () => { if (cur === 'r') startRun(); else start(cur) };
+  $('#mnext').onclick = () => { if (cur === 'r' || cur === 'd' || cur + 1 >= CC.N) title(); else start(cur + 1) };
 
+  let runL = null;
   function start(which) {
-    cur = which; L = CC.clone(which === 'd' ? CC.daily(CC.twDate()) : CC.level(which));
+    if (which === 'r') runL = CC.runLevel(RUN.k, RUN.seed + 's' + RUN.skips);
+    cur = which; L = CC.clone(which === 'r' ? runL : which === 'd' ? CC.daily(CC.twDate()) : CC.level(which));
     n = 0; done = false; anim = {}; $('#msg').hidden = true; $('#title').hidden = true; $('#game').hidden = false;
-    $('#lname').textContent = which === 'd' ? '今日一題 ' + CC.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
+    $('#skip').hidden = which !== 'r'; $('#back').textContent = which === 'r' ? '結束' : '選關';
+    $('#mretry').textContent = '再玩一次';
+    $('#lname').textContent = which === 'r' ? '連解第 ' + (RUN.k + 1) + ' 題' : which === 'd' ? '今日一題 ' + CC.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
     E = CC.evaluate(L); fit(); hud();
+    if (which === 'r') return tip(RUN.k ? '' : '時間內點亮越多題越好');
     tip(which === 'd' ? '步數越少排名越前面' : CC.tip(which));
   }
-  function hud() { $('#lstat').textContent = `${n} 步・三星 ≤${L.par}`; $('#lit').textContent = `💡 ${E.ok}/${E.bulbs.length}` + (E.short ? '　⚡短路！' : '') }
+  function hud() { $('#lstat').textContent = cur === 'r' && RUN ? `⏱ ${mmss(Math.max(0, RUN.left))}・已解 ${RUN.k}` : `${n} 步・三星 ≤${L.par}`; $('#lit').textContent = `💡 ${E.ok}/${E.bulbs.length}` + (E.short ? '　⚡短路！' : '') }
   let tipT; function tip(s) { const t = $('#tip'); if (!s) { t.style.opacity = 0; return } t.textContent = s; t.style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => t.style.opacity = 0, 4200) }
 
   function fit() {
@@ -57,6 +76,7 @@
 
   function win() {
     done = true; t0 = performance.now();
+    if (cur === 'r') { if (!RUN || RUN.done) return; RUN.k++; hud(); return setTimeout(() => { if (!RUN || RUN.done) return; if (RUN.left <= 0) endRun(); else start('r') }, 450) }
     setTimeout(() => {
       const st = CC.stars(L.par, n);
       $('#mst').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
@@ -64,7 +84,7 @@
       if (cur === 'd') {
         const day = CC.twDate(); if (dd.day !== day || n < dd.n) { dd = { day, n }; save('cc.daily', dd) }
         $('#mt').textContent = '全部點亮！'; $('#mp').textContent = `今日一題 ${n} 步（標準 ${L.par}）`; $('#mnext').textContent = '回首頁';
-        if (window.PGBoard) try { PGBoard.submit('circuit', CC.validScore(n) ? n : null, $('#board')) } catch (e) { }
+        if (window.PGBoard) try { PGBoard.submitDaily('circuit', CC.validScore(n) ? n : null, $('#board')) } catch (e) { }
       } else {
         const b = prog.best[cur]; if (!b || st > b.st || (st === b.st && n < b.n)) prog.best[cur] = { st, n };
         prog.open = Math.max(prog.open, Math.min(CC.N, cur + 2)); save('cc.prog', prog);
@@ -131,5 +151,6 @@
     }
   }
   requestAnimationFrame(draw);
+  window.__cc = { start, startRun, endRun, skip, get RUN() { return RUN }, get L() { return L } };
   title();
 })();

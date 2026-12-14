@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="重力迷宮">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="轉動手機讓鋼珠滾過迷宮：躲洞、彈簧、磁鐵、開關門、移動平台。12 關越來越刁鑽，每日一關比秒數。">
+<meta name="description" content="轉動手機讓鋼珠滾過迷宮：躲洞、彈簧、磁鐵、開關門、移動平台。限時 4 分鐘連解隨機迷宮比題數，12 關越來越刁鑽，每日一關比秒數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#14202e;--gold:#ffd166}
@@ -56,15 +56,17 @@ canvas{display:block;border-radius:10px;touch-action:none}
   <p>轉動手機，讓鋼珠滾到終點</p>
   <div class="box">
     <div class="rule">🕳 <b>洞</b>掉下去回起點　🌀 <b>彈簧</b>會把你彈飛<br>🧲 <b>磁鐵</b>把珠子吸過去　🔘 踩<b>開關</b>打開同色<b>門</b><br>🟫 <b>移動平台</b>：等它來再上去，軌道沒平台會掉</div>
-    <button class="btn main" id="daily">每日一關（比秒數）</button>
+    <button class="btn main" id="rush">限時連解（4 分鐘滾幾關）</button>
+    <div id="rbest" class="rule" style="text-align:center"></div>
+    <button class="btn" id="daily">每日一關（比秒數）</button>
     <div id="dbest" class="rule" style="text-align:center"></div>
     <div id="lvls"></div>
-    <button class="btn" id="rank">今日排行榜</button>
+    <button class="btn" id="rank">排行榜</button>
     <button class="btn" id="mode"></button>
   </div>
 </div>
 <div id="game" hidden>
-  <div id="hud"><button class="sm" id="quit">離開</button><span class="n" id="lvn"></span><span class="t" id="time">0.00</span><button class="sm" id="cal">歸零</button></div>
+  <div id="hud"><button class="sm" id="quit">離開</button><span class="n" id="lvn"></span><span class="t" id="time">0.00</span><button class="sm" id="skip" hidden>跳過 -20s</button><button class="sm" id="cal">歸零</button></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
   <div id="hint"></div>
 </div>
@@ -76,8 +78,8 @@ canvas{display:block;border-radius:10px;touch-action:none}
   <div id="board"></div>
 </div></div>
 <div id="toast"></div>
-<script src="core.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 </body>

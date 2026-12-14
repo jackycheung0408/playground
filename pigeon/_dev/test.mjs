@@ -22,3 +22,13 @@ assert.equal(P.feed(pos, hun, P.idx(0, 0)).kind, 'bad');
 const r = P.feed(pos, hun, P.idx(0, 2)); assert.equal(r.kind, 'eat'); assert.equal(pos[0], P.idx(0, 2)); assert.equal(hun[0], 0);
 assert.equal(P.feed(pos, hun, P.idx(0, 3)).kind, 'none', '吃飽不動');
 console.log('pigeon ok');
+// 限時連解：連生 60 題（含高難度）每題照參考解驗證有解
+for (let n = 0; n < 60; n++) { const g = P.sprint(n, 12345 + n * 7); check(g, 'S' + n); assert(P.verify(g)); }
+assert(P.sprint(30, 9).sol.length > P.sprint(0, 9).sol.length, '連解越後面步數越多');
+// 前端：連解送 submit、每日送 submitDaily
+import { readFileSync } from 'node:fs';
+const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+assert(/PGBoard\.submit\('pigeon', sp\.n/.test(app), '連解結算送主榜 submit(題數)');
+assert(/PGBoard\.submitDaily\('pigeon'/.test(app), '每日題送 submitDaily');
+assert(!/PGBoard\.submit\('pigeon', ok/.test(app), '每日題不再送主榜');
+console.log('pigeon sprint ok');

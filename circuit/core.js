@@ -228,6 +228,7 @@
     { w: 7, h: 8, R: 2, B: 2, gates: [{ op: 'NOT', c: 'B', bulbs: 1 }, { op: 'OR', c: 'R', from: 'RB', bulbs: 1 }], cross: 1, decoy: .4 },
     { w: 7, h: 8, R: 2, B: 2, gates: [{ op: 'AND', c: 'R', from: 'RB', bulbs: 1 }, { op: 'AND', c: 'B', from: 'RB', bulbs: 1 }], cross: 1, decoy: .4, tip: '最後一關，加油！' },
   ];
+  const CC_LAST = SPECS.length - 1;
   const DAILY = [
     { w: 6, h: 7, R: 3, B: 3, cross: 1, decoy: .4 },
     { w: 6, h: 7, R: 2, B: 1, gates: [{ op: 'AND', c: 'R', from: 'RB', bulbs: 2 }], cross: 1, decoy: .4 },
@@ -237,9 +238,15 @@
   const cache = {};
   function level(i) { return cache[i] || (cache[i] = gen(SPECS[i], 1000 + i * 37)) }
   function daily(day) { const hs = hashStr('cc' + day); return gen(DAILY[hs % DAILY.length], hs % 1000003) }
+  // 限時連解：第 k 題從關卡表的難度帶裡隨機挑配方（每解一題往後推 1.5 關，20 題後封頂在最後幾關）
+  function runSpec(k, R) { const lo = Math.min(CC_LAST - 3, Math.floor(k * 1.5)), hi = Math.min(CC_LAST, lo + 3); return lo + Math.floor(R() * (hi - lo + 1)) }
+  // 生成後用判定器驗：解答全亮、無短路、打亂後沒過；不過就換種子重生
+  function runLevel(k, seed) { const R = rng(hashStr('run' + seed + '#' + k));
+    for (;;) { const si = runSpec(k, R), L = gen(SPECS[si], Math.floor(R() * 1e9)), E = evaluate(solve(L));
+      if (E.win && E.stable && !E.short && !evaluate(L).win) return Object.assign(L, { spec: si, k }) } }
   const tip = i => SPECS[i] && SPECS[i].tip || '';
   function stars(par, n) { return n <= par ? 3 : n <= Math.ceil(par * 1.5) ? 2 : 1 }
   const validScore = s => Number.isInteger(s) && s >= 1 && s <= 999;
-  const API = { DX, DY, BIT, OPP, rot, taps, canRot, rng, hashStr, twDate, evaluate, gen, level, daily, tip, stars, validScore, solve, clone, N: SPECS.length, SPECS, DAILY };
+  const API = { DX, DY, BIT, OPP, rot, taps, canRot, rng, hashStr, twDate, evaluate, gen, level, daily, runLevel, tip, stars, validScore, solve, clone, N: SPECS.length, SPECS, DAILY };
   if (typeof module !== 'undefined') module.exports = API; else root.CC = API;
 })(this);

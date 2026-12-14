@@ -33,4 +33,17 @@ for (let k = 0; k < 20; k++) {
   assert.deepEqual(a, b); assert(a.par >= 5, d + ' 太簡單'); assert.equal(IS.solve(P(a.rows)).n, a.par); seen.add(a.rows.join());
 }
 assert(seen.size >= 19);
+// 限時連解：連生 30 題（涵蓋封頂難度），每題 BFS 重算有解、par 正確、解可重播；難度曲線遞增
+for (let k = 0; k < 30; k++) {
+  const a = IS.runLevel(k, 'test'), L = P(a.rows), r = IS.solve(L);
+  assert(r.n > 0, '連解第 ' + k + ' 題無解'); assert.equal(r.n, a.par); assert(IS.replay(L, r.sol));
+  assert.deepEqual(IS.runLevel(k, 'test'), a, '同種子要同題');
+}
+assert(IS.runSpec(0).min < IS.runSpec(10).min && IS.runSpec(0).w < IS.runSpec(10).w);
+assert.deepEqual(IS.runSpec(10).min, IS.runSpec(40).min);
+// 排行榜：連解送 submit('iceslide', 題數)；每日題送 submitDaily
+{ const app = (await import('node:fs')).readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert(/PGBoard\.submit\('iceslide', k /.test(app), '連解要送 submit(iceslide, 題數)');
+  assert(/PGBoard\.submitDaily\('iceslide'/.test(app), '每日題要送 submitDaily');
+  assert.equal((app.match(/PGBoard\.submit\(/g) || []).length, 1, '每日題不能再送主榜'); }
 console.log('iceslide ok');

@@ -63,17 +63,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <p>放炸藥、一次引爆，讓違建倒進黃框</p>
   <div class="box">
     <div class="rule">① 點柱子放<b>炸藥</b>（再點拿掉），炸藥有限<br>② 按<b>引爆</b>，看樓怎麼倒<br>③ 瓦礫要九成以上在<b>黃框</b>、低過<b>紅色限高線</b>，而且<b>不能碰到隔壁房子</b><br>炸藥用越少分越高。拆掉一邊的柱子，樓就往那邊倒。</div>
-    <button class="btn main" id="daily">今日一關</button>
+    <button class="btn main" id="rush">限時連解（4 分鐘拆幾棟）</button>
+    <div id="rbest" class="rule" hidden></div>
+    <button class="btn" id="daily">今日一關</button>
     <div id="dbest" class="rule" hidden></div>
     <div id="lvs"></div>
-    <button class="btn" id="rank">今日排行榜</button>
+    <button class="btn" id="rank">排行榜</button>
   </div>
 </div>
 <div id="game" hidden>
   <div id="hud"><button id="quit">‹ 選單</button><span id="lname"></span><span>炸藥 <span class="b" id="bn"></span></span></div>
   <div id="tip"></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
-  <div id="bar"><button class="btn" id="clear">清除</button><button class="btn red" id="fire">引爆 💥</button></div>
+  <div id="bar"><button class="btn" id="clear">清除</button><button class="btn" id="skip" hidden>跳過 -20s</button><button class="btn red" id="fire">引爆 💥</button></div>
 </div>
 <div id="end" hidden>
   <div class="card">
@@ -88,8 +90,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   </div>
 </div>
 <div id="toast"></div>
-<script src="core.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 </body>

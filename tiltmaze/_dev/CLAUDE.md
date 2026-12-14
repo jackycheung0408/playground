@@ -10,4 +10,5 @@
 ## 玩法（使用者 2026-12-13 定：闖關＋每日一關計時）
 - 格子：# 牆、O 洞（掉了回起點、時間照算）、J 彈簧（彈飛，速度至少 9）、M 磁鐵（2.6 格內吸）、K 開關開同色 D 門、~ 軌道（平台兩端停 0.9 秒，沒平台會掉）。
 - 12 關固定種子；每日一關 seed＝hashStr('tm'+日期)。
-- 排行榜：pg-board `tiltmaze`，分數＝毫秒（2000~900000，越少越好）。localStorage `tm.prog`（各關最佳、解鎖）、`tm.daily`、`tm.mode`。
+- **限時連解（主按鈕，2026-12-14 定）**：4 分鐘（`RUSH_T`）內滾到幾個終點＝分數；跳過扣 20 秒（`RUSH_SKIP`）。第 n 題用 `LEVELS[min(11,n)]` 的設定＋隨機種子（`rush(n, seed)`），`solve` 走得到且 `autoplay` 機器人 120 秒內實滾到終點才出題，否則換種子。
+- 排行榜：主榜 pg-board `tiltmaze`＝連解題數（1~200，越多越好，0 題不送）；小榜 `tiltmaze_d`＝每日一關毫秒（2000~900000，越少越好，`submitDaily`）。localStorage `tm.rush`（連解最佳）。localStorage `tm.prog`（各關最佳、解鎖）、`tm.daily`、`tm.mode`。

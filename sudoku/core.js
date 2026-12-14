@@ -71,14 +71,21 @@
   }
   const TARGET = { classic: [40, 31, 0], killer: [24, 12, 4], arrow: [34, 26, 18] };
   // diff 0 易 1 中 2 難
-  function generate(variant, diff, seed) {
-    const r = rng(seed + '|' + variant + '|' + diff), sol = fullGrid(r);
+  function generate(variant, diff, seed, minOverride) {
+    const r = rng(seed + '|' + variant + '|' + diff + (minOverride == null ? '' : '|m' + minOverride)), sol = fullGrid(r);
     const cons = variant == 'killer' ? makeCages(sol, r) : variant == 'arrow' ? makeArrows(sol, r, 9 + diff * 2) : [];
-    const g = sol.slice(), min = TARGET[variant][diff]; let left = 81;
+    const g = sol.slice(), min = minOverride == null ? TARGET[variant][diff] : minOverride; let left = 81;
     for (const i of shuf([...Array(81).keys()], r)) { if (left <= min) break; const v = g[i]; g[i] = 0;
       if (count(g, cons) == 1) left--; else g[i] = v }
     return { variant, diff, seed, givens: g, solution: sol, cons };
   }
-  const api = { generate, count, rng, PEERS, R, C, B, fullGrid };
+  // 限時連解：第 k 題（0 起算）的變體與提示數下限。前 3 題一般數獨，之後一般→殺手→箭頭輪替；提示數隨 k 遞減（12 題後封頂）
+  const RUN = { classic: [46, 28], killer: [30, 10], arrow: [38, 20] };
+  function runSpec(k) { const v = k < 3 ? 'classic' : ['classic', 'killer', 'arrow'][k % 3], t = Math.min(k, 12) / 12, [a, b] = RUN[v];
+    return { variant: v, diff: t < .34 ? 0 : t < .67 ? 1 : 2, min: Math.round(a + (b - a) * t) } }
+  // 生成後再用不設節點上限的解數器驗一次唯一解，不唯一（理論上不會）就換種子重生
+  function generateRun(k, seed) { for (let n = 0; ; n++) { const sp = runSpec(k), p = generate(sp.variant, sp.diff, seed + '#' + k + (n ? '~' + n : ''), sp.min);
+      if (count(p.givens, p.cons, 2, 2e6) == 1) return Object.assign(p, { run: k }) } }
+  const api = { generate, generateRun, runSpec, count, rng, PEERS, R, C, B, fullGrid };
   if (typeof module == 'object' && module.exports) module.exports = api; else root.SudokuCore = api;
 })(this);

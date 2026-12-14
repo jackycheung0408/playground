@@ -16,15 +16,19 @@
     $('#lvls').innerHTML = TM.LEVELS.map((L, i) => `<button class="lv ${p['b' + i] ? 'done' : ''}" data-i="${i}" ${i > un ? 'disabled' : ''}>${i + 1}<small>${p['b' + i] ? fmt(p['b' + i]) + 's' : L.n}</small></button>`).join('');
     let d = {}; try { d = JSON.parse(ls.get('tm.daily') || '{}') } catch (e) { }
     $('#dbest').textContent = d.day === TM.twDate() ? `今日最佳 ${fmt(d.ms)} 秒` : '今天還沒挑戰';
+    $('#rbest').textContent = (+ls.get('tm.rush') || 0) ? `連解最佳 ${ls.get('tm.rush')} 題` : '限時內滾到幾個終點就幾分，跳過扣 20 秒';
     $('#mode').textContent = mode === 'tilt' ? '操作：轉手機（點換成拖曳）' : '操作：手指拖曳（點換成轉手機）';
   }
   $('#lvls').onclick = e => { const b = e.target.closest('.lv'); if (b && !b.disabled) begin(+b.dataset.i) };
   $('#daily').onclick = () => begin('d');
+  $('#rush').onclick = () => begin('r');
+  $('#skip').onclick = () => { if (!rush || !S) return; rush.left -= TM.RUSH_SKIP; toast('跳過 -' + TM.RUSH_SKIP + ' 秒'); if (rush.left <= 0) return rushEnd(); load(TM.rush(rush.n, rseed())) };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('tiltmaze') };
   $('#mode').onclick = () => { mode = mode === 'tilt' ? 'drag' : 'tilt'; ls.set('tm.mode', mode); menu() };
   $('#quit').onclick = $('#back').onclick = () => { stop(); S = null; $('#end').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; menu() };
   $('#again').onclick = () => begin(cur);
-  $('#next').onclick = () => begin(cur === 'd' ? 'd' : Math.min(11, cur + 1));
+  $('#next').onclick = () => begin(cur === 'd' || cur === 'r' ? cur : Math.min(11, cur + 1));
+  let rush = null; const rseed = () => (Math.random() * 4294967296) >>> 0;
   $('#cal').onclick = () => { base = gyro ? { ...gyro } : null; toast('已歸零') };
 
   let tt = 0;
@@ -62,13 +66,29 @@
   async function begin(which) {
     if (mode === 'tilt') await askGyro();
     cur = which; const day = TM.twDate();
-    const L = which === 'd' ? TM.daily(day) : TM.level(which);
-    S = TM.newState(L); S.day = day; base = gyro ? { ...gyro } : null; shrink = 0;
-    $('#title').hidden = true; $('.home').hidden = true; $('#end').hidden = true; $('#game').hidden = false;
-    $('#lvn').textContent = which === 'd' ? '每日一關 ' + day.slice(5) : `第 ${which + 1} 關・${L.name}`;
+    rush = which === 'r' ? { n: 0, left: TM.RUSH_T } : null;
+    const L = which === 'r' ? TM.rush(0, rseed()) : which === 'd' ? TM.daily(day) : TM.level(which);
+    $('#skip').hidden = !rush;
+    load(L); S.day = day; base = gyro ? { ...gyro } : null;
+    $('#title').hidden = true; $('.home').hidden = true; $('#end').hidden = true; $('#game').hidden = false; fit();
     $('#hint').textContent = mode === 'tilt' ? '轉動手機滾珠子；拿不平就按「歸零」' : '手指按住往想滾的方向拉';
-    fit(); stop(); last = performance.now(); raf = requestAnimationFrame(loop);
+    stop(); last = performance.now(); raf = requestAnimationFrame(loop);
     setTimeout(() => { if (S && mode === 'tilt' && !gotGyro) { mode = 'drag'; $('#hint').textContent = '這台沒有陀螺儀，改用拖曳：按住往方向拉' } }, 1500);
+  }
+  function load(L) {
+    S = TM.newState(L); shrink = 0;
+    $('#lvn').textContent = cur === 'r' ? `已解 ${rush.n} 題・${L.name}` : cur === 'd' ? '每日一關 ' + TM.twDate().slice(5) : `第 ${cur + 1} 關・${L.name}`;
+    fit();
+  }
+  function rushEnd() {
+    stop(); rush.left = 0; const n = rush.n; beep(500, .4);
+    $('#endN').textContent = '時間到！限時連解'; $('#endT').textContent = n + ' 題';
+    const best = +ls.get('tm.rush') || 0; if (n > best) ls.set('tm.rush', n);
+    $('#endS').textContent = n > best && n ? '新紀錄！' : best ? `最佳 ${best} 題` : '';
+    $('#next').hidden = true; $('#board').innerHTML = '';
+    if (window.PGBoard) try { PGBoard.submit('tiltmaze', TM.validRush(n) ? n : null, $('#board')) } catch (e) { }
+    window.__tm = { rush: n };
+    $('#end').hidden = false;
   }
   function stop() { cancelAnimationFrame(raf) }
   function fit() {
@@ -82,6 +102,7 @@
     raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     readTilt();
+    if (rush) { rush.left -= dt; if (rush.left <= 0) return rushEnd() }
     if (shrink > 0) { shrink -= dt; S.t += dt; draw(); return }
     const n = Math.max(1, Math.ceil(dt * 120));
     for (let i = 0; i < n && !S.done; i++) {
@@ -94,11 +115,12 @@
       }
       if (shrink > 0) break;
     }
-    $('#time').textContent = S.t.toFixed(2);
+    $('#time').textContent = rush ? Math.max(0, rush.left).toFixed(1) : S.t.toFixed(2);
     draw();
     if (S.done) finish();
   }
   function finish() {
+    if (rush) { rush.n++; beep(990, .2); vib(30); toast(`第 ${rush.n} 題！`); load(TM.rush(rush.n, rseed())); return }
     stop(); beep(990, .3); vib([30, 40, 30]);
     const ms = Math.round(S.t * 1000);
     $('#endT').textContent = fmt(ms) + ' 秒'; $('#endS').textContent = `掉洞 ${S.falls} 次`;
@@ -107,7 +129,7 @@
       $('#endN').textContent = '每日一關完成！'; $('#next').hidden = true;
       let d = {}; try { d = JSON.parse(ls.get('tm.daily') || '{}') } catch (e) { }
       if (d.day !== S.day || ms < d.ms) ls.set('tm.daily', JSON.stringify({ day: S.day, ms }));
-      if (window.PGBoard) try { PGBoard.submit('tiltmaze', TM.validScore(ms) ? ms : null, $('#board')) } catch (e) { }
+      if (window.PGBoard) try { PGBoard.submitDaily('tiltmaze', TM.validScore(ms) ? ms : null, $('#board')) } catch (e) { }
     } else {
       const p = prog(), old = p['b' + cur];
       if (!old || ms < old) p['b' + cur] = ms; p.un = Math.max(p.un || 0, cur + 1); ls.set('tm.prog', JSON.stringify(p));

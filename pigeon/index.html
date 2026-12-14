@@ -38,15 +38,18 @@ a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud"><span><a class="home" href="../">←</a> <b id="nm"></b></span><span>🌾 <b id="fd"></b></span></div>
+<div id="hud"><span><a class="home" href="../">←</a> <b id="nm"></b></span><span><b id="tm" hidden></b> 🌾 <b id="fd"></b></span></div>
 <div id="tip"></div>
-<div id="tools"><button id="undo">↶ 上一步</button><button id="reset">重來</button><button id="menu">選關</button></div>
+<div id="tools"><button id="undo">↶ 上一步</button><button id="reset">重來</button><button id="skip" hidden>跳過 -20 秒</button><button id="menu">選關</button></div>
 <div class="ov" id="start"><div class="card">
  <h1>🐦 鴿子餵食廣場</h1>
  <p>點格子丟飼料，<b>最近</b>的餓鴿子（4 格內）會走過去吃。</p>
  <p>頭上數字＝還吃得下幾口，吃飽就不動。兩隻一樣近會<b>打架</b>，誰都不吃。</p>
- <p>用有限飼料把鴿群排成<b>虛線圖形</b>！</p>
+ <p>用有限飼料把鴿群排成<b>虛線圖形</b>！限時連解：5 分鐘內排好幾個圖形，越後面越難；跳過扣 20 秒。</p>
+ <button class="big" id="goSprint">限時連解 5 分鐘</button>
+ <p id="sbest" style="font-size:13px"></p>
  <button class="big alt" id="goDaily">每日一題</button>
+ <button class="big alt" id="goRank">🏆 排行榜</button>
  <div id="dbest"></div>
  <div id="lv"></div>
 </div></div>
@@ -57,9 +60,9 @@ a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
  <button class="big" id="next">下一關</button>
  <button class="big alt" id="retry">再玩一次</button>
 </div></div>
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>

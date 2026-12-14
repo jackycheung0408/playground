@@ -81,7 +81,7 @@ ok(WB.dropMs(1) > WB.dropMs(5) && WB.dropMs(5) > WB.dropMs(10) && WB.dropMs(20) 
 
 // 8. 頁面接線
 const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8'), app = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8');
-ok(html.includes('../pg-board.js') && app.includes("PGBoard.submit('wordblock'"), '接 pg-board');
+ok(html.includes('../pg-board.js') && app.includes("PGBoard.submit('wordblock'") && app.includes("PGBoard.submitDaily('wordblock'"), '接 pg-board');
 const pg = fs.readFileSync(path.join(DIR, '../pg-board.js'), 'utf8'); ok(/wordblock:\s*\{/.test(pg), 'pg-board GAMES 有 wordblock');
 ok(!/innerHTML\s*=\s*[^;]*\b(nick|name)\b/.test(app), '不用 innerHTML 顯示名字');
 

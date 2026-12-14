@@ -43,16 +43,24 @@
 
   // 每日一關：台灣日期當種子，從 12 關＋8 個測過有解的鏡像版挑一棟
   const MIR_OK = [0, 1, 2, 4, 5, 7, 9, 11], DAILY = LV.map((_, i) => [i, 0]).concat(MIR_OK.map(i => [i, 1]));
-  function daily(day) {
-    const [i, mir] = DAILY[hashStr('dm' + day) % DAILY.length], T = LV[i];
+  function daily(day) { const [i, mir] = DAILY[hashStr('dm' + day) % DAILY.length]; return variant(i, mir, '今日一關') }
+  function variant(i, mir, name) {
+    const T = LV[i];
     const W = T.b.bays * T.b.bw + 1.4, b = Object.assign({}, T.b, { x0: mir ? 100 - T.b.x0 - W : T.b.x0 });
     if (T.b.shack && mir) b.shack = [T.b.bays - T.b.shack[0] - T.b.shack[1], T.b.shack[1]];
     const houses = T.houses.map(H => ({ x: mir ? 100 - H.x - H.w : H.x, w: H.w, h: H.h }));
-    return { n: '今日一關', base: i, mir, b, zone: mir ? [100 - T.zone[1], 100 - T.zone[0]] : T.zone.slice(), houses, bombs: T.bombs, par: T.par };
+    return { n: name, base: i, mir, b, zone: mir ? [100 - T.zone[1], 100 - T.zone[0]] : T.zone.slice(), houses, bombs: T.bombs, par: T.par };
   }
 
+  // 限時連解：第 n 題（0 起）從 LV[c-2..c]（c＝min(11,n)）挑，鏡像只用測過的 MIR_OK；全部 20 種變體測試都用解法實跑過
+  const RUSH_T = 240, RUSH_SKIP = 20;
+  function rushPick(n, seed) {
+    const R = rng(seed), c = Math.min(11, n), i = Math.max(0, c - (R() * 3 | 0));
+    return [i, MIR_OK.includes(i) && R() < .5 ? 1 : 0];
+  }
+  function validRush(n) { return Number.isInteger(n) && n >= 1 && n <= 200 }
   function level(i, day) {
-    const L = i === 'daily' ? daily(day || twDate()) : LV[i], blocks = building(L.b);
+    const L = i === 'daily' ? daily(day || twDate()) : Array.isArray(i) ? variant(i[0], i[1], LV[i[0]].n) : LV[i], blocks = building(L.b);
     const H = Math.max(...blocks.map(b => b.y + b.h));
     return Object.assign({}, L, { blocks, hmax: Math.round(H * 0.6 * 10) / 10 }) // 倒到原本六成高以下
   }
@@ -205,6 +213,6 @@
   function run(L, bombs, maxT) { const W = makeWorld(L); detonate(W, bombs); while (!W.done && W.t < (maxT || 10)) step(W); return evaluate(W) }
   function validScore(s) { return Number.isInteger(s) && s >= 0 && s <= 3000 }
 
-  const API = { LV, level, daily, building, makeWorld, step, detonate, evaluate, run, pos, aabb, validScore, twDate, rng, hashStr, MAT };
+  const API = { LV, level, daily, building, makeWorld, step, detonate, evaluate, run, pos, aabb, validScore, twDate, rng, hashStr, MAT, MIR_OK, DAILY, variant, RUSH_T, RUSH_SKIP, rushPick, validRush };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.DM = API;
 })(this);
