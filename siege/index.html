@@ -158,7 +158,7 @@ function startMatch(m,opt={}){
   SG.settle(S);S.ev=[];
   aiRand=daily?SG.rng(daily.seed^0x5eed):Math.random;
   sel='egg';parts=[];shake=0;view=0;cam.x=camTarget();
-  $('#menu').hidden=true;$('#game').hidden=false;$('#over').hidden=true;
+  $('#menu').hidden=true;$('#game').hidden=false;$('a.home').hidden=true;$('#over').hidden=true;
   $('#lv').textContent=m==='endless'?'第 '+(run.lvl+1)+' 關':m==='daily'?'今日關卡':['簡單','','','普通','','','','困難'][aiLvl]+'練習';
   resize();buildBar();hud();beginTurn();
 }
@@ -167,7 +167,7 @@ let aiRand=Math.random;
 /* ---------- 畫面 ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');let DPR=1,CW=0,CH=0,scale=1;
 const cam={x:350,y:0};
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;cv.width=CW*DPR;cv.height=CH*DPR;scale=Math.min(CW/Math.min(W,Math.max(640,CW*1.25)),CH/420)}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;cv.width=CW*DPR;cv.height=CH*DPR;scale=Math.min(CW/(CW<CH?470:Math.min(W,Math.max(640,CW*1.25))),CH/420)}
 addEventListener('resize',()=>{if(!$('#game').hidden)resize()});
 const viewW=()=>CW/scale;
 function camTarget(){
@@ -271,12 +271,23 @@ function draw(t,dt){
   for(const f of floats){f.t+=dt;const[x,y]=W2S(f.x,f.y-f.t*50);ctx.globalAlpha=Math.max(0,1-f.t);ctx.fillStyle='#000';ctx.fillText(f.s,x+1,y+1);ctx.fillStyle=f.c;ctx.fillText(f.s,x,y)}
   ctx.globalAlpha=1;floats=floats.filter(f=>f.t<1);
   // 風箭頭
-  const wx=CW/2,wy=16,len=S.wind*60;ctx.strokeStyle='#bfe8ff';ctx.fillStyle='#bfe8ff';ctx.lineWidth=3;
+  const wx=CW/2,wy=14,len=S.wind*60;ctx.strokeStyle='#bfe8ff';ctx.fillStyle='#bfe8ff';ctx.lineWidth=3;
   if(Math.abs(S.wind)>.05){ctx.beginPath();ctx.moveTo(wx-len/2,wy);ctx.lineTo(wx+len/2,wy);ctx.stroke();ctx.beginPath();const d=Math.sign(len);ctx.moveTo(wx+len/2+d*8,wy);ctx.lineTo(wx+len/2,wy-6);ctx.lineTo(wx+len/2,wy+6);ctx.fill()}
+  drawMini();
   // 拉弓力道
   if(phase==='aim'&&aim){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(12,CH-24,120,10);ctx.fillStyle=aim.pow>.9?'#ff6a5a':'#ffcf4a';ctx.fillRect(12,CH-24,120*aim.pow,10);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='12px system-ui';ctx.fillText(Math.round(aim.ang)+'°  '+Math.round(aim.pow*100)+'%',140,CH-15)}
 }
 
+// 小地圖：整個戰場縮在上方
+function drawMini(){
+  const mw=Math.min(CW-110,360),k=mw/W,mh=200*k,mx=(CW-mw)/2,my=30,oy=my+mh-GY*k+170*k*0;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(mx,my,mw,mh);
+  const Y=y=>my+mh-(GY-y)*k-4;
+  ctx.fillStyle='#4a4565';ctx.beginPath();ctx.moveTo(mx,Y(GY));for(let x=0;x<=W;x+=20)ctx.lineTo(mx+x*k,Y(SG.ty(x)));ctx.lineTo(mx+mw,my+mh);ctx.lineTo(mx,my+mh);ctx.fill();
+  for(const b of S.blocks){if(b.dead)continue;ctx.fillStyle=b.m==='K'?(b.side?'#5ab0ff':'#ff6a5a'):(MC[b.m]||['#fff'])[0];ctx.fillRect(mx+b.x*k,Y(b.y+b.h)-b.h*k,Math.max(1,b.w*k),Math.max(1,b.h*k))}
+  ctx.fillStyle='#ffcf4a';for(const p of S.proj){ctx.beginPath();ctx.arc(mx+p.x*k,Math.max(my+2,Y(p.y)),2,0,7);ctx.fill()}
+  const vw=viewW();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.strokeRect(mx+(cam.x-vw/2)*k,my+1,vw*k,mh-2);
+}
 /* ---------- 回合 ---------- */
 let aiPick=null,timer=0,settleT=0;
 function msg(s,ms=1300){const m=$('#msg');m.textContent=s;m.style.opacity=1;clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>m.style.opacity=0,ms)}
@@ -374,7 +385,7 @@ function endMatch(){
   }
   setTimeout(()=>$('#over').hidden=false,700);
 }
-function toMenu(){$('#over').hidden=true;$('#game').hidden=true;$('#menu').hidden=false;S=null;refreshMenu()}
+function toMenu(){$('a.home').hidden=false;$('#over').hidden=true;$('#game').hidden=true;$('#menu').hidden=false;S=null;refreshMenu()}
 
 $('#bEndless').onclick=()=>startMatch('endless');
 $('#bDaily').onclick=()=>startMatch('daily');
