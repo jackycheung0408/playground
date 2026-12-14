@@ -3,21 +3,38 @@
   'use strict';
   const { W, H } = PK, $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
   const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
-  let mode = 'lv', lvN = LS.get('pk.cur', 1), L = null, ps = [], hist = [], moves = 0, cs = 40, ox = 0, oy = 0, drag = null, hint = null, shake = null, done = false;
+  let mode = 'ru', ru = null, lvN = LS.get('pk.cur', 1), L = null, ps = [], hist = [], moves = 0, cs = 40, ox = 0, oy = 0, drag = null, hint = null, shake = null, done = false;
   const starsOf = () => LS.get('pk.stars', {});
   const unlocked = () => { const s = starsOf(); let n = 1; while (s[n]) n++; return Math.min(n, PK.LEVELS) };
   const cache = {};
   function load() {
     $('msg').style.display = 'flex'; cx.clearRect(0, 0, cv.width, cv.height);
     setTimeout(() => {
-      const k = mode == 'lv' ? 'L' + lvN : 'D' + PK.twDate();
-      L = cache[k] || (cache[k] = mode == 'lv' ? PK.level(lvN) : PK.daily());
+      if (mode == 'ru') { const t0 = Date.now(); L = PK.rush(ru.seed, ru.k, ru.k - ru.skip); ru.end += Date.now() - t0 } // 排車時間不算
+      else { const k = mode == 'lv' ? 'L' + lvN : 'D' + PK.twDate(); L = cache[k] || (cache[k] = mode == 'lv' ? PK.level(lvN) : PK.daily()) }
       ps = L.ps.map(p => ({ ...p })); hist = []; moves = 0; hint = null; done = false;
-      $('msg').style.display = 'none'; $('iT').textContent = mode == 'lv' ? `第 ${lvN} 關` : `今日 ${PK.twDate().slice(5).replace('-', '/')}`;
+      $('msg').style.display = 'none'; $('iT').textContent = mode == 'lv' ? `第 ${lvN} 關` : mode == 'dy' ? `今日 ${PK.twDate().slice(5).replace('-', '/')}` : '';
+      if (mode == 'ru') tick();
       $('iMin').textContent = L.n; ui(); fit();
     }, 30);
   }
-  function ui() { $('iM').textContent = moves; $('tLv').classList.toggle('on', mode == 'lv'); $('tDy').classList.toggle('on', mode == 'dy') }
+  function ui() { $('iM').textContent = moves; $('tLv').classList.toggle('on', mode == 'lv'); $('tDy').classList.toggle('on', mode == 'dy'); $('tRu').classList.toggle('on', mode == 'ru'); $('bS').style.display = mode == 'ru' ? '' : 'none'; $('bH').style.display = mode == 'ru' ? 'none' : '' }
+  // 限時連解：RUSH_SEC 秒內解幾題＝分數；跳過扣 SKIP_SEC 秒
+  let ruT = 0;
+  const left = () => Math.max(0, Math.ceil((ru.end - Date.now()) / 1000));
+  function tick() {
+    if (mode != 'ru' || !ru || ru.over) return; const s = left();
+    $('iT').textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}　解出 ${ru.k - ru.skip} 題`;
+    if (s <= 0) rushOver();
+  }
+  function startRush() { mode = 'ru'; ru = { seed: Date.now() % 1e9, k: 0, skip: 0, end: Date.now() + PK.RUSH_SEC * 1000, over: false }; clearInterval(ruT); ruT = setInterval(tick, 250); load() }
+  function rushOver() {
+    ru.over = true; done = true; clearInterval(ruT); const n = ru.k - ru.skip;
+    $('wT').textContent = '時間到！'; $('wS').textContent = '🛵 × ' + n; $('wSub').textContent = `${PK.RUSH_SEC / 60} 分鐘停好 ${n} 台`; $('oSub').innerHTML = '';
+    $('wNext').style.display = 'none'; $('wAgain').textContent = '再玩一局';
+    try { window.PGBoard && PGBoard.submit('parking', n > 0 ? n : null, $('oSub')) } catch (e) { }
+    $('ovWin').style.display = 'flex';
+  }
   function fit() {
     const r = $('wrap').getBoundingClientRect(), dpr = devicePixelRatio || 1;
     cs = Math.floor(Math.min(r.width / W, r.height / (H + .8))); const w = cs * W, h = cs * (H + .8);
@@ -82,29 +99,33 @@
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   function win() {
+    if (mode == 'ru') { if (ru.over) return; done = true; ru.k++; navigator.vibrate?.(20); tick(); if (!ru.over) setTimeout(() => { if (mode == 'ru' && !ru.over) load() }, 250); return }
     done = true; const st = PK.stars(moves, L.n);
     $('wS').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
     $('wSub').textContent = `${moves} 步停好（最少 ${L.n} 步）`;
     $('oSub').innerHTML = '';
     if (mode == 'lv') { const s = starsOf(); s[lvN] = Math.max(s[lvN] || 0, st); LS.set('pk.stars', s); $('wNext').style.display = lvN < PK.LEVELS ? '' : 'none'; $('wT').textContent = lvN < PK.LEVELS ? '停好了！' : '全部停完！' }
     else { $('wNext').style.display = 'none'; $('wT').textContent = '今日停好了！'; const d = LS.get('pk.daily', {}); if (d.date != PK.twDate() || moves < d.m) LS.set('pk.daily', { date: PK.twDate(), m: moves });
-      try { window.PGBoard && PGBoard.submit('parking', moves, $('oSub')) } catch (e) { } }
+      try { window.PGBoard && PGBoard.submitDaily('parking', moves, $('oSub')) } catch (e) { } }
     setTimeout(() => $('ovWin').style.display = 'flex', 350);
   }
   $('wNext').onclick = () => { $('ovWin').style.display = 'none'; lvN++; LS.set('pk.cur', lvN); load() };
-  $('wAgain').onclick = () => { $('ovWin').style.display = 'none'; load() };
+  $('wAgain').onclick = () => { $('ovWin').style.display = 'none'; if (mode == 'ru') startRush(); else load() };
   $('bU').onclick = () => { if (!hist.length || done) return; ps = hist.pop(); moves++; hint = null; ui(); draw() }; // 復原也算一步，避免刷步數
   $('bR').onclick = () => { if (L) { ps = L.ps.map(p => ({ ...p })); hist = []; moves = 0; hint = null; done = false; ui(); draw() } };
   $('bH').onclick = () => { if (done) return; const s = PK.solve(ps, L.goal); if (s && s.first) { hint = s.first; draw() } };
-  $('tLv').onclick = () => { mode = 'lv'; load() }; $('tDy').onclick = () => { mode = 'dy'; load() };
+  const leave = () => { clearInterval(ruT); if (ru) ru.over = true; $('wAgain').textContent = '再停一次' };
+  $('tLv').onclick = () => { leave(); mode = 'lv'; load() }; $('tDy').onclick = () => { leave(); mode = 'dy'; load() }; $('tRu').onclick = () => { leave(); startRush() };
+  $('bS').onclick = () => { if (mode != 'ru' || !ru || ru.over || done) return; ru.end -= PK.SKIP_SEC * 1000; ru.k++; ru.skip++; tick(); if (!ru.over) load() };
   $('bLv').onclick = () => {
     const g = $('lvgrid'), s = starsOf(), u = unlocked(); g.innerHTML = '';
-    for (let n = 1; n <= PK.LEVELS; n++) { const b = document.createElement('button'); b.innerHTML = `${n}<small>${'★'.repeat(s[n] || 0)}</small>`; b.disabled = n > u; b.onclick = () => { mode = 'lv'; lvN = n; LS.set('pk.cur', n); $('ovLv').style.display = 'none'; load() }; g.appendChild(b) }
+    for (let n = 1; n <= PK.LEVELS; n++) { const b = document.createElement('button'); b.innerHTML = `${n}<small>${'★'.repeat(s[n] || 0)}</small>`; b.disabled = n > u; b.onclick = () => { leave(); mode = 'lv'; lvN = n; LS.set('pk.cur', n); $('ovLv').style.display = 'none'; load() }; g.appendChild(b) }
     $('ovLv').style.display = 'flex';
   };
   $('lvX').onclick = () => $('ovLv').style.display = 'none';
   addEventListener('resize', () => L && fit());
-  window.__pk = { get ps() { return ps }, get L() { return L }, get moves() { return moves } }; // 測試用
+  window.__pk = { get ps() { return ps }, get L() { return L }, get moves() { return moves }, get ru() { return ru } }; // 測試用
   if (lvN > unlocked()) lvN = unlocked();
-  load();
+  ui(); $('wT').textContent = '⏱ 限時連解'; $('wS').textContent = '🛵'; $('wSub').textContent = `${PK.RUSH_SEC / 60} 分鐘內停好幾台？越停越難，跳過扣 ${PK.SKIP_SEC} 秒`;
+  $('wNext').style.display = 'none'; $('wAgain').textContent = '開始'; $('ovWin').style.display = 'flex';
 })();

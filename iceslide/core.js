@@ -115,9 +115,17 @@
     for (let k = 0; k < 6; k++) { const b = generate(R, Object.assign({}, o, { min: o.min - k, patience: 30 }), 300); if (b) return { rows: b.rows, par: b.n } }
     return { rows: ['#####', '#S.E#', '#####'], par: 1 };
   }
+  // 限時連解：第 k 題（0 起算）的配方。場地、最少步數、機關隨 k 上升，10 題後封頂
+  const RUN_MIX = [{ mode: 'exit' }, { mode: 'stars', stars: 3 }, { mode: 'exit', snow: 2 }, { mode: 'exit', portal: 1 }, { mode: 'exit', thin: 3 }, { mode: 'stars', stars: 4, snow: 2 }, { mode: 'stars', stars: 4, thin: 3 }, { mode: 'exit', snow: 2, portal: 1 }];
+  function runSpec(k) { const t = Math.min(k, 10), w = 7 + Math.floor(t / 3), h = w + 2, min = 3 + Math.floor(t * .9);
+    return Object.assign({ w, h, rock: Math.round(w * h / 8), min, max: min + 4, patience: 15 }, RUN_MIX[k < 2 ? 0 : k % RUN_MIX.length]) }
+  // 生成後用 BFS 重算確認有解；生不出來就放寬下限重生（不會回傳無解題）
+  function runLevel(k, seed) { const R = rng(hashStr('run' + seed + '#' + k)), o = runSpec(k);
+    for (let n = 0; ; n++) { const b = generate(R, Object.assign({}, o, { min: Math.max(2, o.min - (n >> 1)) }), 150);
+      if (b) { const r = solve(parse(b.rows)); if (r.n > 0) return { rows: b.rows, par: r.n, k } } } }
   function twDate(t) { return new Date((t || Date.now()) + 8 * 3600e3).toISOString().slice(0, 10) }
   function stars(par, n) { return n <= par ? 3 : n <= par + 2 ? 2 : 1 }
   const validScore = n => Number.isInteger(n) && n >= 1 && n <= 200;
-  const API = { DIRS, parse, step, init, solve, replay, rng, hashStr, makeGrid, generate, needs, daily, twDate, stars, validScore, DAILY_KINDS };
+  const API = { DIRS, parse, step, init, solve, replay, rng, hashStr, makeGrid, generate, needs, daily, runSpec, runLevel, twDate, stars, validScore, DAILY_KINDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.IS = API;
 })(this);

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="畫線物理">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="手指畫線，線會掉下來變成真的木條，讓球滾進籃框。避開尖刺與禁畫區，20 關三星＋每日一關比最少筆數。">
+<meta name="description" content="手指畫線，線會掉下來變成真的木條，讓球滾進籃框。避開尖刺與禁畫區，限時 5 分鐘連解比題數，20 關三星＋每日一關比最少筆數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#2b2f3a;--gold:#ffd166}
@@ -58,14 +58,16 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
   <h1>畫線物理</h1>
   <p>畫一條線，它就會掉下來變成木條</p>
   <div class="box">
-    <button class="btn main" id="dailyBtn">今日一關</button>
+    <button class="btn main" id="rushBtn">限時連解（5 分鐘解幾題）</button>
+    <p id="rbest"></p>
+    <button class="btn" id="dailyBtn">今日一關</button>
     <p id="dbest"></p>
     <div id="lvls"></div>
-    <button class="btn" id="rank">今日排行榜</button>
+    <button class="btn" id="rank">排行榜</button>
     <div class="rule">
       <b>玩法</b>：手指在紙上畫線，按 <b>▶ 放球</b>，線跟球一起受重力掉落。讓<b>每顆球</b>都滾進籃框。<br>
       <b>紅色尖刺</b>碰到就失敗；<b>斜線區</b>不能畫；墨水有限。<br>
-      筆數越少星越多。今日一關比<b>最少筆數</b>（同筆數比墨水）。
+      筆數越少星越多。<b>限時連解</b>：5 分鐘內過幾關算幾分，越後面越難，跳過扣 20 秒。今日一關比<b>最少筆數</b>（同筆數比墨水）。
     </div>
   </div>
 </div>
@@ -77,6 +79,7 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
     <button class="btn" id="back">選關</button>
     <button class="btn" id="undo">↶ 復原</button>
     <button class="btn" id="clr">清除</button>
+    <button class="btn" id="skip" hidden>跳過 -20s</button>
     <button class="btn main" id="go">▶ 放球</button>
   </div>
 </div>
@@ -86,10 +89,10 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
   <button class="btn main" id="mnext"></button>
   <button class="btn" id="mretry">再畫一次</button>
 </div>
-<script src="levels.js"></script>
-<script src="core.js"></script>
+<script src="levels.js?v=2"></script>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

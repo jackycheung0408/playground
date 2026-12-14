@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="滑冰撞牆">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="在冰上滑，撞到牆才停。規劃路線滑進出口、吃完星星；雪地、傳送門、薄冰。36 關最少步數三星＋每日一題比步數。">
+<meta name="description" content="在冰上滑，撞到牆才停。規劃路線滑進出口、吃完星星；雪地、傳送門、薄冰。36 關最少步數三星＋限時連解比題數＋每日一題比步數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#16324a;--gold:#ffd166}
@@ -58,15 +58,17 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
   <h1>滑冰撞牆</h1>
   <p>一滑就停不下來，撞到牆才會停</p>
   <div class="box">
-    <button class="btn main" id="dailyBtn">今日一題</button>
+    <button class="btn main" id="runBtn">限時連解 4 分鐘</button>
+    <p id="rbest">時間內滑過幾題＝分數，越來越難；跳過扣 20 秒</p>
+    <button class="btn" id="dailyBtn">今日一題</button>
     <p id="dbest"></p>
     <div id="lvls"></div>
-    <button class="btn" id="rank">今日排行榜</button>
+    <button class="btn" id="rank">排行榜</button>
     <div class="rule">
       <b>玩法</b>：滑動手指（或按方向鍵）讓企鵝朝那個方向滑，<b>一路滑到撞牆或石頭才停</b>。<br>
       有<b>旗子</b>的關卡滑進出口；沒有旗子的要<b>吃完所有星星</b>。<br>
       <b>雪地</b>：滑上去就停住。<b>傳送門</b>：從另一個門出來，方向不變。<b>薄冰</b>：離開後碎成水，再滑過去會掉下去。<br>
-      用<b>最少步數</b>過關拿三星。今日一題比步數，越少越好。
+      用<b>最少步數</b>過關拿三星。<b>限時連解</b>比 4 分鐘解出幾題；今日一題比步數，越少越好。
     </div>
   </div>
 </div>
@@ -79,6 +81,7 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
     <button class="btn" id="back">選關</button>
     <button class="btn" id="undo">↶ 悔一步</button>
     <button class="btn" id="reset">重來</button>
+    <button class="btn" id="skip" hidden>跳過 −20 秒</button>
   </div>
 </div>
 <div id="msg" hidden>
@@ -87,9 +90,9 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
   <button class="btn" id="mretry">再玩一次</button>
 </div>
 <script src="levels.js"></script>
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

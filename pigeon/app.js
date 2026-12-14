@@ -2,17 +2,19 @@
   const P = window.PG_PIGEON, $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
   const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
   const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
-  let g, mode, lvN = 0, pos, hun, hist, used, anim = null, msg = null, cell, ox, oy, over = false;
+  let sp = null, g, mode, lvN = 0, pos, hun, hist, used, anim = null, msg = null, cell, ox, oy, over = false;
   const cleared = () => +(ls.get('pigeon.lv') || 0);
   function buildMenu() {
     const el = $('lv'); el.innerHTML = '';
     P.LEVELS.forEach((_, i) => { const b = document.createElement('button'); b.textContent = i + 1; if (i < cleared()) b.className = 'ok'; b.disabled = i > cleared(); b.onclick = () => play('lv', i); el.appendChild(b); });
+    const sb = ls.get('pigeon.sprint'); $('sbest').textContent = sb ? '連解最佳：' + sb + ' 題' : '';
     const db = ls.get('pigeon.d.' + today); $('dbest').innerHTML = db ? '<p>今日最佳：' + db + ' 份飼料</p>' : '';
   }
   function play(m, n) {
-    mode = m; lvN = n; g = m === 'daily' ? P.daily(today) : P.level(n);
+    mode = m; lvN = n; g = m === 'daily' ? P.daily(today) : m === 'sprint' ? P.sprint(sp.n, sp.seed + sp.k * 7) : P.level(n);
+    $('tm').hidden = $('skip').hidden = m !== 'sprint'; $('menu').textContent = m === 'sprint' ? '結束' : '選關';
     pos = g.start.slice(); hun = g.hun.slice(); hist = []; used = 0; over = false; anim = null; msg = null;
-    $('nm').textContent = (m === 'daily' ? '今日 · ' : '第 ' + (n + 1) + ' 關 · ') + g.name;
+    $('nm').textContent = (m === 'daily' ? '今日 · ' : m === 'sprint' ? '第 ' + (sp.n + 1) + ' 題 · ' : '第 ' + (n + 1) + ' 關 · ') + g.name;
     $('start').hidden = true; $('end').hidden = true; tip('排成虛線的' + g.name + '（參考 ' + g.sol.length + ' 份）'); hud();
   }
   const hud = () => $('fd').textContent = (g.limit - used) + ' / ' + g.limit;
@@ -41,6 +43,11 @@
   }
   function path(a, b) { const out = [a]; let x = P.X(a), y = P.Y(a); while (x !== P.X(b)) { x += Math.sign(P.X(b) - x); out.push(P.idx(x, y)); } while (y !== P.Y(b)) { y += Math.sign(P.Y(b) - y); out.push(P.idx(x, y)); } return out; }
   function check() {
+    if (mode === 'sprint') {
+      if (P.solved(pos, g.tgt)) { sp.n++; sp.k++; tip('排好了！下一題'); over = true; setTimeout(() => sp && !sp.done && play('sprint', 0), 500); }
+      else if (used >= g.limit) tip('飼料用完了：按上一步、重來，或跳過');
+      return;
+    }
     if (P.solved(pos, g.tgt)) return setTimeout(() => win(), 350);
     if (used >= g.limit) { over = true; setTimeout(() => end(false), 400); }
   }
@@ -54,14 +61,31 @@
     if (ok && mode === 'lv' && lvN + 1 > cleared()) ls.set('pigeon.lv', lvN + 1);
     if (mode === 'daily') {
       if (ok) { const b = +(ls.get('pigeon.d.' + today) || 99); if (used < b) ls.set('pigeon.d.' + today, used); }
-      if (window.PGBoard) PGBoard.submit('pigeon', ok ? used : null, $('nb'));
+      if (window.PGBoard) PGBoard.submitDaily('pigeon', ok ? used : null, $('nb'));
     }
   }
+  function sprintStart() { sp = { n: 0, k: 0, seed: (Math.random() * 4294967296) >>> 0, end: performance.now() + P.SPRINT_TIME * 1000, done: false }; play('sprint', 0); }
+  function sprintEnd() {
+    if (!sp || sp.done) return; sp.done = true; over = true;
+    $('end').hidden = false; $('nb').innerHTML = ''; $('next').hidden = true;
+    $('eh').textContent = '時間到！'; $('ep').textContent = '5 分鐘排好 ' + sp.n + ' 個圖形';
+    if (sp.n > +(ls.get('pigeon.sprint') || 0)) ls.set('pigeon.sprint', sp.n);
+    if (window.PGBoard) PGBoard.submit('pigeon', sp.n > 0 ? sp.n : null, $('nb'));
+  }
+  setInterval(() => {
+    if (mode !== 'sprint' || !sp || sp.done) return;
+    const left = Math.max(0, sp.end - performance.now()) / 1000;
+    $('tm').textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0');
+    if (left <= 0) sprintEnd();
+  }, 200);
+  $('skip').onclick = () => { if (mode !== 'sprint' || !sp || sp.done || anim) return; sp.end -= P.SPRINT_SKIP * 1000; sp.k++; play('sprint', 0); tip('跳過了，扣 ' + P.SPRINT_SKIP + ' 秒'); };
+  $('goSprint').onclick = sprintStart;
+  $('goRank').onclick = () => window.PGBoard && PGBoard.open('pigeon');
   $('next').onclick = () => play('lv', lvN + 1);
-  $('retry').onclick = () => play(mode, lvN);
-  $('reset').onclick = () => g && play(mode, lvN);
-  $('undo').onclick = () => { if (!g || anim || !hist.length) return; const s = hist.pop(); pos = s.pos; hun = s.hun; used = s.used; over = false; $('end').hidden = true; hud(); tip(''); };
-  $('menu').onclick = () => { buildMenu(); $('start').hidden = false; };
+  $('retry').onclick = () => mode === 'sprint' ? sprintStart() : play(mode, lvN);
+  $('reset').onclick = () => g && !(mode === 'sprint' && sp.done) && play(mode, lvN);
+  $('undo').onclick = () => { if (!g || anim || !hist.length) return; if (mode === 'sprint' && (sp.done || P.solved(pos, g.tgt))) return; const s = hist.pop(); pos = s.pos; hun = s.hun; used = s.used; over = false; $('end').hidden = true; hud(); tip(''); };
+  $('menu').onclick = () => { if (mode === 'sprint' && sp && !sp.done) return sprintEnd(); buildMenu(); $('start').hidden = false; };
   $('goDaily').onclick = () => play('daily', 0);
   buildMenu();
   // 繪圖
@@ -100,5 +124,5 @@
     if (msg && t - msg.at < 1100) { const x = ox + (P.X(msg.c) + .5) * cell, y = oy + (P.Y(msg.c) + .5) * cell; cx.fillStyle = '#c9a24a'; cx.beginPath(); cx.arc(x, y, cell * .12, 0, 7); cx.fill(); cx.fillStyle = '#2b2418'; cx.font = 'bold 14px system-ui'; cx.fillText(msg.t, x, y - cell * .5); }
   }
   requestAnimationFrame(frame);
-  window.__pigeon = { get g() { return g }, get pos() { return pos }, get used() { return used }, play, drop, get anim() { return anim } };
+  window.__pigeon = { get g() { return g }, get pos() { return pos }, get used() { return used }, play, drop, get anim() { return anim }, get sp() { return sp }, sprintStart, sprintEnd };
 })();

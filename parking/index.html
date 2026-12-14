@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>騎樓停機車</title>
-<meta name="description" content="騎樓滿滿是機車！前後推開旁邊的車，把你的機車倒進空位。關卡式＋每日一題，步數越少越好。">
+<meta name="description" content="騎樓滿滿是機車！前後推開旁邊的車，把你的機車倒進空位。限時連解、每日一題、關卡模式。">
 <meta name="theme-color" content="#3a2f28"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,16 +34,16 @@ canvas{display:block;touch-action:none}
 </style></head><body>
 <div id="app">
 <header><a href="../">‹</a><h1>🛵 騎樓停機車</h1><button id="bLv" style="border:0;border-radius:10px;background:#5a4a3e;color:#fff6ea;font:inherit;padding:6px 10px">選關</button></header>
-<div class="tabs"><button id="tLv" class="on">關卡</button><button id="tDy">今日一題</button></div>
+<div class="tabs"><button id="tRu" class="on">⏱ 限時連解</button><button id="tDy">今日一題</button><button id="tLv">關卡</button></div>
 <div id="info"><span id="iT">第 1 關</span><span>步數 <b id="iM">0</b>　最少 <span id="iMin">?</span></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="msg">排車中…</div></div>
 <div class="tip">拖車子前後推，把<b style="color:#ff6b5a">紅色機車</b>倒進上方空位</div>
-<div class="bar"><button id="bU">↶ 復原</button><button id="bR">重來</button><button id="bH">💡 提示</button></div>
+<div class="bar"><button id="bU">↶ 復原</button><button id="bR">重來</button><button id="bH">💡 提示</button><button id="bS" style="display:none">跳過 −20秒</button></div>
 </div>
 <div class="ov" id="ovWin"><div class="card"><h2 id="wT">停好了！</h2><div class="st" id="wS">★★★</div><p id="wSub"></p><div id="oSub"></div><button id="wNext">下一關</button><button id="wAgain">再停一次</button></div></div>
 <div class="ov" id="ovLv"><div class="card"><h2>選關</h2><div id="lvgrid"></div><button id="lvX">關閉</button></div></div>
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body></html>

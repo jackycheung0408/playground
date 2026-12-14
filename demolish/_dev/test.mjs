@@ -28,4 +28,21 @@ for (let d = 0; d < 200 && seen.size < 20; d++) {
 assert(DM.validScore(0) && DM.validScore(3000) && !DM.validScore(3001));
 assert.equal(DM.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14');
 assert.equal(seen.size, 20);
+// 限時連解：生成器出的每種變體（含最高難度）都用對應解法實跑過；送分
+{
+  const solFor = ([i, mir]) => { const L = DM.level([i, mir]), T = DM.level(i);
+    return [L, T.sol.map(k => { const r = T.blocks[k], x = mir ? 100 - r.x - r.w : r.x; return L.blocks.findIndex(q => Math.abs(q.x - x) < 1e-6 && Math.abs(q.y - r.y) < 1e-6 && q.w === r.w) })] };
+  const got = new Set();
+  for (let n = 0; n < 60; n++) for (let r = 0; r < 4; r++) got.add(DM.rushPick(n, n * 7919 + r * 104729 + 1).join(':'));
+  assert(got.has('11:0') || got.has('11:1'), '要出到最高難度');
+  for (const k of got) { const v = k.split(':').map(Number); assert(v[1] === 0 || DM.MIR_OK.includes(v[0]));
+    const [L, b] = solFor(v); assert(b.every(i => i >= 0)); const e = DM.run(L, b); assert(e.pass, '連解變體無解 ' + k + ' ' + e.why) }
+  for (let n = 0; n < 12; n++) { const [i] = DM.rushPick(n, 5); assert(i <= Math.min(11, n) && i >= Math.min(11, n) - 2) }
+  assert(DM.validRush(1) && DM.validRush(200) && !DM.validRush(0));
+  const fs = await import('node:fs'), app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert(/PGBoard\.submit\('demolish', DM\.validRush\(n\)/.test(app), '連解要送主榜');
+  assert(/PGBoard\.submitDaily\('demolish', e\.pass && DM\.validScore/.test(app), '每日要送 submitDaily');
+  assert(!/PGBoard\.submit\('demolish', e\.pass/.test(app));
+  console.log('rush variants', got.size);
+}
 console.log('demolish OK', seen.size, 'daily variants');

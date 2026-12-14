@@ -145,9 +145,26 @@
   }
   const level = i => expand(D.levels[i]);
   function daily(day) { const n = D.daily.length; return expand(D.daily[hashStr('dl' + day) % n]) }
+  // 限時連解：題庫＝20 主關＋每日池（都有參考解、測試實跑過），再隨機左右鏡像（測試也實跑過鏡像解）。
+  // 第 n 題（0 起）的難度帶 band＝min(4, n/2)，從 tier 在 [band-1, band] 的題挑，避開 seen 裡出過的。
+  const RUSH_T = 300, RUSH_SKIP = 20;
+  const rushPool = () => D.levels.map((o, i) => ['l', i, o]).concat(D.daily.map((o, i) => ['d', i, o]));
+  function mirror(o) {
+    const mx = x => W - x, seg = s => [mx(s[0]), s[1], mx(s[2]), s[3]], rect = r => [W - r[0] - r[2], r[1], r[2], r[3]];
+    return { ...o, w: (o.w || []).map(seg), h: (o.h || []).map(seg), p: (o.p || []).map(p => [mx(p[0]), p[1], p[2]]), nd: (o.nd || []).map(rect), b: o.b.map(b => [mx(b[0]), b[1]]), c: (o.c || []).map(rect) };
+  }
+  function rush(n, seed, seen) {
+    const R = rng(seed), band = Math.min(4, n >> 1), pool = rushPool();
+    let c = pool.filter(([k, i, o]) => (o.tier || 0) <= band && (o.tier || 0) >= band - 1);
+    const fresh = c.filter(([k, i]) => !(seen && seen.has(k + i))); if (fresh.length) c = fresh;
+    const [k, i, o] = c[R() * c.length | 0], m = R() < .5;
+    if (seen) seen.add(k + i);
+    const L = expand(m ? mirror(o) : o); L.key = k + i + (m ? 'm' : ''); return L;
+  }
+  function validRush(n) { return Number.isInteger(n) && n >= 1 && n <= 200 }
   function stars(L, n) { return n <= L.par ? 3 : n <= L.par + 1 ? 2 : 1 }
   function score(n, ink) { return n * 10000 + Math.round(ink) } // 筆數優先、墨水比第二
   function validScore(s) { return Number.isInteger(s) && s >= 10000 && s <= 99999 }
-  const API = { W, H, DT, LR, BR, WT, SP, TLIM, rng, hashStr, twDate, segD, canDraw, buildStroke, inkOf, strokeOK, newState, step, run, expand, level, daily, stars, score, validScore, D };
+  const API = { W, H, DT, LR, BR, WT, SP, TLIM, rng, hashStr, twDate, segD, canDraw, buildStroke, inkOf, strokeOK, newState, step, run, expand, level, daily, stars, score, validScore, D, RUSH_T, RUSH_SKIP, rushPool, mirror, rush, validRush };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.DL = API;
 })(typeof self !== 'undefined' ? self : this);

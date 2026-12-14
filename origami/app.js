@@ -49,16 +49,31 @@
       b.innerHTML = (i + 1) + '<small>' + (bs ? '★'.repeat(bs.s) : '') + '</small>';
       b.onclick = () => start(i); box.appendChild(b);
     });
+    const rb = ld('og.rush', 0); $('#rbest').textContent = rb ? '連解最佳：' + rb + ' 題' : '';
     const today = OG.twDate();
     $('#dbest').textContent = dl.date === today && dl.best ? '今天最佳：' + fmt(dl.best) : '';
   }
   const fmt = s => Math.floor(s / 1000) + ' 折・' + (s % 1000) + ' 秒';
+  // 限時連解：RUSH_SEC 秒內解幾題＝分數；跳過扣 SKIP_SEC 秒；不能提示
+  let RU = null;
+  const left = () => Math.max(0, Math.ceil((RU.end - Date.now()) / 1000));
+  function startRush() { RU = { seed: Date.now() % 1e9, k: 0, skip: 0, end: Date.now() + OG.RUSH_SEC * 1000, over: false }; start('rush') }
+  function skip() { if (!G || !G.rush || G.over || G.anim || RU.over) return; RU.end -= OG.SKIP_SEC * 1000; RU.k++; RU.skip++; if (left() > 0) start('rush'); else rushOver() }
+  function rushOver() {
+    if (RU.over) return; RU.over = true; if (G) G.over = true; const n = RU.k - RU.skip;
+    if (n > ld('og.rush', 0)) sv('og.rush', n);
+    $('#board').innerHTML = '';
+    show('時間到！', '🧩 × ' + n, (OG.RUSH_SEC / 60) + ' 分鐘解出 ' + n + ' 題', '再玩一局', startRush);
+    $('#mretry').textContent = '回選單'; $('#mretry').onclick = menu;
+    if (window.PGBoard) try { PGBoard.submit('origami', n > 0 ? n : null, $('#board')) } catch (e) { }
+  }
   function start(i) {
-    let lv, name;
-    if (i === 'daily') { lv = OG.daily(OG.twDate()); name = '今日一題 ' + OG.twDate().slice(5) }
+    let lv, name; $('#mretry').textContent = '再玩一次'; $('#hint').textContent = i === 'rush' ? '跳過 −' + OG.SKIP_SEC + '秒' : '💡 提示';
+    if (i === 'rush') { lv = OG.rush(RU.seed, RU.k, RU.k - RU.skip); name = '限時連解・第 ' + (RU.k - RU.skip + 1) + ' 題' }
+    else if (i === 'daily') { lv = OG.daily(OG.twDate()); name = '今日一題 ' + OG.twDate().slice(5) }
     else { lv = LV[i]; name = '第 ' + (i + 1) + ' 關・' + lv.t }
     const P = OG.parse(lv), T = OG.target(lv);
-    G = { P, lv, T, tk: OG.vkey(T), par: lv.par, name, daily: i === 'daily', idx: i, S: P.start, hist: [], anim: null, over: false, sel: null, drag: null, hintUsed: false, hint: null, t0: performance.now(), off: null };
+    G = { P, lv, T, tk: OG.vkey(T), par: lv.par, name, daily: i === 'daily', rush: i === 'rush', idx: i, S: P.start, hist: [], anim: null, over: false, sel: null, drag: null, hintUsed: false, hint: null, t0: performance.now(), off: null };
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true;
     $('#lname').textContent = name; $('#tpar').textContent = '最少 ' + G.par + ' 折';
     tip(i === 0 ? '用手指把紙的一邊拖過格線，翻到另一邊' : '拖曳來折，或點一條格線再點要翻的那半');
@@ -68,9 +83,10 @@
   function hud() {
     if (!G) return; let t = G.hist.length + ' 折｜最少 ' + G.par;
     if (G.daily) t += '｜' + Math.floor(((G.end || performance.now()) - G.t0) / 1000) + ' 秒';
+    if (G.rush) { const s = left(); t = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '｜解出 ' + (RU.k - RU.skip) + '｜' + G.hist.length + '/' + G.par + ' 折' }
     $('#lstat').textContent = t;
   }
-  setInterval(() => { if (G && G.daily && !G.over) hud() }, 500);
+  setInterval(() => { if (G && (G.daily || G.rush) && !G.over) { hud(); if (G.rush && left() <= 0) rushOver() } }, 250);
 
   // ── 畫面配置 ──
   let W = 300, H = 300, dpr = 1, cs = 40;
@@ -113,7 +129,7 @@
     if (OG.vkey(OG.view(G.P, G.S)) === G.tk) win();
   }
   function undo() {
-    if (!G || G.anim || !G.hist.length) return;
+    if (!G || G.anim || !G.hist.length || (G.rush && G.over)) return;
     G.S = G.hist.pop(); G.over = false; G.sel = null; G.hint = null; $('#msg').hidden = true; fitCs(); G.off = home(G.S); hud(); tip('');
   }
   function reset() {
@@ -122,6 +138,7 @@
     if (G.daily && G.won) { G.t0 = performance.now(); G.end = null; G.won = false }
   }
   function hint() {
+    if (G && G.rush) return skip();
     if (!G || G.anim || G.over) return;
     const r = OG.solve(G.P, G.tk, G.S, G.par + 2, 300000);
     if (!r.sol || !r.sol.length) {
@@ -133,6 +150,7 @@
     tip('提示：沿亮起來的線，把' + (m.a === 0 ? (m.s ? '右' : '左') : (m.s ? '下' : '上')) + '邊翻過去（還要 ' + r.n + ' 折）');
   }
   function win() {
+    if (G.rush) { if (RU.over) return; if (left() <= 0) return rushOver(); G.over = true; RU.k++; tip('解開了！下一題'); hud(); setTimeout(() => { if (G && G.rush && !RU.over) start('rush') }, 450); return }
     G.over = true; G.end = performance.now(); G.won = true; hud();
     const n = G.hist.length, s = OG.stars(G.par, n, G.hintUsed);
     $('#board').innerHTML = '';
@@ -141,7 +159,7 @@
       if (dl.date !== today) dl = { date: today };
       if (!G.hintUsed && (!dl.best || sc < dl.best)) dl.best = sc; sv('og.daily', dl);
       show('今日一題完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 折・' + Math.round(sec) + ' 秒（最少 ' + G.par + ' 折）' + (G.hintUsed ? '\n用了提示，這次不上榜' : ''), '回選單', menu);
-      if (window.PGBoard) try { PGBoard.submit('origami', !G.hintUsed && OG.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
+      if (window.PGBoard) try { PGBoard.submitDaily('origami', !G.hintUsed && OG.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
     } else {
       const i = G.idx, old = prog.best[i];
       if (!old || s > old.s || (s === old.s && n < old.n)) prog.best[i] = { s, n }; sv('og.prog', prog);
@@ -258,9 +276,10 @@
   }
   requestAnimationFrame(draw);
 
-  $('#undo').onclick = undo; $('#reset').onclick = reset; $('#back').onclick = menu; $('#hint').onclick = hint;
+  $('#undo').onclick = undo; $('#reset').onclick = reset; $('#back').onclick = () => { if (RU) RU.over = true; menu() };
+  $('#rushBtn').onclick = startRush; $('#hint').onclick = hint;
   $('#dailyBtn').onclick = () => start('daily');
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('origami') };
-  window.__og = { start, doFold, undo, hint, get G() { return G } };
+  window.__og = { start, startRush, skip, doFold, undo, hint, get G() { return G }, get RU() { return RU } };
   menu();
 })();

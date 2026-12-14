@@ -44,4 +44,21 @@ for (let k = 0; k < 20; k++) {
   assert.equal(OG.solve(p, tk, null, a.par, 2e6).n, a.par, d); seen.add(a.f.join());
 }
 assert(seen.size >= 19);
+// 限時連解：連生 24 題（涵蓋最高難度），每題 BFS 驗證 par＝最少折數、解可重播；難度往上
+{ let prev = 0;
+  for (let k = 0; k < 24; k++) {
+    const l = OG.rush(99, k), p = OG.parse(l), tk = OG.vkey(OG.target(l)), t = OG.rushTier(k);
+    assert(t >= prev, '連解難度不能往下'); prev = t;
+    const r = OG.solve(p, tk, null, l.par, 2e6); assert.equal(r.n, l.par, '連解第' + k + '題 par');
+    assert.equal(OG.vkey(OG.view(p, OG.apply(p, l.sol))), tk, '連解第' + k + '題 解重播');
+    if (l.par > 1) assert.equal(OG.solve(p, tk, null, l.par - 1, 2e6).n, -1);
+  }
+  assert.equal(OG.rushTier(100), OG.RUSH.length - 1); assert(OG.rush(99, 30).par === 5);
+  assert.deepEqual(OG.rush(5, 3), OG.rush(5, 3)); assert(OG.RUSH_SEC >= 180 && OG.SKIP_SEC > 0);
+}
+// 送分：連解送主榜（題數）、每日題送 submitDaily
+{ const app = (await import('node:fs')).readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert(/PGBoard\.submit\('origami', n > 0 \? n : null/.test(app), '連解結算要 submit(origami, 題數)');
+  assert(/PGBoard\.submitDaily\('origami', /.test(app), '每日題要 submitDaily');
+  assert.equal((app.match(/PGBoard\.submit\(/g) || []).length, 1, '主榜只該連解一處送分'); }
 console.log('origami ok');

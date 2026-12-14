@@ -17,23 +17,37 @@
       b.onclick = () => start(i); g.appendChild(b);
     }
     const day = DL.twDate();
+    const rb = load('dl.rush', 0); $('#rbest').textContent = rb ? `連解最佳 ${rb} 題` : '';
     $('#dbest').textContent = dd.day === day ? `今日最佳 ${dd.n} 筆・墨水 ${dd.ink}` : '今天還沒挑戰';
   }
   $('#dailyBtn').onclick = () => start('d');
+  let rush = null;
+  $('#rushBtn').onclick = () => { rush = { n: 0, left: DL.RUSH_T, seen: new Set() }; start('r') };
+  $('#skip').onclick = () => { if (!rush || mode === 'menu' || mode === 'over') return; rush.left -= DL.RUSH_SKIP; tip('跳過 -' + DL.RUSH_SKIP + ' 秒'); if (rush.left <= 0) rushEnd(); else start('r') };
+  function rushEnd() {
+    mode = 'over'; S = null; rush.left = 0; const n = rush.n, best = load('dl.rush', 0); if (n > best) save('dl.rush', n);
+    $('#msg').hidden = false; $('#board').innerHTML = ''; $('#mt').textContent = '時間到！解出 ' + n + ' 題';
+    $('#mst').textContent = ''; $('#mp').textContent = n > best && n ? '新紀錄！' : best ? `最佳 ${best} 題` : '';
+    $('#mnext').hidden = false; $('#mnext').textContent = '回選單'; $('#mretry').textContent = '再挑戰一次';
+    if (window.PGBoard) try { PGBoard.submit('drawline', DL.validRush(n) ? n : null, $('#board')) } catch (e) { }
+    window.__dlRush = n;
+  }
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('drawline') };
-  $('#back').onclick = title;
+  $('#back').onclick = () => { rush = null; title() };
 
   function start(which) {
-    cur = which; L = which === 'd' ? DL.daily(DL.twDate()) : DL.level(which);
+    if (which !== 'r') rush = null;
+    cur = which; L = which === 'r' ? DL.rush(rush.n, (Math.random() * 4294967296) >>> 0, rush.seen) : which === 'd' ? DL.daily(DL.twDate()) : DL.level(which);
+    $('#skip').hidden = !rush;
     strokes = []; S = null; mode = 'draw'; $('#msg').hidden = true;
     $('#title').hidden = true; $('#game').hidden = false;
-    $('#lname').textContent = which === 'd' ? '今日一關 ' + DL.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
+    $('#lname').textContent = which === 'r' ? `連解第 ${rush.n + 1} 題` : which === 'd' ? '今日一關 ' + DL.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
     fit(); hud();
     tip(which === 0 ? '在紙上畫線，再按 ▶ 放球' : which === 'd' ? '筆數越少排名越前面' : '');
   }
   function hud() {
     const n = strokes.length, used = DL.inkOf(strokes);
-    $('#lstat').textContent = `${n} 筆・三星 ≤${L.par} 筆`;
+    $('#lstat').textContent = rush ? `剩 ${Math.max(0, Math.ceil(rush.left))} 秒・${n} 筆` : `${n} 筆・三星 ≤${L.par} 筆`;
     $('#ink').style.width = Math.max(0, 100 - used / L.ink * 100) + '%';
     $('#go').textContent = mode === 'run' ? '■ 停' : '▶ 放球';
     $('#undo').disabled = $('#clr').disabled = mode === 'run';
@@ -85,6 +99,7 @@
       $('#mt').textContent = S.why || '沒進'; $('#mst').textContent = ''; $('#mp').textContent = '線會保留，改一改再試';
       $('#mnext').hidden = true; $('#mretry').textContent = '改線再試'; return;
     }
+    if (cur === 'r') { rush.n++; tip('過了！第 ' + rush.n + ' 題'); m.hidden = true; start('r'); return }
     const st = DL.stars(L, n); $('#mst').textContent = '★'.repeat(st) + '☆'.repeat(3 - st); $('#mretry').textContent = '再畫一次（挑戰更少筆）';
     $('#mnext').hidden = false;
     if (cur === 'd') {
@@ -92,7 +107,7 @@
       if (dd.day !== day || sc < DL.score(dd.n, dd.ink)) dd = { day, n, ink }; save('dl.daily', dd);
       $('#mt').textContent = '今日一關過了！'; $('#mp').textContent = `${n} 筆・墨水 ${ink}（今日最佳 ${dd.n} 筆）`;
       $('#mnext').textContent = '回選單';
-      if (window.PGBoard) try { PGBoard.submit('drawline', DL.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
+      if (window.PGBoard) try { PGBoard.submitDaily('drawline', DL.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
     } else {
       const r = prog.best[cur]; if (!r || n < r.n || (n === r.n && ink < r.ink)) prog.best[cur] = { n, ink, st: Math.max(st, r ? r.st : 0) };
       prog.open = Math.max(prog.open, Math.min(N, cur + 2)); save('dl.prog', prog);
@@ -100,8 +115,8 @@
       $('#mnext').textContent = cur + 1 < N ? '下一關' : '全破！回選單';
     }
   }
-  $('#mnext').onclick = () => { if (cur === 'd' || cur + 1 >= N) title(); else start(cur + 1) };
-  $('#mretry').onclick = () => { $('#msg').hidden = true; mode = 'draw'; S = null; hud() };
+  $('#mnext').onclick = () => { if (mode === 'over') { rush = null; title(); return } if (cur === 'd' || cur + 1 >= N) title(); else start(cur + 1) };
+  $('#mretry').onclick = () => { if (mode === 'over') { $('#rushBtn').click(); return } $('#msg').hidden = true; mode = 'draw'; S = null; hud() };
 
   // ---- 畫面 ----
   function paper() {
@@ -156,9 +171,10 @@
     requestAnimationFrame(loop);
     if (mode === 'menu') return;
     const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
+    if (rush && mode !== 'over') { const s0 = Math.ceil(rush.left); rush.left -= dt; if (rush.left <= 0) { rushEnd(); return } if (Math.ceil(rush.left) !== s0) hud() }
     if (mode === 'run' && S) { acc += dt; while (acc >= DL.DT && !S.done) { DL.step(S); acc -= DL.DT } if (S.done) finish() }
     draw();
   }
   title(); requestAnimationFrame(loop);
-  window.__dl = { get S() { return S }, get L() { return L }, get strokes() { return strokes }, set strokes(v) { strokes = v; hud() }, start, go: () => $('#go').click() };
+  window.__dl = { get rush() { return rush }, get S() { return S }, get L() { return L }, get strokes() { return strokes }, set strokes(v) { strokes = v; hud() }, start, go: () => $('#go').click() };
 })();

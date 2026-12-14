@@ -13,5 +13,7 @@
 - 同音：開局可切換；今日挑戰只算同字。
 - 限時 15 秒，每接 5 個少 1 秒，最少 7 秒。時間到或認輸就結束。
 - AI：前幾回合放水，越後面越常挑「接完後你可接的詞最少」的詞；AI 接不出就換新詞繼續。
-- 每日：`hashStr('wc'+日期)` 當種子，起始詞與 AI 選擇都固定。排行榜 pg-board `wordchain`，分數＝玩家接的個數（0–999，越多越好）。
+- **限時連解（首頁主按鈕，主榜）**：總時間 3 分鐘（`SPRINT_TIME`），每題給一個起始詞（`sprintWord(rnd,n,used)`），接上一個＝1 分換下一題；跳過扣 15 秒（`SPRINT_SKIP`），點錯選項扣 3 秒。難度：每 6 題升一層，尾字可接詞數 ≥8 → 4–7 → 2–3 → 1，且保證至少 1 個沒用過的詞可接。只算同字。結算 `PGBoard.submit('wordchain', 題數)`（0 題送 null）。localStorage `wc.sprint`。
+- 排行榜：主榜 `wordchain`＝限時連解題數；小榜 `wordchain_d`＝今日挑戰接的個數（`submitDaily`）。
+- 每日：`hashStr('wc'+日期)` 當種子，起始詞與 AI 選擇都固定。每日分數＝玩家接的個數（0–999，越多越好）→ `wordchain_d`。
 - localStorage：`wc.daily`（今日最佳）、`wc.homo`。

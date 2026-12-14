@@ -124,6 +124,47 @@
   }
   function level(i) { return full(LEVELS[i], 1000 + i * 77) }
   function daily(day) { return full(DAILY, hashStr('tm' + day)) }
+// 機器人：沿最短路（先踩開關）實際滾，連解生成用它驗證真的滾得到
+  function autoplay(L, maxT = 240) {
+  const S = newState(L), dt = 1 / 120;
+  const pathFor = () => { const save = L.door; const p = bfsPath(L); return p };
+  // 路線：門的關卡先去踩開關
+  let route = [];
+  const toTile = (from, goal) => { const sx = L.sx, sy = L.sy; L.sx = from[0]; L.sy = from[1]; const gg = L.g[goal[1]][goal[0]]; const old = findAll(L, 'G')[0]; L.g[old[1]][old[0]] = '.'; const keep = L.g[goal[1]][goal[0]]; L.g[goal[1]][goal[0]] = 'G'; const p = bfsPath(L); L.g[goal[1]][goal[0]] = keep; L.g[old[1]][old[0]] = 'G'; L.sx = sx; L.sy = sy; return p };
+  let at = [L.sx, L.sy];
+  const sws = Object.entries(L.sw).sort((a, b) => a[1] - b[1]).map(([k]) => k.split(',').map(Number));
+  for (const s of sws) { const p = toTile(at, s); route.push(...p.slice(route.length ? 1 : 0)); at = s }
+  const gp = toTile(at, [L.gx, L.gy]); route.push(...gp.slice(route.length ? 1 : 0));
+  let i = 1;
+  while (S.t < maxT && !S.done) {
+    if (S.ev.includes('fall')) i = 1;
+    const tx = Math.floor(S.x), ty = Math.floor(S.y);
+    // 前進到下一點
+    while (i < route.length - 1 && route[i][0] === tx && route[i][1] === ty && Math.hypot(S.x - tx - .5, S.y - ty - .5) < .35) i++;
+    let [gx, gy] = route[i]; gx += .5; gy += .5;
+    const c = L.g[route[i][1]][route[i][0]], here = L.g[ty][tx];
+    let ax, ay;
+    const plat = c === '~' || here === '~' ? L.plats.find(p => p.tr.some(([x, y]) => (x === route[i][0] && y === route[i][1]) || (x === tx && y === ty))) : null;
+    if (plat) {
+      const q = platPos(plat, S.t);
+      if (here !== '~') { // 等平台靠過來
+        if (Math.hypot(q.x - gx, q.y - gy) > .15) { gx = tx + .5; gy = ty + .5 }
+      } else if (c === '~') { // 在平台上：跟著平台，平台到下一格才走
+        if (Math.hypot(q.x - gx, q.y - gy) > .15) { gx = q.x; gy = q.y }
+      } else if (Math.hypot(q.x - S.x, q.y - S.y) > .1 && Math.hypot(q.x - gx, q.y - gy) > 1.05) { gx = q.x; gy = q.y }
+    }
+    ax = Math.max(-1, Math.min(1, (gx - S.x) * 2.2 - S.vx * .5)); ay = Math.max(-1, Math.min(1, (gy - S.y) * 2.2 - S.vy * .5));
+    step(S, ax, ay, dt);
+  }
+  return S;
+}
+  // 限時連解：第 n 題（0 起）用第 min(11,n) 關的設定、隨機種子；走不到終點、或機器人實滾 120 秒內滾不到，就換種子重生
+  const RUSH_T = 240, RUSH_SKIP = 20;
+  function rushOpt(n) { return LEVELS[Math.min(11, n)] }
+  function rush(n, seed) {
+    for (let k = 0; ; k++) { const L = full(rushOpt(n), (seed + k * 104729) >>> 0); if (solve(L).goal && autoplay(full(rushOpt(n), (seed + k * 104729) >>> 0), 120).done) { L.name = '第 ' + (n + 1) + ' 題・' + rushOpt(n).n; return L } }
+  }
+  function validRush(n) { return Number.isInteger(n) && n >= 1 && n <= 200 }
 
   // ---- 物理（單位：格） ----
   const BR = .3, MAXV = 13, GRAV = 22;
@@ -187,6 +228,6 @@
   }
   function findAll(L, ch) { const a = []; L.g.forEach((r, y) => r.forEach((c, x) => c === ch && a.push([x, y]))); return a }
   function validScore(ms) { return Number.isInteger(ms) && ms >= 2000 && ms <= 900000 }
-  const API = { LEVELS, DAILY, rng, hashStr, twDate, gen, level, daily, solve, bfsPath, newState, step, platPos, findAll, validScore, BR };
+  const API = { LEVELS, DAILY, rng, hashStr, twDate, gen, level, daily, solve, bfsPath, newState, step, platPos, findAll, validScore, BR, RUSH_T, RUSH_SKIP, rushOpt, rush, validRush, autoplay };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TM = API;
 })(this);

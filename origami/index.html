@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="折紙解謎">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="沿著格線把彩色紙折成目標圖形：外形要對，朝上的顏色也要對；翻過去的那半會露出背面。36 關最少折數三星＋每日一題比折數和用時。">
+<meta name="description" content="沿著格線把彩色紙折成目標圖形：外形要對，朝上的顏色也要對；翻過去的那半會露出背面。限時連解、36 關最少折數三星、每日一題比折數和用時。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#1f2a3d;--gold:#ffd166;--acc:#6fe0d2}
@@ -61,14 +61,17 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c9
   <h1>折紙解謎</h1>
   <p>沿著格線折，折成目標的樣子</p>
   <div class="box">
-    <button class="btn main" id="dailyBtn">今日一題</button>
+    <button class="btn main" id="rushBtn">⏱ 限時連解（5 分鐘）</button>
+    <p id="rbest"></p>
+    <button class="btn" id="dailyBtn">今日一題</button>
     <p id="dbest"></p>
     <div id="lvls"></div>
-    <button class="btn" id="rank">今日排行榜</button>
+    <button class="btn" id="rank">排行榜</button>
     <div class="rule">
       <b>玩法</b>：在紙上<b>從要翻的那半拖到想放的位置</b>，摺痕就在中間；或先<b>點一條格線</b>，再點要翻過去的那半。<br>
       翻過去的那半會<b>鏡射</b>，而且<b>露出背面的顏色</b>，疊在另一半上面。<br>
       折到<b>外形</b>和<b>朝上的顏色</b>都跟目標一樣就過關。用<b>最少折數</b>拿三星；用提示只拿一星。<br>
+      <b>限時連解</b>：5 分鐘內解出幾題就是分數，越解越難；跳過扣 20 秒，不能用提示。<br>
       今日一題比折數，同折數比秒數；用了提示就不上榜。
     </div>
   </div>
@@ -91,9 +94,9 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c9
   <button class="btn" id="mretry">再玩一次</button>
 </div>
 <script src="levels.js"></script>
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

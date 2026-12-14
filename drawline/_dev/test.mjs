@@ -25,3 +25,23 @@ assert.notEqual(JSON.stringify(D.daily('2026-12-13')), JSON.stringify(D.daily('2
 { const S = D.run(D.expand({ b: [[180, 100]], w: [[100, 200, 260, 200]], c: [[10, 560, 70, 48]], ink: 100, par: 1 }), [], 3); assert(Math.abs(S.balls[0].y - 185) < 3, '平台') }
 { const S = D.run(D.expand({ b: [[180, 100]], w: [], h: [[100, 300, 260, 300]], c: [[10, 560, 70, 48]], ink: 100, par: 1 }), []); assert.equal(S.why, '碰到尖刺') }
 console.log('drawline ok');
+// 限時連解：題庫每題（原版＋左右鏡像）都用參考解實際跑過；生成器涵蓋各難度帶；送分
+{
+  const solOf = (k, i) => k === 'l' ? sol.levels[i] : sol.daily[i];
+  for (const [k, i, o] of D.rushPool()) {
+    check(D.expand(D.mirror(o)), solOf(k, i).map(s => s.map(p => [D.W - p[0], p[1]])), '鏡像 ' + k + i);
+  }
+  const seen = new Set(); let maxT = 0;
+  for (let n = 0; n < 40; n++) {
+    const L = D.rush(n, n * 7919 + 1, seen), [, k, i, m] = L.key.match(/^([ld])(\d+)(m?)$/);
+    const ss = solOf(k, +i).map(s => s.map(p => m ? [D.W - p[0], p[1]] : p));
+    check(L, ss, '連解第' + n + '題'); maxT = Math.max(maxT, L.tier || 0);
+  }
+  assert.equal(maxT, 4, '要出到最高難度');
+  assert(D.validRush(1) && D.validRush(200) && !D.validRush(0));
+  const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert(/PGBoard\.submit\('drawline', DL\.validRush\(n\)/.test(app), '連解要送主榜');
+  assert(/PGBoard\.submitDaily\('drawline', DL\.validScore/.test(app), '每日要送 submitDaily');
+  assert(!/PGBoard\.submit\('drawline', DL\.validScore/.test(app));
+  console.log('drawline rush ok');
+}

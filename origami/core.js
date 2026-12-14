@@ -179,10 +179,28 @@
     const h = hashStr('origami' + date), o = DAILY[h % DAILY.length];
     for (let k = 0; ; k++) { const lv = genLevel(h + k * 7919, o, 60); if (lv) return lv }
   }
+  // 限時連解：難度隨已解題數往上（紙變大、折數變多、加誘答）；genLevel 內 BFS 驗證最少折數＝n，保證有解
+  const RUSH_SEC = 300, SKIP_SEC = 20;
+  const RUSH = [
+    { w: [2, 3], h: [2, 3], n: 1, colors: 2, back: ['w'], kinds: ['stripe', 'quad'] },
+    { w: [2, 3], h: [2, 3], n: 2, colors: 2, back: ['w', 'p'], kinds: ['stripe', 'quad'] },
+    { w: [3, 4], h: [2, 3], n: 2, colors: 2, back: ['p', 'k', 'w'], kinds: ['stripe', 'quad', 'check'], decoy: 1 },
+    { w: [3, 4], h: [3, 4], n: 3, colors: 3, back: ['w', 'p'], spots: 1, decoy: 1 },
+    { w: [4, 4], h: [3, 4], n: 3, colors: 2, backPattern: 'stripe', decoy: 1 },
+    { w: [4, 5], h: [4, 5], n: 4, colors: 3, holes: 1, back: ['w', 'k'], decoy: 1 },
+    { w: [4, 5], h: [4, 5], n: 4, colors: 4, back: ['w', 'p', 'k'], spots: 2, decoy: 1 },
+    { w: [4, 5], h: [4, 4], n: 5, colors: 3, back: ['w', 'p'], kinds: ['check', 'diag', 'quad'], spots: 1 },
+  ];
+  const STEP = [1, 3, 5, 7, 9, 12, 15]; // 解到第幾題升下一段
+  const rushTier = solved => { let t = 0; while (t < STEP.length && solved >= STEP[t]) t++; return t };
+  function rush(seed, k, solved) {
+    const o = RUSH[rushTier(solved == null ? k : solved)], h = hashStr('origami-rush' + seed + '-' + k);
+    for (let t = 0; ; t++) { const lv = genLevel(h + t * 7919, o, 60); if (lv) return lv }
+  }
   const stars = (par, n, hint) => hint ? 1 : n <= par ? 3 : n <= par + 2 ? 2 : 1;
   // 每日分數：折數×1000＋秒數（秒數最多 999）
   const score = (n, sec) => n * 1000 + Math.min(999, Math.max(0, Math.round(sec)));
   const validScore = s => Number.isInteger(s) && s >= 1000 && s <= 30999;
-  const api = { parse, moves, fold, foldInfo, key, view, vkey, skey, apply, solve, decoys, target, color, rng, hashStr, makePaper, genLevel, enc, dec, daily, DAILY, twDate, stars, score, validScore };
+  const api = { parse, moves, fold, foldInfo, key, view, vkey, skey, apply, solve, decoys, target, color, rng, hashStr, makePaper, genLevel, enc, dec, daily, DAILY, twDate, rush, rushTier, RUSH, RUSH_SEC, SKIP_SEC, stars, score, validScore };
   if (typeof module !== 'undefined') module.exports = api; else root.OG = api;
 })(typeof self !== 'undefined' ? self : this);

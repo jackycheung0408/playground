@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="數獨變體">
-<meta name="description" content="一般、殺手（籠子加總）、箭頭數獨，程式出題保證唯一解；筆記、悔棋、每日一題比秒數。">
+<meta name="description" content="一般、殺手（籠子加總）、箭頭數獨，程式出題保證唯一解；筆記、悔棋；限時連解比題數、每日一題比秒數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{--bg:#f6f1e7;--ink:#24303f;--line:#24303f;--thin:#b9b2a3;--acc:#3a6ed8;--giv:#24303f;--usr:#2f5fc4;--sel:#cfe0ff;--hl:#e9e2d2;--same:#b7cdf7;--bad:#d9413a;--cell:#fffdf8}
@@ -65,10 +65,15 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="top"><a class="home" href="../">← Playground</a></div>
   <h1>數獨變體</h1>
   <p>每題由程式產生，保證唯一解</p>
+  <div class="card" id="runCard">
+    <h2>限時連解 <small>10 分鐘</small></h2>
+    <small id="runInfo">時間內解出幾題＝分數，越解越難；跳過扣 60 秒</small>
+    <button class="b main" id="runBtn">開始限時連解</button>
+  </div>
   <div class="card" id="dailyCard">
     <h2>今日一題 <small id="dailyName"></small></h2>
     <small id="dailyInfo">全球比秒數，每天換一種變體</small>
-    <button class="b main" id="dailyBtn">開始今日一題</button>
+    <button class="b" id="dailyBtn">開始今日一題</button>
   </div>
   <div class="card" id="contCard" hidden><button class="b" id="contBtn">繼續上一局</button></div>
   <div class="card"><h2>一般數獨</h2><small>每行、每列、每宮 1–9 各一次</small><div class="row" data-v="classic"></div></div>
@@ -78,6 +83,7 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </section>
 <section id="game" class="scr" hidden>
   <div class="top"><button id="back">← 選單</button><span class="sp" id="gname"></span><span id="timer">0:00</span></div>
+  <div class="top" id="runBar" hidden><span id="runCnt"></span><span class="sp"></span><button class="b" style="flex:none;padding:6px 12px" id="skipBtn">跳過（−60 秒）</button></div>
   <div id="board"><div id="grid"></div><svg id="ov" viewBox="0 0 9 9"></svg></div>
   <p class="rule" id="rule"></p>
   <div id="tools">
@@ -86,10 +92,10 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div id="pad"></div>
 </section>
 <div id="busy" hidden><div>出題中…</div></div>
-<div id="win" hidden><div class="card"><h2>完成！</h2><div id="winInfo"></div><div id="winBoard"></div><button class="b main" id="winBtn">回選單</button></div></div>
-<script src="core.js"></script>
+<div id="win" hidden><div class="card"><h2 id="winTitle">完成！</h2><div id="winInfo"></div><div id="winBoard"></div><button class="b main" id="winBtn">回選單</button></div></div>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>

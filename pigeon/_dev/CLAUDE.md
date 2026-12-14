@@ -8,5 +8,7 @@
 - 測試：`node pigeon/_dev/test.mjs`（12 關＋120 天每日題照參考解必過）。
 
 ## 玩法（使用者 2026-12-13 定：回合制、每日題飼料越少越好）
+- **限時連解（首頁主按鈕，主榜）**：5 分鐘（`SPRINT_TIME`），`sprint(n,seed)` 隨機出題：倒推步數 4+n（上限 20），圖形每 4 題換更大一組；生成後 `verify` 照參考解模擬，失敗重生。飼料用完可上一步／重來／跳過（扣 20 秒）。結算 `PGBoard.submit('pigeon', 題數)`（0 題送 null）。localStorage `pigeon.sprint`。
+- 排行榜：主榜 `pigeon`＝連解題數（越多越好）；小榜 `pigeon_d`＝原每日一題飼料數（越低越好，`submitDaily`）。
 - 飼料上限＝參考解＋2（每日＋3）。localStorage `pigeon.lv`（已破關數）、`pigeon.d.<日期>`。
-- 排行榜：pg-board `pigeon`，1~60，越低越好；失敗送 null。
+- 每日題（小榜 `pigeon_d`）：1~60，越低越好；失敗送 null。

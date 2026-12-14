@@ -23,41 +23,20 @@ assert.notDeepEqual(T.daily('2026-12-13').g, T.daily('2026-12-14').g);
 { const L = { g: ['#######', '#SKD.G#', '#######'].map(r => [...r]), W: 7, H: 3, sx: 1, sy: 1, plats: [], door: { '3,1': 0 }, sw: { '2,1': 0 } };
   const S = T.newState(L); for (let i = 0; i < 600 && !S.done; i++) T.step(S, 1, 0, 1 / 120); assert(S.done, '開關門') }
 // 機器人沿最短路滾，每關都要能過（含等平台）
-function bot(L, maxT = 240) {
-  const S = T.newState(L), dt = 1 / 120;
-  const pathFor = () => { const save = L.door; const p = T.bfsPath(L); return p };
-  // 路線：門的關卡先去踩開關
-  let route = [];
-  const toTile = (from, goal) => { const sx = L.sx, sy = L.sy; L.sx = from[0]; L.sy = from[1]; const gg = L.g[goal[1]][goal[0]]; const old = T.findAll(L, 'G')[0]; L.g[old[1]][old[0]] = '.'; const keep = L.g[goal[1]][goal[0]]; L.g[goal[1]][goal[0]] = 'G'; const p = T.bfsPath(L); L.g[goal[1]][goal[0]] = keep; L.g[old[1]][old[0]] = 'G'; L.sx = sx; L.sy = sy; return p };
-  let at = [L.sx, L.sy];
-  const sws = Object.entries(L.sw).sort((a, b) => a[1] - b[1]).map(([k]) => k.split(',').map(Number));
-  for (const s of sws) { const p = toTile(at, s); route.push(...p.slice(route.length ? 1 : 0)); at = s }
-  const gp = toTile(at, [L.gx, L.gy]); route.push(...gp.slice(route.length ? 1 : 0));
-  let i = 1;
-  while (S.t < maxT && !S.done) {
-    if (S.ev.includes('fall')) i = 1;
-    const tx = Math.floor(S.x), ty = Math.floor(S.y);
-    // 前進到下一點
-    while (i < route.length - 1 && route[i][0] === tx && route[i][1] === ty && Math.hypot(S.x - tx - .5, S.y - ty - .5) < .35) i++;
-    let [gx, gy] = route[i]; gx += .5; gy += .5;
-    const c = L.g[route[i][1]][route[i][0]], here = L.g[ty][tx];
-    let ax, ay;
-    const plat = c === '~' || here === '~' ? L.plats.find(p => p.tr.some(([x, y]) => (x === route[i][0] && y === route[i][1]) || (x === tx && y === ty))) : null;
-    if (plat) {
-      const q = T.platPos(plat, S.t);
-      if (here !== '~') { // 等平台靠過來
-        if (Math.hypot(q.x - gx, q.y - gy) > .15) { gx = tx + .5; gy = ty + .5 }
-      } else if (c === '~') { // 在平台上：跟著平台，平台到下一格才走
-        if (Math.hypot(q.x - gx, q.y - gy) > .15) { gx = q.x; gy = q.y }
-      } else if (Math.hypot(q.x - S.x, q.y - S.y) > .1 && Math.hypot(q.x - gx, q.y - gy) > 1.05) { gx = q.x; gy = q.y }
-    }
-    ax = Math.max(-1, Math.min(1, (gx - S.x) * 2.2 - S.vx * .5)); ay = Math.max(-1, Math.min(1, (gy - S.y) * 2.2 - S.vy * .5));
-    T.step(S, ax, ay, dt);
-  }
-  return S;
-}
+const bot = T.autoplay;
 for (let i = 0; i < 12; i++) { const S = bot(T.level(i)); assert(S.done, `機器人過不了第 ${i + 1} 關 t=${S.t.toFixed(1)} falls=${S.falls}`); console.log('lv', i + 1, S.t.toFixed(1) + 's', 'falls', S.falls) }
 { const S = bot(T.daily('2026-12-13')); assert(S.done, 'daily'); console.log('daily', S.t.toFixed(1)) }
 assert(T.validScore(2000) && T.validScore(900000) && !T.validScore(1999) && !T.validScore(12.5));
 assert.equal(T.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14');
 console.log('tiltmaze OK');
+// 限時連解：生成器連生（涵蓋最高難度）每題都可解，機器人實滾幾題
+{
+  for (let n = 0; n < 40; n++) for (let r = 0; r < 3; r++) { const L = T.rush(n, (n * 9973 + r * 31337 + 7) >>> 0); assert(T.solve(L).goal, 'rush 無解 ' + n); assert.equal(L.plats.length, T.rushOpt(n).plats || 0) }
+  for (const n of [0, 3, 6, 9, 11, 15, 30]) for (let r = 0; r < 3; r++) { const L = T.rush(n, 4242 + n * 17 + r); assert(bot(L).done, '連解第 ' + n + ' 題機器人滾不完') }
+  assert(T.validRush(1) && T.validRush(200) && !T.validRush(0) && !T.validRush(1.5));
+  const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert(/PGBoard\.submit\('tiltmaze', TM\.validRush\(n\)/.test(app), '連解要送主榜');
+  assert(/PGBoard\.submitDaily\('tiltmaze', TM\.validScore/.test(app), '每日要送 submitDaily');
+  assert(!/PGBoard\.submit\('tiltmaze', TM\.validScore/.test(app));
+  console.log('rush OK');
+}
