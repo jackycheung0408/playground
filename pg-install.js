@@ -13,9 +13,9 @@ var inapp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|Threads/i.
 var line=/Line\//i.test(ua);
 var iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua);
 // 從桌面圖示開過（或安裝成功、或按過「我已經加了」）→ 永遠不再提醒
-if(standalone()){set(I,'1');return}
-if(!(ios||android)||get(I))return;
-if(Date.now()-(+get(K)||0)<14*DAY)return;
+var sa=standalone();if(sa)set(I,'1');
+// 自動提醒：只在手機、沒安裝、沒按過「之後再說」；首頁頁尾的「加到桌面」按鈕用 PGInstall.show() 強制打開
+var auto=!sa&&(ios||android)&&!get(I)&&Date.now()-(+get(K)||0)>=14*DAY;
 function name(){var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');return (m&&m.content)||(document.title||'Playground').split(/[｜|]/)[0].trim()}
 function css(){var s=document.createElement('style');s.textContent=
 '#pgi{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;max-width:420px;margin:0 auto;background:#221f33;color:#eee;border:2px solid #ffd36b;border-radius:16px;padding:14px 14px 10px;font:15px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;box-shadow:0 8px 30px #0008;text-align:left}'+
@@ -27,8 +27,8 @@ document.head.appendChild(s)}
 function snooze(){set(K,String(Date.now()));hide()}
 function done(){set(I,'1');hide()}
 function hide(){var b=document.getElementById('pgi');if(b)b.remove()}
-function show(){
- if(document.getElementById('pgi')||standalone()||get(I))return;
+function show(force){
+ if(document.getElementById('pgi')||standalone()||(force!==true&&get(I)))return;
  var n=name(),body,btn='';
  if(inapp){
   var ext=location.href+(location.search?'&':'?')+'openExternalBrowser=1';
@@ -57,6 +57,6 @@ addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(do
 addEventListener('appinstalled',done);
 // 先讓玩家看一下畫面再出現；首頁 4 秒，遊戲頁 20 秒（避免一進來就擋到操作）
 var home=/^\/(index\.html)?$/.test(location.pathname);
-setTimeout(show,home?4000:20000);
-window.PGInstall={show:show};
+if(auto)setTimeout(show,home?4000:20000);
+window.PGInstall={show:function(){show(true)},can:!sa&&(ios||android)};
 })();
