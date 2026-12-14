@@ -70,7 +70,8 @@
     parkour: { n: '屋頂跑酷', f: s => s.toLocaleString() + ' 公尺', what: '今日地圖（跑越遠越好）' },
     tiaoqi: { n: '跳棋', f: s => s + ' 手', what: '2 人局打贏困難 AI 的手數（越少越好）' },
     origami: { n: '折紙解謎', f: s => Math.floor(s / 1000) + ' 折・' + (s % 1000) + ' 秒', what: '今日一題（折數越少越好，同折數比秒數）' },
-    wordblock: { n: '拼字方塊', f: pts, what: '今日字序（得分越高越好）' }
+    wordblock: { n: '拼字方塊', f: pts, what: '今日字序（得分越高越好）' },
+    dungeonlord: { n: '魔王城經營', f: pts, what: '最佳一局（越高越好）' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {

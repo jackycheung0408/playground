@@ -75,4 +75,5 @@ echo "$changed" | grep -q '^wordchain/' && { node wordchain/_dev/test.mjs || fai
 echo "$changed" | grep -q '^wordblock/' && { node wordblock/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -qE '^(pg\.js|account\.html|privacy\.html|terms\.html|index\.html|_dev/|town/(privacy|terms)\.html)' && { node _dev/tests/pg.test.mjs || fail=1; }
 echo "$changed" | grep -q '^origami/' && { node origami/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^dungeonlord/' && { node dungeonlord/_dev/test.mjs || fail=1; }
 exit $fail

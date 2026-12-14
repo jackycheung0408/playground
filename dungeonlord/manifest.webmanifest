@@ -1,0 +1,17 @@
+{
+  "name": "魔王城經營",
+  "short_name": "魔王城",
+  "description": "反向塔防：當魔王擺陷阱、怪物、房間，擋住會選路會拆陷阱的勇者小隊。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16121c",
+  "theme_color": "#16121c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1476,5 +1476,24 @@
   ],
   "daily": "今天同一張紙",
   "image": "covers/origami.webp"
+ },
+ {
+  "id": "dungeonlord",
+  "name": "魔王城經營",
+  "line": "當魔王擺陷阱擋勇者",
+  "code": "LORD",
+  "tag": "反向塔防 · Roguelike · 經營",
+  "cat": "小遊戲",
+  "color": "dungeonlord",
+  "href": "dungeonlord/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "你是魔王：在地城走道擺陷阱和怪物、在牆裡蓋寶庫祭壇兵營，擋住一波波勇者小隊。勇者會看路線危險度選路，盜賊走前面拆陷阱、被寶庫引誘，法師遠程轟怪、牧師補血；沒被看穿的陷阱第一下 ×1.5。開戰中放落石、咆哮、召喚骷髏。每波用掠奪的金幣升級、三選一遺物，城破就結束。",
+  "chips": [
+   "塔防",
+   "Roguelike",
+   "策略"
+  ],
+  "image": "covers/dungeonlord.webp"
  }
 ]

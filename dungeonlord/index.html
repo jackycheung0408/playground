@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>魔王城經營</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#16121c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="魔王城">
+<meta name="description" content="反向塔防：你是魔王，在地城擺陷阱、怪物、房間，擋住一波波會選路、會拆陷阱的勇者小隊；每波用掠奪的金幣升級、挑遺物，城破就結束。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{--bg:#16121c;--panel:#231c2e;--line:#3b3049;--ink:#f1ecf7;--dim:#a397b5;--acc:#e8503a;--gold:#f2c14e;--cell:#2c2438}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+a.home,.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
+.scr{position:fixed;inset:0;overflow:auto;touch-action:pan-y;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+#menu h1{margin:10px 0 0;font-size:32px;letter-spacing:4px}
+#menu .logo{font-size:56px;line-height:1;margin-top:8px}
+#menu p{margin:0;color:var(--dim);text-align:center;max-width:380px}
+.card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0;font-size:17px}
+.card ul{margin:0;padding-left:18px;color:var(--dim);font-size:13px;display:flex;flex-direction:column;gap:3px}
+.card ul b{color:var(--ink)}
+.b{flex:1;padding:11px 6px;border-radius:12px;background:var(--cell);font-weight:700}
+.b.main{background:var(--acc);color:#fff}
+#game{padding-left:6px;padding-right:6px;gap:5px;overflow:hidden;touch-action:none}
+.top{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.top .sp{flex:1}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.stat.hp{color:#ff8a8a}.stat.gd{color:var(--gold)}
+#info{width:100%;max-width:460px;font-size:13px;color:var(--dim);min-height:20px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}
+#info b{color:var(--ink)}
+#cv{flex:none;border-radius:12px;touch-action:none;display:block}
+#dock{width:100%;max-width:460px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;padding:6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--cell);border-color:var(--gold);color:var(--gold)}
+#shop{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#shop button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.2}
+#shop button .e{font-size:22px;line-height:1.1}
+#shop button.on{border-color:var(--gold);background:#3a2f22}
+#shop button:disabled{opacity:.35}
+#shop button.lock{opacity:.35}
+#tip{font-size:12px;color:var(--dim);min-height:34px;text-align:center}
+#tip b{color:var(--ink)}
+.row{display:flex;gap:6px}
+#skills{display:grid;grid-template-columns:repeat(3,1fr) 64px;gap:6px}
+#skills button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:12px;position:relative;overflow:hidden}
+#skills button .e{font-size:24px;line-height:1.1}
+#skills button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+#skills button i{position:absolute;left:0;right:0;bottom:0;background:#0009;pointer-events:none}
+#skills button:disabled{opacity:.6}
+#spd{font-weight:900;font-size:16px!important}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px;overflow:auto}
+.ov .card{text-align:center}
+.pick{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px;border:1px solid var(--line)}
+.pick .e{font-size:28px}.pick small{color:var(--dim);display:block}
+.big{font-size:30px;font-weight:900;color:var(--gold)}
+#relics{font-size:16px;letter-spacing:2px;max-width:460px;text-align:center;min-height:0}
+</style>
+</head>
+<body>
+<section id="menu" class="scr">
+  <div class="top"><a class="home" href="../">← Playground</a></div>
+  <div class="logo">😈</div>
+  <h1>魔王城經營</h1>
+  <p>勇者小隊一波波攻進來。你是魔王：擺陷阱、放怪物、在牆裡蓋房間，別讓他們摸到王座。</p>
+  <div class="card">
+    <button class="b main" id="startBtn">開始經營（新的一局）</button>
+    <div class="row" style="justify-content:space-between"><span>最佳紀錄</span><b id="best">—</b></div>
+    <button class="b" id="boardBtn">🏆 全球排行榜</button>
+  </div>
+  <div class="card">
+    <h2>怎麼玩</h2>
+    <ul>
+      <li><b>備戰</b>：選陷阱／怪物點走道放，房間點牆邊蓋。點已放的東西可升級或賣掉。</li>
+      <li><b>勇者會選路</b>：虛線是下一波打算走的路。他們只知道<b>被看穿（👁）</b>的陷阱，沒被看過的陷阱第一下傷害 ×1.5。</li>
+      <li><b>職業 AI</b>：盜賊走前面會停下來拆陷阱、還被寶庫引誘；法師遠程範圍打怪；牧師補血；聖騎士陷阱減傷；每 5 波有勇者。</li>
+      <li><b>怪物會擋路</b>：勇者得打倒牠才過得去；謹慎的隊伍會繞路。</li>
+      <li><b>開戰中</b>可放魔王技能：落石、咆哮、召喚骷髏。</li>
+      <li>每波結束拿金幣、三選一遺物。勇者摸到王座扣魔王血，歸零城破。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="game" class="scr" hidden>
+  <div class="top"><button class="home" id="quit">← 放棄</button><span class="stat" id="wv"></span><span class="sp"></span><span class="stat hp" id="hp"></span><span class="stat gd" id="gd"></span></div>
+  <div id="info"></div>
+  <canvas id="cv"></canvas>
+  <div id="relics"></div>
+  <div id="dock">
+    <div id="build">
+      <div class="tabs" id="tabs"><button data-t="trap" class="on">陷阱</button><button data-t="mon">怪物</button><button data-t="room">房間</button></div>
+      <div id="shop" style="margin-top:6px"></div>
+      <div id="tip"></div>
+      <div class="row" id="itemAct" hidden><button class="b" id="upBtn"></button><button class="b" id="sellBtn"></button><button class="b" id="closeBtn" style="flex:.5">✕</button></div>
+      <div class="row" id="goRow"><button class="b main" id="goBtn">⚔️ 開門迎敵</button></div>
+    </div>
+    <div id="fight" hidden>
+      <div id="skills"></div>
+      <div id="tip2" style="font-size:12px;color:var(--dim);text-align:center;min-height:18px;margin-top:4px"></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="reward" hidden><div class="card"><h2 id="rwTitle"></h2><small id="rwSub" style="color:var(--dim)"></small><div id="rwList" style="display:flex;flex-direction:column;gap:8px"></div><button class="b" id="rwSkip">都不要（略過）</button></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2>🏚️ 魔王城陷落</h2><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div><div id="endBoard"></div>
+  <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div></div></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

@@ -77,6 +77,7 @@
 | `wordchain/` | 詞語接龍對戰 | `wordchain/_dev/`（先讀 `wordchain/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `wordblock/` | 拼字方塊 | `wordblock/_dev/`（先讀 `wordblock/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `origami/` | 折紙解謎 | `origami/_dev/`（先讀 `origami/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `dungeonlord/` | 魔王城經營 | `dungeonlord/_dev/`（先讀 `dungeonlord/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -163,4 +164,5 @@
 - 詞語接龍對戰：`node wordchain/_dev/test.mjs`
 - 拼字方塊：`node wordblock/_dev/test.mjs`
 - 折紙解謎：`node origami/_dev/test.mjs`
+- 魔王城經營：`node dungeonlord/_dev/test.mjs`（約 7 秒，含機器人守城）
 - 全站帳號（pg.js、帳號頁、條款隱私）：`node _dev/tests/pg.test.mjs`
