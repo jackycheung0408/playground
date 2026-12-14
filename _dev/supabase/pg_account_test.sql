@@ -98,6 +98,27 @@ begin
   rep := rep || case when (pg_merge(code) ->> 'ok')::boolean = false then ' ✓合併碼只能用一次' else ' ❌合併碼只能用一次' end;
   rep := rep || ' whoami=' || pg_whoami()::text;
 
+  -- 8a. 玩家卡（B 有 metro、wire 兩款成績＋兩個小豬鎮角色）
+  j := pg_whoami();
+  rep := rep || case when (j -> 'titles')::jsonb ? '新手玩家' and (j -> 'titles')::jsonb ? '小豬鎮民' and not ((j -> 'titles')::jsonb ? '好奇寶寶')
+    and json_array_length(j -> 'card' -> 'games') = 2 then ' ✓玩家卡稱號與遊戲' else ' ❌玩家卡 ' || (j -> 'titles')::text || (j -> 'card')::text end;
+  j := pg_profile_set('阿明', 'fox', '小豬鎮民');
+  rep := rep || case when j ->> 'nick' = '阿明' and j ->> 'avatar' = 'fox' and j ->> 'title' = '小豬鎮民'
+    and not exists (select 1 from pg_scores where device = ub::text and name <> '阿明') then ' ✓改暱稱頭像稱號並同步榜上名字' else ' ❌改玩家卡 ' || j::text end;
+  ok := false; begin perform pg_profile_set(null, null, '機台收藏家'); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓未解鎖稱號不能選' else ' ❌未解鎖稱號不能選' end;
+  ok := false; begin perform pg_profile_set('幹你娘', null, null); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓髒話暱稱擋下' else ' ❌髒話暱稱擋下' end;
+  ok := false; begin perform pg_profile_set(null, 'dragon', null); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓不在清單的頭像擋下' else ' ❌不在清單的頭像擋下' end;
+  perform set_config('request.jwt.claims', '', true);
+  j := pg_card('metro', md5('metro' || ub::text));
+  rep := rep || case when j ->> 'nick' = '阿明' and j ->> 'avatar' = 'fox' and j::text not like '%' || ub::text || '%' and j::text not like '%@%'
+    then ' ✓別人看玩家卡（不露帳號id與信箱）' else ' ❌別人看玩家卡 ' || coalesce(j::text,'null') end;
+  insert into pg_scores(game, day, device, name, score) values ('metro', td, 'zzguestdevice01', '路人', 10);
+  rep := rep || case when (pg_card('metro', md5('metro' || 'zzguestdevice01')) ->> 'guest')::boolean then ' ✓沒帳號的顯示訪客' else ' ❌沒帳號的顯示訪客' end;
+  perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated', 'is_anonymous', false)::text, true);
+
   -- 8b. 用真的 authenticated 角色（和前端帶 JWT 一樣的權限）上傳足球生涯、追思、送分
   execute 'set local role authenticated';
   insert into fb_careers(device, name, country, pos, peak, apps, goals, trophies, awards, score, born, died)

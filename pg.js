@@ -60,10 +60,34 @@ function nice(e){if(e.net)return e;const m=e.message||'';
   if(/signups not allowed|not found/i.test(m))return new Error('這個信箱還沒有帳號');
   if(/email/i.test(m)&&/valid/i.test(m))return new Error('信箱格式不對');return new Error('沒成功：'+m)}
 async function logout(){const s=S;save(null);lsSet('pg.claimed',null);if(s&&!s.anon)try{await authPost('logout',{},s.at)}catch(e){}}
-async function del(){const r=await rpc('pg_delete_account');save(null);['pg.claimed','pg.merge','pg.tl'].forEach(k=>lsSet(k,null));return r}
+async function del(){const r=await rpc('pg_delete_account');save(null);['pg.claimed','pg.merge','pg.tl','pg.me'].forEach(k=>lsSet(k,null));return r}
 async function linkTown(rid,pin){if(!rid||!pin)return;const k=String(rid);let m={};try{m=JSON.parse(lsGet('pg.tl')||'{}')}catch(e){}
   const s=await sess();if(!s||m[k]===s.uid)return;try{const r=await rpc('pg_town_link',{rid:+rid,pin});if(r==='ok'||r==='other'){m[k]=s.uid;lsSet('pg.tl',JSON.stringify(m))}return r}catch(e){}}
-window.PG={jwt,rpc,sess,whoami:()=>rpc('pg_whoami'),sendBind,verifyBind,sendLogin,verifyLogin,logout,del,linkTown,
+// ── 玩家卡（階段二）：頭像對照（id 清單要和 SQL pg_avatars() 一致）、改資料、彈出卡片 ──
+const AVATARS={pig:'🐷',cat:'🐱',dog:'🐶',fox:'🦊',bear:'🐻',panda:'🐼',frog:'🐸',chick:'🐥',rabbit:'🐰',tiger:'🐯',koala:'🐨',monkey:'🐵',octopus:'🐙',ghost:'👻',robot:'🤖',alien:'👾'};
+const av=id=>AVATARS[id]||AVATARS.pig;
+async function setProfile(o){const c=await rpc('pg_profile_set',{p_nick:o.nick??null,p_avatar:o.avatar??null,p_title:o.title??null});
+  if(o.nick)lsSet('pg.nick',JSON.stringify(o.nick));lsSet('pg.me',JSON.stringify({nick:c.nick,avatar:c.avatar,tag:c.tag}));return c}
+// 排行榜點名字：用 pg_board 回的 k 查玩家卡（沒登入也能看）
+async function card(game,key){let r;try{r=await fetch(RPC+'pg_card',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_game:game,p_key:key})})}catch(e){return null}return r.ok?r.json():null}
+const gname=g=>{const G=window.PGBoard&&PGBoard.GAMES&&PGBoard.GAMES[g];return G?G.n:g},gfmt=(g,v)=>{const G=window.PGBoard&&PGBoard.GAMES&&PGBoard.GAMES[g];try{return G?G.f(v):String(v)}catch(e){return String(v)}};
+// 卡片內容（回傳元素；名字一律 textContent）
+function cardEl(c){const E=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
+  const box=E('div','display:grid;gap:10px');
+  const top=E('div','display:flex;gap:12px;align-items:center');top.append(E('div','font-size:44px;line-height:1',av(c.avatar)));
+  const nm=E('div');nm.append(E('div','font-size:20px;font-weight:700;overflow-wrap:anywhere',(c.nick||'還沒取暱稱')+(c.tag?' #'+c.tag:'')));
+  if(c.guest)nm.append(E('div','font-size:13px;opacity:.7','訪客（沒有玩家卡）'));
+  else{if(c.title)nm.append(E('div','font-size:13px;color:#e0528a',c.title));nm.append(E('div','font-size:12px;opacity:.7',`${c.since?c.since.replace(/-/g,'/')+' 加入 · ':''}玩過 ${(c.games||[]).length} 款${c.towns?' · 小豬鎮民':''}`))}
+  top.append(nm);box.append(top);
+  const gs=c.games||[];if(gs.length){const ul=E('ul','list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:46vh;overflow:auto');
+    gs.forEach(g=>{const li=E('li','display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(128,128,128,.25);padding-top:4px');li.append(E('span','',gname(g.game)),E('span','font-variant-numeric:tabular-nums;opacity:.85','最佳 '+gfmt(g.game,g.best)));ul.append(li)});box.append(ul)}
+  return box}
+function showCard(c){if(!c)return;const old=document.getElementById('pg-card');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='pg-card';ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,8,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
+  const cd=document.createElement('div');cd.style.cssText='background:#fffaf3;color:#2a2320;width:100%;max-width:360px;padding:18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+  const x=document.createElement('button');x.textContent='關閉';x.style.cssText='margin-top:12px;width:100%;min-height:44px;border:0;border-radius:10px;background:#2a2320;color:#fff;font:inherit;cursor:pointer';
+  cd.append(cardEl(c),x);ov.append(cd);ov.onclick=e=>{if(e.target===ov||e.target===x)ov.remove()};document.body.append(ov)}
+window.PG={jwt,rpc,sess,whoami:()=>rpc('pg_whoami').then(w=>{if(w&&w.card)lsSet('pg.me',JSON.stringify({nick:w.card.nick,avatar:w.card.avatar,tag:w.card.tag}));return w}),setProfile,card,cardEl,showCard,av,AVATARS,sendBind,verifyBind,sendLogin,verifyLogin,logout,del,linkTown,
   get user(){return S},emailOn:EMAIL_ON||/[?&]email=1/.test(location.search)};
 // 第一次開站就匿名登入（閒置時做，不擋畫面）
 window.requestIdleCallback?requestIdleCallback(()=>{jwt()},{timeout:2000}):setTimeout(()=>{jwt()},1200);

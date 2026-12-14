@@ -200,20 +200,6 @@ begin
   return 'ok';
 end $$;
 
--- ── 我的帳號資訊（帳號頁用） ──
-create or replace function public.pg_whoami() returns json
-language sql stable security definer set search_path = public as $$
-  select case when auth.uid() is null then null else json_build_object(
-    'uid', auth.uid(),
-    'anon', coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false),
-    'nick', (select nick from pg_profiles where user_id = auth.uid()),
-    'tag', (select tag from pg_profiles where user_id = auth.uid()),
-    'devices', (select count(*) from pg_devices where user_id = auth.uid()),
-    'towns', coalesce((select json_agg(json_build_object('town', t.name, 'name', r.name) order by l.created_at)
-      from pg_town_links l join town_residents r on r.id = l.resident_id join town_towns t on t.id = r.town_id
-      where l.user_id = auth.uid()), '[]'::json)
-  ) end
-$$;
 
 -- ── 刪除帳號（含小豬鎮角色） ──
 create or replace function public.pg_delete_account() returns json
@@ -247,6 +233,112 @@ begin
 end $$;
 
 revoke all on function public.pg_claim(text[],text), public.pg_merge_start(), public.pg_merge(text), public.pg_town_link(bigint,text),
-  public.pg_whoami(), public.pg_delete_account() from public, anon;
+  public.pg_delete_account() from public, anon;
 grant execute on function public.pg_claim(text[],text), public.pg_merge_start(), public.pg_merge(text), public.pg_town_link(bigint,text),
-  public.pg_whoami(), public.pg_delete_account() to authenticated;
+  public.pg_delete_account() to authenticated;
+
+-- ════════ 階段二：玩家卡（頭像、暱稱、稱號、玩過的遊戲與最佳成績） ════════
+alter table public.pg_profiles add column if not exists avatar text not null default 'pig';
+alter table public.pg_profiles add column if not exists title text;
+
+-- 頭像清單（前端對應圖示；改這裡要同步 pg.js 的 AVATARS）
+create or replace function public.pg_avatars() returns text[] language sql immutable as $$
+  select array['pig','cat','dog','fox','bear','panda','frog','chick','rabbit','tiger','koala','monkey','octopus','ghost','robot','alien']
+$$;
+
+-- 已解鎖的稱號：玩過幾款（pg_scores 有成績的遊戲數）、有沒有小豬鎮角色
+create or replace function public.pg_titles(u uuid) returns text[]
+language plpgsql stable security definer set search_path = public as $$
+declare n int; t text[] := '{}';
+begin
+  select count(distinct game) into n from pg_scores where device = u::text;
+  if n >= 1 then t := t || '新手玩家'::text; end if;
+  if n >= 3 then t := t || '好奇寶寶'::text; end if;
+  if n >= 10 then t := t || '遊戲通'::text; end if;
+  if n >= 25 then t := t || '機台收藏家'::text; end if;
+  if n >= 50 then t := t || 'Playground 傳說'::text; end if;
+  if exists (select 1 from pg_town_links where user_id = u) then t := t || '小豬鎮民'::text; end if;
+  return t;
+end $$;
+revoke all on function public.pg_titles(uuid) from public, anon, authenticated;
+
+-- 玩家卡內容（不含帳號 id、信箱）
+create or replace function public.pg_card_of(u uuid) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'nick', p.nick, 'tag', p.tag, 'avatar', p.avatar,
+    'title', case when p.title = any(pg_titles(u)) then p.title end,
+    'since', (p.created_at at time zone 'Asia/Taipei')::date,
+    'towns', (select count(*) from pg_town_links where user_id = u),
+    'games', coalesce((select json_agg(x order by x.plays desc, x.game) from (
+       select s.game, case when g.low_better then min(s.score) else max(s.score) end as best, g.low_better as low,
+              sum(s.plays)::int as plays, count(*)::int as days
+       from pg_scores s join pg_games g on g.game = s.game
+       where s.device = u::text and not s.hidden group by s.game, g.low_better) x), '[]'::json))
+  from pg_profiles p where p.user_id = u
+$$;
+revoke all on function public.pg_card_of(uuid) from public, anon, authenticated;
+
+-- 我的帳號（取代階段一版：順便建立 profile，附玩家卡與可選稱號）
+create or replace function public.pg_whoami() returns json
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then return null; end if;
+  insert into pg_profiles(user_id) values (u) on conflict do nothing;
+  return json_build_object(
+    'uid', u,
+    'anon', coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false),
+    'nick', (select nick from pg_profiles where user_id = u),
+    'tag', (select tag from pg_profiles where user_id = u),
+    'devices', (select count(*) from pg_devices where user_id = u),
+    'towns', coalesce((select json_agg(json_build_object('town', t.name, 'name', r.name) order by l.created_at)
+      from pg_town_links l join town_residents r on r.id = l.resident_id join town_towns t on t.id = r.town_id
+      where l.user_id = u), '[]'::json),
+    'card', pg_card_of(u),
+    'titles', to_json(pg_titles(u)),
+    'avatars', to_json(pg_avatars()));
+end $$;
+
+-- 改玩家卡：暱稱（同步到排行榜上我的名字）、頭像、稱號（只能選已解鎖的；空字串＝不顯示）
+create or replace function public.pg_profile_set(p_nick text default null, p_avatar text default null, p_title text default null) returns json
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then raise exception '請先登入'; end if;
+  insert into pg_profiles(user_id) values (u) on conflict do nothing;
+  if p_nick is not null then
+    p_nick := btrim(p_nick);
+    if p_nick = '' or char_length(p_nick) > 12 then raise exception '暱稱要 1～12 字'; end if;
+    if has_bad_words(p_nick) then raise exception '暱稱有不雅字，換一個'; end if;
+    update pg_profiles set nick = p_nick, updated_at = now() where user_id = u;
+    update pg_scores set name = p_nick where device = u::text and name <> p_nick;
+  end if;
+  if p_avatar is not null then
+    if not p_avatar = any(pg_avatars()) then raise exception '沒有這個頭像'; end if;
+    update pg_profiles set avatar = p_avatar, updated_at = now() where user_id = u;
+  end if;
+  if p_title is not null then
+    if p_title <> '' and not p_title = any(pg_titles(u)) then raise exception '這個稱號還沒解鎖'; end if;
+    update pg_profiles set title = nullif(p_title, ''), updated_at = now() where user_id = u;
+  end if;
+  return pg_card_of(u);
+end $$;
+
+-- 排行榜點名字看玩家卡：用 pg_board 回的 k（md5(game||device)）找人；沒有帳號的回 guest
+create or replace function public.pg_card(p_game text, p_key text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare d text; nm text; u uuid;
+begin
+  select device, name into d, nm from pg_scores where game = p_game and md5(p_game || device) = p_key and not hidden limit 1;
+  if d is null then return null; end if;
+  if d ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    u := d::uuid;
+    if exists (select 1 from pg_profiles where user_id = u) then return pg_card_of(u); end if;
+  end if;
+  return json_build_object('nick', nm, 'guest', true);
+end $$;
+
+revoke all on function public.pg_whoami(), public.pg_profile_set(text,text,text), public.pg_card(text,text) from public, anon;
+grant execute on function public.pg_whoami(), public.pg_profile_set(text,text,text) to authenticated;
+grant execute on function public.pg_card(text,text) to anon, authenticated;

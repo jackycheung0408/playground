@@ -35,6 +35,13 @@ input.code{letter-spacing:6px;text-align:center}
 nav.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 nav.top a,.links a{color:var(--muted);font-size:14px}
 .links{display:flex;gap:16px}
+.avs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}
+.avs button{background:var(--bg);border:2px solid var(--line);clip-path:none;font-size:24px;padding:0;min-height:44px;color:inherit}
+.avs button.on{border-color:var(--acc);background:var(--panel)}
+@media (max-width:380px){.avs{grid-template-columns:repeat(4,1fr)}}
+select{font:16.5px var(--font);width:100%;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.big{font-size:44px;line-height:1}
+label.f{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -44,6 +51,20 @@ nav.top a,.links a{color:var(--muted);font-size:14px}
   <h1>我的帳號</h1>
 
   <section class="card" id="me"><p class="mut">讀取中…</p></section>
+
+  <section class="card" id="cardEd" hidden>
+    <h2>我的玩家卡</h2>
+    <p class="mut">別人在排行榜點你的名字就會看到這張卡（不會顯示 Email）。</p>
+    <label class="f" for="nkIn">暱稱（1～12 字，排行榜上的名字會一起改）</label>
+    <input id="nkIn" maxlength="12" autocomplete="nickname" style="font-size:18px">
+    <label class="f">頭像</label>
+    <div class="avs" id="avs"></div>
+    <label class="f" for="ttIn">稱號（玩越多款解鎖越多）</label>
+    <select id="ttIn"></select>
+    <div class="row"><button class="pri" id="cdSave" type="button">儲存</button><button class="ghost" id="cdPeek" type="button">看別人眼中的我</button></div>
+    <p class="err" id="cdErr"></p>
+    <div id="cdGames"></div>
+  </section>
 
   <section class="card" id="email" hidden>
     <h2>綁定 Email</h2>
@@ -80,7 +101,8 @@ nav.top a,.links a{color:var(--muted);font-size:14px}
 
   <div class="links"><a href="terms.html">服務條款</a><a href="privacy.html">隱私權政策</a></div>
 </main>
-<script src="pg.js?v=2"></script>
+<script src="pg.js?v=3"></script>
+<script src="pg-board.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('back').onclick=()=>{history.length>1&&document.referrer.includes(location.host)?history.back():location.href='./'};
@@ -92,12 +114,28 @@ async function render(){
   if(!u||!w){$('me').innerHTML='<p>暫時連不上帳號服務。</p><p class="mut">遊戲照常能玩，成績先記在這台裝置。</p><div class="row"><button class="ghost" onclick="location.reload()">再試一次</button></div>';hide('del',true);return}
   const nick=w.nick||(()=>{try{const v=localStorage.getItem('pg.nick');return v&&JSON.parse(v)}catch(e){return null}})();
   const towns=(w.towns||[]);
-  $('me').innerHTML=`<div class="who">${nick?esc(nick):'還沒取暱稱'} <small>#${esc(w.tag||'----')}</small></div>
+  const c=w.card||{};
+  $('me').innerHTML=`<div style="display:flex;gap:12px;align-items:center"><span class="big">${PG.av(c.avatar)}</span><div><div class="who">${nick?esc(nick):'還沒取暱稱'} <small>#${esc(w.tag||'----')}</small></div>${c.title?`<div class="mut" style="color:var(--acc)">${esc(c.title)}</div>`:''}</div></div>
     ${u.anon?'<span class="pill anon">訪客帳號 · 只存在這台裝置</span>':`<span class="pill ok">已綁定 ${esc(mask(u.email))}</span>`}
     ${towns.length?`<p class="mut" style="margin-top:12px">小豬鎮角色</p><ul>${towns.map(t=>`<li>${esc(t.name)}（${esc(t.town)}）</li>`).join('')}</ul>`:''}
     ${u.anon&&!PG.emailOn?'<p class="small" style="margin-top:12px">Email 綁定即將開放。在那之前，紀錄只存在這台裝置。</p>':''}`;
+  editor(w,nick);
   hide('email',!(u.anon&&PG.emailOn));hide('out',u.anon);hide('del',false);
 }
+// 玩家卡編輯
+let pick='pig',W=null;
+function editor(w,nick){W=w;const c=w.card||{};pick=c.avatar||'pig';hide('cardEd',false);
+  $('nkIn').value=nick||'';
+  $('avs').replaceChildren(...(w.avatars||Object.keys(PG.AVATARS)).map(id=>{const b=document.createElement('button');b.type='button';b.textContent=PG.av(id);b.setAttribute('aria-label',id);
+    b.className=id===pick?'on':'';b.onclick=()=>{pick=id;[...$('avs').children].forEach(x=>x.className=x===b?'on':'')};return b}));
+  const ts=w.titles||[];$('ttIn').replaceChildren(new Option(ts.length?'（不顯示稱號）':'還沒解鎖：玩一款有排行榜的遊戲就有',''),...ts.map(t=>new Option(t,t)));$('ttIn').value=c.title||'';
+  const gs=c.games||[];$('cdGames').innerHTML=gs.length?`<label class="f">玩過 ${gs.length} 款</label>`:'<p class="small" style="margin-top:12px">還沒有排行榜成績。玩完一局送出分數，這裡就會出現。</p>';
+  if(gs.length){const box=PG.cardEl(c);$('cdGames').append(box.lastChild)}}
+$('cdSave').onclick=async()=>{const n=$('nkIn').value.trim();$('cdErr').textContent='';
+  if(!n){$('cdErr').textContent='暱稱不能空白';return}
+  $('cdSave').disabled=true;try{await PG.setProfile({nick:n,avatar:pick,title:$('ttIn').value});await render();$('cdErr').innerHTML='<span class="okmsg">已儲存</span>'}
+  catch(e){$('cdErr').textContent=e.message}$('cdSave').disabled=false};
+$('cdPeek').onclick=()=>{if(W&&W.card)PG.showCard(W.card)};
 // Email：先試綁定；信箱已有帳號就改成登入（並把這台的訪客紀錄併過去）
 let em='',mode='bind';
 async function send(){const v=$('emIn').value.trim();$('emErr').textContent='';
@@ -121,7 +159,7 @@ $('delGo').onclick=async()=>{if($('delIn').value.trim()!=='刪除'){$('delErr').
   $('delGo').disabled=true;$('delErr').textContent='';
   try{const r=await PG.del();try{localStorage.removeItem('pg.nick')}catch(e){}
     $('me').innerHTML=`<p class="okmsg">帳號已刪除${r&&r.towns?`（含 ${r.towns} 個小豬鎮角色）`:''}。</p><p class="mut">下次打開會自動給你一個新的訪客帳號。</p>`;
-    hide('del',true);hide('email',true);hide('out',true)}
+    hide('del',true);hide('email',true);hide('out',true);hide('cardEd',true)}
   catch(e){$('delErr').textContent=e.message;$('delGo').disabled=false}};
 render();
 </script>

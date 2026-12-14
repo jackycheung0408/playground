@@ -59,4 +59,15 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  ok((sq.match(/p_device := pg_me\(p_device\)/g)||[]).length===3,'pg_submit／pg_board／pg_report 都認帳號（pg_me）')}
 {const a=fs.readFileSync(new URL('../../privacy.html',import.meta.url),'utf8'),b=fs.readFileSync(new URL('../../town/privacy.html',import.meta.url),'utf8'),c=fs.readFileSync(new URL('../../terms.html',import.meta.url),'utf8'),d=fs.readFileSync(new URL('../../town/terms.html',import.meta.url),'utf8');
  ok(a===b&&c===d,'條款／隱私根目錄與 town 兩份相同');ok(/刪除帳號/.test(a)&&/account\.html/.test(a),'隱私頁有刪帳號說明')}
+// 6. 玩家卡：頭像清單和 SQL 一致、改資料會快取 pg.me、排行榜點名字查卡
+{const {w,ls,calls}=env({},async(u)=>{if(u.endsWith('signup'))return[200,tok('u8')];if(u.endsWith('pg_profile_set'))return[200,{nick:'阿明',avatar:'fox',tag:1234}];if(u.endsWith('pg_card'))return[200,{nick:'<b>x</b>',avatar:'cat'}];return[200,{}]});
+ const sq=fs.readFileSync(new URL('../supabase/pg_account.sql',import.meta.url),'utf8').match(/pg_avatars\(\)[\s\S]*?array\[([^\]]+)\]/)[1].match(/'(\w+)'/g).map(x=>x.slice(1,-1));
+ ok(JSON.stringify(sq)===JSON.stringify(Object.keys(w.PG.AVATARS)),'頭像清單 pg.js 與 SQL pg_avatars() 一致');
+ await w.PG.setProfile({nick:'阿明',avatar:'fox'});
+ ok(JSON.parse(ls.getItem('pg.me')).avatar==='fox'&&JSON.parse(ls.getItem('pg.nick'))==='阿明','改玩家卡會快取 pg.me 與 pg.nick');
+ const c=await w.PG.card('metro','k1');const cc=calls.find(x=>x.url.endsWith('pg_card'));
+ ok(c&&c.nick==='<b>x</b>'&&cc&&/^Bearer sb_/.test(cc.auth),'看別人玩家卡用公開金鑰，不送自己的登入');
+ const pb=fs.readFileSync(new URL('../../pg-board.js',import.meta.url),'utf8');
+ ok(/PG\.card\(game, r\.k\)/.test(pb)&&/el\('button', 'pgb-nm', r\.name\)/.test(pb),'排行榜名字可點開玩家卡（名字走 textContent）');
+ ok(!/innerHTML/.test(src.slice(src.indexOf('function cardEl'),src.indexOf('function showCard'))),'玩家卡不用 innerHTML（防暱稱注入）')}
 console.log(fails?`❌ ${fails} 項失敗`:'✅ 全部通過');process.exit(fails?1:0);
