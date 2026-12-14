@@ -56,7 +56,6 @@
     tiltmaze: { n: '重力迷宮', f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' },
     parade: { n: '陣頭護遶境', f: pts, what: '今日關卡' },
     drumfight: { n: '鑼鼓打妖', f: pts, what: '今日廟會' },
-    gomoku: { n: '五子棋', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好，不能悔棋）' },
     go9: { n: '迷你圍棋', f: s => (s / 10).toFixed(1) + ' 秒', what: '今日 3 題吃子題（越快越好）' },
     betel: { n: '檳榔攤包葉', f: s => '$' + s.toLocaleString(), what: '今晚客人' },
     dice: { n: '廟口十八仔', f: pts, what: '今日廟口' },
@@ -67,6 +66,7 @@
     circuit: { n: '電路連線', f: s => s + ' 步', what: '今日一題（步數越少越好）' },
     xiangqi: { n: '象棋', f: s => s + ' 手', what: '打贏大師 AI 用的手數（越少越好，不用悔棋提示）' },
     parkour: { n: '屋頂跑酷', f: s => s.toLocaleString() + ' 公尺', what: '今日地圖（跑越遠越好）' },
+    wordchain: { n: '詞語接龍', f: s => s + ' 個', what: '今日起始詞（連續接越多越好）' },
     tiaoqi: { n: '跳棋', f: s => s + ' 手', what: '2 人局打贏困難 AI 的手數（越少越好）' }
   };
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'

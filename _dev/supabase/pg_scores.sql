@@ -201,6 +201,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('tiaoqi',    10,     300, true,  30)   -- 2 人局打贏困難 AI 的手數，越少越好
   ,('parkour',     10, 200000, false, 10)   -- 今日地圖跑的公尺數，越遠越好
   ,('xiangqi',     3,     500, true,  60)   -- 打贏大師 AI 用的手數，越少越好
-  ,('gomoku',    5,      113, true,  30)   -- 打贏困難 AI 用的手數（沒悔棋），越少越好
+  ,('wordchain',   0,    999, false, 10)   -- 今日起始詞連續接幾個，越多越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;
