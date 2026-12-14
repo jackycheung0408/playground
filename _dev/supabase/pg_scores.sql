@@ -213,5 +213,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('bomber',      1,    200, false, 60)   -- 3 個電腦混戰的連勝場數（每場至少 1 分鐘），越多越好
   -- 雙榜：<id>_d＝每日一題小榜（主榜改成自由／無盡模式），上下限通常跟主榜一樣
   ,('goldfish_d',  0,  60000, false, 10)   -- 夜市撈撈樂今日挑戰（主榜 goldfish 改成自由玩）
+  ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
+  ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

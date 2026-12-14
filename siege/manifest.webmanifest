@@ -1,0 +1,17 @@
+{
+  "name": "夜市攻城戰",
+  "short_name": "夜市攻城戰",
+  "description": "夜市攤位用彈弓互轟：看風向、選砲彈，打垮對面的紙箱城、砸倒攤販老闆。無盡連勝越打越難。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141a33",
+  "theme_color": "#141a33",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

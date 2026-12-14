@@ -78,4 +78,5 @@ echo "$changed" | grep -q '^origami/' && { node origami/_dev/test.mjs || fail=1;
 echo "$changed" | grep -q '^dungeonlord/' && { node dungeonlord/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^reversi/' && { node reversi/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^bomber/' && { node bomber/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^siege/' && { node siege/_dev/test.mjs || fail=1; }
 exit $fail
