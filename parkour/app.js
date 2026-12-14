@@ -15,7 +15,7 @@
   const h32 = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); return ((h ^ (h >>> 12)) >>> 0) / 4294967296 };
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR; SC = Math.min(H / 560, W / 520);
+    cv.width = W * DPR; cv.height = H * DPR; SC = Math.min(H / 560, W / 440);
     stars = []; for (let i = 0; i < 90; i++) stars.push([h32(i, 1) * W, h32(i, 2) * H * 0.7, h32(i, 3) * 1.4 + 0.3]);
   }
   addEventListener('resize', resize); resize();
@@ -142,7 +142,7 @@
         }
       }
       // 鏡頭
-      const tx = S.x - viewW() * 0.25, ty = S.y - viewH() * 0.58;
+      const tx = S.x - viewW() * 0.2, ty = S.y - viewH() * 0.58;
       camX += (tx - camX) * Math.min(1, dt * 12); camY += (ty - camY) * Math.min(1, dt * 4);
       if (Math.abs(tx - camX) > 300) camX = tx;
     }
