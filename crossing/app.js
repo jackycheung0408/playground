@@ -165,13 +165,18 @@ function drawVeh(o, x, y, s, t) {
   }
   cx.restore();
 }
+// 彩蛋：有全站玩家卡頭像（帳號頁設定，存在 pg.me）就把頭換成你的頭像
+let _av = null, _avAt = 0;
+function myAv() { const n = Date.now(); if (n - _avAt > 5000) { _avAt = n; try { const m = JSON.parse(localStorage.getItem('pg.me') || 'null'); _av = m && m.avatar && window.PG && PG.av ? PG.av(m.avatar) : null } catch (e) { _av = null } } return _av }
 function drawPed(x, y, s, t, stun) {
   const sw = Math.sin(t * 10) * s * .25, r = s * .32;
   cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(x + 3, y + 4, s * .5, s * .32, 0, 0, 7); cx.fill();
   cx.fillStyle = '#2a3b8f'; cx.fillRect(x - s * .28, y + sw - s * .05, s * .18, s * .35); cx.fillRect(x + s * .1, y - sw - s * .05, s * .18, s * .35);
   cx.fillStyle = '#ffd23a'; cx.beginPath(); cx.ellipse(x, y, s * .48, s * .3, 0, 0, 7); cx.fill();
   cx.fillStyle = '#e8463a'; cx.fillRect(x - s * .2, y - s * .05, s * .4, s * .22);
-  cx.fillStyle = '#2b1d14'; cx.beginPath(); cx.arc(x, y - s * .05, r, 0, 7); cx.fill();
+  const me = myAv();
+  if (me) { cx.font = `${r * 2.3}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(me, x, y - s * .05) }
+  else { cx.fillStyle = '#2b1d14'; cx.beginPath(); cx.arc(x, y - s * .05, r, 0, 7); cx.fill() }
   if (stun) { cx.font = `${s * .8}px sans-serif`; cx.textAlign = 'center'; cx.fillText('💫', x, y - s * .9) }
 }
 function drawUncle(x, y, s, warn) {

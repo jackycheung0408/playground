@@ -211,6 +211,8 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
 const rr=(x,y,w,h,r)=>{X.beginPath();X.roundRect?X.roundRect(x,y,w,h,r):X.rect(x,y,w,h)};
 const SKIN=['#f6cfa5','#eab98c','#c98f64','#f9dcbf'],HAIR=['#2b2b33','#5a3a28','#8a5a34','#3d4a5c','#a8a29a'],CLO=['#e4574f','#3f8fd0','#f0a82c','#6a5acd','#2f9e78','#d766a4','#587087'];
 function circ(x,y,r,f){X.beginPath();X.arc(x,y,r,0,7);X.fillStyle=f;X.fill()}
+let _av=null,_avAt=0;
+function myAv(){const n=Date.now();if(n-_avAt>5000){_avAt=n;try{const m=JSON.parse(localStorage.getItem('pg.me')||'null');_av=m&&m.avatar&&window.PG&&PG.av?PG.av(m.avatar):null}catch(e){_av=null}}return _av}
 function drawBody(b,now){const c0=b.c[0],cl=CLO[b.look%7],skin=SKIN[(b.look>>3)%4],hair=HAIR[(b.look>>5)%5],w=g.where(b),held=g.drag&&g.drag.b===b,hurt=g.over&&w===1;
  const pop=Math.min(1,(g.t-b.born)*5+(g.t<.1?1:0));
  X.save();X.translate(b.x,b.y);X.scale(pop,pop);X.rotate(b.a);
@@ -224,6 +226,10 @@ function drawBody(b,now){const c0=b.c[0],cl=CLO[b.look%7],skin=SKIN[(b.look>>3)%
  const r=c0.r,sq=Math.min(1,b.press/5),kx=1+sq*.07,ky=1-sq*.07;X.scale(kx,ky);X.lineWidth=2;X.strokeStyle='#1d3347';
  circ(0,0,r-.5,b.kind==='big'?'#b98ad6':cl);X.stroke();
  const h=r*.72,hy=-r*.12;
+ // 彩蛋：大約每 23 位乘客有一位戴著你的全站玩家卡頭像（帳號頁設定，存在 pg.me）
+ const me=b.kind!=='big'&&b.look%23===0?myAv():null;
+ if(me){X.font=`${h*2.4}px sans-serif`;X.textAlign='center';X.textBaseline='middle';X.fillText(me,0,hy+h*.2);
+  if(held||hurt){X.beginPath();X.arc(0,0,r+3,0,7);X.strokeStyle=hurt?'#d93a2f':'#fff';X.lineWidth=3;X.stroke()}X.restore();return}
  if(b.kind==='big'){circ(-r*.62,-r*.62,8,'#b98ad6');X.stroke();circ(r*.62,-r*.62,8,'#b98ad6');X.stroke();circ(0,0,r-2,'#b98ad6');circ(0,hy+4,h,'#f3e3fa')}
  else{circ(0,hy,h,hair);X.beginPath();X.arc(0,hy,h,.12,Math.PI-.12);X.quadraticCurveTo(0,hy-h*((b.look>>8)%2?1.0:.5),Math.cos(.12)*h,hy+Math.sin(.12)*h);X.fillStyle=skin;X.fill();circ(0,hy+h*.28,h*.68,skin);
   if(b.kind==='kid'){circ(0,hy-h*.7,h*.75,'#ffd35c');X.beginPath();X.ellipse(0,hy-h*.25,h*1.05,3,0,0,7);X.fillStyle='#e6a91e';X.fill()}}
