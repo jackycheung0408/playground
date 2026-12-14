@@ -11,8 +11,8 @@
 
 ## 規則
 - 每日挑戰以**台灣時間**午夜換題：前端 `dayKey()` 用 UTC+8，SQL 用 `pore_today()`（Asia/Taipei）。種子是 `hashStr('pore-'+日期)`。
-- 排行榜只走 3 個 RPC：`pore_submit`（每台裝置每天只留最高分）、`pore_board`（今天前 30＋昨日冠軍＋我的名次，不回傳 device）、`pore_report`（不同裝置檢舉 3 次自動隱藏）。前端不能直接讀寫資料表。
+- 排行榜走全站 `pg-board.js`（雙榜，2026-12-14）：一般看診（自由模式）結算用同一個 `scoreOf` 送 `PGBoard.submit('pore', 分數, #rBoardAt, {pct,sec,rare,longest})`＝主榜；每日挑戰送 `PGBoard.submitDaily('pore', …)`＝小榜 `pore_d`。自己畫的榜已刪。header「排行榜」開主榜，每日挑戰視窗「今日題排行」開 `pore_d`。舊的 `pore_daily.sql` 只剩 `pore_sane` 給測試對公式。
 - **改計分公式（`scoreOf`）要一起改 SQL 的 `pore_sane`**，測試會抓。
-- 暱稱最多 12 字，第一次送分時問，存在 `localStorage['pc.nick']`；裝置 id 在 `pc.dev`。
+- 暱稱／裝置 id 用全站 `pg.nick`／`pg.dev`（舊 `pc.nick`／`pc.dev` 開頁時自動搬過去）。
 - localStorage：`pc.settings`、`pc.album`、`pc.dex`、`pc.daily`、`pc.nick`、`pc.dev`。
 - 回覆用繁體中文，簡短。

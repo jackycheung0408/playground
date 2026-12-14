@@ -108,6 +108,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <h1>毛孔小診所</h1>
   <div class="clients" id="clients"></div>
   <span class="sp"></span>
+  <button class="ghost" id="bBoard">排行榜</button>
   <button class="ghost daily" id="bDaily">每日挑戰</button>
   <button class="ghost" id="bDex">圖鑑</button>
   <button class="ghost" id="bAlbum">相簿</button>
@@ -146,10 +147,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <h2 id="dTitle">今日挑戰</h2>
   <p>今天所有人都拿到同一張臉、同樣的粉刺。清得越多、越快、拔到越稀有的，分數越高。可以一直重玩，只保留你今天的最高分。</p>
   <div class="stats" id="dMine"></div>
-  <h3>今日排行榜</h3>
-  <ol class="board" id="dBoard"></ol>
-  <p class="note">排行榜公開顯示你的暱稱和分數（以台灣時間午夜換日）。名字不當可按 ⚑ 檢舉，3 人檢舉就隱藏。計分：清除率 ×10、每顆稀有 +150、最長那根每 mm +30，全部清完再加速度獎勵（最多 600）。</p>
-  <div class="acts"><button class="btn" id="bDailyGo">開始挑戰</button><button class="btn alt" data-close>關閉</button></div>
+  <p class="note">平常每位客人看完都會上主榜；每日挑戰另有「今日題」小榜（台灣時間午夜換日）。計分：清除率 ×10、每顆稀有 +150、最長那根每 mm +30，全部清完再加速度獎勵（最多 600）。</p>
+  <div class="acts"><button class="btn" id="bDailyGo">開始挑戰</button><button class="btn alt" id="bDailyBoard">今日題排行</button><button class="btn alt" data-close>關閉</button></div>
 </section>
 <section class="sheet" id="shAlbum" aria-label="相簿">
   <h2>相簿</h2>
@@ -162,7 +161,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <p id="rSub"></p>
   <img class="shot" id="rImg" alt="這次診療的畫面">
   <div class="stats" id="rStats"></div>
-  <div id="rBoardWrap" hidden><h3>今日排行榜</h3><ol class="board" id="rBoard"></ol></div>
+  <div id="rBoardAt"></div>
   <div class="acts"><button class="btn" id="bNext">下一位客人</button><button class="btn alt" id="bCopy">複製成績</button><button class="btn alt" data-close>繼續看</button></div>
 </section>
 
@@ -384,44 +383,14 @@ function scoreOf(pct,sec){const a=pct*10,b=st.rare*150,c=Math.round(st.longest*3
 function startDaily(){if(!saveS)saveS={...S};const key=dayKey(),seed=hashStr('pore-'+key),rng=mulberry(seed),bi=Math.floor(rng()*3),b=CLIENTS[bi];
   Object.assign(S,b,{client:bi,count:30+Math.floor(rng()*18),rare:.12,strict:.5,suck:.6});const d=twNow();daily={key,seed:seed^1,label:`${d.getUTCMonth()+1}/${d.getUTCDate()} · ${b.name}的臉`};newSession()}
 function exitDaily(){if(saveS){Object.assign(S,saveS);saveS=null}daily=null}
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('pg.dev',null)||ls.get('pc.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}else if(!ls.get('pg.dev',null))ls.set('pg.dev',d);return d}
+function devId(){let d=ls.get('pg.dev',null)||ls.get('pc.dev',null);if(d&&!ls.get('pg.dev',null))ls.set('pg.dev',d);return d}// 舊 pc.dev 搬到 pg.dev（pg-board 讀 pg.dev）
 const myNick=()=>{const n=ls.get('pg.nick',null);if(n!==null)return n;const o=ls.get('pc.nick','');if(o)ls.set('pg.nick',o);return o};
+devId();myNick();
 const myBest=()=>{const b=ls.get('pc.daily',{});return b.day===dayKey()?b:null};
-const fmtSec=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
-let pending=null;
-async function submitScore(row){const mb=myBest();if(!mb||row.score>mb.score)ls.set('pc.daily',row);pending=row;
-  if(!myNick()){askNick();return}sendPending()}
-function askNick(){const el=$('#rBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn" id="nickGo">送出分數</button></li>';
-  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
-  $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#nickIn').focus(),300)}
-async function sendPending(){const el=$('#rBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
-  try{await rpc('pore_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_pct:row.pct,p_sec:row.sec,p_rare:row.rare,p_longest:row.longest});pending=null}
-  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;
-    if(/名字/.test(m))setTimeout(askNick,1500);return}
-  renderBoard(el)}
-function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
-  li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
-  li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
-  li.querySelector('small').textContent=`清除 ${r.pct}% · ${fmtSec(r.sec)}`+(r.rare!=null?` · 稀有 ${r.rare}`:'');li.querySelector('.sc').textContent=(+r.score).toLocaleString();
-  if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
-    b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('pore_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
-    li.querySelector('small').append(' ',b)}
-  return li}
-async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
-  try{d=await rpc('pore_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
-  el.innerHTML='';const y=d&&d.yesterday;
-  if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
-  const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人挑戰，你可以當第一名。</span>';el.append(li);return}
-  top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
-  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人挑戰`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
 $('#bDaily').onclick=()=>{const d=twNow(),mb=myBest();$('#dTitle').textContent=`今日挑戰 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`;
   $('#dMine').innerHTML=mb?`<div><b>${(+mb.score).toLocaleString()}</b><span>你今天的最高分</span></div><div><b>${+mb.pct}%</b><span>那次的清除率</span></div>`:'<div><b>—</b><span>你今天還沒挑戰</span></div><div><b>每天換</b><span>午夜換新的臉</span></div>';
-  sheet('#shDaily');renderBoard($('#dBoard'))};
+  sheet('#shDaily')};
+$('#bBoard').onclick=()=>PGBoard.open('pore');$('#bDailyBoard').onclick=()=>PGBoard.open('pore_d');
 $('#bDailyGo').onclick=()=>startDaily();
 
 /* ---------- collection ---------- */
@@ -490,12 +459,12 @@ function showResult(){const c=CLIENTS[S.client],pct=Math.round(st.removed/Math.m
   $('#rTitle').textContent=pct===100?`${c.name}的鼻頭，全乾淨了`:`${c.name}的鼻頭清掉了 ${pct}%`;
   $('#rSub').textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒 · 已存到相簿`;
   $('#rStats').innerHTML=[[st.removed+' / '+st.total,'清出的粉刺'],[st.longest.toFixed(1)+' mm','最長的一根'],[st.rare,'稀有粉刺'],[st.strips,'撕了幾片粉刺貼']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#rBoardWrap').hidden=!daily;$('#bNext').textContent=daily?'再挑戰一次':'下一位客人';
-  if(daily){const sc=scoreOf(pct,sec);$('#rTitle').textContent=`今日挑戰 ${sc.total.toLocaleString()} 分`;
+  const sc=scoreOf(pct,sec),extra={pct,sec,rare:st.rare,longest:+st.longest.toFixed(1)};$('#bNext').textContent=daily?'再挑戰一次':'下一位客人';
+  if(daily){$('#rTitle').textContent=`今日挑戰 ${sc.total.toLocaleString()} 分`;
     $('#rStats').innerHTML=[[pct+'%',`清除率 → ${sc.a} 分`],[st.rare,`稀有粉刺 → ${sc.b} 分`],[st.longest.toFixed(1)+' mm',`最長一根 → ${sc.c} 分`],[`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,pct===100?`速度獎勵 → ${sc.d} 分`:'全部清完才有速度獎勵']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
     lastResult=`毛孔小診所 每日挑戰 ${daily.key}｜${sc.total} 分｜清除 ${pct}%｜稀有 ${st.rare} 顆｜最長 ${st.longest.toFixed(1)}mm｜${Math.floor(sec/60)}分${sec%60}秒`;
-    submitScore({day:daily.key,score:sc.total,pct,sec,rare:st.rare,longest:+st.longest.toFixed(1)});sheet('#shRes');return}
-  lastResult=`毛孔小診所｜${c.name}｜清除 ${pct}%（${st.removed}/${st.total}）｜最長 ${st.longest.toFixed(1)}mm｜稀有 ${st.rare} 顆｜${Math.floor(sec/60)}分${sec%60}秒`;sheet('#shRes')}
+    const mb=myBest();if(!mb||sc.total>mb.score)ls.set('pc.daily',{day:daily.key,score:sc.total,...extra});sheet('#shRes');PGBoard.submitDaily('pore',sc.total,$('#rBoardAt'),extra);return}
+  lastResult=`毛孔小診所｜${c.name}｜清除 ${pct}%（${st.removed}/${st.total}）｜最長 ${st.longest.toFixed(1)}mm｜稀有 ${st.rare} 顆｜${sc.total} 分｜${Math.floor(sec/60)}分${sec%60}秒`;$('#rSub').textContent+=` · ${sc.total.toLocaleString()} 分`;sheet('#shRes');PGBoard.submit('pore',sc.total,$('#rBoardAt'),extra)}
 let lastResult='';
 $('#bCopy').onclick=async e=>{try{await navigator.clipboard.writeText(lastResult);e.target.textContent='已複製'}catch(err){e.target.textContent='無法複製'}setTimeout(()=>e.target.textContent='複製成績',1500)};
 $('#bNext').onclick=()=>{if(daily){startDaily();return}do{S.client=(S.client+1)%CLIENTS.length}while(locked(CLIENTS[S.client]));Object.assign(S,CLIENTS[S.client]);ls.set('pc.settings',S);newSession()};

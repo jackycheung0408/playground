@@ -20,7 +20,7 @@
 2. **選字生成**：8 組傳統春聯（含 2027 羊年）或自己打字；字體 6 種、紙 5 種、墨 3 種；可倒貼福、橫批左右方向。
 - **下載列印版**（手寫與生成都有）：上聯／下聯／橫批／斗方各一張 PNG，玩家選小（18×90）／標準（26×130）／大（33×165）公分；五言對聯高度 ×0.75。解析度最高 300 dpi、每張不超過 1600 萬像素（手機畫布上限），PNG 寫入 pHYs 讓檔案帶實際尺寸。斗方的字預先轉 -45 度（貼成菱形時是正的）。手機用 `navigator.share` 一次存到相簿。
 3. **寫字評分**：照字帖一筆一筆描。每字 100＝筆順與下筆 40（錯一次扣 10：筆順錯、方向反、寫太歪、按提示都算）＋準確度 60（各筆和字帖中線的平均距離）。同一筆錯 3 次自動補上、那筆 0 分。
-   - 每日字帖：台灣時間午夜換，13 組一輪、每輪重洗；大家同一組 4 字。練習模式不上榜。
+   - **雙榜**（2026-12-14）：「自由寫」＝從 `PHRASES` 隨機抽一組 4 字，主按鈕，送 `PGBoard.submit('chunlian', 分數, 元素, {sec, miss})` 上主榜；「今日字帖」（台灣時間午夜換，13 組一輪、每輪重洗；大家同一組 4 字）送 `PGBoard.submitDaily('chunlian', …)` 上小榜 `chunlian_d`。自己挑字的練習不上榜。🏆 開 `PGBoard.open('chunlian')`。
 
 ## 筆順與授權（重要）
 - 筆順／字形來自 Make Me a Hanzi（經 hanzi-writer-data），Arphic Public License，可商用、可公開。**它是大陸筆順**。
@@ -29,7 +29,7 @@
 
 ## 規則
 - 改計分（`charScore`）要一起改 SQL 的 `cl_sane`（`score <= 400 - least(40, miss*10)`），測試會抓。
-- 排行榜只走 3 個 RPC：`cl_submit`（每台裝置每天只留最高分）、`cl_board`（今天前 30＋昨日狀元＋我的名次，不回傳 device）、`cl_report`（不同裝置檢舉 3 次自動隱藏）。
-- 暱稱／裝置用全站共用 `pg.nick`／`pg.dev`。其他 localStorage：`cl.works`、`cl.draft`、`cl.brush`、`cl.psize`、`cl.m1`、`cl.m2`、`cl.daily`、`cl.streak`、`cl.snd`。
+- 排行榜全走根目錄 `pg-board.js`（舊的自畫榜與 `cl_submit／cl_board／cl_report` 已刪；`cl_daily.sql` 只剩歷史，`cl_sane` 的公式仍由測試對照計分）。本機最佳：`cl.daily`（今日）、`cl.best`（自由寫）。
+- 暱稱／裝置用全站共用 `pg.nick`／`pg.dev`。其他 localStorage：`cl.works`、`cl.draft`、`cl.brush`、`cl.psize`、`cl.m1`、`cl.m2`、`cl.daily`、`cl.best`、`cl.streak`、`cl.snd`。
 - `?test` 會關掉 SW 並掛出 `window.__cl` 給瀏覽器實測用。
 - 回覆用繁體中文，簡短。

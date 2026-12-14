@@ -15,7 +15,7 @@
     const b = e.target.closest('.bd'); if (!b || b.classList.contains('free')) return;
     const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); draw();
   };
-  $('#start').onclick = start; $('#again').onclick = start;
+  $('#start').onclick = () => start(false); $('#startDaily').onclick = () => start(true); $('#again').onclick = () => start(lastDaily);
   $('#back').onclick = () => { $('#end').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; showBest() };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('betel') };
 
@@ -39,8 +39,9 @@
     busyMax = S.busy; draw();
   }
 
-  function start() {
-    S = BT.newGame(BT.twDate()); sel.clear(); logN = 0;
+  let lastDaily = false;
+  function start(daily) {
+    lastDaily = !!daily; S = BT.newGame(daily ? BT.twDate() : 'r' + ((Math.random() * 4e9) >>> 0)); S.daily = !!daily; sel.clear(); logN = 0;
     $('#title').hidden = true; $('.home').hidden = true; $('#end').hidden = true; $('#game').hidden = false;
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); draw();
   }
@@ -78,9 +79,9 @@
     $('#endScore').textContent = '$' + sc;
     $('#endStat').textContent = `出了 ${S.served} 盒（${S.pieces} 顆）・熟客暗號對 ${S.codes} 次・包錯 ${S.wrong}・跑掉 ${S.gone}。老闆今晚一顆都沒吃，牙齒保住了。`;
     const key = 'bt.best'; let b = {}; try { b = JSON.parse(ls.get(key) || '{}') } catch (e) { }
-    if (b.day !== S.day || sc > b.s) ls.set(key, JSON.stringify({ day: S.day, s: sc }));
+    if (S.daily && (b.day !== S.day || sc > b.s)) ls.set(key, JSON.stringify({ day: S.day, s: sc }));
     $('#board').innerHTML = ''; $('#end').hidden = false;
-    if (window.PGBoard) try { PGBoard.submit('betel', BT.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { { const v = BT.validScore(sc) ? sc : null; if (S.daily) PGBoard.submitDaily('betel', v, $('#board')); else PGBoard.submit('betel', v, $('#board')) } } catch (e) { }
     window.__bt = { score: sc, served: S.served };
     S = null;
   }

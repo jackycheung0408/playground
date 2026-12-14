@@ -184,7 +184,7 @@ function scratchSession(cur) {
 let tab = "stock";
 function hud() {
   $("#hCash").textContent = fmt(S.cash); $("#hPop").textContent = S.pop;
-  $("#hDay").textContent = S.mode === "daily" ? `第 ${Math.min(S.day, DAYS)}/${DAYS} 天` : `第 ${S.day} 天`; $("#hMode").textContent = S.mode === "daily" ? "今日挑戰" : "經營";
+  $("#hDay").textContent = S.mode !== "free" ? `第 ${Math.min(S.day, DAYS)}/${DAYS} 天` : `第 ${S.day} 天`; $("#hMode").textContent = S.mode === "daily" ? "今日挑戰" : S.mode === "run" ? "自由挑戰" : "經營";
   $("#lvTag").textContent = lvlOf(S) + " 級店"; $("#sign").className = "sign" + (S.up.light ? " neon" + S.up.light : "");
   $("#extras").textContent = (S.up.cat ? "🐱" : "") + (S.up.board ? "📜" : ""); $("#ac").textContent = S.up.ac ? "❄️" : "";
   const sh = $("#shelf"); sh.innerHTML = "";
@@ -196,7 +196,8 @@ function hud() {
     sh.append(d);
   }
 }
-function save() { if (!S) return; ls.set(S.mode === "daily" ? 'sc.daily' : 'sc.save', S) }
+const saveKey = m => m === "daily" ? 'sc.daily' : m === "run" ? 'sc.run' : 'sc.save';
+function save() { if (!S) return; ls.set(saveKey(S.mode), S) }
 function item(icon, bg, title, sub, acts) {
   const d = document.createElement("div"); d.className = "item"; d.innerHTML = '<div class="ic"></div><div><h4></h4><p></p></div><div class="acts"></div>';
   d.querySelector(".ic").textContent = icon; d.querySelector(".ic").style.background = bg; d.querySelector("h4").textContent = title; d.querySelector("p").textContent = sub;
@@ -265,10 +266,13 @@ function showSum(sum) {
   const m = $("#mSum"), c = $("#sumCard"); m.hidden = false;
   const grid = `<div class="sum"><div><b>${sum.sold}</b><span>賣出張數</span></div><div><b>${fmt(sum.sales)}</b><span>營業額</span></div><div><b>${fmt(sum.tips)}</b><span>小費</span></div><div><b>${fmt(sum.bonus)}</b><span>中獎紅包（${sum.wins} 張中）</span></div><div><b>${sum.helped}/${sum.n}</b><span>幫刮客人${sum.lost ? `（${sum.lost} 位沒買到）` : ""}</span></div><div><b>${sum.gain >= 0 ? "+" : ""}${fmt(sum.gain)}</b><span>今天資產變化</span></div></div>`;
   if (S.done) {
-    const score = assets(S), ok = S.dayKey === today(), best = ls.get('sc.dbest', null);
-    if (ok && (!best || best.key !== S.dayKey || score > best.score)) ls.set('sc.dbest', { key: S.dayKey, score });
-    c.innerHTML = `<h2>今日挑戰完成！</h2><p style="text-align:center">7 天後總資產</p><div class="big">${fmt(score)}</div>${grid}<p style="text-align:center;font-size:13px;color:#7a6280">${ok ? "成績送到今日排行榜…" : "已經過了午夜，這局不計入排行榜。"}</p><button class="btn main" id="sNext">看排行榜</button><button class="btn" id="sMenu">回選單</button>`;
-    $("#sNext").onclick = () => { m.hidden = true; openBoard(ok ? { score, sold: S.stats.sold, wins: S.stats.wins, best: S.stats.best } : null) };
+    const score = assets(S), daily = S.mode === "daily", ok = !daily || S.dayKey === today(), extra = { sold: S.stats.sold, wins: S.stats.wins, best: S.stats.best };
+    if (daily) { const best = ls.get('sc.dbest', null); if (ok && (!best || best.key !== S.dayKey || score > best.score)) ls.set('sc.dbest', { key: S.dayKey, score }) }
+    else if (score > ls.get('sc.rbest', 0)) ls.set('sc.rbest', score);
+    c.innerHTML = `<h2>${daily ? "今日挑戰" : "自由挑戰"}完成！</h2><p style="text-align:center">7 天後總資產</p><div class="big">${fmt(score)}</div>${grid}<div id="sRank"></div>${ok ? "" : '<p style="text-align:center;font-size:13px;color:#7a6280">已經過了午夜，這局不計入排行榜。</p>'}<button class="btn main" id="sNext">${daily ? "再挑戰一次" : "再來一局"}</button><button class="btn" id="sMenu">回選單</button>`;
+    // 全站榜（../pg-board.js）：自由挑戰上主榜 scratch，今日挑戰上小榜 scratch_d
+    if (!daily) PGBoard.submit('scratch', score, $("#sRank"), extra); else if (ok) PGBoard.submitDaily('scratch', score, $("#sRank"), extra);
+    $("#sNext").onclick = () => { m.hidden = true; (daily ? $("#tDaily") : $("#tRun")).onclick() };
     $("#sMenu").onclick = () => { m.hidden = true; toTitle() };
     return;
   }
@@ -279,8 +283,9 @@ function showSum(sum) {
 /* ---------- 選單 ---------- */
 function toTitle() {
   token++; SC = null; $("#scr").hidden = true; $("#game").hidden = true; $("#title").hidden = false;
-  const f = ls.get('sc.save', null), d = ls.get('sc.daily', null), best = ls.get('sc.dbest', null);
-  $("#tFree").innerHTML = f ? `▶ 繼續經營<small>第 ${f.day} 天 · 資產 ${fmt(assets(f))}</small>` : "▶ 開一間店"; $("#tReset").hidden = !f;
+  const f = ls.get('sc.save', null), d = ls.get('sc.daily', null), best = ls.get('sc.dbest', null), r = ls.get('sc.run', null), rb = ls.get('sc.rbest', 0);
+  $("#tFree").innerHTML = f ? `🏪 繼續經營<small>第 ${f.day} 天 · 資產 ${fmt(assets(f))}（不上榜）</small>` : "🏪 開一間店<small>無限經營、自動存檔（不上榜）</small>"; $("#tReset").hidden = !f;
+  $("#tRun").innerHTML = "▶ 自由挑戰" + (r && !r.done ? `（第 ${r.day}/${DAYS} 天）` : "") + `<small>${rb ? "你的最佳 " + fmt(rb) + " · " : ""}隨機一批客人，7 天賺最多上主榜</small>`;
   const dOk = d && d.dayKey === today(), bOk = best && best.key === today();
   $("#tDaily").innerHTML = "⭐ 今日挑戰" + (dOk && !d.done ? `（第 ${d.day}/${DAYS} 天）` : "") + `<small>${bOk ? "今天最佳 " + fmt(best.score) + " · 可以再挑戰" : "7 天賺最多，全台同一批客人"}</small>`;
   $("#tSnd").textContent = set.snd ? "🔊 聲音開" : "🔇 聲音關"; $("#tVib").textContent = set.vib ? "📳 震動開" : "📴 震動關";
@@ -290,13 +295,13 @@ function start(st) {
   if (S.phase === "open") runDay(); else phaseUI();
   if (!ls.get('sc.seen', false)) { ls.set('sc.seen', true); $("#mHelp").hidden = false }
 }
+$("#tRun").onclick = () => { ac(); const r = ls.get('sc.run', null); start(r && !r.done ? r : newShop("run", "run-" + Math.floor(Math.random() * 1e9))) };
 $("#tFree").onclick = () => { ac(); start(ls.get('sc.save', null) || newShop("free", Math.floor(Math.random() * 1e9))) };
 $("#tReset").onclick = () => { if (confirm("把店收掉、從 $3,000 重新開一間？目前的店會消失。")) { localStorage.removeItem('sc.save'); toTitle() } };
 $("#tDaily").onclick = () => { ac(); const d = ls.get('sc.daily', null), k = today(); start(d && d.dayKey === k && !d.done ? d : newShop("daily", dailySeed(k), k)) };
-$("#tBoard").onclick = () => openBoard(null);
+$("#tBoard").onclick = () => PGBoard.open('scratch');
 $("#tHelp").onclick = () => { $("#mHelp").hidden = false };
 $("#hClose").onclick = () => { $("#mHelp").hidden = true };
-$("#bClose").onclick = () => { $("#mBoard").hidden = true; if (S && S.done) toTitle() };
 $("#tSnd").onclick = () => { set.snd = !set.snd; ls.set('sc.set', set); toTitle() };
 $("#tVib").onclick = () => { set.vib = !set.vib; ls.set('sc.set', set); buzz(30); toTitle() };
 $("#bMenu").onclick = () => { save(); toTitle() };
@@ -305,50 +310,10 @@ $("#tabUp").onclick = () => { tab = "up"; renderPrep() };
 $("#bOpen").onclick = () => { if (!usedSlots(S) && !confirm("貨架是空的，客人會全部走掉。照樣開門？")) return; ac(); openDay(S); save(); $("#log").innerHTML = ""; runDay() };
 document.addEventListener("visibilitychange", () => { if (document.hidden) save() });
 
-/* ---------- 今日排行榜（Supabase，只走 sc_submit／sc_board／sc_report） ---------- */
-const SB = 'https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn, body){
-  const r = await fetch(SB + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null } catch (e) { } if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status)); return j;
-}
-function devId() { let d = ls.get('pg.dev', null); if (!d || d.length < 8) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 32); ls.set('pg.dev', d) } return d }
-const myNick = () => ls.get('pg.nick', '') || '';
-const errMsg = e => { const m = String(e && e.message || ''); return /bad words/.test(m) ? '名字有不適當的字，換一個吧。' : /too fast/.test(m) ? '送太快了，等 10 秒再試。' : /busy/.test(m) ? '現在人太多，等一下再試。' : /bad name/.test(m) ? '名字要 1～12 個字。' : '連不上排行榜，成績已記在這台裝置。' };
-let pending = null;
-function openBoard(row) { const d = new Date(Date.now() + 8 * 3600e3); $("#bTitle").textContent = `今日排行榜 · ${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`; $("#mBoard").hidden = false; if (row) { pending = row; if (!myNick()) return askNick(); sendPending() } else renderBoard() }
-function askNick() {
-  const el = $("#bList"); el.innerHTML = '<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出成績</button></li>';
-  const go = () => { const v = $("#nickIn").value.trim(); if (!v) { $("#nickIn").focus(); return } ls.set('pg.nick', v.slice(0, 12)); sendPending() };
-  $("#nickGo").onclick = go; $("#nickIn").onkeydown = e => { if (e.key === 'Enter') go() };
-}
-async function sendPending() {
-  const el = $("#bList"), row = pending; if (!row) return renderBoard(); el.innerHTML = '<li><span class="msg">送出成績中…</span></li>';
-  try { await rpc('sc_submit', { p_device: devId(), p_name: myNick(), p_score: row.score, p_sold: row.sold, p_wins: row.wins, p_best: row.best }); pending = null }
-  catch (e) { const m = errMsg(e); if (/名字/.test(m)) ls.set('pg.nick', ''); el.innerHTML = '<li><span class="msg"></span></li>'; el.querySelector('.msg').textContent = m; if (/名字/.test(m)) setTimeout(askNick, 1500); return }
-  renderBoard();
-}
-function boardRow(r, me) {
-  const li = document.createElement('li'); if (me) li.className = 'me';
-  li.innerHTML = '<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
-  li.querySelector('.rk').textContent = r.rk || '👑'; li.querySelector('.nm').textContent = (me ? '你 · ' : '') + r.name;
-  li.querySelector('small').textContent = `賣 ${r.sold} 張 · 中 ${r.wins} 張` + (r.best ? ` · 最大 $${amt(r.best)}` : ''); li.querySelector('.sc').textContent = fmt(r.score);
-  if (!me && r.id) {
-    const b = document.createElement('button'); b.className = 'rep'; b.setAttribute('aria-label', '檢舉 ' + r.name); b.textContent = '⚑';
-    b.onclick = async e => { e.stopPropagation(); if (!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`)) return; b.disabled = true; try { await rpc('sc_report', { p_id: r.id, p_device: devId() }); b.textContent = '已檢舉' } catch (err) { b.textContent = '失敗' } };
-    li.querySelector('small').append(' ', b);
-  }
-  return li;
-}
-async function renderBoard() {
-  const el = $("#bList"); el.innerHTML = '<li><span class="msg">載入排行榜中…</span></li>'; let d;
-  try { d = await rpc('sc_board', { p_device: devId() }) } catch (e) { const b = ls.get('sc.dbest', null); el.innerHTML = '<li><span class="msg"></span></li>'; el.querySelector('.msg').textContent = '排行榜暫時載入不了。' + (b && b.key === today() ? `你今天最佳 ${fmt(b.score)}` : ''); return }
-  el.innerHTML = ''; const y = d && d.yesterday;
-  if (y) { const li = boardRow({ ...y, rk: '昨' }, false); li.querySelector('.nm').textContent = '昨日冠軍 · ' + y.name; el.append(li) }
-  const top = (d && d.top) || []; if (!top.length) { const li = document.createElement('li'); li.innerHTML = '<span class="msg">今天還沒有人挑戰，你可以當第一名。</span>'; el.append(li); return }
-  top.forEach(r => el.append(boardRow(r, r.me))); if (d.mine && d.mine.rk > 30) el.append(boardRow(d.mine, true));
-  const n = document.createElement('li'); n.innerHTML = '<span class="msg"></span>'; n.querySelector('.msg').textContent = `今天共 ${d.total} 人挑戰` + (myNick() ? ` · 你的暱稱：${myNick()}` : ''); el.append(n);
-}
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由挑戰 scratch，今日挑戰小榜＝scratch_d） ---------- */
+// 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
+if (!localStorage.getItem('pg.nick') && ls.get('sc.nick', '')) ls.set('pg.nick', ls.get('sc.nick', ''));
+if (!localStorage.getItem('pg.dev') && localStorage.getItem('sc.dev')) localStorage.setItem('pg.dev', ls.get('sc.dev', ''));
 
 // 測試用：直接把目前這張刮開
 window.__sc = { get S() { return S }, reveal() { if (!SC || SC.done) return false; SC.got = SC.need.slice(); checkDone(); return true } };

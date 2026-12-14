@@ -21,4 +21,7 @@ assert(FR.validScore(0) && !FR.validScore(-1) && !FR.validScore(30001));
 // 理論上限：90 秒最多約 20 袋 × 4 塊滿分，不超過上限
 assert(20 * (400 + 40 + 60 + 150) < 30000);
 assert.equal(FR.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14');
+// 雙榜：自由模式上主榜、每日題上 fryer_d
+{ const _fs = await import('node:fs'), _app = _fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  if (!/PGBoard\.submitDaily\('fryer'/.test(_app) || !/PGBoard\.submit\('fryer'/.test(_app)) throw new Error('雙榜接線不見了'); }
 console.log('fryer OK');

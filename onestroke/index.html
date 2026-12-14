@@ -62,9 +62,10 @@ input{font:inherit;padding:10px;border-radius:12px;border:0;width:100%;backgroun
 <h1>一筆畫台灣</h1>
 <p>從 ⭐ 出發，手指一筆劃過<b style="color:var(--ink)">每一個</b>景點。<br>只能上下左右走、不能走回頭、不能翻山。</p>
 <div class="col">
-<button class="btn main" id="bDaily">今日挑戰（3 關）</button>
+<button class="btn main" id="bFree">自由挑戰（隨機 3 關）</button>
+<button class="btn" id="bDaily">今日挑戰（3 關）</button>
 <div class="row"><button class="btn" data-p="0">練習 小</button><button class="btn" data-p="1">練習 中</button><button class="btn" data-p="2">練習 大</button></div>
-<button class="btn" id="bBoard">今日排行榜</button>
+<button class="btn" id="bBoard">排行榜</button>
 </div>
 <p id="myBest" style="font-size:13px"></p>
 <p style="font-size:12px"><a href="../" style="color:var(--mut)">← 回 Playground</a></p>
@@ -74,12 +75,10 @@ input{font:inherit;padding:10px;border-radius:12px;border:0;width:100%;backgroun
 <h2 id="dTitle">完成！</h2>
 <div class="big" id="dTime">0.0 秒</div>
 <p id="dSub"></p>
-<div id="nickBox" hidden><p>取個暱稱上排行榜（12 字內）</p><div class="row"><input id="nickIn" maxlength="12" placeholder="暱稱"><button class="btn main" id="nickGo">送出</button></div></div>
-<ol id="board"></ol>
+<div id="board"></div>
 <div class="col"><button class="btn main" id="dNext">再一題</button><button class="btn" id="dMenu">回選單</button></div>
 </div></div>
 
-<div class="ov" id="ovBoard" hidden><div class="card"><h2>今日排行榜</h2><p id="yest" style="font-size:13px"></p><ol id="board2"></ol><button class="btn" id="bBack">關閉</button></div></div>
 
 <script id="core">
 // 一筆畫台灣：核心（不碰 DOM，測試直接跑）
@@ -122,7 +121,7 @@ function dailySeed(day,lv){return hashStr('onestroke|'+day+'|'+lv)}
 const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const twDay=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-let S=null; // {mode:'daily'|'prac',lv,pz,t0,acc,running}
+let S=null; // {mode:'daily'|'free'|'prac',lv,pz,t0,acc,running}
 let geo={cs:0,ox:0,oy:0};
 function fmt(ms){return (ms/1000).toFixed(1)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1200)}
@@ -163,50 +162,29 @@ addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()
 function elapsed(){return S.acc+(S.t0?performance.now()-S.t0:0)}
 function tick(){if(S&&S.running){$('#hTime').textContent=fmt(elapsed())}requestAnimationFrame(tick)}
 function startLevel(){S.pz=new Puzzle(S.mode==='daily'?generate(dailySeed(S.day,S.lv),S.lv):generate((Math.random()*4e9)>>>0,S.lv));S.t0=0;S.running=true;
-  $('#hLv').textContent=S.mode==='daily'?(S.lv+1)+'/3':['小','中','大'][S.lv];$('#hMode').textContent=S.mode==='daily'?'今日挑戰':'練習';
-  ['#ovMenu','#ovDone','#ovBoard'].forEach(s=>$(s).hidden=true);$('#hud').hidden=$('#bar').hidden=false;resize()}
+  $('#hLv').textContent=S.mode!=='prac'?(S.lv+1)+'/3':['小','中','大'][S.lv];$('#hMode').textContent={daily:'今日挑戰',free:'自由挑戰',prac:'練習'}[S.mode];
+  ['#ovMenu','#ovDone'].forEach(s=>$(s).hidden=true);$('#hud').hidden=$('#bar').hidden=false;resize()}
 function startDaily(){S={mode:'daily',day:twDay(),lv:0,acc:0};startLevel()}
+function startFree(){S={mode:'free',lv:0,acc:0};startLevel()}
 function startPrac(lv){S={mode:'prac',lv,acc:0};startLevel()}
 function win(){S.acc=elapsed();S.t0=0;S.running=false;draw();
-  if(S.mode==='daily'&&S.lv<2){toast(`第 ${S.lv+1} 關完成！`);setTimeout(()=>{S.lv++;startLevel();S.running=true},900);return}
+  if(S.mode!=='prac'&&S.lv<2){toast(`第 ${S.lv+1} 關完成！`);setTimeout(()=>{S.lv++;startLevel();S.running=true},900);return}
   setTimeout(()=>showDone(),700)}
-function showDone(){const ms=Math.round(S.acc);$('#dTime').textContent=fmt(ms)+' 秒';$('#board').innerHTML='';$('#nickBox').hidden=true;
+function showDone(){const ms=Math.round(S.acc);$('#dTime').textContent=fmt(ms)+' 秒';$('#board').innerHTML='';
   if(S.mode==='daily'){$('#dTitle').textContent='今日三關完成！';$('#dNext').textContent='再挑戰一次';const b=ls.get('os.daily',null);const nb=!b||b.day!==S.day||ms<b.ms;
-    $('#dSub').textContent=nb?'今天的最佳紀錄！':`今天最佳：${fmt(b.ms)} 秒`;if(nb)ls.set('os.daily',{day:S.day,ms});submit(ms)}
+    $('#dSub').textContent=nb?'今天的最佳紀錄！':`今天最佳：${fmt(b.ms)} 秒`;if(nb)ls.set('os.daily',{day:S.day,ms});if(window.PGBoard)PGBoard.submitDaily('onestroke',ms,$('#board'))}
+  else if(S.mode==='free'){$('#dTitle').textContent='三關完成！';$('#dNext').textContent='再來 3 關';const b=ls.get('os.free',null);const nb=!b||ms<b;
+    $('#dSub').textContent=nb?'自由挑戰新紀錄！':`最快：${fmt(b)} 秒`;if(nb)ls.set('os.free',ms);if(window.PGBoard)PGBoard.submit('onestroke',ms,$('#board'))}
   else{$('#dTitle').textContent='完成！';$('#dNext').textContent='再一題';$('#dSub').textContent=`練習・${['小','中','大'][S.lv]}地圖・${S.pz.p.count} 個景點`}
   $('#ovDone').hidden=false}
-$('#bDaily').onclick=startDaily;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPrac(+b.dataset.p));
+$('#bDaily').onclick=startDaily;$('#bFree').onclick=startFree;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPrac(+b.dataset.p));
 $('#bUndo').onclick=()=>{if(S&&S.running){S.pz.undo();draw()}};$('#bReset').onclick=()=>{if(S&&S.running){S.pz.reset();draw()}};
-const menu=()=>{if(S)S.running=false;S=null;$('#hud').hidden=$('#bar').hidden=true;['#ovDone','#ovBoard'].forEach(s=>$(s).hidden=true);$('#ovMenu').hidden=false;showBest();draw()};
-$('#bMenu').onclick=menu;$('#dMenu').onclick=menu;$('#dNext').onclick=()=>S.mode==='daily'?startDaily():startPrac(S.lv);
-$('#bBoard').onclick=()=>{$('#ovBoard').hidden=false;loadBoard($('#board2'))};$('#bBack').onclick=()=>$('#ovBoard').hidden=true;
-function showBest(){const b=ls.get('os.daily',null);$('#myBest').textContent=b&&b.day===twDay()?`你今天最快：${fmt(b.ms)} 秒`:'今天還沒挑戰'}
+const menu=()=>{if(S)S.running=false;S=null;$('#hud').hidden=$('#bar').hidden=true;['#ovDone'].forEach(s=>$(s).hidden=true);$('#ovMenu').hidden=false;showBest();draw()};
+$('#bMenu').onclick=menu;$('#dMenu').onclick=menu;$('#dNext').onclick=()=>S.mode==='daily'?startDaily():S.mode==='free'?startFree():startPrac(S.lv);
+$('#bBoard').onclick=()=>{if(window.PGBoard)PGBoard.open('onestroke')};
+function showBest(){const b=ls.get('os.daily',null),f=ls.get('os.free',null);$('#myBest').textContent=(b&&b.day===twDay()?`今日題最快：${fmt(b.ms)} 秒`:'今天還沒挑戰今日題')+(f?` · 自由最快：${fmt(f)} 秒`:'')}
 
-// 排行榜（Supabase RPC，台灣時間每日）
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
-function errMsg(e){const m=String(e&&e.message||e);if(/bad words|bad name/.test(m))return '這個名字不能用，換一個';if(/too fast|busy/.test(m))return '送太快了，等一下再試';return '排行榜暫時連不上'}
-function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
-const myNick=()=>ls.get('pg.nick','')||'';
-let pending=null;
-function submit(ms){pending=ms;if(!myNick()){$('#nickBox').hidden=false;$('#nickIn').value='';return}send()}
-$('#nickGo').onclick=()=>{const v=$('#nickIn').value.trim();if(!v)return;ls.set('pg.nick',v.slice(0,12));$('#nickBox').hidden=true;send()};
-async function send(){const el=$('#board');el.innerHTML='<li><span class="msg">送出中…</span></li>';
-  try{await rpc('stroke_submit',{p_device:devId(),p_name:myNick(),p_ms:pending});pending=null}
-  catch(e){const m=errMsg(e);el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m)){ls.set('pg.nick','');$('#nickBox').hidden=false}return}
-  loadBoard(el)}
-async function loadBoard(el){el.innerHTML='<li><span class="msg">載入中…</span></li>';let d;
-  try{d=await rpc('stroke_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
-  el.innerHTML='';const rows=[...d.top];if(d.mine&&!rows.some(r=>r.me))rows.push(d.mine);
-  if(!rows.length)el.innerHTML='<li><span class="msg">今天還沒有人上榜，搶第一！</span></li>';
-  for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';li.innerHTML='<span class="rk"></span><span class="nm"></span><span class="tm"></span>';
-    li.querySelector('.rk').textContent=r.rk;li.querySelector('.nm').textContent=r.name;li.querySelector('.tm').textContent=fmt(r.ms)+' 秒';
-    if(!r.me){const b=document.createElement('button');b.className='rp';b.textContent='檢舉';b.onclick=async()=>{if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('stroke_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};li.append(b)}
-    el.append(li)}
-  const y=$('#yest');if(y)y.textContent=d.yesterday?`昨日冠軍：${d.yesterday.name}（${fmt(d.yesterday.ms)} 秒）`:'';
-  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人上榜`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
-
+// 排行榜：pg-board（自由挑戰＝主榜 onestroke，今日三關＝小榜 onestroke_d）；舊 key 搬到全站 pg.nick／pg.dev
 addEventListener('resize',resize);showBest();resize();tick();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>

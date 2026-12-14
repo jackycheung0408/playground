@@ -8,11 +8,10 @@ const r=spawnSync("node",["--check",tmp],{encoding:"utf8"});check(r.status===0,"
 check(!/claude\.use|__t=|DBG|debugger/.test(html),"有殘留的除錯碼");
 check(/function cakePts\(gold,perfect,combo\)\{return 10\+\(gold\?5:0\)\+\(perfect\?5:0\)\+Math\.min\(Math\.max\(combo-1,0\),10\)\}/.test(html),"計分公式改了：要一起改 SQL 的 egg_sane");
 check(/score <= cakes\*30 and score >= cakes\*10/.test(sql),"SQL 的 egg_sane 和前端計分對不上");
-check(/rpc\('egg_submit'/.test(html)&&/rpc\('egg_board'/.test(html)&&/rpc\('egg_report'/.test(html),"排行榜要走 egg_submit／egg_board／egg_report");
+check(/PGBoard\.submit\('eggcake',/.test(html)&&/PGBoard\.submitDaily\('eggcake',/.test(html)&&/PGBoard\.open\('eggcake'\)/.test(html)&&!/PGBoard\.legacy|rpc\(/.test(html),"雙榜：自由模式 PGBoard.submit、今日題 submitDaily、看榜 PGBoard.open，不再走舊 rpc");
+check(/id="bStart">[^<]*自由/.test(html)&&/id="bDaily"/.test(html)&&/hashStr\('eggcake-'\+dayKey\(\)\)/.test(html),"主按鈕要是自由模式、第二顆是今日題（台灣日期種子）");
 check(/Date\.now\(\)\+8\*3600e3/.test(html)&&/Asia\/Taipei/.test(sql),"每日排行要用台灣時間");
 check(/hashStr\('eggcake-'\+dayKey\(\)\)/.test(html),"每日挑戰：種子要用台灣日期");
-check(/maxlength="12"/.test(html)&&/char_length\(name\) between 1 and 12/.test(sql),"暱稱上限要前後端都是 12 字");
-check(/pg\.nick/.test(html)&&/pg\.dev/.test(html),"暱稱／裝置要用全站共用的 pg.nick／pg.dev");
 const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");check(/supabase/.test(sw)&&/eggcake-v/.test(sw),"sw.js 不能快取排行榜、快取名要是 eggcake-");
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","sw.js"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);
 

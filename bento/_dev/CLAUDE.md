@@ -18,6 +18,6 @@
 - 每日題只算第一次：前端存進度（含計時，畫面看不到時暫停）；伺服器每台裝置每天只收第一筆（`bento_submit` 回 `first`／`kept`）。
 - 提示：把一道菜放到解答位置並鎖住（會把擋路的菜退回下面），扣 300 分。
 - 分享文字只放「放菜順序」emoji（提示的放 💡），不洩漏解答位置。
-- 排行榜只走 3 個 RPC：`bento_submit`、`bento_board`（今天前 30＋昨日冠軍＋我的名次，不回傳 device）、`bento_report`（不同裝置檢舉 3 次自動隱藏）。
-- 暱稱最多 12 字。localStorage：`bt.d`（今日進度）、`bt.res`（今日成績）、`bt.nick`、`bt.dev`、`bt.snd`。
+- 雙榜（2026-12-14）：首頁主按鈕「🎲 隨機一盒」（mode `free`，難度＝`PRACTICE.hard`、隨機種子、同 `scoreOf`）送 `PGBoard.submit('bento', 分數, #rBoardAt, {sec,hints})`＝主榜；今日便當送 `PGBoard.submitDaily('bento', …)`＝小榜 `bento_d`。練習（簡單／普通／困難）仍不計分。自己畫的榜已刪，「🏆 排行榜」用 `PGBoard.open('bento')`。
+- 暱稱／裝置 id 用全站 `pg.nick`／`pg.dev`（舊 `bt.nick`／`bt.dev` 開頁時搬過去）。localStorage：`bt.d`（今日進度）、`bt.res`（今日成績）、`bt.snd`。
 - 回覆用繁體中文，簡短。

@@ -144,6 +144,6 @@ function endDay(S) {
   const D = S.open, sum = { day: S.day, sales: D.sales, sold: D.sold, tips: D.tips, bonus: D.bonus, wins: D.wins, big: D.big, lost: D.lost, helped: D.helped, fast: D.fast, n: D.n, gain: assets(S) - D.start, assets: assets(S) };
   S.hist.push(sum); if (S.hist.length > 30) S.hist.shift();
   S.pop = Math.max(0, Math.round(10 + (S.pop - 10) * (S.up.ac ? .85 : .7))); S.day++; S.open = null; S.phase = "prep";
-  if (S.mode === "daily" && S.day > DAYS) { S.done = true; S.phase = "done" }
+  if (S.mode !== "free" && S.day > DAYS) { S.done = true; S.phase = "done" }
   return sum;
 }

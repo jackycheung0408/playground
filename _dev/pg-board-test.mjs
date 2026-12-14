@@ -56,7 +56,7 @@ B.submitDaily('tiaoqi', 5, null); B.submit('nope_d', 5, null); await new Promise
 calls.length = 0;
 await B.legacy('gf_submit', { p_device: d, p_name: '小明', p_score: 900, p_fish: 9 });
 assert.deepEqual(calls[0][1], { p_game: 'goldfish_d', p_device: d, p_name: '小明', p_score: 900, p_extra: { score: 900, fish: 9 } });
-await B.legacy('golf_submit', { p_device: d, p_name: '小明', p_strokes: 3, p_sec: 42, p_par: 3 }); assert.equal(calls[1][1].p_score, 30042);
+await B.legacy('golf_submit', { p_device: d, p_name: '小明', p_strokes: 3, p_sec: 42, p_par: 3 }); assert.equal(calls[1][1].p_score, 30042); assert.equal(calls[1][1].p_game, 'golf_d');
 const bd = await B.legacy('boba_board', { p_device: d, p_scope: 'week' }); assert.equal(calls[2][1].p_scope, 'week'); assert.equal(bd.top[0].id, 'x');
 await B.legacy('zb_board', { p_device: d }); assert.equal(calls[3][1].p_scope, 'all');
 await B.legacy('gf_report', { p_id: 'x', p_device: d }); assert.deepEqual(calls[4][1], { p_game: 'goldfish_d', p_key: 'x', p_device: d });

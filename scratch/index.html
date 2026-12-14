@@ -130,8 +130,9 @@ ol.board li.nick{display:flex;flex-direction:column;gap:6px}
 <section id="title">
   <h1>刮刮樂老闆</h1>
   <p class="sub">開一間彩券行：進貨、幫客人刮、賺錢升級店面</p>
-  <button class="btn main" id="tFree">▶ 開一間店</button>
+  <button class="btn main" id="tRun">▶ 自由挑戰<small>隨機一批客人，7 天賺最多上主榜</small></button>
   <button class="btn" id="tDaily">⭐ 今日挑戰<small id="tDailySub">7 天賺最多，全台同一批客人</small></button>
+  <button class="btn" id="tFree">🏪 開一間店<small>無限經營、自動存檔（不上榜）</small></button>
   <div class="row"><button class="btn" id="tBoard">🏆 排行榜</button><button class="btn" id="tHelp">❓ 玩法</button></div>
   <div class="tg"><button id="tSnd">🔊 聲音開</button><button id="tVib">📳 震動開</button></div>
   <button class="link" id="tReset" hidden>把店收掉、重新開一間</button>
@@ -176,12 +177,6 @@ ol.board li.nick{display:flex;flex-direction:column;gap:6px}
 <canvas id="fx"></canvas>
 
 <div class="modal" id="mSum" hidden><div class="card" id="sumCard"></div></div>
-<div class="modal" id="mBoard" hidden><div class="card">
-  <h2 id="bTitle">今日排行榜</h2>
-  <p style="text-align:center;font-size:13px;color:#7a6280">今日挑戰：7 天後的總資產（現金＋庫存＋半價升級）</p>
-  <ol class="board" id="bList"></ol>
-  <button class="btn" id="bClose">關閉</button>
-</div></div>
 <div class="modal" id="mHelp" hidden><div class="card help">
   <h2>玩法</h2>
   <ol>
@@ -190,7 +185,7 @@ ol.board li.nick{display:flex;flex-direction:column;gap:6px}
     <li><b>手速快</b>（綠條還沒跑完）小費 ×1.5、人氣 +1。</li>
     <li>客人中獎會包紅包給你；開出 10 倍以上大獎，人氣上升，那款變熱門。</li>
     <li>沒有客人要的彩券，他會走掉、人氣 -2。</li>
-    <li><b>開一間店</b>：無限經營、自動存檔。<b>今日挑戰</b>：同一天大家同一批客人與彩券，7 天後比總資產。</li>
+    <li><b>自由挑戰</b>：隨機一批客人，7 天後比總資產（主榜）。<b>今日挑戰</b>：同一天大家同一批客人與彩券（今日題小榜）。<b>開一間店</b>：無限經營、自動存檔，不上榜。</li>
   </ol>
   <p style="font-size:12px;color:#7a6280">全部是遊戲幣模擬。彩券名稱、獎項、中獎機率都是虛構的。</p>
   <button class="btn main" id="hClose">知道了</button>

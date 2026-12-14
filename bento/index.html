@@ -107,13 +107,14 @@ h2{font-size:16px;margin:22px 0 8px;text-align:left;color:var(--mut);font-weight
   <div class="hero">
     <div class="logo" aria-hidden="true">🍱</div>
     <h1>今日便當</h1>
-    <p class="sub">每天一盒，把菜塞滿就完成</p>
+    <p class="sub">把菜塞滿就完成：隨機一盒上主榜，每天一盒比今日題</p>
     <div class="today">
       <div class="row"><b id="tDate">—</b><span class="dots" id="tDots"></span></div>
+      <button class="big" id="bFree">🎲 隨機一盒（上榜）</button>
       <button class="big" id="bDaily">開始今天的便當</button>
-      <button class="ghost" id="bBoard">🏆 今日排行榜</button>
+      <button class="ghost" id="bBoard">🏆 排行榜</button>
     </div>
-    <h2>練習（隨機一盒，不計分）</h2>
+    <h2>練習（不計分）</h2>
     <div class="prac">
       <button class="ghost" data-p="easy">簡單</button><button class="ghost" data-p="normal">普通</button><button class="ghost" data-p="hard">困難</button>
     </div>
@@ -251,17 +252,18 @@ function checkWin(){if(G.done)return;const n=G.w*G.h-G.obs.size;if(occ(null).siz
   const g=$('#grid');G.pcs.forEach((p,i)=>p.el.style.setProperty('--i',i));g.classList.add('win');sWin();buzz([20,40,20]);
   if(G.mode==='daily')ls.set('bt.res',{key:G.key,...G.done});
   setTimeout(()=>showResult(true),900)}
-function showResult(fresh){const r=G.done,d=G.mode==='daily',lv=G.lv,el=$('#sheetIn');
+function showResult(fresh){const r=G.done,d=G.mode==='daily',f=G.mode==='free',sc=d||f,lv=G.lv,el=$('#sheetIn');
   el.innerHTML=`<div class="res"><div class="em">🍱✨</div><h3>${d?'今天的便當完成了！':'這盒完成了！'}</h3>
-  ${d?`<div class="score">${r.score.toLocaleString('en-US')}</div><div style="color:var(--mut);font-size:14px">分</div>`:''}
+  ${sc?`<div class="score">${r.score.toLocaleString('en-US')}</div><div style="color:var(--mut);font-size:14px">分</div>`:''}
   <div class="stats"><span>⏱ <b>${B.fmtSec(r.sec)}</b></span><span>💡 <b>${r.hints}</b></span><span>🥢 <b>${G.pcs.length}</b> 道菜</span>${d?'':`<span>難度 <b>${lv.d}/7</b></span>`}</div>
   <div class="seq" aria-label="放菜順序">${r.order.join('')}</div>
   <div class="btns">${d?'<button class="big" id="rShare">分享成績</button><button class="ghost" id="rHome">回首頁</button>':'<button class="big" id="rAgain">再來一盒</button><button class="ghost" id="rHome">回首頁</button>'}</div></div>
-  ${d?'<h2>今日排行榜</h2><ol class="board" id="rBoard"></ol>':''}
+  <div id="rBoardAt"></div>
   <button class="ghost close" id="rClose">看一下便當</button>`;
   $('#rHome').onclick=()=>{closeSheet();goHome()};$('#rClose').onclick=closeSheet;
-  if(d){$('#rShare').onclick=share;if(fresh)submitScore({score:r.score,sec:r.sec,hints:r.hints});else renderBoard2($('#rBoard'))}
-  else $('#rAgain').onclick=()=>{closeSheet();startPractice(G.prac)};
+  const extra={sec:r.sec,hints:r.hints};
+  if(d){$('#rShare').onclick=share;if(fresh)PGBoard.submitDaily('bento',r.score,$('#rBoardAt'),extra)}
+  else{$('#rAgain').onclick=()=>{closeSheet();f?startFree():startPractice(G.prac)};if(f&&fresh)PGBoard.submit('bento',r.score,$('#rBoardAt'),extra)}
   openSheet()}
 async function share(){const r=G.done,t=B.shareText({key:G.key,...r});
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -270,38 +272,8 @@ function openSheet(){$('#sheet').classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on')}
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
 
-/* ---------- 每日排行榜（Supabase，只走 RPC） ---------- */
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('pg.dev',null)||ls.get('bt.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}else if(!ls.get('pg.dev',null))ls.set('pg.dev',d);return d}
-const myNick=()=>{const n=ls.get('pg.nick',null);if(n!==null)return n;const o=ls.get('bt.nick','');if(o)ls.set('pg.nick',o);return o};
-const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，分數已記在這台裝置。'};
-let pending=null;
-function submitScore(row){pending=row;if(!myNick()){askNick();return}sendPending()}
-function askNick(){const el=$('#rBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="big" id="nickGo">送出分數</button></li>';
-  const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
-  $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
-async function sendPending(){const el=$('#rBoard'),row=pending;if(!row)return renderBoard2(el);el.innerHTML='<li><span class="msg">送出分數中…</span></li>';
-  try{await rpc('bento_submit',{p_device:devId(),p_name:myNick(),p_score:row.score,p_sec:row.sec,p_hints:row.hints});pending=null}
-  catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
-  renderBoard2(el)}
-function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
-  li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc"></span>';
-  li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
-  li.querySelector('small').textContent=`${B.fmtSec(r.sec)} · 提示 ${r.hints}`;li.querySelector('.sc').textContent=(+r.score).toLocaleString('en-US');
-  if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
-    b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('bento_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
-    li.querySelector('small').append(' ',b)}
-  return li}
-async function renderBoard2(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
-  try{d=await rpc('bento_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
-  el.innerHTML='';const y=d&&d.yesterday;
-  if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
-  const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人完成，你可以當第一名。</span>';el.append(li);return}
-  top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
-  const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人完成`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
+/* ---------- 排行榜：全站 pg-board（主榜 bento＝隨機一盒、小榜 bento_d＝今日便當） ---------- */
+{const d=ls.get('pg.dev',null)||ls.get('bt.dev',null);if(d&&!ls.get('pg.dev',null))ls.set('pg.dev',d);if(ls.get('pg.nick',null)===null){const o=ls.get('bt.nick','');if(o)ls.set('pg.nick',o)}}// 舊 bt.dev／bt.nick 搬到全站
 
 /* ---------- 首頁／開局 ---------- */
 function dots(n){return '●'.repeat(n)+'○'.repeat(7-n)}
@@ -315,12 +287,14 @@ function enterPlay(title,sub){document.body.dataset.v='play';$('#pTitle').innerH
 function startDaily(){const key=B.dayKey(),lv=B.levelOf(key),[,m,d]=key.split('-').map(Number);
   if(!G||G.mode!=='daily'||G.key!==key)newGame('daily',lv,B.dailySeed(key),key);
   enterPlay(`今日便當 #${B.dayNo(key)}`,`${m}/${d}（${B.WD[B.weekday(key)]}）· 難度 ${lv.d}/7 · 計時中`)}
+function startFree(){const lv=B.PRACTICE.hard;newGame('free',lv,(Math.random()*4294967296)>>>0,null);
+  enterPlay('隨機一盒',`難度 ${lv.d}/7 · 計時中 · 上主榜`)}
 function startPractice(k){const lv=B.PRACTICE[k];newGame('practice',lv,(Math.random()*4294967296)>>>0,null);G.prac=k;
   enterPlay('練習',`${{easy:'簡單',normal:'普通',hard:'困難'}[k]} · 不計分`)}
-$('#bDaily').onclick=startDaily;
+$('#bDaily').onclick=startDaily;$('#bFree').onclick=startFree;
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPractice(b.dataset.p));
 $('#bBack').onclick=goHome;
-$('#bBoard').onclick=()=>{$('#sheetIn').innerHTML='<h2 style="margin-top:0">今日排行榜</h2><ol class="board" id="rBoard"></ol><button class="ghost close" id="rClose">關閉</button>';$('#rClose').onclick=closeSheet;openSheet();renderBoard2($('#rBoard'))};
+$('#bBoard').onclick=()=>PGBoard.open('bento');
 const sndLabel=()=>{$('#bSnd').textContent=snd?'🔈 音效：開':'🔇 音效：關'};sndLabel();
 $('#bSnd').onclick=()=>{snd=!snd;ls.set('bt.snd',snd);sndLabel()};
 addEventListener('resize',()=>{if(G&&document.body.dataset.v==='play'&&!D){layout()}});

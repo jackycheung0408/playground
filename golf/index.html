@@ -112,11 +112,11 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
  <div class="card">
   <h1>糖果高爾夫</h1>
   <p class="sub">3D 迷你高爾夫。按住畫面往後拉、放開擊球，用最少桿進洞。</p>
-  <button class="btn main" id="goMain">九洞主線<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
+  <button class="btn main" id="goMain">九洞主線（普通難度上主榜）<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
   <div class="seg" id="diffSel" role="group" aria-label="難度"><button data-d="easy">簡單<small>無風、看得到落點</small></button><button data-d="normal">普通<small>有風、看得到弧線</small></button><button data-d="hard">困難<small>風大、只看方向</small></button></div>
   <button class="btn" id="goRestart" hidden>從第 1 洞重新開始</button>
-  <button class="btn alt" id="goDaily">每日一洞<small id="dailyInfo">每天台灣午夜換一洞，和大家比桿數</small></button>
-  <button class="btn" id="goBoard">今日排行榜</button>
+  <button class="btn alt" id="goDaily">每日一洞<small id="dailyInfo">每天台灣午夜換一洞，今日題小榜比桿數</small></button>
+  <button class="btn" id="goBoard">🏆 排行榜</button>
   <h3>選角色</h3>
   <div class="seg chars" id="charSel" role="group" aria-label="角色"><button data-k="bear">🐻<small>小熊阿圓</small></button><button data-k="girl">👧<small>小桃</small></button><button data-k="robot">🤖<small>糖糖機器人</small></button></div>
   <h3>怎麼玩</h3>
@@ -126,7 +126,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
    <li>球在空中會被<b>風</b>吹（左上角看風向）；地上的白箭頭是<b>坡度</b>，球會往箭頭方向跑。</li>
    <li>果嶺（淺綠圓）有快慢之分；出界或落水罰 1 桿。</li>
    <li>右下角 ↺ ↻ 轉鏡頭，⤢ 看全場；兩指可以轉和縮放。</li>
-   <li>一洞最多 10 桿。每日一洞固定用普通難度。</li>
+   <li>一洞最多 10 桿。九洞主線用普通難度打完才上主榜（總桿數，同桿比總秒數）；每日一洞固定普通難度，上今日題小榜。</li>
   </ul>
   <div class="foot"><a href="../">← 回 Playground</a><span id="bestInfo"></span></div>
  </div>
@@ -137,6 +137,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
   <h2 id="cTitle">—</h2>
   <div><span class="big" id="cBig">0</span> <span id="cSub"></span></div>
   <table class="sc" id="cTable"></table>
+  <div id="cRank"></div>
   <div class="row"><button class="btn" id="cRetry">重打這洞</button><button class="btn main" id="cNext">下一洞</button></div>
   <button class="btn" id="cHome">回首頁</button>
  </div>
@@ -147,20 +148,11 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
   <h2 id="dTitle">每日一洞</h2>
   <div><span class="big" id="dBig">0</span> 桿<span class="tag" id="dNew" hidden>今日最佳</span></div>
   <div class="stats" id="dStats"></div>
-  <h3>今日排行榜</h3>
-  <ol class="board" id="dBoard"></ol>
+  <div id="dRank"></div>
   <div class="row"><button class="btn" id="dHome">回首頁</button><button class="btn main" id="dAgain">再打一次</button></div>
  </div>
 </div>
 
-<div class="ov" id="board" hidden>
- <div class="card">
-  <h2 id="bTitle">今日排行榜</h2>
-  <p class="sub" id="bSub">每天台灣午夜換一洞（普通難度），桿數少的排前面，同桿比時間。</p>
-  <ol class="board" id="bList"></ol>
-  <button class="btn main" id="bClose">關閉</button>
- </div>
-</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script id="core">
 // ===== 遊戲核心（不碰 DOM；測試會直接拿來跑）=====
@@ -526,32 +518,39 @@ const fmtDiff=d=>d===0?'平標準桿':d>0?'+'+d:''+d;
 const nameOf=(n,par)=>n===1?'一桿進洞！':n-par<=-3?'信天翁！':n-par===-2?'老鷹！':n-par===-1?'小鳥！':n===par?'平標準桿':n-par===1?'柏忌':n-par===2?'雙柏忌':'加油！';
 let toastT=0;function toast(a,b=''){const el=$('#toast');el.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;el.append(s)}el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1400)}
 
-function startMain(fresh){mode='main';if(fresh||!run||run.done)run={h:0,scores:[]};holeIx=run.h;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])}
+function startMain(fresh){mode='main';if(fresh||!run||run.done)run={h:0,scores:[],secs:[]};if(!run.secs)run.secs=[];holeIx=run.h;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])}
 function startDaily(){mode='daily';dailyH=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));hideAll();loadHole(dailyH)}
-function hideAll(){for(const id of['home','card','dres','board'])$('#'+id).hidden=true}
+function hideAll(){for(const id of['home','card','dres'])$('#'+id).hidden=true}
 function goHome(){hideAll();state='idle';$('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;if(hero)hero.visible=false;homeInfo();$('#home').hidden=false}
 
+const holeSec=n=>Math.min(3600,Math.max(n,Math.round((performance.now()-tStart)/1000)));
 function finishHole(n,picked){state='done';const par=L.par;
- if(mode==='main'){run.scores[holeIx]=n;run.h=holeIx+1;if(run.h>=9){run.done=true;const tot=run.scores.reduce((a,b)=>a+b,0),bb=bests(),best=bb[diff];if(!best||tot<best){bb[diff]=tot;ls.set('golf.best',bb)}run.newBest=!best||tot<best}ls.set('golf.run',run);showCard(n,par,picked)}
+ if(mode==='main'){run.scores[holeIx]=n;(run.secs||(run.secs=[]))[holeIx]=holeSec(n);run.h=holeIx+1;if(run.h>=9){run.done=true;const tot=run.scores.reduce((a,b)=>a+b,0),bb=bests(),best=bb[diff];if(!best||tot<best){bb[diff]=tot;ls.set('golf.best',bb)}run.newBest=!best||tot<best}ls.set('golf.run',run);showCard(n,par,picked)}
  else showDaily(n,par,picked)}
 function showCard(n,par,picked){const last=holeIx>=8;$('#cTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#cBig').textContent=n;$('#cSub').textContent=`桿 · 第 ${holeIx+1} 洞 標準桿 ${par}`;
  const t=$('#cTable');let h='<tr><th>洞</th>',p='<tr><th>標準</th>',y='<tr><th>你</th>';
  GC.HOLES.forEach((H,i)=>{const s=run.scores[i],c=i===holeIx?' class="cur"':'';h+=`<th>${i+1}</th>`;p+=`<td>${H.par}</td>`;y+=`<td${c}><span class="${s==null?'':s<H.par?'u':s>H.par?'o':''}">${s??'·'}</span></td>`});
  const tot=run.scores.reduce((a,b)=>a+(b||0),0),tp=GC.HOLES.reduce((a,H,i)=>a+(run.scores[i]!=null?H.par:0),0);
  t.innerHTML=h+'<th>計</th></tr>'+p+`<td>${GC.HOLES.reduce((a,H)=>a+H.par,0)}</td></tr>`+y+`<td><b>${tot}</b></td></tr>`;
+ const at=$('#cRank');at.innerHTML='';
+ // 全站榜（../pg-board.js）：九洞主線（普通難度）上主榜 golf＝總桿×10000＋總秒數；簡單／困難不上榜
+ if(last&&L.diff==='normal'){const sec=Math.min(9999,(run.secs||[]).reduce((a,b)=>a+(b||0),0));PGBoard.submit('golf',tot*10000+sec,at,{strokes:tot,sec,par:GC.HOLES.reduce((a,H)=>a+H.par,0)})}
+ else if(last){at.innerHTML='<p class="sub">只有普通難度的九洞成績會上排行榜。</p>'}
  if(last){$('#cTitle').textContent=`九洞完成！${run.newBest?'🏆 新紀錄':''}`;$('#cBig').textContent=tot;$('#cSub').textContent=`桿 · ${fmtDiff(tot-tp)}（${({easy:'簡單',normal:'普通',hard:'困難'})[diff]}最佳 ${bests()[diff]||tot} 桿）`}
  $('#cNext').textContent=last?'再打一輪':'下一洞';$('#card').hidden=false}
 $('#cNext').onclick=()=>{if(run.done)startMain(true);else{holeIx=run.h;hideAll();loadHole(GC.HOLES[holeIx])}};
-$('#cRetry').onclick=()=>{if(run.done){run.done=false}holeIx=Math.min(8,run.h-1);run.h=holeIx;run.scores.length=holeIx;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])};
+$('#cRetry').onclick=()=>{if(run.done){run.done=false}holeIx=Math.min(8,run.h-1);run.h=holeIx;run.scores.length=holeIx;if(run.secs)run.secs.length=holeIx;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])};
 $('#cHome').onclick=goHome;
 
 /* ---------- 每日一洞結算 ---------- */
 const myBest=()=>{const b=ls.get('golf.daily',null);return b&&b.day===GC.dayKey()?b:null};
 const better=(a,b)=>!b||a.strokes<b.strokes||(a.strokes===b.strokes&&a.sec<b.sec);
-function showDaily(n,par,picked){const sec=Math.min(3600,Math.max(n,Math.round((performance.now()-tStart)/1000))),row={day:GC.dayKey(),strokes:n,sec,par},mb=myBest(),isNew=better(row,mb);
+function showDaily(n,par,picked){const sec=holeSec(n),row={day:GC.dayKey(),strokes:n,sec,par},mb=myBest(),isNew=better(row,mb);
  $('#dTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#dBig').textContent=n;$('#dNew').hidden=!isNew;
  const b=isNew?row:mb;$('#dStats').innerHTML=`<div><b>${par}</b><span>標準桿</span></div><div><b>${sec}s</b><span>這次花的時間</span></div><div><b>${b.strokes} 桿</b><span>今天最佳</span></div>`;
- $('#dres').hidden=false;submitScore(row,isNew)}
+ $('#dres').hidden=false;if(isNew)ls.set('golf.daily',row);
+ // 今日題小榜 golf_d：桿數×10000＋秒數（越低越好）
+ PGBoard.submitDaily('golf',n*10000+Math.min(9999,sec),$('#dRank'),{strokes:n,sec,par})}
 $('#dAgain').onclick=startDaily;$('#dHome').onclick=goHome;
 
 const bests=()=>{const b=ls.get('golf.best',null);return typeof b==='number'?{normal:b}:(b||{})};
@@ -560,14 +559,13 @@ function homeInfo(){const d=twNow(),mb=myBest(),best=bests()[diff];
  const cont=run&&!run.done&&run.h>0;$('#mainInfo').textContent=cont?`繼續第 ${run.h+1} 洞（目前 ${fmtDiff(sumTo(run.h))}）`:'風車、斜坡、推牆、旋轉門、傳送洞';$('#goRestart').hidden=!cont;
  const H=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));$('#dailyInfo').textContent=`${d.getUTCMonth()+1}/${d.getUTCDate()}「${H.name}」標準桿 ${H.par} · 普通難度`+(mb?` · 你今天最佳 ${mb.strokes} 桿`:'');
  $('#bestInfo').textContent=best?`${({easy:'簡單',normal:'普通',hard:'困難'})[diff]}九洞最佳 ${best} 桿`:''}
-document.querySelectorAll('#diffSel button').forEach(b=>b.onclick=()=>{if(run&&!run.done&&run.h>0&&b.dataset.d!==diff&&!confirm('換難度會從第 1 洞重新開始，確定？'))return;if(b.dataset.d!==diff&&run){run={h:0,scores:[]};ls.set('golf.run',run)}diff=b.dataset.d;ls.set('golf.diff',diff);homeInfo()});
+document.querySelectorAll('#diffSel button').forEach(b=>b.onclick=()=>{if(run&&!run.done&&run.h>0&&b.dataset.d!==diff&&!confirm('換難度會從第 1 洞重新開始，確定？'))return;if(b.dataset.d!==diff&&run){run={h:0,scores:[],secs:[]};ls.set('golf.run',run)}diff=b.dataset.d;ls.set('golf.diff',diff);homeInfo()});
 document.querySelectorAll('#charSel button').forEach(b=>b.onclick=()=>{charKind=b.dataset.k;ls.set('golf.char',charKind);makeHero(charKind);hero.visible=false;homeInfo()});
 document.querySelectorAll('#clubs button').forEach(b=>b.onclick=()=>setClub(b.dataset.c));
 function setClub(c){club=c;document.querySelectorAll('#clubs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));setClubHead()}
 function windHud(){const w=L.wind;$('#wTxt').textContent=w.s<.05?'無風':`風 ${w.s.toFixed(1)} m/s`;$('#gTxt').textContent=`果嶺 ${GC.GREEN[L.gs].name}`}
 $('#goMain').onclick=()=>{au();startMain(false)};$('#goRestart').onclick=()=>{au();startMain(true)};$('#goDaily').onclick=()=>{au();startDaily()};
-$('#goBoard').onclick=()=>{const d=twNow();$('#bTitle').textContent=`今日排行榜 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`;$('#board').hidden=false;renderBoard($('#bList'))};
-$('#bClose').onclick=()=>{$('#board').hidden=true};
+$('#goBoard').onclick=()=>PGBoard.open('golf');
 $('#bMenu').onclick=()=>{if(confirm(mode==='main'?'回首頁？這一洞的進度不會保留（前面打完的洞會保留）。':'回首頁？'))goHome()};
 
 /* ---------- 鏡頭 ---------- */
@@ -649,38 +647,10 @@ L=GC.build(GC.HOLES[0],'normal');S=GC.newSim(L);F=GC.distField(L);buildCourse(L)
 (function idle(){const[gp,gl]=camGoal();cam.position.copy(gp);cam.lookAt(gl)})();
 homeInfo();
 
-/* ---------- 每日排行榜（Supabase，只走 golf_submit／golf_board／golf_report） ---------- */
-const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
-const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）
-async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
- const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}
-function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,32);ls.set('pg.dev',d)}return d}
-const myNick=()=>ls.get('pg.nick','')||'';
-const errMsg=e=>{const m=String(e&&e.message||'');return /bad words/.test(m)?'名字有不適當的字，換一個吧。':/too fast/.test(m)?'送太快了，等 10 秒再試。':/busy/.test(m)?'現在人太多，等一下再試。':/bad name/.test(m)?'名字要 1～12 個字。':'連不上排行榜，成績已記在這台裝置。'};
-let pending=null;
-function submitScore(row,isNew){if(isNew)ls.set('golf.daily',row);pending=row;if(!myNick()){askNick();return}sendPending()}
-function askNick(){const el=$('#dBoard');el.innerHTML='<li class="nick"><span class="msg">第一次上榜，取個暱稱（最多 12 字）</span><input id="nickIn" maxlength="12" placeholder="暱稱" autocomplete="nickname"><button class="btn main" id="nickGo">送出成績</button></li>';
- const go=()=>{const v=$('#nickIn').value.trim();if(!v){$('#nickIn').focus();return}ls.set('pg.nick',v.slice(0,12));sendPending()};
- $('#nickGo').onclick=go;$('#nickIn').onkeydown=e=>{if(e.key==='Enter')go()}}
-async function sendPending(){const el=$('#dBoard'),row=pending;if(!row)return renderBoard(el);el.innerHTML='<li><span class="msg">送出成績中…</span></li>';
- try{await rpc('golf_submit',{p_device:devId(),p_name:myNick(),p_strokes:row.strokes,p_sec:row.sec,p_par:row.par});pending=null}
- catch(e){const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m;if(/名字/.test(m))setTimeout(askNick,1500);return}
- renderBoard(el)}
-function boardRow(r,me){const li=document.createElement('li');if(me)li.className='me';
- li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span class="sc2"></span>';
- li.querySelector('.rk').textContent=r.rk||'👑';li.querySelector('.nm').textContent=(me?'你 · ':'')+r.name;
- li.querySelector('small').textContent=`${r.sec} 秒`;li.querySelector('.sc2').textContent=r.strokes+' 桿';
- if(!me&&r.id){const b=document.createElement('button');b.className='rep';b.title='檢舉這個名字';b.setAttribute('aria-label','檢舉 '+r.name);b.textContent='⚑';
-  b.onclick=async e=>{e.stopPropagation();if(!confirm(`檢舉「${r.name}」這個名字？3 人檢舉就會隱藏。`))return;b.disabled=true;try{await rpc('golf_report',{p_id:r.id,p_device:devId()});b.textContent='已檢舉'}catch(err){b.textContent='失敗'}};
-  li.querySelector('small').append(' ',b)}
- return li}
-async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行榜中…</span></li>';let d;
- try{d=await rpc('golf_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}
- el.innerHTML='';const y=d&&d.yesterday;
- if(y){const li=boardRow({...y,rk:'昨'},false);li.classList.add('yday');li.querySelector('.nm').textContent='昨日冠軍 · '+y.name;el.append(li)}
- const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">今天還沒有人挑戰，你可以當第一名。</span>';el.append(li);return}
- top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
- const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`今天共 ${d.total} 人挑戰`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝九洞主線普通 golf，今日題小榜＝golf_d） ---------- */
+// 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
+if(!localStorage.getItem('pg.nick')&&ls.get('golf.nick',''))ls.set('pg.nick',ls.get('golf.nick',''));
+if(!localStorage.getItem('pg.dev')&&localStorage.getItem('golf.dev'))localStorage.setItem('pg.dev',ls.get('golf.dev',''));
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
