@@ -1,5 +1,5 @@
 // 夜市撈撈樂檢查：node goldfish/_dev/test.mjs
-// 檢查：程式語法、計分公式和 SQL 合理性檢查一致、排行榜只走 RPC、PWA 檔案齊全；
+// 檢查：程式語法、計分公式和 SQL 合理性檢查一致、排行榜走全站 pg-board（主榜自由玩＋今日題小榜）、PWA 檔案齊全；
 // 再用機器人把遊戲核心實際跑幾百局：時間到會結束、每日同一池魚結果一樣、分數永遠在 SQL 允許的範圍內、正常玩得到分。
 import fs from "fs";import path from "path";import os from "os";import vm from "vm";import {spawnSync} from "child_process";import {fileURLToPath} from "url";
 const dir=fileURLToPath(new URL("../",import.meta.url)),html=fs.readFileSync(path.join(dir,"index.html"),"utf8"),sql=fs.readFileSync(path.join(dir,"_dev/supabase/gf_daily.sql"),"utf8");
@@ -10,9 +10,10 @@ check(!/claude\.use|__t=|DBG|debugger/.test(html),"有殘留的 claude.ai 專用
 check(/function scoreOf\(n,sum,mult\)\{return Math\.round\(\(sum\+5\*n\*\(n-1\)\)\*mult\)\}/.test(html),"計分公式改了：要一起改 SQL 的 gf_sane");
 check(/Math\.min\(3,Math\.round\(\(1\+\.15\*\(combo-1\)\)\*100\)\/100\)/.test(html),"倍率公式改了（上限 3）：要一起改 SQL 的 gf_sane");
 check(/score <= 3\*\(fish\*40 \+ gold\*60 \+ fish\*5\*greatest\(big-1,0\)\) \+ fish and score >= fish\*10/.test(sql),"SQL 的 gf_sane 和前端計分公式對不上");
-check(/rpc\('gf_submit'/.test(html)&&/rpc\('gf_board'/.test(html)&&/rpc\('gf_report'/.test(html),"排行榜要走 gf_submit／gf_board／gf_report");
+check(/PGBoard\.submit\('goldfish',/.test(html)&&/PGBoard\.submitDaily\('goldfish',/.test(html)&&/PGBoard\.open\('goldfish'\)/.test(html),"排行榜走全站 pg-board：自由玩 submit('goldfish')、今日挑戰 submitDaily('goldfish')");
+check(!/gf_submit|gf_board|fetch\(/.test(html),"不要再直接打 Supabase／舊 gf_ RPC，一律走 pg-board.js");
 check(/Date\.now\(\)\+8\*3600e3/.test(html)&&/Asia\/Taipei/.test(sql),"每日換題要用台灣時間（前端和 SQL 都是）");
-check(/maxlength="12"/.test(html)&&/char_length\(name\) between 1 and 12/.test(sql),"暱稱上限要前後端都是 12 字");
+
 const sw=fs.readFileSync(path.join(dir,"sw.js"),"utf8");check(/supabase/.test(sw),"sw.js 不能快取排行榜");
 for(const f of ["manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png","sw.js"])check(fs.existsSync(path.join(dir,f)),"少了 "+f);
 

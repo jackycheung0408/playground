@@ -1,7 +1,10 @@
 /* Playground 全站共用排行榜（pg_scores）。遊戲用法：
  *   <script src="../pg-board.js" defer></script>
- *   結算時：PGBoard.submit('metro', 分數, 結算畫面裡某個元素)   → 在該元素後面插一塊「全球榜」：自動上傳＋看榜按鈕
+ *   結算時：PGBoard.submit('metro', 分數, 結算畫面裡某個元素[, 附加欄位])   → 在該元素後面插一塊「全球榜」：自動上傳＋看榜按鈕
  *   只想開榜：PGBoard.open('metro')
+ * 雙榜（2026-12-14 定）：主榜＝自由／無盡模式，隨時能玩隨時能上；每日一題是支線小榜，代號＝遊戲代號＋'_d'（SQL 只准 [a-z0-9_]，不能用 -）。
+ *   每日題結算：PGBoard.submitDaily('metro', 分數, 元素)（＝submit('metro_d', …)）；GAMES 那筆加 daily: { what: '今日一題…' }，
+ *   pg_games 加一列 'metro_d'。有 daily 的遊戲，榜上方會多一排「主榜／今日題」分頁；沒 daily 的遊戲畫面完全不變。
  * 新遊戲：在下面 GAMES 加一筆，並在 _dev/supabase/pg_scores.sql 的 pg_games 加上下限（套 SQL 要先問使用者）。
  * 暱稱／裝置：localStorage pg.nick／pg.dev（全站共用）。名字一律用 textContent 顯示。 */
 (function (root) {
@@ -75,9 +78,20 @@
     wordblock: { n: '拼字方塊', f: pts, what: '今日字序（得分越高越好）' },
     dungeonlord: { n: '魔王城經營', f: pts, what: '最佳一局（越高越好）' }
   };
+  // 雙榜：主榜改自由模式的遊戲。what 改成主榜說明，daily 是今日題小榜（f 預設跟主榜同，x＝名字下面的小字，r 有 extra 欄位）
+  Object.assign(GAMES.goldfish, { what: '自由玩 90 秒（每局隨機一池魚）', x: r => r.fish != null ? `撈 ${r.fish} 隻` + (r.gold ? ` · 金鱗 ${r.gold}` : '') : '',
+    daily: { what: '今日挑戰（大家同一池魚）' } });
+  const DS = '_d';
+  // 代號 → 設定；'xx_d' 是 xx 的今日題小榜
+  function conf(game) {
+    if (GAMES[game]) return GAMES[game];
+    const b = game && game.endsWith(DS) ? game.slice(0, -DS.length) : '', g = GAMES[b];
+    return g && g.daily ? { n: g.n, f: g.daily.f || g.f, x: g.daily.x || g.x, what: g.daily.what, base: b } : null;
+  }
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {
-    pore: { g: 'pore' }, bento: { g: 'bento' }, gf: { g: 'goldfish' }, boba: { g: 'boba', s: 'p_asset' },
+    pore: { g: 'pore' }, bento: { g: 'bento' }, gf: { g: 'goldfish_d' },   // gf：改版前快取的舊頁面送的是每日挑戰
+ boba: { g: 'boba', s: 'p_asset' },
     cl: { g: 'chunlian' }, zb: { g: 'zombie', scope: 'all' }, cw: { g: 'claw', s: 'p_assets', scope: 'all' },
     golf: { g: 'golf', c: b => b.p_strokes * 10000 + Math.min(9999, b.p_sec) }, dish: { g: 'dishes' },
     sc: { g: 'scratch' }, stroke: { g: 'onestroke', s: 'p_ms' }, egg: { g: 'eggcake' }, bf: { g: 'breakfast' }
@@ -155,6 +169,10 @@
 #pgb-ov h3{margin:0;padding:14px 16px 4px;font-size:18px}#pgb-ov .pgb-sub{padding:0 16px;color:#7a6a5c;font-size:13px}
 #pgb-ov .pgb-tabs{display:flex;gap:6px;padding:10px 16px}#pgb-ov .pgb-tabs button{flex:1}
 #pgb-ov .pgb-tabs .on{background:#2a2320;color:#fff}#pgb-ov .pgb-tabs button:not(.on){background:#eee6dc;color:#2a2320}
+#pgb-ov .pgb-kind{padding:10px 16px 0;gap:0}#pgb-ov .pgb-kind button{border-radius:0;background:none!important;color:#7a6a5c!important;border-bottom:3px solid #eee2d4;min-height:32px;padding:6px 8px}
+#pgb-ov .pgb-kind button.on{color:#2a2320!important;border-bottom-color:#2a2320}
+#pgb-ov .pgb-nm small{display:block;font-weight:500;font-size:12px;color:#7a6a5c;overflow:hidden;text-overflow:ellipsis}
+#pgb-ov li.pgb-yd{border:1px dashed #c9bcae;background:none}
 #pgb-ov ol{list-style:none;margin:0;padding:0 10px 6px;overflow:auto;flex:1}
 #pgb-ov li{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px}
 #pgb-ov li:nth-child(odd){background:rgba(0,0,0,.035)}#pgb-ov li.me{background:#ffe7a8}
@@ -170,15 +188,15 @@
 
   /* ---------- 送分 ---------- */
   const pend = {};   // game → {score, box}
-  function submit(game, score, anchor) {
-    const g = GAMES[game]; if (!g) return;
+  function submit(game, score, anchor, extra) {
+    const g = conf(game); if (!g) return;
     let box = anchor && anchor.parentNode && anchor.parentNode.querySelector(':scope > .pgb-box');
     if (score == null || !Number.isFinite(score)) { if (box) box.remove(); delete pend[game]; return }   // 這局不上榜（例如自由模式）
     score = Math.round(score);
     css();
     if (!box && anchor) { box = el('div', 'pgb-box'); anchor.insertAdjacentElement('afterend', box) }
     if (box) box.replaceChildren(el('div', 'pgb-st', '全球榜：上傳中…'));
-    pend[game] = { score, box };
+    pend[game] = { score, box, extra: extra && typeof extra === 'object' ? extra : undefined };
     if (!myNick()) return askNick(game);
     send(game);
   }
@@ -204,9 +222,10 @@
   async function send(game, retry) {
     const p = pend[game]; if (!p) return;
     try {
-      const r = await api.rpc('pg_submit', { p_game: game, p_device: devId(), p_name: myNick(), p_score: p.score });
+      const body = { p_game: game, p_device: devId(), p_name: myNick(), p_score: p.score }; if (p.extra) body.p_extra = p.extra;
+      const r = await api.rpc('pg_submit', body);
       let rank = '';
-      try { const b = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: 'day' }); if (b && b.mine) rank = `今天第 ${b.mine.rk} 名／${b.total} 人` } catch (e) {}
+      try { const b = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: 'day' }); if (b && b.mine) rank = `${conf(game).base ? '今日題' : '今天'}第 ${b.mine.rk} 名／${b.total} 人` } catch (e) {}
       status(game, (r && r.res === 'best' ? '已上傳！' : '已上傳（今天最佳沒變）') + (rank ? ' ' + rank : ''), true);
     } catch (e) {
       if (e.message === 'too fast' && !retry) { status(game, '等幾秒再上傳…'); setTimeout(() => send(game, true), 11000); return }
@@ -217,39 +236,49 @@
 
   /* ---------- 看榜 ---------- */
   async function open(game, scope) {
-    const g = GAMES[game]; if (!g) return;
-    css(); scope = scope || 'day';
+    const g = conf(game); if (!g) return;
+    css(); scope = g.base ? 'day' : scope || 'day';   // 今日題小榜只有今天
+    const base = g.base || game, dual = !!GAMES[base].daily;
     let ov = document.getElementById('pgb-ov'); if (ov) ov.remove();
     ov = el('div'); ov.id = 'pgb-ov'; ov.setAttribute('role', 'dialog');
     const card = el('div', 'pgb-card'), list = el('ol');
     const tabs = el('div', 'pgb-tabs'), tD = el('button', 'pgb-btn' + (scope === 'day' ? ' on' : ''), '今日'), tA = el('button', 'pgb-btn' + (scope === 'all' ? ' on' : ''), '歷史最佳');
     tD.onclick = () => open(game, 'day'); tA.onclick = () => open(game, 'all'); tabs.append(tD, tA);
+    const kind = el('div', 'pgb-tabs pgb-kind'), kM = el('button', 'pgb-btn' + (g.base ? '' : ' on'), '主榜'), kD = el('button', 'pgb-btn' + (g.base ? ' on' : ''), '今日題');
+    kM.type = kD.type = 'button'; kM.onclick = () => open(base); kD.onclick = () => open(base + DS); kind.append(kM, kD);
     const foot = el('div', 'pgb-foot'), who = el('span', '', myNick() ? '你的暱稱：' + myNick() : '還沒取暱稱'), x = el('button', 'pgb-btn', '關閉');
     x.onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove() };
     foot.append(who, x);
-    card.append(el('h3', '', '🏆 ' + g.n + ' 全球榜'), el('div', 'pgb-sub', g.what), tabs, list, foot);
+    card.append(el('h3', '', '🏆 ' + g.n + ' 全球榜'));
+    if (dual) card.append(kind);
+    card.append(el('div', 'pgb-sub', g.what));
+    if (!g.base) card.append(tabs);
+    card.append(list, foot);
     ov.append(card); document.body.append(ov);
     list.append(el('li', 'pgb-msg', '載入中…'));
     let d;
     try { d = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: scope }) }
     catch (e) { list.replaceChildren(el('li', 'pgb-msg', errText(e))); return }
     list.replaceChildren();
-    if (!d.top.length) list.append(el('li', 'pgb-msg', scope === 'day' ? '今天還沒有人上榜，搶頭香！' : '還沒有人上榜'));
     const row = r => {
-      const li = el('li', r.me ? 'me' : ''), nm = el('button', 'pgb-nm', r.name); nm.type = 'button'; nm.title = '看玩家卡';
-      nm.onclick = async () => { if (!root.PG || !PG.card) return; nm.disabled = true; try { const c = await PG.card(game, r.k); if (c) PG.showCard(c) } finally { nm.disabled = false } };
+      const li = el('li', r.me ? 'me' : ''), nm = el('button', 'pgb-nm', r.name), sub = g.x && g.x(r); nm.type = 'button'; nm.title = '看玩家卡';
+      if (sub) nm.append(el('small', '', sub));
+      if (r.k) nm.onclick = async () => { if (!root.PG || !PG.card) return; nm.disabled = true; try { const c = await PG.card(game, r.k); if (c) PG.showCard(c) } finally { nm.disabled = false } };
       li.append(el('span', 'pgb-rk', r.rk), nm, el('span', 'pgb-sc', g.f(r.score)));
-      if (!r.me) {
+      if (!r.me && r.k) {
         const b = el('button', 'pgb-rp', '檢舉'); b.type = 'button'; b.title = '檢舉不雅暱稱或作弊';
         b.onclick = async () => { if (!confirm(`檢舉「${r.name}」？3 人檢舉就會隱藏。`)) return; b.disabled = true; try { await api.rpc('pg_report', { p_game: game, p_key: r.k, p_device: devId() }); b.textContent = '已檢舉' } catch (e) { b.textContent = '失敗' } };
         li.append(b);
       }
       return li;
     };
+    if (g.base && d.yesterday) { const y = row(Object.assign({}, d.yesterday, { rk: '👑' })); y.className = 'pgb-yd'; y.querySelector('.pgb-nm').firstChild.textContent = '昨日冠軍 · ' + d.yesterday.name; list.append(y) }
+    if (!d.top.length) list.append(el('li', 'pgb-msg', g.base ? '今天這題還沒有人上榜，搶頭香！' : scope === 'day' ? '今天還沒有人上榜，搶頭香！' : '還沒有人上榜'));
     d.top.forEach(r => list.append(row(r)));
     if (d.mine && d.mine.rk > 30) { list.append(el('li', 'pgb-msg', '⋯')); list.append(row(d.mine)) }
     list.append(el('li', 'pgb-msg', `共 ${d.total} 人`));
   }
 
-  root.PGBoard = { submit, open, legacy, GAMES, api, devId, myNick, _badNick: badNick };
+  const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
+  root.PGBoard = { submit, submitDaily, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);

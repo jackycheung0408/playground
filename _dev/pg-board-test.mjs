@@ -9,17 +9,27 @@ ctx.fetch = async (url, o) => { const fn = url.split('/').pop(), b = JSON.parse(
   const r = fn === 'pg_board' ? { top: [{ k: 'x', name: 'A', score: 5, me: true, rk: 1 }], mine: { rk: 1 }, total: 1 } : { res: 'best' };
   return { ok: true, status: 200, json: async () => r } };
 vm.createContext(ctx); vm.runInContext(src, ctx);
-const B = ctx.PGBoard; let ok = 0;
+const B = ctx.PGBoard; let ok = 0, dual = 0;
 // 1. 每款有 GAMES 設定的遊戲：SQL pg_games 有一筆、遊戲 index.html 有載入並呼叫 submit
 for (const g of Object.keys(B.GAMES)) {
   assert.match(sql, new RegExp(`\\('${g}',\\s*-?\\d+,\\s*\\d+,\\s*(true|false)`), `SQL 少了 ${g}`);
   const html = fs.readFileSync(root + g + '/index.html', 'utf8'), js = html + (fs.existsSync(root + g + '/app.js') ? fs.readFileSync(root + g + '/app.js', 'utf8') : '');
   assert(html.includes('src="../pg-board.js"'), g + ' 沒載入 pg-board.js');
   assert(js.includes(`.submit('${g}'`) || js.includes('PGBoard.legacy(fn,body)'), g + ' 沒接上排行榜');
-  assert.equal(typeof B.GAMES[g].f(1234), 'string'); ok++;
+  assert.equal(typeof B.GAMES[g].f(1234), 'string');
+  assert.match(g + B.DAILY, /^[a-z][a-z0-9_]{1,19}$/, g + ' 代號加 _d 會超過 SQL 的格式限制');
+  // 雙榜：有 daily 的遊戲，SQL 要有 <id>_d 一列、遊戲要送今日題小榜
+  if (B.GAMES[g].daily) {
+    assert.match(sql, new RegExp(`\\('${g}_d',\\s*-?\\d+,\\s*\\d+,\\s*(true|false)`), `SQL 少了 ${g}_d`);
+    assert(js.includes(`.submitDaily('${g}'`) || js.includes(`.submit('${g}_d'`), g + ' 有 daily 設定卻沒送今日題小榜');
+    assert.equal(typeof B.GAMES[g].daily.what, 'string'); dual++;
+  }
+  ok++;
 }
-// 2. 反過來：SQL 有的遊戲 GAMES 也要有
-for (const m of sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*-?\d+/gm)) assert(B.GAMES[m[1]], 'GAMES 少了 ' + m[1]);
+// 2. 反過來：SQL 有的遊戲 GAMES 也要有（<id>_d 要對到有 daily 的遊戲）
+for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*-?\d+/gm)) assert(B.conf(m[1]), 'GAMES 少了 ' + m[1] + (m[1].endsWith('_d') ? '（或少了 daily 設定）' : ''));
+assert.equal(B.conf('metro_d'), null);   // 沒 daily 的遊戲不會冒出小榜
+const gd = B.conf('goldfish_d'); assert.equal(gd.base, 'goldfish'); assert.equal(gd.n, '夜市撈撈樂'); assert.equal(gd.f(1234), B.GAMES.goldfish.f(1234));
 // 3. 格式
 assert.equal(B.GAMES.wash.f(3 * 10000 + 9999 - 123), '★★★ 12.3 秒');
 assert.equal(B.GAMES.balloon.f(8750), '87.5%');
@@ -36,13 +46,19 @@ B.submit('metro', 612.4, null); await new Promise(r => setTimeout(r, 10));
 assert.deepEqual(calls[0], ['pg_submit', { p_game: 'metro', p_device: d, p_name: '小明', p_score: 612 }]);
 assert.equal(calls[1][0], 'pg_board');
 B.submit('nope', 5, null); assert.equal(calls.length, 2);
-// 7. 舊榜轉接：gf_submit → pg_submit（附加欄位進 extra）、golf 組合分、boba 榜的 week、檢舉用 k
+// 6b. 今日題小榜：submitDaily → <id>_d，附加欄位進 p_extra；沒 daily 的遊戲送不出去
+await new Promise(r => setTimeout(r, 20)); calls.length = 0;
+B.submitDaily('goldfish', 777, null, { fish: 8 }); await new Promise(r => setTimeout(r, 10));
+assert.deepEqual(calls[0], ['pg_submit', { p_game: 'goldfish_d', p_device: d, p_name: '小明', p_score: 777, p_extra: { fish: 8 } }]);
+assert.deepEqual(calls[1][1], { p_game: 'goldfish_d', p_device: d, p_scope: 'day' });
+B.submitDaily('metro', 5, null); B.submit('nope_d', 5, null); await new Promise(r => setTimeout(r, 10)); assert.equal(calls.length, 2);
+// 7. 舊榜轉接：gf_submit → pg_submit（附加欄位進 extra；goldfish 改版前的快取頁面送的是每日挑戰 → goldfish_d）、golf 組合分、boba 榜的 week、檢舉用 k
 calls.length = 0;
 await B.legacy('gf_submit', { p_device: d, p_name: '小明', p_score: 900, p_fish: 9 });
-assert.deepEqual(calls[0][1], { p_game: 'goldfish', p_device: d, p_name: '小明', p_score: 900, p_extra: { score: 900, fish: 9 } });
+assert.deepEqual(calls[0][1], { p_game: 'goldfish_d', p_device: d, p_name: '小明', p_score: 900, p_extra: { score: 900, fish: 9 } });
 await B.legacy('golf_submit', { p_device: d, p_name: '小明', p_strokes: 3, p_sec: 42, p_par: 3 }); assert.equal(calls[1][1].p_score, 30042);
 const bd = await B.legacy('boba_board', { p_device: d, p_scope: 'week' }); assert.equal(calls[2][1].p_scope, 'week'); assert.equal(bd.top[0].id, 'x');
 await B.legacy('zb_board', { p_device: d }); assert.equal(calls[3][1].p_scope, 'all');
-await B.legacy('gf_report', { p_id: 'x', p_device: d }); assert.deepEqual(calls[4][1], { p_game: 'goldfish', p_key: 'x', p_device: d });
+await B.legacy('gf_report', { p_id: 'x', p_device: d }); assert.deepEqual(calls[4][1], { p_game: 'goldfish_d', p_key: 'x', p_device: d });
 await assert.rejects(B.legacy('nope_submit', {}));
-console.log(`pg-board：${ok} 款遊戲設定一致 ✅ 全部通過`);
+console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小榜）✅ 全部通過`);
