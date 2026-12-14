@@ -27,7 +27,7 @@
   }
   function begin(daily) {
     if (ld(SAVE, null) && !confirm('會蓋掉上一局的存檔，確定開新局？')) return;
-    const seed = daily ? 'daily-' + today() + '-' + chSel : Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const seed = daily ? 'daily-' + today() : Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     r = T.newRun(chSel, seed, daily ? today() : ''); save(); go();
   }
   $('#goNew').onclick = () => begin(false);
@@ -231,8 +231,7 @@
     box.append(el('div', 'big-res', sc + ' 分'));
     box.append(el('div', 'desc', `${T.CH[r.ch].n}｜爬到第 ${fl} 層｜打倒 ${r.kills} 隻（菁英 ${r.elites}、魔王 ${r.bosses}）<br>分數＝通過房間×10＋擊倒×3＋菁英×25＋魔王×100${r.won ? '＋破關 300＋剩餘生命' : ''}`));
     const slot = el('div'); slot.id = 'pgSlot'; box.append(slot);
-    if (r.daily) slot.append(el('div', 'mini', '今日固定種子不上排行榜（主榜是一般爬塔）'));
-    else if (window.PGBoard) try { PGBoard.submit('cardtower', sc > 0 ? sc : null, slot) } catch (e) {}
+    if (window.PGBoard) try { if (r.daily) { if (r.daily === today()) PGBoard.submitDaily('cardtower', sc > 0 ? sc : null, slot) } else PGBoard.submit('cardtower', sc > 0 ? sc : null, slot) } catch (e) {}
     const col = el('div', 'col');
     const a = el('button', 'btn main', '再爬一次'); a.onclick = () => { r = null; begin(false) };
     const d = el('button', 'btn', '看這局牌組'); const deck = r.deck; d.onclick = () => deckView('這局牌組', deck);
@@ -251,7 +250,7 @@
 <p>🧋 珍奶店員：先存「珍珠」，再一口氣用掉打大傷害或疊格擋。</p>
 <p>🎁 打完拿銅板、選一張牌。菁英給遺物；🔥 休息回血或升級牌；🪙 商店買牌、遺物、丟爛牌。牌組越精越強。</p>
 <p>💾 每進一個房間自動存檔，關掉回來可繼續（戰鬥中離開會從那場開頭重打）。</p>
-<p>🏆 一般爬塔每局隨機，結算分數上全球榜；今日固定種子大家同一張地圖，不上榜。</p>`));
+<p>🏆 一般爬塔每局隨機，結算分數上全球榜；今日固定種子大家同一張地圖，上「今日題」小榜。</p>`));
     const x = el('button', 'btn sm', '知道了'); x.onclick = () => ov.remove(); ov.append(x); document.body.append(ov);
   }
 

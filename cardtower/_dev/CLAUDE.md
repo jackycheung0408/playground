@@ -18,4 +18,4 @@
 ## 玩法（使用者 2026-12-14 定）
 - 3 幕 × 12 層；兩個角色：鹽酥雞師傅＋珍奶店員；每進一個房間自動存檔。
 - 主排行榜：pg-board `cardtower`＝一般爬塔（每局隨機）一局的分數，越高越好。pg_games 列：`('cardtower', 1, 3000, false, 60)`（待主 session 套用）。
-- 今日固定種子（`daily-日期-角色`）是支線，目前不上榜。等 `pg-board.js` 支援雙榜（`submitDaily`、`<id>_d`）後再接 `cardtower_d`。
+- 今日固定種子（`daily-日期`，兩角色同一張地圖）是支線：結算 `PGBoard.submitDaily` 上 `cardtower_d` 小榜（只有當天開的局才送）。pg_games 列：`('cardtower_d', 1, 3000, false, 60)`（待主 session 套用）。
