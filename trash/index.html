@@ -60,8 +60,8 @@ ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}
 <div id="banner" aria-live="polite"></div><div id="toast" role="status"></div>
 <div class="ov" id="menu"><div class="card">
   <h1>追垃圾車</h1><p class="sub">聽到音樂就來不及了，快跑！</p>
-  <button class="btn main" id="bDaily">今日巷子<small id="dLabel"></small></button>
-  <button class="btn" id="bFree">隨便追<small id="fLabel"></small></button>
+  <button class="btn main" id="bFree">隨便追<small id="fLabel"></small></button>
+  <button class="btn" id="bDaily">今日巷子<small id="dLabel"></small></button>
   <div class="row"><button class="btn" id="bSnd"></button><button class="btn" id="bVib"></button><button class="btn" id="bHelp">怎麼玩</button></div>
   <a class="back" href="../">← 回遊戲間</a>
 </div></div>
@@ -82,7 +82,7 @@ const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
 const ls={get(k,d){try{const v=localStorage.getItem('tr.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tr.'+k,JSON.stringify(v))}catch(e){}}};
 const set=Object.assign({snd:true,vib:true},ls.get('settings',{})),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=375,H=812;function size(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin=g.lineCap='round'}addEventListener('resize',size);size();
-let state='menu',game=null,mode='daily',day=dayKey(),before='play',count=0,lastN=0,rem=0,shake=0,fly=[],puff=[],pops=[];
+let state='menu',game=null,mode='free',day=dayKey(),before='play',count=0,lastN=0,rem=0,shake=0,fly=[],puff=[],pops=[];
 // ---- 音效與自編的垃圾車歌 ----
 let A=null,mus=null,nb=null;
 function ac(){try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();mus=A.createGain();mus.gain.value=0;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;mus.connect(f);f.connect(A.destination)}A.resume()}catch(e){}}
@@ -134,7 +134,7 @@ function finish(){state='over';const r=game.result(),G=game;vib([60,60,120]);ban
 function showEnd(r){state='end';$('hud').hidden=true;$('end').hidden=false;let nb;if(mode==='daily'){const o=ls.get('daily',null);nb=r.score>(o&&o.day===day?o.score:0);if(nb)ls.set('daily',{day,score:r.score})}else{nb=r.score>ls.get('best',0);if(nb)ls.set('best',r.score)}
   $('eTitle').textContent=r.why==='lost'?`撐了 ${r.sec} 秒，追丟了`:'跑完 90 秒';$('eSay').textContent=r.stars===3?'清潔隊想找你去上班。':r.stars===2?'今天家裡沒有味道了。':r.stars===1?'還剩幾袋，明天再追。':'垃圾只好先放陽台。';
   $('eScore').textContent=r.score;$('eNew').hidden=!nb;$('eStars').textContent='★'.repeat(r.stars)+'☆'.repeat(3-r.stars);
-  window.PGBoard&&PGBoard.submit('trash',(mode==='daily')?r.score:null,$('eTbl'));$('eTbl').innerHTML=[['追到',r.catches+' 次'],['丟對',r.right+' 袋'],['丟錯',r.wrong+' 袋'],['撞到',r.hits+' 次']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
+  window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('trash',r.score,$('eTbl')):PGBoard.submit('trash',r.score,$('eTbl')));$('eTbl').innerHTML=[['追到',r.catches+' 次'],['丟對',r.right+' 袋'],['丟錯',r.wrong+' 袋'],['撞到',r.hits+' 次']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
 $('bDaily').onclick=()=>begin('daily');$('bFree').onclick=()=>begin('free');$('bAgain').onclick=$('bRe').onclick=()=>begin(mode);$('bHome').onclick=$('bQuit').onclick=home;$('bPause').onclick=pause;
 $('bResume').onclick=()=>{ac();$('pause').hidden=true;state=before};
 $('bSnd').onclick=()=>{set.snd=!set.snd;ls.set('settings',set);labels();if(set.snd){ac();tone(660,.1)}};$('bVib').onclick=()=>{set.vib=!set.vib;ls.set('settings',set);labels();vib(30)};

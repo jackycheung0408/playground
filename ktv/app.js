@@ -15,7 +15,7 @@
       const l = document.createElement('span'), nm = document.createElement('b'), sm = document.createElement('small');
       nm.textContent = s.name; sm.textContent = s.bpm + ' BPM・' + s.lines[0][0] + '…'; l.append(nm, sm);
       const tg = document.createElement('span'); tg.className = 'tag';
-      tg.textContent = s === d ? '今日點播 🏆' + (best.date === today() ? ' ' + best.score : '') : '練唱';
+      tg.textContent = s === d ? '今日點播 🏆' + (best.date === today() ? ' ' + best.score : '') : '自由點歌 🏆';
       b.append(l, tg); b.onclick = () => start(s); box.append(b);
     });
   }
@@ -121,14 +121,14 @@
   }
   function finish() {
     playing = false; cv.hidden = true; $('#quit').hidden = true; const mx = KTV.maxScore(chart), rk = KTV.rank(sc.score, mx);
-    $('#rSong').textContent = '♪ ' + song.name + (isDaily ? '・今日點播' : '・練唱'); $('#rRank').textContent = rk; $('#rScore').textContent = sc.score.toLocaleString() + ' 分';
+    $('#rSong').textContent = '♪ ' + song.name + (isDaily ? '・今日點播' : '・自由點歌'); $('#rRank').textContent = rk; $('#rScore').textContent = sc.score.toLocaleString() + ' 分';
     const st = $('#rStats'); st.textContent = '';
     [['完美', sc.perfect], ['不錯', sc.good], ['漏拍', sc.miss], ['最高連擊', sc.maxCombo], ['走音', sc.stray], ['搖鈴', sc.bells + '/16']].forEach(([k, v]) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = v; d.append(b, k); st.append(d) });
     let msg = '';
     if (isDaily) { const best = LS.get('ktv.best', {}); if (best.date !== today() || sc.score > best.score) { LS.set('ktv.best', { date: today(), score: sc.score }); msg = '今日新紀錄！' } else msg = '今日最佳 ' + best.score.toLocaleString() }
-    else msg = '練唱不上榜，今日點播是《' + KTV.dailySong(today()).name + '》';
+    else { const fb = LS.get('ktv.free', 0); if (sc.score > fb) { LS.set('ktv.free', sc.score); msg = '自由點歌新紀錄！' } else msg = '自由點歌最佳 ' + fb.toLocaleString() }
     $('#rBest').textContent = msg; $('#board').textContent = ''; $('#res').hidden = false;
-    if (window.PGBoard) try { PGBoard.submit('ktv', isDaily && KTV.validScore(sc.score) ? sc.score : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { const v = KTV.validScore(sc.score) ? sc.score : null; if (isDaily) PGBoard.submitDaily('ktv', v, $('#board')); else PGBoard.submit('ktv', v, $('#board')) } catch (e) { }
   }
   document.addEventListener('visibilitychange', () => { if (!ac || !playing) return; document.hidden ? ac.suspend() : ac.resume() });
   window.__ktv = { get chart() { return chart }, get sc() { return sc }, now: () => now(), start };

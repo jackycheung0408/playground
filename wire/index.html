@@ -144,30 +144,37 @@ function go(f,t){const before=(lv.k||[]).map(k=>game.lockLeft(k[0])),r=game.move
   else if(r.free.length&&!game.won)tip('解開 '+r.free.length+' 條！');
   hud();if(game.won){ended=true;endT=1.1+r.free.length*.22}else if(game.stuck())tip('沒有能動的線了，按「復原」',1)}
 let tipT=0;function tip(s,bad){const t=$('#tip');t.textContent=s;t.classList.remove('bad');if(bad){void t.offsetWidth;t.classList.add('bad')}}
-function hud(){$('#ttl').innerHTML=(mode==='daily'?'今日的線':'第 '+(idx+1)+' 關')+`<small>還有 ${game.order.length} 條</small>`;$('#mv').innerHTML=game.moves+`<small>最少 ${lv.m} 步</small>`;$('#bUndo').disabled=!game.hist.length;$('#bRe').disabled=!game.hist.length}
+function hud(){$('#ttl').innerHTML=(mode==='daily'?'今日的線':mode==='endless'?`連解 第 ${run.n+1} 題・${Math.ceil(run.left/1000)} 秒`:'第 '+(idx+1)+' 關')+`<small>還有 ${game.order.length} 條</small>`;$('#mv').innerHTML=game.moves+`<small>最少 ${lv.m} 步</small>`;$('#bUndo').disabled=!game.hist.length;$('#bRe').disabled=!game.hist.length}
 $('#bUndo').onclick=()=>{if(playing&&!ended&&!drag&&game.undo()){wake();pick=null;tone(520,.1,.12,'triangle',300);tip('');sync()}};
 $('#bRe').onclick=()=>{if(playing&&!ended&&!drag){wake();begin()}};$('#bPause').onclick=pause;
 /* 流程 */
 const ov=$('#ov'),card=h=>{ov.hidden=false;playing=false;drag=null;ov.innerHTML='<div class="card">'+h+'</div>'},on=(s,f)=>{const b=ov.querySelector(s);if(b)b.onclick=()=>{wake();tone(600,.06,.1,'triangle');f()}};
 const today=()=>dayKeyAt(Date.now()),nextLv=()=>{let i=0;while(i<LEVELS.length&&stars[i])i++;return i},WD='一二三四五六日';
-function load(m,i){mode=m;if(m==='daily'){day=today();const d=dailyOf(day,POOL);lv=d.lv;flip=d.flip;const q=rng(d.seed);pal=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=q()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}}else{idx=i;lv=LEVELS[i];flip=0;pal=[0,1,2,3,4,5].map(k=>(k+i)%6)}}
+// 連解模式（主榜）：限時 3 分鐘，隨機題越解越難，分數＝拿到的星星總數
+const RUN_MS=180000;let run={n:0,st:0,left:RUN_MS},runT=0;
+function load(m,i){mode=m;if(m==='endless'){const P=POOL[Math.min(run.n,POOL.length-1)];lv=P[Math.random()*P.length|0];flip=Math.random()*4|0;pal=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}}else if(m==='daily'){day=today();const d=dailyOf(day,POOL);lv=d.lv;flip=d.flip;const q=rng(d.seed);pal=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=q()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}}else{idx=i;lv=LEVELS[i];flip=0;pal=[0,1,2,3,4,5].map(k=>(k+i)%6)}}
 function begin(){game=new Game(lv,LAYOUTS,flip);ropes=[];zipped=[];fx=[];drag=pick=null;ended=false;endT=0;sync();tip(intro());ov.hidden=true;playing=true}
-const start=(m,i)=>{load(m,i);begin()};
+const start=(m,i)=>{clearInterval(runT);if(m==='endless'){run={n:0,st:0,left:RUN_MS};let t0=performance.now();runT=setInterval(()=>{const t=performance.now(),dt=t-t0;t0=t;if(mode!=='endless'){clearInterval(runT);return}if(playing&&!ended){run.left-=dt;if(run.left<=0){run.left=0;clearInterval(runT);endRun()}else if(game)hud()}},250)}load(m,i);begin()};
+function endRun(){playing=false;const b=ls.get('wr.run',0),nb=run.st>b;if(nb)ls.set('wr.run',run.st);vib([30,40,60]);
+  card(`<h2>時間到！</h2><div class="star">★ ${run.st}</div><p style="text-align:center;font-weight:700">3 分鐘解開 ${run.n} 團・${nb?'新紀錄':'最佳 ★ '+b}</p><button class="btn main" id="r">再連解一次</button><div class="row"><button class="btn" id="c">回首頁</button></div>`);
+  window.PGBoard&&PGBoard.submit('wire',run.st,ov.querySelector('.star'));on('#r',()=>start('endless'));on('#c',home)}
 function intro(){if(mode==='level'){if(idx===0)return'拖插頭到空孔，讓線不再交叉';if(idx===1)return'解開的線會自己收走';if(idx===2)return'被壓住的線拉不動，先動上面那條'}if(lv.k)return'黃色的孔鎖著，收走幾條線就會開';if(lv.f)return'有鎖頭的插頭拔不動';if(lv.c.some(c=>c[2]))return'白斜紋的是短線，拉不遠';return''}
-function home(){load('level',Math.min(nextLv(),LEVELS.length-1));begin();playing=false;tip('');const t=today(),dd=dailyOf(t,POOL),rec=daily[t],n=nextLv();
+function home(){clearInterval(runT);load('level',Math.min(nextLv(),LEVELS.length-1));begin();playing=false;tip('');const t=today(),dd=dailyOf(t,POOL),rec=daily[t],n=nextLv();
   card(`<h1>解耳機線</h1><p>拖插頭到空孔，讓線不再交叉就會收走。</p>
-  <button class="btn main" id="a">${n===0?'開始玩':n<LEVELS.length?'闖關 第 '+(n+1)+' 關':'重玩最後一關'}</button>
+  <button class="btn main" id="e">連解 3 分鐘<small>隨機題越解越難・上主榜・${ls.get('wr.run',0)?'最佳 ★ '+ls.get('wr.run',0):'星星越多越好'}</small></button>
+  <button class="btn" id="a">${n===0?'開始玩':n<LEVELS.length?'闖關 第 '+(n+1)+' 關':'重玩最後一關'}</button>
   <button class="btn" id="d">今日的線<small>星期${WD[dd.d]}・${dd.lv.c.length} 條線・${rec?'最佳 '+rec.m+' 步 '+'★'.repeat(rec.s):'最少 '+dd.lv.m+' 步'}</small></button>
   <button class="btn" id="l">選關<small>★ ${stars.reduce((a,b)=>a+(b||0),0)} / ${LEVELS.length*3}</small></button>
   <div class="row"><button class="btn" id="s">音效：${opt.snd?'開':'關'}</button><button class="btn" id="v">震動：${opt.vib?'開':'關'}</button></div><a class="home" href="../">回遊樂場</a>`);
-  on('#a',()=>start('level',Math.min(n,LEVELS.length-1)));on('#d',()=>start('daily'));on('#l',list);const tg=k=>()=>{opt[k]=!opt[k];ls.set('wr.settings',opt);home()};on('#s',tg('snd'));on('#v',tg('vib'))}
+  on('#e',()=>start('endless'));on('#a',()=>start('level',Math.min(n,LEVELS.length-1)));on('#d',()=>start('daily'));on('#l',list);const tg=k=>()=>{opt[k]=!opt[k];ls.set('wr.settings',opt);home()};on('#s',tg('snd'));on('#v',tg('vib'))}
 function list(){const n=nextLv();card(`<h2>選關</h2><div class="grid">${LEVELS.map((_,i)=>`<button data-i="${i}" class="${i===n?'now':''}" ${i>n+2&&!stars[i]?'disabled':''}>${i+1}<small>${'★'.repeat(stars[i]||0)}</small></button>`).join('')}</div><button class="btn" id="b">返回</button>`);ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{wake();start('level',+b.dataset.i)});on('#b',home)}
 function pause(){if(!playing||ended)return;card(`<h2>暫停</h2><button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div>`);on('#a',()=>{ov.hidden=true;playing=true});on('#b',begin);on('#c',home)}
 function result(){const s=starsOf(game.moves,lv.m),m=game.moves;
+  if(mode==='endless'){run.n++;run.st+=s;[523,659,784].slice(0,s).forEach((f,i)=>tone(f,.2,.14,'triangle',f,i*.08));vib(30);load('endless');begin();tip(`+${'★'.repeat(s)}　共 ★ ${run.st}`);return}
   if(mode==='daily'){if(!daily[day]||m<daily[day].m){daily[day]={m,s};const ks=Object.keys(daily).sort();while(ks.length>60)delete daily[ks.shift()];ls.set('wr.daily',daily)}}else{stars[idx]=Math.max(stars[idx]||0,s);for(let i=0;i<idx;i++)stars[i]=stars[i]||0;ls.set('wr.stars',stars)}
   [523,659,784,1047].forEach((f,i)=>tone(f,.25,.16,'triangle',f,i*.09));vib([30,40,60]);const more=mode==='level'&&idx+1<LEVELS.length;
   card(`<h2>${mode==='daily'?'今日的線解開了':'全部解開！'}</h2><div class="star">${'★'.repeat(s)+'☆'.repeat(3-s)}</div><p style="text-align:center;font-weight:700">${m} 步・最少 ${lv.m} 步</p>${more?'<button class="btn main" id="n">下一關</button>':`<button class="btn main" id="r">${s<3?'再挑戰三顆星':'再玩一次'}</button>`}<div class="row">${more?`<button class="btn" id="r">${s<3?'拿三顆星':'再玩一次'}</button>`:'<button class="btn" id="sh">分享</button>'}<button class="btn" id="c">回首頁</button></div>`);
-  window.PGBoard&&PGBoard.submit('wire',(mode==='daily')?m:null,ov.querySelector('.star'));on('#n',()=>start('level',idx+1));on('#r',begin);on('#c',home);on('#sh',async()=>{const x=`解耳機線 ${mode==='daily'?day:'第 '+(idx+1)+' 關'}\n${'★'.repeat(s)+'☆'.repeat(3-s)} ${m} 步（最少 ${lv.m}）\nhttps://playgroundtw.com/wire/`;try{if(navigator.share)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);const b=ov.querySelector('#sh');if(b)b.textContent='已複製'}}catch{}})}
+  if(window.PGBoard){if(mode==='daily')PGBoard.submitDaily('wire',m,ov.querySelector('.star'));else PGBoard.submit('wire',null,ov.querySelector('.star'))}on('#n',()=>start('level',idx+1));on('#r',begin);on('#c',home);on('#sh',async()=>{const x=`解耳機線 ${mode==='daily'?day:'第 '+(idx+1)+' 關'}\n${'★'.repeat(s)+'☆'.repeat(3-s)} ${m} 步（最少 ${lv.m}）\nhttps://playgroundtw.com/wire/`;try{if(navigator.share)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);const b=ov.querySelector('#sh');if(b)b.textContent='已複製'}}catch{}})}
 addEventListener('resize',size);for(const t of['gesturestart','contextmenu'])document.addEventListener(t,e=>e.preventDefault());
 hudInit();function hudInit(){load('level',0);game=new Game(lv,LAYOUTS);hud();size();home();requestAnimationFrame(frame)}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

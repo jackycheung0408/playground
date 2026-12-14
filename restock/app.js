@@ -45,7 +45,7 @@
     $('#eScore').textContent = g.score + ' 分';
     $('#eStat').textContent = `上架 ${g.stats.ok}・丟過期 ${g.stats.trash}・失誤 ${g.stats.bad}・缺貨 ${g.stats.out}・最高連擊 ${g.best}`;
     $('#end').style.display = 'flex';
-    if (window.PGBoard) try { PGBoard.submit('restock', daily && R.validScore(g.score) ? g.score : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { { const v = R.validScore(g.score) ? g.score : null; if (daily) PGBoard.submitDaily('restock', v, $('#board')); else PGBoard.submit('restock', v, $('#board')) } } catch (e) { }
   }
   // 拖曳
   const dg = $('#drag'); let dragging = false, tgt = null;

@@ -147,7 +147,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('scrape',   0,    100, false, 10),
   ('shrimp',   0,  20000, false, 10),
   ('scooter',  0, 200000, false, 10),
-  ('shake',    0,   3000, false, 10),
+  ('shake',    0,   9000, false, 10),   -- 連做 3 杯總分
   ('apple',    0,  20000, false, 10),   -- 分數×10（原本有一位小數）
 
   ('trash',    0,  20000, false, 10),
@@ -158,7 +158,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('ear',      0,  50000, false, 10),   -- 主榜＝開店營業累計
   ('mosquito', 0, 200000, false, 10),   -- 主榜＝連續守夜累計
   ('price',    0,    500, false, 10),
-  ('wire',     1,    500, true,  10),   -- 步數，越少越好
+  ('wire',     1,    500, false, 10),   -- 連解 3 分鐘的星星總數，越多越好
   ('joss',     0,  20000, false, 10),
   -- 原本有自己榜的遊戲（上限沿用舊 SQL 的 check）
   ('pore',      0,     6000, false, 10),
@@ -227,5 +227,16 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('scooter_d',   0, 200000, false, 10)   -- 騎車今日挑戰（主榜＝無盡騎）
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好
+  ,('scrape_d',    0,    100, false, 10)   -- 黏地板除膠今日地板（主榜改隨機地板）
+  ,('shake_d',     0,   3000, false, 10)   -- 珍奶搖搖杯今日訂單（主榜改連做 3 杯）
+  ,('shrimp_d',    0,  20000, false, 10)   -- 剝蝦達人今日這盤（主榜改隨便剝）
+  ,('trash_d',     0,  20000, false, 10)   -- 追垃圾車今日巷子（主榜改隨便追）
+  ,('unbox_d',     0,   3000, false, 10)   -- 拆快遞箱今日包裹（主榜改隨機開箱）
+  ,('wash_d',      0,  39999, false, 10)   -- 高壓洗騎樓今日騎樓（星數×10000＋9999−秒數×10）
+  ,('wire_d',      1,    500, true,  10)   -- 解耳機線今日的線：步數，越少越好
+  ,('crossing_d',  0, 100000, false, 10)   -- 紅綠燈過馬路今日挑戰（主榜改無盡）
+  ,('stirfry_d',   0,  30000, false, 10)   -- 熱炒店喊菜今日這晚（主榜改自由開一晚）
+  ,('restock_d',   0,   5000, false, 10)   -- 便利商店補貨今日這批貨（主榜改隨機）
+  ,('ktv_d',       0,  20000, false, 10)   -- KTV 今日點播（主榜改自由點歌）
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

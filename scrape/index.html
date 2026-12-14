@@ -83,7 +83,8 @@ h2{margin:0 0 4px;font-size:24px;font-weight:900}
 
 <div class="ov" id="oMenu"><div class="card">
   <h1>黏地板除膠</h1><p class="sub">刮掉黏黏的，露出亮亮的。</p>
-  <button class="btn main" id="bDaily">今日地板<small id="dInfo"></small></button>
+  <button class="btn main" id="bFree">隨機地板<small id="fInfo"></small></button>
+  <button class="btn" id="bDaily">今日地板<small id="dInfo"></small></button>
   <div id="lvls"></div>
   <div class="row"><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd"></button><button class="btn" id="bVib"></button></div>
   <a class="foot" href="../" style="color:inherit">回 Playground</a>
@@ -125,8 +126,10 @@ function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dayKeyAt(ms){return new Date(ms+8*3600e3).toISOString().slice(0,10)} // 台灣日期
 function dailySeed(day){return hashStr('scrape-'+day)}
-function dailyLevel(day){const r=rng(dailySeed(day)^0x5bd1e995),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
-  return {name:'今日地板',floor:FLOORS[ri(0,4)],gum:ri(4,7),stk:ri(2,4),tape:ri(2,3),dust:ri(2,4),goal:94}}
+function genLevel(seed,name){const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  return {name,floor:FLOORS[ri(0,4)],gum:ri(4,7),stk:ri(2,4),tape:ri(2,3),dust:ri(2,4),goal:94}}
+function dailyLevel(day){return genLevel(dailySeed(day)^0x5bd1e995,'今日地板')}
+function freeLevel(seed){return genLevel(seed^0x5bd1e995,'隨機地板')}
 // 物件形狀：k 為放大倍率（k 大一點＝外框）
 function inObj(o,x,y,k){const dx=x-o.x,dy=y-o.y;
   if(o.kind===GUM){const t=Math.atan2(dy,dx);return Math.hypot(dx,dy)<o.r*k*gumR(o,t)}
@@ -263,20 +266,21 @@ function pick(i){if(!game)return;game.tool=i;if(ptr){game.begin(ptr.x,ptr.y)}SFX
 let toastT;function toast(s,ms=2200){$('#toast span').textContent=s;$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),ms)}
 function tip(id,s,hint){const n=performance.now();if(tipAt[id]&&n-tipAt[id]<7000)return;tipAt[id]=n;toast(s);if(hint!=null){const b=$('#tools').children[hint];b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),3000)}}
 function show(id){for(const o of document.querySelectorAll('.ov'))o.hidden=o.id!==id;const play=state==='play'||state==='end';$('#toast').classList.remove('on');$('#hud').hidden=!play;$('#tools').hidden=!play;if(!play)$('#bDone').hidden=true}
-function load(m,i){mode=m;lvIdx=i;const day=dayKey();game=m==='daily'?new Game(dailyLevel(day),dailySeed(day)):new Game(LEVELS[i],hashStr('scrape-lv-'+i));game.day=day;scars=[];parts=[];floats=[];cleared=0;tipAt={};idle=0;ptr=null}
+function load(m,i){mode=m;lvIdx=i;const day=dayKey();const fs=(Math.random()*4294967296)>>>0;game=m==='daily'?new Game(dailyLevel(day),dailySeed(day)):m==='free'?new Game(freeLevel(fs),fs):new Game(LEVELS[i],hashStr('scrape-lv-'+i));game.day=day;scars=[];parts=[];floats=[];cleared=0;tipAt={};idle=0;ptr=null}
 function start(m,i){ac();load(m,i);state='play';show(null);resize();pick(0);$('#bDone').hidden=true;$('#hMark').style.left=game.lv.goal+'%';$('#hGoal').textContent=game.lv.name+'・目標 '+game.lv.goal+'%';
-  toast(m==='daily'?'今天全站刮同一塊':['用刮刀，慢慢推','貼紙：先噴除膠劑，再刮','膠帶：先用熱風槍，再刮'][i]||game.lv.name,3000);if(m!=='daily'&&(i===1||i===2)){const b=$('#tools').children[i];b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),4000)}}
+  toast(m==='daily'?'今天全站刮同一塊':m==='free'?'隨機一塊地板，上主榜':['用刮刀，慢慢推','貼紙：先噴除膠劑，再刮','膠帶：先用熱風槍，再刮'][i]||game.lv.name,3000);if(m==='lv'&&(i===1||i===2)){const b=$('#tools').children[i];b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),4000)}}
 function menu(){state='menu';setLoop(0);const b=ls.get('sg.best',{}),un=ls.get('sg.open',0),d=ls.get('sg.daily',null);
-  $('#dInfo').textContent=d&&d.day===dayKey()?`今天最佳 ${d.score} 分`:'每天一塊新地板';const L=$('#lvls');L.textContent='';
+  $('#dInfo').textContent=d&&d.day===dayKey()?`今天最佳 ${d.score} 分`:'每天一塊新地板・今日題';const fb=ls.get('sg.free',0);$('#fInfo').textContent=fb?`最佳 ${fb} 分`:'每次都不一樣・上主榜';const L=$('#lvls');L.textContent='';
   LEVELS.forEach((l,i)=>{const e=document.createElement('button'),s=b[i]?b[i].stars:0;e.innerHTML=`${i+1}<small>${s?'★'.repeat(s):'　'}</small>`;e.disabled=i>un;e.setAttribute('aria-label',`第 ${i+1} 關 ${l.name}`);if(i===un)e.classList.add('cur');e.onclick=()=>start('lv',i);L.append(e)});
   $('#bSnd').textContent='音效 '+(settings.snd?'開':'關');$('#bVib').textContent='震動 '+(settings.vib?'開':'關');if(!game||game.over||mode!=='daily'){load('daily',0);resize()}show('oMenu')}
 function results(){const r=game.result;let best,isNew;if(mode==='daily'){const d=ls.get('sg.daily',null);best=d&&d.day===game.day?d.score:0;isNew=r.total>best;if(isNew)ls.set('sg.daily',{day:game.day,score:r.total,stars:r.stars})}
+  else if(mode==='free'){best=ls.get('sg.free',0);isNew=r.total>best;if(isNew)ls.set('sg.free',r.total)}
   else{const b=ls.get('sg.best',{});best=b[lvIdx]?b[lvIdx].score:0;isNew=r.total>best;if(isNew){b[lvIdx]={score:r.total,stars:r.stars};ls.set('sg.best',b)}if(lvIdx>=ls.get('sg.open',0)&&lvIdx<LEVELS.length-1)ls.set('sg.open',lvIdx+1)}
   $('#rTitle').textContent=game.lv.name+(r.pct===1?'・亮到反光！':'・完工！');$('#rStars').innerHTML='<b>'+'★'.repeat(r.stars)+'</b>'+'★'.repeat(3-r.stars);$('#rScore').textContent=r.total;$('#rBest').textContent=isNew?(best?'新紀錄！':'已存成最佳成績'):'最佳 '+best+' 分';
   $('#rStats').innerHTML=`<div><span>乾淨 ${Math.floor(r.pct*100)}%</span><b>${r.clean}/60</b></div><div><span>刮痕 ${r.scars} 道</span><b>${r.safe}/25</b></div><div><span>時間 ${mmss(r.time)}</span><b>${r.speed}/15</b></div>`;
-  const last=mode==='daily'||lvIdx===LEVELS.length-1;$('#rNext').textContent=last?'去刮關卡':'下一關';$('#rNext').onclick=()=>last?(mode==='daily'?start('lv',ls.get('sg.open',0)):menu()):start('lv',lvIdx+1);state='res';show('oRes');window.PGBoard&&PGBoard.submit('scrape',(mode==='daily')?r.total:null,$('#rBest'))}
+  const last=mode==='daily'||lvIdx===LEVELS.length-1;$('#rNext').textContent=mode==='free'?'再刮一塊':last?'去刮關卡':'下一關';$('#rNext').onclick=()=>mode==='free'?start('free',0):last?(mode==='daily'?start('lv',ls.get('sg.open',0)):menu()):start('lv',lvIdx+1);state='res';show('oRes');if(window.PGBoard){if(mode==='daily')PGBoard.submitDaily('scrape',r.total,$('#rBest'));else PGBoard.submit('scrape',mode==='free'?r.total:null,$('#rBest'))}}
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-$('#bDaily').onclick=()=>start('daily',0);$('#bHelp').onclick=()=>show('oHelp');$('#bHelpX').onclick=()=>menu();
+$('#bDaily').onclick=()=>start('daily',0);$('#bFree').onclick=()=>start('free',0);$('#bHelp').onclick=()=>show('oHelp');$('#bHelpX').onclick=()=>menu();
 $('#bSnd').onclick=()=>{settings.snd=!settings.snd;ls.set('sg.settings',settings);menu()};$('#bVib').onclick=()=>{settings.vib=!settings.vib;ls.set('sg.settings',settings);menu();vib(30)};
 function pause(){if(state!=='play')return;up();state='pause';setLoop(0);show('oPause');$('#hud').hidden=$('#tools').hidden=false}
 $('#bPause').onclick=pause;$('#bResume').onclick=()=>{state='play';show(null);$('#bDone').hidden=!game.passed};$('#bRetry').onclick=$('#rAgain').onclick=()=>start(mode,lvIdx);$('#bQuit').onclick=$('#rMenu').onclick=()=>menu();

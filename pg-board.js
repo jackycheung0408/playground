@@ -97,6 +97,17 @@
   dual('pancake', '自由開攤 90 秒', { what: '今日客人（全站同一批）' });
   dual('ring', '自由攤', { what: '今日攤位（全站同一攤）' });
   dual('scooter', '無盡騎', { what: '今日挑戰（全站同一條路）' });
+  dual('scrape', '隨機地板（每次一塊新的）', { what: '今日地板（全站同一塊）' });
+  dual('shake', '連做 3 杯總分', { what: '今日訂單（全站同一杯）' });
+  dual('shrimp', '隨便剝 60 秒（隨機一盤）', { what: '今日這盤蝦（全站同一盤）' });
+  dual('trash', '隨便追（每次不同巷子）', { what: '今日巷子（全站同一條）' });
+  dual('unbox', '隨機開箱（捏泡泡分數）', { what: '今日包裹（全站同一箱）' });
+  dual('wash', '隨機騎樓（星數優先，再比秒數）', { what: '今日騎樓（星數優先，再比秒數）' });
+  Object.assign(GAMES.wire, { f: s => '★ ' + s, what: '連解 3 分鐘（星星總數）' }); GAMES.wire.daily = { what: '今日的線（步數越少越好）', f: s => s + ' 步' };
+  dual('crossing', '無盡模式（走越遠越好）', { what: '今日挑戰（全站同一條路）' });
+  dual('stirfry', '自由開一晚', { what: '今日這晚（全站同一批客人）' });
+  dual('restock', '隨機一批貨 60 秒', { what: '今日這批貨（全站同一批）' });
+  dual('ktv', '自由點歌（今日點播以外的歌）', { what: '今日點播' });
   const DS = '_d';
   // 代號 → 設定；'xx_d' 是 xx 的今日題小榜
   function conf(game) {

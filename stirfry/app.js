@@ -139,6 +139,6 @@ function finish() {
   $('#overCard').innerHTML = '<h2>打烊了！' + (mode === 'daily' ? '（今日挑戰）' : '') + '</h2><div class="big">$' + s.toLocaleString() + '</div><p style="text-align:center">' + word + '</p><p>上了 ' + G.served + ' 道菜・吃飽 ' + G.happy + ' 桌・被念 ' + G.scold + ' 次（走掉 ' + G.left + ' 桌）</p><div id="oSub"></div><button class="btn main" id="oAgain">再做一晚</button><button class="btn" id="oHome">回標題</button>';
   $('#mOver').hidden = false;
   $('#oAgain').onclick = () => start(mode); $('#oHome').onclick = () => { $('#mOver').hidden = true; G = null; title() };
-  if (window.PGBoard) try { PGBoard.submit('stirfry', mode === 'daily' ? s : null, $('#oSub')) } catch (e) { }
+  if (window.PGBoard) try { { if (mode === 'daily') PGBoard.submitDaily('stirfry', s, $('#oSub')); else PGBoard.submit('stirfry', s, $('#oSub')) } } catch (e) { }
 }
 title();
