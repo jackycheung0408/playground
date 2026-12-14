@@ -1,0 +1,17 @@
+{
+  "name": "拼字方塊",
+  "short_name": "拼字方塊",
+  "description": "字卡兩個一組往下掉，拼成常見詞語就消除，掉下來再成詞就連鎖。每日固定字序比分數。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14303a",
+  "theme_color": "#14303a",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
