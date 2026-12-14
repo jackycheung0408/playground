@@ -4,7 +4,7 @@
 (()=>{
 if(window.PG)return;
 const HOST='https://gerqdagicybtyilihvvm.supabase.co',K='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y',AUTH=HOST+'/auth/v1/',RPC=HOST+'/rest/v1/rpc/';
-const EMAIL_ON=false; // 信箱綁定入口（真實寄信驗證過才對外開；?email=1 強制顯示）
+const EMAIL_ON=true; // 信箱綁定入口（真實寄信驗證過才對外開；?email=1 強制顯示）
 const now=()=>Math.floor(Date.now()/1000);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const val=k=>{const v=lsGet(k);if(v==null)return null;try{const j=JSON.parse(v);return typeof j==='string'?j:v}catch(e){return v}};
