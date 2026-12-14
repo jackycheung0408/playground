@@ -401,6 +401,11 @@ function buildCourse(L){
  course=new THREE.Group();dyn=[];scene.add(course);const H=(x,z)=>GC.height(L,x,z),C=GC.CELL;
  // 草地（每格兩個三角形；沙坑換色；水池挖掉）
  const g=Geo();
+ // 彩蛋（全站宇宙）：「雙池塘」右下角藏了今日便當的便當盒，球停在上面就解鎖稱號
+ if(L.H.name===BENTO.hole&&mode!=='daily'){const bx=new THREE.Group(),y=H(BENTO.x,BENTO.z);
+  const pt=(w,h,d,c,x,yy,z)=>{const m=box(w,h,d,c);m.position.set(x,yy,z);bx.add(m)};
+  pt(.62,.08,.42,0xc0392b,0,.04,0);pt(.56,.02,.36,0xfff6e0,0,.09,0);pt(.24,.03,.16,0xffd35c,.13,.11,.06);pt(.14,.03,.12,0x6fbf5a,-.15,.11,-.07);pt(.16,.03,.1,0xb5651d,-.12,.11,.09);
+  bx.position.set(BENTO.x,y,BENTO.z);bx.rotation.y=.35;course.add(bx)}
  for(let j=0;j<L.nz;j++)for(let i=0;i<L.nx;i++){if(!L.ins[j*L.nx+i])continue;const x=L.gx+i*C,z=L.gz+j*C,cx=x+C/2,cz=z+C/2;if(GC.inR(L.water,cx,cz))continue;
   const hc=H(cx,cz),k=new THREE.Color(GC.inR(L.sand,cx,cz)?PAL.sand:GC.onGreen(L,cx,cz)?PAL.green:PAL.grass[Math.floor(cz/1.0)&1]);
   if(!GC.inR(L.sand,cx,cz)){const band=Math.floor(hc/.04);k.offsetHSL(0,0,(band&1?-.045:0)+Math.max(-.12,Math.min(.12,hc*.12)))}// 等高線：每 4 公分一條色帶
@@ -631,7 +636,12 @@ function previewPts(ang,p){const key=[ang.toFixed(3),p.toFixed(3),club,L.diff].j
  else if(c.loft>0){const v=c.v*Math.pow(p,1.15),vh=v*Math.cos(c.loft),vy=v*Math.sin(c.loft),y0=GC.height(L,S.b.x,S.b.z);for(let i=1;i<=36;i++){const t=i*.06,x=S.b.x+dx*vh*t,z=S.b.z+dz*vh*t,y=y0+vy*t-4.9*t*t;out.push([x,y,z]);if(y<GC.height(L,x,z)&&i>3)break}}
  else{const len=.4+p*3.2;for(let i=1;i<=14;i++){const s=i/14*len,x=S.b.x+dx*s,z=S.b.z+dz*s;if(GC.inside(L,x,z))out.push([x,GC.height(L,x,z),z])}}
  return pvPts=out}
-function afterRest(){if(state!=='aim')return;if(strokes>=GC.MAXSTROKE){finishHole(GC.MAXSTROKE,true);return}
+const BENTO={hole:'雙池塘',x:7.2,z:1.1,r:.42};
+function bentoCheck(){if(!L||L.H.name!==BENTO.hole||mode==='daily'||Math.hypot(S.b.x-BENTO.x,S.b.z-BENTO.z)>BENTO.r)return;
+ let had=false;try{had=localStorage.getItem('golf.bento')==='1';localStorage.setItem('golf.bento','1')}catch(e){}
+ toast('🍱 找到便當盒！',had?'今天也要吃飽':'解鎖稱號「便當獵人」');if(!had)SFX.sink();
+ if(window.PG&&PG.rpc)PG.rpc('pg_egg',{p_code:'bento'}).catch(()=>{})}
+function afterRest(){if(state!=='aim')return;bentoCheck();if(strokes>=GC.MAXSTROKE){finishHole(GC.MAXSTROKE,true);return}
  const y=bestYaw();let d=y-camYawT;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.35)camYawT+=d;placeHero(camYawT);phi=phiT=0;if(GC.onGreen(L,S.b.x,S.b.z))setClub('putt')}
 requestAnimationFrame(frame);
 // 首頁背景：先放第一洞當風景

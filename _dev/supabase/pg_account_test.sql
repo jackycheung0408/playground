@@ -144,6 +144,11 @@ begin
   rep := rep || case when j ->> 'avatar' = 'av_crown' and j ->> 'title' = '夜市之王' then ' ✓用買的頭像稱號' else ' ❌用買的 ' || j::text end;
   ok := false; begin perform pg_profile_set(null, 'av_dragon', null); exception when others then ok := true; end;
   rep := rep || case when ok then ' ✓沒買的頭像不能用' else ' ❌沒買的頭像不能用' end;
+  j := pg_egg('bento');
+  perform pg_egg('bento');
+  rep := rep || case when j ->> 'title' = '便當獵人' and '便當獵人' = any(pg_titles(ub)) and (select count(*) from pg_eggs e where e.user_id = ub) = 1 then ' ✓彩蛋稱號' else ' ❌彩蛋 ' || coalesce(j::text,'null') end;
+  ok := false; begin perform pg_egg('nope'); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓假彩蛋擋下' else ' ❌假彩蛋擋下' end;
   j := pg_wallet();
   rep := rep || case when (j ->> 'candy')::int = pg_balance(ub) and json_array_length(j -> 'shop') >= 12 and json_array_length(j -> 'ach') = 10 then ' ✓錢包' else ' ❌錢包 ' || left(j::text, 200) end;
   perform set_config('request.jwt.claims', '', true);

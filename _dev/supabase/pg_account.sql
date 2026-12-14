@@ -501,3 +501,32 @@ revoke all on function public.pg_titles(uuid) from public, anon, authenticated;
 
 revoke all on function public.pg_wallet(), public.pg_buy(text) from public, anon;
 grant execute on function public.pg_wallet(), public.pg_buy(text) to authenticated;
+
+-- ════════ 彩蛋：遊戲間的小驚喜（前端回報，無法驗證，所以只給稱號、不給糖果） ════════
+create table if not exists public.pg_eggs (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  code text not null, at timestamptz not null default now(), primary key (user_id, code));
+alter table public.pg_eggs enable row level security;
+-- 彩蛋清單（code, 稱號）：改這裡就好
+create or replace function public.pg_egg_list() returns table(code text, title text)
+language sql immutable as $$ values ('bento','便當獵人') $$;
+create or replace function public.pg_egg(p_code text) returns json
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid(); t text;
+begin
+  if u is null then return null; end if;
+  select l.title into t from pg_egg_list() l where l.code = p_code;
+  if t is null then raise exception '沒有這個彩蛋'; end if;
+  insert into pg_eggs(user_id, code) values (u, p_code) on conflict do nothing;
+  return json_build_object('ok', true, 'title', t);
+end $$;
+revoke all on function public.pg_egg(text) from public, anon;
+grant execute on function public.pg_egg(text) to authenticated;
+-- 稱號＝成就名＋買的＋彩蛋
+create or replace function public.pg_titles(u uuid) returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(t order by o), '{}') from (
+    select l.name t, 1 o from pg_ach a join pg_ach_list() l on l.code = a.code where a.user_id = u
+    union all select s.name, 2 from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'title'
+    union all select l.title, 3 from pg_eggs e join pg_egg_list() l on l.code = e.code where e.user_id = u) x $$;
+revoke all on function public.pg_titles(uuid) from public, anon, authenticated;
