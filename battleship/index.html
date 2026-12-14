@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>戰艦對決</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f2a44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="戰艦對決">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="8×8 海戰：布置艦隊、輪流砲擊，命中再開一砲。累積能量發十字彈、開雷達。單人打 AI（困難 AI 用機率熱圖），或輸入房號跟朋友線上對戰。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="core.js"></script>
+<script src="../pg-board.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#0f2a44;--sea:#17476e;--sea2:#1d5684;--line:rgba(255,255,255,.14);--gold:#ffd166;--hit:#ff5a4a;--ship:#9fb3c8;--txt:#e8f1fa;--dim:#9ab4cc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 0,#1b4a74,var(--bg) 70%);background-color:var(--bg);color:var(--txt);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;min-height:100dvh;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:var(--dim);font-size:14px;text-decoration:none;z-index:5}
+.scr{max-width:440px;margin:0 auto;padding:max(46px,calc(env(safe-area-inset-top) + 36px)) 14px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:stretch}
+h1{margin:6px 0 0;text-align:center;font-size:36px;font-weight:900;letter-spacing:4px;color:var(--gold)}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin:0}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffe08a,#f0a020);color:#3a2400;font-weight:900;box-shadow:0 4px 0 #8a5a10}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.card{background:rgba(0,0,0,.22);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:15px;color:var(--gold)}
+.card p{margin:0;color:var(--dim);font-size:13px}
+input.code{font:800 22px ui-monospace,monospace;letter-spacing:6px;text-transform:uppercase;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#fff;width:100%}
+.stats{color:var(--dim);font-size:13px;text-align:center}
+/* 棋盤 */
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:2px;padding:4px;background:#0b2036;border-radius:12px;aspect-ratio:1;width:100%;touch-action:manipulation;position:relative}
+.board .c{background:var(--sea);border-radius:4px;position:relative;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(12px,4vw,20px)}
+.board.tap .c{cursor:pointer}
+.board .c.ship{background:var(--ship)}
+.board .c.ship.pick{background:var(--gold)}
+.board .c.prev{outline:2px solid var(--gold);outline-offset:-2px}
+.board .c.bad{outline-color:var(--hit)}
+.board .c.miss::after{content:"";width:22%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
+.board .c.hit{background:#7a2a24}
+.board .c.hit::after{content:"✸";color:#ffb0a0}
+.board .c.sunk{background:#3a1512}
+.board .c.sunk::after{content:"✕";color:#ff7a6a}
+.board .c.ship.hit{background:#a33a2e}
+.board .c.aim{outline:3px solid var(--gold);outline-offset:-3px;z-index:1}
+.board .c.last{box-shadow:0 0 0 2px #fff inset}
+.board .c .rd{position:absolute;inset:auto 2px 1px auto;font-size:10px;color:#7fe0ff;font-weight:800}
+.board .c.rz{background:var(--sea2)}
+.board.small{width:58%;align-self:center;gap:1px;padding:3px;border-radius:9px}
+.board.small .c{border-radius:2px;font-size:9px}
+.fleet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fleet button{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}
+.fleet button.on{background:var(--gold);color:#3a2400}
+.fleet button.done{opacity:.55}
+.fleet .dots{letter-spacing:-1px}
+.hud{display:flex;align-items:center;gap:8px;font-size:14px}
+.hud .turn{flex:1;font-weight:800}
+.hud .turn.me{color:var(--gold)}
+.energy{display:flex;gap:3px}.energy i{width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.15)}.energy i.on{background:#7fe0ff;box-shadow:0 0 6px #7fe0ff}
+.tools{display:flex;gap:6px}
+.tools button{flex:1;padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}
+.tools button.on{background:#7fe0ff;color:#06283d}
+.left{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.left span.gone{text-decoration:line-through;opacity:.45}
+.log{min-height:22px;text-align:center;font-size:14px;color:var(--txt)}
+.fire{background:linear-gradient(180deg,#ff8a6a,#d8442c);color:#fff;font-weight:900;box-shadow:0 4px 0 #7a2010}
+.lbl{font-size:12px;color:var(--dim);text-align:center;margin-top:2px}
+#ov{position:fixed;inset:0;background:rgba(5,15,28,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#ov .card{width:100%;max-width:360px;background:#123553;text-align:center}
+#ov h2{margin:0;font-size:28px;color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:999px;font-size:14px;z-index:30;pointer-events:none}
+.help{font-size:13px;color:var(--dim);line-height:1.6}
+.help b{color:var(--txt)}
+@keyframes boom{0%{transform:scale(1.5);filter:brightness(2)}100%{transform:none}}
+.board .c.new{animation:boom .35s ease-out}
+</style>
+</head>
+<body>
+<a class="home" href="../">← Playground</a>
+
+<!-- 首頁 -->
+<section class="scr" id="s-title">
+  <h1>戰艦對決</h1>
+  <p class="sub">布陣、砲擊、命中再開一砲</p>
+  <div class="card">
+    <h3>單人 vs AI</h3>
+    <div class="row"><button class="btn" data-ai="easy">簡單</button><button class="btn main" data-ai="hard">困難</button></div>
+    <p>困難 AI 會用機率熱圖推算你的船在哪。打贏困難 AI 才上全球榜，比用了幾手。</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <h3>線上對戰</h3>
+    <button class="btn main" id="mk">開新房間</button>
+    <div class="row"><input class="code" id="code" maxlength="4" placeholder="房號" autocomplete="off" autocapitalize="characters"><button class="btn" id="jn" style="flex:.6">加入</button></div>
+  </div>
+  <div class="card help">
+    <h3>玩法</h3>
+    <div>・8×8 海域，四艘船：<b>航艦 4、巡洋艦 3、驅逐艦 3、巡邏艇 2</b>（可以相鄰）。</div>
+    <div>・輪流開砲，<b>打中可以再開一砲</b>，打空換對方。</div>
+    <div>・每打中一格 <b>+1 能量</b>（最多 5）：<b>十字彈</b> 3 點，一次打五格；<b>雷達</b> 2 點，掃 3×3 回報還有幾格船（不換手）。</div>
+    <div>・對方船沉了會告訴你是哪一艘。全部擊沉就贏。</div>
+  </div>
+  <button class="btn" id="board">全球排行榜</button>
+</section>
+
+<!-- 布陣 -->
+<section class="scr" id="s-place" hidden>
+  <div class="hud"><div class="turn" id="pTitle">布置艦隊</div><span class="stats" id="pRoom"></span></div>
+  <p class="sub" id="pHint">選一艘船，點海面放下；點已放的船可以拿起來</p>
+  <div class="fleet" id="fleet"></div>
+  <div class="board tap" id="pb"></div>
+  <div class="row"><button class="btn" id="rot">轉向（橫）</button><button class="btn" id="rnd">隨機</button></div>
+  <button class="btn main" id="go" disabled>開戰！</button>
+  <button class="btn" id="pBack">離開</button>
+</section>
+
+<!-- 交戰 -->
+<section class="scr" id="s-battle" hidden>
+  <div class="hud"><div class="turn" id="turn"></div><div class="energy" id="en"></div></div>
+  <div class="left" id="eLeft"></div>
+  <div class="board" id="eb"></div>
+  <div class="log" id="log"></div>
+  <div class="tools"><button id="tN" class="on">普通砲</button><button id="tX">十字彈 ③</button><button id="tR">雷達 ②</button></div>
+  <button class="btn fire" id="fire" disabled>開砲</button>
+  <div class="lbl">我方海域 <span id="mLeft"></span></div>
+  <div class="board small" id="mb"></div>
+  <button class="btn" id="bQuit">投降離開</button>
+</section>
+
+<div id="ov" hidden><div class="card" id="ovc"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),N=BS.N;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rid=n=>Array.from({length:n},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
+let toastT;function toast(t,ms=1800){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms)}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!=='s-'+id;window.scrollTo(0,0)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+
+// ---------- 格子 ----------
+function mkBoard(el,onTap){el.innerHTML='';const cs=[];for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;el.append(d);cs.push(d)}
+  if(onTap)el.onclick=e=>{const d=e.target.closest('.c');if(d)onTap(Math.floor(d.dataset.i/N),d.dataset.i%N)};return cs}
+
+// ---------- 布陣 ----------
+// G：一局的狀態。mode 'ai'|'net'
+let G=null,P={ships:[null,null,null,null],sel:0,vert:false};
+const pCells=mkBoard($('#pb'),placeTap);
+function renderFleet(){
+  const f=$('#fleet');f.innerHTML='';
+  BS.SHIPS.forEach((len,i)=>{const b=document.createElement('button');b.innerHTML=BS.NAMES[i]+' <span class="dots">'+'■'.repeat(len)+'</span>';
+    if(P.sel===i)b.className='on';else if(P.ships[i])b.className='done';b.onclick=()=>{P.sel=i;renderPlace()};f.append(b)});
+}
+function renderPlace(){
+  renderFleet();
+  const own=Array(N*N).fill(-1);P.ships.forEach((s,i)=>s&&BS.cellsOf(s).forEach(([r,c])=>own[r*N+c]=i));
+  pCells.forEach((d,j)=>{d.className='c'+(own[j]>=0?' ship':'')+(own[j]>=0&&own[j]===P.sel?' pick':'')});
+  $('#rot').textContent='轉向（'+(P.vert?'直':'橫')+'）';
+  const ok=P.ships.every(Boolean);$('#go').disabled=!ok||(G&&G.mode==='net'&&G.meReady);
+}
+function placeTap(r,c){
+  if(G&&G.meReady)return;
+  const i=P.ships.findIndex(s=>s&&BS.cellsOf(s).some(([y,x])=>y===r&&x===c));
+  if(i>=0&&i!==P.sel){P.sel=i;renderPlace();return}
+  if(i>=0&&i===P.sel){P.ships[i]=null;renderPlace();return}
+  if(P.sel<0){toast('先選一艘船');return}
+  const s={len:BS.SHIPS[P.sel],v:P.vert,r,c};
+  // 超出邊界就往回推
+  if(s.v)s.r=Math.min(r,N-s.len);else s.c=Math.min(c,N-s.len);
+  if(!BS.fits(P.ships,s,P.sel)){toast('跟別艘重疊了');vib(30);return}
+  P.ships[P.sel]=s;const nx=P.ships.findIndex(x=>!x);P.sel=nx;renderPlace();
+}
+$('#rot').onclick=()=>{P.vert=!P.vert;
+  const s=P.sel>=0&&P.ships[P.sel];if(s){const t={...s,v:P.vert};if(t.v)t.r=Math.min(t.r,N-t.len);else t.c=Math.min(t.c,N-t.len);if(BS.fits(P.ships,t,P.sel))P.ships[P.sel]=t;else toast('這裡轉不過去')}
+  renderPlace()};
+$('#rnd').onclick=()=>{if(G&&G.meReady)return;P.ships=BS.randomFleet();P.sel=-1;renderPlace()};
+function startPlace(){
+  const last=ls.get('bs.fleet',null);P={ships:BS.validFleet(last)?last:[null,null,null,null],sel:BS.validFleet(last)?-1:0,vert:false};
+  $('#pTitle').textContent=G.mode==='ai'?'布置艦隊 · '+(G.level==='hard'?'困難':'簡單')+' AI':'布置艦隊 · 線上';
+  $('#pHint').textContent='選一艘船，點海面放下；點選中的船可以拿起來';
+  $('#pRoom').textContent=G.mode==='net'?'房號 '+NET.code:'';
+  $('#go').textContent='開戰！';show('place');renderPlace();
+}
+$('#go').onclick=()=>{
+  if(!BS.validFleet(P.ships))return;ls.set('bs.fleet',P.ships);
+  if(G.mode==='ai')beginBattle(P.ships);
+  else{G.meReady=true;G.myShips=P.ships;$('#go').disabled=true;$('#go').textContent='等對手布陣…';NET.send({k:'ready',g:G.g});netMaybeStart()}
+};
+$('#pBack').onclick=()=>{if(G&&G.mode==='net')NET.leave();G=null;home()};
+
+// ---------- 交戰 ----------
+const eCells=mkBoard($('#eb'),aimTap),mCells=mkBoard($('#mb'));
+function beginBattle(ships){
+  G.my=BS.newBoard(ships);G.view=BS.newView();G.energy=0;G.moves=0;G.tool='n';G.aim=null;G.over=false;G.busy=false;G.lastMine=[];G.lastE=[];
+  if(G.mode==='ai'){G.aiShips=BS.randomFleet();G.ai=BS.newBoard(G.aiShips);G.aiView=BS.newView();G.aiEnergy=0;G.myTurn=true}
+  $('#log').textContent=G.myTurn?'你先攻。點敵方海域瞄準，再按開砲':'對手先攻';
+  $('#bQuit').textContent='投降離開';show('battle');renderBattle();
+  if(G.mode==='ai'&&!G.myTurn)aiTurn();
+}
+function setTool(t){if(!G||G.over)return;if(t!=='n'&&G.energy<BS.COST[t]){toast('能量不夠（需要 '+BS.COST[t]+'）');return}G.tool=t;if(G.aim&&!validAim(G.aim[0],G.aim[1]))G.aim=null;renderBattle()}
+$('#tN').onclick=()=>setTool('n');$('#tX').onclick=()=>setTool('x');$('#tR').onclick=()=>setTool('r');
+function validAim(r,c){return G.tool==='r'?true:BS.canTarget(G.view,G.tool,r,c)}
+function aimTap(r,c){
+  if(!G||G.over||!G.myTurn||G.busy)return;
+  if(!validAim(r,c)){toast('這格打過了');return}
+  if(G.aim&&G.aim[0]===r&&G.aim[1]===c){doFire();return}   // 同一格點兩下直接開砲
+  G.aim=[r,c];renderBattle();
+}
+$('#fire').onclick=doFire;
+function renderBattle(){
+  if(!G||!G.view)return;
+  const v=G.view,aimSet=new Set(),rz=new Set();
+  if(G.aim){if(G.tool==='r'){for(let y=G.aim[0]-1;y<=G.aim[0]+1;y++)for(let x=G.aim[1]-1;x<=G.aim[1]+1;x++)if(BS.inB(y,x))aimSet.add(y*N+x)}else BS.shape(G.tool,G.aim[0],G.aim[1]).forEach(([y,x])=>BS.inB(y,x)&&aimSet.add(y*N+x))}
+  const rdAt={};v.radar.forEach(o=>{rdAt[o.r*N+o.c]=o.n;for(let y=o.r-1;y<=o.r+1;y++)for(let x=o.c-1;x<=o.c+1;x++)if(BS.inB(y,x))rz.add(y*N+x)});
+  eCells.forEach((d,j)=>{const k=v.k[j];d.className='c'+(k===1?' miss':k===2?' hit':k===3?' sunk':'')+(!k&&rz.has(j)?' rz':'')+(aimSet.has(j)?' aim':'')+(G.lastE.includes(j)?' last':'');
+    d.innerHTML=rdAt[j]!=null?'<span class="rd">📡'+rdAt[j]+'</span>':''});
+  const own=Array(N*N).fill(false);G.my.ships.forEach(s=>BS.cellsOf(s).forEach(([r,c])=>own[r*N+c]=true));
+  mCells.forEach((d,j)=>{const k=G.my.shots[j];d.className='c'+(own[j]?' ship':'')+(k===1?' miss':k===2?' hit':'')+(G.lastMine.includes(j)?' last':'')});
+  $('#eb').classList.toggle('tap',G.myTurn&&!G.over);
+  const t=$('#turn');t.textContent=G.over?'結束':G.myTurn?'輪到你 · 第 '+(G.moves+1)+' 手':(G.mode==='ai'?'AI 瞄準中…':'對手回合…');t.className='turn'+(G.myTurn&&!G.over?' me':'');
+  $('#en').innerHTML=Array.from({length:BS.EMAX},(_,i)=>'<i class="'+(i<G.energy?'on':'')+'"></i>').join('');
+  $('#tN').className=G.tool==='n'?'on':'';$('#tX').className=G.tool==='x'?'on':'';$('#tR').className=G.tool==='r'?'on':'';
+  $('#tX').disabled=G.energy<BS.COST.x;$('#tR').disabled=G.energy<BS.COST.r;
+  $('#fire').disabled=!G.myTurn||!G.aim||G.over||G.busy;$('#fire').textContent=G.tool==='r'?'掃描':G.tool==='x'?'發射十字彈':'開砲';
+  const sunkLens=BS.SHIPS.slice();v.left.forEach(l=>sunkLens.splice(sunkLens.indexOf(l),1));
+  const rest=sunkLens.slice();$('#eLeft').innerHTML='敵艦：'+BS.SHIPS.map((l,i)=>{const j=rest.indexOf(l);const gone=j>=0;if(gone)rest.splice(j,1);return '<span class="'+(gone?'gone':'')+'">'+BS.NAMES[i]+l+'</span>'}).join('');
+  $('#mLeft').textContent='（還剩 '+G.my.ships.filter(s=>s.hits<s.len).length+' 艘）';
+}
+function describe(res){
+  const h=res.filter(o=>o.hit).length,s=res.filter(o=>o.sunk>=0);
+  if(s.length)return '擊沉敵方'+s.map(o=>BS.NAMES[o.sunk]).join('、')+'！';
+  return h?'命中 '+h+' 格！':'打空了';
+}
+async function doFire(){
+  if(!G||!G.myTurn||!G.aim||G.over||G.busy)return;
+  const [r,c]=G.aim,kind=G.tool;
+  if(kind!=='n'&&G.energy<BS.COST[kind])return;
+  G.busy=true;G.moves++;if(kind!=='n')G.energy-=BS.COST[kind];
+  if(G.mode==='ai'){
+    if(kind==='r'){gotRadar(r,c,BS.radar(G.ai,r,c));return}
+    gotResults(BS.fire(G.ai,kind,r,c),BS.allSunk(G.ai));
+  }else NET.fire(kind,r,c);
+}
+function gotRadar(r,c,n){
+  G.view.radar=G.view.radar.filter(o=>o.r!==r||o.c!==c);G.view.radar.push({r,c,n});
+  G.busy=false;G.aim=null;G.tool='n';$('#log').textContent='📡 雷達：這 3×3 還有 '+n+' 格船';vib(15);renderBattle();
+}
+function gotResults(res,lost){
+  BS.applyResults(G.view,res);G.energy=Math.min(BS.EMAX,G.energy+BS.gain(res));G.lastE=res.map(o=>o.r*N+o.c);
+  G.aim=null;G.tool='n';G.busy=false;
+  $('#log').textContent=describe(res)+(BS.anyHit(res)&&!lost?' 再開一砲':'');
+  if(BS.anyHit(res))vib(res.some(o=>o.sunk>=0)?[40,40,80]:40);
+  if(lost){G.over=true;renderBattle();flash(G.lastE,eCells);setTimeout(()=>finish(true),700);return}
+  if(!BS.anyHit(res)){G.myTurn=false}
+  renderBattle();flash(G.lastE,eCells);
+  if(!G.myTurn&&G.mode==='ai')aiTurn();
+}
+function flash(js,cells){js.forEach(j=>{cells[j].classList.remove('new');void cells[j].offsetWidth;cells[j].classList.add('new')})}
+// 被打（AI 或線上對手）
+function takeHits(kind,r,c){
+  const res=BS.fire(G.my,kind,r,c);G.lastMine=res.map(o=>o.r*N+o.c);
+  const lost=BS.allSunk(G.my);
+  $('#log').textContent=(G.mode==='ai'?'AI ':'對手 ')+(kind==='x'?'十字彈：':'')+(res.some(o=>o.sunk>=0)?'擊沉你的'+res.filter(o=>o.sunk>=0).map(o=>BS.NAMES[o.sunk]).join('、')+'！':BS.anyHit(res)?'打中你 '+res.filter(o=>o.hit).length+' 格':'打空了');
+  if(BS.anyHit(res))vib(60);
+  renderBattle();flash(G.lastMine,mCells);
+  return {res,lost};
+}
+async function aiTurn(){
+  const g=G;
+  while(g===G&&!G.over){
+    renderBattle();await sleep(750);if(g!==G)return;
+    const m=BS.aiMove(G.aiView,G.level,G.aiEnergy);
+    if(m.kind==='x')G.aiEnergy-=BS.COST.x;
+    const {res,lost}=takeHits(m.kind,m.r,m.c);
+    BS.applyResults(G.aiView,res);G.aiEnergy=Math.min(BS.EMAX,G.aiEnergy+BS.gain(res));
+    if(lost){G.over=true;renderBattle();setTimeout(()=>finish(false),900);return}
+    if(!BS.anyHit(res)){await sleep(450);if(g!==G)return;G.myTurn=true;renderBattle();return}
+  }
+}
+// ---------- 結算 ----------
+function finish(win){
+  if(!G)return;
+  const c=$('#ovc');c.innerHTML='';
+  const h=document.createElement('h2');h.textContent=win?'勝利！':'艦隊全滅';c.append(h);
+  const p=document.createElement('p');p.style.color='var(--txt)';
+  if(G.mode==='ai'){
+    const st=ls.get('bs.stats',{});const k=G.level;st[k]=st[k]||{w:0,l:0,best:0};if(win){st[k].w++;if(!st[k].best||G.moves<st[k].best)st[k].best=G.moves}else st[k].l++;ls.set('bs.stats',st);
+    p.textContent=win?'用了 '+G.moves+' 手擊沉全部敵艦'+(st[k].best===G.moves?'（個人最佳）':'')+'。':'你打了 '+G.moves+' 手，AI 先把你擊沉了。';
+  }else p.textContent=win?'你先擊沉對手全部艦隊（'+G.moves+' 手）':'對手先把你擊沉了';
+  c.append(p);
+  if(!win&&G.mode==='ai'){ // 亮出敵艦位置
+    const v=G.view;G.ai.ships.forEach(s=>BS.cellsOf(s).forEach(([y,x])=>{if(!v.k[y*N+x])eCells[y*N+x].classList.add('ship')}))}
+  if(G.mode==='ai'&&G.level==='hard'&&win&&window.PGBoard)PGBoard.submit('battleship',G.moves,p);
+  else if(G.mode==='ai'&&G.level==='easy'&&win){const n=document.createElement('p');n.className='stats';n.textContent='打贏困難 AI 才上全球榜';c.append(n)}
+  const row=document.createElement('div');row.className='row';
+  const again=document.createElement('button');again.className='btn main';again.textContent='再來一局';
+  const look=document.createElement('button');look.className='btn';look.textContent='看盤面';
+  const out=document.createElement('button');out.className='btn';out.textContent='回首頁';
+  again.onclick=()=>{$('#ov').hidden=true;if(G.mode==='ai'){G={mode:'ai',level:G.level};startPlace()}else NET.rematch()};
+  look.onclick=()=>{$('#ov').hidden=true;$('#bQuit').textContent='回結算';};
+  out.onclick=()=>{$('#ov').hidden=true;if(G.mode==='net')NET.leave();G=null;home()};
+  row.append(again,look);c.append(row,out);$('#ov').hidden=false;
+}
+$('#bQuit').onclick=()=>{
+  if(G&&G.over){$('#ov').hidden=false;return}
+  if(!confirm(G&&G.mode==='net'?'投降並離開房間？':'投降？這局算輸'))return;
+  if(G.mode==='ai'){G.over=true;finish(false)}else{NET.send({k:'resign',g:G.g});G.over=true;finish(false)}
+};
+
+// ---------- 線上（Supabase Realtime broadcast＋presence，頻道 bs:<房號>，兩人點對點） ----------
+// 各自只知道自己的船。進攻方送 fire{seq}，防守方算結果回 res{seq}（含沉船格子）；沒回應每 2.5 秒重送，防守方依 seq 去重。
+// 先攻：第 g 局由 (g 偶數→房主 A，奇數→B)。
+const SB_URL='https://gerqdagicybtyilihvvm.supabase.co',SB_KEY='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y',CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const NET={code:null,me:rid(8),ch:null,sb:null,opp:null,oppNick:'',role:'A',seq:0,pend:null,done:{},
+  async lib(){if(window.supabase)return;await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('載入失敗'));document.head.append(s)})},
+  async join(code,create){
+    this.leave(true);this.code=code;this.role=create?'A':'B';this.opp=null;this.done={};this.seq=0;this.pend=null;
+    G={mode:'net',g:0,meReady:false,oppReady:false};history.replaceState(null,'','?room='+code);
+    startPlace();$('#pHint').textContent='房號 '+code+'：把房號傳給朋友。等對手進來…';
+    try{await this.lib()}catch(e){toast('連線元件載入失敗');return}
+    this.sb=this.sb||supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+    const ch=this.ch=this.sb.channel('bs:'+code,{config:{broadcast:{self:false,ack:false},presence:{key:this.me}}});
+    ch.on('broadcast',{event:'m'},({payload})=>{try{this.recv(payload)}catch(e){console.error(e)}});
+    ch.on('presence',{event:'sync'},()=>this.presence());
+    ch.subscribe(st=>{if(st==='SUBSCRIBED'){ch.track({id:this.me,role:this.role,t:Date.now()});this.hello()}});
+  },
+  leave(keep){if(this.ch){try{this.ch.untrack();this.ch.unsubscribe();this.sb.removeChannel(this.ch)}catch(e){}}this.ch=null;clearTimeout(this.pendT);this.pend=null;if(!keep){this.code=null;history.replaceState(null,'',location.pathname)}},
+  send(m){if(!this.ch)return;m.from=this.me;m.to=this.opp;this.ch.send({type:'broadcast',event:'m',payload:m}).catch(()=>{})},
+  hello(){this.send({k:'hello',role:this.role,nick:PGB_nick()})},
+  presence(){if(!this.ch)return;const st=this.ch.presenceState(),ids=Object.keys(st);
+    if(this.opp&&!ids.includes(this.opp)){$('#pHint').textContent='對手離線了…等他回來';if(G&&G.view&&!G.over)$('#log').textContent='對手離線了，等他回來…'}
+    else if(this.opp&&G&&G.view&&!G.over&&/離線/.test($('#log').textContent))$('#log').textContent='對手回來了'},
+  recv(m){if(!m||m.from===this.me||(m.to&&m.to!==this.me))return;
+    if(m.k==='hello'){
+      if(this.opp&&this.opp!==m.from){this.ch.send({type:'broadcast',event:'m',payload:{k:'full',from:this.me,to:m.from}});return}
+      if(m.role===this.role){ // 兩個都以為自己是房主（同時開房）→ id 小的當 A
+        if(this.me>m.from)this.role='B'}
+      const first=!this.opp;this.opp=m.from;this.oppNick=m.nick||'對手';
+      if(first){this.hello();if(G&&G.meReady)this.send({k:'ready',g:G.g});toast('對手進來了')}
+      if(G&&!G.view)$('#pHint').textContent='對手：'+this.oppNick+(G.oppReady?'（已布好陣）':'（布陣中）');
+      return}
+    if(m.from!==this.opp)return;
+    switch(m.k){
+    case 'full':toast('房間已滿',3000);this.leave();G=null;home();return;
+    case 'ready':if(m.g===G.g){G.oppReady=true;if(!G.view)$('#pHint').textContent='對手已布好陣'+(G.meReady?'':'，換你');netMaybeStart()}return;
+    case 'fire':{
+      const key=G.g+':'+m.seq;
+      if(this.done[key]){this.send(this.done[key]);return}
+      if(!G.my||G.over)return;
+      let out;
+      if(m.kind==='r')out={k:'rres',g:G.g,seq:m.seq,r:m.r,c:m.c,n:BS.radar(G.my,m.r,m.c)};
+      else{const {res,lost}=takeHits(m.kind,m.r,m.c);out={k:'res',g:G.g,seq:m.seq,res,lost};
+        if(lost){G.over=true;renderBattle();setTimeout(()=>finish(false),900)}
+        else if(!BS.anyHit(res)){G.myTurn=true;renderBattle()}}
+      this.done[key]=out;this.send(out);return}
+    case 'res':if(this.pend&&m.seq===this.pend.seq&&m.g===G.g){this.pend=null;clearTimeout(this.pendT);gotResults(m.res,m.lost)}return;
+    case 'rres':if(this.pend&&m.seq===this.pend.seq&&m.g===G.g){this.pend=null;clearTimeout(this.pendT);gotRadar(m.r,m.c,m.n)}return;
+    case 'resign':if(m.g===G.g&&G.view&&!G.over){G.over=true;toast('對手投降了');finish(true)}return;
+    case 'again':if(m.g===G.g+1&&!G.wantAgain)toast('對手想再來一局');G.oppAgain=m.g;if(G.wantAgain)this.newGame();return;
+    }},
+  fire(kind,r,c){const p=this.pend={k:'fire',g:G.g,seq:++this.seq,kind,r,c};const go=()=>{if(this.pend!==p)return;this.send(p);this.pendT=setTimeout(go,2500)};go()},
+  rematch(){G.wantAgain=true;this.send({k:'again',g:G.g+1});if(G.oppAgain===G.g+1)this.newGame();else toast('等對手按再來一局…',3000)},
+  newGame(){const g=G.g+1;G={mode:'net',g,meReady:false,oppReady:false};$('#ov').hidden=true;this.done={};startPlace();$('#pHint').textContent='第 '+(g+1)+' 局：重新布陣'},
+};
+function PGB_nick(){try{return (window.PGBoard&&PGBoard.myNick())||''}catch(e){return ''}}
+function netMaybeStart(){
+  if(!G||G.mode!=='net'||G.view||!G.meReady||!G.oppReady)return;
+  G.myTurn=(G.g%2===0)===(NET.role==='A');beginBattle(G.myShips);
+}
+function makeCode(){return Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('')}
+$('#mk').onclick=()=>NET.join(makeCode(),true);
+$('#jn').onclick=()=>{const c=$('#code').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){toast('房號是 4 碼');return}NET.join(c,false)};
+$('#code').onkeydown=e=>{if(e.key==='Enter')$('#jn').click()};
+
+// ---------- 首頁 ----------
+for(const b of document.querySelectorAll('[data-ai]'))b.onclick=()=>{G={mode:'ai',level:b.dataset.ai};startPlace()};
+$('#board').onclick=()=>window.PGBoard&&PGBoard.open('battleship');
+function home(){
+  const st=ls.get('bs.stats',{}),f=(k,n)=>st[k]?n+' '+st[k].w+' 勝 '+st[k].l+' 敗'+(st[k].best?'・最少 '+st[k].best+' 手':''):'';
+  $('#stats').textContent=[f('easy','簡單'),f('hard','困難')].filter(Boolean).join('　');
+  show('title');
+}
+home();
+{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Z0-9]{4}$/i.test(q)){$('#code').value=q.toUpperCase()}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__bs={get G(){return G},NET,doFire,aimTap,setTool};
+</script>
+</body>
+</html>

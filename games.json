@@ -1321,5 +1321,24 @@
   ],
   "daily": "今天同一題",
   "image": "covers/circuit.webp"
+ },
+ {
+  "id": "battleship",
+  "name": "戰艦對決",
+  "line": "布陣砲擊擊沉敵艦",
+  "code": "SHIP",
+  "tag": "策略 · 對戰 · 線上",
+  "cat": "小遊戲",
+  "color": "battleship",
+  "href": "battleship/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "8×8 海域布置四艘船，輪流砲擊，打中再開一砲。命中累積能量，換十字彈一次轟五格、或開雷達掃 3×3。單人打 AI（困難 AI 用機率熱圖），或輸入房號跟朋友線上對戰。打贏困難 AI 比最少手數上全球榜。",
+  "chips": [
+   "策略",
+   "對戰",
+   "線上"
+  ],
+  "image": "covers/battleship.webp"
  }
 ]

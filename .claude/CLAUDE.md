@@ -69,6 +69,7 @@
 | `iceslide/` | 滑冰撞牆 | `iceslide/_dev/`（先讀 `iceslide/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `gemrpg/` | 寶石地城 | `gemrpg/_dev/`（先讀 `gemrpg/_dev/CLAUDE.md`；pg_games 待套用） |
 | `circuit/` | 電路連線 | `circuit/_dev/`（先讀 `circuit/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `battleship/` | 戰艦對決 | `battleship/_dev/`（先讀 `battleship/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -146,3 +147,4 @@
 - 滑冰撞牆：`node iceslide/_dev/test.mjs`
 - 寶石地城：`node gemrpg/_dev/test.mjs`
 - 電路連線：`node circuit/_dev/test.mjs`
+- 戰艦對決：`node battleship/_dev/test.mjs`

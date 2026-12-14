@@ -1,0 +1,17 @@
+{
+  "name": "戰艦對決",
+  "short_name": "戰艦對決",
+  "description": "布置艦隊、輪流砲擊。單人打 AI 或線上跟朋友對戰。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2a44",
+  "theme_color": "#0f2a44",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

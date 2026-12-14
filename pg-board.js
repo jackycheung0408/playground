@@ -51,6 +51,7 @@
     pigeon: { n: '鴿子餵食廣場', f: s => s + ' 份飼料', what: '今日一題（飼料越少越好）' },
     fryer: { n: '鹽酥雞炸鍋', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     iceslide: { n: '滑冰撞牆', f: s => s + ' 步', what: '今日一題（步數越少越好）' },
+    battleship: { n: '戰艦對決', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好）' },
     drawline: { n: '畫線物理', f: s => Math.floor(s / 10000) + ' 筆・墨水 ' + (s % 10000), what: '今日一關（筆數越少越好）' },
     tiltmaze: { n: '重力迷宮', f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' },
     parade: { n: '陣頭護遶境', f: pts, what: '今日關卡' },
