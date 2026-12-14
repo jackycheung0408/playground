@@ -87,7 +87,7 @@
     $('#board').innerHTML = ''; $('#end').hidden = false;
     const k = daily ? 'se.bestDaily.' + SE.twDate() : 'se.best';
     if (tot > +(ls.get(k) || 0)) ls.set(k, tot);
-    if (window.PGBoard) try { PGBoard.submit('snakeevo', daily && SE.validScore(tot) ? tot : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { daily ? PGBoard.submitDaily('snakeevo', SE.validScore(tot) ? tot : null, $('#board')) : PGBoard.submit('snakeevo', SE.validScore(tot) ? tot : null, $('#board')) } catch (e) { }
   }
   function showBest() { const b = +(ls.get('se.best') || 0), d = +(ls.get('se.bestDaily.' + SE.twDate()) || 0); $('#best').textContent = [d && '今日：第 ' + Math.floor(d / 1e5) + ' 層 ' + d % 1e5 + ' 分', b && '自由最佳：第 ' + Math.floor(b / 1e5) + ' 層'].filter(Boolean).join('　') }
   showBest();

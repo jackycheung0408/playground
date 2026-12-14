@@ -21,7 +21,7 @@
   $('#goPlay').onclick = () => { LS.set('save', null); startPlay([]) };
   $('#goResume').onclick = () => { const s = LS.get('save', null); if (s) { lv = s.lv; startPlay(s.moves) } };
   $('#goTut').onclick = () => startTut(0);
-  $('#goDaily').onclick = startDaily;
+  $('#goDaily').onclick = () => startDaily(); $('#goFree').onclick = () => startDaily(true);
   $('#goDrill').onclick = () => startDrill();
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('go9') };
   function show() { if (mode !== 'tut') tut = null; if (mode !== 'pz' && mode !== 'tut') pz = null; if (mode !== 'pz') daily = null; $('#title').hidden = true; $('#game').hidden = false; $('#ov').hidden = true; hints = []; dead = null; own = null; resize() }
@@ -142,14 +142,14 @@
     daily.i++; dots();
     if (daily.i < 3) { msg('🎉 吃掉了！下一題…'); setTimeout(() => { loadPz(daily.qs[daily.i]); pzIntro() }, 900); return }
     const sec = (Date.now() - daily.t0) / 1000 + daily.pen, sc = Math.round(sec * 10); token++;
-    const D = G9.taipeiDate(), best = LS.get('dbest', {}); const nb = !best[D] || sc < best[D]; if (nb) { best[D] = sc; LS.set('dbest', best) }
-    overlay(`<h2>🎉 今日 3 題完成</h2><p style="font-size:30px;margin:0"><b>${sec.toFixed(1)}</b> 秒</p><p class="small" style="color:#8a7050">含罰秒 ${daily.pen} 秒${nb ? '・今日最佳' : ''}</p><div id="board"></div>`, [['再挑戰一次', startDaily, 1], ['回標題', title]]);
-    if (window.PGBoard) try { PGBoard.submit('go9', sc >= 50 && sc <= 36000 ? sc : null, $('#board')) } catch (e) { }
+    const fr = daily.free, D = fr ? 'free' : G9.taipeiDate(), best = LS.get('dbest', {}); const nb = !best[D] || sc < best[D]; if (nb) { best[D] = sc; LS.set('dbest', best) }
+    overlay(`<h2>🎉 ${fr ? '隨機' : '今日'} 3 題完成</h2><p style="font-size:30px;margin:0"><b>${sec.toFixed(1)}</b> 秒</p><p class="small" style="color:#8a7050">含罰秒 ${daily.pen} 秒${nb ? (fr ? '・個人最佳' : '・今日最佳') : ''}</p><div id="board"></div>`, [['再挑戰一次', () => startDaily(fr), 1], ['回標題', title]]);
+    if (window.PGBoard) try { fr ? PGBoard.submit('go9', sc >= 50 && sc <= 36000 ? sc : null, $('#board')) : PGBoard.submitDaily('go9', sc >= 50 && sc <= 36000 ? sc : null, $('#board')) } catch (e) { }
   }
   function dots() { const d = $('#dots'); d.hidden = false; d.innerHTML = [0, 1, 2].map(i => `<i class="${i < daily.i ? 'ok' : i === daily.i ? 'now' : ''}"></i>`).join('') }
-  function startDaily() {
-    mode = 'pz'; show(); daily = { qs: G9.daily(G9.taipeiDate(), G9_PUZZLES), i: 0, pen: 0, t0: Date.now() }; dots();
-    loadPz(daily.qs[0]); pzIntro(); $('#hl').textContent = '今日 3 題';
+  function startDaily(free) {
+    mode = 'pz'; show(); daily = { free: !!free, qs: G9.daily(free ? 'free' + Math.random() : G9.taipeiDate(), G9_PUZZLES), i: 0, pen: 0, t0: Date.now() }; dots();
+    loadPz(daily.qs[0]); pzIntro(); $('#hl').textContent = free ? '隨機 3 題' : '今日 3 題';
     const my = ++token; const tk = () => { if (my !== token || !daily) return; $('#hr').textContent = ((Date.now() - daily.t0) / 1000 + daily.pen).toFixed(1) + ' 秒'; setTimeout(tk, 100) }; tk();
     bar([['提示 +30秒', pzHint], ['放棄', title]]);
   }

@@ -195,7 +195,7 @@
 
   function finish() {
     playing = false; const s = DF.score(run);
-    $('#rMode').textContent = mode === 'daily' ? `今日廟會 ${today}` : '自由遶境（不上榜）';
+    $('#rMode').textContent = mode === 'daily' ? `今日廟會 ${today}` : '自由遶境';
     $('#rTitle').textContent = run.won ? '收服鼓魔！' : run.dead ? '倒在第 ' + (run.floor + 1) + ' 層' : '收工';
     $('#rScore').textContent = s.toLocaleString() + ' 分';
     if (mode === 'daily' && s > best()) localStorage[bestKey] = JSON.stringify({ d: today, s });
@@ -203,7 +203,7 @@
     const st = $('#rStats'); st.textContent = '';
     for (const [k, v] of [['完美', run.perfect], ['不錯', run.good], ['失誤', run.miss], ['最高連擊', run.bestCombo]]) { const d = document.createElement('div'); const bb = document.createElement('b'); bb.textContent = v; d.append(bb, k); st.append(d) }
     $('#board').textContent = ''; show('#res');
-    if (window.PGBoard) try { PGBoard.submit('drumfight', mode === 'daily' && DF.validScore(s) ? s : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('drumfight', DF.validScore(s) ? s : null, $('#board')) : PGBoard.submit('drumfight', DF.validScore(s) ? s : null, $('#board')) } catch (e) { }
   }
   window.__df = { get run() { return run }, get b() { return b }, now: () => ac ? now() : 0 };
 })();

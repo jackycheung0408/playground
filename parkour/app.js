@@ -81,7 +81,7 @@
     $('#ot').textContent = nb ? '新紀錄！' : mode === 'daily' ? '今日地圖' : '自由跑';
     $('#od').textContent = d.toLocaleString() + ' m'; $('#op').textContent = txt;
     const bd = $('#board'); bd.textContent = '';
-    if (window.PGBoard) try { PGBoard.submit('parkour', mode === 'daily' && PK.validScore(d) ? d : null, bd) } catch (e) { }
+    if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('parkour', PK.validScore(d) ? d : null, bd) : PGBoard.submit('parkour', PK.validScore(d) ? d : null, bd) } catch (e) { }
     $('#over').hidden = false; $('#hud').hidden = $('#hint').hidden = $('#pause').hidden = true; $('#home').hidden = false;
   }
 

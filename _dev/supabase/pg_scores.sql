@@ -261,5 +261,12 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('stirfry_d',   0,  30000, false, 10)   -- 熱炒店喊菜今日這晚（主榜改自由開一晚）
   ,('restock_d',   0,   5000, false, 10)   -- 便利商店補貨今日這批貨（主榜改隨機）
   ,('ktv_d',       0,  20000, false, 10)   -- KTV 今日點播（主榜改自由點歌）
+  ,('drumfight_d', 0,  30000, false, 10)   -- 鑼鼓打妖今日廟會（主榜改自由遶境）
+  ,('dice_d',      0,   5000, false, 10)   -- 廟口十八仔今日廟口（主榜改自由闖攤）
+  ,('snakeevo_d', 100000, 9999999, false, 10) -- 蛇的進化今日之塔（主榜改自由爬塔）
+  ,('parkour_d',  10, 200000, false, 10)   -- 屋頂跑酷今日地圖（主榜改自由跑）
+  ,('parade_d',    0, 100000, false, 10)   -- 陣頭護遶境今日關卡（主榜改自由出陣）
+  ,('go9_d',      50,  36000, true,  10)   -- 迷你圍棋今日 3 題（主榜改隨機 3 題）
+  ,('price_d',     0,    500, false, 10)   -- 猜多少錢今日 5 題（主榜改無限練習）
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;

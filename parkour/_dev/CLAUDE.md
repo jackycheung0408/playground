@@ -19,3 +19,4 @@
 - 金幣是遊戲幣，只拿來買圍巾顏色。
 - localStorage：`pk.best`、`pk.coins`、`pk.own`、`pk.skin`、`pk.daily`（{day,best,tries}）。
 - pg_games：`('parkour', 10, 200000, false, 10)`（已寫進 `_dev/supabase/pg_scores.sql`，待主 session 套用）。
+- 雙榜（2026-12-14）：「自由跑」隨機地圖上主榜 `parkour`（主按鈕）；「今日地圖」上小榜 `parkour_d`。

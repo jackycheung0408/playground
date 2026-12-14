@@ -10,7 +10,8 @@
 
   $('#build').innerHTML = KEYS.map(k => { const T = PD.TOWERS[k]; return `<button class="tw" data-k="${k}"><span class="e">${T.e}</span>${T.n.slice(0, 2)} $${T.cost}</button>` }).join('');
   $('#build').onclick = e => { const b = e.target.closest('.tw'); if (!b) return; pick = b.dataset.k; sel = null; ui() };
-  $('#start').onclick = start; $('#again').onclick = start;
+  let daily = false;
+  $('#start').onclick = () => start(false); $('#startD').onclick = () => start(true); $('#again').onclick = () => start(daily);
   $('#back').onclick = () => { $('#end').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; showTitle() };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('parade') };
   $('#spd').onclick = () => { speed = speed == 1 ? 2 : speed == 2 ? 3 : 1; $('#spd').textContent = speed + '×' };
@@ -25,8 +26,8 @@
   function showTitle() { const d = PD.makeDay(PD.twDate()); $('#mapn').textContent = PD.MAPS[d.mi].n + `（${PD.MAPS[d.mi].paths.length} 條路）`; const b = +ls.get('pd.best') || 0; $('#best').textContent = b ? '我的最佳 ' + b.toLocaleString() : '' }
   showTitle();
 
-  function start() {
-    G = PD.newGame(PD.twDate()); sel = null; paid = true; speed = 1; $('#spd').textContent = '1×';
+  function start(d) {
+    daily = !!d; G = PD.newGame(daily ? PD.twDate() : 'free' + Math.random().toString(36).slice(2)); sel = null; paid = true; speed = 1; $('#spd').textContent = '1×';
     $('#title').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('.home').hidden = true;
     fit(); ui(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
@@ -130,6 +131,6 @@
     $('#big').textContent = sc.toLocaleString();
     $('#ends').textContent = `擋到第 ${G.wave} 波・收妖 ${G.kills} 隻・剩 ${G.lives} 盞燈${sc > b ? '・新紀錄！' : ''}`;
     $('#game').hidden = true; $('#end').hidden = false;
-    if (window.PGBoard) try { PGBoard.submit('parade', PD.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
+    if (window.PGBoard) try { daily ? PGBoard.submitDaily('parade', PD.validScore(sc) ? sc : null, $('#board')) : PGBoard.submit('parade', PD.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
   }
 })();

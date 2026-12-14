@@ -119,6 +119,13 @@
   dual('stirfry', '自由開一晚', { what: '今日這晚（全站同一批客人）' });
   dual('restock', '隨機一批貨 60 秒', { what: '今日這批貨（全站同一批）' });
   dual('ktv', '自由點歌（今日點播以外的歌）', { what: '今日點播' });
+  dual('drumfight', '自由遶境（隨機路線）', { what: '今日廟會（全站同一張地圖）' });
+  dual('dice', '自由闖攤（隨機骰運）', { what: '今日廟口（全站同一組骰運）' });
+  dual('snakeevo', '自由爬塔', { what: '今日之塔（全站同一座塔）' });
+  dual('parkour', '自由跑（隨機地圖，跑越遠越好）', { what: '今日地圖（全站同一張）' });
+  dual('parade', '自由出陣（隨機地圖與妖怪）', { what: '今日關卡（全站同一關）' });
+  dual('go9', '隨機 3 題吃子題（越快越好）', { what: '今日 3 題吃子題（越快越好）' });
+  dual('price', '無限練習 5 題（隨機題）', { what: '今日 5 題（只算第一次）' });
   const D = what => ({ daily: { what } });
   Object.assign(GAMES.pore, { what: '看診一位客人', x: r => r.pct != null ? `清除 ${r.pct}% · 稀有 ${r.rare}` : '' }, D('今日挑戰（同一張臉）'));
   Object.assign(GAMES.bento, { what: '隨機一盒（困難）', x: r => r.sec != null ? `${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')} · 提示 ${r.hints}` : '' }, D('今日便當'));

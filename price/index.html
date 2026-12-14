@@ -155,8 +155,8 @@ function end(){
  const ss=ssOf(),t=ss.reduce((a,b)=>a+b,0);
  if(G.mode=="day"){const D=ls.get('pr.daily',{}),first=!D[G.key];if(first){D[G.key]={s:t,g:G.gs};for(const k of Object.keys(D).sort().slice(0,-60))delete D[k];ls.set('pr.daily',D)}ls.set('pr.now',null);
   page(resHtml(ss)+'<button class="btn" id="pS">分享</button><button class="btn sub" id="pP">再玩（無限練習）</button><div class="row"><button id="pM">選單</button></div>');
-  $("pS").onclick=()=>share(ss);window.PGBoard&&PGBoard.submit('price',(first)?t:null,$("pS"))}
- else{const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>')}
+  $("pS").onclick=()=>share(ss);window.PGBoard&&PGBoard.submitDaily('price',(first)?t:null,$("pS"))}
+ else{const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>');window.PGBoard&&PGBoard.submit('price',t,$("pP"))}
  $("pP").onclick=practice;$("pM").onclick=menu;
 }
 async function share(ss){const t=shareText(G.key,ss),b=$("pS");try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);b.textContent="已複製，去貼上"}catch(e){if(e.name=="AbortError")return;try{await navigator.clipboard.writeText(t);b.textContent="已複製，去貼上"}catch(_){prompt("複製這段",t)}}}
@@ -165,7 +165,7 @@ function day(){const key=today(),qs=daily(key),D=ls.get('pr.daily',{})[key],n=ls
 function practice(){const seen=ls.get('pr.seen',[]),left=BANK.filter(q=>!seen.includes(q.id)),qs=shuffle(left,Math.random).slice(0,5);ls.set('pr.seen',[...seen,...qs.map(q=>q.id)].slice(-90));G={mode:"fun",qs,gs:[],i:0};show()}
 function streak(){const D=ls.get('pr.daily',{});let n=0,t=Date.now();if(!D[dayKeyAt(t)])t-=864e5;while(D[dayKeyAt(t)]){n++;t-=864e5}return n}
 function menu(){G=null;const d=ls.get('pr.daily',{})[today()],b=ls.get('pr.best',0),n=streak(),now=ls.get('pr.now',null),mid=now&&now.d==today()&&now.g.length;
- page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pD">'+(d?"今日 5 題　"+d.s+" 分<small>看結果、分享</small>":"今日 5 題<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button><button class="btn sub" id="pP">無限練習'+(b?"<small>最佳 "+b+" 分</small>":"")+"</button>"+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">回遊戲間</a><button id="pQ">'+(mute?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
+ page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pP">無限練習（上榜）'+(b?"<small>最佳 "+b+" 分</small>":"")+'</button>'+'<button class="btn sub" id="pD">'+(d?"今日 5 題　"+d.s+" 分<small>看結果、分享</small>":"今日 5 題<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button>'+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">回遊戲間</a><button id="pQ">'+(mute?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
  $("pD").onclick=day;$("pP").onclick=practice;$("pQ").onclick=()=>{snd();menu()}}
 function snd(){mute=!mute;ls.set('pr.settings',{mute});$("bSnd").textContent=mute?"🔇":"🔊"}
 $("bSnd").textContent=mute?"🔇":"🔊";$("bSnd").onclick=snd;$("bHome").onclick=menu;

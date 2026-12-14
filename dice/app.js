@@ -239,10 +239,10 @@
   function finish() {
     const s = DC.score(run); show('#result'); ladder($('#rLadder'));
     $('#rTitle').textContent = run.won ? '六攤通殺！廟口骰王' : `闖到第 ${run.stall + 1} 攤收攤`;
-    $('#rMode').textContent = mode === 'daily' ? `今日廟口 ${today}` : '自由闖攤（不上榜）';
+    $('#rMode').textContent = mode === 'daily' ? `今日廟口 ${today}` : '自由闖攤';
     $('#rScore').textContent = s.toLocaleString() + ' 分'; $('#rSub').textContent = `剩 ${run.coins} 元＋過關 ${run.stall} 攤 ×150`;
     if (mode === 'daily' && s > best()) localStorage[bestKey] = JSON.stringify({ d: today, s });
-    if (window.PGBoard) try { PGBoard.submit('dice', mode === 'daily' && DC.validScore(s) ? s : null, $('#rBoard')) } catch (e) { }
+    if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('dice', DC.validScore(s) ? s : null, $('#rBoard')) : PGBoard.submit('dice', DC.validScore(s) ? s : null, $('#rBoard')) } catch (e) { }
     paintBest();
   }
   function paintBest() { const b = best(); $('#best').textContent = b ? `今日最佳 ${b} 分` : '今日廟口：每人同一組骰運，比誰剩最多錢' }
