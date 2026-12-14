@@ -1,0 +1,135 @@
+// 電路連線：畫面、點格旋轉、進度、每日一題、排行榜
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s), cv = $('#cv'), cx = cv.getContext('2d');
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
+  let prog = load('cc.prog', { best: {}, open: 1 }), dd = load('cc.daily', {});
+  let L, cur, E, n = 0, done = false, cs = 60, anim = {}, t0 = 0;
+  const RED = '#ff5a4f', BLUE = '#4fa3ff', DIM = '#59607a', BOTH = '#ffd23f';
+
+  function title() {
+    $('#title').hidden = false; $('#game').hidden = true; $('#msg').hidden = true;
+    const g = $('#lvls'); g.innerHTML = '';
+    for (let i = 0; i < CC.N; i++) {
+      const b = document.createElement('button'), r = prog.best[i]; b.className = 'lv' + (r ? ' done' : ''); b.disabled = i >= prog.open;
+      b.innerHTML = (i + 1) + '<small>' + (r ? '★'.repeat(r.st) + '☆'.repeat(3 - r.st) : '&nbsp;') + '</small>';
+      b.onclick = () => start(i); g.appendChild(b);
+    }
+    $('#dbest').textContent = dd.day === CC.twDate() ? `今日最佳 ${dd.n} 步` : '今天還沒挑戰';
+  }
+  $('#dailyBtn').onclick = () => start('d');
+  $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('circuit') };
+  $('#back').onclick = title;
+  $('#reset').onclick = () => start(cur);
+  $('#mretry').onclick = () => start(cur);
+  $('#mnext').onclick = () => { if (cur === 'd' || cur + 1 >= CC.N) title(); else start(cur + 1) };
+
+  function start(which) {
+    cur = which; L = CC.clone(which === 'd' ? CC.daily(CC.twDate()) : CC.level(which));
+    n = 0; done = false; anim = {}; $('#msg').hidden = true; $('#title').hidden = true; $('#game').hidden = false;
+    $('#lname').textContent = which === 'd' ? '今日一題 ' + CC.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
+    E = CC.evaluate(L); fit(); hud();
+    tip(which === 'd' ? '步數越少排名越前面' : CC.tip(which));
+  }
+  function hud() { $('#lstat').textContent = `${n} 步・三星 ≤${L.par}`; $('#lit').textContent = `💡 ${E.ok}/${E.bulbs.length}` + (E.short ? '　⚡短路！' : '') }
+  let tipT; function tip(s) { const t = $('#tip'); if (!s) { t.style.opacity = 0; return } t.textContent = s; t.style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => t.style.opacity = 0, 4200) }
+
+  function fit() {
+    const r = $('#wrap').getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
+    cs = Math.floor(Math.min((r.width - 4) / L.w, (r.height - 4) / L.h, 84));
+    cv.style.width = cs * L.w + 'px'; cv.style.height = cs * L.h + 'px';
+    cv.width = cs * L.w * dpr; cv.height = cs * L.h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', () => { if (L && !$('#game').hidden) fit() });
+
+  cv.addEventListener('pointerdown', e => {
+    if (done) return; const b = cv.getBoundingClientRect();
+    const x = Math.floor((e.clientX - b.left) / cs), y = Math.floor((e.clientY - b.top) / cs);
+    if (x < 0 || y < 0 || x >= L.w || y >= L.h) return;
+    const i = y * L.w + x, t = L.cells[i];
+    if (!CC.canRot(t)) { if (t.t === 'g') tip({ NOT: 'NOT：輸入沒電才輸出', AND: 'AND：兩邊都有電才輸出', OR: 'OR：任一邊有電就輸出' }[t.op]); return }
+    t.m = CC.rot(t.m); n++; anim[i] = performance.now();
+    if (navigator.vibrate) try { navigator.vibrate(8) } catch (e) { }
+    E = CC.evaluate(L); hud();
+    if (E.win) win();
+  });
+
+  function win() {
+    done = true; t0 = performance.now();
+    setTimeout(() => {
+      const st = CC.stars(L.par, n);
+      $('#mst').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+      $('#board').innerHTML = '';
+      if (cur === 'd') {
+        const day = CC.twDate(); if (dd.day !== day || n < dd.n) { dd = { day, n }; save('cc.daily', dd) }
+        $('#mt').textContent = '全部點亮！'; $('#mp').textContent = `今日一題 ${n} 步（標準 ${L.par}）`; $('#mnext').textContent = '回首頁';
+        if (window.PGBoard) try { PGBoard.submit('circuit', CC.validScore(n) ? n : null, $('#board')) } catch (e) { }
+      } else {
+        const b = prog.best[cur]; if (!b || st > b.st || (st === b.st && n < b.n)) prog.best[cur] = { st, n };
+        prog.open = Math.max(prog.open, Math.min(CC.N, cur + 2)); save('cc.prog', prog);
+        $('#mt').textContent = cur + 1 >= CC.N ? '全部破關！' : '通電了！'; $('#mp').textContent = `${n} 步（三星 ≤${L.par}）`;
+        $('#mnext').textContent = cur + 1 >= CC.N ? '回首頁' : '下一關';
+      }
+      $('#msg').hidden = false;
+    }, 700);
+  }
+
+  // ---------- 繪圖 ----------
+  const colOf = c => c === 1 ? RED : c === 2 ? BLUE : c === 3 ? BOTH : DIM;
+  function arms(m, c, wd) {
+    cx.strokeStyle = c; cx.lineWidth = wd; cx.lineCap = 'round';
+    for (let s = 0; s < 4; s++) if (m & CC.BIT[s]) { cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(CC.DX[s] * cs / 2, CC.DY[s] * cs / 2); cx.stroke() }
+  }
+  function draw(now) {
+    requestAnimationFrame(draw);
+    if (!L || $('#game').hidden) return;
+    cx.clearRect(0, 0, cs * L.w, cs * L.h);
+    const blink = Math.sin(now / 90) > 0, wd = Math.max(5, cs * .17);
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+      const i = y * L.w + x, t = L.cells[i];
+      cx.save(); cx.translate(x * cs + cs / 2, y * cs + cs / 2);
+      cx.fillStyle = (x + y) & 1 ? '#232838' : '#272d3f'; cx.fillRect(-cs / 2, -cs / 2, cs, cs);
+      if (CC.canRot(t)) { cx.fillStyle = 'rgba(255,255,255,.04)'; cx.beginPath(); cx.roundRect(-cs / 2 + 3, -cs / 2 + 3, cs - 6, cs - 6, 8); cx.fill() }
+      const a = anim[i] != null ? Math.max(0, 1 - (now - anim[i]) / 120) : 0;
+      if (a) cx.rotate(-a * Math.PI / 2);
+      let c = E.C(i * 4); const col = c === 3 ? (blink ? BOTH : '#ff3b2f') : colOf(c);
+      if (t.t === 'w') {
+        if (c) { cx.shadowColor = col; cx.shadowBlur = 10 }
+        arms(t.m, col, wd); cx.shadowBlur = 0;
+        cx.fillStyle = col; cx.beginPath(); cx.arc(0, 0, wd / 2, 0, 7); cx.fill();
+      } else if (t.t === 'x') {
+        const c0 = colOf(E.C(i * 4)), c1 = colOf(E.C(i * 4 + 1));
+        arms(5, c0, wd);
+        cx.strokeStyle = '#1b1f2c'; cx.lineWidth = wd + 8; cx.beginPath(); cx.moveTo(-cs / 2, 0); cx.lineTo(-cs * .2, 0); cx.moveTo(cs * .2, 0); cx.lineTo(cs / 2, 0); cx.stroke();
+        cx.strokeStyle = c1; cx.lineWidth = wd; cx.lineCap = 'butt'; cx.beginPath(); cx.moveTo(-cs / 2, 0); cx.quadraticCurveTo(0, -cs * .42, cs / 2, 0); cx.stroke();
+      } else if (t.t === 's') {
+        const k = t.c === 'R' ? RED : BLUE;
+        arms(t.m, k, wd);
+        cx.fillStyle = k; cx.beginPath(); cx.roundRect(-cs * .32, -cs * .32, cs * .64, cs * .64, 10); cx.fill();
+        cx.fillStyle = '#fff'; cx.font = `900 ${cs * .38}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('⚡', 0, 2);
+      } else if (t.t === 'b') {
+        const k = t.c === 'R' ? RED : BLUE, b = E.bulbs.find(q => q.i === i), lit = b && b.st === 'ok';
+        arms(t.m, col, wd);
+        if (lit) { cx.shadowColor = k; cx.shadowBlur = 24 }
+        cx.fillStyle = lit ? k : b && b.st !== 'off' ? (blink ? '#ff3b2f' : '#3a3f52') : '#2e3344';
+        cx.strokeStyle = k; cx.lineWidth = 4; cx.beginPath(); cx.arc(0, 0, cs * .3, 0, 7); cx.fill(); cx.stroke(); cx.shadowBlur = 0;
+        if (lit) { cx.fillStyle = 'rgba(255,255,255,.7)'; cx.beginPath(); cx.arc(-cs * .08, -cs * .08, cs * .08, 0, 7); cx.fill() }
+      } else if (t.t === 'g') {
+        const on = E.on[E.gates.indexOf(i)], k = t.c === 'R' ? RED : BLUE;
+        for (const s of t.ins) { arms(CC.BIT[s], colOf(E.C(i * 4 + s)), wd * .8) }
+        arms(CC.BIT[t.out], on ? k : DIM, wd);
+        cx.fillStyle = '#e8e4d6'; cx.strokeStyle = on ? k : '#8a8f9f'; cx.lineWidth = 4;
+        cx.beginPath(); cx.roundRect(-cs * .34, -cs * .34, cs * .68, cs * .68, 8); cx.fill(); cx.stroke();
+        cx.fillStyle = '#20232e'; cx.font = `900 ${cs * (t.op === 'AND' ? .22 : .25)}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t.op, 0, -cs * .04);
+        // 輸出箭頭
+        const ox = CC.DX[t.out] * cs * .34, oy = CC.DY[t.out] * cs * .34;
+        cx.fillStyle = k; cx.beginPath(); cx.arc(ox, oy, cs * .09, 0, 7); cx.fill();
+        cx.fillStyle = '#20232e'; cx.beginPath(); cx.arc(0, cs * .2, cs * .045, 0, 7); cx.fill();
+      }
+      cx.restore();
+    }
+  }
+  requestAnimationFrame(draw);
+  title();
+})();

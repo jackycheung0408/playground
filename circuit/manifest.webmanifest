@@ -1,0 +1,17 @@
+{
+  "name": "電路連線",
+  "short_name": "電路連線",
+  "description": "旋轉電線點亮燈泡，雙色短路與邏輯閘。32 關三星＋每日一題。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1f2c",
+  "theme_color": "#1b1f2c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

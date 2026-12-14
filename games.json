@@ -1301,5 +1301,25 @@
    "遺物"
   ],
   "image": "covers/gemrpg.webp"
+ },
+ {
+  "id": "circuit",
+  "name": "電路連線",
+  "line": "轉電線讓燈泡全亮",
+  "code": "WIRE",
+  "tag": "解謎 · 邏輯 · 每日一題",
+  "cat": "小遊戲",
+  "color": "circuit",
+  "href": "circuit/",
+  "cta": "PLAY",
+  "added": "2026-12-14",
+  "desc": "點格子旋轉電線，把電池的電送到每顆同色燈泡。紅藍電碰到會短路、跨線橋讓線交叉、NOT／AND／OR 邏輯閘控制輸出。32 關三星，每日一題比最少步數。",
+  "chips": [
+   "解謎",
+   "邏輯",
+   "每日一題"
+  ],
+  "daily": "今天同一題",
+  "image": "covers/circuit.webp"
  }
 ]

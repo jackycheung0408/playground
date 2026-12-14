@@ -196,5 +196,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('gemrpg',    0,    30000, false, 10)   -- 一局：通過層×1000＋通關 3000＋剩血×20
   ,('drawline', 10000, 99999, true,  10)   -- 每日一關：筆數×10000＋墨水，越少越好
   ,('iceslide',  1,      200, true,  10)   -- 每日一題步數，越少越好
+  ,('circuit',   1,      999, true,  10)   -- 每日一題旋轉步數，越少越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;
