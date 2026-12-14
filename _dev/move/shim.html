@@ -7,6 +7,7 @@
 var NEW='https://playgroundtw.com',BASE='/playground';
 var p=location.pathname;if(p.indexOf(BASE)===0)p=p.slice(BASE.length);if(!p||p[0]!=='/')p='/'+p;
 var to=p+location.search;
+var pwa=false;try{pwa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
 function go(u){document.getElementById('go').href=u;location.replace(u)}
 function idbDump(name,cb){try{var q=indexedDB.open(name);q.onupgradeneeded=function(){q.transaction.abort()};
  q.onerror=function(){cb(null)};q.onsuccess=function(){var d=q.result,o={};try{if(!d.objectStoreNames.contains('k')){d.close();return cb(null)}
@@ -17,8 +18,10 @@ var idb={},n=2;function one(name){idbDump(name,function(o){if(o)idb[name]=o;if(-
 one('pg-bk');one('town-bk');
 function send(x){if(done)return;done=true;clearTimeout(t);
  var body={v:1,ls:ls,idb:x};
- if(!Object.keys(ls).length&&!Object.keys(x).length)return go(NEW+to);
- var s=JSON.stringify(body),b=btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- go(NEW+'/move.html#to='+encodeURIComponent(to)+'&d='+b)}
+ var has=Object.keys(ls).length||Object.keys(x).length;
+ if(!has&&!pwa)return go(NEW+to);
+ var u=NEW+'/move.html#to='+encodeURIComponent(to)+(pwa?'&pwa=1':'');
+ if(has){var s=JSON.stringify(body);u+='&d='+btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ go(u)}
 })();
 </script></body></html>
