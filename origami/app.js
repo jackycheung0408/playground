@@ -1,0 +1,266 @@
+/* 折紙解謎：畫面、拖曳／點線折紙、動畫、悔一步、提示、進度、排行榜 */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s), LV = window.OG_LEVELS;
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
+  let prog = ld('og.prog', { best: {} }), dl = ld('og.daily', {});
+  const cv = $('#cv'), cx = cv.getContext('2d'), tcv = $('#tcv'), tx = tcv.getContext('2d'), bcv = $('#bcv');
+  let G = null;
+
+  // 顏色與花紋（色弱也分得出來）
+  const PAL = {
+    r: ['#e5484d', 'dot'], y: ['#f3c21b', 'dia'], b: ['#3d7be0', 'line'], g: ['#38a858', 'tri'],
+    o: ['#f08424', 'plus'], w: ['#f4efe4', ''], p: ['#e58fc2', 'dots'], k: ['#3a3f5c', 'x'],
+  };
+  const NAME = { r: '紅', y: '黃', b: '藍', g: '綠', o: '橘', w: '白', p: '粉', k: '深藍' };
+  function cell(c, X, Y, W, H, col, depth, alpha) {
+    const p = PAL[col] || ['#888', ''], r = Math.min(W, H) * .12;
+    c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
+    if (depth > 1) { c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(X + 2, Y + 3, W - 1, H - 1, r); c.fill() }
+    c.fillStyle = p[0]; c.beginPath(); c.roundRect(X + .5, Y + .5, W - 1, H - 1, r); c.fill();
+    const m = p[1], cxm = X + W / 2, cym = Y + H / 2, s = Math.min(W, H) * .2;
+    c.fillStyle = c.strokeStyle = col === 'y' || col === 'w' ? 'rgba(80,60,0,.35)' : 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1, s * .3);
+    if (W > 6) {
+      if (m === 'dot') { c.beginPath(); c.arc(cxm, cym, s * .55, 0, 7); c.fill() }
+      else if (m === 'dia') { c.beginPath(); c.moveTo(cxm, cym - s); c.lineTo(cxm + s * .7, cym); c.lineTo(cxm, cym + s); c.lineTo(cxm - s * .7, cym); c.fill() }
+      else if (m === 'line') { c.beginPath(); c.moveTo(cxm - s, cym - s * .4); c.lineTo(cxm + s, cym - s * .4); c.moveTo(cxm - s, cym + s * .4); c.lineTo(cxm + s, cym + s * .4); c.stroke() }
+      else if (m === 'tri') { c.beginPath(); c.moveTo(cxm, cym - s * .8); c.lineTo(cxm + s * .85, cym + s * .6); c.lineTo(cxm - s * .85, cym + s * .6); c.fill() }
+      else if (m === 'plus') { c.beginPath(); c.moveTo(cxm - s * .8, cym); c.lineTo(cxm + s * .8, cym); c.moveTo(cxm, cym - s * .8); c.lineTo(cxm, cym + s * .8); c.stroke() }
+      else if (m === 'dots') { for (const [a, b] of [[-.6, -.6], [.6, -.6], [0, .5]]) { c.beginPath(); c.arc(cxm + a * s, cym + b * s, s * .25, 0, 7); c.fill() } }
+      else if (m === 'x') { c.beginPath(); c.moveTo(cxm - s * .6, cym - s * .6); c.lineTo(cxm + s * .6, cym + s * .6); c.moveTo(cxm + s * .6, cym - s * .6); c.lineTo(cxm - s * .6, cym + s * .6); c.stroke() }
+    }
+    if (depth > 1 && W > 16) { // 層數小標
+      c.globalAlpha = (alpha == null ? 1 : alpha) * .85; c.fillStyle = 'rgba(0,0,0,.45)'; const R = Math.min(W, H) * .17;
+      c.beginPath(); c.arc(X + W - R * 1.2, Y + R * 1.2, R, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.font = '700 ' + Math.round(R * 1.3) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(depth, X + W - R * 1.2, Y + R * 1.25);
+    }
+    c.restore();
+  }
+
+  function unlocked(i) { return i === 0 || prog.best[i - 1] != null || prog.best[i] != null }
+  function menu() {
+    $('#game').hidden = true; $('#msg').hidden = true; $('#title').hidden = false; G = null;
+    const box = $('#lvls'); box.innerHTML = ''; let lastT = '';
+    LV.forEach((l, i) => {
+      if (l.t !== lastT) { lastT = l.t; const d = document.createElement('div'); d.className = 'sec'; d.style.gridColumn = '1/-1'; d.textContent = l.t; box.appendChild(d) }
+      const b = document.createElement('button'), bs = prog.best[i];
+      b.className = 'lv' + (bs ? ' done' : ''); b.disabled = !unlocked(i);
+      b.innerHTML = (i + 1) + '<small>' + (bs ? '★'.repeat(bs.s) : '') + '</small>';
+      b.onclick = () => start(i); box.appendChild(b);
+    });
+    const today = OG.twDate();
+    $('#dbest').textContent = dl.date === today && dl.best ? '今天最佳：' + fmt(dl.best) : '';
+  }
+  const fmt = s => Math.floor(s / 1000) + ' 折・' + (s % 1000) + ' 秒';
+  function start(i) {
+    let lv, name;
+    if (i === 'daily') { lv = OG.daily(OG.twDate()); name = '今日一題 ' + OG.twDate().slice(5) }
+    else { lv = LV[i]; name = '第 ' + (i + 1) + ' 關・' + lv.t }
+    const P = OG.parse(lv), T = OG.target(lv);
+    G = { P, lv, T, tk: OG.vkey(T), par: lv.par, name, daily: i === 'daily', idx: i, S: P.start, hist: [], anim: null, over: false, sel: null, drag: null, hintUsed: false, hint: null, t0: performance.now(), off: null };
+    $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true;
+    $('#lname').textContent = name; $('#tpar').textContent = '最少 ' + G.par + ' 折';
+    tip(i === 0 ? '用手指把紙的一邊拖過格線，翻到另一邊' : '拖曳來折，或點一條格線再點要翻的那半');
+    hud(); resize(); drawTarget();
+  }
+  function tip(t) { $('#tip').textContent = t }
+  function hud() {
+    if (!G) return; let t = G.hist.length + ' 折｜最少 ' + G.par;
+    if (G.daily) t += '｜' + Math.floor(((G.end || performance.now()) - G.t0) / 1000) + ' 秒';
+    $('#lstat').textContent = t;
+  }
+  setInterval(() => { if (G && G.daily && !G.over) hud() }, 500);
+
+  // ── 畫面配置 ──
+  let W = 300, H = 300, dpr = 1, cs = 40;
+  function resize() {
+    if (!G) return; const wr = $('#wrap');
+    W = wr.clientWidth; H = wr.clientHeight; dpr = window.devicePixelRatio || 1;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr;
+    const S = G.P.start; G.base = Math.floor(Math.min(W / (S.w + .8), H / (S.h + .8), 80));
+    fitCs(); G.off = home(G.S);
+  }
+  addEventListener('resize', () => { resize(); drawTarget() });
+  function fitCs() { cs = Math.max(14, Math.min(G.base, Math.floor(Math.min(W / (G.S.w + .6), H / (G.S.h + .6))))) }
+  const home = S => ({ x: (W - S.w * cs) / 2, y: (H - S.h * cs) / 2 });
+  function drawTarget() {
+    if (!G) return; const T = G.T, mx = Math.min(innerWidth * .32, 130), mh = Math.min(innerHeight * .14, 110);
+    const ts = Math.max(8, Math.floor(Math.min(mx / T.w, mh / T.h, 26))), d = window.devicePixelRatio || 1;
+    tcv.style.width = T.w * ts + 'px'; tcv.style.height = T.h * ts + 'px'; tcv.width = T.w * ts * d; tcv.height = T.h * ts * d;
+    tx.setTransform(d, 0, 0, d, 0, 0); tx.clearRect(0, 0, T.w * ts, T.h * ts);
+    for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) { const c = T.c[y * T.w + x]; if (c) cell(tx, x * ts, y * ts, ts, ts, c, 1) }
+    // 背面小圖：整張紙左右翻過來看到的樣子
+    const S = G.P.start, bs = Math.max(5, Math.floor(Math.min(innerWidth * .16 / S.w, mh * .8 / S.h, 14))), bx = bcv.getContext('2d');
+    bcv.style.width = S.w * bs + 'px'; bcv.style.height = S.h * bs + 'px'; bcv.width = S.w * bs * d; bcv.height = S.h * bs * d;
+    bx.setTransform(d, 0, 0, d, 0, 0); bx.clearRect(0, 0, S.w * bs, S.h * bs);
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) { const st = S.s[y * S.w + x]; if (st) cell(bx, (S.w - 1 - x) * bs, y * bs, bs, bs, OG.color(G.P, st[0] ^ 1), 1) }
+  }
+
+  // ── 折 ──
+  function doFold(m, fromHint) {
+    if (!G || G.anim || G.over) return;
+    const S = G.S, N = OG.fold(S, m), inf = OG.foldInfo(S, m);
+    G.hist.push(S); G.sel = null; G.hint = null;
+    G.anim = { S, m, t0: performance.now(), N, inf };
+    hud(); tip('');
+  }
+  function endAnim() {
+    const A = G.anim; G.anim = null;
+    // 讓紙不跳：新座標的原點＝舊原點－平移量，再慢慢移回中間
+    const o = G.off; G.S = A.N; fitCs();
+    G.off = { x: o.x - A.inf.dx * cs, y: o.y - A.inf.dy * cs };
+    if (OG.vkey(OG.view(G.P, G.S)) === G.tk) win();
+  }
+  function undo() {
+    if (!G || G.anim || !G.hist.length) return;
+    G.S = G.hist.pop(); G.over = false; G.sel = null; G.hint = null; $('#msg').hidden = true; fitCs(); G.off = home(G.S); hud(); tip('');
+  }
+  function reset() {
+    if (!G || G.anim) return;
+    G.S = G.P.start; G.hist = []; G.over = false; G.sel = null; G.hint = null; $('#msg').hidden = true; fitCs(); G.off = home(G.S); hud(); tip('');
+    if (G.daily && G.won) { G.t0 = performance.now(); G.end = null; G.won = false }
+  }
+  function hint() {
+    if (!G || G.anim || G.over) return;
+    const r = OG.solve(G.P, G.tk, G.S, G.par + 2, 300000);
+    if (!r.sol || !r.sol.length) {
+      let back = 1; for (let j = G.hist.length - 1; j > 0; j--, back++) if (OG.solve(G.P, G.tk, G.hist[j], G.par + 2, 300000).sol) break;
+      tip('這樣折下去到不了目標，先悔 ' + back + ' 步'); return;
+    }
+    G.hintUsed = true; G.hint = r.sol[0]; G.sel = { a: r.sol[0].a, k: r.sol[0].k };
+    const m = r.sol[0];
+    tip('提示：沿亮起來的線，把' + (m.a === 0 ? (m.s ? '右' : '左') : (m.s ? '下' : '上')) + '邊翻過去（還要 ' + r.n + ' 折）');
+  }
+  function win() {
+    G.over = true; G.end = performance.now(); G.won = true; hud();
+    const n = G.hist.length, s = OG.stars(G.par, n, G.hintUsed);
+    $('#board').innerHTML = '';
+    if (G.daily) {
+      const sec = (G.end - G.t0) / 1000, sc = OG.score(n, sec), today = OG.twDate();
+      if (dl.date !== today) dl = { date: today };
+      if (!G.hintUsed && (!dl.best || sc < dl.best)) dl.best = sc; sv('og.daily', dl);
+      show('今日一題完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 折・' + Math.round(sec) + ' 秒（最少 ' + G.par + ' 折）' + (G.hintUsed ? '\n用了提示，這次不上榜' : ''), '回選單', menu);
+      if (window.PGBoard) try { PGBoard.submit('origami', !G.hintUsed && OG.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
+    } else {
+      const i = G.idx, old = prog.best[i];
+      if (!old || s > old.s || (s === old.s && n < old.n)) prog.best[i] = { s, n }; sv('og.prog', prog);
+      const last = i === LV.length - 1;
+      show(s === 3 ? '完美！' : '過關', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 折（最少 ' + G.par + ' 折）' + (G.hintUsed ? '，用了提示' : s < 3 ? '，還能更少' : ''), last ? '回選單' : '下一關', last ? menu : () => start(i + 1));
+    }
+  }
+  function show(t, st, p, nextTxt, next) {
+    $('#mt').textContent = t; $('#mst').textContent = st; $('#mp').textContent = p; $('#mp').style.whiteSpace = 'pre-line';
+    $('#mnext').textContent = nextTxt; $('#mnext').onclick = next; $('#mretry').onclick = reset;
+    setTimeout(() => { if (G && G.over) $('#msg').hidden = false }, 350);
+  }
+
+  // ── 操作：拖曳（摺痕在起點和終點中間）或點線再點邊 ──
+  const toG = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - G.off.x) / cs, (e.clientY - r.top - G.off.y) / cs] };
+  function dragMove(a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], ax = Math.abs(dx) >= Math.abs(dy) ? 0 : 1;
+    const sa = a[ax], ea = b[ax]; if (Math.abs(ea - sa) < .5) return null;
+    const n = ax === 0 ? G.S.w : G.S.h, k = Math.round((sa + ea) / 2);
+    if (k < 1 || k > n - 1) return null;
+    if (sa < 0 || sa > n) return null;
+    return { a: ax, k, s: sa < k ? 0 : 1 };
+  }
+  function nearLine(g) {
+    let best = null, bd = .3;
+    for (let k = 1; k < G.S.w; k++) { const d = Math.abs(g[0] - k); if (d < bd && g[1] > -.3 && g[1] < G.S.h + .3) { bd = d; best = { a: 0, k } } }
+    for (let k = 1; k < G.S.h; k++) { const d = Math.abs(g[1] - k); if (d < bd && g[0] > -.3 && g[0] < G.S.w + .3) { bd = d; best = { a: 1, k } } }
+    return best;
+  }
+  cv.addEventListener('pointerdown', e => { if (!G || G.anim || G.over) return; G.drag = { a: toG(e), b: toG(e), px: [e.clientX, e.clientY] }; cv.setPointerCapture(e.pointerId) });
+  cv.addEventListener('pointermove', e => { if (G && G.drag) G.drag.b = toG(e) });
+  cv.addEventListener('pointerup', e => {
+    if (!G || !G.drag) return; const D = G.drag; G.drag = null; D.b = toG(e);
+    const moved = Math.hypot(e.clientX - D.px[0], e.clientY - D.px[1]);
+    if (moved > 14) { const m = dragMove(D.a, D.b); if (m) doFold(m); else tip('拖過一條格線才折得起來'); return }
+    const g = D.b, L = nearLine(g);
+    if (L && !(G.sel && G.sel.a === L.a && G.sel.k === L.k)) { G.sel = L; tip('點要翻過去的那一半'); return }
+    if (G.sel) {
+      const v = G.sel.a === 0 ? g[0] : g[1], o = G.sel.a === 0 ? g[1] : g[0], on = G.sel.a === 0 ? G.S.h : G.S.w;
+      if (o < -.5 || o > on + .5 || Math.abs(v - G.sel.k) < .15) { G.sel = null; tip(''); return }
+      doFold({ a: G.sel.a, k: G.sel.k, s: v < G.sel.k ? 0 : 1 }); return;
+    }
+    tip('拖曳來折，或點一條格線');
+  });
+  cv.addEventListener('pointercancel', () => { if (G) G.drag = null });
+  addEventListener('keydown', e => { if (e.key === 'z' || e.key === 'Backspace') undo(); else if (e.key === 'r') reset() });
+
+  // ── 繪圖 ──
+  function drawState(S, ox, oy, skip) {
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      const st = S.s[y * S.w + x]; if (!st || (skip && skip(x, y))) continue;
+      cell(cx, ox + x * cs, oy + y * cs, cs, cs, OG.color(G.P, st[st.length - 1]), st.length);
+    }
+  }
+  function lineAt(ox, oy, S, L, col, w, dash) {
+    cx.save(); cx.strokeStyle = col; cx.lineWidth = w; cx.setLineDash(dash || []); cx.beginPath();
+    if (L.a === 0) { cx.moveTo(ox + L.k * cs, oy - cs * .25); cx.lineTo(ox + L.k * cs, oy + S.h * cs + cs * .25) }
+    else { cx.moveTo(ox - cs * .25, oy + L.k * cs); cx.lineTo(ox + S.w * cs + cs * .25, oy + L.k * cs) }
+    cx.stroke(); cx.restore();
+  }
+  function shade(ox, oy, S, m, col) {
+    cx.fillStyle = col;
+    if (m.a === 0) { const x0 = m.s ? m.k : 0, x1 = m.s ? S.w : m.k; cx.fillRect(ox + x0 * cs, oy, (x1 - x0) * cs, S.h * cs) }
+    else { const y0 = m.s ? m.k : 0, y1 = m.s ? S.h : m.k; cx.fillRect(ox, oy + y0 * cs, S.w * cs, (y1 - y0) * cs) }
+  }
+  function arrow(ox, oy, S, m, now) {
+    // 在要翻的那一半中間畫一個彎箭頭，指向摺痕另一邊
+    const dir = m.s ? -1 : 1, wob = Math.sin(now / 200) * cs * .08;
+    let x, y; if (m.a === 0) { x = ox + (m.s ? (m.k + S.w) / 2 : m.k / 2) * cs + wob * dir; y = oy + S.h * cs / 2 } else { x = ox + S.w * cs / 2; y = oy + (m.s ? (m.k + S.h) / 2 : m.k / 2) * cs + wob * dir }
+    cx.save(); cx.translate(x, y); if (m.a === 1) cx.rotate(Math.PI / 2); cx.scale(dir, 1);
+    const r = cs * .45; cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(3, cs * .1); cx.lineCap = 'round';
+    cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 6;
+    cx.beginPath(); cx.arc(0, r * .4, r, Math.PI * 1.15, Math.PI * 1.85); cx.stroke();
+    const ex = Math.cos(Math.PI * 1.85) * r, ey = r * .4 + Math.sin(Math.PI * 1.85) * r;
+    cx.beginPath(); cx.moveTo(ex - r * .35, ey - r * .1); cx.lineTo(ex, ey); cx.lineTo(ex - r * .1, ey + r * .35); cx.stroke();
+    cx.restore();
+  }
+  function draw(now) {
+    requestAnimationFrame(draw);
+    if (!G) return; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    // 桌面紋路
+    cx.fillStyle = 'rgba(255,255,255,.03)'; for (let i = -H; i < W; i += 22) { cx.beginPath(); cx.moveTo(i, 0); cx.lineTo(i + H, H); cx.lineTo(i + H + 8, H); cx.lineTo(i + 8, 0); cx.fill() }
+    if (!G.anim) { const h = home(G.S); G.off.x += (h.x - G.off.x) * .2; G.off.y += (h.y - G.off.y) * .2 }
+    const ox = G.off.x, oy = G.off.y;
+    if (G.anim) {
+      const A = G.anim, S = A.S, m = A.m, t = Math.min(1, (now - A.t0) / 380), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const isFlap = (x, y) => { const v = m.a === 0 ? x : y; return m.s === 0 ? v < m.k : v >= m.k };
+      drawState(S, ox, oy, isFlap);
+      const c = Math.cos(Math.PI * e), L = m.a === 0 ? ox + m.k * cs : oy + m.k * cs;
+      // 先畫離摺痕遠的，近的蓋上去
+      const flap = [];
+      for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) if (S.s[y * S.w + x] && isFlap(x, y)) flap.push([x, y]);
+      flap.sort((p, q) => { const d = v => Math.abs((m.a === 0 ? v[0] : v[1]) + .5 - m.k); return c >= 0 ? d(q) - d(p) : d(p) - d(q) });
+      for (const [x, y] of flap) {
+        const st = S.s[y * S.w + x], col = c >= 0 ? OG.color(G.P, st[st.length - 1]) : OG.color(G.P, st[0] ^ 1);
+        const lift = Math.sin(Math.PI * e) * cs * .15;
+        if (m.a === 0) { const a = L + (ox + x * cs - L) * c, b = L + (ox + (x + 1) * cs - L) * c; cell(cx, Math.min(a, b), oy + y * cs - lift, Math.abs(b - a), cs, col, st.length) }
+        else { const a = L + (oy + y * cs - L) * c, b = L + (oy + (y + 1) * cs - L) * c; cell(cx, ox + x * cs, Math.min(a, b) - lift, cs, Math.abs(b - a), col, st.length) }
+      }
+      if (t >= 1) endAnim();
+      return;
+    }
+    const S = G.S; drawState(S, ox, oy);
+    // 格線（可折的位置）
+    cx.save(); cx.strokeStyle = 'rgba(255,255,255,.22)'; cx.lineWidth = 1; cx.setLineDash([3, 4]);
+    for (let k = 1; k < S.w; k++) { cx.beginPath(); cx.moveTo(ox + k * cs, oy - 6); cx.lineTo(ox + k * cs, oy + S.h * cs + 6); cx.stroke() }
+    for (let k = 1; k < S.h; k++) { cx.beginPath(); cx.moveTo(ox - 6, oy + k * cs); cx.lineTo(ox + S.w * cs + 6, oy + k * cs); cx.stroke() }
+    cx.restore();
+    if (G.drag) { const m = dragMove(G.drag.a, G.drag.b); if (m) { shade(ox, oy, S, m, 'rgba(111,224,210,.22)'); lineAt(ox, oy, S, m, '#6fe0d2', 3); arrow(ox, oy, S, m, now) } }
+    else if (G.sel) {
+      lineAt(ox, oy, S, G.sel, G.hint ? '#ffd166' : '#6fe0d2', 3, [8, 5]);
+      if (G.hint) { shade(ox, oy, S, G.hint, 'rgba(255,209,102,.18)'); arrow(ox, oy, S, G.hint, now) }
+    }
+  }
+  requestAnimationFrame(draw);
+
+  $('#undo').onclick = undo; $('#reset').onclick = reset; $('#back').onclick = menu; $('#hint').onclick = hint;
+  $('#dailyBtn').onclick = () => start('daily');
+  $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('origami') };
+  window.__og = { start, doFold, undo, hint, get G() { return G } };
+  menu();
+})();

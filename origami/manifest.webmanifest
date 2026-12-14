@@ -1,0 +1,17 @@
+{
+  "name": "折紙解謎",
+  "short_name": "折紙解謎",
+  "description": "沿格線把彩色紙折成目標圖形，外形和朝上的顏色都要對。36 關＋每日一題比折數。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f2a3d",
+  "theme_color": "#1f2a3d",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

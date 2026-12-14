@@ -1,0 +1,42 @@
+/* 由 _dev/tools/gen.js 產生，別手改 */
+(function (r) {
+  const L = [
+    {"t":"入門","f":["go","go","go"],"b":"w","sol":["y1<"],"par":1},
+    {"t":"入門","f":["rro","rro","rro"],"b":"w","sol":["y1<"],"par":1},
+    {"t":"入門","f":["yo","yo","yo"],"b":"w","sol":["y2>"],"par":1},
+    {"t":"入門","f":["ooo","rrr"],"b":"w","sol":["x1>","x1<"],"par":2},
+    {"t":"入門","f":["bby","bby","bby"],"b":"w","sol":["x1<","y1<"],"par":2},
+    {"t":"入門","f":["ooy","ooy","ooy"],"b":"w","sol":["x1<","y1<"],"par":2},
+    {"t":"翻面","f":["roro","oror"],"b":"p","sol":["x1>","x1>"],"par":2},
+    {"t":"翻面","f":["ooy","ooy","ooy"],"b":"w","sol":["y2<","x2<"],"par":2},
+    {"t":"翻面","f":["ogog","gogo","ogog"],"b":"w","sol":["y1>","x3<","y1<"],"par":3},
+    {"t":"翻面","f":["yby","byb","yby"],"b":"w","sol":["x1<","y1>","x1>"],"par":3},
+    {"t":"翻面","f":["gog","ogo","gog"],"b":"p","sol":["y1>","x1<","x1<"],"par":3},
+    {"t":"翻面","f":["yyyy","bbbb","yyyy"],"b":"k","sol":["x1<","x1>","y1>"],"par":3},
+    {"t":"多層","f":["ygoy","oygo","goyg","ygoy"],"b":"w","sol":["x3>","y1>","y1<"],"par":3},
+    {"t":"多層","f":["ryo","ory","yrr"],"b":"w","sol":["x1>","y1<","y1>"],"par":3},
+    {"t":"多層","f":["oyo","oby","yob"],"b":"p","sol":["x1<","y1>","y1<"],"par":3},
+    {"t":"多層","f":["yyyy","bbbb","rrrr","ybyy"],"b":"p","sol":["x1<","x1>","y1>"],"par":3},
+    {"t":"多層","f":["oobb","ooob","yyoo","yyoo"],"b":"p","sol":["y1>","x1<","y1>"],"par":3},
+    {"t":"多層","f":["yyoo","yyoo","rryy"],"b":"p","sol":["y1>","x2<","x1<"],"par":3},
+    {"t":"花背面","f":["gogo","ggoo","gogo"],"b":["pppp","rrrr","pppp"],"sol":["y1<","x1>","x1<"],"par":3},
+    {"t":"花背面","f":["ybyb","byby","ybyb"],"b":["pwpw","wpwp","pwpw"],"sol":["x2<","y1<","y1>"],"par":3},
+    {"t":"花背面","f":["ggbg","gbgg","gggg"],"b":["pppp","yyyy","pppp"],"sol":["x1<","y1>","y1<"],"par":3},
+    {"t":"花背面","f":["bbbb","gggg","bbbb"],"b":["pwpw","wpwp","pwpw"],"sol":["x1<","x1>","x1>","y2<"],"par":4},
+    {"t":"花背面","f":["bbbb","rrrr","bbbb","rrrr"],"b":["wwww","gggg","wwww","gggg"],"sol":["y3<","x2<","x1<","y1<"],"par":4},
+    {"t":"花背面","f":["rgrg","rgrg","rgrg","rgrg"],"b":["wwww","wwww","wwww","wwww"],"sol":["x1<","x1>","x1>","y1<"],"par":4},
+    {"t":"異形紙","f":["rygr","ygry","gryg",".ygr"],"b":"w","sol":["x1<","x1<","y1<"],"par":3},
+    {"t":"異形紙","f":[".rob.","oobrr","oorro","booro"],"b":"w","sol":["x1<","y1>","y2>"],"par":3},
+    {"t":"異形紙","f":["or..","ryor","yory","oryo"],"b":"k","sol":["y1>","x1>","x2<","y1>"],"par":4},
+    {"t":"異形紙","f":["..ygo","oygoy","ygoyg","goygo","oygoy"],"b":"w","sol":["x3<","x2>","y4<","x1>"],"par":4},
+    {"t":"異形紙","f":["rrrgg","rrrgg","bbbrr","bbbr."],"b":"k","sol":["x1<","y1>","x2>","x1>"],"par":4},
+    {"t":"異形紙","f":[".gbrg",".brgb","brgbr","rgbrg","gbrg."],"b":"k","sol":["x4>","y3<","y2<","x2<"],"par":4},
+    {"t":"大師","f":["yrro","groy","royo","oygr","ygro"],"b":"w","sol":["y1>","y2>","y1>","x1>"],"par":4},
+    {"t":"大師","f":["rrbo","boyr","brbo","boyr"],"b":"p","sol":["x3<","y2<","y1>","x1>"],"par":4},
+    {"t":"大師","f":["oyorr","ooorr","ooorr","yyybb","yyybb"],"b":"w","sol":["x1<","y2>","x2>","y1<"],"par":4},
+    {"t":"大師","f":["bgyob","yybgy","bgyob","yobgy","bgoob"],"b":"p","sol":["x1>","x1<","y2>","x2<","y1<"],"par":5},
+    {"t":"大師","f":["bbbb","yyyy","gggg","rrrr","bbbb"],"b":"k","sol":["x1<","x1>","y1<","y2>","y1<"],"par":5},
+    {"t":"大師","f":["yryoy","boror","rroyr","rooro","oyroy"],"b":"p","sol":["x1<","y1>","x2<","y2>","x1<"],"par":5}
+  ];
+  if (typeof module !== "undefined") module.exports = L; else r.OG_LEVELS = L;
+})(typeof self !== "undefined" ? self : this);

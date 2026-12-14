@@ -207,5 +207,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('gomoku',    5,      113, true,  30)   -- 打贏困難 AI 用的手數（沒悔棋），越少越好
   ,('wordchain',   0,    999, false, 10)   -- 今日起始詞連續接幾個，越多越好
   ,('wordblock',   0, 9999999, false, 20)   -- 今日字序得分，越高越好
+  ,('origami',  1000,  30999, true,  10)   -- 每日一題：折數×1000＋秒數（≤999），越少越好
 on conflict (game) do update set min_score = excluded.min_score, max_score = excluded.max_score,
   low_better = excluded.low_better, min_gap_sec = excluded.min_gap_sec;
