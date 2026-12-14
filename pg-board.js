@@ -113,7 +113,7 @@
   const badNick = n => !n || n.length > 12 || /(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)/i.test(n);
 
   /* 全站帳號（../pg.js）：有登入就帶使用者 JWT，伺服器把成績存到帳號；拿不到（斷網、沒開匿名登入）就用公開金鑰，照常能玩 */
-  const PGV = 4;
+  const PGV = 5;
   function loadPG() {
     if (root.PG || typeof document === 'undefined' || document.getElementById('pgjs')) return;
     const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));

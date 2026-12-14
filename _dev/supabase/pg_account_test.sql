@@ -119,6 +119,38 @@ begin
   rep := rep || case when (pg_card('metro', md5('metro' || 'zzguestdevice01')) ->> 'guest')::boolean then ' ✓沒帳號的顯示訪客' else ' ❌沒帳號的顯示訪客' end;
   perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated', 'is_anonymous', false)::text, true);
 
+  -- 8c. 糖果、成就、商店（B 現在是登入狀態）
+  rep := rep || case when exists (select 1 from pg_candy where user_id = ub and reason = 'first' and game = 'metro')
+    and exists (select 1 from pg_ach a where a.user_id = ub and a.code = 'g1') and exists (select 1 from pg_ach a where a.user_id = ub and a.code = 'town')
+    and not exists (select 1 from pg_candy where game = 'gf') then ' ✓送分拿糖、第一次玩、成就' else ' ❌送分拿糖 ' || (select json_agg(x)::text from (select delta, reason, game from pg_candy where user_id = ub) x) end;
+  for i in 1..15 loop update pg_scores set plays = plays + 1 where device = ub::text and game = 'metro' and day = td; end loop;
+  rep := rep || case when (select sum(delta) from pg_candy where user_id = ub and game = 'metro' and day = td and reason = 'play') = 30 then ' ✓每款每天上限30' else ' ❌每天上限 ' || (select sum(delta) from pg_candy where user_id = ub and game = 'metro' and day = td and reason = 'play')::text end;
+  insert into pg_scores(game, day, device, name, score) values ('metro', td - 5, ub::text, '阿明', 800);
+  update pg_scores set score = 900, updated_at = now() + interval '1 second', plays = plays + 1 where device = ub::text and game = 'metro' and day = td;
+  update pg_scores set score = 950, updated_at = now() + interval '2 second', plays = plays + 1 where device = ub::text and game = 'metro' and day = td;
+  rep := rep || case when (select count(*) from pg_candy where user_id = ub and game = 'metro' and day = td and reason = 'best') = 1 then ' ✓破紀錄+5每天一次' else ' ❌破紀錄' end;
+  insert into pg_scores(game, day, device, name, score) values ('wire', td, 'zzlegacydev0001', '路人', 30);
+  rep := rep || case when not exists (select 1 from pg_candy where game = 'wire' and user_id is null) then ' ✓舊裝置不發糖' else ' ❌舊裝置不發糖' end;
+  n := pg_balance(ub);
+  ok := false; begin perform pg_buy('av_crown'); exception when others then ok := sqlerrm like '%糖果不夠%'; end;
+  rep := rep || case when ok or n >= 500 then ' ✓糖果不夠擋下' else ' ❌糖果不夠擋下' end;
+  insert into pg_candy(user_id, delta, reason) values (ub, 1000, 'test');
+  j := pg_buy('av_crown');
+  rep := rep || case when (j ->> 'candy')::int = n + 500 and exists (select 1 from pg_owned where user_id = ub and item = 'av_crown') then ' ✓購買扣糖' else ' ❌購買 ' || j::text end;
+  ok := false; begin perform pg_buy('av_crown'); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓同樣東西不能買兩次' else ' ❌買兩次' end;
+  perform pg_buy('tt_night');
+  j := pg_profile_set(null, 'av_crown', '夜市之王');
+  rep := rep || case when j ->> 'avatar' = 'av_crown' and j ->> 'title' = '夜市之王' then ' ✓用買的頭像稱號' else ' ❌用買的 ' || j::text end;
+  ok := false; begin perform pg_profile_set(null, 'av_dragon', null); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓沒買的頭像不能用' else ' ❌沒買的頭像不能用' end;
+  j := pg_wallet();
+  rep := rep || case when (j ->> 'candy')::int = pg_balance(ub) and json_array_length(j -> 'shop') >= 12 and json_array_length(j -> 'ach') = 10 then ' ✓錢包' else ' ❌錢包 ' || left(j::text, 200) end;
+  perform set_config('request.jwt.claims', '', true);
+  ok := false; begin perform pg_buy('tt_owl'); exception when others then ok := true; end;
+  rep := rep || case when ok then ' ✓沒登入不能買' else ' ❌沒登入不能買' end;
+  perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated', 'is_anonymous', false)::text, true);
+
   -- 8b. 用真的 authenticated 角色（和前端帶 JWT 一樣的權限）上傳足球生涯、追思、送分
   execute 'set local role authenticated';
   insert into fb_careers(device, name, country, pos, peak, apps, goals, trophies, awards, score, born, died)

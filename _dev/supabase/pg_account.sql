@@ -68,6 +68,7 @@ language plpgsql security definer set search_path = public as $$
 declare n int := 0; k int;
 begin
   if p_from is null or p_to is null or p_from = p_to then return 0; end if;
+  perform set_config('pg.nocandy', '1', true);   -- 搬舊紀錄不發糖果
   -- 夜市撈撈樂：score 高者勝
   delete from gf_daily a using gf_daily b where a.device = p_from and b.device = p_to and a.day = b.day and a.score <= b.score;
   delete from gf_daily b using gf_daily a where a.device = p_from and b.device = p_to and a.day = b.day;
@@ -120,6 +121,7 @@ begin
   update pg_reports set device = p_to where device = p_from;
   delete from pg_reports a using pg_reports b where a.target = p_from and b.target = p_to and a.game = b.game and a.device = b.device;
   update pg_reports set target = p_to where target = p_from;
+  perform set_config('pg.nocandy', '', true);
   return n;
 end $$;
 revoke all on function public.pg_move(text,text) from public, anon, authenticated;
@@ -178,6 +180,11 @@ begin
   update pg_town_links set user_id = u where user_id = f;
   update fb_careers set uid = u where uid = f;
   update lives set uid = u where uid = f;
+  if to_regclass('public.pg_candy') is not null then
+    update pg_candy set user_id = u where user_id = f;
+    insert into pg_ach(user_id, code, at) select u, code, at from pg_ach where user_id = f on conflict do nothing;
+    insert into pg_owned(user_id, item, at) select u, item, at from pg_owned where user_id = f on conflict do nothing;
+  end if;
   delete from auth.users where id = f;
   return json_build_object('ok', true, 'moved', n);
 end $$;
@@ -286,6 +293,7 @@ declare u uuid := auth.uid();
 begin
   if u is null then return null; end if;
   insert into pg_profiles(user_id) values (u) on conflict do nothing;
+  if to_regprocedure('public.pg_ach_check(uuid)') is not null then perform pg_ach_check(u); end if;
   return json_build_object(
     'uid', u,
     'anon', coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false),
@@ -297,7 +305,8 @@ begin
       where l.user_id = u), '[]'::json),
     'card', pg_card_of(u),
     'titles', to_json(pg_titles(u)),
-    'avatars', to_json(pg_avatars()));
+    'avatars', to_json(pg_avatars() || coalesce((select array_agg(o.item order by s.ord) from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'avatar'), '{}')),
+    'candy', (select coalesce(sum(delta),0) from pg_candy where user_id = u));
 end $$;
 
 -- 改玩家卡：暱稱（同步到排行榜上我的名字）、頭像、稱號（只能選已解鎖的；空字串＝不顯示）
@@ -315,7 +324,7 @@ begin
     update pg_scores set name = p_nick where device = u::text and name <> p_nick;
   end if;
   if p_avatar is not null then
-    if not p_avatar = any(pg_avatars()) then raise exception '沒有這個頭像'; end if;
+    if not pg_avatar_ok(u, p_avatar) then raise exception '沒有這個頭像'; end if;
     update pg_profiles set avatar = p_avatar, updated_at = now() where user_id = u;
   end if;
   if p_title is not null then
@@ -342,3 +351,153 @@ end $$;
 revoke all on function public.pg_whoami(), public.pg_profile_set(text,text,text), public.pg_card(text,text) from public, anon;
 grant execute on function public.pg_whoami(), public.pg_profile_set(text,text,text) to authenticated;
 grant execute on function public.pg_card(text,text) to anon, authenticated;
+
+
+-- ════════ 階段三：糖果（全站共用貨幣）、成就、商店 ════════
+-- 賺法（都在伺服器算，只有登入帳號的分數算）：
+--   每送一局 +3，每款每天最多 30；第一次玩某款 +10；破自己這款的歷史最佳 +5（每款每天一次）；成就另給
+-- 花法：商店的限定頭像、稱號（小豬鎮宇宙限定裝飾 kind='town' 之後接上小豬鎮再上架；沒有數值效果、不能賣、不能換小豬鎮的錢）
+create table if not exists public.pg_candy (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  delta int not null,
+  reason text not null,            -- play／first／best／ach:<code>／buy:<item>
+  game text, day date, at timestamptz not null default now());
+create index if not exists pg_candy_u on public.pg_candy(user_id, game, day);
+create table if not exists public.pg_ach (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  code text not null, at timestamptz not null default now(), primary key (user_id, code));
+create table if not exists public.pg_shop (
+  item text primary key, kind text not null check (kind in ('avatar','title','town')),
+  name text not null, icon text not null, price int not null check (price > 0), ord int not null default 0);
+create table if not exists public.pg_owned (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  item text not null references public.pg_shop(item), at timestamptz not null default now(), primary key (user_id, item));
+alter table public.pg_candy enable row level security;
+alter table public.pg_ach enable row level security;
+alter table public.pg_shop enable row level security;
+alter table public.pg_owned enable row level security;
+
+insert into public.pg_shop(item, kind, name, icon, price, ord) values
+  ('av_unicorn','avatar','獨角獸','🦄',120,1),('av_dragon','avatar','小龍','🐲',200,2),('av_whale','avatar','鯨魚','🐳',120,3),
+  ('av_dino','avatar','恐龍','🦖',150,4),('av_penguin','avatar','企鵝','🐧',80,5),('av_owl','avatar','貓頭鷹','🦉',80,6),
+  ('av_boba','avatar','珍奶','🧋',100,7),('av_crown','avatar','皇冠','👑',500,8),
+  ('tt_sweet','title','螞蟻人','🍬',60,10),('tt_night','title','夜市之王','🏮',150,11),('tt_owl','title','夜貓子','🌙',100,12),('tt_lucky','title','歐皇','🍀',300,13)
+on conflict (item) do update set name = excluded.name, icon = excluded.icon, price = excluded.price, ord = excluded.ord, kind = excluded.kind;
+
+-- 成就表（code, 名稱, 說明, 獎勵）：改這裡就好
+create or replace function public.pg_ach_list() returns table(code text, name text, info text, reward int)
+language sql immutable as $$ values
+  ('g1','新手玩家','玩一款有排行榜的遊戲',10),('g3','好奇寶寶','玩過 3 款',20),('g10','遊戲通','玩過 10 款',50),
+  ('g25','機台收藏家','玩過 25 款',100),('g50','Playground 傳說','玩過 50 款',300),
+  ('d3','常客','3 天都有來玩',20),('d7','一週報到','7 天都有來玩',60),('d30','老鄰居','30 天都有來玩',300),
+  ('p100','手不停','總共送出 100 局',80),('town','小豬鎮民','把小豬鎮角色綁到帳號',30)
+$$;
+
+create or replace function public.pg_balance(u uuid) returns int language sql stable security definer set search_path = public as $$
+  select coalesce(sum(delta), 0)::int from pg_candy where user_id = u $$;
+revoke all on function public.pg_balance(uuid) from public, anon, authenticated;
+
+-- 檢查並發成就（每個只發一次）；回傳這次新拿到的
+create or replace function public.pg_ach_check(u uuid) returns text[]
+language plpgsql security definer set search_path = public as $$
+declare ng int; nd int; np int; got text[] := '{}'; a record; ok boolean;
+begin
+  select count(distinct game), count(distinct day), coalesce(sum(plays),0) into ng, nd, np from pg_scores where device = u::text;
+  for a in select * from pg_ach_list() loop
+    ok := case a.code when 'g1' then ng >= 1 when 'g3' then ng >= 3 when 'g10' then ng >= 10 when 'g25' then ng >= 25 when 'g50' then ng >= 50
+      when 'd3' then nd >= 3 when 'd7' then nd >= 7 when 'd30' then nd >= 30 when 'p100' then np >= 100
+      when 'town' then exists (select 1 from pg_town_links where user_id = u) else false end;
+    if ok then
+      insert into pg_ach(user_id, code) values (u, a.code) on conflict do nothing;
+      if found then
+        insert into pg_candy(user_id, delta, reason) values (u, a.reward, 'ach:' || a.code);
+        got := got || a.code;
+      end if;
+    end if;
+  end loop;
+  return got;
+end $$;
+revoke all on function public.pg_ach_check(uuid) from public, anon, authenticated;
+
+-- 送分觸發：pg_submit 寫入 pg_scores 後發糖果（舊裝置編號、沒有帳號的不發；搬舊紀錄不發）
+create or replace function public.pg_candy_on_score() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u uuid; lb boolean; got int; prev bigint; plays int;
+begin
+  if current_setting('pg.nocandy', true) = '1' then return new; end if;
+  if new.device !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return new; end if;
+  u := new.device::uuid;
+  if not exists (select 1 from auth.users where id = u) then return new; end if;
+  plays := case when tg_op = 'INSERT' then 1 else new.plays - old.plays end;
+  if plays <= 0 then return new; end if;
+  -- 每局 +3，每款每天最多 30
+  select coalesce(sum(delta),0) into got from pg_candy where user_id = u and game = new.game and day = new.day and reason = 'play';
+  if got < 30 then insert into pg_candy(user_id, delta, reason, game, day) values (u, least(3, 30 - got), 'play', new.game, new.day); end if;
+  -- 第一次玩這款
+  if tg_op = 'INSERT' and not exists (select 1 from pg_scores where game = new.game and device = new.device and id <> new.id)
+     and not exists (select 1 from pg_candy where user_id = u and game = new.game and reason = 'first') then
+    insert into pg_candy(user_id, delta, reason, game, day) values (u, 10, 'first', new.game, new.day);
+  elsif tg_op = 'INSERT' or new.updated_at <> old.updated_at then
+    -- 破這款的歷史最佳（不含今天），每款每天一次
+    select low_better into lb from pg_games where game = new.game;
+    select case when lb then min(score) else max(score) end into prev from pg_scores where game = new.game and device = new.device and day <> new.day;
+    if prev is not null and (case when lb then new.score < prev else new.score > prev end)
+       and not exists (select 1 from pg_candy where user_id = u and game = new.game and day = new.day and reason = 'best') then
+      insert into pg_candy(user_id, delta, reason, game, day) values (u, 5, 'best', new.game, new.day);
+    end if;
+  end if;
+  perform pg_ach_check(u);
+  return new;
+end $$;
+drop trigger if exists pg_candy_on_score on public.pg_scores;
+create trigger pg_candy_on_score after insert or update of plays on public.pg_scores
+  for each row execute function public.pg_candy_on_score();
+
+-- 我的錢包：餘額、今天各款已賺、成就（全部列出，拿到的有時間）、商店與已擁有
+create or replace function public.pg_wallet() returns json
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then return null; end if;
+  perform pg_ach_check(u);
+  return json_build_object(
+    'candy', pg_balance(u),
+    'today', coalesce((select sum(delta) from pg_candy where user_id = u and delta > 0 and at >= (pg_today()::timestamp at time zone 'Asia/Taipei')), 0),
+    'ach', (select json_agg(json_build_object('code', l.code, 'name', l.name, 'info', l.info, 'reward', l.reward, 'at', a.at) order by a.at nulls last, l.code)
+            from pg_ach_list() l left join pg_ach a on a.user_id = u and a.code = l.code),
+    'shop', (select json_agg(json_build_object('item', s.item, 'kind', s.kind, 'name', s.name, 'icon', s.icon, 'price', s.price, 'own', o.item is not null) order by s.ord)
+             from pg_shop s left join pg_owned o on o.user_id = u and o.item = s.item),
+    'log', (select json_agg(x) from (select delta, reason, game, at from pg_candy where user_id = u order by id desc limit 20) x));
+end $$;
+
+-- 買東西：扣糖果（不夠就擋）、每樣只能買一次
+create or replace function public.pg_buy(p_item text) returns json
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid(); it pg_shop; bal int;
+begin
+  if u is null then raise exception '請先登入'; end if;
+  perform pg_advisory_xact_lock(hashtext('pg_buy' || u::text));
+  select * into it from pg_shop where item = p_item;
+  if not found then raise exception '沒有這個商品'; end if;
+  if exists (select 1 from pg_owned where user_id = u and item = p_item) then raise exception '已經有了'; end if;
+  bal := pg_balance(u);
+  if bal < it.price then raise exception '糖果不夠（還差 % 顆）', it.price - bal; end if;
+  insert into pg_candy(user_id, delta, reason) values (u, -it.price, 'buy:' || p_item);
+  insert into pg_owned(user_id, item) values (u, p_item);
+  return json_build_object('ok', true, 'candy', bal - it.price);
+end $$;
+
+-- 頭像／稱號：基本 16 個＋買到的；稱號：成就名稱＋買到的
+create or replace function public.pg_avatar_ok(u uuid, a text) returns boolean language sql stable security definer set search_path = public as $$
+  select a = any(pg_avatars()) or exists (select 1 from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'avatar' and s.item = a) $$;
+revoke all on function public.pg_avatar_ok(uuid,text) from public, anon, authenticated;
+create or replace function public.pg_titles(u uuid) returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(t order by o), '{}') from (
+    select l.name t, 1 o from pg_ach a join pg_ach_list() l on l.code = a.code where a.user_id = u
+    union all select s.name, 2 from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'title') x $$;
+revoke all on function public.pg_titles(uuid) from public, anon, authenticated;
+
+revoke all on function public.pg_wallet(), public.pg_buy(text) from public, anon;
+grant execute on function public.pg_wallet(), public.pg_buy(text) to authenticated;

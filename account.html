@@ -42,6 +42,13 @@ nav.top a,.links a{color:var(--muted);font-size:14px}
 select{font:16.5px var(--font);width:100%;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
 .big{font-size:44px;line-height:1}
 label.f{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.it{border:2px solid var(--line);padding:8px;display:grid;gap:4px;justify-items:start}
+.it .ic{font-size:28px;line-height:1}.it small{color:var(--muted);font-size:12px}
+.it button{min-height:36px;font-size:14px;padding:0 10px}
+.achs{list-style:none;padding:0;display:grid;gap:4px;margin-top:6px}
+.achs li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:4px;font-size:14px}
+.achs li.no{color:var(--muted)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -64,6 +71,17 @@ label.f{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
     <div class="row"><button class="pri" id="cdSave" type="button">儲存</button><button class="ghost" id="cdPeek" type="button">看別人眼中的我</button></div>
     <p class="err" id="cdErr"></p>
     <div id="cdGames"></div>
+  </section>
+
+  <section class="card" id="candy" hidden>
+    <h2>🍬 糖果</h2>
+    <div class="who" id="cdBal">0 顆</div>
+    <p class="mut">玩有排行榜的遊戲就會拿到：每局 3 顆（每款每天最多 30）、第一次玩某款 +10、破自己的紀錄 +5、達成成就另外送。</p>
+    <label class="f">商店（每樣只能買一次，買了不能退）</label>
+    <div id="shop"></div>
+    <p class="err" id="shopErr"></p>
+    <label class="f">成就</label>
+    <ul id="achs" class="achs"></ul>
   </section>
 
   <section class="card" id="email" hidden>
@@ -101,8 +119,8 @@ label.f{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
 
   <div class="links"><a href="terms.html">服務條款</a><a href="privacy.html">隱私權政策</a></div>
 </main>
-<script src="pg.js?v=4"></script>
-<script src="pg-board.js?v=3"></script>
+<script src="pg.js?v=5"></script>
+<script src="pg-board.js?v=5"></script>
 <script>
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('back').onclick=()=>{history.length>1&&document.referrer.includes(location.host)?history.back():location.href='./'};
@@ -119,9 +137,24 @@ async function render(){
     ${u.anon?'<span class="pill anon">訪客帳號 · 只存在這台裝置</span>':`<span class="pill ok">已綁定 ${esc(mask(u.email))}</span>`}
     ${towns.length?`<p class="mut" style="margin-top:12px">小豬鎮角色</p><ul>${towns.map(t=>`<li>${esc(t.name)}（${esc(t.town)}）</li>`).join('')}</ul>`:''}
     ${u.anon&&!PG.emailOn?'<p class="small" style="margin-top:12px">Email 綁定即將開放。在那之前，紀錄只存在這台裝置。</p>':''}`;
-  editor(w,nick);
+  editor(w,nick);wallet();
   hide('email',!(u.anon&&PG.emailOn));hide('out',u.anon);hide('del',false);
 }
+// 糖果、商店、成就
+const KIND={avatar:'頭像',title:'稱號'};
+async function wallet(){let w;try{w=await PG.wallet()}catch(e){return}if(!w)return;hide('candy',false);
+  $('cdBal').textContent=`${w.candy} 顆`+(w.today?`（今天 +${w.today}）`:'');
+  $('shop').replaceChildren(...Object.keys(KIND).map(k=>{const its=(w.shop||[]).filter(x=>x.kind===k);const box=document.createElement('div');
+    const h=document.createElement('p');h.className='small';h.style.margin='8px 0 0';h.textContent=KIND[k]+(k==='town'?'（綁到帳號的小豬鎮角色會收到，純裝飾）':'');
+    const g=document.createElement('div');g.className='shop';
+    its.forEach(x=>{const d=document.createElement('div');d.className='it';const ic=document.createElement('span');ic.className='ic';ic.textContent=x.icon;
+      const nm=document.createElement('span');nm.textContent=x.name;const pr=document.createElement('small');pr.textContent=x.own?'✔ 已擁有':`🍬 ${x.price}`;
+      d.append(ic,nm,pr);if(!x.own){const b=document.createElement('button');b.type='button';b.className=w.candy>=x.price?'pri':'ghost';b.textContent='買';b.disabled=w.candy<x.price;
+        b.onclick=async()=>{if(!confirm(`花 ${x.price} 顆糖果買「${x.name}」？買了不能退。`))return;b.disabled=true;$('shopErr').textContent='';
+          try{await PG.buy(x.item);await render()}catch(e){$('shopErr').textContent=e.message;b.disabled=false}};d.append(b)}g.append(d)});
+    box.append(h,g);return box}));
+  $('achs').replaceChildren(...(w.ach||[]).map(a=>{const li=document.createElement('li');li.className=a.at?'':'no';
+    const l=document.createElement('span');l.textContent=(a.at?'🏅 ':'🔒 ')+a.name+'：'+a.info;const r=document.createElement('span');r.textContent=a.at?'已達成':`+${a.reward}`;li.append(l,r);return li}))}
 // 玩家卡編輯
 let pick='pig',W=null;
 function editor(w,nick){W=w;const c=w.card||{};pick=c.avatar||'pig';hide('cardEd',false);
@@ -159,7 +192,7 @@ $('delGo').onclick=async()=>{if($('delIn').value.trim()!=='刪除'){$('delErr').
   $('delGo').disabled=true;$('delErr').textContent='';
   try{const r=await PG.del();try{localStorage.removeItem('pg.nick')}catch(e){}
     $('me').innerHTML=`<p class="okmsg">帳號已刪除${r&&r.towns?`（含 ${r.towns} 個小豬鎮角色）`:''}。</p><p class="mut">下次打開會自動給你一個新的訪客帳號。</p>`;
-    hide('del',true);hide('email',true);hide('out',true);hide('cardEd',true)}
+    hide('del',true);hide('email',true);hide('out',true);hide('cardEd',true);hide('candy',true)}
   catch(e){$('delErr').textContent=e.message;$('delGo').disabled=false}};
 render();
 </script>

@@ -80,7 +80,7 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
 .tip button{justify-self:start;font:14px var(--body);color:var(--bg);background:var(--ink);border:0;border-radius:0;padding:6px 14px;cursor:pointer}
 .tip button:focus-visible{outline:3px solid var(--life);outline-offset:3px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.me{font:14px var(--body);color:var(--ink);text-decoration:none;border:2px solid var(--line);background:var(--panel);padding:4px 12px;white-space:nowrap;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.me{font:14px var(--body);color:var(--ink);text-decoration:none;border:2px solid var(--line);background:var(--panel);padding:4px 12px;white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .me:hover,.me:focus-visible{border-color:var(--life);outline:none}
 footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing:0;}
 *{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}#random,.screen{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% 100%,0 100%)}
@@ -160,13 +160,13 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
   (navigator.clipboard?navigator.clipboard.writeText(t).then(ok,sel):Promise.reject()).catch(sel);
 });
 </script>
-<script src="pg.js?v=4" defer></script>
+<script src="pg.js?v=5" defer></script>
 <script>
 // 右上角玩家卡：先用上次的快取，有帳號再向伺服器更新一次
 (function(){const me=document.getElementById('me');if(!me)return;
-  const show=c=>{if(c&&c.nick){me.textContent=(window.PG?PG.av(c.avatar):'')+' '+c.nick;me.title='我的玩家卡'}};
+  const show=(c,k)=>{if(c&&c.nick){me.textContent=(window.PG?PG.av(c.avatar):'')+' '+c.nick+(k!=null?' · 🍬'+k:'');me.title='我的玩家卡'}};
   addEventListener('DOMContentLoaded',()=>{try{show(JSON.parse(localStorage.getItem('pg.me')))}catch(e){}});
-  addEventListener('load',()=>setTimeout(async()=>{if(!window.PG)return;try{if(!await PG.jwt()||!PG.user)return;const w=await PG.whoami();if(w&&w.card)show(w.card)}catch(e){}},1500));
+  addEventListener('load',()=>setTimeout(async()=>{if(!window.PG)return;try{if(!await PG.jwt()||!PG.user)return;const w=await PG.whoami();if(w&&w.card)show(w.card,w.candy)}catch(e){}},1500));
 })();
 </script>
 </body>

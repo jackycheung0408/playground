@@ -65,7 +65,9 @@ async function linkTown(rid,pin){if(!rid||!pin)return;const k=String(rid);let m=
   const s=await sess();if(!s||m[k]===s.uid)return;try{const r=await rpc('pg_town_link',{rid:+rid,pin});if(r==='ok'||r==='other'){m[k]=s.uid;lsSet('pg.tl',JSON.stringify(m))}return r}catch(e){}}
 // ── 玩家卡（階段二）：頭像對照（id 清單要和 SQL pg_avatars() 一致）、改資料、彈出卡片 ──
 const AVATARS={pig:'🐷',cat:'🐱',dog:'🐶',fox:'🦊',bear:'🐻',panda:'🐼',frog:'🐸',chick:'🐥',rabbit:'🐰',tiger:'🐯',koala:'🐨',monkey:'🐵',octopus:'🐙',ghost:'👻',robot:'🤖',alien:'👾'};
-const av=id=>AVATARS[id]||AVATARS.pig;
+// 商店頭像（SQL pg_shop kind=avatar）
+const SHOP_AV={av_unicorn:'🦄',av_dragon:'🐲',av_whale:'🐳',av_dino:'🦖',av_penguin:'🐧',av_owl:'🦉',av_boba:'🧋',av_crown:'👑'};
+const av=id=>AVATARS[id]||SHOP_AV[id]||AVATARS.pig;
 async function setProfile(o){const c=await rpc('pg_profile_set',{p_nick:o.nick??null,p_avatar:o.avatar??null,p_title:o.title??null});
   if(o.nick)lsSet('pg.nick',JSON.stringify(o.nick));lsSet('pg.me',JSON.stringify({nick:c.nick,avatar:c.avatar,tag:c.tag}));return c}
 // 排行榜點名字：用 pg_board 回的 k 查玩家卡（沒登入也能看）
@@ -88,7 +90,7 @@ function showCard(c){if(!c)return;const old=document.getElementById('pg-card');i
   const cd=document.createElement('div');cd.style.cssText='background:#fffaf3;color:#2a2320;width:100%;max-width:360px;padding:18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)';
   const x=document.createElement('button');x.textContent='關閉';x.style.cssText='margin-top:12px;width:100%;min-height:44px;border:0;border-radius:10px;background:#2a2320;color:#fff;font:inherit;cursor:pointer';
   cd.append(cardEl(c),x);ov.append(cd);ov.onclick=e=>{if(e.target===ov||e.target===x)ov.remove()};document.body.append(ov)}
-window.PG={jwt,rpc,sess,whoami:()=>rpc('pg_whoami').then(w=>{if(w&&w.card)lsSet('pg.me',JSON.stringify({nick:w.card.nick,avatar:w.card.avatar,tag:w.card.tag}));return w}),setProfile,card,cardEl,showCard,av,AVATARS,sendBind,verifyBind,sendLogin,verifyLogin,logout,del,linkTown,
+window.PG={jwt,rpc,sess,whoami:()=>rpc('pg_whoami').then(w=>{if(w&&w.card)lsSet('pg.me',JSON.stringify({nick:w.card.nick,avatar:w.card.avatar,tag:w.card.tag}));return w}),setProfile,card,cardEl,showCard,av,AVATARS,SHOP_AV,wallet:()=>rpc('pg_wallet'),buy:item=>rpc('pg_buy',{p_item:item}),sendBind,verifyBind,sendLogin,verifyLogin,logout,del,linkTown,
   get user(){return S},emailOn:EMAIL_ON||/[?&]email=1/.test(location.search)};
 // 第一次開站就匿名登入（閒置時做，不擋畫面）
 window.requestIdleCallback?requestIdleCallback(()=>{jwt()},{timeout:2000}):setTimeout(()=>{jwt()},1200);
