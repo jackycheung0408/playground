@@ -57,7 +57,7 @@ details li{margin:3px 0}
 #timer{font:800 15px ui-monospace,monospace;color:var(--txt)}
 #timer.hot{color:var(--red)}
 #mystats{letter-spacing:1px}
-#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#boardWrap{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
 #cv{display:block;border-radius:10px;box-shadow:0 0 0 4px #3b2c55,0 8px 30px rgba(0,0,0,.5)}
 #banner{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 4px 0 #a0401a,0 0 20px rgba(0,0,0,.6);pointer-events:none}
 #ctl{height:min(32vh,230px);flex:none;position:relative;display:flex;padding-bottom:env(safe-area-inset-bottom)}
@@ -219,8 +219,9 @@ $('#mute').textContent=muted?'🔇':'🔊';
 
 // ---------- 畫面 ----------
 const cv=$('#cv'),ctx=cv.getContext('2d');let CS=30,DPR=1;
+let fitKey='';
 function fit(){
-  const wrap=$('#boardWrap'),aw=wrap.clientWidth-12,ah=wrap.clientHeight-10;
+  const wrap=$('#boardWrap'),aw=wrap.clientWidth-12,ah=wrap.clientHeight-10;fitKey=wrap.clientWidth+'x'+wrap.clientHeight;
   CS=Math.max(12,Math.floor(Math.min(aw/W,ah/H)));DPR=Math.min(3,window.devicePixelRatio||1);
   cv.width=CS*W*DPR;cv.height=CS*H*DPR;cv.style.width=CS*W+'px';cv.style.height=CS*H+'px';
   const pc=$('#padCv'),pr=pc.parentElement.getBoundingClientRect();pc.width=pr.width*DPR;pc.height=pr.height*DPR;
@@ -364,6 +365,7 @@ function newRoundGM(){
 function stopGame(){cancelAnimationFrame(raf);raf=0;GM=null;$('#banner').hidden=true}
 function loop(now){
   raf=requestAnimationFrame(loop);if(!GM)return;
+  {const w=$('#boardWrap');if(w.clientWidth+'x'+w.clientHeight!==fitKey)fit()}
   let dt=Math.min(100,now-GM.last);GM.last=now;
   if(GM.mode==='guest'){NET.guestFrame(dt);render(GM.S,now);drawPad();hud(GM.S,GM.names,GM.wins);return}
   GM.acc+=dt;
