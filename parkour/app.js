@@ -92,7 +92,7 @@
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
   addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { keys.j = 1; e.preventDefault() } if (['ArrowDown', 'KeyS'].includes(e.code)) { keys.d = 1; e.preventDefault() } });
   addEventListener('keyup', e => { if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) keys.j = 0; if (['ArrowDown', 'KeyS'].includes(e.code)) keys.d = 0 });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && running && !S.dead) { paused = true; $('#pause').textContent = '▶' } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running && !S.dead && !window.__pkAuto) { paused = true; $('#pause').textContent = '▶' } });
 
   // 示範用的小反射（選單背景）
   function demoInput(s) {
@@ -142,7 +142,7 @@
         }
       }
       // 鏡頭
-      const tx = S.x - viewW() * 0.25, ty = Math.min(S.y - viewH() * 0.62, PK.DEATH_Y - viewH() + 40);
+      const tx = S.x - viewW() * 0.25, ty = S.y - viewH() * 0.58;
       camX += (tx - camX) * Math.min(1, dt * 12); camY += (ty - camY) * Math.min(1, dt * 4);
       if (Math.abs(tx - camX) > 300) camX = tx;
     }
