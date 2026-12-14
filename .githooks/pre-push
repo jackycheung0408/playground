@@ -70,5 +70,6 @@ echo "$changed" | grep -q '^battleship/' && { node battleship/_dev/test.mjs || f
 echo "$changed" | grep -q '^parkour/' && { node parkour/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^tiaoqi/' && { node tiaoqi/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^xiangqi/' && { node xiangqi/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^gomoku/' && { node gomoku/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^wordchain/' && { node wordchain/_dev/test.mjs || fail=1; }
 exit $fail
