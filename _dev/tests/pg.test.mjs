@@ -49,12 +49,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await w.PG.linkTown(42,'key');await w.PG.linkTown(42,'key');
  ok(calls.filter(x=>x.url.endsWith('pg_town_link')).length===1,'小豬鎮角色同帳號只綁一次');
  const r=await w.PG.del();ok(r.towns===1&&ls.getItem('pg.auth')===null&&ls.getItem('pg.tl')===null,'刪帳號後清掉本機登入')}
-// 5. 各遊戲都載入 pg.js、rpc 帶 JWT
-for(const g of ['bento','boba','chunlian','goldfish','golf','pore','zombie']){const h=fs.readFileSync(new URL(`../../${g}/index.html`,import.meta.url),'utf8');
- ok(h.includes('src="../pg.js?v=')&&h.includes("await PG.jwt()"),g+' 載入 pg.js 並帶 JWT')}
-{const v=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8').match(/pg\.js\?v=(\d+)/)[1];
- const all=['index.html','account.html',...['bento','boba','chunlian','goldfish','golf','pore','zombie','football','life'].map(g=>g+'/index.html'),'town/town.js'].map(f=>[f,(fs.readFileSync(new URL('../../'+f,import.meta.url),'utf8').match(/pg\.js\?v=(\d+)/)||[])[1]]);
- ok(all.every(([,x])=>x===v),'pg.js 版本號全站一致（改 pg.js 要一起加 ?v=）：'+all.filter(([,x])=>x!==v).map(([f])=>f).join(','))}
+// 5. 排行榜一律經 pg-board.js：它自動載入 pg.js、rpc 帶 JWT；版本號全站一致
+{const pb=fs.readFileSync(new URL('../../pg-board.js',import.meta.url),'utf8');
+ ok(/Authorization: 'Bearer ' \+ await tok\(\)/.test(pb)&&/pg\.js\?v=' \+ PGV/.test(pb),'pg-board.js 自動載入 pg.js 並帶 JWT');
+ const v=fs.readFileSync(new URL('../../index.html',import.meta.url),'utf8').match(/pg\.js\?v=(\d+)/)[1];
+ const all=[['pg-board.js',(pb.match(/PGV = (\d+)/)||[])[1]],...['index.html','account.html','football/index.html','life/index.html','town/town.js'].map(f=>[f,(fs.readFileSync(new URL('../../'+f,import.meta.url),'utf8').match(/pg\.js\?v=(\d+)/)||[])[1]])];
+ ok(all.every(([,x])=>x===v),'pg.js 版本號全站一致（改 pg.js 要一起加 ?v= 與 pg-board 的 PGV）：'+all.filter(([,x])=>x!==v).map(([f])=>f).join(','));
+ const sq=fs.readFileSync(new URL('../supabase/pg_scores.sql',import.meta.url),'utf8');
+ ok((sq.match(/p_device := pg_me\(p_device\)/g)||[]).length===3,'pg_submit／pg_board／pg_report 都認帳號（pg_me）')}
 {const a=fs.readFileSync(new URL('../../privacy.html',import.meta.url),'utf8'),b=fs.readFileSync(new URL('../../town/privacy.html',import.meta.url),'utf8'),c=fs.readFileSync(new URL('../../terms.html',import.meta.url),'utf8'),d=fs.readFileSync(new URL('../../town/terms.html',import.meta.url),'utf8');
  ok(a===b&&c===d,'條款／隱私根目錄與 town 兩份相同');ok(/刪除帳號/.test(a)&&/account\.html/.test(a),'隱私頁有刪帳號說明')}
 console.log(fails?`❌ ${fails} 項失敗`:'✅ 全部通過');process.exit(fails?1:0);

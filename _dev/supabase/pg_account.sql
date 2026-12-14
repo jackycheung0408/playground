@@ -1,5 +1,5 @@
 -- Playground 全站帳號（階段一：身分）。可重複執行。
--- 套用順序：本檔 → 各遊戲排行榜 SQL（它們的 pg_me 會讀本檔的 pg_devices）。
+-- 套用順序：pg_scores.sql → 本檔 → 各遊戲排行榜 SQL（pg_me 讀本檔的 pg_devices；pg_scores.sql 的 pg_submit／pg_board／pg_report 也呼叫 pg_me）。
 -- 原則：
 --   * 身分 = Supabase Auth 使用者（第一次開站自動匿名登入；之後可綁信箱）。資料表一律 RLS 全關、不開放直接讀寫，只能呼叫下面的函式。
 --   * 排行榜資料表沿用 device 欄位：有登入就存 auth.uid()::text，沒登入（舊版快取的客戶端）才用裝置編號；
@@ -7,7 +7,7 @@
 --   * 舊裝置紀錄由 pg_claim 搬到帳號（同一天兩筆留成績好的）。一個裝置編號只能被一個帳號認領。
 --   * 信箱已經屬於別的帳號：匿名帳號先 pg_merge_start 拿一次性合併碼 → 用信箱登入 → pg_merge(合併碼)，把匿名帳號的東西併過去。
 --   * 小豬鎮：pg_town_link(rid, pin) 用 town_auth 驗過裝置金鑰才把角色掛到帳號；一個角色只屬於一個帳號，不搶。
---   * 刪帳號 pg_delete_account：刪所有排行榜紀錄、足球生涯、追思、連結的小豬鎮角色（鎮長自動交接給最早的居民，最後一人則整個小鎮刪除），最後刪 Auth 使用者。
+--   * 刪帳號 pg_delete_account：刪所有排行榜紀錄（帳號 id 與認領過的裝置編號，掃所有有 device 欄位的表）、足球生涯、追思、連結的小豬鎮角色（鎮長自動交接給最早的居民，最後一人則整個小鎮刪除），最後刪 Auth 使用者。
 
 -- ── 資料表 ──
 create table if not exists public.pg_devices (
@@ -111,6 +111,15 @@ begin
   update pore_reports set device = p_to where device = p_from;
   delete from zb_reports a using zb_reports b where a.device = p_from and b.device = p_to and a.row_id = b.row_id;
   update zb_reports set device = p_to where device = p_from;
+  -- 全站共用榜 pg_scores：同一款同一天兩筆，留成績好的（pg_games.low_better 決定高好或低好）
+  delete from pg_scores a using pg_scores b, pg_games g where a.device = p_from and b.device = p_to and a.game = b.game and a.day = b.day and g.game = a.game
+    and (case when g.low_better then a.score >= b.score else a.score <= b.score end);
+  delete from pg_scores b using pg_scores a where a.device = p_from and b.device = p_to and a.game = b.game and a.day = b.day;
+  update pg_scores set device = p_to where device = p_from; get diagnostics k = row_count; n := n + k;
+  delete from pg_reports a using pg_reports b where a.device = p_from and b.device = p_to and a.game = b.game and a.target = b.target;
+  update pg_reports set device = p_to where device = p_from;
+  delete from pg_reports a using pg_reports b where a.target = p_from and b.target = p_to and a.game = b.game and a.device = b.device;
+  update pg_reports set target = p_to where target = p_from;
   return n;
 end $$;
 revoke all on function public.pg_move(text,text) from public, anon, authenticated;
@@ -209,17 +218,17 @@ $$;
 -- ── 刪除帳號（含小豬鎮角色） ──
 create or replace function public.pg_delete_account() returns json
 language plpgsql security definer set search_path = public as $$
-declare u uuid := auth.uid(); me text; r public.town_residents; heir bigint; towns int := 0;
+declare u uuid := auth.uid(); me text; ids text[]; tb text; r public.town_residents; heir bigint; towns int := 0;
 begin
   if u is null then raise exception '請先登入'; end if;
   me := u::text;
-  delete from gf_daily where device = me;    delete from gf_reports where device = me;
-  delete from bento_daily where device = me; delete from bento_reports where device = me;
-  delete from boba_runs where device = me;   delete from boba_reports where device = me;
-  delete from cl_daily where device = me;    delete from cl_reports where device = me;
-  delete from golf_daily where device = me;  delete from golf_reports where device = me;
-  delete from pore_daily where device = me;  delete from pore_reports where device = me;
-  delete from zb_endless where device = me;  delete from zb_reports where device = me;
+  -- 這個帳號＋它認領過的所有舊裝置編號：每張有 device 欄位的表（各遊戲舊榜、pg_scores、檢舉紀錄、足球生涯…）一律刪
+  ids := array(select device from pg_devices where user_id = u) || me;
+  for tb in select c.table_name::text from information_schema.columns c join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
+            where c.table_schema = 'public' and t.table_type = 'BASE TABLE' and c.column_name = 'device' and c.table_name <> 'pg_devices' loop
+    execute format('delete from public.%I where device = any($1)', tb) using ids;
+  end loop;
+  delete from pg_reports where target = any(ids);
   delete from fb_careers where uid = u;
   delete from lives where uid = u;
   for r in select x.* from town_residents x join pg_town_links l on l.resident_id = x.id where l.user_id = u for update of x loop

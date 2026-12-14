@@ -91,10 +91,25 @@
   const setNick = n => ls.set('pg.nick', JSON.stringify(n));
   const badNick = n => !n || n.length > 12 || /(fuck|shit|bitch|cunt|nigg|幹你|操你|靠北|雞掰|機掰|三小|王八蛋|去死|婊子|垃圾人|智障)/i.test(n);
 
+  /* 全站帳號（../pg.js）：有登入就帶使用者 JWT，伺服器把成績存到帳號；拿不到（斷網、沒開匿名登入）就用公開金鑰，照常能玩 */
+  const PGV = 2;
+  function loadPG() {
+    if (root.PG || typeof document === 'undefined' || document.getElementById('pgjs')) return;
+    const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));
+    const s = document.createElement('script'); s.id = 'pgjs'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg.js?v=' + PGV; s.defer = true;
+    document.head.appendChild(s);
+  }
+  loadPG();
+  async function tok() {
+    try {
+      if (!root.PG && typeof document !== 'undefined' && document.getElementById('pgjs')) for (let i = 0; i < 20 && !root.PG; i++) await new Promise(r => setTimeout(r, 50));   // pg.js 剛插入，最多等 1 秒
+      return root.PG ? await root.PG.jwt() : SBK;
+    } catch (e) { return SBK }
+  }
   const api = {
     fetch: (...a) => root.fetch(...a),
     async rpc(fn, body) {
-      const r = await api.fetch(SB + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await api.fetch(SB + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + await tok(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) { let m = ''; try { m = (await r.json()).message || '' } catch (e) {} throw new Error(m || 'http ' + r.status) }
       return r.status === 204 ? null : r.json();
     }

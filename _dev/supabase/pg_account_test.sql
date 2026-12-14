@@ -17,6 +17,9 @@ begin
     (td, d1, '舊名', 100, 10, 0, 1, 1, now() - interval '1 hour'), (td - 1, d1, '舊名', 50, 5, 0, 1, 1, now() - interval '1 day');
   insert into zb_endless(device, name, score, rounds, kills, jars) values (d1, '舊名', 500, 3, 10, 15);
   insert into golf_daily(day, device, name, strokes, sec, par) values (td, d1, '舊名', 6, 60, 3);
+  insert into pg_scores(game, day, device, name, score, updated_at, last_at) values
+    ('metro', td, d1, '舊名', 500, now() - interval '1 hour', now() - interval '1 hour'),
+    ('wire', td, d1, '舊名', 20, now() - interval '1 hour', now() - interval '1 hour');
   insert into golf_daily(day, device, name, strokes, sec, par) values (td, d2, '別台', 4, 50, 3);
 
   -- 1. 沒登入：舊行為不變
@@ -30,6 +33,9 @@ begin
   -- 2. 訪客 A 登入後送分：存在帳號底下
   perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated', 'is_anonymous', true)::text, true);
   s := gf_submit(d1, '小明', 200, 10, 0, 1, 1);
+  perform pg_submit('metro', d1, '小明', 300, null);
+  perform pg_submit('wire', d1, '小明', 15, null);
+  rep := rep || case when exists (select 1 from pg_scores where device = ua::text and game = 'metro' and score = 300) then ' ✓共用榜登入存帳號' else ' ❌共用榜登入存帳號' end;
   rep := rep || case when exists (select 1 from gf_daily where device = ua::text and day = td and score = 200) then ' ✓登入送分存帳號' else ' ❌登入送分存帳號' end;
   -- 3. 認領 d1：今天 200 vs 100 留 200、昨天 50 搬過來、殭屍搬過來
   j := pg_claim(array[d1, 'short', ub::text], '小明');
@@ -38,11 +44,16 @@ begin
   rep := rep || case when n = 2 and exists (select 1 from gf_daily where device = ua::text and day = td and score = 200)
     and not exists (select 1 from gf_daily where device = d1) then ' ✓同日留高分' else ' ❌同日留高分(n=' || n || ')' end;
   rep := rep || case when exists (select 1 from zb_endless where device = ua::text and score = 500) then ' ✓殭屍搬過來' else ' ❌殭屍搬過來' end;
+  rep := rep || case when (select score from pg_scores where device = ua::text and game = 'metro' and day = td) = 500
+    and (select score from pg_scores where device = ua::text and game = 'wire' and day = td) = 15
+    and not exists (select 1 from pg_scores where device = d1) then ' ✓共用榜高分好留高、低分好留低' else ' ❌共用榜合併 metro=' || coalesce((select score from pg_scores where device = ua::text and game = 'metro' and day = td)::text,'null') || ' wire=' || coalesce((select score from pg_scores where device = ua::text and game = 'wire' and day = td)::text,'null') end;
   rep := rep || case when (select count(*) from pg_devices where user_id = ua) = 1 then ' ✓短碼與帳號id不認領' else ' ❌短碼與帳號id不認領' end;
   rep := rep || case when (select nick from pg_profiles where user_id = ua) = '小明' then ' ✓暱稱帶入' else ' ❌暱稱帶入' end;
   -- 4. 舊客戶端（沒 JWT）送 d1：自動換成 A
   perform set_config('request.jwt.claims', '', true);
   rep := rep || case when pg_me(d1) = ua::text then ' ✓舊客戶端對應帳號' else ' ❌舊客戶端對應帳號' end;
+  j := pg_board('metro', d1, 'day');
+  rep := rep || case when (j -> 'mine' ->> 'score')::int = 500 then ' ✓舊客戶端共用榜看到自己' else ' ❌舊客戶端共用榜看到自己' end;
   j := gf_board(d1);
   rep := rep || case when (j -> 'mine' ->> 'score')::int = 200 then ' ✓舊客戶端看到自己名次' else ' ❌舊客戶端看到自己名次 ' || coalesce(j ->> 'mine', 'null') end;
   -- 5. 別人（C）認領 d1：不搶
@@ -97,11 +108,13 @@ begin
   rep := rep || case when exists (select 1 from fb_careers where uid = ub) and exists (select 1 from lives where uid = ub) then ' ✓登入上傳記帳號' else ' ❌登入上傳記帳號' end;
   rep := rep || case when exists (select 1 from bento_daily where device = ub::text and score = 2600) then ' ✓authenticated送分' else ' ❌authenticated送分' end;
 
-  -- 9. 刪帳號：B 的紀錄、角色全刪；一人鎮整個刪；兩人鎮鎮長交給丙
+  insert into pg_scores(game, day, device, name, score) values ('metro', td - 3, d1, '舊名', 100);   -- 之後才搬進來的舊裝置列
+    -- 9. 刪帳號：B 的紀錄、角色全刪；一人鎮整個刪；兩人鎮鎮長交給丙
   j := pg_delete_account();
   rep := rep || ' delete=' || j::text;
   rep := rep || case when not exists (select 1 from gf_daily where device = ub::text) and not exists (select 1 from zb_endless where device = ub::text)
     and not exists (select 1 from golf_daily where device = ub::text) then ' ✓排行榜清掉' else ' ❌排行榜清掉' end;
+  rep := rep || case when not exists (select 1 from pg_scores where device in (ub::text, d1, d2)) then ' ✓共用榜（含舊裝置列）清掉' else ' ❌共用榜（含舊裝置列）清掉' end;
   rep := rep || case when not exists (select 1 from fb_careers where uid = ub) and not exists (select 1 from lives where uid = ub) then ' ✓生涯追思清掉' else ' ❌生涯追思清掉' end;
   rep := rep || case when not exists (select 1 from auth.users where id = ub) and not exists (select 1 from pg_devices where user_id = ub)
     and not exists (select 1 from pg_profiles where user_id = ub) then ' ✓帳號資料清掉' else ' ❌帳號資料清掉' end;

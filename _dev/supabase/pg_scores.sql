@@ -57,6 +57,7 @@ create or replace function public.pg_submit(p_game text, p_device text, p_name t
 returns json language plpgsql security definer set search_path = public as $$
 declare d date := pg_today(); cfg pg_games; old pg_scores; res text; better boolean;
 begin
+  p_device := pg_me(p_device);   -- 全站帳號（_dev/supabase/pg_account.sql）：有登入就用帳號 id
   select * into cfg from pg_games where game = p_game;
   if not found then raise exception 'bad game'; end if;
   if char_length(coalesce(p_device,'')) not between 8 and 40 then raise exception 'bad device'; end if;
@@ -94,6 +95,7 @@ create or replace function public.pg_board(p_game text, p_device text, p_scope t
 returns json language plpgsql stable security definer set search_path = public as $$
 declare lb boolean; r json;
 begin
+  p_device := pg_me(p_device);
   select low_better into lb from pg_games where game = p_game;
   if not found then raise exception 'bad game'; end if;
   with base as (
@@ -122,6 +124,7 @@ create or replace function public.pg_report(p_game text, p_key text, p_device te
 language plpgsql security definer set search_path = public as $$
 declare tgt text; n int;
 begin
+  p_device := pg_me(p_device);
   if char_length(coalesce(p_device,'')) not between 8 and 40 then return; end if;
   select device into tgt from pg_scores where game = p_game and md5(p_game || device) = p_key limit 1;
   if tgt is null or tgt = p_device then return; end if;

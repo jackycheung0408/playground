@@ -33,12 +33,12 @@ async function jwt(){const s=await sess();if(s)claim(s);return s?s.at:K}
 async function rpc(fn,body){const t=await jwt();let r;
   try{r=await fetch(RPC+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body||{})})}catch(e){throw new Error('連不上伺服器，檢查網路後再試')}
   const j=await r.json().catch(()=>null);if(!r.ok){const x=new Error((j&&j.message)||('HTTP '+r.status));x.st=r.status;throw x}return j}
-// 把這台裝置的舊排行榜紀錄搬到帳號（裝置編號有變才再送一次）
+// 把這台裝置的舊排行榜紀錄搬到帳號（裝置編號有變或隔天才再送一次：舊榜之後搬進 pg_scores 的列也會被補搬）
 let claiming=0;
 function devices(){const s=new Set();['pg.dev','fb-dev'].forEach(k=>{const v=val(k);if(v)s.add(v)});
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^[a-z]{2,6}\.dev$/.test(k)){const v=val(k);if(v)s.add(v)}}}catch(e){}
   return[...s].filter(d=>d.length>=8&&d.length<=40).slice(0,6)}
-function claim(s){if(claiming||!s||!s.uid)return;const ds=devices(),sig=s.uid+'|'+ds.join(',');if(lsGet('pg.claimed')===sig)return;claiming=1;
+function claim(s){if(claiming||!s||!s.uid)return;const ds=devices(),sig=s.uid+'|'+ds.join(',')+'|'+new Date().toDateString();if(lsGet('pg.claimed')===sig)return;claiming=1;
   fetch(RPC+'pg_claim',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+s.at,'Content-Type':'application/json'},body:JSON.stringify({p_devices:ds,p_nick:val('pg.nick')||null})})
     .then(r=>{if(r.ok)lsSet('pg.claimed',sig)}).catch(()=>{}).finally(()=>{claiming=0})}
 // 信箱：訪客綁信箱（同一個帳號、紀錄不動）；信箱已有帳號 → 用信箱登入並把這台的訪客紀錄併過去

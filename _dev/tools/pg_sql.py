@@ -8,7 +8,7 @@ import os, sys, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "town/_dev/tools/sql"))
 import sql as T
-FILES = ["_dev/supabase/pg_account.sql", "goldfish/_dev/supabase/gf_daily.sql", "bento/_dev/supabase/bento_daily.sql",
+FILES = ["_dev/supabase/pg_scores.sql", "_dev/supabase/pg_account.sql", "goldfish/_dev/supabase/gf_daily.sql", "bento/_dev/supabase/bento_daily.sql",
          "boba/_dev/supabase/boba_board.sql", "chunlian/_dev/supabase/cl_daily.sql", "golf/_dev/supabase/golf_daily.sql",
          "pore/_dev/supabase/pore_daily.sql", "zombie/_dev/supabase/zb_endless.sql"]
 rd = lambda f: open(os.path.join(ROOT, f), encoding="utf-8").read()
