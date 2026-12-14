@@ -90,7 +90,10 @@ function showCard(c){if(!c)return;const old=document.getElementById('pg-card');i
   const cd=document.createElement('div');cd.style.cssText='background:#fffaf3;color:#2a2320;width:100%;max-width:360px;padding:18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)';
   const x=document.createElement('button');x.textContent='關閉';x.style.cssText='margin-top:12px;width:100%;min-height:44px;border:0;border-radius:10px;background:#2a2320;color:#fff;font:inherit;cursor:pointer';
   cd.append(cardEl(c),x);ov.append(cd);ov.onclick=e=>{if(e.target===ov||e.target===x)ov.remove()};document.body.append(ov)}
-window.PG={jwt,rpc,sess,whoami:()=>rpc('pg_whoami').then(w=>{if(w&&w.card)lsSet('pg.me',JSON.stringify({nick:w.card.nick,avatar:w.card.avatar,tag:w.card.tag}));return w}),setProfile,card,cardEl,showCard,av,AVATARS,SHOP_AV,wallet:()=>rpc('pg_wallet'),buy:item=>rpc('pg_buy',{p_item:item}),sendBind,verifyBind,sendLogin,verifyLogin,logout,del,linkTown,
+// 彩蛋：本機記在 pg.eggs（小豬鎮等別款遊戲直接讀），有帳號再存到伺服器解鎖稱號
+function eggs(add){let a=[];try{a=JSON.parse(localStorage.getItem('pg.eggs')||'[]')}catch(e){}if(add){for(const k of add)if(!a.includes(k))a.push(k);lsSet('pg.eggs',JSON.stringify(a))}return a}
+function egg(code){const had=eggs().includes(code);eggs([code]);rpc('pg_egg',{p_code:code}).catch(()=>{});return !had}
+window.PG={jwt,rpc,sess,whoami:()=>rpc('pg_whoami').then(w=>{if(w&&w.card)lsSet('pg.me',JSON.stringify({nick:w.card.nick,avatar:w.card.avatar,tag:w.card.tag}));if(w&&w.eggs)eggs(w.eggs);return w}),egg,eggs,setProfile,card,cardEl,showCard,av,AVATARS,SHOP_AV,wallet:()=>rpc('pg_wallet'),buy:item=>rpc('pg_buy',{p_item:item}),sendBind,verifyBind,sendLogin,verifyLogin,logout,del,linkTown,
   get user(){return S},emailOn:EMAIL_ON||/[?&]email=1/.test(location.search)};
 // 第一次開站就匿名登入（閒置時做，不擋畫面）
 window.requestIdleCallback?requestIdleCallback(()=>{jwt()},{timeout:2000}):setTimeout(()=>{jwt()},1200);

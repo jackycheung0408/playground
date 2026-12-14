@@ -306,7 +306,8 @@ begin
     'card', pg_card_of(u),
     'titles', to_json(pg_titles(u)),
     'avatars', to_json(pg_avatars() || coalesce((select array_agg(o.item order by s.ord) from pg_owned o join pg_shop s on s.item = o.item where o.user_id = u and s.kind = 'avatar'), '{}')),
-    'candy', (select coalesce(sum(delta),0) from pg_candy where user_id = u));
+    'candy', (select coalesce(sum(delta),0) from pg_candy where user_id = u),
+    'eggs', coalesce((select json_agg(code) from pg_eggs e where e.user_id = u), '[]'::json));
 end $$;
 
 -- 改玩家卡：暱稱（同步到排行榜上我的名字）、頭像、稱號（只能選已解鎖的；空字串＝不顯示）
@@ -509,7 +510,7 @@ create table if not exists public.pg_eggs (
 alter table public.pg_eggs enable row level security;
 -- 彩蛋清單（code, 稱號）：改這裡就好
 create or replace function public.pg_egg_list() returns table(code text, title text)
-language sql immutable as $$ values ('bento','便當獵人') $$;
+language sql immutable as $$ values ('bento','便當獵人'), ('goldfish','金魚達人') $$;
 create or replace function public.pg_egg(p_code text) returns json
 language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid(); t text;

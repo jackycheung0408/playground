@@ -377,7 +377,7 @@ function handle(e){const P=(x,y)=>({x,y});
   switch(e.type){
     case 'dip':ripple(e.x,e.y,.16);SFX.dip();vib(8);break;
     case 'pour':ripple(e.x,e.y,.1);break;
-    case 'catch':{const bp=bagPos();e.fish.forEach((f,i)=>flyers.push({...f,x0:sx(f.x),y0:sy(f.y),x1:bp.x,y1:bp.y,t:-i*.06,dur:.6}));
+    case 'catch':{if(e.fish.some(f=>f.k==='gold')&&window.PG&&PG.egg&&PG.egg('goldfish'))setTimeout(()=>banner('🐠 金鱗魚送到小豬鎮！<small>你家多了一個魚缸，也解鎖稱號「金魚達人」</small>',2600),900);const bp=bagPos();e.fish.forEach((f,i)=>flyers.push({...f,x0:sx(f.x),y0:sy(f.y),x1:bp.x,y1:bp.y,t:-i*.06,dur:.6}));
       floatTxt(e.x,e.y-.05,'+'+e.pts,e.n>1||e.fish.some(f=>f.k==='gold')?'#ffd66b':'#fff',e.n>2?30:24);
       if(e.mult>1)floatTxt(e.x,e.y+.04,'×'+e.mult.toFixed(2).replace(/0$/,''),'#ff9ad5',16);
       SFX.catch(e.combo,e.n);vib(e.n>1?[15,30,15]:15);

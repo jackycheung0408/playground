@@ -640,7 +640,7 @@ const BENTO={hole:'雙池塘',x:7.2,z:1.1,r:.42};
 function bentoCheck(){if(!L||L.H.name!==BENTO.hole||mode==='daily'||Math.hypot(S.b.x-BENTO.x,S.b.z-BENTO.z)>BENTO.r)return;
  let had=false;try{had=localStorage.getItem('golf.bento')==='1';localStorage.setItem('golf.bento','1')}catch(e){}
  toast('🍱 找到便當盒！',had?'今天也要吃飽':'解鎖稱號「便當獵人」');if(!had)SFX.sink();
- if(window.PG&&PG.rpc)PG.rpc('pg_egg',{p_code:'bento'}).catch(()=>{})}
+ if(window.PG&&PG.egg)PG.egg('bento')}
 function afterRest(){if(state!=='aim')return;bentoCheck();if(strokes>=GC.MAXSTROKE){finishHole(GC.MAXSTROKE,true);return}
  const y=bestYaw();let d=y-camYawT;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.35)camYawT+=d;placeHero(camYawT);phi=phiT=0;if(GC.onGreen(L,S.b.x,S.b.z))setClub('putt')}
 requestAnimationFrame(frame);
