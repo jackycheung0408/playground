@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>屋頂跑酷</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="屋頂跑酷">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="夜晚城市屋頂自動跑酷：右邊點跳、長按跳更高，左邊按住滑鏟，撞牆可蹬牆跳。越跑越快，撿護盾、羽毛、磁鐵、沙漏。每日固定地圖比誰跑得遠。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0d1230;--gold:#ffd166;--neon:#ff4fa3;--cyan:#4fe3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ff7ac0,#d6307e);color:#fff;font-weight:900;box-shadow:0 4px 0 #7a1446}
+.btn.cy{background:linear-gradient(180deg,#7ff0ff,#1fb0d6);color:#04283a;font-weight:900;box-shadow:0 4px 0 #0e5a72}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#aab3e0;font-size:14px;text-decoration:none;z-index:3}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#title,#over{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:rgba(8,10,30,.72);z-index:2}
+h1{margin:6px 0 0;font-size:38px;font-weight:900;letter-spacing:4px;color:#fff;text-shadow:0 0 12px var(--neon),0 0 26px var(--neon)}
+#title p,#over p{margin:0;color:#c8cdf0;font-size:14px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dde2ff}
+.rule b{color:var(--gold)}
+.stat{display:flex;justify-content:space-around;font-weight:800;color:#dde2ff}
+.stat b{color:var(--gold);font-size:18px}
+#skins{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sk{border-radius:12px;padding:6px 0 4px;background:rgba(255,255,255,.1);font-size:11px;font-weight:700}
+.sk i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}
+.sk.on{outline:2px solid var(--gold)}
+.sk.lock{opacity:.6}
+#hud{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:center;gap:14px;font-weight:900;pointer-events:none;z-index:1;text-shadow:0 2px 4px #000}
+#hud .m{font-size:24px}
+#hud .c{font-size:16px;color:var(--gold);align-self:center}
+#pows{position:fixed;right:10px;top:max(44px,calc(env(safe-area-inset-top) + 36px));display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:1;font-size:13px;font-weight:800;text-align:right;text-shadow:0 1px 3px #000}
+#hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;pointer-events:none;z-index:1;transition:opacity .6s}
+#hint div{flex:1;text-align:center;font-weight:800;color:rgba(255,255,255,.75);font-size:14px}
+#hint div:first-child{border-right:1px dashed rgba(255,255,255,.3)}
+#over h2{margin:6px 0 0;font-size:30px;color:#fff;text-shadow:0 0 10px var(--neon)}
+#over .big{font-size:46px;font-weight:900;color:var(--gold)}
+#pause{position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));z-index:2;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.12);font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden><span class="m" id="hm">0m</span><span class="c" id="hc">● 0</span></div>
+<div id="pows"></div>
+<button id="pause" hidden>Ⅱ</button>
+<div id="hint" hidden><div>按住左邊<br>滑鏟 ⤵</div><div>點右邊跳<br>長按跳更高 ⤴</div></div>
+<a class="home" href="../" id="home">‹ 遊戲</a>
+<div id="title">
+  <h1>屋頂跑酷</h1>
+  <p>夜裡的城市，一路往前跑，別掉下去</p>
+  <div class="box">
+    <button class="btn main" id="dailyBtn">今日地圖</button>
+    <p id="dbest"></p>
+    <button class="btn cy" id="freeBtn">自由跑（隨機地圖）</button>
+    <div class="stat"><span>最遠 <b id="best">0</b>m</span><span>金幣 <b id="coin">0</b></span></div>
+    <div class="rule"><b>換圍巾顏色</b>（用金幣買，只是好看）<div id="skins" style="margin-top:6px"></div></div>
+    <button class="btn" id="rank">今日排行榜</button>
+    <div class="rule">
+      <b>右半邊</b>點一下跳，<b>按住</b>跳更高；<b>左半邊</b>按住滑鏟（空中按＝快速落下）。<br>
+      跑進高牆會<b>貼牆</b>，再點跳＝<b>蹬牆跳</b>（每面牆最多 3 次）。<br>
+      <b>水塔</b>要跳過、<b>霓虹招牌</b>要滑過去，掉下去就結束。<br>
+      道具：🛡護盾擋一次、🪶二段跳、🧲吸金幣、⏳慢動作。<br>
+      <b>今日地圖</b>大家同一張，比誰跑得遠。
+    </div>
+  </div>
+</div>
+<div id="over" hidden>
+  <h2 id="ot"></h2>
+  <div class="big" id="od"></div>
+  <p id="op"></p>
+  <div class="box">
+    <div id="board"></div>
+    <button class="btn main" id="again">再跑一次</button>
+    <button class="btn" id="menu">回選單</button>
+  </div>
+</div>
+<script src="core.js"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
