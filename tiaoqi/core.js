@@ -108,5 +108,6 @@
     return best;
   }
   function taipeiDate(d) { return new Date((d ? +d : Date.now()) + 8 * 3600e3).toISOString().slice(0, 10) }
-  return { cells, N, CAMP, APEX, DIRS, SEATS, LEVELS, cellCamp, newGame, dests, allMoves, play, pass, undo, won, target, aiMove, setSeed, evalP, taipeiDate };
+  const isJump = path => path.length > 2 || hexd(path[0], path[1]) > 1;
+  return { isJump, cells, N, CAMP, APEX, DIRS, SEATS, LEVELS, cellCamp, newGame, dests, allMoves, play, pass, undo, won, target, aiMove, setSeed, evalP, taipeiDate };
 });

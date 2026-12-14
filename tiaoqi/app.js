@@ -49,14 +49,14 @@
     for (let i = 0; i < TQ.N; i++) { const [x, y] = px(i); cx.fillStyle = '#b9a47a'; cx.beginPath(); cx.arc(x, y, R * 0.45, 0, 7); cx.fill() }
     // 可走
     if (opts) for (const [d, path] of opts) {
-      const [x, y] = px(d); cx.fillStyle = path.length > 2 ? 'rgba(255,209,102,.85)' : 'rgba(255,255,255,.85)';
+      const [x, y] = px(d); cx.fillStyle = TQ.isJump(path) ? "rgba(255,209,102,.85)" : 'rgba(255,255,255,.85)';
       cx.beginPath(); cx.arc(x, y, R * 0.55, 0, 7); cx.fill();
-      if (path.length > 2) { cx.fillStyle = '#3a2a10'; cx.font = `bold ${R * 0.7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
+      if (TQ.isJump(path)) { cx.fillStyle = "#3a2a10"; cx.font = `bold ${R * 0.7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
     }
     if (hover) pathLine(hover, 'rgba(255,209,102,.9)', 0.1);
     // 棋子
     for (let i = 0; i < TQ.N; i++) { const p = g.b[i]; if (p < 0 || (anim && anim.to === i)) continue; stone(...px(i), p, i === sel) }
-    if (anim) { const t = Math.min(1, (performance.now() - anim.t0) / anim.dur), segs = anim.path.length - 1, f = t * segs, k = Math.min(segs - 1, Math.floor(f)), u = f - k; const a = px(anim.path[k]), b = px(anim.path[k + 1]); const hop = anim.path.length > 2 || segs > 1 ? Math.sin(u * Math.PI) * R * 0.9 : 0; pathLine(anim.path, colOf(anim.p) + '88', 0.1); stone(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - hop, anim.p, false) }
+    if (anim) { const t = Math.min(1, (performance.now() - anim.t0) / anim.dur), segs = anim.path.length - 1, f = t * segs, k = Math.min(segs - 1, Math.floor(f)), u = f - k; const a = px(anim.path[k]), b = px(anim.path[k + 1]); const hop = TQ.isJump(anim.path) ? Math.sin(u * Math.PI) * R * 0.9 : 0; pathLine(anim.path, colOf(anim.p) + '88', 0.1); stone(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - hop, anim.p, false) }
   }
   let hover = null;
   function pathLine(path, c, w) { cx.strokeStyle = c; cx.lineWidth = scale * w; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); path.forEach((i, k) => { const [x, y] = px(i); k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.stroke() }
@@ -139,7 +139,7 @@
   function hint() {
     if (busy || done || g.turn !== 0) return;
     const m = TQ.aiMove(g, 'hard'); if (!m) return;
-    sel = m.from; opts = TQ.dests(g.b, sel); hover = m.path; draw(); msg('建議：走這條' + (m.path.length > 2 ? '（連跳 ' + (m.path.length - 1) + ' 次）' : '') + '。');
+    sel = m.from; opts = TQ.dests(g.b, sel); hover = m.path; draw(); msg('建議：走這條' + (TQ.isJump(m.path) ? "（跳 " + (m.path.length - 1) + " 次）" : "") + '。');
   }
   // ---------- 點擊 ----------
   function hit(e) {
