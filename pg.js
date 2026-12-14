@@ -70,7 +70,8 @@ async function setProfile(o){const c=await rpc('pg_profile_set',{p_nick:o.nick??
   if(o.nick)lsSet('pg.nick',JSON.stringify(o.nick));lsSet('pg.me',JSON.stringify({nick:c.nick,avatar:c.avatar,tag:c.tag}));return c}
 // 排行榜點名字：用 pg_board 回的 k 查玩家卡（沒登入也能看）
 async function card(game,key){let r;try{r=await fetch(RPC+'pg_card',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_game:game,p_key:key})})}catch(e){return null}return r.ok?r.json():null}
-const gname=g=>{const G=window.PGBoard&&PGBoard.GAMES&&PGBoard.GAMES[g];return G?G.n:g},gfmt=(g,v)=>{const G=window.PGBoard&&PGBoard.GAMES&&PGBoard.GAMES[g];try{return G?G.f(v):String(v)}catch(e){return String(v)}};
+const gcf=g=>{const B=window.PGBoard;return B?(B.conf?B.conf(g):B.GAMES&&B.GAMES[g]):null},   // conf 認得 <id>_d 今日題小榜
+  gname=g=>{const G=gcf(g);return G?G.n+(G.base?'・今日題':''):g},gfmt=(g,v)=>{const G=gcf(g);try{return G?G.f(v):String(v)}catch(e){return String(v)}};
 // 卡片內容（回傳元素；名字一律 textContent）
 function cardEl(c){const E=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e};
   const box=E('div','display:grid;gap:10px');
