@@ -1,0 +1,17 @@
+{
+  "name": "黑白棋",
+  "short_name": "黑白棋",
+  "description": "8×8 黑白棋：對電腦四種難度、兩人同機、每日殘局題。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2a1c",
+  "theme_color": "#0f2a1c",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

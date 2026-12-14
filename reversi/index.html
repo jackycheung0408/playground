@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>黑白棋</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f2a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="黑白棋">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="8×8 黑白棋：夾住就翻面。跟電腦下（簡單／普通／困難／大師），顯示可下位置、可悔棋；也能兩人同機對下。每日殘局題：N 手內贏棋或贏最多子。打贏大師比子數差。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0f2a1c;--acc:#ffd45e;--ink:#17301f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffe082,#e8ac2a);color:#3a2a10;font-weight:900;box-shadow:0 4px 0 #8a5d10}
+.btn.daily{background:linear-gradient(180deg,#5fd6a0,#249a68);color:#06281a;font-weight:900;box-shadow:0 4px 0 #116143}
+.btn:disabled{opacity:.4}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cfe8d8;font-size:14px;text-decoration:none;z-index:3}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:9px;padding:max(46px,calc(env(safe-area-inset-top) + 36px)) 12px max(14px,env(safe-area-inset-bottom))}
+#title{text-align:center;background:radial-gradient(circle at 50% 8%,#2f6e4a,#0f2a1c 70%)}
+#title h1{margin:0;font-size:38px;letter-spacing:6px;color:var(--acc)}
+#title p{margin:0;color:#cfe8d8;font-size:14px}
+.logo{display:flex;gap:6px;justify-content:center;margin:4px 0}
+.logo i{width:26px;height:26px;border-radius:50%;display:block;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.logo i.k{background:radial-gradient(circle at 35% 30%,#666,#000)}.logo i.w{background:radial-gradient(circle at 35% 30%,#fff,#cfc8b8)}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
+.lab{font-size:12px;color:#a8c8b4;text-align:left;margin-top:4px}
+.row{display:flex;gap:6px}.row>*{flex:1}
+.op{padding:10px 2px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800;font-size:14px}
+.op.on{background:var(--acc);color:#3a2a10}
+.small{font-size:12px;color:#a8c8b4}
+#hud{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:100px;min-height:28px}
+#hud .lv{font-weight:800;font-size:13px;color:#cfe8d8}
+.pills{display:flex;gap:6px}
+.pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.3);font-weight:900;font-size:17px;border:2px solid transparent;transition:border-color .2s}
+.pill.on{border-color:var(--acc)}
+.pill small{font-size:11px;font-weight:700;color:#a8c8b4}
+.st{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px}
+.st.b{background:radial-gradient(circle at 35% 30%,#666,#000)}.st.w{background:radial-gradient(circle at 35% 30%,#fff,#cfc8b8)}
+#msg{width:100%;max-width:480px;min-height:40px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 11px;font-size:14px;color:#e6f4ea}
+#msg b{color:var(--acc)}
+canvas{width:min(100%,480px,calc(100dvh - 240px));aspect-ratio:1;touch-action:none;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+#bar{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#bar .btn{padding:11px 2px;font-size:15px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov .card{background:#f2fbf4;color:var(--ink);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
+#ov h2{margin:0;font-size:24px}
+#ov p{margin:0}
+#ov .btn{background:#d6eadc}#ov .btn.main{background:linear-gradient(180deg,#ffe082,#e8ac2a)}
+#ov .small{color:#4c6a57}
+.stars{font-size:30px;letter-spacing:4px;color:#e8a20a}
+.think{display:inline-block;animation:bl 1s infinite}@keyframes bl{50%{opacity:.3}}
+</style>
+</head>
+<body>
+<a class="home" href="../">← Playground</a>
+
+<div id="title" class="scr">
+  <div class="logo"><i class="w"></i><i class="k"></i></div>
+  <h1>黑白棋</h1>
+  <p>8×8・把對手夾住就翻成你的顏色</p>
+  <div class="box">
+    <button class="btn daily" id="goDaily">📅 今日殘局</button>
+    <div class="small" id="dailyNote"></div>
+    <div class="lab">對手</div>
+    <div class="row" id="opMode"><button class="op" data-v="ai">跟電腦</button><button class="op" data-v="pvp">兩人同機</button></div>
+    <div id="aiOpts">
+      <div class="lab">電腦難度</div>
+      <div class="row" id="opLv"><button class="op" data-v="0">簡單</button><button class="op" data-v="1">普通</button><button class="op" data-v="2">困難</button><button class="op" data-v="3">大師</button></div>
+      <div class="lab">我執</div>
+      <div class="row" id="opSide"><button class="op" data-v="1">⚫ 黑・先下</button><button class="op" data-v="2">⚪ 白・後下</button></div>
+    </div>
+    <button class="btn main" id="goPlay">開始對局</button>
+    <button class="btn" id="goResume" hidden>繼續上一盤</button>
+    <button class="btn" id="rank">🏆 排行榜（打贏大師的子數差）</button>
+    <p class="small" id="best"></p>
+    <details class="small" style="text-align:left"><summary>規則</summary>
+      <p>下一顆子，要能和自己的另一顆子把對手的子「夾住」（直、橫、斜都算），夾住的全部翻成你的顏色。沒有地方可以下就跳過；兩邊都不能下時結束，子多的贏（空格算贏家的）。</p>
+      <p>訣竅：四個角翻不回來最值錢；角旁邊那三格容易送角給對手。中盤少翻一點、讓對手沒步可走，比多吃子更重要。</p>
+    </details>
+  </div>
+</div>
+
+<div id="game" class="scr" hidden>
+  <div id="hud"><span class="lv" id="hl"></span><div class="pills"><div class="pill" id="pB"><span class="st b"></span><span id="nB">2</span><small id="tB"></small></div><div class="pill" id="pW"><span class="st w"></span><span id="nW">2</span><small id="tW"></small></div></div></div>
+  <canvas id="cv"></canvas>
+  <div id="msg"></div>
+  <div id="bar">
+    <button class="btn" id="bUndo">↶ 悔棋</button>
+    <button class="btn" id="bHint">可下位置</button>
+    <button class="btn" id="bMenu">選單</button>
+  </div>
+</div>
+
+<div id="ov" hidden><div class="card" id="card"></div></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
