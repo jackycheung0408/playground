@@ -1455,7 +1455,8 @@
    "方塊",
    "每日一題"
   ],
-  "daily": "今天同一串字卡"
+  "daily": "今天同一串字卡",
+  "image": "covers/wordblock.webp"
  },
  {
   "id": "origami",

@@ -176,13 +176,13 @@
     hintUntil = performance.now() + 4000; hud();
     if (!m.score) feedAdd('提示：這組沒辦法馬上成詞，先擺低一點');
   }
-  function end() {
-    phase = 'over'; draw();
+  function end(quit) {
+    phase = 'over'; paused = false; cv.style.filter = ''; $('#bPause').textContent = '暫停'; draw();
     var s = g.score, rec = '';
     if (g.daily) { var d = load('wb.daily', {}); if (d.date != today() || s > d.best) { save('wb.daily', { date: today(), best: s }); rec = '今日新紀錄！' } }
     else { if (s > load('wb.best', 0)) { save('wb.best', s); rec = '無盡新紀錄！' } }
     var m = $('#msg'); m.innerHTML = '';
-    var h = document.createElement('h2'); h.textContent = '疊到頂了'; m.appendChild(h);
+    var h = document.createElement('h2'); h.textContent = quit ? '這局結束' : '疊到頂了'; m.appendChild(h);
     var st = document.createElement('div'); st.className = 'st'; st.textContent = s.toLocaleString() + ' 分'; m.appendChild(st);
     var p = document.createElement('p'); p.textContent = (rec ? rec + '　' : '') + '第 ' + g.level + ' 級・' + g.words + ' 個詞・成語 ' + g.idioms + ' 個・最多 ' + g.chainMax + ' 連鎖'; m.appendChild(p);
     if (g.best) { var b = document.createElement('p'); b.textContent = '最大一手：' + g.best.w + '（+' + g.best.pts + '）'; m.appendChild(b) }
@@ -200,7 +200,7 @@
     if (!g || phase == 'over') return;
     paused = v; $('#bPause').textContent = v ? '繼續' : '暫停';
     var m = $('#msg');
-    if (v) { m.innerHTML = '<h2>暫停中</h2><p>盤面先蓋起來，回來再繼續</p><button class="btn main" id="bRes">繼續</button><button class="btn" id="bQuit">結束這局</button>'; m.hidden = false; cv.style.filter = 'blur(10px)'; $('#bRes').onclick = function () { setPause(false) }; $('#bQuit').onclick = function () { paused = false; cv.style.filter = ''; end() } }
+    if (v) { m.innerHTML = '<h2>暫停中</h2><p>盤面先蓋起來，回來再繼續</p><button class="btn main" id="bRes">繼續</button><button class="btn" id="bQuit">結束這局</button>'; m.hidden = false; cv.style.filter = 'blur(10px)'; $('#bRes').onclick = function () { setPause(false) }; $('#bQuit').onclick = function () { end(true) } }
     else { m.hidden = true; cv.style.filter = ''; last = performance.now() }
   }
 
