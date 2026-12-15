@@ -18,3 +18,5 @@
 - 按「收進櫃子」才得分：`round(基本分加總 × (1+0.25×(n-1)))`，盤子 10、飯碗 15、大碗公 25。時間到自動收。**改計分要一起改 SQL 的 `dish_sane`**，測試會抓。
 - 雙榜（2026-12-14）：主按鈕「自由洗」隨機種子 → `PGBoard.submit('dishes', 分數, #rBoardAt, {dishes,best,falls})`＝主榜；第二顆「今日一槽」種子 `hashStr('dishes-'+台灣日期)`（全台同一批碗盤）→ `PGBoard.submitDaily('dishes', …)`＝小榜 `dishes_d`。看榜 `PGBoard.open('dishes')`。自己畫的榜與 `dish_*` RPC 已刪；`dish_daily.sql` 只剩歷史參考（`dish_sane` 計分檢查測試仍會比對）。
 - localStorage：`ds.snd`、`ds.best`、`ds.daily`。
+- 加秒（2026-12-15）：連 3 個以上完美疊放每個 +2 秒、金邊碗（`gold`，base 25，比較髒）疊上 +4 秒，一局最多 +20 秒（`DS.BONUS`，結束看 `g.limit()`）。計分公式不變。
+- 手感接 `../pg-juice.js`（震動、靜音共用 `pg.mute`，舊 `ds.snd`=false 會轉成靜音）；結算成品圖 `#rPic`＝`PGBoard.pics.dishes`。

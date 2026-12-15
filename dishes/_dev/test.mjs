@@ -22,7 +22,7 @@ if(core){
   const {Game,DS,KINDS}=ctx;
   // 機器人：手指在最髒的那塊來回搓；乾淨就沖水；晃到中間附近就放；疊到目標高度就收
   function play(seed,skill,target){const g=new Game(seed),dt=1/60;let frames=0,ph=0;
-    while(!g.over&&frames<DS.DUR*60+600){frames++;
+    while(!g.over&&frames<(DS.DUR+DS.BONUS)*60+600){frames++;
       if(g.phase==='scrub'){if(g.clean())g.rinse();else{const s=g.dish.spots.filter(x=>x.hp>0).sort((a,b)=>b.hp-a.hp)[0];ph+=.4;g.scrub(s.x+Math.cos(ph)*.05,s.y+Math.sin(ph)*.05,.04*(.6+skill))}}
       else if(g.phase==='swing'){const top=g.stack.length?g.stack[g.stack.length-1].o:0;if(Math.abs(g.swingX()-top)<.05+(1-skill)*.5)g.drop()}
       if(g.stack.length>=target&&g.phase==='scrub')g.bank();
@@ -31,7 +31,7 @@ if(core){
   const sane=s=>s.score*4<=s.dishes*325+s.dishes*4&&s.score>=s.dishes*10&&s.best<=s.dishes&&s.best<=10&&s.dishes<=120&&s.falls<=200&&(s.dishes===0||s.best>=1);
   let tot=0,falls=0,mx=0;
   for(let i=0;i<300;i++){const g=play(i*7919+1,[0,.5,1][i%3],[3,6,10][(i/3|0)%3]),s=g.summary();
-    check(g.over&&Math.abs(g.t-DS.DUR)<1e-9,`第 ${i} 局時間到沒有結束`);
+    check(g.over&&Math.abs(g.t-g.limit())<1e-9&&g.extra<=DS.BONUS,`第 ${i} 局時間到沒有結束`);
     if(!sane(s)){check(false,`第 ${i} 局分數超出 SQL 允許範圍：${JSON.stringify(s)}`);break}
     tot+=s.score;falls+=s.falls;mx=Math.max(mx,s.score)}
   console.log(`  機器人 300 局：平均 ${Math.round(tot/300)} 分、最高 ${mx}、共倒 ${falls} 次`);
@@ -43,6 +43,8 @@ if(core){
   const h=new Game(2);h.stack=Array.from({length:10},()=>({k:'plate',o:0}));h.phase='swing';h.pt=0;check(h.drop()==='high'&&h.stack.length===0&&h.falls===1,"疊超過 10 個要倒");
   // 放歪會倒
   const m=new Game(3);m.stack=[{k:'plate',o:0}];m.phase="swing";m.pt=0;m.ph=Math.PI/2;check(m.drop()==='miss',"放歪要倒");
+  // 連三個完美 +2 秒、金邊碗 +4 秒，總共最多 +20 秒
+  const q=new Game(5);for(let i=0;i<30;i++){q.phase='swing';q.pt=0;q.ph=0;q.dish.k=i%2?'gold':'plate';q.stack=[];q.drop()}check(q.extra===DS.BONUS,'加秒要封頂 20 秒：'+q.extra);
   // 沒洗乾淨不能沖水
   const c=new Game(4);check(!c.rinse(),"沒洗乾淨不能沖水");
 }
