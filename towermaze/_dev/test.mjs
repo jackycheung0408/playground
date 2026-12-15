@@ -66,3 +66,9 @@ const { idx, SPAWN, EXIT } = TM;
   new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
 }
 console.log('towermaze OK');
+{ // 提早叫下一波
+  const S = TM.newGame(); TM.startWave(S); let n = 0; while (S.queue.length && n++ < 9999) TM.tick(S);
+  const m = S.money, b = TM.callEarly(S); if (!(b > 0 && S.money === m + b && S.wave === 2 && S.queue.length)) { console.error('callEarly 失敗'); process.exit(1) }
+  const S2 = TM.newGame(); if (TM.callEarly(S2) !== 0) { console.error('沒開波不能提早叫'); process.exit(1) }
+  console.log('提早叫下一波 OK');
+}

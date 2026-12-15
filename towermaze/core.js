@@ -126,11 +126,17 @@ function hurt(S, f, dmg, pierce) {
   f.hp -= Math.max(1, dmg - arm);
   if (f.hp <= 0) {
     f.dead = true; S.kills++; const F = FOES[f.k]; S.money += F.$; S.score += F.$;
-    S.fx.push({ k: 'pop', x: f.x, y: f.y, t: 0.4, $: F.$ });
+    S.fx.push({ k: 'pop', x: f.x, y: f.y, t: 0.4, $: F.$ }, { k: 'die', e: F.e, x: f.x, y: f.y, t: 0.35, big: f.k === 'boss' });
     if (F.split) for (let i = 0; i < F.split; i++) { const m = spawn(S, 'mini', f); m.x += (i - 0.5) * 0.3 }
   }
 }
 const prog = f => f.fly ? Math.hypot(f.x - EXIT[0] - 0.5, f.y - EXIT[1] - 0.5) : f._d;
+/* 提早開下一波：這波怪都出完了才能叫；拿這波的過關獎金，再加場上剩幾隻 ×3 */
+function earlyBonus(S) { return S.active && !S.queue.length ? 30 + S.wave * 4 + S.foes.filter(f => !f.dead).length * 3 : 0 }
+function callEarly(S) {
+  const b = earlyBonus(S); if (!b) return 0;
+  S.money += b; S.score += b + S.wave * 10; S.wave++; S.queue = wave(S.wave).slice(); S.qt = 0; S.early = (S.early || 0) + 1; return b;
+}
 function tick(S, dt = DT) {
   S.t += dt;
   for (const e of S.fx) e.t -= dt; S.fx = S.fx.filter(e => e.t > 0);
@@ -162,7 +168,7 @@ function tick(S, dt = DT) {
   // 塔開火
   for (const tw of S.grid) {
     if (!tw || tw.type === 'wall') continue;
-    tw.cd -= dt; if (tw.cd > 0) continue;
+    if (tw.kick > 0) tw.kick -= dt; tw.cd -= dt; if (tw.cd > 0) continue;
     const T = TOWERS[tw.type], st = stats(tw), cx = tw.c + 0.5, cy = tw.r + 0.5;
     const inR = S.foes.filter(f => !f.dead && f.y > -0.2 && (f.fly ? T.a : T.g) && Math.hypot(f.x - cx, f.y - cy) <= st.r);
     if (!inR.length) continue;
@@ -178,7 +184,7 @@ function tick(S, dt = DT) {
       for (const f of S.foes) if (!f.dead && !f.fly && Math.hypot(f.x - tg.x, f.y - tg.y) <= st.s) hurt(S, f, st.d);
       S.fx.push({ k: 'boom', x: tg.x, y: tg.y, r: st.s, t: 0.3 });
     } else hurt(S, tg, st.d, T.pierce);
-    tw.lastA = Math.atan2(tg.y - cy, tg.x - cx);
+    tw.lastA = Math.atan2(tg.y - cy, tg.x - cx); tw.kick = 0.12;
   }
   S.foes = S.foes.filter(f => !f.dead);
   if (S.lives <= 0) { S.lives = 0; S.over = true; S.active = false; return }
@@ -187,6 +193,6 @@ function tick(S, dt = DT) {
     S.lastBonus = bonus;
   }
 }
-const API = { COLS, ROWS, SPAWN, EXIT, DT, TOWERS, TORDER, FOES, rng, hpMul, wave, newGame, bfs, path, canBuild, build, upgrade, upCost, sell, sellValue, stats, startWave, tick, idx };
+const API = { COLS, ROWS, SPAWN, EXIT, DT, TOWERS, TORDER, FOES, rng, hpMul, wave, newGame, bfs, path, canBuild, build, upgrade, upCost, sell, sellValue, stats, startWave, tick, idx, earlyBonus, callEarly };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TM = API;
 })(this);
