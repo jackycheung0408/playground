@@ -25,7 +25,7 @@
   function endRun() { const run = st.run; st.done = true; clearInterval(tick); run.left = Math.max(0, run.left);
     const best = ls.get('sdk.runBest', 0), nb = run.k > best; if (nb) ls.set('sdk.runBest', run.k);
     $('winTitle').textContent = '時間到！';
-    $('winInfo').innerHTML = `限時連解 10 分鐘　解出 <b>${run.k}</b> 題${nb ? '（新紀錄）' : ''}<br>跳過 ${run.skips} 題`;
+    $('winInfo').innerHTML = `限時連解 10 分鐘・解出<b>${run.k} 題</b>${nb ? '新紀錄！' : '最佳 ' + best + ' 題'}・跳過 ${run.skips} 題`;
     $('winBoard').innerHTML = ''; showWin({ title: '限時連解', big: run.k + ' 題', sub: `10 分鐘・跳過 ${run.skips} 題${nb ? '・新紀錄' : ''}` }); J.sfx(run.k ? 'win' : 'bad');
     if (window.PGBoard) PGBoard.submit('sudoku', run.k > 0 ? run.k : null, $('winBoard')) }
   $('contBtn').onclick = () => resume(ls.get('sdk.save'));
@@ -152,7 +152,7 @@
     st.done = true; clearInterval(tick); save();
     $('winTitle').textContent = '完成！';
     const key = st.v + '-' + st.d, best = ls.get('sdk.best', {}); let nb = false; if (!best[key] || st.t < best[key]) { best[key] = st.t; nb = true; ls.set('sdk.best', best) }
-    $('winInfo').innerHTML = `${VN[st.v]} · ${DN[st.d]}　用時 <b>${fmt(st.t)}</b>${nb ? '（新紀錄）' : ''}<br>填錯 ${st.mist} 次`;
+    $('winInfo').innerHTML = `${VN[st.v]} · ${DN[st.d]}・用時<b>${fmt(st.t)}</b>${nb ? '新紀錄！・' : ''}填錯 ${st.mist} 次`;
     $('winBoard').innerHTML = ''; J.sfx('win'); flashAll(); showWin({ title: (st.daily ? '今日一題・' : '') + VN[st.v] + DN[st.d], big: fmt(st.t), sub: `填錯 ${st.mist} 次${nb ? '・新紀錄' : ''}` });
     if (st.daily) { const dd = ls.get('sdk.daily', {}); const first = !dd[st.daily];
       if (first) { dd[st.daily] = st.t; ls.set('sdk.daily', dd) }

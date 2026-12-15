@@ -21,14 +21,15 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 [hidden]{display:none!important}
-a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
+a.home{color:inherit;opacity:.8;text-decoration:none;font-size:15px;display:inline-flex;align-items:center;min-height:44px;padding-right:10px}
+#back,.pgj-mute{min-height:44px;min-width:44px}
 .scr{position:fixed;inset:0;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
 #menu h1{margin:18px 0 0;font-size:34px;letter-spacing:4px}
 #menu p{margin:0;opacity:.75;text-align:center}
 .card{width:100%;max-width:380px;background:var(--cell);border:1px solid var(--thin);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.card h2{margin:0;font-size:17px}.card small{opacity:.7}
+.card h2{margin:0;font-size:17px}.card small{opacity:.8;font-size:14px}.card h2 small{font-size:14px}
 .row{display:flex;gap:8px}
-.b{flex:1;padding:11px 6px;border-radius:12px;background:var(--hl);font-weight:700}
+.b{flex:1;min-height:44px;padding:11px 6px;border-radius:12px;background:var(--hl);font-weight:700}
 .b.main{background:var(--acc);color:#fff}
 .b.on{background:var(--acc);color:#fff}
 .top{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;font-weight:700}
@@ -45,22 +46,24 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 .c .sum{position:absolute;left:2px;top:0;font-size:min(2.4vw,10px);font-weight:800;color:var(--ink);background:var(--cell);line-height:1.1;padding:0 1px;z-index:2;border-radius:2px}
 svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #pad{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
-#pad button{padding:10px 0 4px;border-radius:10px;background:var(--cell);border:1px solid var(--thin);font-size:22px;font-weight:700;color:var(--acc);display:flex;flex-direction:column;align-items:center;line-height:1}
-#pad button small{font-size:10px;color:var(--ink);opacity:.55;margin-top:2px}
+#pad button{min-height:50px;padding:8px 0 4px;border-radius:10px;background:var(--cell);border:1px solid var(--thin);font-size:22px;font-weight:700;color:var(--acc);display:flex;flex-direction:column;align-items:center;line-height:1}
+#pad button small{font-size:12px;color:var(--ink);opacity:.55;margin-top:2px}
 #pad button.done{opacity:.25}
 #tools{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-#tools button{padding:8px 0;border-radius:12px;background:var(--hl);font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px}
+#tools button{min-height:48px;padding:6px 0;border-radius:12px;background:var(--hl);font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
 #tools button b{font-size:19px}
 #tools button.on{background:var(--acc);color:#fff}
-.rule{font-size:12px;opacity:.75;max-width:460px;text-align:center;margin:0}
+.rule{font-size:14px;opacity:.8;max-width:460px;text-align:center;margin:0}
 #busy,#win{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#win{overflow:auto;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px}#win .card{margin:auto 0}#winInfo b{display:block;font-size:40px;line-height:1.1;color:var(--acc);margin:2px 0}
 #busy div{background:var(--cell);padding:18px 26px;border-radius:14px;font-weight:700}
 #win .card{text-align:center}
 #win h2{font-size:24px}
 #timer.hurry{color:var(--bad);animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.35}}
 .c.flash{animation:fl .5s ease-out}@keyframes fl{0%{background:#ffe27a}100%{}}
-#win canvas{width:100%;max-width:300px;border-radius:12px;align-self:center}
+#win canvas{width:100%;max-width:240px;border-radius:12px;align-self:center}
 .pgj-mute{font-size:18px;padding:0 4px}
+@media (prefers-color-scheme:dark){.b.main,.b.on,#tools button.on{color:#0d1a33}}
 .tog{display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
@@ -83,7 +86,7 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="card"><h2>一般數獨</h2><small>每行、每列、每宮 1–9 各一次</small><div class="row" data-v="classic"></div></div>
   <div class="card"><h2>殺手數獨</h2><small>虛線籠子內數字相加＝左上角的數，籠內不重複</small><div class="row" data-v="killer"></div></div>
   <div class="card"><h2>箭頭數獨</h2><small>圓圈裡的數＝箭身格子相加（箭身可重複數字）</small><div class="row" data-v="arrow"></div></div>
-  <div class="card"><div class="tog">錯誤提示（填錯變紅）<button class="b" style="flex:none;padding:8px 14px" id="errTog"></button></div><div class="tog">錯 3 次就輸（自選難度）<button class="b" style="flex:none;padding:8px 14px" id="strikeTog"></button></div><small id="best"></small></div>
+  <div class="card"><div class="tog">錯誤提示（填錯變紅）<button class="b" style="flex:none;min-width:60px;padding:8px 14px" id="errTog"></button></div><div class="tog">錯 3 次就輸（自選難度）<button class="b" style="flex:none;min-width:60px;padding:8px 14px" id="strikeTog"></button></div><small id="best"></small></div>
 </section>
 <section id="game" class="scr" hidden>
   <div class="top"><button id="back">← 選單</button><span class="sp" id="gname"></span><span id="lives"></span><span id="timer">0:00</span><span id="muteSlot"></span></div>
@@ -91,12 +94,12 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div id="board"><div id="grid"></div><svg id="ov" viewBox="0 0 9 9"></svg></div>
   <p class="rule" id="rule"></p>
   <div id="tools">
-    <button id="undo"><b>↶</b>悔棋</button><button id="auto"><b>⚡</b>自動筆記</button><button id="erase"><b>⌫</b>擦除</button><button id="note"><b>✎</b>筆記</button><button id="errBtn"><b>!</b>錯誤提示</button>
+    <button id="undo"><b>↶</b>悔棋</button><button id="auto"><b>⚡</b>填候選</button><button id="erase"><b>⌫</b>擦除</button><button id="note"><b>✎</b>筆記</button><button id="errBtn"><b>!</b>標錯</button>
   </div>
   <div id="pad"></div>
 </section>
 <div id="busy" hidden><div>出題中…</div></div>
-<div id="win" hidden><div class="card"><h2 id="winTitle">完成！</h2><div id="winInfo"></div><canvas id="winPic" width="600" height="760" hidden></canvas><button class="b" id="picBtn" hidden>📷 曬成績圖</button><div id="winBoard"></div><button class="b main" id="winBtn">回選單</button></div></div>
+<div id="win" hidden><div class="card"><h2 id="winTitle">完成！</h2><div id="winInfo"></div><button class="b main" id="winBtn">回選單</button><button class="b" id="picBtn" hidden>📷 曬成績圖</button><canvas id="winPic" width="600" height="760" hidden></canvas><div id="winBoard"></div></div></div>
 <script src="../pg-juice.js"></script>
 <script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
