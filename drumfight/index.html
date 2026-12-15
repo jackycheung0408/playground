@@ -32,17 +32,19 @@ h2{margin:0;font-size:22px;color:#ffe9b0}
 .sub{color:#f2c9a8;font-size:14px;margin:0}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
 #nick{width:100%;padding:11px 14px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:center}
-.note{color:#d9aa8a;font-size:12px;margin:0}
+.note{color:#d9aa8a;font-size:14px;margin:0;line-height:1.45}
+.spd{display:flex;gap:6px}.spd button{flex:1;min-height:44px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px;color:#f2c9a8}.spd button.on{background:#ffcf3f;color:#3a1206;font-weight:900}
+#mute{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-index:3;width:44px;height:44px;font-size:20px}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:380px}
-.how div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 2px;font-size:13px}.how b{display:block;font-size:22px}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2c9a8;font-size:14px;text-decoration:none;z-index:3}
+.how div{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 2px;font-size:14px}.how b{display:block;font-size:22px}
+a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:6px;color:#f2c9a8;font-size:14px;text-decoration:none;z-index:3;min-height:44px;display:flex;align-items:center;padding:0 8px}
 #game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
 .bar{width:100%;max-width:380px;display:flex;justify-content:space-between;font-size:14px;color:#ffe9b0}
-.charms{width:100%;max-width:380px;font-size:12px;color:#f2c9a8;min-height:18px}
+.charms{width:100%;max-width:380px;font-size:14px;color:#f2c9a8;min-height:18px}
 .floors{width:100%;max-width:380px;display:flex;flex-direction:column-reverse;gap:6px}
 .row{display:flex;gap:6px;justify-content:center;align-items:center}
-.row .lv{width:34px;font-size:12px;color:#a8775c}
-.nd{flex:1;padding:12px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-size:14px;color:#a8775c}
+.row .lv{width:34px;font-size:14px;color:#a8775c}
+.nd{flex:1;min-height:44px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-size:14px;color:#a8775c}
 .row.cur .nd{background:linear-gradient(180deg,#ff6a4a,#c8261a);color:#fff;font-weight:900;box-shadow:0 3px 0 #6e130b;animation:pulse 1.2s infinite}
 .row.done .nd{opacity:.35}
 .nd.chosen{opacity:1!important;outline:2px solid var(--gold)}
@@ -51,23 +53,26 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
 .card b{font-size:18px;color:#ffe9b0}.card small{display:block;color:#f2c9a8}
 #res .big{font-size:56px;font-weight:900;line-height:1.1;color:var(--gold);text-shadow:0 0 18px #ff8a00}
 #res .sc{font-size:30px;font-weight:900}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:380px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:380px;font-size:14px}
 .stats div{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 2px}.stats b{display:block;font-size:18px}
-#quit{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:3;color:#f2c9a8;font-size:14px;padding:4px 8px}
+#quit{position:fixed;top:max(6px,env(safe-area-inset-top));right:8px;z-index:3;color:#f2c9a8;font-size:14px;min-height:44px;padding:0 10px}
+.btn{min-height:44px}
+@media (max-height:600px){.pane{padding-top:44px;gap:7px}h1{font-size:32px}.btn{padding:10px}#res .big{font-size:42px}}
 </style>
 </head>
 <body>
-<a class="home" href="../">← 遊戲廳</a>
+<a class="home" href="../">← 回 Playground</a>
 <section id="title" class="pane">
   <h1>鑼鼓打妖</h1>
   <p class="sub">跟著廟會鑼鼓的拍子出招，一路打到萬年鼓魔</p>
   <div class="how"><div><b>👆</b>點＝打</div><div><b>👉</b>滑＝閃</div><div><b>✊</b>按住＝蓄力</div></div>
   <div class="box">
     <input id="nick" maxlength="12" placeholder="暱稱（上榜用）">
+    <div class="spd" id="spd"><button data-s="slow">慢 ×0.8分</button><button data-s="std">標準</button><button data-s="fast">快 ×1.25分</button></div>
     <button class="btn main" id="free">自由遶境（隨機路線・上榜）</button>
     <button class="btn" id="daily">今日廟會（今日題小榜）</button>
     <button class="btn" id="rank">🏆 今日排行榜</button>
-    <p class="note">圓圈滑到左邊白圈時出招。紅「打」點一下、藍「閃」往任何方向滑、金「蓄」按住到尾巴放開。<br>7 層路線自己選：小妖、精英、歇腳、求符。打贏挑一張符咒。記得開聲音。</p>
+    <p class="note">圓圈滑到白圈時出招・7 層路線自選・打贏挑符咒</p>
     <p class="note" id="best"></p>
   </div>
 </section>
@@ -91,10 +96,12 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
   <div class="big" id="rTitle"></div>
   <div class="sc" id="rScore"></div>
   <p class="sub" id="rBest"></p>
+  <div class="box"><button class="btn main" id="again">再打一局</button></div>
   <div class="stats" id="rStats"></div>
   <div class="box" id="board"></div>
-  <div class="box"><button class="btn main" id="again">再打一局</button><button class="btn" id="back">回標題</button></div>
+  <div class="box"><button class="btn" id="back">回標題</button></div>
 </section>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

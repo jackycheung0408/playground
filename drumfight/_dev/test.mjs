@@ -19,8 +19,8 @@ assert.equal(D.judge(.05, { charms: {} }), 'perfect'); assert.equal(D.judge(-.1,
 assert.equal(D.judge(.08, { charms: { eye: 1 } }), 'perfect'); ok++;
 
 // 機器人打完整一局：acc＝每個音符打中機率，pickNode 選第幾條路
-function play(seed, acc, choose = 0) {
-  const run = D.newRun(seed), r = D.RNG(seed + 7);
+function play(seed, acc, choose = 0, spd) {
+  const run = D.newRun(seed, spd), r = D.RNG(seed + 7);
   for (run.floor = 0; run.floor < D.FLOORS; run.floor++) {
     const row = run.map[run.floor], nd = row[Math.min(choose, row.length - 1)];
     if (nd.type === 'rest') { D.rest(run); continue }
@@ -47,4 +47,8 @@ assert(mid > 5 && mid < 60, '85% 準度勝場 ' + mid); ok++;
 const run = D.newRun(5); D.addCharm(run, 'peace'); assert.equal(run.maxHp, 125); assert(D.comboMul(run, 100) === 1.5); D.addCharm(run, 'combo'); assert(D.comboMul(run, 100) === 2); ok++;
 assert.equal(D.dailySeed('2026-12-13'), D.dailySeed('2026-12-13')); assert.notEqual(D.dailySeed('2026-12-13'), D.dailySeed('2026-12-14'));
 assert(D.validScore(0) && !D.validScore(D.MAX_SCORE + 1) && !D.validScore(1.5)); ok++;
+// 難度：快的 bpm 較高、分數倍率；全中快速仍低於上限
+let maxF = 0; for (let sd = 1; sd <= 40; sd++) { const r2 = play(sd, 1, sd % 3, 'fast'); assert(r2.won); maxF = Math.max(maxF, D.score(r2)) }
+assert(maxF < D.MAX_SCORE, 'fast max ' + maxF);
+{ const a = D.newRun(9, 'slow'), b2 = D.newRun(9, 'fast'), n = a.map[0][0]; assert(D.Battle(a, n).gen().bpm < D.Battle(b2, n).gen().bpm); assert.equal(D.newRun(1, 'x').spd, 'std') } ok++;
 console.log(`drumfight OK ${ok}（全中最高 ${maxS}、30% 死 ${dead}/40、85% 勝 ${mid}/60）`);

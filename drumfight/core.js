@@ -57,7 +57,8 @@
     return floors;
   }
 
-  function newRun(seed) { return { seed, map: makeMap(seed), floor: 0, hp: 100, maxHp: 100, charms: {}, dmg: 0, kills: 0, perfect: 0, good: 0, miss: 0, bestCombo: 0, won: false, dead: false, r: RNG(seed ^ 0x5bd1e995) } }
+  const SPEEDS = { slow: { n: '慢', k: .85, mul: .8 }, std: { n: '標準', k: 1, mul: 1 }, fast: { n: '快', k: 1.15, mul: 1.25 } };
+  function newRun(seed, spd = 'std') { return { seed, spd: SPEEDS[spd] ? spd : 'std', map: makeMap(seed), floor: 0, hp: 100, maxHp: 100, charms: {}, dmg: 0, kills: 0, perfect: 0, good: 0, miss: 0, bestCombo: 0, won: false, dead: false, r: RNG(seed ^ 0x5bd1e995) } }
   const has = (run, k) => run.charms[k] || 0;
   function addCharm(run, k) { run.charms[k] = (run.charms[k] || 0) + 1; if (k === 'peace') { run.maxHp += 25; run.hp = Math.min(run.maxHp, run.hp + 25) } }
   function charmOffer(run) { const ks = Object.keys(CHARMS), out = []; while (out.length < 3) { const k = pick(run.r, ks); if (!out.includes(k)) out.push(k) } return out }
@@ -71,7 +72,7 @@
     const b = { run, foes, i: 0, notes: [], measures: [], cursor: 0, combo: 0, shield: 2 * has(run, 'turtle'), restNext: true, over: false, win: false, log: [] };
     b.foe = () => foes[b.i];
     b.gen = () => {
-      const f = b.foe(), late = f.boss && f.hp < f.max / 2, bpm = late ? f.bpm2 : f.bpm, beat = 60 / bpm, start = b.cursor, m = { start, bpm, dur: beat * 4, notes: [] };
+      const f = b.foe(), late = f.boss && f.hp < f.max / 2, bpm = Math.round((late ? f.bpm2 : f.bpm) * SPEEDS[run.spd || 'std'].k), beat = 60 / bpm, start = b.cursor, m = { start, bpm, dur: beat * 4, notes: [] };
       b.cursor += m.dur; b.measures.push(m);
       if (b.restNext) { b.restNext = false; m.rest = true; return m }
       const tier = Math.min(2, f.tier + (late ? 1 : 0)), pool = PAT[tier].concat(b.measures.length > 6 && tier < 2 ? PAT[tier + 1].slice(0, 3) : []), p = pick(r, pool);
@@ -104,12 +105,12 @@
     return b;
   }
 
-  const score = run => Math.round(run.dmg + run.kills * 300 + run.floor * 500 + (run.won ? 3000 + run.hp * 20 : 0));
+  const score = run => Math.round((run.dmg + run.kills * 300 + run.floor * 500 + (run.won ? 3000 + run.hp * 20 : 0)) * SPEEDS[run.spd || 'std'].mul);
   const MAX_SCORE = 30000;
   const validScore = s => Number.isInteger(s) && s >= 0 && s <= MAX_SCORE;
   const twDate = (d = new Date()) => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
   const dailySeed = date => hash('drumfight:' + date);
 
-  const api = { PERFECT, GOOD, HOLD_REL, PAT, ENEMIES, CHARMS, NODE, FLOORS, RNG, makeMap, newRun, addCharm, charmOffer, rest, judge, comboMul, Battle, score, MAX_SCORE, validScore, twDate, dailySeed };
+  const api = { SPEEDS, PERFECT, GOOD, HOLD_REL, PAT, ENEMIES, CHARMS, NODE, FLOORS, RNG, makeMap, newRun, addCharm, charmOffer, rest, judge, comboMul, Battle, score, MAX_SCORE, validScore, twDate, dailySeed };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DF = api;
 })(this);
