@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>塔防迷宮</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1a1430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="塔防迷宮">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="廟會夜市版塔防：自己擺攤位當塔，塔會擋路，小鬼走最短路徑繞，擺塔就是造迷宮。彈珠台、鞭炮攤、剉冰機、沖天炮、射飛鏢可升級賣出；快腿、石獅、紙鳶、分身鬼、大頭鬼一波比一波強，無盡模式撐越多波上全球榜。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="core.js"></script>
+<script src="../pg-board.js" defer></script>
+<style>
+:root{--bg:#1a1430;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--txt:#f6efe2;--dim:#b6aed0;--gold:#ffcf4a;--red:#ff6a5a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#4a2a4e,var(--bg) 65%);background-color:var(--bg);color:var(--txt);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:var(--dim);font-size:14px;text-decoration:none;z-index:5}
+.scr{max-width:520px;margin:0 auto;padding:max(40px,calc(env(safe-area-inset-top) + 30px)) 16px calc(24px + env(safe-area-inset-bottom))}
+h1{margin:4px 0 0;text-align:center;font-size:34px;font-weight:900;letter-spacing:3px;color:var(--gold);text-shadow:0 3px 0 #a0301a}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;display:grid;gap:10px}
+.card h3{margin:0;font-size:16px;color:var(--gold)}
+.card p{margin:0;color:var(--dim);font-size:13px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffe08a,#f0a020);color:#3a2400;font-weight:900;box-shadow:0 4px 0 #8a5a10}
+.btn.sm{padding:10px;font-size:14px}
+.stat{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}.stat b{color:var(--txt)}
+#how li{margin:3px 0;color:var(--dim);font-size:13px}#how ul{margin:0;padding-left:18px}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;background:#120e22}
+#hud{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px 8px;font-size:15px;font-weight:800}
+#hud span{white-space:nowrap}
+#wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;touch-action:none}
+#msg{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:20px;font-weight:900;color:var(--gold);text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .3s;opacity:0;padding:0 20px}
+#back{width:34px;height:34px;flex:none;border-radius:50%;background:rgba(0,0,0,.4);font-size:16px}
+#next{font-size:12px;color:var(--dim);text-align:center;padding:2px 8px;min-height:18px}
+#pal{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px 6px}
+#pal button{padding:4px 0;border-radius:10px;background:rgba(255,255,255,.08);display:grid;justify-items:center;font-size:20px;line-height:1.2;border:2px solid transparent}
+#pal button small{font-size:10px;color:var(--dim)}#pal button b{font-size:11px;color:var(--gold)}
+#pal button.on{border-color:var(--gold);background:rgba(255,207,74,.16)}
+#pal button.no{opacity:.4}
+#act{display:flex;gap:6px;padding:4px 6px calc(env(safe-area-inset-bottom) + 8px)}
+#act button{padding:11px 6px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
+#bGo{flex:1;background:linear-gradient(180deg,#ffe08a,#f0a020)!important;color:#3a2400}
+#bGo:disabled{opacity:.5}
+#panel{position:absolute;left:8px;right:8px;bottom:8px;background:#2a2148;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;font-size:13px}
+#panel .row{display:flex;gap:6px}#panel .row button{flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,.12);font-weight:800}
+#panel .row button:disabled{opacity:.4}
+#over{position:fixed;inset:0;background:rgba(5,4,15,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#over .box{width:100%;max-width:420px;background:#251d44;border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;max-height:92vh;overflow:auto}
+#over h2{margin:0;text-align:center;font-size:26px}#over p{margin:0;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<a class="home" href="../">← Playground</a>
+<section id="menu" class="scr">
+  <h1>塔防迷宮</h1>
+  <p class="sub">廟會夜市擺攤擋小鬼：擺塔就是造迷宮</p>
+  <div class="card">
+    <h3>無盡模式</h3>
+    <p>一波比一波強，撐越多波越好。波與波之間離開可以回來繼續；打到一半離開算結束。</p>
+    <div class="stat"><span>最佳 <b id="mBest">0</b> 波</span><span id="mRun"></span></div>
+    <button class="btn main" id="bStart">開始新局</button>
+    <button class="btn" id="bCont" hidden>繼續上一局</button>
+    <button class="btn sm" id="bBoard">🏆 全球榜</button>
+  </div>
+  <div class="card" id="how">
+    <h3>怎麼玩</h3>
+    <ul>
+      <li>小鬼從上面 🏮 進來，走<b>最短路徑</b>到下面 🏠。每漏一隻扣一命（大頭鬼扣 5）。</li>
+      <li>下方選塔、點格子蓋。塔會擋路，小鬼會繞──用便宜的<b>紅龍柵欄</b>拉長路線，讓塔多打幾下。</li>
+      <li>不能把路完全堵死。點已蓋的塔可以<b>升級</b>（最高 3 級）或<b>賣出</b>（退 7 成）。</li>
+      <li>🎯 彈珠台：單體連射｜🧨 鞭炮攤：範圍炸地面｜🍧 剉冰機：周圍減速｜🎆 沖天炮：專打空中｜🏹 射飛鏢：重擊穿甲</li>
+      <li>敵人：👺 小鬼、💨 飛毛腿、🦁 石獅（有護甲）、🪁 紙鳶（<b>飛過迷宮</b>直衝出口）、👻 分身鬼（死掉分兩隻）、🎭 大頭鬼（每 10 波）。</li>
+    </ul>
+  </div>
+</section>
+<section id="game" hidden>
+  <div id="hud"><button id="back" title="離開">✕</button><span>❤️ <b id="hLives"></b></span><span>💰 <b id="hMoney"></b></span><span>第 <b id="hWave"></b> 波</span><span>⭐ <b id="hScore"></b></span></div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="msg"></div>    <div id="panel" hidden></div></div>
+  <div id="next"></div>
+  <div id="pal"></div>
+  <div id="act"><button id="bGo">▶ 開始第 1 波</button><button id="bSpd">⏩ 1×</button><button id="bMute">🔊</button></div>
+</section>
+<div id="over" hidden><div class="box" id="overBox"></div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const {COLS,ROWS,SPAWN,EXIT,DT,TOWERS,TORDER,FOES}=TM;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let AC=null,mute=LS.get('tm.mute',false);
+function snd(f,d=.1,type='square',v=.04,f2){if(mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,AC.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+let S=null,sel='pea',pick=null,spd=1,acc=0,last=0,cell=40,ox=0,oy=0,msgT=0,ended=false;
+const cv=$('#cv'),cx=cv.getContext('2d');
+/* 存檔：只在波與波之間存；打到一半離開＝結束 */
+function save(playing){LS.set('tm.run',{grid:S.grid,money:S.money,lives:S.lives,wave:S.wave,score:S.score,kills:S.kills,uid:S.uid,playing})}
+function loadRun(){const r=LS.get('tm.run',null);if(!r)return null;if(r.playing){const cleared=r.wave-1;if(cleared>LS.get('tm.best',0))LS.set('tm.best',cleared);LS.del('tm.run');return null}return r}
+function menu(){$('a.home').hidden=false;$('#menu').hidden=false;$('#game').hidden=true;$('#over').hidden=true;$('#mBest').textContent=LS.get('tm.best',0);const r=loadRun();$('#bCont').hidden=!r;$('#mRun').innerHTML=r?'上一局到第 <b>'+r.wave+'</b> 波':''}
+function begin(r){S=TM.newGame();if(r){Object.assign(S,{grid:r.grid,money:r.money,lives:r.lives,wave:r.wave,score:r.score,kills:r.kills,uid:r.uid})}S.dist=TM.bfs(S.grid);ended=false;pick=null;
+  $('a.home').hidden=true;$('#menu').hidden=true;$('#game').hidden=false;$('#over').hidden=true;buildPal();layout();ui();save(false);flash(r?'繼續第 '+(S.wave+1)+' 波':'先擺塔造迷宮，再按開始')}
+function flash(t){const m=$('#msg');m.textContent=t;m.style.opacity=1;msgT=1.8}
+/* 版面 */
+function layout(){const w=$('#wrap'),W=w.clientWidth,H=w.clientHeight;cell=Math.floor(Math.min(W/COLS,H/ROWS));const dpr=devicePixelRatio||1;cv.width=cell*COLS*dpr;cv.height=cell*ROWS*dpr;cv.style.width=cell*COLS+'px';cv.style.height=cell*ROWS+'px';cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',()=>{if(S)layout()});
+function buildPal(){const p=$('#pal');p.innerHTML='';for(const k of TORDER){const T=TOWERS[k],b=document.createElement('button');b.dataset.k=k;b.innerHTML=T.e+'<small>'+T.n+'</small><b>$'+T.c+'</b>';b.onclick=()=>{sel=k;pick=null;ui();flash(T.n+'：'+T.info)};p.append(b)}}
+const FN={imp:'小鬼',fast:'飛毛腿',tank:'石獅',fly:'紙鳶',split:'分身鬼',boss:'大頭鬼'};
+function nextText(){const w=TM.wave(S.wave+1),c={};for(const [k] of w)c[k]=(c[k]||0)+1;return '下一波：'+Object.keys(c).map(k=>FOES[k].e+FN[k]+'×'+c[k]).join('　')}
+function ui(){$('#hLives').textContent=S.lives;$('#hMoney').textContent=S.money;$('#hWave').textContent=S.wave;$('#hScore').textContent=S.score;
+  for(const b of $('#pal').children){b.classList.toggle('on',b.dataset.k===sel&&!pick);b.classList.toggle('no',S.money<TOWERS[b.dataset.k].c)}
+  const go=$('#bGo');go.disabled=S.active;go.textContent=S.active?'小鬼來了…':'▶ 開始第 '+(S.wave+1)+' 波';
+  $('#next').textContent=S.active?'剩 '+(S.queue.length+S.foes.length)+' 隻':nextText();
+  $('#bSpd').textContent='⏩ '+spd+'×';$('#bMute').textContent=mute?'🔇':'🔊';panel()}
+function panel(){const p=$('#panel');if(!pick){p.hidden=true;return}const tw=S.grid[TM.idx(pick[0],pick[1])];if(!tw){pick=null;p.hidden=true;return}
+  const T=TOWERS[tw.type],st=TM.stats(tw),uc=TM.upCost(tw);p.hidden=false;
+  p.innerHTML='<div><b>'+T.e+' '+T.n+(tw.type==='wall'?'':' Lv'+tw.lv)+'</b>　'+(tw.type==='wall'?T.info:'傷害 '+Math.round(st.d)+'・射程 '+st.r.toFixed(1)+'・'+(1/st.t).toFixed(1)+' 發/秒'+(st.slow?'・減速到 '+Math.round(st.slow*100)+'%':''))+'</div><div class="row"><button id="pUp">'+(uc==null?'最高級':'⬆ 升級 $'+uc)+'</button><button id="pSell">💰 賣 $'+TM.sellValue(tw)+'</button><button id="pX">✕</button></div>';
+  $('#pUp').disabled=uc==null||S.money<uc;
+  $('#pUp').onclick=()=>{if(!TM.upgrade(S,tw.c,tw.r)){snd(660,.12,'triangle',.06,990);if(!S.active)save(false)}ui()};
+  $('#pSell').onclick=()=>{TM.sell(S,tw.c,tw.r);snd(330,.1,'triangle');pick=null;if(!S.active)save(false);ui()};
+  $('#pX').onclick=()=>{pick=null;ui()}}
+cv.addEventListener('pointerdown',e=>{if(!S||ended)return;const r=cv.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/cell),rr=Math.floor((e.clientY-r.top)/cell);
+  if(c<0||rr<0||c>=COLS||rr>=ROWS)return;
+  if(S.grid[TM.idx(c,rr)]){pick=[c,rr];ui();return}
+  if(pick){pick=null;ui();return}
+  const why=TM.build(S,c,rr,sel);if(why){flash(why);snd(140,.15,'sawtooth',.04);return}
+  snd(520,.08,'triangle',.06,780);if(!S.active)save(false);ui()});
+$('#bGo').onclick=()=>{if(S.active||ended)return;TM.startWave(S);save(true);snd(300,.25,'sawtooth',.05,600);pick=null;ui()};
+$('#bSpd').onclick=()=>{spd=spd===1?2:spd===2?3:1;ui()};
+$('#bMute').onclick=()=>{mute=!mute;LS.set('tm.mute',mute);ui()};
+$('#back').onclick=()=>{if(S.active&&!confirm('打到一半離開，這局就結束了。確定？'))return;if(S.active){gameOver();return}menu()};
+$('#bStart').onclick=()=>{LS.del('tm.run');begin(null)};
+$('#bCont').onclick=()=>{const r=loadRun();if(r)begin(r)};
+$('#bBoard').onclick=()=>window.PGBoard&&PGBoard.open('towermaze');
+function gameOver(){ended=true;S.active=false;const cleared=Math.max(0,S.wave-1),best=LS.get('tm.best',0);if(cleared>best)LS.set('tm.best',cleared);LS.del('tm.run');
+  const box=$('#overBox');box.innerHTML='<h2>🏮 攤位失守</h2><p>撐過 <b style="color:var(--gold);font-size:22px">'+cleared+'</b> 波・⭐ '+S.score+'・打倒 '+S.kills+' 隻</p><p>'+(cleared>best?'🎉 新紀錄！':'最佳 '+Math.max(best,cleared)+' 波')+'</p>';
+  const pg=document.createElement('div');box.append(pg);if(window.PGBoard)PGBoard.submit('towermaze',cleared>0?cleared:null,pg);
+  const a=document.createElement('button');a.className='btn main';a.textContent='再來一局';a.onclick=()=>{begin(null)};const b=document.createElement('button');b.className='btn';b.textContent='回選單';b.onclick=menu;box.append(a,b);
+  $('#over').hidden=false;snd(200,.5,'sawtooth',.06,60)}
+/* 畫面 */
+const COL={wall:'#b8282a',pea:'#3a6fd0',boom:'#c84a1a',ice:'#3aa8c8',sky:'#8a4fd1',dart:'#2f8a4f'};
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function draw(){const C=cell;cx.clearRect(0,0,C*COLS,C*ROWS);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){cx.fillStyle=(r+c)%2?'#2a2340':'#2f2848';cx.fillRect(c*C,r*C,C,C)}
+  // 路線
+  const p=TM.path(S);cx.strokeStyle='rgba(255,207,74,.35)';cx.lineWidth=C*.18;cx.lineCap='round';cx.lineJoin='round';cx.setLineDash([C*.25,C*.2]);cx.beginPath();p.forEach(([c,r],i)=>{i?cx.lineTo((c+.5)*C,(r+.5)*C):cx.moveTo((c+.5)*C,(r+.5)*C)});cx.stroke();cx.setLineDash([]);
+  cx.textAlign='center';cx.textBaseline='middle';cx.font=Math.round(C*.62)+'px system-ui';
+  cx.fillText('🏮',(SPAWN[0]+.5)*C,(SPAWN[1]+.5)*C);cx.fillText('🏠',(EXIT[0]+.5)*C,(EXIT[1]+.5)*C);
+  for(const tw of S.grid){if(!tw)continue;const x=tw.c*C,y=tw.r*C;
+    if(tw.type==='wall'){cx.fillStyle='#8a1c1e';rr(x+2,y+2,C-4,C-4,4);cx.fill();cx.fillStyle='#ffcf4a';for(let i=0;i<3;i++)cx.fillRect(x+C*.2+i*C*.25,y+C*.15,C*.08,C*.7);continue}
+    cx.fillStyle=COL[tw.type];rr(x+3,y+3,C-6,C-6,C*.22);cx.fill();cx.font=Math.round(C*.55)+'px system-ui';cx.fillText(TOWERS[tw.type].e,x+C/2,y+C/2+1);
+    cx.fillStyle='#ffcf4a';for(let i=0;i<tw.lv;i++){cx.beginPath();cx.arc(x+C*.25+i*C*.25,y+C*.86,C*.07,0,7);cx.fill()}}
+  if(pick){const tw=S.grid[TM.idx(pick[0],pick[1])];if(tw&&tw.type!=='wall'){const st=TM.stats(tw);cx.strokeStyle='#ffcf4a';cx.lineWidth=2;cx.fillStyle='rgba(255,207,74,.1)';cx.beginPath();cx.arc((tw.c+.5)*C,(tw.r+.5)*C,st.r*C,0,7);cx.fill();cx.stroke()}}
+  for(const f of S.foes){const x=f.x*C,y=f.y*C,F=FOES[f.k],sz=f.k==='boss'?.9:f.k==='mini'?.42:.6;
+    if(f.fly){cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x,y+C*.3,C*.22,C*.08,0,0,7);cx.fill()}
+    cx.font=Math.round(C*sz)+'px system-ui';cx.fillText(F.e,x,y-(f.fly?C*.12:0));
+    if(f.slowT>0){cx.fillStyle='rgba(120,200,255,.35)';cx.beginPath();cx.arc(x,y,C*.32,0,7);cx.fill()}
+    if(f.hp<f.max){cx.fillStyle='#000';cx.fillRect(x-C*.3,y-C*.45,C*.6,4);cx.fillStyle=f.hp/f.max>.4?'#5fd690':'#ff6a5a';cx.fillRect(x-C*.3,y-C*.45,C*.6*f.hp/f.max,4)}}
+  for(const e of S.fx){if(e.k==='shot'){cx.strokeStyle=e.type==='sky'?'#ff9af0':e.type==='dart'?'#9affb0':'#fff6b0';cx.lineWidth=e.type==='dart'?3:2;cx.globalAlpha=e.t/.15;cx.beginPath();cx.moveTo(e.x0*C,e.y0*C);cx.lineTo(e.x*C,e.y*C);cx.stroke();cx.globalAlpha=1}
+    else if(e.k==='boom'){cx.fillStyle='rgba(255,140,40,'+(e.t/.3*.5)+')';cx.beginPath();cx.arc(e.x*C,e.y*C,e.r*C*(1.2-e.t),0,7);cx.fill()}
+    else if(e.k==='ring'){cx.strokeStyle='rgba(140,220,255,'+(e.t/.3)+')';cx.lineWidth=3;cx.beginPath();cx.arc(e.x*C,e.y*C,e.r*C*(1-e.t),0,7);cx.stroke()}
+    else if(e.k==='pop'){cx.fillStyle='rgba(255,207,74,'+(e.t/.4)+')';cx.font='bold '+Math.round(C*.32)+'px system-ui';cx.fillText('+'+e.$,e.x*C,(e.y-.5+e.t)*C)}
+    else if(e.k==='leak'){cx.fillStyle='rgba(255,60,60,'+(e.t/.6*.5)+')';cx.fillRect(0,0,C*COLS,C*ROWS)}}}
+let uiT=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;if($('#game').hidden||!S)return;
+  if(msgT>0){msgT-=dt;if(msgT<=0)$('#msg').style.opacity=0}
+  if(!ended){const was=S.active,lv=S.lives,k=S.kills;acc+=dt*(S.active?spd:1);while(acc>=DT){TM.tick(S);acc-=DT}
+    if(S.kills>k)snd(880+Math.random()*200,.04,'square',.02);if(S.lives<lv)snd(120,.3,'sawtooth',.06);
+    if(S.over){gameOver()}else if(was&&!S.active){save(false);flash('第 '+S.wave+' 波守住！+$'+S.lastBonus);snd(523,.1,'triangle',.06);setTimeout(()=>snd(784,.15,'triangle',.06),110);ui()}
+    if((uiT-=dt)<=0){uiT=.15;ui()}}
+  draw()}
+requestAnimationFrame(loop);
+menu();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

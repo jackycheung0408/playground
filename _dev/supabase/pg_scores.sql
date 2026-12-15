@@ -248,6 +248,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('notes_d',      0,    5000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('fryer_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('betel_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('towermaze',   1,    999, false, 60)   -- 塔防迷宮無盡模式撐過幾波（每波至少一分鐘），越多越好
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好
   ,('scrape_d',    0,    100, false, 10)   -- 黏地板除膠今日地板（主榜改隨機地板）
