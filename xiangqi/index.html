@@ -21,9 +21,9 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 [hidden]{display:none!important}
-.btn{display:block;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn{display:block;min-height:44px;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a);color:#3a2a10;font-weight:900;box-shadow:0 4px 0 #8a5d10}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#e8d6b8;font-size:14px;text-decoration:none;z-index:3}
+a.home{position:fixed;top:max(0px,env(safe-area-inset-top));left:4px;padding:12px 8px;color:#e8d6b8;font-size:14px;text-decoration:none;z-index:3}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(44px,calc(env(safe-area-inset-top) + 36px)) 10px max(12px,env(safe-area-inset-bottom))}
 #title{text-align:center;background:radial-gradient(circle at 50% 12%,#5a3620,#2a1a10 70%)}
 #title h1{margin:0;font:900 44px "Kaiti TC","STKaiti","BiauKai",serif;letter-spacing:10px;color:var(--acc)}
@@ -33,36 +33,43 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#e8
 .logo i.r{color:#b8231b}.logo i.k{color:#1f1a16}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px}
 .row{display:flex;gap:7px}.row>*{flex:1}
-.lv{padding:11px 2px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
+.lv{min-height:44px;padding:11px 2px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
 .lv.on{background:var(--acc);color:#3a2a10}
-.small{font-size:12px;color:#c8b89a}
-#hud{width:100%;max-width:470px;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding-left:96px;min-height:24px;font-size:14px}
+.small{font-size:14px;color:#c8b89a}
+#hud{width:100%;max-width:470px;display:flex;justify-content:space-between;align-items:center;font-weight:800;white-space:nowrap;min-height:24px;font-size:14px}
 #msg{width:100%;max-width:470px;min-height:40px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 11px;font-size:14px;color:#f3e6cc}
 #msg b{color:var(--acc)}#msg b.r{color:#ff7d6e}#msg b.k{color:#e8e0d0}#msg b.warn{color:#ff5a4a}
-canvas{width:min(100%,470px,calc((100dvh - 210px) * 0.94));touch-action:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+canvas{width:min(100%,470px,calc((100dvh - 250px) * 0.94));touch-action:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #bar{width:100%;max-width:470px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 #bar .btn{padding:11px 2px;font-size:15px}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
 #ov .card{background:#fff8ea;color:#3a2a14;border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
 #ov h2{margin:0;font-size:24px}#ov p{margin:0}
 #ov .btn{background:#eadcc0}#ov .btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a)}
+.cap{width:100%;max-width:470px;min-height:20px;display:flex;flex-wrap:wrap;gap:2px;font:900 14px "Kaiti TC","STKaiti",serif;line-height:20px}
+.cap i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#e8c28a;text-align:center;box-shadow:0 1px 2px #0008}
+.cap i.r{color:#b8231b}.cap i.k{color:#1f1a16}
+.pgj-mute{background:none!important;border:0!important;box-shadow:none!important;position:fixed;top:max(0px,env(safe-area-inset-top));right:4px;width:44px;height:44px;font-size:20px;z-index:3}
+.pzl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pzl .lv{padding:6px 2px}.pzl .lv small{display:block;font-size:14px;font-weight:600}
 .rl{text-align:left;font-size:14px;display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
-<a class="home" href="../">← Playground</a>
+<a class="home" href="../">← 回 Playground</a>
 
 <div id="title" class="scr">
   <div class="logo"><i class="r">帥</i><i class="k">將</i></div>
   <h1>象棋</h1>
   <p>楚河漢界・完整規則</p>
   <div class="box">
-    <div class="row"><button class="lv" data-mode="ai">🤖 對電腦</button><button class="lv" data-mode="pvp">👥 雙人同機</button></div>
+    <div class="row"><button class="lv" data-mode="ai">🤖 對電腦</button><button class="lv" data-mode="pvp">👥 雙人</button><button class="lv" data-mode="pz">🧩 殘局</button></div>
     <div id="aiOpt" class="box">
       <div class="row"><button class="lv" data-lv="easy">新手</button><button class="lv" data-lv="mid">中手</button><button class="lv" data-lv="hard">高手</button><button class="lv" data-lv="master">大師</button></div>
       <div class="row"><button class="lv" data-hu="1">執紅（先走）</button><button class="lv" data-hu="-1">執黑（後走）</button></div>
       <div class="small">贏「大師」比最少手數上全球榜（用悔棋／提示不算）</div>
     </div>
+    <div id="pzOpt" class="box"><div class="pzl" id="pzl"></div><div class="small">你執紅，在限定步數內將死黑方；黑方會全力防守</div></div>
     <div id="pvpOpt" class="box"><button class="lv" id="af">每步自動翻轉棋盤</button><div class="small">同一支手機輪流下；關掉就面對面放桌上</div></div>
     <button class="btn main" id="goPlay">開始對局</button>
     <button class="btn" id="goResume" hidden>繼續上一盤</button>
@@ -73,7 +80,9 @@ canvas{width:min(100%,470px,calc((100dvh - 210px) * 0.94));touch-action:none;bor
 
 <div id="game" class="scr" hidden>
   <div id="hud"><span id="hl"></span><span id="hr"></span></div>
+  <div class="cap" id="capT"></div>
   <canvas id="cv"></canvas>
+  <div class="cap" id="capB"></div>
   <div id="msg"></div>
   <div id="bar"><button class="btn" id="bUndo">↩ 悔棋</button><button class="btn" id="bHint">💡 提示</button><button class="btn" id="bFlip">🔄 翻轉</button><button class="btn" id="bMenu">☰ 選單</button></div>
 </div>
@@ -81,6 +90,7 @@ canvas{width:min(100%,470px,calc((100dvh - 210px) * 0.94));touch-action:none;bor
 <div id="ov" hidden><div class="card" id="card"></div></div>
 
 <script src="core.js"></script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>

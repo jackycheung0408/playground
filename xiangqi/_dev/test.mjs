@@ -58,3 +58,12 @@ function match(red, black, max) {
 const [r1, n1] = match('hard', 'easy', 160); console.log('高手 vs 新手：', r1, n1, '步');
 assert.ok(r1 && r1.win === 1, '高手要贏新手');
 console.log('象棋測試通過');
+// 殘局：每局紅先 n 步內必殺、且沒有更短的殺法
+{
+  const src = (await import('node:fs')).readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const PZ = eval(src.match(/const PZ = (\[[\s\S]*?\]);/)[1]);
+  const mate = (pos, n) => { for (const m of X.legal(pos)) { const q = pos.make(m), rep = X.legal(pos); let ok = !rep.length; if (!ok && n > 1) { ok = true; for (const r of rep) { const q2 = pos.make(r), s = mate(pos, n - 1); pos.unmake(r, q2); if (!s) { ok = false; break } } } pos.unmake(m, q); if (ok) return true } return false };
+  for (const [i, p] of PZ.entries()) { const b = empty(); for (const t of p.b.split(',')) { const [q, v] = t.split(':'); b[+q] = +v }
+    assert.ok(mate(new X.Pos(b, 1), p.n) && !mate(new X.Pos(Int8Array.from(b), 1), p.n - 1), '殘局 ' + (i + 1)); }
+  console.log('殘局 ok', PZ.length);
+}

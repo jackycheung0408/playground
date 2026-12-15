@@ -220,7 +220,7 @@
 
   // ---------- 對局 ----------
   // g = {b, side, hist:[{key, chk}], moves:[{m,q}], quiet}  quiet = 連續未吃子的步數
-  function newGame() { const pos = new Pos(initBoard(), 1); return { b: pos.b, side: 1, hist: [{ key: pos.key, chk: false }], moves: [] } }
+  function newGame(b0) { const pos = new Pos(b0 ? Int8Array.from(b0) : initBoard(), 1); return { b: pos.b, side: 1, hist: [{ key: pos.key, chk: false }], moves: [] } }
   function posOf(g) { return new Pos(g.b, g.side) }
   function legalMoves(g) { return legal(posOf(g)) }
   function isLegal(g, m) { return legalMoves(g).includes(m) }
