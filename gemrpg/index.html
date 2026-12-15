@@ -20,33 +20,33 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 [hidden]{display:none!important}
-a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
+a.home,.home,.pgj-mute{color:inherit;opacity:.85;text-decoration:none;font-size:15px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .scr{position:fixed;inset:0;overflow:auto;touch-action:pan-y;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 #menu h1{margin:14px 0 0;font-size:32px;letter-spacing:4px}
 #menu p{margin:0;color:var(--dim);text-align:center;max-width:380px}
 .card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .card h2{margin:0;font-size:17px}
 .cls{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px;border:2px solid transparent}
-.cls .e{font-size:34px}.cls small{color:var(--dim);display:block}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
-.b{flex:1;padding:11px 6px;border-radius:12px;background:var(--cell);font-weight:700}
+.cls .e{font-size:34px}.cls small{color:var(--dim);display:block;font-size:14px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}
+.b{flex:1;min-height:48px;padding:11px 6px;border-radius:12px;background:var(--cell);font-weight:700}
 .b.main{background:var(--acc);color:#2a1d00}
-.top{width:100%;max-width:440px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:4px;font-weight:700;font-size:15px;margin:-8px 0 -6px}
 .top .sp{flex:1;text-align:center}
 .unit{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;gap:10px;align-items:center;position:relative}
 .unit .face{font-size:40px;line-height:1;width:50px;text-align:center}
 .unit .info{flex:1;display:flex;flex-direction:column;gap:4px}
 .unit .nm{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-.bar{height:12px;border-radius:6px;background:#0006;overflow:hidden;position:relative}
+.bar{height:18px;border-radius:6px;background:#0006;overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--hp);transition:width .3s}
 .bar.e i{background:var(--en)}
-.bar span{position:absolute;inset:0;font-size:10px;font-weight:800;text-align:center;line-height:12px;color:#fff;text-shadow:0 1px 2px #000}
-.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.bar span{position:absolute;inset:0;font-size:14px;font-weight:800;text-align:center;line-height:18px;color:#fff;text-shadow:0 1px 2px #000}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}
 .tags b{background:var(--cell);border-radius:8px;padding:1px 6px;font-weight:700}
-#intent{background:#5a2232;border:1px solid #a33c55;border-radius:10px;padding:3px 8px;font-weight:800;font-size:13px;white-space:nowrap}
+#intent{background:#5a2232;border:1px solid #a33c55;border-radius:10px;padding:3px 8px;font-weight:800;font-size:14px;white-space:nowrap}
 #intent.calm{background:#21364f;border-color:#3d6aa3}
-#board{position:relative;width:min(100%,440px,calc(100dvh - 370px));aspect-ratio:1;flex:none;min-height:0;overflow:hidden;display:grid;grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr));gap:3px;background:var(--line);border-radius:12px;padding:3px}
-.gem{border-radius:9px;overflow:hidden;line-height:1;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:min(7vw,30px);transition:transform .15s,opacity .15s;position:relative}
+#board{position:relative;width:min(100%,440px);aspect-ratio:1;flex:none;min-height:0;overflow:hidden;display:grid;grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr));gap:3px;background:var(--line);border-radius:12px;padding:3px}
+.gem{border-radius:9px;overflow:hidden;line-height:1;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:inherit;transition:transform .15s,opacity .15s;position:relative}
 .gem.r{background:#7a2330}.gem.b{background:#1f4a8c}.gem.g{background:#226b3a}.gem.y{background:#8a6a12}.gem.p{background:#5b2a8c}.gem.k{background:#3a3a3a}
 .gem.sel{outline:3px solid #fff;z-index:2}
 .gem.pop{transform:scale(.2);opacity:0}
@@ -59,19 +59,22 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 .fx{position:absolute;right:12px;top:-6px;font-weight:900;font-size:20px;pointer-events:none;animation:fx .9s forwards;text-shadow:0 2px 3px #000;z-index:5}
 @keyframes fx{to{transform:translateY(-28px);opacity:0}}
 #skills{width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#skills button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;font-size:12px;color:var(--dim)}
+#skills button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-height:48px;text-align:left;font-size:14px;line-height:1.25;color:#c4bbdb}
 #skills button b{color:var(--ink);font-size:14px;display:flex;justify-content:space-between}
 #skills button.ready{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 #skills button:disabled{opacity:.45}
-#relics{width:100%;max-width:440px;display:flex;gap:6px;flex-wrap:wrap;font-size:20px;min-height:24px}
-#msg{min-height:20px;font-size:13px;color:var(--acc);font-weight:700;text-align:center}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px;overflow:auto}
-.ov .card{text-align:center}
+#relics{width:100%;max-width:440px;display:flex;gap:6px;flex-wrap:wrap;font-size:20px}
+#relics:empty{display:none}
+#skills .d{display:block}
+@media (max-height:640px){#game{gap:5px}#skills .d{display:none}.unit{padding:5px 10px}.unit .face{font-size:32px}#game .top{margin:-10px 0 -10px}}
+#msg{min-height:20px;font-size:14px;color:var(--acc);font-weight:700;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;z-index:9;padding:16px;overflow:auto}
+.ov .card{text-align:center;margin:auto}
 .pick{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px}
-.pick .e{font-size:28px}.pick small{color:var(--dim);display:block}
+.pick{min-height:56px}.pick .e{font-size:28px}.pick small{color:var(--dim);display:block;font-size:14px}
 .pick.relic{border:1px solid var(--acc)}
 .fx.big{font-size:30px;color:#fff}
-#pic{display:block;height:min(36dvh,380px);max-width:100%;object-fit:contain;margin:0 auto;border-radius:12px;-webkit-touch-callout:default}
+#pic{display:block;height:min(30dvh,380px);max-width:100%;object-fit:contain;margin:0 auto;border-radius:12px;-webkit-touch-callout:default}
 #eFace{display:inline-block}
 .lunge{animation:lunge .36s}@keyframes lunge{40%{transform:translateY(34px) scale(1.25)}}
 .bob{animation:bob .36s}@keyframes bob{50%{transform:scale(1.15)}}
@@ -100,7 +103,7 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
       <div>🍀 綠：補血</div><div>⭐ 黃：集氣放技能</div>
       <div>🔮 紫：魔法（穿透格擋）</div><div>💀 骷髏：敵我都受傷</div>
     </div>
-    <small style="color:var(--dim)">連鎖每層 +25%；一次消 4 顆加一顆威力；消 5 顆再動一次。護盾每回合減半。每 4 層一隻魔王，打完挑遺物。</small>
+    <small style="color:var(--dim);font-size:14px">連鎖每層 +25%；一次消 4 顆加一顆威力；消 5 顆再動一次。護盾每回合減半。每 4 層一隻魔王，打完挑遺物。</small>
   </div>
   <div class="card"><div class="row" style="display:flex;justify-content:space-between"><span>最佳紀錄</span><b id="best">—</b></div>
     <button class="b" id="boardBtn">🏆 全球排行榜</button></div>
@@ -130,9 +133,9 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
   <div id="relics"></div>
 </section>
 
-<div class="ov" id="reward" hidden><div class="card"><h2 id="rwTitle"></h2><small id="rwSub" style="color:var(--dim)"></small><div id="rwList" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
-<div class="ov" id="end" hidden><div class="card"><h2 id="endTitle"></h2><img id="pic" alt=""><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div><div id="endBoard"></div>
-  <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div></div></div>
+<div class="ov" id="reward" hidden><div class="card"><h2 id="rwTitle"></h2><small id="rwSub" style="color:var(--dim);font-size:14px"></small><div id="rwList" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2 id="endTitle"></h2><img id="pic" alt=""><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div>
+  <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div><div id="endBoard"></div></div></div>
 
 <script src="core.js"></script>
 <script src="../pg-juice.js"></script>

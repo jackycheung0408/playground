@@ -133,10 +133,11 @@
     $('skills').innerHTML = '';
     C.sk.forEach((s, k) => {
       const b = document.createElement('button'), c = G.skillCost(st, k);
-      b.innerHTML = `<b><span>${s.n}</span><span>⭐${c}</span></b>${s.d}${st.skMul > 1 ? `（×${st.skMul.toFixed(1)}）` : ''}`;
+      b.innerHTML = `<b><span>${s.n}</span><span>⭐${c}</span></b><span class="d">${s.d}${st.skMul > 1 ? `（×${st.skMul.toFixed(1)}）` : ''}</span>`; b.title = s.d;
       b.disabled = st.energy < c || busy || st.done || st.over; if (!b.disabled) b.className = 'ready';
       b.onclick = () => skill(k); $('skills').append(b);
     });
+    fit();
     $('relics').innerHTML = st.relics.map(r => `<span title="${G.RELICS[r].n}：${G.RELICS[r].d}">${G.RELICS[r].e}</span>`).join('');
     $('relics').onclick = () => st.relics.length && say(st.relics.map(r => G.RELICS[r].n + '：' + G.RELICS[r].d).join('；'));
   }
@@ -175,6 +176,14 @@
     try { const pic = GRPic.draw(st, kills, s); $('pic').src = pic.toDataURL('image/jpeg', .85); $('pic').alt = $('endTitle').textContent; if (window.PGBoard && PGBoard.pics) PGBoard.pics.gemrpg = () => pic } catch (e) {}
     if (window.PGBoard) PGBoard.submit('gemrpg', s, $('endBoard'));
   }
+  // 盤面吃掉剩下的高度（小螢幕也不用捲動就看到技能）
+  function fit() {
+    const g = $('game'), bd = $('board'); if (g.hidden) return; bd.style.width = '0px';
+    const cs = getComputedStyle(g), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), gap = parseFloat(cs.rowGap) || 8;
+    let used = pad; for (const c of g.children) if (c !== bd && c.offsetHeight) used += c.offsetHeight + gap;
+    const w = Math.max(160, Math.min(440, g.clientWidth - 24, g.clientHeight - used - 2)); bd.style.width = w + 'px'; bd.style.fontSize = Math.round(w / 7 * .55) + 'px';
+  }
+  addEventListener('resize', () => st && fit());
   function enter() { const f = $('eFace'); anim(f, st.en.boss ? 'bossIn' : 'enter', st.en.boss ? 900 : 450); if (st.en.boss) { J.tone(98, .5, 'sawtooth', .08, 0, 70); J.buzz([40, 60, 40]); J.shake($('game')) } }
   // 閒置 6 秒提示一步
   function clearHint() { clearTimeout(hintT); cells.forEach(c => c.classList.remove('hint')) }
