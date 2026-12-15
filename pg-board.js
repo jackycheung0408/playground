@@ -380,7 +380,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 1; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 2; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {

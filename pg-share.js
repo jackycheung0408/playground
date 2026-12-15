@@ -188,7 +188,7 @@
     css(); document.querySelectorAll('.pgs').forEach(d => d.remove());
     const back = document.activeElement, d = document.createElement('dialog'), h = document.createElement('h2'), close = () => d.close ? d.close() : d.remove();
     d.className = 'pgs'; h.textContent = title; h.id = 'pgs-h'; d.setAttribute('aria-labelledby', 'pgs-h'); d.append(h);
-    if (src) { const i = new Image(); i.alt = '分享圖預覽'; i.src = src; d.append(i) }
+    if (src) { const i = new Image(); i.alt = '分享圖預覽（手機可長按存圖或複製）'; i.src = src; d.append(i) }
     if (body) { const p = document.createElement('p'); p.textContent = body; d.append(p) }
     btns.forEach(([t, fn, hot]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (hot) b.className = 'hot'; b.onclick = () => fn(b, close); d.append(b) });
     // 遊戲常在 document 聽鍵盤和點擊：小窗裡的操作不要傳出去
@@ -197,8 +197,13 @@
     d.addEventListener('close', () => { d.remove(); if (src) URL.revokeObjectURL(src); if (back && back.focus) back.focus({ preventScroll: true }) });
     document.body.append(d); d.showModal ? d.showModal() : d.setAttribute('open', ''); return d;
   }
+  // 複製圖片：Chrome、Edge、Safari 都支援；Safari 要在點擊當下就把 Promise 交給剪貼簿
+  const canCopyPic = () => !!(root.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  async function copyPic(b) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(b) })]); return true } catch (e) { return false } }
   function dialog(o, all) {
-    const b = [['複製文字和連結', async t => { t.textContent = await copy(all) ? '已複製，去貼給朋友' : '複製失敗，請手動選取上面的文字' }, true]];
+    const b = [];
+    if (o.blob && canCopyPic()) b.push(['複製圖片', async t => { t.textContent = await copyPic(o.blob) ? '已複製圖片，去貼上（網址在圖上 QR）' : '這個瀏覽器不能複製圖片，請用下載' }, true]);
+    b.push(['複製文字和連結', async t => { t.textContent = await copy(all) ? '已複製，去貼給朋友' : '複製失敗，請手動選取上面的文字' }, !b.length]);
     if (o.blob) b.push(['下載圖片', t => { const a = document.createElement('a'), u = URL.createObjectURL(o.blob); a.href = u; a.download = o.file + '.png'; a.hidden = true; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); t.textContent = '已下載' }]);
     b.push(['關閉', (t, close) => close()]);
     box('分享', all, o.blob && URL.createObjectURL(o.blob), b);
