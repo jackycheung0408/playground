@@ -5,6 +5,7 @@
   const SAVE = 'cardtower.save', STATS = 'cardtower.stats';
   let r = null, sel = -1, tgt = -1, chSel = localStorage.getItem('cardtower.ch') || 'chef', busy = false;
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
+  const J = window.PGJuice || { sfx() {}, buzz() {}, pop() {}, shake() {}, muteButton: () => document.createElement('span') };
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -51,7 +52,7 @@
     const deck = el('button', 'pill', `🂠 ${r.deck.length}`); deck.onclick = () => deckView('牌組', r.deck); box.append(deck);
     const rel = el('div', 'rel');
     for (const id of r.relics) { const b = el('button', '', T.R[id].e); b.onclick = () => toast(`${T.R[id].e} ${T.R[id].n}：${T.R[id].d}`, 2600); rel.append(b) }
-    box.append(rel);
+    box.append(rel); box.append(J.muteButton());
   }
 
   /* ---------- 地圖 ---------- */
@@ -90,7 +91,7 @@
       const d = el('div', 'foe' + (e.hp <= 0 ? ' dead' : '') + (i === tgt && live.length > 1 ? ' tg' : '') + (T.E[e.id].boss || e.max > 100 ? ' big' : ''));
       d.dataset.i = i;
       const it = e.hp > 0 && T.intent(cb, e), ib = el('div', 'int');
-      if (it) { let h = ''; if (it.d) h += `<span class="a">⚔${it.d}${it.x > 1 ? '×' + it.x : ''}</span>`; if (it.b) h += '<span class="b">🛡</span>'; if (it.buf) h += '<span class="u">⬆</span>'; if (it.dbf || it.add) h += '<span class="w">⬇</span>'; ib.innerHTML = h || '…'; ib.onclick = ev => { ev.stopPropagation(); toast(intentText(it), 2400) } }
+      if (it) { let h = ''; if (it.d) h += `<span class="a">⚔${it.d}${it.x > 1 ? '×' + it.x : ''}</span>`; if (it.b) h += `<span class="b">🛡${it.b}</span>`; if (it.buf) h += '<span class="u">⬆</span>'; if (it.dbf || it.add) h += '<span class="w">⬇</span>'; ib.innerHTML = (h || '…') + `<span class="nmv">${esc(it.n)}</span>`; ib.onclick = ev => { ev.stopPropagation(); toast(intentText(it) + stText(e), 2800) } }
       d.append(ib, el('div', 'em', e.e), el('div', 'nm', esc(e.n) + (e.blk ? `<span class="blk">🛡${e.blk}</span>` : '')));
       const hb = el('div', 'hpb', `<i style="width:${100 * e.hp / e.max}%"></i><span>${e.hp}/${e.max}</span>`); d.append(hb, stChips(e));
       d.onclick = () => { if (busy) return; tgt = i; if (sel >= 0 && T.needsTarget(cb.hand[sel].id, cb.hand[sel].up)) doPlay(); else fight() };
@@ -99,6 +100,7 @@
     const me = $('#me'); me.replaceChildren();
     const info = el('div', 'info');
     info.append(el('div', '', `<b>${T.CH[r.ch].n}</b>${cb.pl.blk ? `<span class="blk">🛡${cb.pl.blk}</span>` : ''}${r.ch === 'boba' || cb.pearl ? ` <span class="pearl">⚫ 珍珠 ${cb.pearl}</span>` : ''}`));
+    const inc = incoming(cb); if (inc.tot) info.append(el('div', 'inc ' + (inc.hurt ? 'hurt' : 'safe'), inc.hurt ? `⚠ 敵人這回合打 ${inc.tot}，會吃 ${inc.hurt}` : `🛡 擋得住這回合的 ${inc.tot} 傷害`));
     info.append(el('div', 'hpb', `<i style="width:${100 * r.hp / r.maxHp}%"></i><span>${r.hp}/${r.maxHp}</span>`), stChips(cb.pl));
     const orb = el('div', 'orb', `${cb.en}/${T.maxEn(r)}`);
     me.append(el('div', 'em', T.CH[r.ch].e), info, orb);
@@ -109,6 +111,8 @@
     $('#hint').textContent = k ? (T.canPlay(cb, sel) ? (T.needsTarget(k.id, k.up) && live.length > 1 ? '點敵人出牌，或再點一次打紅框' : '再點一次出牌') : notWhy(cb, k)) : (cb.turn === 1 && r.cleared === 0 ? '點牌看說明，再點一次出牌' : '');
     $('#endBtn').disabled = busy;
   }
+  function incoming(cb) { let tot = 0; for (const e of T.alive(cb)) { const it = T.intent(cb, e); if (it && it.d) tot += it.d * it.x } return { tot, hurt: Math.max(0, tot - cb.pl.blk) } }
+  function stText(o) { const a = []; for (const k in o.st) if (o.st[k]) a.push(`${T.ST[k][0]}${o.st[k]}`); return a.length ? '\n狀態：' + a.join('、') : '' }
   function notWhy(cb, k) { const d = T.C[k.id]; if (d.t === 'junk') return '廢牌不能打出'; if (d.need && cb.pearl < d.need) return `珍珠不夠（要 ${d.need}）`; return '能量不夠' }
   function intentText(it) { const a = []; if (it.d) a.push(`攻擊 ${it.d}${it.x > 1 ? ' × ' + it.x : ''}`); if (it.b) a.push('加格擋'); if (it.buf) a.push('變強'); if (it.dbf) a.push('給你負面狀態'); if (it.add) a.push(`塞 ${it.add} 張焦渣`); return `「${it.n}」：${a.join('、')}` }
   function cardEl(k, cb, big) {
@@ -117,29 +121,41 @@
     c.innerHTML = `${co}<div class="cn">${esc(d.n)}${k.up ? '+' : ''}</div><div class="cd">${esc(T.desc(k.id, k.up))}</div><div class="ct">${{ atk: '攻擊', skl: '技能', pow: '能力', junk: '廢牌' }[d.t]}${d.r === 'r' ? '・稀有' : d.r === 'u' ? '・少見' : ''}</div>`;
     return c;
   }
-  function tapCard(i) { if (busy) return; if (sel === i) return doPlay(); sel = i; fight() }
+  function tapCard(i) { if (busy) return; if (sel === i) return doPlay(); sel = i; J.sfx('tap'); fight() }
   function snap() { const cb = r.cb; return { p: r.hp, pb: cb.pl.blk, e: cb.es.map(e => [e.hp, e.blk]) } }
   function floats(a) {
-    const cb = r.cb, b = snap();
+    const cb = r.cb; let hit = 0, kill = 0;
     const pop = (node, txt, col) => { if (!node) return; const rc = node.getBoundingClientRect(), f = el('div', 'fl'); f.textContent = txt; f.style.color = col; f.style.left = (rc.left + rc.width / 2 - 14) + 'px'; f.style.top = (rc.top + 10) + 'px'; document.body.append(f); setTimeout(() => f.remove(), 900) };
-    cb.es.forEach((e, i) => { const n = document.querySelector(`.foe[data-i="${i}"]`); const dh = a.e[i][0] - e.hp; if (dh > 0) { pop(n, '-' + dh, '#ff6a6a'); n && n.classList.add('shake') } else if (a.e[i][1] > e.blk && e.hp > 0 && dh === 0 && a.e[i][1] - e.blk > 0) pop(n, '🛡-' + (a.e[i][1] - e.blk), '#8fc8ff') });
-    if (a.p > r.hp) { pop($('#me'), '-' + (a.p - r.hp), '#ff6a6a'); $('#me').classList.add('shake') }
-    setTimeout(() => document.querySelectorAll('.shake').forEach(n => n.classList.remove('shake')), 260);
+    cb.es.forEach((e, i) => { const n = document.querySelector(`.foe[data-i="${i}"]`); const dh = a.e[i][0] - e.hp; if (dh > 0) { pop(n, '-' + dh, '#ff6a6a'); if (n) { n.classList.add('hit'); J.shake(n) } hit = 1; if (e.hp <= 0 && a.e[i][0] > 0) { kill = 1; n && n.classList.add('die') } } else if (a.e[i][1] > e.blk && e.hp > 0 && dh === 0 && a.e[i][1] - e.blk > 0) pop(n, '🛡-' + (a.e[i][1] - e.blk), '#8fc8ff') });
+    if (a.p > r.hp) { pop($('#me'), '-' + (a.p - r.hp), '#ff6a6a'); J.shake($('#me')); J.sfx('bad') }
+    else if (r.cb.pl.blk > a.pb) { pop($('#me'), '🛡+' + (r.cb.pl.blk - a.pb), '#8fc8ff'); J.tone && J.tone(440, .08, 'square', .06) }
+    if (kill) { J.sfx('good'); J.buzz([20, 30, 40]) } else if (hit) { J.tone && J.tone(180, .09, 'square', .1, 0, 90); J.buzz(18) }
+    setTimeout(() => document.querySelectorAll('.hit').forEach(n => n.classList.remove('hit')), 300);
   }
   function doPlay() {
     const cb = r.cb; if (sel < 0 || !T.canPlay(cb, sel)) { fight(); return }
-    const a = snap(); T.play(cb, sel, tgt); sel = -1;
-    fight(); floats(a); afterAction();
+    const a = snap(), src = document.querySelectorAll('#hand .card')[sel], k = cb.hand[sel], kind = T.C[k.id].t, ti = tgt;
+    const en0 = cb.en;
+    T.play(cb, sel, tgt); sel = -1;
+    fly(src, kind === 'atk' ? document.querySelector(`.foe[data-i="${ti}"]`) : $('#me'));
+    if (kind === 'pow') J.sfx('coin'); else if (kind !== 'atk') J.sfx('put');
+    fight(); floats(a); if (cb.en !== en0) J.pop($('.orb')); afterAction();
+  }
+  function fly(src, to) {
+    if (!src || !to) return; const a = src.getBoundingClientRect(), b = to.getBoundingClientRect(), c = src.cloneNode(true);
+    c.className += ' flycard'; c.style.left = a.left + 'px'; c.style.top = a.top + 'px'; c.style.width = a.width + 'px'; c.style.height = a.height + 'px'; c.style.margin = 0; document.body.append(c);
+    requestAnimationFrame(() => { c.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.4) rotate(12deg)`; c.style.opacity = '.2' });
+    setTimeout(() => c.remove(), 300);
   }
   function afterAction() {
     const cb = r.cb;
-    if (cb.lost) { T.lostCheck(r); setTimeout(over, 700); return }
-    if (cb.won || r.scene !== 'combat') { busy = true; setTimeout(() => { busy = false; save(); go() }, 650) }
+    if (cb.lost) { T.lostCheck(r); J.sfx('bad'); setTimeout(over, 700); return }
+    if (cb.won || r.scene !== 'combat') { busy = true; J.sfx('win'); setTimeout(() => { busy = false; save(); go() }, 650) }
   }
   $('#endBtn').onclick = () => {
     if (busy || !r || !r.cb) return; busy = true; sel = -1;
     const cb = r.cb, a = snap();
-    T.endTurn(cb);
+    J.sfx('tick'); T.endTurn(cb);
     fight(); floats(a); busy = false;
     if (cb.lost || cb.won || r.scene !== 'combat') afterAction();
   };
@@ -167,13 +183,13 @@
     if (r.scene === 'reward') {
       box.append(el('h2', '', R0.t === 'T' ? '🎁 寶箱' : R0.t === 'B' ? '👹 魔王倒下了！' : R0.t === 'E' ? '💀 菁英擊敗' : '⚔️ 勝利'));
       const col = el('div', 'col');
-      if (R0.gold) { if (!R0.taken.g) { T.takeGold(r); top(tp) } col.append(el('div', 'desc', `🪙 得到 ${R0.gold} 銅板`)) }
+      if (R0.gold) { if (!R0.taken.g) { T.takeGold(r); top(tp); J.sfx('coin') } col.append(el('div', 'desc', `🪙 得到 ${R0.gold} 銅板`)) }
       if (R0.relic) { const b = el('button', 'relic' + (R0.taken.r ? ' sold' : ''), `<b>${T.R[R0.relic].e}</b><span><strong>${T.R[R0.relic].n}</strong><br><small>${esc(T.R[R0.relic].d)}</small></span>`); b.onclick = () => { T.takeRelic(r); room() }; col.append(b) }
       box.append(col);
       if (R0.cards.length && !R0.taken.c) {
         box.append(el('div', 'desc', '挑一張加進牌組（也可以不拿）'));
         const row = el('div', 'row');
-        R0.cards.forEach((k, i) => { const c = cardEl(k, null, true); c.onclick = () => { T.takeCard(r, i); room() }; row.append(c) });
+        R0.cards.forEach((k, i) => { const c = cardEl(k, null, true); c.onclick = () => { T.takeCard(r, i); J.sfx('put'); room() }; row.append(c) });
         box.append(row);
       }
       done.textContent = R0.cards.length && !R0.taken.c ? '不拿牌，繼續' : '繼續';
@@ -182,18 +198,18 @@
       box.append(el('h2', '', '🔥 夜市休息區'), el('div', 'desc', '坐下來喘口氣，或是磨練一下手藝。'));
       const col = el('div', 'col');
       if (!R0.done) {
-        const h = T.restHeal(r), a = el('button', 'btn main', h ? `休息：回 ${h} 生命` : '休息（攤車不能回血）'); a.disabled = !h; a.onclick = () => { T.rest(r); room() };
-        const b = el('button', 'btn alt', '練功：升級一張牌'); b.onclick = () => deckView('挑一張升級', r.deck, k => { T.restUpgrade(r, k.u); room() }, k => !k.up && T.C[k.id].t !== 'junk');
+        const h = T.restHeal(r), a = el('button', 'btn main', h ? `休息：回 ${h} 生命` : '休息（攤車不能回血）'); a.disabled = !h; a.onclick = () => { T.rest(r); J.sfx('good'); room() };
+        const b = el('button', 'btn alt', '練功：升級一張牌'); b.onclick = () => deckView('挑一張升級', r.deck, k => { T.restUpgrade(r, k.u); J.sfx('good'); room() }, k => !k.up && T.C[k.id].t !== 'junk');
         col.append(a, b);
       } else { col.append(el('div', 'desc', R0.done === 'rest' ? '精神好多了。' : '手藝更上一層。')); col.append(done) }
       box.append(col);
     } else if (r.scene === 'shop') {
       box.append(el('h2', '', '🪙 雜貨攤'), el('div', 'desc', '老闆娘：「慢慢看，不買也沒關係啦。」'));
       const row = el('div', 'row');
-      R0.cards.forEach((k, i) => { const it = el('div', 'item' + (k.sold ? ' sold' : '')); const c = cardEl(k, null); c.onclick = () => { if (!T.buyCard(r, i)) return toast('銅板不夠'); room() }; it.append(c, el('div', 'price', `🪙${k.p}`)); row.append(it) });
+      R0.cards.forEach((k, i) => { const it = el('div', 'item' + (k.sold ? ' sold' : '')); const c = cardEl(k, null); c.onclick = () => { if (!T.buyCard(r, i)) { J.sfx('bad'); return toast('銅板不夠') } J.sfx('coin'); room() }; it.append(c, el('div', 'price', `🪙${k.p}`)); row.append(it) });
       box.append(row);
       const col = el('div', 'col');
-      R0.rel.forEach((x, i) => { const b = el('button', 'relic' + (x.sold ? ' sold' : ''), `<b>${T.R[x.id].e}</b><span><strong>${T.R[x.id].n}</strong> <span class="price">🪙${x.p}</span><br><small>${esc(T.R[x.id].d)}</small></span>`); b.onclick = () => { if (!T.buyRelic(r, i)) return toast('銅板不夠'); room() }; col.append(b) });
+      R0.rel.forEach((x, i) => { const b = el('button', 'relic' + (x.sold ? ' sold' : ''), `<b>${T.R[x.id].e}</b><span><strong>${T.R[x.id].n}</strong> <span class="price">🪙${x.p}</span><br><small>${esc(T.R[x.id].d)}</small></span>`); b.onclick = () => { if (!T.buyRelic(r, i)) { J.sfx('bad'); return toast('銅板不夠') } J.sfx('coin'); room() }; col.append(b) });
       const rm = el('button', 'btn' + (R0.rmDone ? ' sold' : ''), `丟掉一張牌 🪙${R0.rm}`); rm.onclick = () => { if (r.gold < R0.rm) return toast('銅板不夠'); deckView('挑一張丟掉', r.deck, k => { T.buyRemove(r, k.u); room() }) };
       col.append(rm, done); done.textContent = '離開'; box.append(col);
     } else if (r.scene === 'event') {
@@ -228,15 +244,17 @@
     }
     const fl = (r.act - 1) * 12 + Math.min(12, r.row + 1);
     box.append(el('h2', '', r.won ? '🏆 你征服了夜市！' : '💀 倒在夜市裡了'));
-    box.append(el('div', 'big-res', sc + ' 分'));
-    box.append(el('div', 'desc', `${T.CH[r.ch].n}｜爬到第 ${fl} 層｜打倒 ${r.kills} 隻（菁英 ${r.elites}、魔王 ${r.bosses}）<br>分數＝通過房間×10＋擊倒×3＋菁英×25＋魔王×100${r.won ? '＋破關 300＋剩餘生命' : ''}`));
+    const sb = el('div', 'scorebox'); sb.append(el('div', 'big-res', sc + ' 分'));
+    const a = el('button', 'btn main', '再爬一次'); a.onclick = () => { r = null; begin(false) }; sb.append(a); box.append(sb);
+    box.append(el('div', 'desc', `${T.CH[r.ch].n}｜爬到第 ${fl} 層｜打倒 ${r.kills} 隻（菁英 ${r.elites}、魔王 ${r.bosses}）<br><span class="mini">分數＝通過房間×10＋擊倒×3＋菁英×25＋魔王×100${r.won ? '＋破關 300＋剩餘生命' : ''}</span>`));
+    const fin = r; if (window.PGBoard && window.CTPic) PGBoard.pics.cardtower = () => CTPic.draw(T, fin, sc);
+    J.sfx(r.won ? 'win' : 'bad');
     const slot = el('div'); slot.id = 'pgSlot'; box.append(slot);
     if (window.PGBoard) try { if (r.daily) { if (r.daily === today()) PGBoard.submitDaily('cardtower', sc > 0 ? sc : null, slot) } else PGBoard.submit('cardtower', sc > 0 ? sc : null, slot) } catch (e) {}
     const col = el('div', 'col');
-    const a = el('button', 'btn main', '再爬一次'); a.onclick = () => { r = null; begin(false) };
     const d = el('button', 'btn', '看這局牌組'); const deck = r.deck; d.onclick = () => deckView('這局牌組', deck);
     const b = el('button', 'btn', '回標題'); b.onclick = title;
-    col.append(a, d, b); box.append(col);
+    col.append(d, b); box.append(col);
   }
 
   /* ---------- 說明 ---------- */
@@ -258,6 +276,8 @@
   if (/[?&]cover/.test(location.search)) {
     r = T.newRun('chef', 'cover7'); r.row = 4; r.col = 0;
     T.startFight(r, 'F', ['rat', 'snake']); r.cb.pl.st.str = 2; r.cb.es[1].st.burn = 4; r.cb.es[1].hp = 51; r.cb.es[0].hp = 9; r.cb.pl.blk = 5; r.relics.push('chili', 'lantern'); sel = 1; fight();
+  } else if (/[?&]end/.test(location.search)) { // 結算版面截圖用
+    r = T.newRun('boba', 'end7'); r.act = 2; r.row = 7; r.kills = 21; r.elites = 2; r.bosses = 1; r.cleared = 19; r.relics.push('lantern'); r.over = 1; over();
   } else title();
   window.__ct = () => r;
 })();

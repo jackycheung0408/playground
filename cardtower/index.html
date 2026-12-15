@@ -117,6 +117,32 @@ a.home{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;color:#e8c
 .big-res{font-size:44px;font-weight:900;color:var(--acc)}
 #pgSlot{width:100%;max-width:340px}
 .help{max-width:360px;text-align:left;line-height:1.6;font-size:14px;overflow:auto}
+/* 2026-12-15 優化：UI 尺寸、手感、意圖 */
+.btn{min-height:48px}.sm{min-height:44px;min-width:44px}
+a.home{font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 6px;left:4px;top:max(0px,env(safe-area-inset-top))}
+.chr small,.mini,.legend{font-size:13px}.mini{color:#e2c2cf}
+.top .rel button{min-width:32px;min-height:32px}
+.top .pgj-mute{margin-left:auto;min-width:40px;min-height:40px;font-size:16px;background:rgba(0,0,0,.3);border:0;box-shadow:none;border-radius:99px}
+.hint{font-size:13px}
+.piles{font-size:13px}.piles button.pl{min-height:40px}
+#endBtn{min-height:48px}
+.card .cd{font-size:11px}.card .ct{font-size:10px;opacity:.75}
+.int{font-size:15px;min-height:28px;padding:2px 9px;cursor:pointer}
+.int .nmv{font-size:11px;font-weight:700;color:#f0d8e0;margin-left:2px}
+.hpb{height:14px}.hpb span{font-size:11px;line-height:14px}
+.sts button{font-size:12px;min-height:20px}
+.inc{font-size:13px;font-weight:800;margin-top:2px}.inc.hurt{color:#ff8a7a}.inc.safe{color:var(--grn)}
+.foe.die{animation:die .5s ease-in forwards}
+@keyframes die{to{transform:translateY(16px) scale(.6) rotate(-12deg);opacity:.15}}
+.foe.hit .em{animation:hit .28s}
+@keyframes hit{30%{transform:scale(.85) rotate(6deg);filter:brightness(2) saturate(0)}}
+.flycard{position:fixed;z-index:35;pointer-events:none;transition:transform .26s cubic-bezier(.5,0,.8,.4),opacity .26s}
+.orb.pulse{animation:orb .3s}@keyframes orb{50%{transform:scale(1.18)}}
+.card.sel{transform:translateY(-12px) scale(1.08)}
+.hand{padding-top:12px}
+@media (max-width:340px){.top{gap:4px;padding-left:48px}.pill{padding:2px 6px;font-size:13px}}
+#room .scorebox{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:340px}
+@media (max-height:600px){#room h2{margin-top:14px;font-size:21px}.big-res{font-size:36px}.foe .em{font-size:42px}.foe.big .em{font-size:56px}.card{height:108px}.hand{min-height:118px}}
 </style>
 </head>
 <body>
@@ -152,6 +178,8 @@ a.home{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;color:#e8c
 
 <section id="room" class="scr" hidden></section>
 
+<script src="../pg-juice.js"></script>
+<script src="pic.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

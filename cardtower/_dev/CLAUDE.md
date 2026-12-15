@@ -11,6 +11,8 @@
   - 地圖 `genMap`：每幕 11 排（第 1 排全戰鬥、第 6 排寶箱、第 11 排休息）＋魔王，連線不交叉。
   - 分數 `score`：通過房間×10＋擊倒×3＋菁英×25＋魔王×100＋（破關 300＋剩餘生命）。
 - `app.js`：畫面。存檔 `cardtower.save`（整個 run JSON；戰鬥只存「進房那刻」，中途離開＝該場從頭打），戰績 `cardtower.stats`，角色選擇 `cardtower.ch`。`?cover` 開封面用的戰鬥畫面。
+- `pic.js`：結算成品圖（角色、層數進度條、遺物、最終牌組），結算時設 `PGBoard.pics.cardtower`。
+- 手感接 `../pg-juice.js`（2026-12-15）：出牌卡片飛向目標、受擊閃白晃動、擊倒倒下動畫、音效震動，頂列有靜音鈕。敵人意圖顯示招式名與格擋數，主角欄顯示「敵人這回合打 X，會吃 Y」。`?end` 開結算版面（截圖用）。
 - 圖示：`python3 cardtower/_dev/tools/make-icons.py`。封面：無頭 Chrome 開 `index.html?cover`（放 375 寬 iframe）截圖裁 360×360。
 - `sw.js` 改了快取清單才把 `C` 加 1。
 - 測試：`node cardtower/_dev/test.mjs`（卡數、說明、傷害公式、地圖連通、確定性、兩角色各 60 局貪心機器人整局跑完）。
