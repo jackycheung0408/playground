@@ -23,7 +23,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.45 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 [hidden]{display:none!important}
-.btn{display:block;width:100%;padding:14px;border-radius:16px;background:rgba(255,255,255,.14);font-weight:700;font-size:17px}
+.btn{display:block;width:100%;min-height:48px;padding:14px;border-radius:16px;background:rgba(255,255,255,.14);font-weight:700;font-size:17px}
 .btn.main{background:linear-gradient(180deg,#ffe28a,#f0b020);color:#5a1800;font-weight:900;box-shadow:0 4px 0 #a86a00}
 .btn.main:active{transform:translateY(2px);box-shadow:0 2px 0 #a86a00}
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,#b5222a,#6a0c10 75%);z-index:5}
@@ -32,9 +32,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 .panel .menu{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
 .rule{font-size:14px;color:#ffe9de;max-width:320px;text-align:left;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px}
 .big{font-size:44px;font-weight:900;color:var(--gold)}
-.mute{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:6;font-size:22px}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#ffd9c9;font-size:14px;text-decoration:none;z-index:6}
+.mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:6px;z-index:6;font-size:22px;min-width:44px;min-height:44px}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#ffd9c9;font-size:14px;text-decoration:none;z-index:6}
 #game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
+@media (max-height:600px){.panel{gap:6px;padding:16px}.panel h1{font-size:34px}.big{font-size:38px}.rule{font-size:14px;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#ff
   <div class="sub">60 秒到！你搶到</div>
   <div class="big" id="oMoney">$0</div>
   <div class="sub" id="oSub"></div>
-  <img id="oPic" alt="今年紅包戰績" hidden style="width:min(62vw,230px);border-radius:12px;box-shadow:0 6px 18px #0006">
+  <img id="oPic" alt="今年紅包戰績" hidden style="height:min(26vh,230px);width:auto;border-radius:12px;box-shadow:0 6px 18px #0006">
   <div class="menu"><button class="btn main" id="again">再搶一次</button><a class="btn" href="../" style="text-decoration:none;color:#fff">回 Playground</a></div>
 </div>
 <script src="../pg-juice.js"></script>
