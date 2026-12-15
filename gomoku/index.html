@@ -30,28 +30,29 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#e8
 #title h1{margin:0;font-size:38px;letter-spacing:6px;color:var(--acc)}
 #title p{margin:0;color:#e8d6b8;font-size:14px}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-.lab{font-size:12px;color:#c8b89a;text-align:left;margin-top:4px}
+.lab{font-size:14px;color:#c8b89a;text-align:left;margin-top:4px}
 .row{display:flex;gap:7px}.row>*{flex:1}
-.op{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
+.op{padding:10px 4px;min-height:46px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
 .op.on{background:var(--acc);color:#3a2a10}
-.small{font-size:12px;color:#c8b89a}
-#hud{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding-left:96px;min-height:26px;gap:6px}
+.small{font-size:14px;color:#c8b89a}
+#hud{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding-left:120px;min-height:26px;gap:6px}
 #msg{width:100%;max-width:480px;min-height:40px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 11px;font-size:14px;color:#f3e6cc}
 #msg b{color:var(--acc)}
 canvas{width:min(100%,480px,calc(100dvh - 230px));aspect-ratio:1;touch-action:none;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 #bar{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-#bar .btn{padding:11px 2px;font-size:15px}
+#bar .btn{padding:11px 2px;font-size:15px;min-height:46px}
 .st{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:4px}
 .st.b{background:radial-gradient(circle at 35% 30%,#666,#000)}.st.w{background:radial-gradient(circle at 35% 30%,#fff,#cfc8b8)}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
 #ov .card{background:#fff8ea;color:var(--ink);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
 #ov h2{margin:0;font-size:24px}
 #ov .btn{background:#eadcc0}#ov .btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a)}
+.key{color:#b0301e;font-weight:800}
 .think{display:inline-block;animation:bl 1s infinite}@keyframes bl{50%{opacity:.3}}
 </style>
 </head>
 <body>
-<a class="home" href="../">← Playground</a>
+<a class="home" href="../">← 回 Playground</a>
 
 <div id="title" class="scr">
   <h1>五子棋</h1>
@@ -91,6 +92,7 @@ canvas{width:min(100%,480px,calc(100dvh - 230px));aspect-ratio:1;touch-action:no
 
 <script src="core.js"></script>
 <script src="app.js"></script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>

@@ -35,7 +35,7 @@
   const cname = c => c == 1 ? '<span class="st b"></span>黑' : '<span class="st w"></span>白';
   function rebuild() { board = new Int8Array(225); S.moves.forEach((p, i) => board[p] = i % 2 ? 2 : 1) }
   function start(st) {
-    S = st; rebuild(); pend = -1; killWorker();
+    S = st; rebuild(); pend = -1; keyP = -1; drop = null; killWorker();
     $('#title').hidden = true; $('#game').hidden = false; $('#ov').hidden = true;
     resize(); update();
     if (!S.over) maybeAI();
@@ -68,13 +68,13 @@
   function place(p) {
     if (S.over || board[p]) return false;
     const c = turn();
-    if (S.renju && c == 1) { const k = G.forbidKind(board, p); if (k) { $('#msg').innerHTML = '這裡是<b>禁手（' + k + '）</b>，黑方不能下'; buzz(30); return false } }
+    if (S.renju && c == 1) { const k = G.forbidKind(board, p); if (k) { $('#msg').innerHTML = '這裡是<b>禁手（' + k + '）</b>，黑方不能下'; J('sfx', 'bad'); J('shake', $('#msg')); return false } }
     S.moves.push(p); board[p] = c; pend = -1;
     const line = G.winLine(board, p, S.renju);
     if (line) S.over = { w: c, line };
     else if (S.moves.length >= 225) S.over = { w: 0, line: [] };
-    buzz(8); persist(); update();
-    if (S.over) setTimeout(finish, 450); else maybeAI();
+    drop = { p, t: performance.now() }; clack(c, isAI(c)); persist(); update(); kick();
+    if (S.over) { winT = performance.now() + 200; setTimeout(winSfx, 250); setTimeout(finish, 450 + 5 * 110) } else maybeAI();
     return true;
   }
   function maybeAI() {
@@ -96,7 +96,7 @@
   function killWorker() { reqId++; busy = false; if (worker) { worker.terminate(); worker = null } }
   function undo() {
     if (!S.moves.length) return;
-    killWorker(); S.undo = true; S.over = null; pend = -1;
+    killWorker(); S.undo = true; S.over = null; pend = -1; keyP = -1; drop = null; J('sfx', 'tap');
     if (S.mode == 'ai') { do S.moves.pop(); while (S.moves.length && isAI(turn())); }
     else S.moves.pop();
     rebuild(); persist(); update(); maybeAI();
@@ -116,8 +116,10 @@
       if (S.lv == 2 && won && S.undo) h += '<p class="small">這盤用過悔棋，不列入排行榜。</p>';
       if (S.lv < 2 && won) h += '<p class="small">打贏「困難」才能上排行榜。</p>';
     }
+    const km = keyMove(S.moves, o.w, S.renju); keyP = km ? S.moves[km.i] : -1;
+    if (km) h += '<p class="small">關鍵一手：<span class="key">第 ' + (km.i + 1) + ' 手</span>（' + (km.i % 2 ? '⚪' : '⚫') + km.why + '），按「看棋盤」有標記</p>';
     $('#card').innerHTML = '<h2>' + title + '</h2>' + h + '<div id="pgSlot"></div><button class="btn main" id="oAgain">再來一盤</button><button class="btn" id="oLook">看棋盤</button><button class="btn" id="oMenu">回選單</button>';
-    $('#ov').hidden = false;
+    $('#ov').hidden = false; J('pop', $('#card').firstChild);
     if (S.mode == 'ai' && S.lv == 2 && window.PGBoard) try {
       const ok = o.w == S.side && !S.undo && humanStones >= 5 && humanStones <= 113;
       PGBoard.submit('gomoku', ok ? humanStones : null, $('#pgSlot'));
@@ -131,7 +133,29 @@
   $('#bMenu').onclick = () => { if (S && S.over && $('#ov').hidden) { finish(); return } toMenu() };
   $('#bNum').onclick = () => { cfg.nums ^= 1; save('gomoku.cfg', cfg); update() };
   $('#bTap').onclick = () => { cfg.tap2 ^= 1; pend = -1; save('gomoku.cfg', cfg); update() };
-  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (e) { } };
+  const J = (f, ...a) => { try { window.PGJuice && PGJuice[f](...a) } catch (e) { } };
+  // 落子「喀」：短促低頻＋高頻敲擊；電腦的子聲音稍低、不震動
+  function clack(c, ai) {
+    const f = ai ? 0.85 : 1;
+    J('tone', 1900 * f, .025, 'square', .05); J('tone', 300 * f, .07, 'triangle', .16, 0, 160 * f);
+    if (!ai) J('buzz', 12);
+  }
+  function winSfx() {
+    const o = S && S.over; if (!o) return;
+    if (!o.w) J('sfx', 'tick'); else if (S.mode == 'pvp' || o.w == S.side) J('sfx', 'win'); else J('sfx', 'bad');
+  }
+  // 關鍵一手：贏方第一次下出「對方擋不完」（兩個以上成五點）的那手；沒有就找輸方漏擋的那手
+  function keyMove(moves, w, renju) {
+    if (!w) return null;
+    const b = new Int8Array(225);
+    const wins = c => { let n = 0; for (let q = 0; q < 225; q++) if (!b[q]) { b[q] = c; if (G.winLine(b, q, renju)) n++; b[q] = 0; if (n > 1) break } return n };
+    for (let i = 0; i < moves.length; i++) {
+      const c = i % 2 ? 2 : 1; b[moves[i]] = c;
+      if (c == w && i < moves.length - 1 && wins(w) >= 2) return { i, why: '下出兩個成五點，對方擋不完' };
+      if (c != w && i < moves.length - 1 && wins(w) >= 1) return { i, why: '這手沒擋到對方的四' };
+    }
+    return null;
+  }
 
   // ===== 畫棋盤 =====
   const cv = $('#cv'), cx = cv.getContext('2d'); let W = 0, cell = 0, m0 = 0;
@@ -142,7 +166,9 @@
   }
   window.addEventListener('resize', () => { if (S) resize() });
   const XY = p => [m0 + (p % N) * cell, m0 + ((p / N) | 0) * cell];
-  let woodPat = null;
+  let drop = null, winT = 0, keyP = -1, raf = 0;
+  // 動畫期間才跑 rAF（落子彈一下、光圈、連五亮起）
+  function kick() { if (raf) return; const f = () => { draw(); const t = performance.now(); if ((drop && t - drop.t < 600) || (S && S.over && t < winT + 1000)) raf = requestAnimationFrame(f); else { raf = 0; draw() } }; raf = requestAnimationFrame(f) }
   function wood() {
     const g = cx.createLinearGradient(0, 0, W, W); g.addColorStop(0, '#e6c07a'); g.addColorStop(.5, '#d9ac5e'); g.addColorStop(1, '#c99a4c');
     cx.fillStyle = g; cx.fillRect(0, 0, W, W);
@@ -153,8 +179,8 @@
       for (let x = 0; x <= W; x += 6) cx.lineTo(x, y0 + Math.sin(x * f + i) * a + x * .08); cx.stroke() }
     cx.globalAlpha = 1;
   }
-  function stone(x, y, c, a) {
-    const r = cell * .46; cx.globalAlpha = a || 1;
+  function stone(x, y, c, a, sc) {
+    const r = cell * .46 * (sc || 1); cx.globalAlpha = a || 1;
     cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.arc(x + r * .12, y + r * .16, r, 0, 7); cx.fill();
     const g = cx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
     if (c == 1) { g.addColorStop(0, '#6a6a6a'); g.addColorStop(.45, '#1c1c1c'); g.addColorStop(1, '#000') }
@@ -168,17 +194,26 @@
     for (let i = 0; i < N; i++) { const v = m0 + i * cell; cx.beginPath(); cx.moveTo(m0, v); cx.lineTo(m0 + 14 * cell, v); cx.moveTo(v, m0); cx.lineTo(v, m0 + 14 * cell); cx.stroke() }
     cx.lineWidth = 2; cx.strokeRect(m0, m0, 14 * cell, 14 * cell);
     cx.fillStyle = '#4a3212'; for (const [a, b] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { cx.beginPath(); cx.arc(m0 + a * cell, m0 + b * cell, cell * .12, 0, 7); cx.fill() }
-    S.moves.forEach((p, i) => { const [x, y] = XY(p); stone(x, y, i % 2 ? 2 : 1) });
+    const now = performance.now();
+    S.moves.forEach((p, i) => { const [x, y] = XY(p); let sc = 1;
+      if (drop && drop.p == p) { const k = Math.min(1, (now - drop.t) / 160); sc = k < 1 ? 1.25 - .25 * k * k : 1 }
+      stone(x, y, i % 2 ? 2 : 1, 1, sc) });
     if (cfg.nums) { cx.font = '700 ' + Math.round(cell * .42) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
       S.moves.forEach((p, i) => { const [x, y] = XY(p); cx.fillStyle = i % 2 ? '#222' : '#eee'; cx.fillText(i + 1, x, y + 1) }) }
     for (const p of forb) { const [x, y] = XY(p), k = cell * .2; cx.strokeStyle = '#d0261a'; cx.lineWidth = 2.2; cx.beginPath(); cx.moveTo(x - k, y - k); cx.lineTo(x + k, y + k); cx.moveTo(x + k, y - k); cx.lineTo(x - k, y + k); cx.stroke() }
     const last = S.moves[S.moves.length - 1];
-    if (last != null && !cfg.nums) { const [x, y] = XY(last); cx.fillStyle = '#e8322a'; cx.beginPath(); cx.arc(x, y, cell * .14, 0, 7); cx.fill() }
+    if (last != null && !cfg.nums) { const [x, y] = XY(last); cx.fillStyle = '#e8322a'; cx.beginPath(); cx.arc(x, y, cell * .14, 0, 7); cx.fill();
+      if (drop && drop.p == last && now - drop.t < 600) { const k = (now - drop.t) / 600; cx.globalAlpha = 1 - k; cx.strokeStyle = '#ffcf5a'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, cell * (.5 + .5 * k), 0, 7); cx.stroke(); cx.globalAlpha = 1 } }
     else if (last != null) { const [x, y] = XY(last); cx.strokeStyle = '#e8322a'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, cell * .48, 0, 7); cx.stroke() }
     if (S.over && S.over.line && S.over.line.length) {
       const ps = S.over.line.map(XY).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      // 連五逐顆亮起
+      ps.forEach((q, j) => { const k = Math.max(0, Math.min(1, (now - winT - j * 110) / 220)); if (!k) return;
+        cx.globalAlpha = k; cx.strokeStyle = '#ffcf5a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(q[0], q[1], cell * (.62 - .12 * k), 0, 7); cx.stroke(); cx.globalAlpha = 1 });
+      if (now < winT + ps.length * 110 + 220) return; // 全亮後才拉線
       cx.strokeStyle = 'rgba(255,60,40,.85)'; cx.lineWidth = cell * .14; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(...ps[0]); cx.lineTo(...ps[ps.length - 1]); cx.stroke(); cx.lineCap = 'butt';
     }
+    if (keyP >= 0 && S.over) { const [x, y] = XY(keyP), k = cell * .62; cx.strokeStyle = '#2f7de0'; cx.lineWidth = 2.5; cx.setLineDash([4, 3]); cx.strokeRect(x - k, y - k, 2 * k, 2 * k); cx.setLineDash([]) }
     if (pend >= 0 && !board[pend]) { const [x, y] = XY(pend); stone(x, y, turn(), .55);
       cx.strokeStyle = '#ffcf5a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x - cell * .7, y); cx.lineTo(x + cell * .7, y); cx.moveTo(x, y - cell * .7); cx.lineTo(x, y + cell * .7); cx.stroke() }
   }
@@ -188,7 +223,7 @@
     const gx = Math.round((x - m0) / cell), gy = Math.round((y - m0) / cell);
     if (gx < 0 || gy < 0 || gx >= N || gy >= N) return;
     const p = gy * N + gx; if (board[p]) return;
-    if (cfg.tap2 && pend != p) { pend = p; draw(); return }
+    if (cfg.tap2 && pend != p) { pend = p; J('sfx', 'tick'); draw(); return }
     place(p);
   });
   window.__gomoku = { get S() { return S }, place, undo, board: () => board };
