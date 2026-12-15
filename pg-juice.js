@@ -29,14 +29,15 @@
       g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(c.destination); o.start(s); o.stop(s + d + .02) } catch (e) {}
   }
   const buzz = p => { if (!muted) try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
+  const T3 = [20, 40, 20, 40, 20]; // 失敗、過關：連震三下（iPhone 是三聲「喀」，比較有感）
   const S = {
     tap: () => { tone(660, .05, 'triangle', .1); buzz(8) },
     put: () => { tone(523, .07); tone(784, .09, 'triangle', .12, .06); buzz(15) },
     good: () => { tone(660, .08); tone(990, .12, 'triangle', .13, .07); buzz(20) },
     coin: () => { tone(988, .06, 'square', .06); tone(1319, .14, 'square', .06, .06); buzz(12) },
     tick: () => tone(1200, .03, 'square', .04),
-    bad: () => { tone(220, .2, 'sawtooth', .07, 0, 110); buzz([30, 40, 30]) },
-    win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .13, i * .1)); buzz([20, 60, 40]) }
+    bad: () => { tone(220, .2, 'sawtooth', .07, 0, 110); buzz(T3) },
+    win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .13, i * .1)); buzz(T3) }
   };
   function anim(el, frames, ms) { try { el && el.animate && el.animate(frames, { duration: ms, easing: 'cubic-bezier(.3,1.5,.5,1)' }) } catch (e) {} }
   const J = {

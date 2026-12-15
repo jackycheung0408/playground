@@ -5,11 +5,13 @@
 <label class="big">1. 直接撥這個開關 <input type="checkbox" switch style="transform:scale(1.4)"></label>
 <button id="b2">2. 藏起來的開關（隱藏）</button>
 <button id="b3">3. 藏起來的開關（畫面外）</button>
+<button id="b5">5. 連震三下（過關／失敗用的）</button>
 <button id="b4">4. 遊戲用的震動（pg-juice）</button>
 <script>
 const v=navigator.vibrate;document.getElementById('info').textContent=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||['','不是 iPhone'])[1].replace(/_/g,'.')+'｜原生 vibrate：'+(typeof v==='function'?'有':'沒有');
 function hidden(style){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText=style;const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);document.body.append(l);l.click();setTimeout(()=>l.remove(),500)}
 b2.onclick=()=>hidden('display:none');
 b3.onclick=()=>hidden('position:fixed;left:-200px;top:0;opacity:.01');
+b5.onclick=()=>{if(window.PGJuice)PGJuice.sfx('win');else alert('pg-juice 沒載入')};
 b4.onclick=()=>{if(window.PGJuice){PGJuice.buzz(20)}else alert('pg-juice 沒載入')};
-</script><script src="pg-juice.js?v=2"></script></body></html>
+</script><script src="pg-juice.js?v=3"></script></body></html>
