@@ -379,7 +379,9 @@
     flash(b, await copy(info.text + '\n' + info.url) ? '已複製，去貼給朋友' : '複製失敗');
   }
   /** 成績圖 1080×1080：封面＋成績＋網址 */
+  const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（按鈕改叫「曬成品圖」並放前面）
   async function picture(info, id) {
+    if (pics[id]) { const o = pics[id](); return new Promise(r => o.toBlob(r, 'image/png')) }
     const W = 1080, c = el('canvas'); c.width = c.height = W; const x = c.getContext('2d'), F = 'system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
     const fit = (t, size, w) => { do { x.font = `800 ${size}px ${F}`; size -= 4 } while (x.measureText(t).width > w && size > 24) };
     x.fillStyle = '#14121f'; x.fillRect(0, 0, W, W); x.textAlign = 'center';
@@ -399,10 +401,10 @@
     const a = el('a'); a.href = URL.createObjectURL(blob); a.download = id + '.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); flash(b, '已存圖');
   }
   function shareEl(game, score) {
-    const info = shareInfo(game, score), id = conf(game).base || game, row = el('div', 'pgb-row pgb-share'), s = el('button', 'pgb-btn pgb-l', '分享成績'), p = el('button', 'pgb-btn pgb-l', '成績圖');
+    const info = shareInfo(game, score), id = conf(game).base || game, row = el('div', 'pgb-row pgb-share'), s = el('button', 'pgb-btn pgb-l', '分享成績'), p = el('button', 'pgb-btn pgb-l', pics[id] ? '曬成品圖' : '成績圖');
     s.type = p.type = 'button'; s.onclick = () => { count('share-' + id); share(info, s) };
     let busy = false; p.onclick = async () => { if (busy) return; busy = true; count('sharepic-' + id); try { await sharePic(info, id, picture(info, id), p) } catch (e) { flash(p, '做不出圖') } finally { busy = false } };
-    row.append(s, p); return row;
+    if (pics[id]) row.append(p, s); else row.append(s, p); return row;
   }
   /* ---------- 換一款玩 ---------- */
   // 好上手、一局短的優先；已經玩過的往後排。名字用 GAMES 的 n，封面 covers/<id>.webp（測試會擋漏檔）
@@ -485,5 +487,5 @@
   }
 
   const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
-  root.PGBoard = { submit, submitDaily, shareRow, shareInfo, picks, PICKS, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
+  root.PGBoard = { pics, submit, submitDaily, shareRow, shareInfo, picks, PICKS, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);

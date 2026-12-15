@@ -53,6 +53,21 @@
     const total = Math.max(0, height + shape + tops + milk - b.falls * 40);
     return { height, shape, tops, milk, fall: b.falls * 40, total, cm: (s.H * .5).toFixed(1) };
   }
-  const SI = { N, REPOSE, ICE_SEC, TOP_SEC, TOPS, newBowl, drop, relax, stats, collapse, addTop, pourMilk, score };
+  // 成品圖的名字、星星、奧客評論（同一碗永遠同一句）
+  function verdict(b) {
+    const s = stats(b), n = b.tops.length, kinds = new Set(b.tops.map(t => t.kind)), o = Math.abs(s.off), milk = b.milk.some(Boolean);
+    const V = b.falls >= 3 ? ['土石流冰', 1, '我點的是冰，不是災難現場', '桌上的比碗裡的多', '老闆說這是擺盤']
+      : s.H < 8 ? ['試吃冰', 1, '請問這是試吃嗎', '碗很乾淨，因為沒什麼冰']
+      : o > .1 ? ['比薩斜塔冰', 2, '我用手扶著吃完的', '請坐對面的人小心', '歪著頭看就正了']
+      : b.falls ? ['災後重建冰', 2, '看得出來有努力過', '聽到「啊」一聲，然後冰就來了']
+      : !n && !milk ? ['什麼都沒有冰', 2, '我付錢吃結凍的水', '配料是要自己帶嗎']
+      : s.H >= 44 ? ['玉山冰', 5, '吃到一半需要氧氣瓶', '對面坐誰我看不到']
+      : n >= 8 && kinds.size === 1 ? [TOPS[b.tops[0].kind] + '開會冰', 3, '老闆是不是手滑', '冰呢？我看不到冰']
+      : n >= 14 ? ['配料超載冰', 4, '老闆不想賺錢了', '料多到我忘記在吃冰']
+      : !n ? ['只有煉乳冰', 3, '很甜，也很空虛', '配料是不是還在路上']
+      : ['阿嬤認證冰', 4, '阿嬤說可以出師了', '太正常了，沒什麼好客訴的'];
+    const q = V.slice(2); return { name: V[0], star: V[1], say: q[(s.mass + b.lost + n) % q.length] };
+  }
+  const SI = { verdict, N, REPOSE, ICE_SEC, TOP_SEC, TOPS, newBowl, drop, relax, stats, collapse, addTop, pourMilk, score };
   if (typeof module !== 'undefined') module.exports = SI; else root.SI = SI;
 })(this);

@@ -4,6 +4,7 @@
 ## 檔案
 - `core.js`：純邏輯——60 欄沙堆（坡度 ≤2 會滑、碗外掉地）、`stats` 算重心與搖晃度 risk（越高越不能歪、>48 格太高）、`collapse`、配料／煉乳、`score`。
 - `app.js`：canvas、左右滑移動刨冰機、40 秒堆冰＋15 秒配料、結算。測試鉤 `window.__si`。
+- `pic.js`：成品圖（1080×1350，結算直接顯示、「曬成品圖」按鈕分享）。歪斜、散冰、表情都由碗的資料算；名字和奧客評論在 `core.js` 的 `verdict`。掛在 `PGBoard.pics.shaveice`，別款要做成品圖照這個接。
 - `sw.js` 改了快取清單才把 `C` 加 1。圖示：`python3 shaveice/_dev/tools/make-icons.py`。
 - 測試：`node shaveice/_dev/test.mjs`。
 

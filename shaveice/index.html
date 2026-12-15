@@ -33,6 +33,7 @@ a.home{pointer-events:auto;color:#123;text-decoration:none}
 .card p{margin:6px 0;font-size:14px;color:#456}
 .big{display:block;width:100%;margin-top:12px;padding:13px;border-radius:16px;background:#ff6b6b;color:#fff;font-weight:900;font-size:18px;box-shadow:0 4px 0 #c33}
 table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right;font-weight:800}
+#pic{display:block;height:min(37dvh,400px);max-width:100%;object-fit:contain;margin:0 auto 6px;border-radius:14px;-webkit-touch-callout:default}
 .tot{font-size:30px;font-weight:900;color:#e2453c}
 </style>
 </head>
@@ -52,13 +53,14 @@ table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right;font
  <button class="big" id="go">開刨！</button>
 </div></div>
 <div class="ov" id="end" hidden><div class="card" id="endcard">
- <h1>完成一碗</h1>
- <table id="tb"></table>
+ <img id="pic" alt="你的剉冰成品圖">
  <div class="tot" id="tot"></div>
  <p id="nb"></p>
  <button class="big" id="again">再刨一碗</button>
+ <table id="tb"></table>
 </div></div>
 <script src="core.js"></script>
+<script src="pic.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>

@@ -19,8 +19,10 @@
     $('tot').textContent = s.total + ' 分';
     $('nb').textContent = s.total > best ? '🎉 新紀錄！' : '最佳 ' + best + ' 分';
     if (s.total > best) localStorage['si.best'] = s.total;
-    $('end').hidden = false;
-    if (window.PGBoard) PGBoard.submit('shaveice', s.total, $('nb'));
+    const pic = SIPic.draw(b), v = SI.verdict(b); $('pic').src = pic.toDataURL('image/jpeg', .85); $('pic').alt = `${v.name}：${v.say}`;
+    $('end').hidden = false; $('endcard').scrollTop = 0;
+    if (window.PGBoard && PGBoard.pics) PGBoard.pics.shaveice = () => pic;   // 「曬成品圖」按鈕用這張
+    if (window.PGBoard) PGBoard.submit('shaveice', s.total, $('again'));
   }
   // 操作
   let down = false;
