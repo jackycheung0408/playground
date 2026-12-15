@@ -132,8 +132,8 @@
     const ranked = win && n === 2 && lv === 'hard' && !undoUsed, mv = g.moves[0];
     if (ranked) { const b = LS.get('best', 0); if (!b || mv < b) LS.set('best', mv) }
     const c = $('#card');
-    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div>你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + `<img id="pic" alt="終局棋盤" style="width:100%;border-radius:12px">` + '<div id="pgSlot"></div>';
-    for (const [t, f, main] of [['再一局', () => { LS.set('save', null); start(null) }, 1], ['回選單', title]]) { const b = document.createElement('button'); b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.onclick = f; c.appendChild(b) }
+    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div class="big">你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + `<img id="pic" alt="終局棋盤" style="width:100%;border-radius:12px">` + '<div id="pgSlot"></div>';
+    for (const [t, f, main] of [['再一局', () => { LS.set('save', null); start(null) }, 1], ['回選單', title]]) { const b = document.createElement('button'); b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.onclick = f; c.insertBefore(b, $('#pgSlot')) }
     const pic = makePic(win, mv); $('#pic').src = pic.toDataURL('image/jpeg', .85); if (window.PGBoard && PGBoard.pics) PGBoard.pics.tiaoqi = () => pic;
     $('#ov').hidden = false;
     if (!(n === 2 && lv === 'hard' && ranked) && window.PGBoard) try { PGBoard.shareRow('tiaoqi', mv, $('#pgSlot')) } catch (e) { }
