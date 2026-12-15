@@ -190,6 +190,13 @@
     const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=4'; s.defer = true;
     document.head.appendChild(s);
   })();
+  // 離線用（pwa.js）：把共用檔和這一頁存起來，沒網路也能玩
+  (function loadPwa() {
+    if (typeof document === 'undefined' || document.getElementById('pgpwa')) return;
+    const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));
+    const s = document.createElement('script'); s.id = 'pgpwa'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pwa.js'; s.defer = true;
+    document.head.appendChild(s);
+  })();
   async function tok() {
     try {
       if (!root.PG && typeof document !== 'undefined' && document.getElementById('pgjs')) for (let i = 0; i < 20 && !root.PG; i++) await new Promise(r => setTimeout(r, 50));   // pg.js 剛插入，最多等 1 秒
@@ -384,7 +391,7 @@
     markPlay(id);
     if (g.base) out.push(el('div', 'pgb-tip', '明天有新的一題，記得回來'));
     const row = el('div', 'pgb-next'); row.append(el('span', '', '換一款玩'));
-    picks(id).forEach(x => {
+    if (!(root.navigator && navigator.onLine === false)) picks(id).forEach(x => {   // 沒網路：只留「全部」，首頁會標出哪些能玩
       const a = el('a'), im = el('img'); a.href = base + x + '/'; a.title = GAMES[x].n; a.setAttribute('aria-label', '玩' + GAMES[x].n);
       im.src = base + 'covers/' + x + '.webp'; im.alt = ''; a.onclick = () => count('next-' + x); a.append(im); row.append(a);
     });

@@ -69,6 +69,8 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
 .badge{position:absolute;z-index:1;top:8px;right:8px;font-size:11px;line-height:1;padding:3px 5px;background:var(--c);color:var(--panel)}
 .badge.day{right:auto;left:8px}
 .game[hidden]{display:none}
+.game.off{opacity:.4;order:1}
+.offbar{margin:0;padding:8px 12px;border:2px solid var(--line);background:var(--panel);font-size:14px}.offbar[hidden]{display:none}
 .screen{aspect-ratio:1;background:var(--c);display:grid;place-items:center;font-family:var(--pixel);font-size:44px;line-height:1;color:var(--panel);position:relative;overflow:hidden}
 .game h2{margin:8px 0 0;font-size:16.5px;line-height:1.3;font-weight:400}
 .game p{margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
@@ -112,6 +114,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
   </header>
 
   <nav class="filters" id="filters" aria-label="分類"></nav>
+  <p class="offbar" id="offbar" role="status" hidden>現在沒有網路。亮著的遊戲可以玩，暗掉的要連網打開一次。</p>
   <main class="grid" id="grid">
   </main>
 
@@ -174,7 +177,7 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
   const mg=document.getElementById('mGame');[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).forEach(g=>mg.add(new Option(g.name,g.id)));
   const cats=['全部',...(list.some(g=>g.daily)?['今日']:[]),...new Set([...list].sort((a,b)=>a.i-b.i).map(g=>g.cat))];
   bar.innerHTML=cats.map((c,i)=>`<button type="button" aria-pressed="${i==0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  bar.hidden=cats.length<3;
+  bar.hidden=cats.length<3;netState();
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
     bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     games.forEach(g=>g.hidden=!(c==='全部'||(c==='今日'?'day'in g.dataset:g.dataset.cat===c)))});
@@ -182,8 +185,12 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
 // 加到主畫面的 web app 不會自己重新載入：回到前景時檢查遊戲清單，有新遊戲就重新整理
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!shown)return;
   fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{if(sig(l)!==shown)location.reload()}).catch(()=>{})});
+// 沒網路時：只有存過的遊戲亮著（你畫我猜、小豬鎮一定要連網）
+async function netState(){const off=!navigator.onLine;document.getElementById('offbar').hidden=!off;
+  for(const g of games){let ok=true;if(off)try{ok=!/^(draw|town)$/.test(g.dataset.id)&&!!await caches.match(g.href,{ignoreSearch:true})}catch{ok=false}g.classList.toggle('off',!ok)}}
+addEventListener('online',netState);addEventListener('offline',netState);
 document.getElementById('random').addEventListener('click',()=>{
-  const pool=games.filter(g=>!g.hidden);if(!pool.length)return;
+  const pool=games.filter(g=>!g.hidden&&!g.classList.contains('off'));if(!pool.length)return;
   let i=0;const n=9+Math.floor(Math.random()*3);
   const t=setInterval(()=>{
     games.forEach(g=>g.classList.remove('pick'));
@@ -231,6 +238,7 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
 });
 </script>
 <script src="pg.js?v=7" defer></script>
+<script src="pwa.js" defer></script>
 <script id="pginstall" src="pg-install.js?v=4" defer></script>
 <script>
 // 右上角玩家卡：先用上次的快取，有帳號再向伺服器更新一次

@@ -76,4 +76,8 @@ store['pg.recent'] = JSON.stringify(B.PICKS.slice(0, 5));
 for (const g of Object.keys(B.GAMES)) { const a = B.picks(g); assert.equal(new Set(a).size, 3); assert(!a.includes(g) && !a.some(x => B.PICKS.slice(0, 5).includes(x)), g) }
 // 10. 加到桌面提示不能在遊戲中自動跳出來
 assert(/auto&&home&&/.test(fs.readFileSync(root + 'pg-install.js', 'utf8')), 'pg-install 只有首頁能自動出現');
+// 11. 離線快取：SHELL 的檔案都在、版號和首頁用的一致（不一致的話離線會缺檔或裝不起來）
+const sw = fs.readFileSync(root + 'sw.js', 'utf8'), home = fs.readFileSync(root + 'index.html', 'utf8');
+for (const [, u] of sw.match(/SHELL = \[(.*?)\]/)[1].matchAll(/'([^']+)'/g)) { if (u !== '/') assert(fs.existsSync(root + u.slice(1).split('?')[0]), 'sw.js 快取清單缺檔：' + u); if (u.includes('?v=')) assert(home.includes(u.slice(1)), 'sw.js 版號和首頁不一致：' + u) }
+assert.equal(sw.match(/C = '([^']+)'/)[1], fs.readFileSync(root + 'pwa.js', 'utf8').match(/caches\.open\('([^']+)'\)/)[1], 'sw.js 和 pwa.js 的快取名要一致');
 console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小榜）✅ 全部通過`);
