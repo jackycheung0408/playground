@@ -43,14 +43,16 @@
   function fit() {
     const w = Math.min(innerWidth - 16, 460), h = innerHeight;
     // 其他列約 300px：頂列、羈絆、板凳、資訊、商店、按鈕
-    const cs = Math.floor(Math.max(40, Math.min(w / 5, (h - 330) / 6)));
+    const g = $('#game'); let used = 360;
+    if (g && !g.hidden) { used = 0; for (const c of g.children) if (c.id !== 'arena' && !c.hidden) used += c.offsetHeight + 4; used += 12 }   // 量實際其他列高（小螢幕羈絆會折兩行）
+    const cs = Math.floor(Math.max(34, Math.min(w / 5, (h - used) / 6)));
     document.documentElement.style.setProperty('--cs', cs + 'px');
     document.documentElement.style.setProperty('--bs', Math.floor(Math.min(46, w / 8 - 4)) + 'px');
   }
   addEventListener('resize', () => { fit(); if (r && !fight) draw() });
 
   /* ---------- 主畫面 ---------- */
-  function play() { show('game'); fit(); draw() }
+  function play() { show('game'); fit(); draw(); draw() }   // 第二次用實際列高算棋盤大小
   function draw() {
     if (!r) return;
     const top = $('#top'); top.replaceChildren();
@@ -58,7 +60,7 @@
     top.append(el('span', 'pill hp', `❤ ${r.hp}`), el('span', 'pill g', `🪙 ${r.gold}`), el('span', 'pill', `第 ${r.round} 回`),
       el('span', 'pill', `Lv${r.lvl}${r.lvl < 9 ? ` ${r.exp}/${need}` : ''}`), el('span', 'pill', `👥 ${T.onBoard(r)}/${T.pop(r)}`));
     if (r.streak > 1 || r.streak < -1) top.append(el('span', 'pill', r.streak > 0 ? `🔥${r.streak}連勝` : `💧${-r.streak}連敗`));
-    drawTraits(); drawArena(); drawBench(); drawShop(); drawInfo();
+    drawTraits(); if (!fight) fit(); drawArena(); drawBench(); drawShop(); drawInfo();
     $('#bRef').disabled = fight || r.gold < T.REFRESH; $('#bXp').disabled = fight || r.gold < T.XPCOST || r.lvl >= 9;
     $('#bLock').textContent = r.lock ? '🔒' : '🔓'; $('#bLock').classList.toggle('on', r.lock); $('#bLock').disabled = !!fight;
     $('#bGo').disabled = !!fight || (T.onBoard(r) === 0 && !r.bench.some(Boolean));
@@ -128,8 +130,9 @@
     const u = T.U[id], s = [1, 1.8, 3.24][star - 1] * (mult || 1);
     return `<b>${u.e} ${u.n} ${stars(star)}</b>　${T.TR[u.o].e}${T.TR[u.o].n}・${T.TR[u.cl].e}${T.TR[u.cl].n}・${u.c} 費<br>❤${Math.round(u.hp * s)} ⚔${Math.round(u.atk * s)} 射程${u.rng}　技能：${T.skDesc(id, star)}`;
   }
-  function drawInfo() {
-    const box = $('#info'); box.replaceChildren(); queueMicrotask(() => box.append(J.muteButton()));
+  function drawInfo() { info0(); $('#info').append(J.muteButton()) }
+  function info0() {
+    const box = $('#info'); box.replaceChildren();
     if (fight) { box.append(el('div', 'tx', '自動對戰中……藍條是氣，滿了放技能')); return }
     if (sel) { const x = r[sel.w][sel.i]; if (x) { box.append(el('div', 'tx', unitText(x.id, x.star)));
       const b = el('button', 'sellb', `賣 +${T.sellVal(x)}🪙`); b.onclick = () => { const v = T.sellVal(x); T.sell(r, sel.w, sel.i); sel = null; J.sfx('coin'); save(); draw(); J.float($('#top .g'), '+' + v + '🪙') }; box.append(b); return } }
@@ -196,7 +199,7 @@
     localStorage.setItem(STATS, JSON.stringify(st));
     const box = modal(`<h2>💀 攤位被打爆了</h2><div class="big">撐了 ${rounds} 回合</div><div class="rows">${r.daily ? '今日挑戰・' : ''}贏 ${r.wins} 場・最後 Lv${r.lvl}<br>陣容：${r.board.filter(Boolean).map(x => T.U[x.id].e + stars(x.star)).join(' ') || '（空）'}</div><div id="pgSlot"></div>`,
       [['再來一局', 'main', () => { r = null; begin(false) }], ['回標題', '', title]]);
-    const slot = box.querySelector('#pgSlot');
+    const slot = box.querySelector('#pgSlot'); box.append(slot);   // 分數、再來一局先看到，排行榜／分享放下面
     if (window.PGBoard) try { if (r.daily) { if (r.daily === today()) PGBoard.submitDaily('autochess', sc > 0 ? sc : null, slot) } else PGBoard.submit('autochess', sc > 0 ? sc : null, slot) } catch (e) {}
     draw();
   }
