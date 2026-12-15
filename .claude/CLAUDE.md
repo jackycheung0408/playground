@@ -97,6 +97,7 @@
 - **雙榜：自由模式上主榜、每日題是支線**（2026-12-14 定）：新遊戲一律用自由／無盡模式（隨時能玩、隨時能上）送 `PGBoard.submit('<id>', …)` 當主榜；有每日一題的，另送 `PGBoard.submitDaily('<id>', 分數, 元素[, 附加欄位])`＝小榜 `<id>_d`（SQL 代號只准 `[a-z0-9_]`，所以是底線不是 -）。`pg-board.js` 的 GAMES 那筆加 `daily: { what: '今日…' }`（`what` 改寫主榜說明，可加 `x: r => 名字下小字`），`pg_games` 加一列 `<id>_d`（上下限通常同主榜）。有 daily 的遊戲榜上會多「主榜／今日題」分頁，今日題只看今天＋昨日冠軍。示範：`goldfish`。測試會擋：有 daily 卻沒送、SQL 少 `_d` 列。解謎類主榜＝無盡隨機題連解。
 - **玩家動線**（2026-12-15 定）：點進來直接玩 → 結算（`pg-board.js` 自動放 3 款推薦＋「全部」；今日題加「明天有新的一題」）→ 玩完 2 局才問加到桌面。**遊戲進行中不准自動跳任何提示**；每款開始畫面都要有「← 回 Playground」。推薦名單是 `pg-board.js` 的 `PICKS`，點擊記在 GoatCounter 事件 `next-<id>`／`next-all`／`install-ask`。
 - **離線**（2026-12-15）：根目錄 `sw.js`（網路優先）＋`pwa.js`（註冊並補存這一頁的檔案），首頁、人生、足球直接載入，其他由 `pg-board.js` 帶進來。開過一次的遊戲離線能玩，首頁離線時把沒存過的變暗。`pg.js`／`pg-install.js` 改版號時 `sw.js` 的 `SHELL` 要一起改並把 `C`（和 `pwa.js` 的同名快取）加 1，測試會擋。離線成績存 `pg.queue`（每榜留最好一筆），連網後在首頁或接榜遊戲自動補傳；今日題只有當天補得上。
+- **共用手感 `pg-juice.js`**（2026-12-15）：音效（合成，不用音檔）、震動、全站靜音 `pg.mute`、`pop`／`shake`／`float` 得分回饋。優化既有遊戲時用 `<script src="../pg-juice.js"></script>` 接上，不要每款重寫；用法寫在檔頭。測試 `node _dev/tests/juice.test.mjs`。
 - **共用玩家身分**：排行榜遊戲的暱稱存 `localStorage['pg.nick']`、裝置編號存 `pg.dev`（全站共用，舊的 `xx.nick`／`xx.dev` 會自動搬過來）。新遊戲照 goldfish 的 `devId()`／`myNick()` 寫法。
 - **Claude 要管整個 Playground**：不只單一遊戲，首頁、`games.json`、跨遊戲共用規則（暱稱、排行榜、SW 快取、測試 hook）都由 Claude 主動維護；改動前先讀對應 `_dev/CLAUDE.md`，改完跑該遊戲測試再推。
 - **全站帳號（2026-12-14，階段一）**：根目錄 `pg.js` 第一次開站自動 Supabase 匿名登入，`PG.jwt()` 拿不到就回公開金鑰（遊戲照常）。**排行榜不用逐款改**：`pg-board.js` 會自動載入 `pg.js`、RPC 帶使用者 JWT；`pg_scores.sql` 的 `pg_submit／pg_board／pg_report` 開頭 `p_device := pg_me(p_device);`（有登入就存帳號 id；舊裝置編號被認領過也換成帳號）——**改 `pg_scores.sql` 時保留這三行**。足球／人生上傳帶 JWT（`fb_careers.uid`、`lives.uid`），小豬鎮由 `town.js` 的 `pgLink()` 驗過裝置金鑰後把角色綁到帳號。帳號頁 `account.html`（綁 Email、登出、刪帳號；刪帳號會掃所有有 `device` 欄位的表）；條款／隱私是全站版，根目錄與 `town/` 各一份內容相同。SQL：`_dev/supabase/pg_account.sql`，回滾實測／套用／回滾 `python3 _dev/tools/pg_sql.py test|apply|rollback`；前端測試 `node _dev/tests/pg.test.mjs`。改 `pg.js` 要把所有 `pg.js?v=` 與 `pg-board.js` 的 `PGV` 一起加 1（測試會擋）。Email 綁定入口 `pg.js` 的 `EMAIL_ON`（真實寄信驗證前 false，`?email=1` 可測）。設計見 side-session-notes `account-plan.md`。
@@ -179,6 +180,7 @@
 - 魔王城經營：`node dungeonlord/_dev/test.mjs`（約 7 秒，含機器人守城）
 - 黑白棋：`node reversi/_dev/test.mjs`（約 40 秒，含 AI 對戰）
 - 全站帳號（pg.js、帳號頁、條款隱私）：`node _dev/tests/pg.test.mjs`
+- 共用手感：`node _dev/tests/juice.test.mjs`
 - 爆米花大亂鬥：`node bomber/_dev/test.mjs`（約 15 秒，含 AI 對戰）
 - 夜市攻城戰：`node siege/_dev/test.mjs`（約 2 秒，含 AI 對戰）
 - 小吃爬塔：`node cardtower/_dev/test.mjs`（約 5 秒，含機器人爬塔）
