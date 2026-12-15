@@ -20,40 +20,41 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 [hidden]{display:none!important}
-a.home,.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
+a.home,.home{color:#cfc4de;text-decoration:none;font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 4px;white-space:nowrap}
+.pgj-mute{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:10px!important;color:var(--ink)}
 .scr{position:fixed;inset:0;overflow:auto;touch-action:pan-y;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 #menu h1{margin:10px 0 0;font-size:32px;letter-spacing:4px}
 #menu .logo{font-size:56px;line-height:1;margin-top:8px}
 #menu p{margin:0;color:var(--dim);text-align:center;max-width:380px}
 .card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .card h2{margin:0;font-size:17px}
-.card ul{margin:0;padding-left:18px;color:var(--dim);font-size:13px;display:flex;flex-direction:column;gap:3px}
+.card ul{margin:0;padding-left:18px;color:#c4b9d4;font-size:14px;display:flex;flex-direction:column;gap:3px}
 .card ul b{color:var(--ink)}
-.b{flex:1;padding:11px 6px;border-radius:12px;background:var(--cell);font-weight:700}
+.b{flex:1;min-height:44px;padding:11px 6px;border-radius:12px;background:var(--cell);font-weight:700}
 .b.main{background:var(--acc);color:#fff}
 #game{padding-left:6px;padding-right:6px;gap:5px;overflow:hidden;touch-action:none}
 .top{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .top .sp{flex:1}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px 8px;white-space:nowrap}
 .stat.hp{color:#ff8a8a}.stat.gd{color:var(--gold)}
-#info{width:100%;max-width:460px;font-size:13px;color:var(--dim);min-height:20px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}
+#info{width:100%;max-width:460px;font-size:14px;color:#c4b9d4;min-height:20px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}
 #info b{color:var(--ink)}
 #cv{flex:none;border-radius:12px;touch-action:none;display:block}
 #dock{width:100%;max-width:460px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
 .tabs{display:flex;gap:6px}
-.tabs button{flex:1;padding:6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px}
+.tabs button{flex:1;min-height:44px;padding:6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px}
 .tabs button.on{background:var(--cell);border-color:var(--gold);color:var(--gold)}
 #shop{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-#shop button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.2}
+#shop button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.2;min-height:56px;justify-content:center}
 #shop button .e{font-size:22px;line-height:1.1}
 #shop button.on{border-color:var(--gold);background:#3a2f22}
 #shop button:disabled{opacity:.35}
 #shop button.lock{opacity:.35}
-#tip{font-size:12px;color:var(--dim);min-height:34px;text-align:center}
+#tip{font-size:14px;color:#c4b9d4;min-height:40px;text-align:center}
 #tip b{color:var(--ink)}
 .row{display:flex;gap:6px}
 #skills{display:grid;grid-template-columns:repeat(3,1fr) 64px;gap:6px}
-#skills button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:12px;position:relative;overflow:hidden}
+#skills button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 2px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;position:relative;overflow:hidden}
 #skills button .e{font-size:24px;line-height:1.1}
 #skills button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 #skills button i{position:absolute;left:0;right:0;bottom:0;background:#0009;pointer-events:none}
@@ -64,12 +65,19 @@ a.home,.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 .pick{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px;border:1px solid var(--line)}
 .pick .e{font-size:28px}.pick small{color:var(--dim);display:block}
 .big{font-size:30px;font-weight:900;color:var(--gold)}
+#next{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:14px;margin-bottom:4px}
+#next span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+#next span.w{border-color:#e8503a;color:#ffb3a6}
+#next .h{color:var(--gold);font-weight:700;border:0;background:none;padding:2px 0}
+.pick{min-height:56px}
+@media(max-width:380px){.top{gap:4px;font-size:13px}.stat{padding:2px 5px}a.home,.home{font-size:13px;padding:0 2px}}
+@media(max-height:600px){#shop button{min-height:48px}#shop button .e{font-size:18px}#tip{min-height:0}#next{margin-bottom:2px}#info{min-height:0}}
 #relics{font-size:16px;letter-spacing:2px;max-width:460px;text-align:center;min-height:0}
 </style>
 </head>
 <body>
 <section id="menu" class="scr">
-  <div class="top"><a class="home" href="../">← Playground</a></div>
+  <div class="top"><a class="home" href="../">← 回 Playground</a><span class="sp"></span><span id="mute1"></span></div>
   <div class="logo">😈</div>
   <h1>魔王城經營</h1>
   <p>勇者小隊一波波攻進來。你是魔王：擺陷阱、放怪物、在牆裡蓋房間，別讓他們摸到王座。</p>
@@ -92,13 +100,13 @@ a.home,.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 </section>
 
 <section id="game" class="scr" hidden>
-  <div class="top"><button class="home" id="quit">← 放棄</button><span class="stat" id="wv"></span><span class="sp"></span><span class="stat hp" id="hp"></span><span class="stat gd" id="gd"></span></div>
+  <div class="top"><button class="home" id="quit">← 放棄</button><span class="stat" id="wv"></span><span class="sp"></span><span class="stat hp" id="hp"></span><span class="stat gd" id="gd"></span><span id="mute2"></span></div>
   <div id="info"></div>
   <canvas id="cv"></canvas>
   <div id="relics"></div>
   <div id="dock">
     <div id="build">
-      <div class="tabs" id="tabs"><button data-t="trap" class="on">陷阱</button><button data-t="mon">怪物</button><button data-t="room">房間</button></div>
+      <div id="next"></div><div class="tabs" id="tabs"><button data-t="trap" class="on">陷阱</button><button data-t="mon">怪物</button><button data-t="room">房間</button></div>
       <div id="shop" style="margin-top:6px"></div>
       <div id="tip"></div>
       <div class="row" id="itemAct" hidden><button class="b" id="upBtn"></button><button class="b" id="sellBtn"></button><button class="b" id="closeBtn" style="flex:.5">✕</button></div>
@@ -106,15 +114,16 @@ a.home,.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
     </div>
     <div id="fight" hidden>
       <div id="skills"></div>
-      <div id="tip2" style="font-size:12px;color:var(--dim);text-align:center;min-height:18px;margin-top:4px"></div>
+      <div id="tip2" style="font-size:14px;color:#c4b9d4;text-align:center;min-height:18px;margin-top:4px"></div>
     </div>
   </div>
 </section>
 
 <div class="ov" id="reward" hidden><div class="card"><h2 id="rwTitle"></h2><small id="rwSub" style="color:var(--dim)"></small><div id="rwList" style="display:flex;flex-direction:column;gap:8px"></div><button class="b" id="rwSkip">都不要（略過）</button></div></div>
-<div class="ov" id="end" hidden><div class="card"><h2>🏚️ 魔王城陷落</h2><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div><div id="endBoard"></div>
-  <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2>🏚️ 魔王城陷落</h2><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div>
+  <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div><div id="endBoard"></div></div></div>
 
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

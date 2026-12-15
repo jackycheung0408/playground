@@ -9,3 +9,7 @@
 - 分數 `score()`：擊殺 bounty×10×波＋每守住一波 100×波＋剩血×20，上限 300 萬。pg-board `dungeonlord`，越高越好，pg_games `('dungeonlord', 0, 3000000, false, 30)` 待套用。
 - 平衡：test.mjs 的聰明機器人平均撐約 15 波（最多 25）、笨機器人約 5 波；改數值後看這兩個數字。
 - 測試 `node dungeonlord/_dev/test.mjs`（約 7 秒）；掛鉤 `window.__dl`（`start()`、`place(k,i)`、`go()`、`speed=3`）。圖示 `python3 dungeonlord/_dev/tools/make-icons.py`。
+- 手感（2026-12-15）：接 `../pg-juice.js`（放置、升級、賣、開戰、技能、陷阱觸發、擊殺、王座被摸、守住、城破都有音效／震動；靜音鈕在選單與遊戲頂列）。畫面：牆上火把光暈、王座紅光（被摸會閃）、暗角、擊殺金粒子、放置光圈。
+- 備戰區 `#next` 顯示下一波人數與職業（盜賊、聖騎士、牧師、勇者標紅提醒）；第 1 波開打前提示「① 點陷阱 ② 點走道 ③ 開門迎敵」，戰鬥中不跳提示。
+- 結算：分數下方就是「再來一局」，排行榜在下；`makePic()` 畫地城全景＋波數／擊殺／分數／遺物，設 `PGBoard.pics.dungeonlord`（共用分享鈕「曬成品圖」）。
+- UI：按鈕 ≥44px、字 ≥14px；`@media(max-width:380px)` 縮頂列、`(max-height:600px)` 縮商店；320×568 主按鈕不用捲。
