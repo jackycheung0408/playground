@@ -4,7 +4,7 @@
   const $ = s => document.querySelector(s), cv = $('#game'), g = cv.getContext('2d');
   const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
   const today = () => KTV.twDate();
-  let ac, master, noiseBuf, chart, sc, t0, playing = false, fx = [], song, isDaily;
+  let hype = 50, hypeMax = 50, flash = 0, shout = null, ac, master, noiseBuf, chart, sc, t0, playing = false, fx = [], song, isDaily;
   // ---------- 標題 ----------
   try { $('#nick').value = localStorage.getItem('pg.nick') || '' } catch (e) { }
   $('#nick').onchange = () => { try { localStorage.setItem('pg.nick', $('#nick').value.trim().slice(0, 12)) } catch (e) { } };
@@ -39,6 +39,9 @@
   function kick(t) { const o = ac.createOscillator(), v = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
     v.gain.setValueAtTime(.9, t); v.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(v); v.connect(master); o.start(t); o.stop(t + .3) }
   const jingle = (t, vol = .35) => { for (let i = 0; i < 3; i++) noise(t + i * .025, .09, vol * (1 - i * .25), 7000) };
+  const cheer = () => { const t = ac.currentTime; noise(t, .7, .25, 1200, 'bandpass'); noise(t + .05, .5, .12, 3000, 'bandpass'); for (let i = 0; i < 6; i++) jingle(t + i * .07, .18) };
+  const bump = d => { hype = Math.max(0, Math.min(100, hype + d)); hypeMax = Math.max(hypeMax, hype) };
+  const SHOUT = { 10: '包廂熱起來了！', 30: '全場跟著搖鈴！', 50: '隔壁包廂在偷聽！', 80: '歌神附身！' };
   const nodes = [];
   function schedule() {
     const s = chart.song, e8 = chart.e8, bar = e8 * 8;
@@ -62,29 +65,31 @@
   const now = () => ac.currentTime - t0 - (ac.outputLatency || ac.baseLatency || 0);
   function start(s) {
     initAudio(); stop(); song = s; isDaily = s === KTV.dailySong(today());
-    chart = KTV.buildChart(s); chart.notes.sort((a, b) => a.t - b.t); sc = KTV.scorer(); fx = [];
+    chart = KTV.buildChart(s); chart.notes.sort((a, b) => a.t - b.t); sc = KTV.scorer(); fx = []; hype = hypeMax = 50; flash = 0; shout = null;
     $('#title').hidden = true; $('#res').hidden = true; cv.hidden = false; $('#quit').hidden = false;
-    t0 = ac.currentTime + .4; master.gain.cancelScheduledValues(0); master.gain.value = .55; schedule(); playing = true; requestAnimationFrame(loop);
+    t0 = ac.currentTime + .4; master.gain.cancelScheduledValues(0); master.gain.value = window.PGJuice && PGJuice.muted ? 0 : .55; schedule(); playing = true; requestAnimationFrame(loop);
   }
   function stop() { if (!ac) return; playing = false; cv.hidden = true; $('#quit').hidden = true;
     master.disconnect(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination) }
   const LANE = () => H * .7, TX = () => W * .2, SPEED = () => W * .5;
   cv.addEventListener('pointerdown', e => { e.preventDefault(); if (!playing) return; const t = now(), n = KTV.nearest(chart.notes, t), gr = n && KTV.judge(t - n.t);
     if (gr) { n.done = true; const add = sc.hit(n.kind, gr); n.kind === 'bell' ? jingle(ac.currentTime, .4) : tone(ac.currentTime, 96, .08, 'sine', .12);
-      fx.push({ t, txt: (gr === 'perfect' ? '完美' : '不錯') + ' +' + add, c: gr === 'perfect' ? '#ffd23f' : '#7fe3ff', x: TX(), y: LANE() - 50 }); ring(n) }
-    else { sc.strayTap(); fx.push({ t, txt: '走音 -20', c: '#ff6b6b', x: e.clientX, y: e.clientY - 30 }); tone(ac.currentTime, 50, .12, 'sawtooth', .08) } });
+      fx.push({ t, txt: (gr === 'perfect' ? '完美' : '不錯') + ' +' + add, c: gr === 'perfect' ? '#ffd23f' : '#7fe3ff', x: TX(), y: LANE() - 50 }); ring(n);
+      bump(n.kind === 'bell' ? 5 : gr === 'perfect' ? 4 : 2); if (gr === 'perfect') flash = t; if (window.PGJuice) PGJuice.buzz(gr === 'perfect' ? 12 : 6);
+      if (SHOUT[sc.combo]) { shout = { t, txt: SHOUT[sc.combo] }; cheer(); if (window.PGJuice) PGJuice.buzz([20, 40, 20]) } }
+    else { sc.strayTap(); fx.push({ t, txt: '走音 -20', c: '#ff6b6b', x: e.clientX, y: e.clientY - 30 }); tone(ac.currentTime, 50, .12, 'sawtooth', .08); bump(-5); if (window.PGJuice) PGJuice.buzz(30) } });
   const rings = []; function ring(n) { rings.push({ t: now(), c: n.kind === 'bell' ? '#ffd23f' : song.color }) }
   function loop() {
     if (!playing) return; const t = now();
-    for (const n of chart.notes) { if (n.t > t) break; if (!n.done && t - n.t > KTV.GOOD) { n.done = n.missed = true; sc.missed(); fx.push({ t, txt: '漏拍', c: '#aaa', x: TX(), y: LANE() - 50 }) } }
+    for (const n of chart.notes) { if (n.t > t) break; if (!n.done && t - n.t > KTV.GOOD) { n.done = n.missed = true; sc.missed(); bump(-8); fx.push({ t, txt: '漏拍', c: '#aaa', x: TX(), y: LANE() - 50 }) } }
     draw(t); if (t > chart.total) return finish(); requestAnimationFrame(loop);
   }
   function draw(t) {
-    const beat = t / (chart.e8 * 2), pulse = Math.max(0, 1 - (beat - Math.floor(beat)) * 2.5);
+    const beat = t / (chart.e8 * 2), pulse = Math.max(0, 1 - (beat - Math.floor(beat)) * 2.5), heat = hype / 100;
     g.fillStyle = '#1a0b2e'; g.fillRect(0, 0, W, H);
     // 包廂燈光
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 4; i++) { const a = t * .7 + i * 1.6, x = W * (.15 + .7 * i / 3); g.fillStyle = ['#ff4fa3', '#3fd0ff', '#ffd23f', '#9b6bff'][i] + '22';
+    for (let i = 0; i < 4; i++) { const a = t * (.4 + heat * 1.2) + i * 1.6, x = W * (.15 + .7 * i / 3); g.fillStyle = ['#ff4fa3', '#3fd0ff', '#ffd23f', '#9b6bff'][i] + (heat > .8 ? '55' : heat > .5 ? '33' : '18');
       g.beginPath(); g.moveTo(x, 0); g.lineTo(x + Math.sin(a) * W * .6 - 40, H); g.lineTo(x + Math.sin(a) * W * .6 + 40, H); g.fill() }
     g.restore();
     // 電視框
@@ -96,6 +101,13 @@
     if (bell && (!cur || t < cur.start - .5 || li < 0)) { g.font = '900 30px "Noto Sans TC"'; g.fillStyle = '#ffd23f'; g.fillText('🔔 搖鈴時間！跟拍點', W / 2, sy + sh * .45); g.font = '700 15px "Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText('氣氛 ' + '🎉'.repeat(Math.min(8, sc.bells % 9 || (sc.bells ? 8 : 0))), W / 2, sy + sh * .7) }
     else if (cur) { lyric(cur, t, sy + sh * .45, Math.min(34, (W - 48) / [...cur.text].length)); const nx = chart.lines[li + 1]; if (nx) { g.globalAlpha = .5; g.font = '700 18px "Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText(nx.text, W / 2, sy + sh * .78); g.globalAlpha = 1 } }
     if (t < chart.lines[0].start) { const c = Math.ceil((chart.lines[0].start - t) / (chart.e8 * 2)); if (c <= 4) { g.font = '900 30px "Noto Sans TC"'; g.fillStyle = '#ff4fa3'; g.fillText('●'.repeat(c), W / 2, sy + sh * .78) } }
+    // 包廂氣氛條（只是畫面回饋，不算分）
+    const mx = 16, my = H * .555, mw = W * .5; g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(mx + 52, my - 7, mw, 14, 7); g.fill();
+    g.fillStyle = heat > .8 ? '#ffd23f' : heat > .4 ? '#ff4fa3' : '#7a5a9a'; g.beginPath(); g.roundRect(mx + 52, my - 7, Math.max(14, mw * heat), 14, 7); g.fill();
+    g.textAlign = 'left'; g.font = '700 13px "Noto Sans TC"'; g.fillStyle = '#d7b8f0'; g.fillText(heat > .8 ? '🔥氣氛' : heat > .4 ? '🎉氣氛' : '😶氣氛', mx, my);
+    if (t - flash < .15) { g.fillStyle = 'rgba(255,255,255,' + (.12 * (1 - (t - flash) / .15)) + ')'; g.fillRect(12, sy, W - 24, sh) }
+    if (shout && t - shout.t < 1.4) { const a = t - shout.t, s2 = 1 + Math.max(0, .3 - a) * 1.5; g.save(); g.translate(W / 2, sy + sh + 4); g.scale(s2, s2); g.globalAlpha = Math.min(1, (1.4 - a) * 3);
+      g.textAlign = 'center'; g.font = '900 26px "Noto Sans TC"'; g.lineWidth = 6; g.strokeStyle = '#8a1450'; g.strokeText(shout.txt, 0, 0); g.fillStyle = '#ffd23f'; g.fillText(shout.txt, 0, 0); g.restore(); g.globalAlpha = 1 }
     // HUD
     g.textAlign = 'left'; g.font = '900 22px "Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText(sc.score.toLocaleString(), 16, H * .08 + 8);
     g.textAlign = 'right'; g.fillStyle = sc.combo >= 10 ? '#ffd23f' : '#fff'; g.fillText(sc.combo ? sc.combo + ' 連擊' : '', W - 16, H * .58);
@@ -127,7 +139,10 @@
     let msg = '';
     if (isDaily) { const best = LS.get('ktv.best', {}); if (best.date !== today() || sc.score > best.score) { LS.set('ktv.best', { date: today(), score: sc.score }); msg = '今日新紀錄！' } else msg = '今日最佳 ' + best.score.toLocaleString() }
     else { const fb = LS.get('ktv.free', 0); if (sc.score > fb) { LS.set('ktv.free', sc.score); msg = '自由點歌新紀錄！' } else msg = '自由點歌最佳 ' + fb.toLocaleString() }
-    $('#rBest').textContent = msg; $('#board').textContent = ''; $('#res').hidden = false;
+    $('#rBest').textContent = msg;
+    const pct = Math.round(sc.score / mx * 100), P = window.KTVPic && KTVPic.draw({ song: song.name, color: song.color, daily: isDaily, pct, score: sc.score, rank: rk, perfect: sc.perfect, good: sc.good, miss: sc.miss, maxCombo: sc.maxCombo, bells: sc.bells, hype: hypeMax });
+    if (P) { $('#pic').src = P.canvas.toDataURL('image/jpeg', .85); $('#pic').alt = pct + ' 分・' + P.verdict.title + '：' + P.verdict.say; $('#pic').hidden = false; if (window.PGBoard && PGBoard.pics) PGBoard.pics.ktv = () => P.canvas }
+    if (window.PGJuice) { PGJuice.sfx(pct >= 55 ? 'win' : 'bad'); setTimeout(() => PGJuice.pop($('#rRank')), 50) } $('#board').textContent = ''; $('#res').hidden = false; $('#res').scrollTop = 0;
     if (window.PGBoard) try { const v = KTV.validScore(sc.score) ? sc.score : null; if (isDaily) PGBoard.submitDaily('ktv', v, $('#board')); else PGBoard.submit('ktv', v, $('#board')) } catch (e) { }
   }
   document.addEventListener('visibilitychange', () => { if (!ac || !playing) return; document.hidden ? ac.suspend() : ac.resume() });
