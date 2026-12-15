@@ -4,4 +4,11 @@ const store = {}, calls = [], ctx = { localStorage: { getItem: k => store[k] ?? 
 ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(new URL('../../pg-juice.js', import.meta.url), 'utf8'), ctx);
 const J = ctx.PGJuice; for (const n of ['tap', 'put', 'good', 'coin', 'tick', 'bad', 'win', 'nope']) J.sfx(n);
 assert(calls.length >= 5, '有震動'); J.setMuted(true); assert.equal(store['pg.mute'], '1'); const n = calls.length; J.sfx('win'); assert.equal(calls.length, n, '靜音不震動');
-J.pop(null); J.shake(null); J.float(null, '+1'); console.log('pg-juice ✅');
+J.pop(null); J.shake(null); J.float(null, '+1');
+// iPhone：沒有 vibrate 時補上，點的是隱藏的「開關」勾選框
+const els = [], ios = { localStorage: ctx.localStorage, navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)' }, setTimeout: f => f(),
+  document: { querySelectorAll: () => [], body: { append: e => els.push(e) }, createElement: t => { const e = { t, style: {}, attrs: {}, kids: [], clicks: 0, isConnected: true, setAttribute(k, v) { this.attrs[k] = v }, append(c) { this.kids.push(c) }, click() { this.clicks++ } }; return e } } };
+ios.window = ios; vm.createContext(ios); vm.runInContext(fs.readFileSync(new URL('../../pg-juice.js', import.meta.url), 'utf8'), ios);
+assert.equal(typeof ios.navigator.vibrate, 'function', 'iPhone 補上 vibrate'); ios.navigator.vibrate([20, 60, 40]);
+assert.equal(els.length, 1); assert.equal(els[0].kids[0].attrs.switch, '', '用開關勾選框'); assert.equal(els[0].clicks, 2, '陣列的兩下都會震');
+console.log('pg-juice ✅（含 iPhone 震動）');

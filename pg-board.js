@@ -191,6 +191,13 @@
     const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=4'; s.defer = true;
     document.head.appendChild(s);
   })();
+  // 共用手感（pg-juice.js）：也幫 iPhone 補上震動，讓各款自己寫的 navigator.vibrate 在 iPhone 也有輕震
+  (function loadJuice() {
+    if (root.PGJuice || typeof document === 'undefined' || document.getElementById('pgjuice') || [...document.scripts].some(x => /pg-juice\.js/.test(x.src))) return;
+    const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));
+    const s = document.createElement('script'); s.id = 'pgjuice'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-juice.js'; s.defer = true;
+    document.head.appendChild(s);
+  })();
   // 離線用（pwa.js）：把共用檔和這一頁存起來，沒網路也能玩
   (function loadPwa() {
     if (typeof document === 'undefined' || document.getElementById('pgpwa')) return;
@@ -273,9 +280,10 @@
 .pgb-btn{appearance:none;border:0;border-radius:999px;padding:8px 14px;font:700 14px system-ui,-apple-system,"PingFang TC",sans-serif;background:#2a2320;color:#fff;cursor:pointer;min-height:36px}
 .pgb-btn.pgb-l{background:#eee6dc;color:#2a2320}
 .pgb-in{border:1px solid #c9bcae;border-radius:10px;padding:7px 10px;font:600 16px system-ui,sans-serif;width:9em;max-width:60%}
-.pgb-next{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;font-size:13px}
+.pgb-next{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:8px;font-size:13px}
 .pgb-next a{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden;background:#eee6dc;color:#2a2320;text-decoration:none;font:700 13px system-ui,-apple-system,"PingFang TC",sans-serif}
-.pgb-next img{width:48px;height:48px;object-fit:cover;display:block}.pgb-tip{margin-top:6px;font-size:13px}
+.pgb-next img{width:48px;height:48px;object-fit:cover;display:block}
+.pgb-next>span{white-space:nowrap}.pgb-tip{margin-top:6px;font-size:13px}
 .pgb-own{flex-direction:row}.pgb-own .pgb-next{flex-basis:100%;margin-top:2px}
 .pgb-share{margin-top:8px}.pgb-share.pgb-own{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px auto}.pgb-own>.pgb-vs,.pgb-own>.pgb-row{flex-basis:100%}
 #pgb-ov{position:fixed;inset:0;z-index:99999;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2a2320}

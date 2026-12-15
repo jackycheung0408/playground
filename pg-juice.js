@@ -3,8 +3,21 @@
  *   PGJuice.sfx('tap'|'put'|'good'|'bad'|'win'|'coin'|'tick')   PGJuice.buzz(ms 或陣列)
  *   PGJuice.pop(el)  PGJuice.shake(el)  PGJuice.float(el, '+10', '#ffd84a')
  *   PGJuice.muteButton()  → 回傳一顆 🔊／🔇 按鈕，自己放到畫面上（已有自己靜音設定的遊戲不用）
- * 靜音全站共用 localStorage['pg.mute']；遊戲進行中不要另外跳提示。 */
+ * 靜音全站共用 localStorage['pg.mute']；遊戲進行中不要另外跳提示。
+ * iPhone 沒有 navigator.vibrate：這裡補一個（iOS 18 起點「開關」勾選框會輕震一下）。只有一種輕震，
+ * 而且要在玩家點擊當下觸發才有感；計時器、碰撞這類自動事件在 iPhone 上不會震。pg-board.js 會自動載入本檔。 */
 (function (root) {
+  (function iosHaptic(n) {
+    if (!n || typeof document === 'undefined' || typeof n.vibrate === 'function') return;
+    if (!/iP(hone|ad|od)/.test(n.userAgent || '') && !(n.platform === 'MacIntel' && n.maxTouchPoints > 1)) return;
+    let lb = null;
+    const tick = () => { try {
+      if (!lb || !lb.isConnected) { lb = document.createElement('label'); lb.setAttribute('aria-hidden', 'true'); lb.style.display = 'none';
+        const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; lb.append(i); document.body.append(lb) }
+      lb.click() } catch (e) {} };
+    n.vibrate = p => { const a = Array.isArray(p) ? p : [p]; let t = 0;
+      a.forEach((d, k) => { d = +d || 0; if (k % 2 === 0 && d > 0) { if (t) setTimeout(tick, t); else tick() } t += d }); return true };
+  })(root.navigator);
   if (root.PGJuice) return;
   const K = 'pg.mute';
   let muted = false; try { muted = localStorage.getItem(K) === '1' } catch (e) {}
