@@ -16,3 +16,11 @@
 - 每日一關：daily 池用 hashStr('dl'+台灣日期) 挑。
 - 排行榜：主榜 pg-board `drawline`＝連解題數（1~200，越多越好，0 題不送）；小榜 `drawline_d`＝每日一關 筆數×10000＋墨水（越少越好，10000~99999，`submitDaily`）。localStorage `dl.rush`（連解最佳）。
 - localStorage：`dl.prog`（各關最佳、解鎖）、`dl.daily`。
+
+## 2026-12-15 優化（第 2 批）
+- 手感接 `../pg-juice.js`：畫線沙沙聲、筆畫完成 tap、放球 put、球撞擊依速度變化出聲＋震動、進籃 win＋撒紙花、失敗 bad＋晃畫面；HUD 右上 `PGJuice.muteButton()`。
+- 畫面：線有陰影＋高光、球有影子與殘影、籃框畫成網子。
+- 連解：每過一題 +8 秒（`RUSH_BONUS`，飄字）、連過 N 題提示；跳過仍扣 20 秒、連過歸零。
+- 失敗（使用者定）：彈窗主按鈕「重試」＝清掉線重畫，次按鈕「保留線修改」；球全部靜止 2 秒且沒都在籃框＝「球停住了」失敗（只在 app.js 判，core 不動，參考解不受影響）。
+- 結算成品圖 `PGBoard.pics.drawline`＝連解題數＋最後解開那題的畫面（`snap()`）。
+- 「← 回 Playground」只在開始畫面；按鈕都 ≥44px。

@@ -3,6 +3,8 @@
   'use strict';
   const $ = s => document.querySelector(s), cv = $('#cv'), cx = cv.getContext('2d');
   const N = DL.D.levels.length;
+  const J = window.PGJuice || { sfx(){}, tone(){}, buzz(){}, pop(){}, shake(){}, float(){} };
+  const RUSH_BONUS = 8, FX = []; let still = 0, lastWin = null, prevV = new Map(), drawTick = 0;
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
   let prog = load('dl.prog', { best: {}, open: 1 }), dd = load('dl.daily', {});
@@ -22,13 +24,14 @@
   }
   $('#dailyBtn').onclick = () => start('d');
   let rush = null;
-  $('#rushBtn').onclick = () => { rush = { n: 0, left: DL.RUSH_T, seen: new Set() }; start('r') };
-  $('#skip').onclick = () => { if (!rush || mode === 'menu' || mode === 'over') return; rush.left -= DL.RUSH_SKIP; tip('跳過 -' + DL.RUSH_SKIP + ' 秒'); if (rush.left <= 0) rushEnd(); else start('r') };
+  $('#rushBtn').onclick = () => { rush = { n: 0, left: DL.RUSH_T, seen: new Set(), streak: 0 }; start('r') };
+  $('#skip').onclick = () => { if (!rush || mode === 'menu' || mode === 'over') return; rush.left -= DL.RUSH_SKIP; rush.streak = 0; J.sfx('bad'); tip('跳過 -' + DL.RUSH_SKIP + ' 秒'); if (rush.left <= 0) rushEnd(); else start('r') };
   function rushEnd() {
     mode = 'over'; S = null; rush.left = 0; const n = rush.n, best = load('dl.rush', 0); if (n > best) save('dl.rush', n);
     $('#msg').hidden = false; $('#board').innerHTML = ''; $('#mt').textContent = '時間到！解出 ' + n + ' 題';
     $('#mst').textContent = ''; $('#mp').textContent = n > best && n ? '新紀錄！' : best ? `最佳 ${best} 題` : '';
     $('#mnext').hidden = false; $('#mnext').textContent = '回選單'; $('#mretry').textContent = '再挑戰一次';
+    J.sfx(n ? 'win' : 'bad'); if (window.PGBoard) PGBoard.pics.drawline = () => pic(n, Math.max(n, best));
     if (window.PGBoard) try { PGBoard.submit('drawline', DL.validRush(n) ? n : null, $('#board')) } catch (e) { }
     window.__dlRush = n;
   }
@@ -39,7 +42,7 @@
     if (which !== 'r') rush = null;
     cur = which; L = which === 'r' ? DL.rush(rush.n, (Math.random() * 4294967296) >>> 0, rush.seen) : which === 'd' ? DL.daily(DL.twDate()) : DL.level(which);
     $('#skip').hidden = !rush;
-    strokes = []; S = null; mode = 'draw'; $('#msg').hidden = true;
+    strokes = []; S = null; mode = 'draw'; FX.length = 0; failed = false; $('#msg').hidden = true;
     $('#title').hidden = true; $('#game').hidden = false;
     $('#lname').textContent = which === 'r' ? `連解第 ${rush.n + 1} 題` : which === 'd' ? '今日一關 ' + DL.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
     fit(); hud();
@@ -68,7 +71,7 @@
     if (mode !== 'draw') return; cv.setPointerCapture(e.pointerId);
     const [x, y] = pos(e); dead = false;
     if (DL.inkOf(strokes) + DL.SP > L.ink) { tip('墨水用完了，按復原'); return }
-    if (!DL.canDraw(L, x, y, strokes)) { tip('這裡不能畫'); drawing = null; return }
+    if (!DL.canDraw(L, x, y, strokes)) { J.buzz(20); tip('這裡不能畫'); drawing = null; return }
     drawing = [[x, y]];
   });
   const mv = e => {
@@ -77,30 +80,32 @@
     while (d >= DL.SP) {
       if (DL.inkOf(strokes) + drawing.length * DL.SP > L.ink) { dead = true; tip('墨水用完了'); break }
       const nx = x + (tx - x) * DL.SP / d, ny = y + (ty - y) * DL.SP / d;
-      if (!DL.canDraw(L, nx, ny, strokes)) { dead = true; tip('碰到不能畫的地方，線停在這'); break }
-      drawing.push([nx, ny]); x = nx; y = ny; d -= DL.SP;
+      if (!DL.canDraw(L, nx, ny, strokes)) { dead = true; J.buzz(20); tip('碰到不能畫的地方，線停在這'); break }
+      drawing.push([nx, ny]); x = nx; y = ny; d -= DL.SP; if (++drawTick % 4 === 0) J.tone(900 + Math.random() * 300, .02, 'square', .025);
     }
   };
   cv.addEventListener('pointermove', mv);
-  const up = e => { if (drawing && e.type === 'pointerup') mv(e); if (drawing && DL.strokeOK(drawing)) strokes.push(drawing); drawing = null; hud() };
+  const up = e => { if (drawing && e.type === 'pointerup') mv(e); if (drawing && DL.strokeOK(drawing)) { strokes.push(drawing); J.sfx('tap') } drawing = null; hud() };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   $('#undo').onclick = () => { strokes.pop(); hud() };
   $('#clr').onclick = () => { strokes = []; hud() };
   $('#go').onclick = () => {
     if (mode === 'run') { mode = 'draw'; S = null; hud(); return }
     if (mode !== 'draw') return;
-    S = DL.newState(L, strokes); mode = 'run'; acc = 0; hud();
+    S = DL.newState(L, strokes); mode = 'run'; acc = 0; still = 0; prevV.clear(); FX.length = 0; J.sfx('put'); hud();
   };
 
   // ---- 結算 ----
+  let failed = false;
   function finish() {
-    mode = 'end'; const n = strokes.length, ink = Math.round(DL.inkOf(strokes)), m = $('#msg'); m.hidden = false; $('#board').innerHTML = '';
+    mode = 'end'; failed = false; if (S.win) { lastWin = snap(); J.sfx('win'); confetti() } const n = strokes.length, ink = Math.round(DL.inkOf(strokes)), m = $('#msg'); m.hidden = false; $('#board').innerHTML = '';
     if (!S.win) {
-      $('#mt').textContent = S.why || '沒進'; $('#mst').textContent = ''; $('#mp').textContent = '線會保留，改一改再試';
-      $('#mnext').hidden = true; $('#mretry').textContent = '改線再試'; return;
+      J.sfx('bad'); J.shake($('#wrap'));
+      $('#mt').textContent = S.why || '沒進'; $('#mst').textContent = ''; $('#mp').textContent = '重試會清掉線重畫；也可以保留線修改';
+      $('#mnext').hidden = false; $('#mnext').textContent = '重試'; $('#mretry').textContent = '保留線修改'; failed = true; return;
     }
-    if (cur === 'r') { rush.n++; tip('過了！第 ' + rush.n + ' 題'); m.hidden = true; start('r'); return }
-    const st = DL.stars(L, n); $('#mst').textContent = '★'.repeat(st) + '☆'.repeat(3 - st); $('#mretry').textContent = '再畫一次（挑戰更少筆）';
+    if (cur === 'r') { rush.n++; rush.streak++; rush.left += RUSH_BONUS; m.hidden = true; J.float($('#lstat'), '+' + RUSH_BONUS + ' 秒', '#7fe0a0'); tip(rush.streak >= 2 ? '連過 ' + rush.streak + ' 題！' : '過了！第 ' + rush.n + ' 題'); setTimeout(() => { if (rush && mode === 'end') start('r') }, 700); return }
+    const st = DL.stars(L, n); J.pop($('#mst')); $('#mst').textContent = '★'.repeat(st) + '☆'.repeat(3 - st); $('#mretry').textContent = '再畫一次（挑戰更少筆）';
     $('#mnext').hidden = false;
     if (cur === 'd') {
       const day = DL.twDate(), sc = DL.score(n, ink);
@@ -115,7 +120,7 @@
       $('#mnext').textContent = cur + 1 < N ? '下一關' : '全破！回選單';
     }
   }
-  $('#mnext').onclick = () => { if (mode === 'over') { rush = null; title(); return } if (cur === 'd' || cur + 1 >= N) title(); else start(cur + 1) };
+  $('#mnext').onclick = () => { if (failed) { failed = false; strokes = []; $('#msg').hidden = true; mode = 'draw'; S = null; FX.length = 0; hud(); return } if (mode === 'over') { rush = null; title(); return } if (cur === 'd' || cur + 1 >= N) title(); else start(cur + 1) };
   $('#mretry').onclick = () => { if (mode === 'over') { $('#rushBtn').click(); return } $('#msg').hidden = true; mode = 'draw'; S = null; hud() };
 
   // ---- 畫面 ----
@@ -135,13 +140,39 @@
   }
   function line(pts, col) {
     if (pts.length < 2) return; cx.strokeStyle = col; cx.lineWidth = DL.LR * 2; cx.lineCap = cx.lineJoin = 'round';
-    cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (const p of pts) cx.lineTo(p[0], p[1]); cx.stroke();
+    const path = () => { cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (const p of pts) cx.lineTo(p[0], p[1]) };
+    cx.save(); cx.translate(1.5, 2.5); cx.strokeStyle = 'rgba(40,30,20,.18)'; path(); cx.stroke(); cx.restore();
+    cx.strokeStyle = col; path(); cx.stroke();
+    cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = DL.LR * .7; cx.save(); cx.translate(-1, -1.5); path(); cx.stroke(); cx.restore();
+  }
+  function basket(g) {
+    const [x, y, w, h] = g; cx.fillStyle = 'rgba(80,190,120,.16)'; cx.fillRect(x, y, w, h);
+    cx.strokeStyle = 'rgba(47,138,85,.35)'; cx.lineWidth = 1; cx.beginPath();
+    for (let k = 8; k < w; k += 10) { cx.moveTo(x + k, y); cx.lineTo(x + k - 4, y + h) } for (let k = 10; k < h; k += 10) { cx.moveTo(x, y + k); cx.lineTo(x + w, y + k) } cx.stroke();
+    cx.strokeStyle = '#2f8a55'; cx.lineWidth = 3; cx.setLineDash([6, 4]); cx.strokeRect(x, y, w, h); cx.setLineDash([]);
+  }
+  function confetti() {
+    const cols = ['#ff7a2f', '#ffd166', '#4f8ef7', '#2f8a55', '#e0394b'];
+    for (const g of L.g) for (let i = 0; i < 26; i++) FX.push({ x: g[0] + g[2] / 2, y: g[1], vx: (Math.random() - .5) * 320, vy: -200 - Math.random() * 260, a: 0, w: (Math.random() - .5) * 20, t: 1.2, c: cols[i % 5] });
+  }
+  function snap() { try { const c = document.createElement('canvas'); c.width = DL.W; c.height = DL.H; const o = c.getContext('2d'); o.drawImage(cv, 0, 0, DL.W, DL.H); return c } catch (e) { return null } }
+  function pic(n, best) {
+    const W = 540, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#2b2f3a'; x.fillRect(0, 0, W, H); x.textAlign = 'center';
+    x.fillStyle = '#ffe08a'; x.font = '900 40px system-ui'; x.fillText('畫線物理・限時連解', W / 2, 64);
+    x.fillStyle = '#fff'; x.font = '900 96px system-ui'; x.fillText(n + ' 題', W / 2, 170);
+    x.fillStyle = '#c8cede'; x.font = '600 22px system-ui'; x.fillText('5 分鐘解出・最佳 ' + best + ' 題', W / 2, 210);
+    const iw = 440, ih = lastWin ? iw * lastWin.height / lastWin.width : 0, ix = (W - iw) / 2, iy = 240, mh = H - iy - 60, sc = ih > mh ? mh / ih : 1;
+    if (lastWin) { const w2 = iw * sc, h2 = ih * sc; x.drawImage(lastWin, (W - w2) / 2, iy, w2, h2); x.fillStyle = '#c8cede'; x.font = '600 18px system-ui'; x.fillText('最後解開的那一題', W / 2, iy + h2 + 26) }
+    x.fillStyle = '#8a92a6'; x.font = '600 16px system-ui'; x.fillText('playgroundtw.com/drawline', W / 2, H - 16);
+    return c;
   }
   function ball(x, y, a) {
+    cx.fillStyle = 'rgba(60,40,20,.18)'; cx.beginPath(); cx.ellipse(x + 3, y + 4, DL.BR, DL.BR * .8, 0, 0, 7); cx.fill();
     cx.save(); cx.translate(x, y); cx.rotate(a);
     cx.fillStyle = '#ff7a2f'; cx.beginPath(); cx.arc(0, 0, DL.BR, 0, 7); cx.fill();
     cx.strokeStyle = '#7a2e08'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(0, 0, DL.BR, 0, 7); cx.moveTo(-DL.BR, 0); cx.lineTo(DL.BR, 0); cx.moveTo(0, -DL.BR); cx.lineTo(0, DL.BR); cx.stroke();
-    cx.restore();
+    cx.restore(); cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.arc(x - DL.BR * .35, y - DL.BR * .4, DL.BR * .28, 0, 7); cx.fill();
   }
   function draw() {
     paper();
@@ -151,14 +182,14 @@
       for (let k = -r[3]; k < r[2]; k += 12) { cx.moveTo(r[0] + k, r[1] + r[3]); cx.lineTo(r[0] + k + r[3], r[1]) } cx.stroke(); cx.restore();
       cx.strokeStyle = 'rgba(200,50,60,.6)'; cx.setLineDash([5, 4]); cx.strokeRect(r[0], r[1], r[2], r[3]); cx.setLineDash([]);
     }
-    for (const g of L.g) { cx.fillStyle = 'rgba(80,190,120,.22)'; cx.fillRect(g[0], g[1], g[2], g[3]) }
+    for (const g of L.g) basket(g);
     for (const s of L.w) seg(s, '#5a4632', DL.WT * 2);
     for (const c of L.c || []) { cx.fillStyle = '#2f8a55'; cx.font = '900 13px system-ui'; cx.textAlign = 'center'; cx.fillText('籃框', c[0] + c[2] / 2, c[1] + c[3] - 10) }
     for (const s of L.h || []) spikes(s);
     for (const p of L.p || []) { cx.fillStyle = '#c9952a'; cx.beginPath(); cx.arc(p[0], p[1], p[2], 0, 7); cx.fill(); cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.arc(p[0] - p[2] * .3, p[1] - p[2] * .3, p[2] * .35, 0, 7); cx.fill() }
     if (S) {
       for (const B of S.bodies) {
-        if (B.ball) { ball(B.x, B.y, B.a); continue }
+        if (B.ball) { if (B.trail) B.trail.forEach((p, i) => { cx.fillStyle = `rgba(255,122,47,${i / B.trail.length * .25})`; cx.beginPath(); cx.arc(p[0], p[1], DL.BR * (i / B.trail.length) * .8, 0, 7); cx.fill() }); ball(B.x, B.y, B.a); continue }
         const c = Math.cos(B.a), s = Math.sin(B.a); line(B.cs.map(k => [B.x + k.lx * c - k.ly * s, B.y + k.lx * s + k.ly * c]), '#2f5fc4');
       }
     } else {
@@ -166,15 +197,25 @@
       if (drawing) line(drawing, dead ? '#a0a8b8' : '#4f8ef7');
       for (const b of L.b) ball(b[0], b[1], 0);
     }
+    for (const f of FX) { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.a); cx.fillStyle = f.c; cx.fillRect(-4, -2.5, 8, 5); cx.restore() }
   }
   function loop(t) {
     requestAnimationFrame(loop);
     if (mode === 'menu') return;
     const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
-    if (rush && mode !== 'over') { const s0 = Math.ceil(rush.left); rush.left -= dt; if (rush.left <= 0) { rushEnd(); return } if (Math.ceil(rush.left) !== s0) hud() }
-    if (mode === 'run' && S) { acc += dt; while (acc >= DL.DT && !S.done) { DL.step(S); acc -= DL.DT } if (S.done) finish() }
+    if (rush && mode !== 'over' && mode !== 'end') { const s0 = Math.ceil(rush.left); rush.left -= dt; if (rush.left <= 0) { rushEnd(); return } if (Math.ceil(rush.left) !== s0) hud() }
+    if (mode === 'run' && S) {
+      acc += dt; while (acc >= DL.DT && !S.done) { DL.step(S); acc -= DL.DT }
+      for (const b of S.balls) { const pv = prevV.get(b); if (pv) { const dv = Math.hypot(b.vx - pv[0], b.vy - pv[1]); if (dv > 160) { J.tone(380 + Math.min(500, dv), .05, 'triangle', Math.min(.12, dv / 3000)); if (dv > 400) J.buzz(10) } } prevV.set(b, [b.vx, b.vy]);
+        const t = b.trail || (b.trail = []); t.push([b.x, b.y]); if (t.length > 14) t.shift() }
+      if (!S.done) { const slow = S.balls.every(b => Math.hypot(b.vx, b.vy) < 6) && !S.balls.every(b => L.g.some(g => b.x >= g[0] && b.x <= g[0] + g[2] && b.y >= g[1] && b.y <= g[1] + g[3]));
+        still = slow ? still + dt : 0; if (still >= 2) { S.done = true; S.win = false; S.why = '球停住了' } }
+      if (S.done) finish()
+    }
+    for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 500 * dt; f.a += f.w * dt; if ((f.t -= dt) <= 0) FX.splice(i, 1) }
     draw();
   }
+  if (window.PGJuice) $('#mute').replaceWith(PGJuice.muteButton());
   title(); requestAnimationFrame(loop);
   window.__dl = { get rush() { return rush }, get S() { return S }, get L() { return L }, get strokes() { return strokes }, set strokes(v) { strokes = v; hud() }, start, go: () => $('#go').click() };
 })();
