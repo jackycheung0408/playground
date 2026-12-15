@@ -92,3 +92,16 @@ const sw = fs.readFileSync(root + 'sw.js', 'utf8'), home = fs.readFileSync(root 
 for (const [, u] of sw.match(/SHELL = \[(.*?)\]/)[1].matchAll(/'([^']+)'/g)) { if (u !== '/') assert(fs.existsSync(root + u.slice(1).split('?')[0]), 'sw.js 快取清單缺檔：' + u); if (u.includes('?v=')) assert(home.includes(u.slice(1)), 'sw.js 版號和首頁不一致：' + u) }
 assert.equal(sw.match(/C = '([^']+)'/)[1], fs.readFileSync(root + 'pwa.js', 'utf8').match(/caches\.open\('([^']+)'\)/)[1], 'sw.js 和 pwa.js 的快取名要一致');
 console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小榜）✅ 全部通過`);
+// 12. 分享：玩笑句每款都有、版號一致、挑戰連結解析與輸贏、QR 尺寸
+{ const S = fs.readFileSync(root + 'pg-share.js', 'utf8'), c2 = { TextEncoder }; vm.createContext(c2); vm.runInContext(S, c2); const P = c2.PGShare;
+  for (const g of Object.keys(B.GAMES)) assert(P.LINES[g] && [...P.LINES[g]].length <= 22, g + ' 缺分享玩笑句或超過 22 字（pg-share.js 的 LINES）');
+  for (const g of Object.keys(P.LINES)) assert(B.GAMES[g], 'LINES 多了不存在的遊戲 ' + g);
+  const v = src.match(/PSV = (\d+)/)[1]; for (const [n, t] of [['index.html', home], ['sw.js', sw]]) assert(t.includes('pg-share.js?v=' + v), n + ' 的 pg-share.js 版號要和 PSV 一致');
+  const T = Date.UTC(2026, 11, 15, 4), p = (id, q) => B.parseVs(id, q, T);
+  assert.equal(p('goldfish', '?x=1'), null); assert.equal(p('goldfish', '?vs=abc'), null); assert.equal(p('nope', '?vs=5'), null); assert.equal(p('zombie', '?vs=5&d=1215'), null);
+  const a = p('goldfish', '?vs=872'), d1 = p('goldfish', '?vs=900&d=1215'), d0 = p('goldfish', '?vs=900&d=1214'), g9 = p('tiaoqi', '?vs=30');
+  assert.deepEqual([a.g, a.s, a.old, d1.g, d1.old, d0.old], ['goldfish', 872, false, 'goldfish_d', false, true]);
+  assert.deepEqual([B.judge('goldfish', 902, a), B.judge('goldfish', 872, a), B.judge('goldfish', 800, a), B.judge('goldfish_d', 902, a), B.judge('goldfish_d', 950, d0), B.judge('tiaoqi', 28, g9), B.judge('tiaoqi', 31, g9)], [1, 0, -1, null, null, 1, -1]);
+  assert.equal(B.vsText('goldfish', 902, a), '贏朋友 30 分！'); assert.equal(B.vsText('goldfish_d', 902, a), '');
+  const m = P.qr('https://playgroundtw.com/breakfast/?vs=123456789012&d=1215'); assert(m.length === 33 && m.every(r => r.length === 33 && r.every(x => x === 0 || x === 1))); assert.equal(P.qr('x'.repeat(79)), null);
+  console.log('分享：' + Object.keys(P.LINES).length + ' 句、挑戰連結、QR ✅') }

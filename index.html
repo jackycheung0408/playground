@@ -217,9 +217,13 @@ addEventListener('load',()=>{if(window.PGInstall&&PGInstall.can)document.getElem
 const SITE='https://playgroundtw.com/';
 const copyText=(t,b,label)=>{const ok=()=>{b.textContent='已複製';setTimeout(()=>b.textContent=label,1500)};
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{b.textContent=t})};
-document.getElementById('doShare').addEventListener('click',e=>{const b=e.currentTarget;
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Playground',text:'手機打開就能玩的小遊戲',url:SITE}).catch(()=>{});
-  else copyText(SITE,b,'分享')});
+// 分享：宣傳圖＋網址（pg-share.js）。打開面板就先把圖做好，按下去手機才來得及開分享選單
+let promoP=null;const PROMO='手機打開就能玩的小遊戲，免下載。\n先玩一局再去忙',prepPromo=()=>promoP||(promoP=window.PGShare?PGShare.promo(document.querySelectorAll('#grid .game').length).catch(()=>null):null);
+document.querySelector('[data-p="pShare"]').addEventListener('click',prepPromo);
+document.getElementById('doShare').addEventListener('click',async e=>{const b=e.currentTarget;
+  if(!window.PGShare){copyText(SITE,b,'分享');return}
+  b.disabled=true;try{const blob=await prepPromo();window.goatcounter&&goatcounter.count&&goatcounter.count({path:'share-home',title:'share-home',event:true});
+    b.disabled=false;await PGShare.send({text:PROMO,url:SITE,blob,file:'playground'})}finally{b.disabled=false}});
 // 留言：存進 pg_feedback（每裝置每小時 3 則），再請 feedback-mail 寄通知信（寄信失敗不影響留言）
 const mKind=document.getElementById('mKind'),mGameRow=document.getElementById('mGameRow');
 const syncKind=()=>{mGameRow.hidden=mKind.value!=='bug'};mKind.addEventListener('change',syncKind);syncKind();
@@ -244,6 +248,7 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
 });
 </script>
 <script src="pg.js?v=7" defer></script>
+<script src="pg-share.js?v=1" defer></script>
 <script src="pwa.js" defer></script>
 <script id="pginstall" src="pg-install.js?v=4" defer></script>
 <script>

@@ -6,7 +6,7 @@
  *   每日題結算：PGBoard.submitDaily('metro', 分數, 元素)（＝submit('metro_d', …)）；GAMES 那筆加 daily: { what: '今日一題…' }，
  *   pg_games 加一列 'metro_d'。有 daily 的遊戲，榜上方會多一排「主榜／今日題」分頁；沒 daily 的遊戲畫面完全不變。
  * 新遊戲：在下面 GAMES 加一筆，並在 _dev/supabase/pg_scores.sql 的 pg_games 加上下限（套 SQL 要先問使用者）。
- * 分享成績：submit／submitDaily 會自動在榜的下面放「分享成績／成績圖」；結算畫面已有自己的「分享」鈕就不重複放。
+ * 分享：submit／submitDaily 會自動在榜的下面放一顆「分享」（圖＋玩笑句＋帶分數的網址，見 pg-share.js）；朋友點開會看到「朋友 872 分，換你挑戰」，打完變「回敬朋友」；結算畫面已有自己的「分享」鈕就不重複放。
  *   沒用 submit 的遊戲（自己的榜）：PGBoard.shareRow('zombie', 分數, 某個元素)
  * 換一款玩：同一塊下面會放 3 款還沒玩過的封面＋「全部」；今日題多一句「明天有新的一題」；玩完 2 局（pg.plays）才出現「加到桌面」鈕。
  * 暱稱／裝置：localStorage pg.nick／pg.dev（全站共用）。名字一律用 textContent 顯示。 */
@@ -277,7 +277,7 @@
 .pgb-next a{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden;background:#eee6dc;color:#2a2320;text-decoration:none;font:700 13px system-ui,-apple-system,"PingFang TC",sans-serif}
 .pgb-next img{width:48px;height:48px;object-fit:cover;display:block}.pgb-tip{margin-top:6px;font-size:13px}
 .pgb-own{flex-direction:row}.pgb-own .pgb-next{flex-basis:100%;margin-top:2px}
-.pgb-share{margin-top:8px}.pgb-share.pgb-own{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px auto}
+.pgb-share{margin-top:8px}.pgb-share.pgb-own{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px auto}.pgb-own>.pgb-vs,.pgb-own>.pgb-row{flex-basis:100%}
 #pgb-ov{position:fixed;inset:0;z-index:99999;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2a2320}
 #pgb-ov .pgb-card{background:#fffaf3;border-radius:18px;width:100%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 #pgb-ov h3{margin:0;padding:14px 16px 4px;font-size:18px}#pgb-ov .pgb-sub{padding:0 16px;color:#7a6a5c;font-size:13px}
@@ -302,6 +302,7 @@
 .pgb-btn{border-radius:0;border:2px solid #2a2320;min-height:44px;padding:8px 14px;font-family:"Cubic11","PingFang TC",system-ui,sans-serif;font-weight:400;font-size:15px;box-shadow:3px 3px 0 #2a2320;transition:transform .08s,box-shadow .08s}
 .pgb-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2320}
 .pgb-btn.pgb-l{background:#fff}
+.pgb-btn.pgb-hot{background:#ffd84a;flex:1;font-size:18px;min-height:50px}.pgb-vs{font-weight:800;font-size:16px}.pgb-own>.pgb-vs{background:#fffaf3;color:#2a2320;border:2px solid #2a2320;padding:6px 10px;text-align:center}
 .pgb-in{border-radius:0;border:2px solid #2a2320;min-height:44px}
 .pgb-next a{border-radius:0;border:2px solid #2a2320;width:52px;height:52px}.pgb-next img{width:48px;height:48px}
 #pgb-ov .pgb-card{border-radius:0;border:2px solid #2a2320;box-shadow:6px 6px 0 #2a2320}
@@ -323,7 +324,7 @@
     if (box) {
       const outer = box, sh = shareEl(game, score); box = el('div', 'pgb-main');   // 上半塊換狀態文字，分享鈕留在下面不動
       box.append(el('div', 'pgb-st', '全球榜：上傳中…')); outer.replaceChildren(box, sh, ...nextEls(game));
-      setTimeout(() => { if (ownShare()) sh.remove() }, 60);   // 等遊戲把結算畫面顯示出來再看
+      setTimeout(() => { if (ownShare()) sh.querySelector('.pgb-row').remove() }, 60);   // 等遊戲把結算畫面顯示出來再看
     }
     pend[game] = { score, box, extra: extra && typeof extra === 'object' ? extra : undefined };
     if (!myNick()) return askNick(game);
@@ -374,49 +375,77 @@
     const day = g.base ? `今日題 ${twDay(t)} ` : '', url = SITE + (g.base || game) + '/';
     return { name: g.n, val, day, url, text: `我在《${g.n}》${day}${verb} ${val}，你能${low ? '贏我' : '超過'}嗎？` };
   }
-  const shown = b => b.getClientRects().length > 0 && !b.closest('.pgb-box,.pgb-own');
+  const shown = b => b.getClientRects().length > 0 && !b.closest('.pgb-box,.pgb-own,.pgs');
   const ownShare = () => [...document.querySelectorAll('button')].some(b => /^(分享|分享成績|已複製)$/.test(b.textContent.trim()) && shown(b));
-  const flash = (b, t) => { const o = b.dataset.l || (b.dataset.l = b.textContent); b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = o }, 1800) };
-  async function copy(t) {
-    try { await navigator.clipboard.writeText(t); return true } catch (e) {}
-    const a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(a); a.select();
-    try { return document.execCommand('copy') } catch (e) { return false } finally { a.remove() }
-  }
-  const phone = () => !!(root.matchMedia && matchMedia('(pointer:coarse)').matches);
-  // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>／sharepic-<遊戲>）
+  // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
-  async function share(info, b) {
-    // 不附圖：LINE 收到圖就會丟掉連結；只給文字＋網址，聊天室會自己抓封面預覽
-    if (navigator.share && phone()) { try { await navigator.share({ text: info.text, url: info.url }); return } catch (e) { if (e.name === 'AbortError') return } }
-    flash(b, await copy(info.text + '\n' + info.url) ? '已複製，去貼給朋友' : '複製失敗');
+  const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
+  const PSV = 1; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  function loadShare() {
+    if (root.PGShare) return Promise.resolve(root.PGShare);
+    return psP || (psP = new Promise(r => {
+      const me = document.querySelector('script[src*="pg-board.js"]'), s = document.createElement('script'); s.src = (me ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-share.js?v=' + PSV;
+      s.onload = () => r(root.PGShare); s.onerror = () => { psP = null; s.remove(); r(null) }; document.head.append(s);
+    }));
   }
-  /** 成績圖 1080×1080：封面＋成績＋網址 */
-  const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（按鈕改叫「曬成品圖」並放前面）
-  async function picture(info, id) {
-    if (pics[id]) { const o = pics[id](); return new Promise(r => o.toBlob(r, 'image/png')) }
-    const W = 1080, c = el('canvas'); c.width = c.height = W; const x = c.getContext('2d'), F = 'system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
-    const fit = (t, size, w) => { do { x.font = `800 ${size}px ${F}`; size -= 4 } while (x.measureText(t).width > w && size > 24) };
-    x.fillStyle = '#14121f'; x.fillRect(0, 0, W, W); x.textAlign = 'center';
-    const im = new Image(), me = document.querySelector('script[src*="pg-board.js"]');
-    await new Promise(r => { im.onload = im.onerror = r; im.src = (me ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'covers/' + id + '.webp' });
-    if (im.naturalWidth) { x.imageSmoothingEnabled = true; x.drawImage(im, 270, 70, 540, 540) }
-    x.fillStyle = '#fff'; fit(info.name, 68, 960); x.fillText(info.name, W / 2, 710);
-    if (info.day) { x.fillStyle = '#a39dbd'; fit(info.day.trim(), 40, 960); x.fillText(info.day.trim(), W / 2, 768) }
-    x.fillStyle = '#ffd84a'; fit(info.val, 120, 960); x.fillText(info.val, W / 2, 895);
-    x.fillStyle = '#a39dbd'; const u = info.url.replace('https://', ''); fit(u, 42, 960); x.fillText(u, W / 2, 1010);
-    return new Promise(r => c.toBlob(r, 'image/png'));
+  /* 朋友挑戰：分享網址帶 ?vs=分數（今日題再加 &d=月日）。分數誰都能改，所以只拿來顯示目標，不進排行榜 */
+  const dayKey = t => twDay(t).replace('/', '');
+  function parseVs(id, q, t) {
+    const m = /[?&]vs=(-?\d{1,12})(?:&|$)/.exec(q || ''), d = /[?&]d=(\d{4})(?:&|$)/.exec(q || ''); if (!m || !GAMES[id]) return null;
+    const g = d ? id + DS : id; if (!conf(g)) return null;
+    return { g, s: +m[1], d: d ? d[1] : '', old: !!d && d[1] !== dayKey(t) };
   }
-  async function sharePic(info, id, ready, b) {
-    const blob = await ready; if (!blob) return flash(b, '做不出圖');
-    const f = typeof File === 'function' && new File([blob], id + '.png', { type: 'image/png' });
-    if (f && phone() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return } catch (e) { if (e.name === 'AbortError') return } }
-    const a = el('a'); a.href = URL.createObjectURL(blob); a.download = id + '.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); flash(b, '已存圖');
+  function judge(game, score, v) {   // → 1 贏、0 平手、-1 輸；null＝不能比
+    if (!v || v.old || v.g !== game) return null; return score === v.s ? 0 : (score < v.s) === LOW.has(game) ? 1 : -1;
+  }
+  function vsText(game, score, v) {
+    const r = judge(game, score, v); if (r == null) return ''; const f = conf(game).f, diff = f === pts ? pts(Math.abs(score - v.s)) : '';
+    return r === 0 ? `跟朋友平手！都是 ${f(score).trim()}` : diff ? `${r > 0 ? '贏' : '輸'}朋友 ${diff}${r > 0 ? '！' : '，再來一局'}` : `${r > 0 ? '贏朋友了！' : '輸給朋友，再來一局。'}朋友 ${f(v.s).trim()}，你 ${f(score).trim()}`;
+  }
+  let VS; const SS = { get() { try { return JSON.parse(sessionStorage.getItem('pg.vs')) } catch (e) { return null } }, set(v) { try { sessionStorage.setItem('pg.vs', JSON.stringify(v)) } catch (e) {} } };
+  const vsNow = () => { if (VS === undefined) VS = SS.get(); if (VS && VS.d && VS.d !== dayKey()) VS = null; return VS };
+  async function hello() {   // 從挑戰連結進來：先看目標，按下去才看到開始畫面（只在剛打開頁面時出現一次）
+    const id = (location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/) || [])[1], v = id && parseVs(id, location.search); if (!v) return;
+    VS = v.old ? null : v; SS.set(VS); count('vs-open-' + id);
+    try { const u = new URL(location.href); u.searchParams.delete('vs'); u.searchParams.delete('d'); history.replaceState(history.state, '', u) } catch (e) {}
+    const S = await loadShare(); if (!S) return; const g = conf(v.g), what = `要比的是：${g.base ? '今日題' : '主榜'}・${g.what}`;
+    if (v.old) S.box('題目已經換了', `朋友玩的是 ${v.d.slice(0, 2)}/${v.d.slice(2)} 的題目，跟今天的不一樣，所以不比分。\n來玩今天這題吧！`, '', [['玩今天的', (b, c) => c(), true]]);
+    else S.box(`朋友 ${g.f(v.s).trim()}，換你挑戰`, `《${g.n}》\n${what}`, '', [['接受挑戰', (b, c) => c(), true]]);
+  }
+  if (typeof document !== 'undefined' && root.location) document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', hello) : hello();
+  let lastRec = null;
+  function isRecord(game, score) {   // 這台裝置的個人最佳（pg.best）；第一次玩不算破紀錄，同一次結算重複呼叫維持原判
+    if (lastRec && lastRec.game === game && lastRec.score === score && Date.now() - lastRec.t < 5000) return lastRec.r;
+    let b; try { b = JSON.parse(ls.get('pg.best') || '{}') } catch (e) { b = {} } if (!b || typeof b !== 'object') b = {};
+    const old = b[game], has = typeof old === 'number', better = has && (LOW.has(game) ? score < old : score > old);
+    if (!has || better) { b[game] = score; ls.set('pg.best', JSON.stringify(b)) }
+    lastRec = { game, score, t: Date.now(), r: better }; return better;
   }
   function shareEl(game, score) {
-    const info = shareInfo(game, score), id = conf(game).base || game, row = el('div', 'pgb-row pgb-share'), s = el('button', 'pgb-btn pgb-l', '分享成績'), p = el('button', 'pgb-btn pgb-l', pics[id] ? '曬成品圖' : '成績圖');
-    s.type = p.type = 'button'; s.onclick = () => { count('share-' + id); share(info, s) };
-    let busy = false; p.onclick = async () => { if (busy) return; busy = true; count('sharepic-' + id); try { await sharePic(info, id, picture(info, id), p) } catch (e) { flash(p, '做不出圖') } finally { busy = false } };
-    if (pics[id]) row.append(p, s); else row.append(s, p); return row;
+    const g = conf(game), id = g.base || game, info = shareInfo(game, score), v = vsNow(), r = judge(game, score, v), rec = isRecord(game, score);
+    const wrap = el('div', 'pgb-share'), row = el('div', 'pgb-row'), b = el('button', 'pgb-btn pgb-l', r != null ? '回敬朋友' : rec ? '破紀錄！分享' : '分享'); b.type = 'button'; if (rec) b.classList.add('pgb-hot');
+    if (r != null) { wrap.append(el('div', 'pgb-vs', vsText(game, score, v))); if (!lastRec.vs) { lastRec.vs = 1; count('vs-done-' + id) } }
+    const url = info.url + '?vs=' + score + (g.base ? '&d=' + dayKey() : '');
+    const text = S => {
+      const say = r == null ? info.text : `${r > 0 ? '這次我贏了' : r < 0 ? '這次輸你，但我還會回來' : '我們平手'}！《${g.n}》${info.day}我 ${info.val}，你 ${g.f(v.s).trim()}，換你。`;
+      return (S && S.LINES[id] ? S.LINES[id] + '\n' : '') + say;
+    };
+    let ready = null, nick;
+    const prep = () => {   // 先把圖做好：按下去才做的話，手機會來不及開分享選單。改了暱稱就重做
+      if (ready && nick === myNick()) return ready; nick = myNick();
+      return ready = loadShare().then(async S => {
+        let pic = null, blob = null; try { pic = pics[id] ? pics[id]() : null } catch (e) {}
+        if (S) try { blob = await S.make({ id, name: g.n, val: info.val, badge: r > 0 ? '贏過朋友了！' : rec ? '個人新紀錄！' : info.day.trim(), url, nick, pic }) } catch (e) {}
+        return { S, blob };
+      });
+    };
+    setTimeout(() => { if (row.isConnected) prep() }, 300);   // 等遊戲把成品圖畫好
+    let busy = false; b.onclick = async () => {
+      if (busy) return; busy = true; count('share-' + id); const o = b.textContent; b.textContent = '準備中…';
+      try { const { S, blob } = await prep(); b.textContent = o; if (!S) { ready = null; b.textContent = '沒有網路，等等再試'; setTimeout(() => { b.textContent = o }, 1800) } else await S.send({ text: text(S), url, blob, file: 'playground-' + id }) }
+      finally { busy = false; if (b.textContent === '準備中…') b.textContent = o }
+    };
+    row.append(b); wrap.append(row); return wrap;
   }
   /* ---------- 換一款玩 ---------- */
   // 好上手、一局短的優先；已經玩過的往後排。名字用 GAMES 的 n，封面 covers/<id>.webp（測試會擋漏檔）
@@ -499,5 +528,5 @@
   }
 
   const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
-  root.PGBoard = { pics, submit, submitDaily, shareRow, shareInfo, picks, PICKS, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
+  root.PGBoard = { pics, parseVs, judge, vsText, submit, submitDaily, shareRow, shareInfo, picks, PICKS, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);
