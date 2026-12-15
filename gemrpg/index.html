@@ -45,8 +45,8 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 .tags b{background:var(--cell);border-radius:8px;padding:1px 6px;font-weight:700}
 #intent{background:#5a2232;border:1px solid #a33c55;border-radius:10px;padding:3px 8px;font-weight:800;font-size:13px;white-space:nowrap}
 #intent.calm{background:#21364f;border-color:#3d6aa3}
-#board{position:relative;width:min(100%,440px,calc(100dvh - 330px));aspect-ratio:1;flex:none;display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);gap:3px;background:var(--line);border-radius:12px;padding:3px}
-.gem{border-radius:9px;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:min(7vw,30px);transition:transform .15s,opacity .15s;position:relative}
+#board{position:relative;width:min(100%,440px,calc(100dvh - 370px));aspect-ratio:1;flex:none;min-height:0;overflow:hidden;display:grid;grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr));gap:3px;background:var(--line);border-radius:12px;padding:3px}
+.gem{border-radius:9px;overflow:hidden;line-height:1;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:min(7vw,30px);transition:transform .15s,opacity .15s;position:relative}
 .gem.r{background:#7a2330}.gem.b{background:#1f4a8c}.gem.g{background:#226b3a}.gem.y{background:#8a6a12}.gem.p{background:#5b2a8c}.gem.k{background:#3a3a3a}
 .gem.sel{outline:3px solid #fff;z-index:2}
 .gem.pop{transform:scale(.2);opacity:0}
@@ -70,6 +70,17 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 .pick{display:flex;gap:10px;align-items:center;text-align:left;background:var(--cell);border-radius:12px;padding:10px}
 .pick .e{font-size:28px}.pick small{color:var(--dim);display:block}
 .pick.relic{border:1px solid var(--acc)}
+.fx.big{font-size:30px;color:#fff}
+#pic{display:block;height:min(36dvh,380px);max-width:100%;object-fit:contain;margin:0 auto;border-radius:12px;-webkit-touch-callout:default}
+#eFace{display:inline-block}
+.lunge{animation:lunge .36s}@keyframes lunge{40%{transform:translateY(34px) scale(1.25)}}
+.bob{animation:bob .36s}@keyframes bob{50%{transform:scale(1.15)}}
+.flash{animation:flash .3s}@keyframes flash{30%{filter:brightness(3) drop-shadow(0 0 6px #f44);transform:translateX(-6px) rotate(-8deg)}}
+.hurt{animation:hurt .4s}@keyframes hurt{30%{box-shadow:0 0 0 3px #e5484d inset;background:#4a1f2a}}
+.die{animation:die .9s forwards}@keyframes die{20%{filter:brightness(3);transform:scale(1.2)}to{transform:scale(0) rotate(200deg);opacity:0}}
+.enter{animation:enter .45s ease-out}@keyframes enter{from{transform:translateX(60px);opacity:0}}
+.bossIn{animation:bossIn .9s cubic-bezier(.3,1.6,.5,1)}@keyframes bossIn{from{transform:scale(3);opacity:0;filter:brightness(0)}}
+.pgj-mute{font-size:16px;opacity:.8}
 .big{font-size:30px;font-weight:900;color:var(--acc)}
 </style>
 </head>
@@ -96,7 +107,7 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 </section>
 
 <section id="game" class="scr" hidden>
-  <div class="top"><button class="home" id="quit">← 放棄</button><span class="sp" id="floorTxt"></span><span id="turnTxt" style="opacity:.6"></span></div>
+  <div class="top" id="gameTop"><button class="home" id="quit">← 放棄</button><span class="sp" id="floorTxt"></span><span id="turnTxt" style="opacity:.6"></span></div>
   <div class="unit" id="enemyBox">
     <div class="face" id="eFace"></div>
     <div class="info">
@@ -120,10 +131,12 @@ a.home{color:inherit;opacity:.7;text-decoration:none;font-size:14px}
 </section>
 
 <div class="ov" id="reward" hidden><div class="card"><h2 id="rwTitle"></h2><small id="rwSub" style="color:var(--dim)"></small><div id="rwList" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
-<div class="ov" id="end" hidden><div class="card"><h2 id="endTitle"></h2><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div><div id="endBoard"></div>
+<div class="ov" id="end" hidden><div class="card"><h2 id="endTitle"></h2><img id="pic" alt=""><div class="big" id="endScore"></div><div id="endInfo" style="color:var(--dim)"></div><div id="endBoard"></div>
   <div style="display:flex;gap:8px"><button class="b" id="endMenu">回選單</button><button class="b main" id="endAgain">再來一局</button></div></div></div>
 
 <script src="core.js"></script>
+<script src="../pg-juice.js"></script>
+<script src="pic.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>

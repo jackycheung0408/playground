@@ -6,3 +6,5 @@
 - 分數 `score()`：通過層×1000，通關再＋3000＋剩血×20；死掉加當層敵人扣血比例×700。pg-board `gemrpg`，越高越好，pg_games `('gemrpg', 0, 30000, false, 10)` 待套用。
 - 平衡：test.mjs 的貪婪機器人平均到第 6 層左右、偶爾通關；改數值後看這個數字。
 - 測試 `node gemrpg/_dev/test.mjs`；掛鉤 `window.__gr`（`__grFast=true` 關動畫）。圖示 `python3 gemrpg/_dev/tools/make-icons.py`。
+- 手感（2026-12-15）：接 `../pg-juice.js`（連鎖音階越疊越高、受擊晃畫面＋震動、敵人出招前撲／被打閃白／死亡旋轉縮小、魔王登場放大＋低音、頂列靜音鈕）。盤面 `#board` 要 `min-height:0;overflow:hidden`，不然 emoji 撐高格子、375×667 技能鈕會被擠出畫面。
+- 冒險紀錄圖 `pic.js`（`GRPic.draw(st, kills, score)`，1080×1350）：職業、倒在哪層／通關、12 層進度、打倒的敵人、遺物、分數；掛 `PGBoard.pics.gemrpg` 給「曬成品圖」。`kills` 在 app.js 的 `reward()` 記。
