@@ -38,7 +38,7 @@
       d.style.cssText = `position:fixed;left:${r.left + r.width / 2}px;top:${r.top}px;transform:translate(-50%,0);font:900 22px system-ui,sans-serif;color:${color};text-shadow:0 2px 0 #0008;pointer-events:none;z-index:9999`;
       document.body.append(d); try { d.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-48px)', opacity: 0 }], { duration: 750, easing: 'ease-out' }).onfinish = () => d.remove() } catch (e) { setTimeout(() => d.remove(), 750) }
     },
-    muteButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'pgj-mute'; b.setAttribute('aria-label', '音效'); b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', muted); b.onclick = () => { J.setMuted(!muted); if (!muted) S.tap() }; return b }
+    muteButton() { if (!document.getElementById('pgj-css')) { const st = document.createElement('style'); st.id = 'pgj-css'; st.textContent = '.pgj-mute{appearance:none;border:2px solid #2a2320;border-radius:0;background:#fffaf3;box-shadow:2px 2px 0 #2a2320;min-width:44px;min-height:44px;font-size:18px;line-height:1;cursor:pointer}.pgj-mute:active{transform:translate(2px,2px);box-shadow:none}'; document.head.append(st) } const b = document.createElement('button'); b.type = 'button'; b.className = 'pgj-mute'; b.setAttribute('aria-label', '音效'); b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', muted); b.onclick = () => { J.setMuted(!muted); if (!muted) S.tap() }; return b }
   };
   root.PGJuice = J;
 })(typeof window !== 'undefined' ? window : globalThis);

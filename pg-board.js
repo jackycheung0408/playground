@@ -295,7 +295,18 @@
 #pgb-ov .pgb-sc{font-weight:800;font-variant-numeric:tabular-nums}
 #pgb-ov .pgb-rp{border:0;background:none;color:#b0a090;font-size:12px;padding:4px;cursor:pointer}
 #pgb-ov .pgb-msg{padding:14px;text-align:center;color:#7a6a5c}
-#pgb-ov .pgb-foot{display:flex;gap:6px;padding:10px 16px 14px;align-items:center;justify-content:space-between;border-top:1px solid #eee2d4;font-size:13px;color:#7a6a5c}`;
+#pgb-ov .pgb-foot{display:flex;gap:6px;padding:10px 16px 14px;align-items:center;justify-content:space-between;border-top:1px solid #eee2d4;font-size:13px;color:#7a6a5c}
+/* 像素風（跟首頁一致：方角、2px 黑框、硬陰影、標題用 Cubic11）。內文維持系統字，小字才好讀 */
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+.pgb-box{border-radius:0;border:2px solid #2a2320;box-shadow:4px 4px 0 #2a2320;background:#fffaf3}
+.pgb-btn{border-radius:0;border:2px solid #2a2320;min-height:44px;padding:8px 14px;font-family:"Cubic11","PingFang TC",system-ui,sans-serif;font-weight:400;font-size:15px;box-shadow:3px 3px 0 #2a2320;transition:transform .08s,box-shadow .08s}
+.pgb-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2320}
+.pgb-btn.pgb-l{background:#fff}
+.pgb-in{border-radius:0;border:2px solid #2a2320;min-height:44px}
+.pgb-next a{border-radius:0;border:2px solid #2a2320;width:52px;height:52px}.pgb-next img{width:48px;height:48px}
+#pgb-ov .pgb-card{border-radius:0;border:2px solid #2a2320;box-shadow:6px 6px 0 #2a2320}
+#pgb-ov h3,.pgb-box .pgb-st b{font-family:"Cubic11","PingFang TC",system-ui,sans-serif;font-weight:400}
+#pgb-ov .pgb-tabs button{border-radius:0}`;
     document.head.appendChild(s);
   }
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e };
