@@ -1008,7 +1008,7 @@ async function rpcOld(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:
 function devId(){let d=localStorage.getItem('pg.dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('pg.dev',d)}return d}
 async function submitScore(btn){
   const nick=($('#nick').value||'').trim().slice(0,12),msg=$('#subMsg');if(!nick){msg.textContent='先取個暱稱';return}
-  localStorage.setItem('pg.nick',nick);btn.disabled=true;msg.textContent='上傳中…';const e=S.ended;
+  localStorage.setItem('pg.nick',nick);btn.disabled=true;msg.textContent='上傳中…';const e=S.ended;try{PGBoard.shareRow('boba',e.asset,msg)}catch(x){}
   try{const r=await rpc('boba_submit',{p_device:devId(),p_name:nick,p_shop:S.name,p_area:S.area,p_asset:e.asset,p_rank:e.rank,p_cups:e.cups,p_days:e.days});
     msg.textContent=r==='best'?'上榜了！':'已經有更高的紀錄，這次沒有更新。'}catch(err){msg.textContent=/bad words/.test(err.message)?'暱稱或店名有不適當的字。':'上傳失敗，等一下再試。';btn.disabled=false}
 }

@@ -61,4 +61,13 @@ const bd = await B.legacy('boba_board', { p_device: d, p_scope: 'week' }); asser
 await B.legacy('zb_board', { p_device: d }); assert.equal(calls[3][1].p_scope, 'all');
 await B.legacy('gf_report', { p_id: 'x', p_device: d }); assert.deepEqual(calls[4][1], { p_game: 'goldfish_d', p_key: 'x', p_device: d });
 await assert.rejects(B.legacy('nope_submit', {}));
+// 8. 分享文字：每個榜都產得出來、網址對到遊戲資料夾、越少越好的榜和 SQL 的 lower 一致
+for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*(-?\d+),\s*\d+,\s*(true|false)/gm)) {
+  const i = B.shareInfo(m[1], Math.max(+m[2], 30)), id = m[1].replace(/_d$/, '');
+  assert.equal(i.url, `https://playgroundtw.com/${id}/`); assert.equal(i.text.includes('贏我'), m[3] === 'true', m[1] + ' 的越少越好和 SQL 不一致（改 pg-board.js 的 LOW）');
+  assert.equal(i.text.includes('今日題'), m[1].endsWith('_d'));
+}
+assert.equal(B.shareInfo('goldfish', 1234).text, '我在《夜市撈撈樂》拿到 1,234 分，你能超過嗎？');
+assert.equal(B.shareInfo('goldfish_d', 900, Date.UTC(2026, 11, 14, 16, 1)).text, '我在《夜市撈撈樂》今日題 12/15 拿到 900 分，你能超過嗎？');   // 台灣午夜換日
+assert.equal(B.shareInfo('nope', 1), null); B.shareRow('zombie', 5, null);
 console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小榜）✅ 全部通過`);

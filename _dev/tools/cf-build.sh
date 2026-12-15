@@ -10,4 +10,6 @@ for p in * .well-known; do
 done
 find _site -mindepth 1 -type d \( -name '_*' -o -name node_modules \) -prune -exec rm -rf {} +
 find _site -mindepth 1 -name '.*' -not -name '.well-known' -exec rm -rf {} + 2>/dev/null || true
+# robots.txt、sitemap.xml、每款遊戲的分享預覽（缺了就讓建置失敗，線上維持上一版）
+node _dev/tools/seo.mjs _site
 echo "built: $(find _site -type f | wc -l) files"

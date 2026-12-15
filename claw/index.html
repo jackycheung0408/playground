@@ -346,7 +346,7 @@ function submitBest(el){const sent=ls.get('cw.sent',0),b=S.best;if(!el||b<=sent)
  if(!myNick()){el.innerHTML=`<li><span class="msg">最高資產 ${fmt(b)}，取個暱稱上排行榜：<input type="text" id="nk" maxlength="12" placeholder="暱稱（12 字內）"><button class="btn" id="nkGo">上榜</button></span></li>`;
   el.querySelector('#nkGo').onclick=()=>{const v=el.querySelector('#nk').value.trim();if(!v)return;ls.set('pg.nick',v.slice(0,12));submitBest(el)};return}
  el.innerHTML='<li><span class="msg">上傳排行榜中…</span></li>';
- rpc('cw_submit',{p_device:devId(),p_name:myNick(),p_assets:Math.round(b),p_day:S.day-1}).then(()=>{ls.set('cw.sent',b);el.innerHTML=`<li><span class="msg">🏆 已上傳最高資產 ${fmt(b)}</span></li>`}).catch(e=>{const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m})}
+ rpc('cw_submit',{p_device:devId(),p_name:myNick(),p_assets:Math.round(b),p_day:S.day-1}).then(()=>{ls.set('cw.sent',b);el.innerHTML=`<li><span class="msg">🏆 已上傳最高資產 ${fmt(b)}</span></li>`;try{PGBoard.shareRow('claw',b,el)}catch(e){}}).catch(e=>{const m=errMsg(e);if(/名字/.test(m))ls.set('pg.nick','');el.innerHTML='<li><span class="msg"></span></li>';el.querySelector('.msg').textContent=m})}
 async function boardOv(back){const o=showOv(`<h2>🏆 台主排行榜</h2><p class="mut">比最高總資產（現金＋庫存＋機台）</p><ul class="board" id="bd"><li><span class="msg">載入中…</span></li></ul><button class="btn main" id="bdBack">返回</button>`);
  o.querySelector('#bdBack').onclick=()=>back?back():hideOv();const el=o.querySelector('#bd');let d;
  try{d=await rpc('cw_board',{p_device:devId()})}catch(e){el.innerHTML='<li><span class="msg">排行榜暫時載入不了，等一下再試。</span></li>';return}

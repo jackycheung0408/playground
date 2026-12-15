@@ -522,7 +522,7 @@ $('#rAgain').onclick=()=>pigLv?startPig():startLevel(curLv);$('#rLevels').onclic
 function endlessEnd(){const g=game,s=g.summary();$('#hud').hidden=true;$('#dock').hidden=true;hint('');
   $('#eScore').textContent=s.score.toLocaleString();const best=ls.get('zb.best',null),isNew=!best||s.score>best.score;if(isNew&&s.score>0)ls.set('zb.best',s);$('#eNew').hidden=!(isNew&&s.score>0);
   $('#eStats').innerHTML=`<div><b>${s.rounds}</b><span>攻破菜園</span></div><div><b>${s.jars}</b><span>打破甕</span></div><div><b>${s.kills}</b><span>咬掉蔬菜</span></div>`;
-  show('eres');if(s.score>0)submitScore(s);else renderBoard($('#eBoard'))}
+  show('eres');if(s.score>0){submitScore(s);try{PGBoard.shareRow('zombie',s.score,$('#eBoard'))}catch(e){}}else renderBoard($('#eBoard'))}
 $('#eAgain').onclick=startEndless;
 for(const b of document.querySelectorAll('[data-back]'))b.onclick=toMenu;
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>show('menu');

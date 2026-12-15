@@ -6,6 +6,8 @@
  *   每日題結算：PGBoard.submitDaily('metro', 分數, 元素)（＝submit('metro_d', …)）；GAMES 那筆加 daily: { what: '今日一題…' }，
  *   pg_games 加一列 'metro_d'。有 daily 的遊戲，榜上方會多一排「主榜／今日題」分頁；沒 daily 的遊戲畫面完全不變。
  * 新遊戲：在下面 GAMES 加一筆，並在 _dev/supabase/pg_scores.sql 的 pg_games 加上下限（套 SQL 要先問使用者）。
+ * 分享成績：submit／submitDaily 會自動在榜的下面放「分享成績／成績圖」；結算畫面已有自己的「分享」鈕就不重複放。
+ *   沒用 submit 的遊戲（自己的榜）：PGBoard.shareRow('zombie', 分數, 某個元素)
  * 暱稱／裝置：localStorage pg.nick／pg.dev（全站共用）。名字一律用 textContent 顯示。 */
 (function (root) {
   'use strict';
@@ -232,6 +234,7 @@
 .pgb-btn{appearance:none;border:0;border-radius:999px;padding:8px 14px;font:700 14px system-ui,-apple-system,"PingFang TC",sans-serif;background:#2a2320;color:#fff;cursor:pointer;min-height:36px}
 .pgb-btn.pgb-l{background:#eee6dc;color:#2a2320}
 .pgb-in{border:1px solid #c9bcae;border-radius:10px;padding:7px 10px;font:600 16px system-ui,sans-serif;width:9em;max-width:60%}
+.pgb-share{margin-top:8px}.pgb-share.pgb-own{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px auto}
 #pgb-ov{position:fixed;inset:0;z-index:99999;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2a2320}
 #pgb-ov .pgb-card{background:#fffaf3;border-radius:18px;width:100%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 #pgb-ov h3{margin:0;padding:14px 16px 4px;font-size:18px}#pgb-ov .pgb-sub{padding:0 16px;color:#7a6a5c;font-size:13px}
@@ -263,7 +266,11 @@
     score = Math.round(score);
     css();
     if (!box && anchor) { box = el('div', 'pgb-box'); anchor.insertAdjacentElement('afterend', box) }
-    if (box) box.replaceChildren(el('div', 'pgb-st', '全球榜：上傳中…'));
+    if (box) {
+      const outer = box, sh = shareEl(game, score); box = el('div', 'pgb-main');   // 上半塊換狀態文字，分享鈕留在下面不動
+      box.append(el('div', 'pgb-st', '全球榜：上傳中…')); outer.replaceChildren(box, sh);
+      setTimeout(() => { if (ownShare()) sh.remove() }, 60);   // 等遊戲把結算畫面顯示出來再看
+    }
     pend[game] = { score, box, extra: extra && typeof extra === 'object' ? extra : undefined };
     if (!myNick()) return askNick(game);
     send(game);
@@ -300,6 +307,65 @@
       if (e.message === 'bad words' || e.message === 'bad name') return askNick(game, true);
       status(game, errText(e));
     }
+  }
+
+  /* ---------- 分享成績 ---------- */
+  const SITE = 'https://playgroundtw.com/';
+  const LOW = new Set('golf onestroke onestroke_d yuelao go9 battleship tiaoqi xiangqi gomoku circuit_d drawline_d iceslide_d origami_d parking_d pigeon_d sudoku_d tiltmaze_d golf_d siege_d wire_d go9_d'.split(' '));   // 越少越好的榜，要和 SQL pg_games 的 lower 一致（測試會擋）
+  const twDay = t => new Date((t || Date.now()) + 8 * 3600e3).toISOString().slice(5, 10).replace('-', '/');   // 每日題以台灣午夜換題
+  function shareInfo(game, score, t) {
+    const g = conf(game); if (!g) return null;
+    const val = g.f(score).trim(), low = LOW.has(game), verb = low ? '只用了' : /^-?\$/.test(val) ? '賺到' : /^[^第]*分$/.test(val) ? '拿到' : '達到';
+    const day = g.base ? `今日題 ${twDay(t)} ` : '', url = SITE + (g.base || game) + '/';
+    return { name: g.n, val, day, url, text: `我在《${g.n}》${day}${verb} ${val}，你能${low ? '贏我' : '超過'}嗎？` };
+  }
+  const shown = b => b.getClientRects().length > 0 && !b.closest('.pgb-box,.pgb-own');
+  const ownShare = () => [...document.querySelectorAll('button')].some(b => /^(分享|分享成績|已複製)$/.test(b.textContent.trim()) && shown(b));
+  const flash = (b, t) => { const o = b.dataset.l || (b.dataset.l = b.textContent); b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = o }, 1800) };
+  async function copy(t) {
+    try { await navigator.clipboard.writeText(t); return true } catch (e) {}
+    const a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(a); a.select();
+    try { return document.execCommand('copy') } catch (e) { return false } finally { a.remove() }
+  }
+  const phone = () => !!(root.matchMedia && matchMedia('(pointer:coarse)').matches);
+  // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>／sharepic-<遊戲>）
+  const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
+  async function share(info, b) {
+    // 不附圖：LINE 收到圖就會丟掉連結；只給文字＋網址，聊天室會自己抓封面預覽
+    if (navigator.share && phone()) { try { await navigator.share({ text: info.text, url: info.url }); return } catch (e) { if (e.name === 'AbortError') return } }
+    flash(b, await copy(info.text + '\n' + info.url) ? '已複製，去貼給朋友' : '複製失敗');
+  }
+  /** 成績圖 1080×1080：封面＋成績＋網址 */
+  async function picture(info, id) {
+    const W = 1080, c = el('canvas'); c.width = c.height = W; const x = c.getContext('2d'), F = 'system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
+    const fit = (t, size, w) => { do { x.font = `800 ${size}px ${F}`; size -= 4 } while (x.measureText(t).width > w && size > 24) };
+    x.fillStyle = '#14121f'; x.fillRect(0, 0, W, W); x.textAlign = 'center';
+    const im = new Image(), me = document.querySelector('script[src*="pg-board.js"]');
+    await new Promise(r => { im.onload = im.onerror = r; im.src = (me ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'covers/' + id + '.webp' });
+    if (im.naturalWidth) { x.imageSmoothingEnabled = true; x.drawImage(im, 270, 70, 540, 540) }
+    x.fillStyle = '#fff'; fit(info.name, 68, 960); x.fillText(info.name, W / 2, 710);
+    if (info.day) { x.fillStyle = '#a39dbd'; fit(info.day.trim(), 40, 960); x.fillText(info.day.trim(), W / 2, 768) }
+    x.fillStyle = '#ffd84a'; fit(info.val, 120, 960); x.fillText(info.val, W / 2, 895);
+    x.fillStyle = '#a39dbd'; const u = info.url.replace('https://', ''); fit(u, 42, 960); x.fillText(u, W / 2, 1010);
+    return new Promise(r => c.toBlob(r, 'image/png'));
+  }
+  async function sharePic(info, id, ready, b) {
+    const blob = await ready; if (!blob) return flash(b, '做不出圖');
+    const f = typeof File === 'function' && new File([blob], id + '.png', { type: 'image/png' });
+    if (f && phone() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return } catch (e) { if (e.name === 'AbortError') return } }
+    const a = el('a'); a.href = URL.createObjectURL(blob); a.download = id + '.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); flash(b, '已存圖');
+  }
+  function shareEl(game, score) {
+    const info = shareInfo(game, score), id = conf(game).base || game, row = el('div', 'pgb-row pgb-share'), s = el('button', 'pgb-btn pgb-l', '分享成績'), p = el('button', 'pgb-btn pgb-l', '成績圖');
+    s.type = p.type = 'button'; s.onclick = () => { count('share-' + id); share(info, s) };
+    let busy = false; p.onclick = async () => { if (busy) return; busy = true; count('sharepic-' + id); try { await sharePic(info, id, picture(info, id), p) } catch (e) { flash(p, '做不出圖') } finally { busy = false } };
+    row.append(s, p); return row;
+  }
+  /** 給沒用 submit 的遊戲：在 anchor 後面放分享鈕（重複呼叫會換成新的成績） */
+  function shareRow(game, score, anchor) {
+    if (!anchor || !anchor.parentNode || !conf(game) || !Number.isFinite(score)) return;
+    css(); const old = anchor.parentNode.querySelector(':scope > .pgb-own'); if (old) old.remove();
+    const r = shareEl(game, Math.round(score)); r.classList.add('pgb-own'); anchor.insertAdjacentElement('afterend', r);
   }
 
   /* ---------- 看榜 ---------- */
@@ -348,5 +414,5 @@
   }
 
   const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
-  root.PGBoard = { submit, submitDaily, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
+  root.PGBoard = { submit, submitDaily, shareRow, shareInfo, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);
