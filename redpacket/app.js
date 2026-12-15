@@ -44,7 +44,7 @@ function god(o) {
   const gl = cx.createRadialGradient(0, 0, 4, 0, 0, o.r * 1.5); gl.addColorStop(0, 'rgba(255,240,150,.9)'); gl.addColorStop(1, 'rgba(255,200,40,0)');
   cx.fillStyle = gl; cx.beginPath(); cx.arc(0, 0, o.r * 1.5, 0, 7); cx.fill();
   cx.font = `${o.r * 1.4}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('🧧', 0, 2);
-  cx.fillStyle = '#7a0f14'; cx.font = '900 13px "Noto Sans TC"'; cx.fillText('財神爺', 0, o.r + 8); cx.restore();
+  cx.fillStyle = '#fff2b0'; cx.font = '900 14px "Noto Sans TC"'; cx.fillText('財神爺', 0, o.r + 8); cx.restore();
 }
 function mom(o) {
   cx.save(); cx.translate(o.x, o.y);
@@ -98,7 +98,7 @@ function end() {
   $('oMoney').textContent = '$' + m.toLocaleString();
   $('oSub').textContent = `搶到 ${G.grabbed} 包・最高 ${G.best} 連搶・被問住 ${G.asked} 次` + (G.momTaken ? `・媽收走 $${G.momTaken}` : '') + (nb ? '・新紀錄！' : `・最佳 $${best().toLocaleString()}`);
   $('over').hidden = false; $('home').hidden = false; $('mute').hidden = false; J.sfx('win'); J.pop && J.pop($('oMoney'));
-  const pic = window.RPPic ? RPPic(G, nb) : null; if (pic) { $('oPic').src = pic.toDataURL('image/png'); $('oPic').hidden = false; if (window.PGBoard && PGBoard.pics) PGBoard.pics.redpacket = () => pic }
+  const pic = window.RPPic ? RPPic(G, nb) : null; if (pic) { if (window.PGBoard && PGBoard.pics) PGBoard.pics.redpacket = () => pic }
   try { window.PGBoard && PGBoard.submit('redpacket', Math.min(m, MAX_SCORE), $('oSub')) } catch (e) { }
 }
 $('go').onclick = start; $('again').onclick = start;
