@@ -56,7 +56,7 @@
   function startWord(rnd) { return STARTS[Math.floor(rnd() * STARTS.length)] }
   function daily(date) { var seed = hashStr('wc' + date); var r = rng(seed); return { seed: seed, start: startWord(r) } }
   // 限時連解：第 n 題的起始詞。越後面尾字越難接（可接的詞越少），但保證詞庫裡至少有 1 個沒用過的詞可接
-  var SPRINT_TIME = 180, SPRINT_SKIP = 15;
+  var SPRINT_TIME = 180, SPRINT_SKIP = 15, SPRINT_IDIOM = 2, SPRINT_STREAK = 5, SPRINT_BONUS = 3;
   var TIERS = [[8, 1e9], [4, 7], [2, 3], [1, 1]];
   function sprintWord(rnd, n, used) {
     used = used || {};
@@ -70,6 +70,6 @@
     return null;
   }
   function validScore(n) { return Number.isInteger(n) && n >= 0 && n <= 999 }
-  G.WC = { WORDS: WORDS, info: info, byChar: byChar, rng: rng, hashStr: hashStr, links: links, candidates: candidates, check: check, aiPick: aiPick, options: options, timeLimit: timeLimit, startWord: startWord, daily: daily, validScore: validScore, sprintWord: sprintWord, SPRINT_TIME: SPRINT_TIME, SPRINT_SKIP: SPRINT_SKIP, STARTS: STARTS };
+  G.WC = { WORDS: WORDS, info: info, byChar: byChar, rng: rng, hashStr: hashStr, links: links, candidates: candidates, check: check, aiPick: aiPick, options: options, timeLimit: timeLimit, startWord: startWord, daily: daily, validScore: validScore, sprintWord: sprintWord, SPRINT_TIME: SPRINT_TIME, SPRINT_SKIP: SPRINT_SKIP, SPRINT_IDIOM: SPRINT_IDIOM, SPRINT_STREAK: SPRINT_STREAK, SPRINT_BONUS: SPRINT_BONUS, STARTS: STARTS };
   if (typeof module != 'undefined') module.exports = G.WC;
 })(typeof window != 'undefined' ? window : globalThis);

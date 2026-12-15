@@ -1,6 +1,8 @@
 (function () {
   var $ = function (s) { return document.querySelector(s) };
-  var S = null, timer = 0;
+  var S = null, timer = 0, lastSec = 0;
+  var J = window.PGJuice || { sfx: function () { }, pop: function () { }, shake: function () { }, float: function () { } };
+  if (window.PGJuice) $('#mute').appendChild(PGJuice.muteButton());
   function today() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) }
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } }
@@ -16,7 +18,8 @@
     var homo = !daily && $('#homo').checked, seed;
     if (daily) { var D = WC.daily(today()); seed = D.seed } else seed = (Math.random() * 4294967296) >>> 0;
     var rnd = WC.rng(seed);
-    S = { daily: daily, homo: homo, rnd: rnd, used: {}, n: 0, aiTurn: 0, prev: null, over: false };
+    S = { daily: daily, homo: homo, rnd: rnd, used: {}, n: 0, aiTurn: 0, prev: null, over: false, log: [] };
+    $('#combo').textContent = '';
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true; $('#chain').innerHTML = '';
     $('#mode').textContent = daily ? '今日挑戰 ' + today().slice(5) : (homo ? '自由・同音可' : '自由・同字');
     var w = daily ? WC.daily(today()).start : WC.startWord(rnd);
@@ -24,7 +27,8 @@
   }
   // 限時連解：每題一個起始詞，接上一個＝1 分，然後換下一題；總時間 3 分鐘
   function sprint() {
-    S = { sprint: true, homo: false, rnd: WC.rng((Math.random() * 4294967296) >>> 0), used: {}, n: 0, prev: null, over: false };
+    S = { sprint: true, homo: false, rnd: WC.rng((Math.random() * 4294967296) >>> 0), used: {}, n: 0, prev: null, over: false, log: [], streak: 0, bonus: 0 };
+    $('#combo').textContent = '';
     S.limit = WC.SPRINT_TIME; S.left = WC.SPRINT_TIME * 1000; S.t0 = performance.now();
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true; $('#chain').innerHTML = '';
     $('#mode').textContent = '限時連解 3 分鐘'; $('#score').textContent = '接了 0 個';
@@ -47,7 +51,8 @@
   }
   function say(o, who, note) {
     S.used[o.w] = 1; S.prev = o;
-    var d = document.createElement('div'); d.className = 'w ' + who;
+    S.log.push({ w: o.w, who: who });
+    var d = document.createElement('div'); d.className = 'w ' + who + (o.w.length == 4 ? ' idi' : '');
     d.innerHTML = '<span class="k">' + o.f + '</span>' + o.w.slice(1, -1) + '<span class="k">' + o.l + '</span>' + (note ? '<small>' + note + '</small>' : '');
     $('#chain').appendChild(d); $('#chain').scrollTop = 1e9;
   }
@@ -67,7 +72,10 @@
   function tick() {
     if (S.over) return;
     var rem = S.left - (performance.now() - S.t0);
-    $('#tfill').style.width = Math.max(0, rem / (S.limit * 1000) * 100) + '%';
+    $('#tfill').style.width = Math.max(0, Math.min(100, rem / (S.limit * 1000) * 100)) + '%';
+    var sec = Math.ceil(rem / 1000), hurry = rem < 3000 && rem > 0;
+    $('#need').classList.toggle('hurry', hurry);
+    if (hurry && sec != lastSec) J.sfx('tick'); lastSec = sec;
     if (rem <= 0) return end('時間到！');
     timer = requestAnimationFrame(tick);
   }
@@ -75,12 +83,20 @@
     if (S.over || S.busy) return;
     var r = WC.check(S.prev, word, S.used, S.homo);
     if (!r.ok) {
-      $('#tip').textContent = r.why;
+      $('#tip').textContent = r.why; J.sfx('bad'); J.shake(btn || $('#inp'));
+      if (S.sprint) { S.streak = 0; combo() }
       if (btn) { btn.classList.add('bad'); btn.disabled = true; S.left -= 3000; $('#tip').textContent += '（扣 3 秒）' }
       return;
     }
     S.n++; $('#score').textContent = '接了 ' + S.n + ' 個';
-    if (S.sprint) { say(r.o, 'me'); return nextQ() }
+    J.sfx('good'); J.pop($('#score')); J.float($('#score'), '+1');
+    if (S.sprint) {
+      S.streak++; var add = 0;
+      if (r.o.w.length == 4) add += WC.SPRINT_IDIOM;
+      if (S.streak % WC.SPRINT_STREAK == 0) add += WC.SPRINT_BONUS;
+      if (add) { S.left += add * 1000; S.bonus += add; J.sfx('coin'); J.float($('#ch'), '+' + add + ' 秒', '#8aff8a') }
+      combo(); say(r.o, 'me'); return nextQ()
+    }
     say(r.o, 'me'); cancelAnimationFrame(timer); S.busy = true; $('#opts').innerHTML = '';
     $('#nt').textContent = 'AI 想一下…'; $('#ch').textContent = r.o.l;
     setTimeout(aiTurn, 550 + S.rnd() * 500);
@@ -95,14 +111,16 @@
     } else say(o, 'ai');
     myTurn();
   }
+  function combo() { $('#combo').textContent = S.streak >= 2 ? '連 ' + S.streak + ' 題・再 ' + (WC.SPRINT_STREAK - S.streak % WC.SPRINT_STREAK) + ' 題 +' + WC.SPRINT_BONUS + ' 秒' : '' }
   function end(why) {
-    S.over = true; cancelAnimationFrame(timer);
+    S.over = true; cancelAnimationFrame(timer); $('#need').classList.remove('hurry');
+    J.sfx(S.n > 0 ? 'win' : 'bad');
+    if (window.PGBoard && window.WCPic) { var snap = { log: S.log.slice(), n: S.n, sprint: S.sprint, daily: S.daily }; PGBoard.pics.wordchain = function () { return WCPic(snap) } }
     if (S.sprint) return sprintEnd(why);
     var c = WC.candidates(S.prev, S.used, S.homo);
     var hint = c.length ? '其實可以接：' + c.slice(0, 4).map(function (o) { return o.w }).join('、') : '「' + S.prev.l + '」開頭的詞詞庫裡已經沒有了，AI 把你逼進死路！';
     var m = $('#msg'); m.hidden = false;
-    m.innerHTML = '<h2>' + why + '</h2><div class="st">' + S.n + ' 個</div><p>連續接了 ' + S.n + ' 個詞</p><p style="color:#c8a890">' + hint + '</p><div id="board"></div>' +
-      '<button class="btn main" id="again">再來一局</button><button class="btn" id="back">回主選單</button>';
+    m.innerHTML = '<h2>' + why + '</h2><div class="st">' + S.n + ' 個</div><p>連續接了 ' + S.n + ' 個詞</p>' + '<button class="btn main" id="again">再來一局</button><button class="btn" id="back">回主選單</button>' + '<p style="color:#d8bca4">' + hint + '</p><div id="board"></div>';
     $('#again').onclick = function () { start(S.daily) }; $('#back').onclick = home;
     if (S.daily) {
       var d = load('wc.daily', {}), t = today();
@@ -113,8 +131,7 @@
   function sprintEnd(why) {
     var c = WC.candidates(S.prev, S.used, false);
     var m = $('#msg'); m.hidden = false;
-    m.innerHTML = '<h2>' + why + '</h2><div class="st">' + S.n + ' 個</div><p>限時 3 分鐘接了 ' + S.n + ' 個詞</p>' + (c.length ? '<p style="color:#c8a890">「' + S.prev.w + '」其實可以接：' + c.slice(0, 3).map(function (o) { return o.w }).join('、') + '</p>' : '') + '<div id="board"></div>' +
-      '<button class="btn main" id="again">再來一局</button><button class="btn" id="back">回主選單</button>';
+    m.innerHTML = '<h2>' + why + '</h2><div class="st">' + S.n + ' 個</div><p>限時 3 分鐘接了 ' + S.n + ' 個詞' + (S.bonus ? '・獎勵 +' + S.bonus + ' 秒' : '') + '</p>' + '<button class="btn main" id="again">再來一局</button><button class="btn" id="back">回主選單</button>' + (c.length ? '<p style="color:#d8bca4">「' + S.prev.w + '」其實可以接：' + c.slice(0, 3).map(function (o) { return o.w }).join('、') + '</p>' : '') + '<div id="board"></div>';
     $('#again').onclick = function () { start('sprint') }; $('#back').onclick = home;
     if (S.n > load('wc.sprint', 0)) save('wc.sprint', S.n);
     if (window.PGBoard) try { PGBoard.submit('wordchain', S.n > 0 && WC.validScore(S.n) ? S.n : null, $('#board')) } catch (e) { }
@@ -124,7 +141,7 @@
   $('#bSprint').onclick = function () { start('sprint') };
   $('#skip').onclick = function () {
     if (!S || !S.sprint || S.over) return;
-    S.left -= WC.SPRINT_SKIP * 1000; sys('跳過「' + S.prev.w + '」，扣 ' + WC.SPRINT_SKIP + ' 秒'); nextQ();
+    S.left -= WC.SPRINT_SKIP * 1000; S.streak = 0; combo(); J.sfx('bad'); sys('跳過「' + S.prev.w + '」，扣 ' + WC.SPRINT_SKIP + ' 秒'); nextQ();
   };
   $('#bFree').onclick = function () { start(false) };
   $('#give').onclick = function () { if (S && !S.over) end('認輸了') };

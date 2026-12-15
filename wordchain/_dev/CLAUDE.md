@@ -17,3 +17,9 @@
 - 排行榜：主榜 `wordchain`＝限時連解題數；小榜 `wordchain_d`＝今日挑戰接的個數（`submitDaily`）。
 - 每日：`hashStr('wc'+日期)` 當種子，起始詞與 AI 選擇都固定。每日分數＝玩家接的個數（0–999，越多越好）→ `wordchain_d`。
 - localStorage：`wc.daily`（今日最佳）、`wc.homo`。
+
+## 優化（2026-12-15）
+- 手感接 `../pg-juice.js`：接對 good＋分數 pop／飄 +1、錯 bad＋shake、剩 3 秒每秒 tick 且字卡心跳、結算 win；HUD 有靜音鈕。
+- 限時連解獎勵：接四字成語 +2 秒（`SPRINT_IDIOM`）、連續不跳過／不點錯每 5 題 +3 秒（`SPRINT_STREAK`／`SPRINT_BONUS`）；分數規則不變（題數）。
+- 成品圖 `pic.js`：`WCPic(snap)` 把這局最後 40 個詞排成蛇形接龍卡，設 `PGBoard.pics.wordchain`。
+- 開始畫面規則收進 `<details>`；結算主按鈕在分數正下方；按鈕 ≥44px、內文 ≥14px，375×667／320×568 不捲動。
