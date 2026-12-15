@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>廟會自走棋</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d1a33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="廟會自走棋">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="夜市小吃與廟會人物的自走棋：用金幣在攤位買角色、三隻合成升星、湊炸物／甜品／陣頭／守攤／飛鏢／喊聲羈絆，擺好陣自動開打。利息、經驗升人口、鎖店，對手一回合比一回合強，看你撐幾回合。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1d1a33;--ink:#fff4e0;--acc:#ffc94a;--red:#ff6b6b;--grn:#6fe08f;--blu:#7fb8ff;--cs:60px;--bs:40px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
+.btn.main{background:linear-gradient(180deg,#ffd86b,#e89a1c);color:#3a2208;font-weight:900;box-shadow:0 4px 0 #8a5410}
+.btn.alt{background:linear-gradient(180deg,#9fd0ff,#3d84d0);color:#08203a;font-weight:900;box-shadow:0 4px 0 #1f4f88}
+.btn:disabled{opacity:.4}
+a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;color:#cfc6ea;font-size:13px;text-decoration:none;z-index:5}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+#title{align-items:center;justify-content:center;gap:10px;text-align:center;background:radial-gradient(circle at 50% 15%,#4a2f6a,#1d1a33 70%);overflow:auto}
+#title h1{font-size:36px;margin:30px 0 0;letter-spacing:4px;text-shadow:0 3px 0 #8a2a5a}
+.sub{color:#d8cff0}
+.col{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+.mini{font-size:12px;color:#b9b0d8}
+.parade{font-size:30px;letter-spacing:2px}
+/* 遊戲 */
+#game{gap:4px}
+.top{display:flex;align-items:center;gap:5px;padding-left:44px;font-weight:800;flex-wrap:wrap;font-size:13px}
+.pill{background:rgba(0,0,0,.35);padding:2px 7px;border-radius:99px;white-space:nowrap}
+.pill.hp{color:#ffb3b3}.pill.g{color:var(--acc)}
+.trs{display:flex;gap:4px;flex-wrap:wrap;min-height:22px}
+.tr{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08);color:#a9a2c8;font-weight:700}
+.tr.on{background:rgba(255,201,74,.22);color:#ffe2a0}
+.tr.on2{background:rgba(255,140,74,.35);color:#fff}
+.tr.on3{background:linear-gradient(90deg,#ff6ad5,#ffc94a);color:#2a1030}
+.arena{position:relative;margin:0 auto;display:grid;grid-template-columns:repeat(5,var(--cs));grid-template-rows:repeat(6,var(--cs));border-radius:12px;overflow:hidden}
+.cell{border:1px solid rgba(255,255,255,.05);position:relative}
+.cell.en{background:rgba(255,90,90,.06)}
+.cell.me{background:rgba(120,170,255,.08)}
+.cell.me.drop{background:rgba(255,201,74,.16);outline:1px dashed rgba(255,201,74,.6);outline-offset:-3px}
+.mid{position:absolute;left:0;right:0;top:calc(var(--cs)*3 - 1px);height:2px;background:linear-gradient(90deg,transparent,#ffc94a88,transparent);pointer-events:none}
+.unit{position:absolute;width:var(--cs);height:var(--cs);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:left .25s linear,top .25s linear;pointer-events:none}
+.unit .e{font-size:calc(var(--cs)*.52);line-height:1}
+.unit.en .e{filter:saturate(.85)}
+.unit.ghost{opacity:.45}
+.unit.sel .e{filter:drop-shadow(0 0 6px #ffc94a)}
+.unit .st{font-size:9px;color:var(--acc);line-height:1;letter-spacing:-1px;height:9px}
+.unit .bar{width:78%;height:4px;background:#000a;border-radius:2px;overflow:hidden;margin-top:1px}
+.unit .bar i{display:block;height:100%;background:var(--grn)}
+.unit.en .bar i{background:var(--red)}
+.unit .bar.mp{height:3px}.unit .bar.mp i{background:var(--blu)}
+.unit .bar.sh i{background:#ddd}
+.unit.dead{opacity:0;transition:opacity .3s}
+.unit.hit .e{animation:hit .2s}
+@keyframes hit{50%{transform:scale(.8) rotate(-8deg)}}
+.unit.cast .e{animation:cast .35s}
+@keyframes cast{50%{transform:scale(1.35)}}
+.pop{position:absolute;font-weight:900;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;animation:up .6s forwards;z-index:3}
+@keyframes up{to{transform:translateY(-18px);opacity:0}}
+.bench{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.bc{aspect-ratio:1;max-height:var(--bs);border-radius:8px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--bs)*.55);line-height:1;position:relative;margin:0 auto;width:100%;max-width:var(--bs)}
+.bc small{font-size:8px;color:var(--acc);letter-spacing:-1px}
+.bc.sel{outline:2px solid var(--acc)}
+.bc.drop{outline:1px dashed rgba(255,201,74,.6)}
+.info{min-height:38px;background:rgba(0,0,0,.28);border-radius:10px;padding:4px 8px;font-size:12px;display:flex;align-items:center;gap:8px}
+.info .tx{flex:1}
+.info b{font-size:13px}
+.sellb{background:#b8302a;border-radius:8px;padding:6px 10px;font-weight:900;font-size:13px;white-space:nowrap}
+.shop{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.card{border-radius:10px;padding:4px 2px 3px;text-align:center;background:rgba(255,255,255,.08);border-bottom:3px solid var(--cc);min-height:72px}
+.card .e{font-size:26px;line-height:1.1}
+.card .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tg{font-size:9px;color:#c9c0e8;white-space:nowrap}
+.card .cs{font-size:11px;font-weight:900;color:var(--acc)}
+.card.own{box-shadow:inset 0 0 0 2px #6fe08f}
+.card.no{opacity:.4}
+.card.empty{background:rgba(255,255,255,.03);border-color:transparent}
+.c1{--cc:#9aa0b0}.c2{--cc:#4fc36f}.c3{--cc:#3f8fe8}.c4{--cc:#b05ae8}.c5{--cc:#ffb02a}
+.acts{display:grid;grid-template-columns:1fr 1fr .6fr 1.5fr;gap:5px}
+.acts button{border-radius:12px;padding:9px 2px;font-weight:900;background:rgba(255,255,255,.12);font-size:13px;line-height:1.15}
+.acts button small{display:block;font-size:10px;font-weight:700;color:var(--acc)}
+.acts .lk.on{background:#6a4a10;color:#ffd86b}
+.acts .go{background:linear-gradient(180deg,#ff8a6a,#d0402a);box-shadow:0 3px 0 #7a1a10;font-size:16px}
+.acts button:disabled{opacity:.4}
+.spd{position:absolute;right:4px;top:4px;z-index:4;background:rgba(0,0,0,.5);border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px}
+.label{text-align:center;font-size:11px;color:#b9b0d8;margin:-2px 0}
+/* 視窗 */
+.ov{position:fixed;inset:0;background:rgba(10,8,24,.8);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.box{background:#2c2650;border-radius:18px;padding:16px;width:100%;max-width:360px;max-height:90dvh;overflow:auto;text-align:center}
+.box h2{margin:4px 0 8px}
+.box .big{font-size:40px;font-weight:900;color:var(--acc)}
+.box .rows{text-align:left;font-size:13px;margin:8px 0;background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px}
+.box .col{margin:10px auto 0}
+.help{text-align:left;font-size:13px}
+.help h3{margin:12px 0 4px;color:var(--acc);font-size:14px}
+.help p{margin:3px 0}
+.toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.85);padding:8px 14px;border-radius:12px;z-index:30;font-weight:700;max-width:86vw;text-align:center}
+</style>
+</head>
+<body>
+<a class="home" href="../">← 首頁</a>
+
+<div id="title" class="scr">
+  <h1>廟會自走棋</h1>
+  <div class="parade">🍗🧋🦁🥁🎎</div>
+  <div class="sub">買角色、湊三升星、擺陣自動開打<br>對手一回合比一回合強，看你撐幾回合</div>
+  <div class="col">
+    <button class="btn" id="goCont" hidden>繼續</button>
+    <button class="btn main" id="goNew">開一局（自由模式）</button>
+    <button class="btn alt" id="goDaily">今日挑戰（全站同一組商店）</button>
+    <button class="btn" id="goRank">🏆 排行榜</button>
+    <button class="btn" id="goHelp">怎麼玩</button>
+  </div>
+  <div class="mini" id="stats"></div>
+</div>
+
+<div id="game" class="scr" hidden>
+  <div class="top" id="top"></div>
+  <div class="trs" id="trs"></div>
+  <div class="arena" id="arena"></div>
+  <div class="label" id="lbl"></div>
+  <div class="bench" id="bench"></div>
+  <div class="info" id="info"></div>
+  <div class="shop" id="shop"></div>
+  <div class="acts">
+    <button id="bRef">刷新<small>2 🪙</small></button>
+    <button id="bXp">買經驗<small>4 🪙</small></button>
+    <button id="bLock" class="lk">🔓</button>
+    <button id="bGo" class="go">開打！</button>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="../pg-board.js" defer></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

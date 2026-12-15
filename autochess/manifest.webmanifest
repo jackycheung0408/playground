@@ -1,0 +1,17 @@
+{
+  "name": "廟會自走棋",
+  "short_name": "自走棋",
+  "description": "夜市小吃與廟會人物的自走棋：買角色、合成升星、湊羈絆，看你撐幾回合。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d1a33",
+  "theme_color": "#1d1a33",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

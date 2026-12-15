@@ -1,0 +1,210 @@
+// 廟會自走棋：畫面
+(function () {
+  'use strict';
+  const T = window.AC, $ = s => document.querySelector(s);
+  const SAVE = 'autochess.save', STATS = 'autochess.stats';
+  let r = null, sel = null, fight = null, speed = 1, raf = 0, info = null;
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e };
+  const stars = n => '★'.repeat(n);
+  function show(id) { for (const s of document.querySelectorAll('.scr')) s.hidden = s.id !== id }
+  function toast(t, ms) { const o = el('div', 'toast'); o.textContent = t; document.body.append(o); setTimeout(() => o.remove(), ms || 1500) }
+  function save() { if (!r) return; if (r.over) localStorage.removeItem(SAVE); else try { localStorage.setItem(SAVE, JSON.stringify(r)) } catch (e) {} }
+  function modal(html, btns) {
+    const ov = el('div', 'ov'), box = el('div', 'box', html), col = el('div', 'col'); ov.append(box);
+    for (const [t, c, f] of btns || [['好', 'main']]) { const b = el('button', 'btn ' + (c || ''), t); b.onclick = () => { ov.remove(); f && f() }; col.append(b) }
+    box.append(col); document.body.append(ov); return box;
+  }
+
+  /* ---------- 標題 ---------- */
+  function title() {
+    show('title'); r = null; stopFight();
+    const sv = ld(SAVE, null); $('#goCont').hidden = !sv;
+    if (sv) $('#goCont').textContent = `繼續上一局（第 ${sv.round} 回合・❤ ${sv.hp}${sv.daily ? '・今日挑戰' : ''}）`;
+    const st = ld(STATS, {}), l = [];
+    if (st.best) l.push(`自由模式最佳：撐到第 ${st.best} 回合・共 ${st.runs} 局`);
+    if (st.daily && st.daily.d === today()) l.push(`今日挑戰：第 ${st.daily.s} 回合`);
+    $('#stats').innerHTML = l.join('<br>');
+  }
+  function begin(daily) {
+    if (ld(SAVE, null) && !confirm('會蓋掉上一局，確定開新局？')) return;
+    const seed = daily ? 'daily-' + today() : Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    r = T.newRun(seed, daily ? today() : ''); sel = null; save(); play();
+  }
+  $('#goNew').onclick = () => begin(false);
+  $('#goDaily').onclick = () => begin(true);
+  $('#goCont').onclick = () => { const sv = ld(SAVE, null); if (sv) { r = sv; sel = null; play() } };
+  $('#goRank').onclick = () => { if (window.PGBoard) PGBoard.open('autochess'); else toast('排行榜載入中') };
+  $('#goHelp').onclick = help;
+
+  /* ---------- 尺寸 ---------- */
+  function fit() {
+    const w = Math.min(innerWidth - 16, 460), h = innerHeight;
+    // 其他列約 300px：頂列、羈絆、板凳、資訊、商店、按鈕
+    const cs = Math.floor(Math.max(40, Math.min(w / 5, (h - 330) / 6)));
+    document.documentElement.style.setProperty('--cs', cs + 'px');
+    document.documentElement.style.setProperty('--bs', Math.floor(Math.min(46, w / 8 - 4)) + 'px');
+  }
+  addEventListener('resize', () => { fit(); if (r && !fight) draw() });
+
+  /* ---------- 主畫面 ---------- */
+  function play() { show('game'); fit(); draw() }
+  function draw() {
+    if (!r) return;
+    const top = $('#top'); top.replaceChildren();
+    const need = T.XPN[r.lvl];
+    top.append(el('span', 'pill hp', `❤ ${r.hp}`), el('span', 'pill g', `🪙 ${r.gold}`), el('span', 'pill', `第 ${r.round} 回`),
+      el('span', 'pill', `Lv${r.lvl}${r.lvl < 9 ? ` ${r.exp}/${need}` : ''}`), el('span', 'pill', `👥 ${T.onBoard(r)}/${T.pop(r)}`));
+    if (r.streak > 1 || r.streak < -1) top.append(el('span', 'pill', r.streak > 0 ? `🔥${r.streak}連勝` : `💧${-r.streak}連敗`));
+    drawTraits(); drawArena(); drawBench(); drawShop(); drawInfo();
+    $('#bRef').disabled = fight || r.gold < T.REFRESH; $('#bXp').disabled = fight || r.gold < T.XPCOST || r.lvl >= 9;
+    $('#bLock').textContent = r.lock ? '🔒' : '🔓'; $('#bLock').classList.toggle('on', r.lock); $('#bLock').disabled = !!fight;
+    $('#bGo').disabled = !!fight || (T.onBoard(r) === 0 && !r.bench.some(Boolean));
+    $('#lbl').textContent = fight ? '' : `↑ 第 ${r.round} 回合的對手（可預先看陣型）　↓ 你的陣地，點角色再點格子移動`;
+  }
+  function drawTraits() {
+    const box = $('#trs'); box.replaceChildren(); const t = T.traits(r.board);
+    const ks = Object.keys(T.TR).filter(k => t.cnt[k]).sort((a, b) => t.lv[b] - t.lv[a] || t.cnt[b] - t.cnt[a]);
+    if (!ks.length) box.append(el('span', 'tr', '還沒有羈絆：同種族／職業不同角色 2 隻起跳'));
+    for (const k of ks) { const n = t.cnt[k], lv = t.lv[k], nx = T.TH.find(x => x > n);
+      const b = el('button', 'tr' + (lv ? ' on' + (lv > 1 ? lv : '') : ''), `${T.TR[k].e}${T.TR[k].n} ${n}${nx ? '/' + nx : ''}`);
+      b.onclick = () => { info = { tr: k }; drawInfo() }; box.append(b) }
+  }
+  function cellXY(i, side) { const rr = Math.floor(i / 5), c = i % 5; return [c, side ? 3 + rr : 2 - rr] }
+  function idxOf(y, x) { return (y - 3) * 5 + x }
+  function drawArena() {
+    const a = $('#arena'); a.replaceChildren();
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) {
+      const c = el('div', 'cell ' + (y < 3 ? 'en' : 'me'));
+      if (y >= 3 && !fight) { const i = idxOf(y, x); if (sel && !(sel.w === 'board' && sel.i === i)) c.classList.add('drop'); c.onclick = () => tapBoard(i) }
+      if (y < 3 && !fight) c.onclick = () => { const ai = T.aiBoard(r.seed, r.round), i = (2 - y) * 5 + x; if (ai.board[i]) { info = { en: ai.board[i], mult: ai.mult }; sel = null; draw() } };
+      a.append(c);
+    }
+    a.append(el('div', 'mid'));
+    if (fight) { for (const u of fight.us) a.append(unitEl(u)); a.append(spdBtn()); return }
+    const cs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs'));
+    const ai = T.aiBoard(r.seed, r.round);
+    ai.board.forEach((x, i) => { if (!x) return; const [cx, cy] = cellXY(i, 0); const d = el('div', 'unit en ghost', `<div class="st">${stars(x.star)}</div><div class="e">${T.U[x.id].e}</div>`); d.style.left = cx * cs + 'px'; d.style.top = cy * cs + 'px'; a.append(d) });
+    r.board.forEach((x, i) => { if (!x) return; const [cx, cy] = cellXY(i, 1); const d = el('div', 'unit' + (sel && sel.w === 'board' && sel.i === i ? ' sel' : ''), `<div class="st">${stars(x.star)}</div><div class="e">${T.U[x.id].e}</div>`); d.style.left = cx * cs + 'px'; d.style.top = cy * cs + 'px'; a.append(d) });
+  }
+  function unitEl(u) {
+    const cs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs'));
+    const d = el('div', 'unit' + (u.side ? '' : ' en'), `<div class="st">${stars(u.star)}</div><div class="e">${u.e}</div><div class="bar"><i></i></div><div class="bar mp"><i></i></div>`);
+    d.style.left = u.x * cs + 'px'; d.style.top = u.y * cs + 'px'; u.el = d; paint(u); return d;
+  }
+  function paint(u) {
+    const cs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs'));
+    const d = u.el; if (!d) return; d.style.left = u.x * cs + 'px'; d.style.top = u.y * cs + 'px';
+    const b = d.querySelectorAll('.bar i'); b[0].style.width = (100 * u.hp / u.mhp) + '%'; b[1].style.width = (100 * u.mana / u.mm) + '%';
+    d.querySelector('.bar').classList.toggle('sh', u.sh > 0);
+    if (u.hp <= 0) d.classList.add('dead');
+  }
+  function spdBtn() { const b = el('button', 'spd', speed === 1 ? '▶ 1×' : speed === 2 ? '▶▶ 2×' : '⏭ 跳過'); b.onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 9 : 1; b.textContent = speed === 1 ? '▶ 1×' : speed === 2 ? '▶▶ 2×' : '⏭ 跳過' }; return b }
+  function drawBench() {
+    const box = $('#bench'); box.replaceChildren();
+    r.bench.forEach((x, i) => { const c = el('button', 'bc' + (sel && sel.w === 'bench' && sel.i === i ? ' sel' : '') + (sel && !x ? ' drop' : ''), x ? `${T.U[x.id].e}<small>${stars(x.star)}</small>` : '');
+      c.onclick = () => tapBench(i); c.disabled = !!fight; box.append(c) });
+  }
+  function drawShop() {
+    const box = $('#shop'); box.replaceChildren();
+    const own = new Set([...r.board, ...r.bench].filter(Boolean).map(x => x.id));
+    r.shop.forEach((id, i) => {
+      if (!id) { box.append(el('div', 'card empty')); return }
+      const u = T.U[id], c = el('button', `card c${u.c}${own.has(id) ? ' own' : ''}${r.gold < u.c ? ' no' : ''}`,
+        `<div class="e">${u.e}</div><div class="nm">${u.n}</div><div class="tg">${T.TR[u.o].e}${T.TR[u.o].n} ${T.TR[u.cl].e}${T.TR[u.cl].n}</div><div class="cs">🪙${u.c}</div>`);
+      c.disabled = !!fight;
+      c.onclick = () => { const before = r.merged || 0; if (!T.buy(r, i)) { toast(r.gold < u.c ? '金幣不夠' : '板凳滿了，先賣掉或擺上場'); return }
+        if ((r.merged || 0) > before) toast('✨ 合成升星！'); info = { id, star: 1 }; save(); draw() };
+      box.append(c);
+    });
+  }
+  function unitText(id, star, mult) {
+    const u = T.U[id], s = [1, 1.8, 3.24][star - 1] * (mult || 1);
+    return `<b>${u.e} ${u.n} ${stars(star)}</b>　${T.TR[u.o].e}${T.TR[u.o].n}・${T.TR[u.cl].e}${T.TR[u.cl].n}・${u.c} 費<br>❤${Math.round(u.hp * s)} ⚔${Math.round(u.atk * s)} 射程${u.rng}　技能：${T.skDesc(id, star)}`;
+  }
+  function drawInfo() {
+    const box = $('#info'); box.replaceChildren();
+    if (fight) { box.append(el('div', 'tx', '自動對戰中……藍條是氣，滿了放技能')); return }
+    if (sel) { const x = r[sel.w][sel.i]; if (x) { box.append(el('div', 'tx', unitText(x.id, x.star)));
+      const b = el('button', 'sellb', `賣 +${T.sellVal(x)}🪙`); b.onclick = () => { T.sell(r, sel.w, sel.i); sel = null; save(); draw() }; box.append(b); return } }
+    if (info && info.tr) { const t = T.TR[info.tr]; box.append(el('div', 'tx', `<b>${t.e}${t.n}</b>　（2／4／6 隻不同角色）<br>${t.d.join('｜')}<br>${Object.values(T.U).filter(u => u.o === info.tr || u.cl === info.tr).map(u => u.e + u.n).join(' ')}`)); return }
+    if (info && info.en) { box.append(el('div', 'tx', '對手：' + unitText(info.en.id, info.en.star, info.mult))); return }
+    if (info && info.id) { box.append(el('div', 'tx', unitText(info.id, info.star))); return }
+    box.append(el('div', 'tx', `點商店買角色；同角色同星 3 隻自動升星。每 10 🪙 多 1 利息（最多 5）。`));
+  }
+  function tapBoard(i) {
+    if (sel) { const ok = T.move(r, sel.w, sel.i, 'board', i); if (!ok && !(sel.w === 'board' && sel.i === i)) toast(`人口滿了（${T.pop(r)}），買經驗升級才能多擺`); sel = null; save(); draw(); return }
+    if (r.board[i]) { sel = { w: 'board', i }; info = null } draw();
+  }
+  function tapBench(i) {
+    if (sel) { T.move(r, sel.w, sel.i, 'bench', i); sel = null; save(); draw(); return }
+    if (r.bench[i]) sel = { w: 'bench', i }; draw();
+  }
+  $('#bRef').onclick = () => { if (T.refresh(r)) { save(); draw() } };
+  $('#bXp').onclick = () => { const lv = r.lvl; if (T.buyXp(r)) { if (r.lvl > lv) toast(`升到 Lv${r.lvl}，可以擺 ${r.lvl} 隻`); save(); draw() } };
+  $('#bLock').onclick = () => { r.lock = !r.lock; save(); draw() };
+  $('#bGo').onclick = startFight;
+
+  /* ---------- 對戰 ---------- */
+  function startFight() {
+    if (fight) return; sel = null; info = null;
+    if (T.onBoard(r) < T.pop(r) && r.bench.some(Boolean)) { T.autofill(r); toast('空位自動補上板凳的角色') }
+    save(); fight = T.battle(r); draw();
+    let acc = 0, last = performance.now();
+    const loop = now => {
+      acc += Math.min(200, now - last) * speed; last = now;
+      while (acc >= 100 && !fight.res) { acc -= 100; T.step(fight); fx() }
+      if (speed === 9) while (!fight.res) T.step(fight);
+      fight.us.forEach(paint);
+      if (fight.res) { raf = 0; setTimeout(done, 600); return }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  function fx() {
+    const cs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs')), a = $('#arena');
+    for (const f of fight.fx) { const u = fight.us[f.n]; if (!u || !u.el) continue;
+      if (f.k === 'd') { u.el.classList.remove('hit'); void u.el.offsetWidth; u.el.classList.add('hit'); if (f.v >= 5) { const p = el('div', 'pop', f.v); p.style.left = (u.x + .3) * cs + 'px'; p.style.top = u.y * cs + 'px'; a.append(p); setTimeout(() => p.remove(), 600) } }
+      if (f.k === 'sk') { u.el.classList.remove('cast'); void u.el.offsetWidth; u.el.classList.add('cast') } }
+  }
+  function stopFight() { if (raf) cancelAnimationFrame(raf); raf = 0; fight = null }
+  function done() {
+    const b = fight; if (!b) return; const res = T.finish(r, b); fight = null; save();
+    if (r.over) return over();
+    const t = res.res === 'win' ? '🎉 贏了！' : res.res === 'draw' ? '🤝 平手（時間到）' : '😵 輸了';
+    const inc = res.base + res.interest + res.sb + res.wb;
+    modal(`<h2>第 ${res.round} 回合 ${t}</h2>${res.dmg ? `<div class="big" style="color:#ff8a8a">❤ −${res.dmg}</div>` : ''}
+      <div class="rows">收入 +${inc} 🪙：基本 5${res.interest ? `＋利息 ${res.interest}` : ''}${res.sb ? `＋${r.streak > 0 ? '連勝' : '連敗'} ${res.sb}` : ''}${res.wb ? '＋勝場 1' : ''}<br>經驗 +2${r.lock ? '' : '，商店已換新'}<br>剩 ❤ ${r.hp}</div>`, [['下一回合', 'main', draw]]);
+    draw();
+  }
+  function over() {
+    const sc = T.score(r), rounds = Math.floor(sc / 100);
+    const st = ld(STATS, {});
+    if (r.daily) st.daily = { d: r.daily, s: Math.max(rounds, st.daily && st.daily.d === r.daily ? st.daily.s : 0) };
+    else { st.best = Math.max(st.best || 0, rounds); st.runs = (st.runs || 0) + 1 }
+    localStorage.setItem(STATS, JSON.stringify(st));
+    const box = modal(`<h2>💀 攤位被打爆了</h2><div class="big">撐了 ${rounds} 回合</div><div class="rows">${r.daily ? '今日挑戰・' : ''}贏 ${r.wins} 場・最後 Lv${r.lvl}<br>陣容：${r.board.filter(Boolean).map(x => T.U[x.id].e + stars(x.star)).join(' ') || '（空）'}</div><div id="pgSlot"></div>`,
+      [['再來一局', 'main', () => { r = null; begin(false) }], ['回標題', '', title]]);
+    const slot = box.querySelector('#pgSlot');
+    if (window.PGBoard) try { if (r.daily) { if (r.daily === today()) PGBoard.submitDaily('autochess', sc > 0 ? sc : null, slot) } else PGBoard.submit('autochess', sc > 0 ? sc : null, slot) } catch (e) {}
+    draw();
+  }
+
+  function help() {
+    modal(`<h2>怎麼玩</h2><div class="help">
+      <h3>每回合</h3><p>回合開始拿金幣，在下方攤位買角色，點角色再點格子擺上棋盤（下半部）。按「開打！」後自動對戰上半部的對手。</p>
+      <p>輸了扣血（基本傷害＋對手活著的角色星數），❤ 歸零就結束。對手一回合比一回合強，20 回合後更兇。</p>
+      <h3>升星</h3><p>同角色同星 3 隻自動合成：★→★★→★★★，血量攻擊大約 ×1.8。</p>
+      <h3>經濟</h3><p>每回合基本 5 🪙；身上每 10 🪙 多 1 利息（最多 5）；連勝或連敗 2／3／5 場多 1／2／3；贏了再 +1。</p>
+      <p>刷新 2 🪙；🔒 鎖店下回合不換。買經驗 4 🪙＋4 經驗，每回合也自動 +2。等級＝能擺幾隻，等級越高越容易出貴角色。</p>
+      <h3>羈絆（不同角色 2／4／6 隻）</h3>${Object.values(T.TR).map(t => `<p>${t.e}<b>${t.n}</b>：${t.d.join('／')}</p>`).join('')}
+      <h3>小技巧</h3><p>守攤擺前排擋刀，飛鏢、喊聲擺後排。上半部能看到本回合對手的陣型，點它看數值。</p>
+      <h3>排行榜</h3><p>自由模式每局隨機，撐越多回合越高（同回合比勝場）。今日挑戰全站同一組商店與對手，另有今日小榜。</p></div>`);
+  }
+
+  if (location.search.includes('cover')) { r = T.newRun('cover-demo'); r.lvl = 6; r.gold = 37; r.round = 9; r.hp = 64; r.wins = 6; r.streak = 3;
+    const put = [['general', 2, 2], ['chick', 2, 1], ['lion', 1, 3], ['boba', 1, 12], ['ice', 2, 11], ['fire', 2, 13]]; for (const [id, s, i] of put) r.board[i] = { id, star: s, u: i + 50 };
+    r.bench[0] = { id: 'haw', star: 1, u: 90 }; r.bench[1] = { id: 'tofu', star: 1, u: 91 }; r.shop = ['drum', 'eggcake', 'sausage', 'haw', 'medium']; play(); setTimeout(startFight, 300) }
+  else title();
+})();
