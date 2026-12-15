@@ -3,7 +3,7 @@
 (function (root, f) { const m = f(); if (typeof module === 'object' && module.exports) module.exports = m; else root.BS = m })(this, function () {
   'use strict';
   const N = 8, SHIPS = [4, 3, 3, 2], NAMES = ['航艦', '巡洋艦', '驅逐艦', '巡邏艇'];
-  const COST = { x: 3, r: 2 }, EMAX = 5;
+  const COST = { x: 3, r: 2, t: 4 }, EMAX = 5;
   const inB = (r, c) => r >= 0 && c >= 0 && r < N && c < N;
   const cellsOf = s => { const o = []; for (let i = 0; i < s.len; i++) o.push(s.v ? [s.r + i, s.c] : [s.r, s.c + i]); return o };
   // 放得下：在盤內、不跟別艘重疊（ignore＝要忽略的那艘索引）
@@ -41,7 +41,12 @@
     return s.hits === s.len ? { r, c, hit: true, sunk: i, len: s.len, cells: cellsOf(s) } : { r, c, hit: true, sunk: -1 };
   }
   const shape = (kind, r, c) => kind === 'x' ? [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]] : [[r, c]];
-  function fire(b, kind, r, c) { return shape(kind, r, c).map(([y, x]) => fire1(b, y, x)).filter(Boolean) }
+  // 魚雷 t：從第 r 列左端往右跑，經過的格子都揭開，撞到第一艘船（沒打過的船格）就爆、停下
+  function fire(b, kind, r, c) {
+    if (kind === 't') { const o = []; if (!inB(r, 0)) return o;
+      for (let x = 0; x < N; x++) { const res = fire1(b, r, x); if (!res) continue; o.push(res); if (res.hit) break }
+      return o }
+    return shape(kind, r, c).map(([y, x]) => fire1(b, y, x)).filter(Boolean) }
   function radar(b, r, c) {
     let n = 0;
     for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (inB(y, x) && b.shots[y * N + x] !== 2 && shipAt(b, y, x) >= 0) n++;
@@ -61,7 +66,7 @@
   const anyHit = res => res.some(o => o.hit);
   const gain = res => res.filter(o => o.hit).length;
   // 一個格子還能不能當打擊目標（十字彈中心要至少有一格沒打過）
-  function canTarget(v, kind, r, c) { return shape(kind, r, c).some(([y, x]) => inB(y, x) && !v.k[y * N + x]) }
+  function canTarget(v, kind, r, c) { if (kind === 't') return inB(r, 0) && v.k.slice(r * N, r * N + N).some(k => !k); return shape(kind, r, c).some(([y, x]) => inB(y, x) && !v.k[y * N + x]) }
 
   // 機率熱圖：所有剩下的船在所有合法位置的擺法，蓋到未知格就加權；蓋到沒沉的命中格權重大增；符合雷達數字
   function heat(v) {

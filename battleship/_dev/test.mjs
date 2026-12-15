@@ -21,6 +21,10 @@ const x = B.fire(b, 'x', 3, 0); assert.equal(x.length, 4); assert.equal(B.gain(x
 // 雷達：(6,7)(7,7) 巡邏艇、(5,3..5) → 中心 (6,6) 看到巡邏艇 2 格＋(5,5)
 assert.equal(B.radar(b, 6, 6), 3); B.fire(b, "n", 7, 7); assert.equal(B.radar(b, 6, 6), 2, '打中的格不算');
 assert(!B.allSunk(b));
+// 魚雷：第 5 列從左跑，(5,0..2) 空、(5,3) 撞到船停下
+{ const b2 = B.newBoard(F), t = B.fire(b2, 't', 5, 6); assert.equal(t.length, 4); assert.equal(t[3].hit, true); assert.equal(t[3].c, 3); assert.equal(b2.shots[5 * 8 + 4], 0, '撞到就停');
+  const t2 = B.fire(b2, 't', 5, 0); assert.equal(t2[0].c, 4, '打過的格子直接穿過'); assert.equal(B.fire(B.newBoard(F), 't', 3, 0)[1], undefined);
+  const w = B.newView(); assert(B.canTarget(w, 't', 2, 5)); for (let x = 0; x < 8; x++) w.k[2 * 8 + x] = 1; assert(!B.canTarget(w, 't', 2, 5)) }
 // 熱圖：已知格權重 0，命中旁邊最熱
 { const w = B.newView(); w.k[3 * 8 + 3] = 2; w.k[0] = 1; const h = B.heat(w);
   assert.equal(h[0], 0); assert.equal(h[27], 0);

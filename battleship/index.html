@@ -16,6 +16,7 @@
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="core.js"></script>
 <script src="../pg-board.js" defer></script>
+<script src="../pg-juice.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0f2a44;--sea:#17476e;--sea2:#1d5684;--line:rgba(255,255,255,.14);--gold:#ffd166;--hit:#ff5a4a;--ship:#9fb3c8;--txt:#e8f1fa;--dim:#9ab4cc}
 *{box-sizing:border-box;min-width:0}
@@ -74,13 +75,45 @@ input.code{font:800 22px ui-monospace,monospace;letter-spacing:6px;text-transfor
 .fire{background:linear-gradient(180deg,#ff8a6a,#d8442c);color:#fff;font-weight:900;box-shadow:0 4px 0 #7a2010}
 .lbl{font-size:12px;color:var(--dim);text-align:center;margin-top:2px}
 #ov{position:fixed;inset:0;background:rgba(5,15,28,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-#ov .card{width:100%;max-width:360px;background:#123553;text-align:center}
+#ov .card{width:100%;max-width:360px;max-height:calc(100dvh - 24px);overflow:auto;background:#123553;text-align:center}
 #ov h2{margin:0;font-size:28px;color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:999px;font-size:14px;z-index:30;pointer-events:none}
 .help{font-size:13px;color:var(--dim);line-height:1.6}
 .help b{color:var(--txt)}
 @keyframes boom{0%{transform:scale(1.5);filter:brightness(2)}100%{transform:none}}
 .board .c.new{animation:boom .35s ease-out}
+.board{background:linear-gradient(160deg,#0b2036,#08182a)}
+.board .c{background:linear-gradient(135deg,var(--sea) 0%,var(--sea2) 50%,var(--sea) 100%);background-size:300% 300%;animation:wave 7s ease-in-out infinite;animation-delay:calc(var(--d,0) * -.35s)}
+@keyframes wave{50%{background-position:100% 100%}}
+.board .c.miss,.board .c.hit,.board .c.sunk,.board .c.ship{animation:none}
+.board .c.ship{background:linear-gradient(180deg,#c3d1df,#7d93aa);box-shadow:inset 0 -2px 0 #0003}
+.board .c.ship.sh.b0,.board .c.sunk.sh.b0{border-radius:50% 4px 4px 50%}.board .c.ship.sh.b1,.board .c.sunk.sh.b1{border-radius:4px 50% 50% 4px}
+.board .c.ship.sv.b0,.board .c.sunk.sv.b0{border-radius:50% 50% 4px 4px}.board .c.ship.sv.b1,.board .c.sunk.sv.b1{border-radius:4px 4px 50% 50%}
+.board .c.hit::after{content:"🔥";font-size:.8em;color:initial;animation:flick .6s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(1.15) translateY(-1px);opacity:.8}}
+.board .c.sunk{background:linear-gradient(180deg,#5a2620,#2a0f0c)}
+.board .c.ship.hit{background:linear-gradient(180deg,#d0604a,#7a2a24)}
+.board .c.sunk::after{content:"✕";color:#ff7a6a;animation:none}
+.board .c.miss.new::before{content:"";position:absolute;inset:15%;border:2px solid #cfeaff;border-radius:50%;animation:ring .5s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.board .c.hit.new{animation:boom .4s ease-out}.board .c.sunk.new{animation:boom .5s ease-out}
+.board .c.aim{outline:3px solid var(--gold);outline-offset:-3px;z-index:1;background:#2c6a96}
+.board .sweep{position:absolute;border-radius:8px;pointer-events:none;background:conic-gradient(from 0deg,#7fe0ffaa,transparent 35%);animation:spin .6s linear 2;z-index:2}
+@keyframes spin{to{transform:rotate(360deg)}}
+#eb{width:min(100%,calc(100dvh - 318px));align-self:center}
+.dock{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
+.dock .mine{display:flex;flex-direction:column;align-items:center;gap:2px}
+.board.small{width:116px;gap:1px;padding:3px;border-radius:9px;transition:transform .25s,box-shadow .25s}
+.board.small.hot{transform:scale(1.08);box-shadow:0 0 0 2px var(--hit)}
+.board.small .c{border-radius:2px;font-size:8px}
+.dock .ctl{display:flex;flex-direction:column;gap:6px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tools button{min-height:44px;padding:4px;font-size:14px}
+.fire{min-height:48px}
+.hud .quit{font-size:14px;color:var(--dim);padding:10px 6px;min-height:44px}
+.log{min-height:20px}
+.log.big{font-weight:800;color:var(--gold)}
+#ov .shot{width:100%;border-radius:10px;display:block}
 </style>
 </head>
 <body>
@@ -106,6 +139,7 @@ input.code{font:800 22px ui-monospace,monospace;letter-spacing:6px;text-transfor
     <div>・8×8 海域，四艘船：<b>航艦 4、巡洋艦 3、驅逐艦 3、巡邏艇 2</b>（可以相鄰）。</div>
     <div>・輪流開砲，<b>打中可以再開一砲</b>，打空換對方。</div>
     <div>・每打中一格 <b>+1 能量</b>（最多 5）：<b>十字彈</b> 3 點，一次打五格；<b>雷達</b> 2 點，掃 3×3 回報還有幾格船（不換手）。</div>
+    <div>・<b>魚雷</b> 4 點：選一列，從左邊一路跑過去，沿路揭開海面，撞到第一艘船就爆。</div>
     <div>・對方船沉了會告訴你是哪一艘。全部擊沉就贏。</div>
   </div>
   <button class="btn" id="board">全球排行榜</button>
@@ -124,15 +158,15 @@ input.code{font:800 22px ui-monospace,monospace;letter-spacing:6px;text-transfor
 
 <!-- 交戰 -->
 <section class="scr" id="s-battle" hidden>
-  <div class="hud"><div class="turn" id="turn"></div><div class="energy" id="en"></div></div>
+  <div class="hud"><div class="turn" id="turn"></div><div class="energy" id="en"></div><button class="quit" id="bQuit">投降</button></div>
   <div class="left" id="eLeft"></div>
   <div class="board" id="eb"></div>
   <div class="log" id="log"></div>
-  <div class="tools"><button id="tN" class="on">普通砲</button><button id="tX">十字彈 ③</button><button id="tR">雷達 ②</button></div>
-  <button class="btn fire" id="fire" disabled>開砲</button>
-  <div class="lbl">我方海域 <span id="mLeft"></span></div>
-  <div class="board small" id="mb"></div>
-  <button class="btn" id="bQuit">投降離開</button>
+  <div class="dock">
+    <div class="mine"><div class="board small" id="mb"></div><div class="lbl">我方 <span id="mLeft"></span></div></div>
+    <div class="ctl"><div class="tools"><button id="tN" class="on">普通砲</button><button id="tX">十字彈 ③</button><button id="tR">雷達 ②</button><button id="tT">魚雷 ④</button></div>
+    <button class="btn fire" id="fire" disabled>開砲</button></div>
+  </div>
 </section>
 
 <div id="ov" hidden><div class="card" id="ovc"></div></div>
@@ -149,9 +183,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
 // ---------- 格子 ----------
-function mkBoard(el,onTap){el.innerHTML='';const cs=[];for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;el.append(d);cs.push(d)}
+function mkBoard(el,onTap){el.innerHTML='';const cs=[];for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;d.style.setProperty('--d',(i%N)+Math.floor(i/N));el.append(d);cs.push(d)}
   if(onTap)el.onclick=e=>{const d=e.target.closest('.c');if(d)onTap(Math.floor(d.dataset.i/N),d.dataset.i%N)};return cs}
 
+function pieces(ships){const m={};(ships||[]).forEach(s=>{if(!s)return;BS.cellsOf(s).forEach(([r,c],i)=>m[r*N+c]=(s.v?' sv':' sh')+(i===0?' b0':i===s.len-1?' b1':''))});return m}
+const J=window.PGJuice||{sfx(){},tone(){},buzz(){},pop(){},shake(){},float(){}};
+function splash(){J.tone(380,.18,'sine',.1,0,140);J.buzz(10)}
+function boomS(){J.tone(140,.25,'sawtooth',.12,0,50);J.tone(90,.3,'square',.06,.03,40);J.buzz(40)}
+function sinkS(){boomS();J.tone(300,.5,'sawtooth',.08,.15,60);J.buzz([40,40,90])}
 // ---------- 布陣 ----------
 // G：一局的狀態。mode 'ai'|'net'
 let G=null,P={ships:[null,null,null,null],sel:0,vert:false};
@@ -164,7 +203,7 @@ function renderFleet(){
 function renderPlace(){
   renderFleet();
   const own=Array(N*N).fill(-1);P.ships.forEach((s,i)=>s&&BS.cellsOf(s).forEach(([r,c])=>own[r*N+c]=i));
-  pCells.forEach((d,j)=>{d.className='c'+(own[j]>=0?' ship':'')+(own[j]>=0&&own[j]===P.sel?' pick':'')});
+  const pc=pieces(P.ships);pCells.forEach((d,j)=>{d.className='c'+(own[j]>=0?' ship'+pc[j]:'')+(own[j]>=0&&own[j]===P.sel?' pick':'')});
   $('#rot').textContent='轉向（'+(P.vert?'直':'橫')+'）';
   const ok=P.ships.every(Boolean);$('#go').disabled=!ok||(G&&G.mode==='net'&&G.meReady);
 }
@@ -177,13 +216,13 @@ function placeTap(r,c){
   const s={len:BS.SHIPS[P.sel],v:P.vert,r,c};
   // 超出邊界就往回推
   if(s.v)s.r=Math.min(r,N-s.len);else s.c=Math.min(c,N-s.len);
-  if(!BS.fits(P.ships,s,P.sel)){toast('跟別艘重疊了');vib(30);return}
-  P.ships[P.sel]=s;const nx=P.ships.findIndex(x=>!x);P.sel=nx;renderPlace();
+  if(!BS.fits(P.ships,s,P.sel)){toast('跟別艘重疊了');J.sfx('bad');J.shake($('#pb'));return}
+  J.sfx('put');P.ships[P.sel]=s;const nx=P.ships.findIndex(x=>!x);P.sel=nx;renderPlace();
 }
-$('#rot').onclick=()=>{P.vert=!P.vert;
+$('#rot').onclick=()=>{J.sfx('tap');P.vert=!P.vert;
   const s=P.sel>=0&&P.ships[P.sel];if(s){const t={...s,v:P.vert};if(t.v)t.r=Math.min(t.r,N-t.len);else t.c=Math.min(t.c,N-t.len);if(BS.fits(P.ships,t,P.sel))P.ships[P.sel]=t;else toast('這裡轉不過去')}
   renderPlace()};
-$('#rnd').onclick=()=>{if(G&&G.meReady)return;P.ships=BS.randomFleet();P.sel=-1;renderPlace()};
+$('#rnd').onclick=()=>{if(G&&G.meReady)return;J.sfx('tap');P.ships=BS.randomFleet();P.sel=-1;renderPlace()};
 function startPlace(){
   const last=ls.get('bs.fleet',null);P={ships:BS.validFleet(last)?last:[null,null,null,null],sel:BS.validFleet(last)?-1:0,vert:false};
   $('#pTitle').textContent=G.mode==='ai'?'布置艦隊 · '+(G.level==='hard'?'困難':'簡單')+' AI':'布置艦隊 · 線上';
@@ -201,37 +240,38 @@ $('#pBack').onclick=()=>{if(G&&G.mode==='net')NET.leave();G=null;home()};
 // ---------- 交戰 ----------
 const eCells=mkBoard($('#eb'),aimTap),mCells=mkBoard($('#mb'));
 function beginBattle(ships){
-  G.my=BS.newBoard(ships);G.view=BS.newView();G.energy=0;G.moves=0;G.tool='n';G.aim=null;G.over=false;G.busy=false;G.lastMine=[];G.lastE=[];
+  G.my=BS.newBoard(ships);G.view=BS.newView();G.energy=0;G.moves=0;G.tool='n';G.aim=null;G.over=false;G.busy=false;G.lastMine=[];G.lastE=[];G.eSunk=[];G.cells=0;G.hitN=0;G.combo=0;G.bestCombo=0;
   if(G.mode==='ai'){G.aiShips=BS.randomFleet();G.ai=BS.newBoard(G.aiShips);G.aiView=BS.newView();G.aiEnergy=0;G.myTurn=true}
   $('#log').textContent=G.myTurn?'你先攻。點敵方海域瞄準，再按開砲':'對手先攻';
   $('#bQuit').textContent='投降離開';show('battle');renderBattle();
   if(G.mode==='ai'&&!G.myTurn)aiTurn();
 }
-function setTool(t){if(!G||G.over)return;if(t!=='n'&&G.energy<BS.COST[t]){toast('能量不夠（需要 '+BS.COST[t]+'）');return}G.tool=t;if(G.aim&&!validAim(G.aim[0],G.aim[1]))G.aim=null;renderBattle()}
-$('#tN').onclick=()=>setTool('n');$('#tX').onclick=()=>setTool('x');$('#tR').onclick=()=>setTool('r');
+function setTool(t){if(!G||G.over)return;J.sfx('tap');if(t!=='n'&&G.energy<BS.COST[t]){toast('能量不夠（需要 '+BS.COST[t]+'）');return}G.tool=t;if(G.aim&&!validAim(G.aim[0],G.aim[1]))G.aim=null;renderBattle()}
+$('#tN').onclick=()=>setTool('n');$('#tX').onclick=()=>setTool('x');$('#tR').onclick=()=>setTool('r');$('#tT').onclick=()=>setTool('t');
 function validAim(r,c){return G.tool==='r'?true:BS.canTarget(G.view,G.tool,r,c)}
 function aimTap(r,c){
   if(!G||G.over||!G.myTurn||G.busy)return;
   if(!validAim(r,c)){toast('這格打過了');return}
-  if(G.aim&&G.aim[0]===r&&G.aim[1]===c){doFire();return}   // 同一格點兩下直接開砲
+  if(G.aim&&G.aim[0]===r&&(G.aim[1]===c||G.tool==='t')){doFire();return}
+  J.sfx('tick');   // 同一格點兩下直接開砲
   G.aim=[r,c];renderBattle();
 }
 $('#fire').onclick=doFire;
 function renderBattle(){
   if(!G||!G.view)return;
   const v=G.view,aimSet=new Set(),rz=new Set();
-  if(G.aim){if(G.tool==='r'){for(let y=G.aim[0]-1;y<=G.aim[0]+1;y++)for(let x=G.aim[1]-1;x<=G.aim[1]+1;x++)if(BS.inB(y,x))aimSet.add(y*N+x)}else BS.shape(G.tool,G.aim[0],G.aim[1]).forEach(([y,x])=>BS.inB(y,x)&&aimSet.add(y*N+x))}
+  if(G.aim){if(G.tool==='r'){for(let y=G.aim[0]-1;y<=G.aim[0]+1;y++)for(let x=G.aim[1]-1;x<=G.aim[1]+1;x++)if(BS.inB(y,x))aimSet.add(y*N+x)}else (G.tool==='t'?Array.from({length:N},(_,x)=>[G.aim[0],x]):BS.shape(G.tool,G.aim[0],G.aim[1])).forEach(([y,x])=>BS.inB(y,x)&&aimSet.add(y*N+x))}
   const rdAt={};v.radar.forEach(o=>{rdAt[o.r*N+o.c]=o.n;for(let y=o.r-1;y<=o.r+1;y++)for(let x=o.c-1;x<=o.c+1;x++)if(BS.inB(y,x))rz.add(y*N+x)});
-  eCells.forEach((d,j)=>{const k=v.k[j];d.className='c'+(k===1?' miss':k===2?' hit':k===3?' sunk':'')+(!k&&rz.has(j)?' rz':'')+(aimSet.has(j)?' aim':'')+(G.lastE.includes(j)?' last':'');
+  const ep=pieces(G.eSunk);eCells.forEach((d,j)=>{const k=v.k[j];d.className='c'+(k===1?' miss':k===2?' hit':k===3?' sunk'+(ep[j]||''):'')+(!k&&rz.has(j)?' rz':'')+(aimSet.has(j)?' aim':'')+(G.lastE.includes(j)?' last':'');
     d.innerHTML=rdAt[j]!=null?'<span class="rd">📡'+rdAt[j]+'</span>':''});
   const own=Array(N*N).fill(false);G.my.ships.forEach(s=>BS.cellsOf(s).forEach(([r,c])=>own[r*N+c]=true));
-  mCells.forEach((d,j)=>{const k=G.my.shots[j];d.className='c'+(own[j]?' ship':'')+(k===1?' miss':k===2?' hit':'')+(G.lastMine.includes(j)?' last':'')});
+  const mp=pieces(G.my.ships);mCells.forEach((d,j)=>{const k=G.my.shots[j];d.className='c'+(own[j]?' ship'+mp[j]:'')+(k===1?' miss':k===2?' hit':'')+(G.lastMine.includes(j)?' last':'')});
   $('#eb').classList.toggle('tap',G.myTurn&&!G.over);
   const t=$('#turn');t.textContent=G.over?'結束':G.myTurn?'輪到你 · 第 '+(G.moves+1)+' 手':(G.mode==='ai'?'AI 瞄準中…':'對手回合…');t.className='turn'+(G.myTurn&&!G.over?' me':'');
   $('#en').innerHTML=Array.from({length:BS.EMAX},(_,i)=>'<i class="'+(i<G.energy?'on':'')+'"></i>').join('');
   $('#tN').className=G.tool==='n'?'on':'';$('#tX').className=G.tool==='x'?'on':'';$('#tR').className=G.tool==='r'?'on':'';
-  $('#tX').disabled=G.energy<BS.COST.x;$('#tR').disabled=G.energy<BS.COST.r;
-  $('#fire').disabled=!G.myTurn||!G.aim||G.over||G.busy;$('#fire').textContent=G.tool==='r'?'掃描':G.tool==='x'?'發射十字彈':'開砲';
+  $('#tX').disabled=G.energy<BS.COST.x;$('#tR').disabled=G.energy<BS.COST.r;$('#tT').disabled=G.energy<BS.COST.t;$('#tT').className=G.tool==='t'?'on':'';
+  $('#fire').disabled=!G.myTurn||!G.aim||G.over||G.busy;$('#fire').textContent=G.tool==='r'?'掃描':G.tool==='x'?'發射十字彈':G.tool==='t'?'發射魚雷':'開砲';
   const sunkLens=BS.SHIPS.slice();v.left.forEach(l=>sunkLens.splice(sunkLens.indexOf(l),1));
   const rest=sunkLens.slice();$('#eLeft').innerHTML='敵艦：'+BS.SHIPS.map((l,i)=>{const j=rest.indexOf(l);const gone=j>=0;if(gone)rest.splice(j,1);return '<span class="'+(gone?'gone':'')+'">'+BS.NAMES[i]+l+'</span>'}).join('');
   $('#mLeft').textContent='（還剩 '+G.my.ships.filter(s=>s.hits<s.len).length+' 艘）';
@@ -247,31 +287,37 @@ async function doFire(){
   if(kind!=='n'&&G.energy<BS.COST[kind])return;
   G.busy=true;G.moves++;if(kind!=='n')G.energy-=BS.COST[kind];
   if(G.mode==='ai'){
-    if(kind==='r'){gotRadar(r,c,BS.radar(G.ai,r,c));return}
+    if(kind==='r'){J.tone(1400,.08,'sine',.06);J.tone(1400,.08,'sine',.06,.3);sweep(r,c);await sleep(700);gotRadar(r,c,BS.radar(G.ai,r,c));return}
+    J.tone(kind==='t'?240:520,kind==='t'?.35:.08,kind==='t'?'sine':'square',.07,0,kind==='t'?120:260);
     gotResults(BS.fire(G.ai,kind,r,c),BS.allSunk(G.ai));
   }else NET.fire(kind,r,c);
 }
+function sweep(r,c){const eb=$('#eb'),a=eCells[Math.max(0,r-1)*N+Math.max(0,c-1)],b=eCells[Math.min(N-1,r+1)*N+Math.min(N-1,c+1)],o=eb.getBoundingClientRect(),A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
+  const d=document.createElement('div');d.className='sweep';d.style.cssText=`left:${A.left-o.left}px;top:${A.top-o.top}px;width:${B.right-A.left}px;height:${B.bottom-A.top}px`;eb.append(d);setTimeout(()=>d.remove(),1300)}
 function gotRadar(r,c,n){
   G.view.radar=G.view.radar.filter(o=>o.r!==r||o.c!==c);G.view.radar.push({r,c,n});
-  G.busy=false;G.aim=null;G.tool='n';$('#log').textContent='📡 雷達：這 3×3 還有 '+n+' 格船';vib(15);renderBattle();
+  G.busy=false;G.aim=null;G.tool='n';$('#log').textContent='📡 雷達：這 3×3 還有 '+n+' 格船';J.tone(n?880:440,.15,'sine',.1);renderBattle();
 }
 function gotResults(res,lost){
-  BS.applyResults(G.view,res);G.energy=Math.min(BS.EMAX,G.energy+BS.gain(res));G.lastE=res.map(o=>o.r*N+o.c);
+  BS.applyResults(G.view,res);const gn=BS.gain(res),e0=G.energy;G.energy=Math.min(BS.EMAX,G.energy+gn);G.lastE=res.map(o=>o.r*N+o.c);
+  res.forEach(o=>{if(o.sunk>=0){const [a,b]=[o.cells[0],o.cells[o.cells.length-1]];G.eSunk.push({len:o.len,v:a[1]===b[1]&&o.len>1,r:a[0],c:a[1]})}});
+  G.cells+=res.length;G.hitN+=gn;if(gn){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo)}else G.combo=0;
   G.aim=null;G.tool='n';G.busy=false;
-  $('#log').textContent=describe(res)+(BS.anyHit(res)&&!lost?' 再開一砲':'');
-  if(BS.anyHit(res))vib(res.some(o=>o.sunk>=0)?[40,40,80]:40);
+  const lg=$('#log');lg.textContent=describe(res)+(BS.anyHit(res)&&!lost?' 再開一砲'+(G.combo>1?'（'+G.combo+' 連中）':''):'');lg.classList.toggle('big',BS.anyHit(res));if(BS.anyHit(res))J.pop(lg);
+  if(res.some(o=>o.sunk>=0)){sinkS();J.shake($('#eb'))}else if(gn)boomS();else splash();
+  if(G.energy>e0)J.float($('#en'),'+'+(G.energy-e0)+'⚡','#7fe0ff');
   if(lost){G.over=true;renderBattle();flash(G.lastE,eCells);setTimeout(()=>finish(true),700);return}
   if(!BS.anyHit(res)){G.myTurn=false}
   renderBattle();flash(G.lastE,eCells);
   if(!G.myTurn&&G.mode==='ai')aiTurn();
 }
-function flash(js,cells){js.forEach(j=>{cells[j].classList.remove('new');void cells[j].offsetWidth;cells[j].classList.add('new')})}
+function flash(js,cells){js.forEach((j,i)=>{const d=cells[j];d.classList.remove('new');d.style.animationDelay=(js.length>5?i*.06:0)+'s';void d.offsetWidth;d.classList.add('new')})}
 // 被打（AI 或線上對手）
 function takeHits(kind,r,c){
   const res=BS.fire(G.my,kind,r,c);G.lastMine=res.map(o=>o.r*N+o.c);
   const lost=BS.allSunk(G.my);
   $('#log').textContent=(G.mode==='ai'?'AI ':'對手 ')+(kind==='x'?'十字彈：':'')+(res.some(o=>o.sunk>=0)?'擊沉你的'+res.filter(o=>o.sunk>=0).map(o=>BS.NAMES[o.sunk]).join('、')+'！':BS.anyHit(res)?'打中你 '+res.filter(o=>o.hit).length+' 格':'打空了');
-  if(BS.anyHit(res))vib(60);
+  const mb=$('#mb');if(BS.anyHit(res)){(res.some(o=>o.sunk>=0)?sinkS:boomS)();J.shake(mb);mb.classList.add('hot');setTimeout(()=>mb.classList.remove('hot'),700)}else splash();
   renderBattle();flash(G.lastMine,mCells);
   return {res,lost};
 }
@@ -288,9 +334,26 @@ async function aiTurn(){
   }
 }
 // ---------- 結算 ----------
+// 戰報圖：雙方盤面＋手數、命中率
+function battlePic(win,acc){try{
+  const W=720,H=520,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b4a74');g.addColorStop(1,'#0b2036');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.fillStyle='#ffd166';x.font='900 46px system-ui,sans-serif';x.fillText(win?'⚓ 勝利戰報':'艦隊全滅',W/2,64);
+  x.fillStyle='#e8f1fa';x.font='700 24px system-ui,sans-serif';
+  x.fillText((G.mode==='ai'?(G.level==='hard'?'困難 AI':'簡單 AI'):'線上對戰')+'・'+G.moves+' 手・命中率 '+acc+'%・最長連中 '+G.bestCombo,W/2,104);
+  const S=36,draw=(ox,shots,ships,title,sunk)=>{x.fillStyle='#9ab4cc';x.font='700 22px system-ui,sans-serif';x.fillText(title,ox+S*4,148);
+    const own=new Set();ships.forEach(s=>BS.cellsOf(s).forEach(([r,c])=>own.add(r*N+c)));
+    for(let i=0;i<N*N;i++){const r=Math.floor(i/N),c=i%N,X=ox+c*S,Y=164+r*S,k=shots(i);
+      x.fillStyle=k===3?'#4a1d18':k===2?'#b2402f':own.has(i)?'#8fa4ba':(r+c)%2?'#17476e':'#1d5684';x.beginPath();x.roundRect(X+1,Y+1,S-2,S-2,5);x.fill();
+      if(k===1){x.fillStyle='#ffffffaa';x.beginPath();x.arc(X+S/2,Y+S/2,4,0,7);x.fill()}
+      if(k>=2){x.fillStyle=k===3?'#ff7a6a':'#ffd0c0';x.font='900 20px system-ui';x.fillText(k===3?'✕':'✸',X+S/2,Y+S/2+7)}}};
+  draw(36,i=>G.view.k[i],G.mode==='ai'&&!win?G.ai.ships:[],'敵方海域');
+  draw(W-36-S*8,i=>{const k=G.my.shots[i];if(k!==2)return k;const s=G.my.ships.find(s=>BS.cellsOf(s).some(([r,c])=>r*N+c===i));return s.hits===s.len?3:2},G.my.ships,'我方艦隊');
+  x.fillStyle='#9ab4cc';x.font='600 18px system-ui,sans-serif';x.fillText('戰艦對決・playgroundtw.com',W/2,H-14);return cv}catch(e){return null}}
 function finish(win){
   if(!G)return;
   const c=$('#ovc');c.innerHTML='';
+  J.sfx(win?'win':'bad');
   const h=document.createElement('h2');h.textContent=win?'勝利！':'艦隊全滅';c.append(h);
   const p=document.createElement('p');p.style.color='var(--txt)';
   if(G.mode==='ai'){
@@ -298,6 +361,8 @@ function finish(win){
     p.textContent=win?'用了 '+G.moves+' 手擊沉全部敵艦'+(st[k].best===G.moves?'（個人最佳）':'')+'。':'你打了 '+G.moves+' 手，AI 先把你擊沉了。';
   }else p.textContent=win?'你先擊沉對手全部艦隊（'+G.moves+' 手）':'對手先把你擊沉了';
   c.append(p);
+  const acc=G.cells?Math.round(G.hitN/G.cells*100):0,q=document.createElement('p');q.className='stats';q.textContent='命中率 '+acc+'%・最長連中 '+G.bestCombo;c.append(q);
+  const pic=battlePic(win,acc);if(pic){if(window.PGBoard){PGBoard.pics=PGBoard.pics||{};PGBoard.pics.battleship=()=>pic}}
   if(!win&&G.mode==='ai'){ // 亮出敵艦位置
     const v=G.view;G.ai.ships.forEach(s=>BS.cellsOf(s).forEach(([y,x])=>{if(!v.k[y*N+x])eCells[y*N+x].classList.add('ship')}))}
   if(G.mode==='ai'&&G.level==='hard'&&win&&window.PGBoard)PGBoard.submit('battleship',G.moves,p);
@@ -309,7 +374,7 @@ function finish(win){
   again.onclick=()=>{$('#ov').hidden=true;if(G.mode==='ai'){G={mode:'ai',level:G.level};startPlace()}else NET.rematch()};
   look.onclick=()=>{$('#ov').hidden=true;$('#bQuit').textContent='回結算';};
   out.onclick=()=>{$('#ov').hidden=true;if(G.mode==='net')NET.leave();G=null;home()};
-  row.append(again,look);c.append(row,out);$('#ov').hidden=false;
+  row.append(again,look);c.append(row,out);if(pic){const im=document.createElement('img');im.className='shot';im.src=pic.toDataURL();im.alt='戰報';c.append(im)}$('#ov').hidden=false;
 }
 $('#bQuit').onclick=()=>{
   if(G&&G.over){$('#ov').hidden=false;return}
