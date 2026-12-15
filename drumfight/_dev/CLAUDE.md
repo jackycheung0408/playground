@@ -13,3 +13,4 @@
 - 「今日廟會」每日同一張地圖上榜（pg-board `drumfight`，越高越好，全中約 1.5 萬，上限 3 萬）；「自由遶境」隨機不上榜。
 - localStorage：`drumfight.best`（今日最佳）、暱稱用全站 `pg.nick`。
 - 雙榜（2026-12-14）：「自由遶境」隨機路線上主榜 pg-board `drumfight`（主按鈕）；「今日廟會」上小榜 `drumfight_d`。
+- 難度（2026-12-15）：自由遶境可選 慢／標準／快（bpm ×0.85／1／1.15，分數 ×0.8／1／1.25，存 `drumfight.spd`）；今日廟會固定標準。成品圖 `PGBoard.pics.drumfight`＝遶境戰報（收服妖怪、符咒、分數）。
