@@ -25,9 +25,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 #cv{position:fixed;left:0;right:0;top:64px;bottom:76px;width:100%;height:calc(100% - 140px);display:block;touch-action:none}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 14px 0;height:64px}
 #hud b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
-#hud small{display:block;font-size:12px;color:var(--mut);line-height:1.1}
-#bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;justify-content:center;padding:10px 14px max(14px,env(safe-area-inset-bottom))}
-.btn{background:var(--chip);border-radius:16px;padding:10px 18px;font-weight:900;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#hud small{display:block;font-size:14px;color:var(--mut);line-height:1.1}
+#bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;justify-content:center;padding:10px 14px max(14px,env(safe-area-inset-bottom))}
+.btn{background:var(--chip);border-radius:16px;padding:10px 14px;min-width:44px;font-weight:900;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .btn.main{background:var(--acc);color:#2a1200}
 .ov{position:fixed;inset:0;background:rgba(6,20,30,.86);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;overflow:auto}
@@ -48,13 +48,20 @@ ol li .msg{color:var(--mut);flex:1;text-align:center}
 input{font:inherit;padding:10px;border-radius:12px;border:0;width:100%;background:#0d2230;color:var(--ink)}
 #toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 14px;border-radius:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s}
 #toast.on{opacity:1}
+#bar .btn{flex:0 1 auto;white-space:nowrap}#bar .pgj-mute{border-radius:16px;border:0;background:var(--chip);box-shadow:0 4px 0 rgba(0,0,0,.35);min-height:48px}
+#bHint{background:#3b6d3a}
+.tag{display:inline-block;margin:2px;padding:2px 10px;border-radius:99px;background:#2d6280;font-size:14px;color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--mut);font-size:14px}
+@media (max-width:360px){#bar{gap:5px;padding-left:6px;padding-right:6px}#bar .btn{padding:10px 9px;font-size:15px}}
+@media (max-height:600px){h1{font-size:26px}.card{padding:14px}.col{gap:8px;margin-top:10px}.big{font-size:34px}}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="hud" hidden><div><small id="hMode">今日挑戰</small><b id="hLv">1/3</b></div><div style="text-align:center"><small>時間</small><b id="hTime">0.0</b></div><div style="text-align:right"><small>景點</small><b id="hCnt">0/0</b></div></div>
-<div id="bar" hidden><button class="btn" id="bMenu">選單</button><button class="btn" id="bUndo">↶ 退一步</button><button class="btn" id="bReset">重畫</button></div>
+<div id="bar" hidden><button class="btn" id="bMenu">選單</button><button class="btn" id="bUndo">↶ 退一步</button><button class="btn" id="bReset">重畫</button><button class="btn" id="bHint">💡提示</button></div>
 <div id="toast"></div>
 
 <div class="ov" id="ovMenu"><div class="card">
@@ -67,16 +74,17 @@ input{font:inherit;padding:10px;border-radius:12px;border:0;width:100%;backgroun
 <div class="row"><button class="btn" data-p="0">練習 小</button><button class="btn" data-p="1">練習 中</button><button class="btn" data-p="2">練習 大</button></div>
 <button class="btn" id="bBoard">排行榜</button>
 </div>
-<p id="myBest" style="font-size:13px"></p>
-<p style="font-size:12px"><a href="../" style="color:var(--mut)">← 回 Playground</a></p>
+<p id="myBest" style="font-size:14px"></p>
+<a class="back" href="../">← 回 Playground</a>
 </div></div>
 
 <div class="ov" id="ovDone" hidden><div class="card">
 <h2 id="dTitle">完成！</h2>
 <div class="big" id="dTime">0.0 秒</div>
 <p id="dSub"></p>
+<div id="dTags"></div>
+<div class="row" style="margin-top:10px"><button class="btn main" id="dNext" style="flex:1">再一題</button><button class="btn" id="dMenu">回選單</button></div>
 <div id="board"></div>
-<div class="col"><button class="btn main" id="dNext">再一題</button><button class="btn" id="dMenu">回選單</button></div>
 </div></div>
 
 
@@ -125,22 +133,34 @@ let S=null; // {mode:'daily'|'free'|'prac',lv,pz,t0,acc,running}
 let geo={cs:0,ox:0,oy:0};
 function fmt(ms){return (ms/1000).toFixed(1)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1200)}
-let AC=null;function beep(f,d=.06,v=.08){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const J=window.PGJuice||{sfx(){},tone(){},buzz(){},pop(){},shake(){},float(){}};
 
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);layout();draw()}
 function layout(){if(!S)return;const P=S.pz.p,r=cv.getBoundingClientRect();geo.cs=Math.floor(Math.min((r.width-20)/P.W,(r.height-10)/P.H));geo.ox=(r.width-geo.cs*P.W)/2;geo.oy=(r.height-geo.cs*P.H)/2}
 const ctr=i=>{const P=S.pz.p;return[geo.ox+(i%P.W+.5)*geo.cs,geo.oy+((i/P.W|0)+.5)*geo.cs]};
-function draw(){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);if(!S)return;const pz=S.pz,P=pz.p,cs=geo.cs;
-  // 陸地
-  for(let i=0;i<P.W*P.H;i++){if(!P.land[i])continue;const x=geo.ox+(i%P.W)*cs,y=geo.oy+(i/P.W|0)*cs;cx.fillStyle=P.nodes[i]?'#2f7a4f':'#5b5a46';cx.fillRect(x+1,y+1,cs-2,cs-2);
-    if(!P.nodes[i]){cx.font=`${cs*.5}px system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('⛰️',x+cs/2,y+cs/2)}}
-  // 路
-  cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=pz.done?'#ffd45e':'#ff8a3d';cx.lineWidth=cs*.32;cx.beginPath();pz.path.forEach((i,k)=>{const [x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
-  for(let i=0;i<P.W*P.H;i++){if(!P.nodes[i])continue;const [x,y]=ctr(i),on=pz.on.has(i);
-    cx.fillStyle=on?'#fff3d6':'#d9f2e3';cx.beginPath();cx.arc(x,y,cs*(i===P.start?.3:.17),0,7);cx.fill();
-    if(i===P.start){cx.font=`${cs*.36}px system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('⭐',x,y+1)}
-    const lb=P.labels[i];if(lb){cx.font=`900 ${Math.max(10,cs*.24)}px "Noto Sans TC",sans-serif`;cx.textAlign='center';cx.textBaseline='top';cx.fillStyle='rgba(0,0,0,.55)';cx.fillText(lb,x+1,y+cs*.2+1);cx.fillStyle='#fff';cx.fillText(lb,x,y+cs*.2)}}
-  const [hx,hy]=ctr(pz.path[pz.path.length-1]);cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(hx,hy,cs*.26,0,7);cx.stroke();
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawMap(c,P,path,g,o){const cs=g.cs,on=new Set(path),C=i=>[g.ox+(i%P.W+.5)*cs,g.oy+((i/P.W|0)+.5)*cs],now=o.now||0;
+  for(let i=0;i<P.W*P.H;i++){if(!P.land[i])continue;const x=g.ox+(i%P.W)*cs,y=g.oy+(i/P.W|0)*cs;
+    c.fillStyle='#e9d9a6';c.fillRect(x-1.5,y-1.5,cs+3,cs+3)}
+  for(let i=0;i<P.W*P.H;i++){if(!P.land[i])continue;const x=g.ox+(i%P.W)*cs,y=g.oy+(i/P.W|0)*cs;
+    c.fillStyle=P.nodes[i]?(on.has(i)?'#3f9a63':'#2f7a4f'):'#6d6a52';c.fillRect(x,y,cs,cs);
+    if(!P.nodes[i]){c.fillStyle='#8c8668';c.beginPath();c.moveTo(x+cs*.15,y+cs*.82);c.lineTo(x+cs*.42,y+cs*.25);c.lineTo(x+cs*.58,y+cs*.5);c.lineTo(x+cs*.68,y+cs*.38);c.lineTo(x+cs*.88,y+cs*.82);c.fill();
+      c.fillStyle='#f4f1e4';c.beginPath();c.moveTo(x+cs*.34,y+cs*.42);c.lineTo(x+cs*.42,y+cs*.25);c.lineTo(x+cs*.5,y+cs*.4);c.fill()}}
+  c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=1;for(let i=0;i<P.W*P.H;i++){if(!P.land[i])continue;c.strokeRect(g.ox+(i%P.W)*cs+.5,g.oy+(i/P.W|0)*cs+.5,cs-1,cs-1)}
+  c.lineCap='round';c.lineJoin='round';const red=o.dead&&now-o.dead<500&&((now-o.dead)/90|0)%2==0;
+  const line=(col,w,n)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();path.slice(0,n).forEach((i,k)=>{const [x,y]=C(i);k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()};
+  line('rgba(0,0,0,.3)',cs*.36,path.length);line(red?'#ff4d4d':o.done?'#ffb83d':'#ff8a3d',cs*.3,path.length);
+  if(o.done){const n=o.sweep==null?path.length:Math.max(1,Math.round(path.length*o.sweep));c.shadowColor='#ffd45e';c.shadowBlur=cs*.4;line('#ffe58a',cs*.16,n);c.shadowBlur=0}
+  for(let i=0;i<P.W*P.H;i++){if(!P.nodes[i])continue;const [x,y]=C(i),isOn=on.has(i),t=o.vis&&o.vis[i]?(now-o.vis[i])/220:9;
+    const k=t<1?1+.6*Math.sin(t*Math.PI):1;c.fillStyle=isOn?'#fff3d6':'#d9f2e3';c.beginPath();c.arc(x,y,cs*(i===P.start?.3:.15)*k,0,7);c.fill();
+    if(t<1){c.strokeStyle=`rgba(255,240,180,${1-t})`;c.lineWidth=2;c.beginPath();c.arc(x,y,cs*(.2+.3*t),0,7);c.stroke()}
+    if(i===P.start){c.font=`${cs*.36}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText('⭐',x,y+1)}
+    const lb=o.labels&&P.labels[i];if(lb){c.font=`900 ${Math.max(11,cs*.24)}px "Noto Sans TC",sans-serif`;c.textAlign='center';c.textBaseline='top';c.fillStyle='rgba(0,0,0,.6)';c.fillText(lb,x+1,y+cs*.2+1);c.fillStyle='#fff';c.fillText(lb,x,y+cs*.2)}}
+  if(o.hint!=null&&now<o.hintT){const [x,y]=C(o.hint),p=(now/300)%1;c.strokeStyle='#7fffb0';c.lineWidth=4;c.beginPath();c.arc(x,y,cs*(.25+.2*p),0,7);c.stroke();c.fillStyle='rgba(127,255,176,.35)';c.beginPath();c.arc(x,y,cs*.3,0,7);c.fill()}
+  if(!o.done){const [hx,hy]=C(path[path.length-1]),p=.5+.5*Math.sin(now/180);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(hx,hy,cs*(.24+.04*p),0,7);c.stroke()}}
+function sea(c,w,h,t){c.strokeStyle='rgba(159,210,230,.12)';c.lineWidth=2;for(let y=20;y<h;y+=34){c.beginPath();for(let x=0;x<=w;x+=12){const yy=y+Math.sin(x/28+t/900+y)*3;x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}}
+function draw(){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);const now=performance.now();sea(cx,r.width,r.height,now);if(!S)return;const pz=S.pz,P=pz.p;
+  drawMap(cx,P,pz.path,geo,{now,vis:S.vis,dead:S.dead,done:pz.done,sweep:S.winT?Math.min(1,(now-S.winT)/600):null,hint:S.hint,hintT:S.hintT||0,labels:1});
   $('#hCnt').textContent=pz.path.length+'/'+P.count}
 
 function cellAt(e){const r=cv.getBoundingClientRect(),P=S.pz.p,x=(e.clientX-r.left-geo.ox)/geo.cs,y=(e.clientY-r.top-geo.oy)/geo.cs;if(x<0||y<0||x>=P.W||y>=P.H)return -1;
@@ -153,36 +173,57 @@ function stepTo(i){if(!S||!S.running||i<0)return;const pz=S.pz,last=pz.path[pz.p
     if(lx===x||ly===y){const dx=Math.sign(x-lx),dy=Math.sign(y-ly);let c=last;while(c!==i){c+=dx+dy*P.W;if(stepTo1(c)!=='step')return}return}}
   stepTo1(i)}
 function stepTo1(i){const pz=S.pz;if(!S.t0)S.t0=performance.now();const r=pz.go(i);
-  if(r==='step'){beep(520+pz.path.length*6)}else if(r==='back'||r==='cut')beep(300);else if(r==='win'){beep(880,.2);win()}
+  const now=performance.now();
+  if(r==='step'){S.vis[i]=now;J.tone(440*Math.pow(2,Math.min(pz.path.length,36)/24),.07,'triangle',.1);J.buzz(6);
+    const last=pz.path[pz.path.length-1],P=pz.p;if(!nbrs(last,P.W,P.H).some(n=>P.nodes[n]&&!pz.on.has(n))){S.dead=now;J.sfx('bad');J.shake($('#hud'))}}
+  else if(r==='back'||r==='cut'){S.clean=false;J.tone(300,.06,'sine',.08)}
+  else if(r==='win'){S.vis[i]=now;J.sfx('win');win()}
   draw();return r}
 cv.addEventListener('pointerdown',e=>{if(!S)return;drag=true;cv.setPointerCapture(e.pointerId);stepTo(cellAt(e))});
 cv.addEventListener('pointermove',e=>{if(drag)stepTo(cellAt(e))});
 addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);
 
 function elapsed(){return S.acc+(S.t0?performance.now()-S.t0:0)}
-function tick(){if(S&&S.running){$('#hTime').textContent=fmt(elapsed())}requestAnimationFrame(tick)}
-function startLevel(){S.pz=new Puzzle(S.mode==='daily'?generate(dailySeed(S.day,S.lv),S.lv):generate((Math.random()*4e9)>>>0,S.lv));S.t0=0;S.running=true;
+function tick(){if(S&&S.running){$('#hTime').textContent=fmt(elapsed())}draw();requestAnimationFrame(tick)}
+function startLevel(){S.pz=new Puzzle(S.mode==='daily'?generate(dailySeed(S.day,S.lv),S.lv):generate((Math.random()*4e9)>>>0,S.lv));S.t0=0;S.running=true;S.vis={};S.dead=0;S.winT=0;S.hint=null;S.clean=true;S.hints=S.hints||0;
   $('#hLv').textContent=S.mode!=='prac'?(S.lv+1)+'/3':['小','中','大'][S.lv];$('#hMode').textContent={daily:'今日挑戰',free:'自由挑戰',prac:'練習'}[S.mode];
   ['#ovMenu','#ovDone'].forEach(s=>$(s).hidden=true);$('#hud').hidden=$('#bar').hidden=false;resize()}
-function startDaily(){S={mode:'daily',day:twDay(),lv:0,acc:0};startLevel()}
-function startFree(){S={mode:'free',lv:0,acc:0};startLevel()}
-function startPrac(lv){S={mode:'prac',lv,acc:0};startLevel()}
-function win(){S.acc=elapsed();S.t0=0;S.running=false;draw();
-  if(S.mode!=='prac'&&S.lv<2){toast(`第 ${S.lv+1} 關完成！`);setTimeout(()=>{S.lv++;startLevel();S.running=true},900);return}
-  setTimeout(()=>showDone(),700)}
-function showDone(){const ms=Math.round(S.acc);$('#dTime').textContent=fmt(ms)+' 秒';$('#board').innerHTML='';
+function startDaily(){S={hints:0,mode:'daily',day:twDay(),lv:0,acc:0};startLevel()}
+function startFree(){S={hints:0,mode:'free',lv:0,acc:0};startLevel()}
+function startPrac(lv){S={hints:0,mode:'prac',lv,acc:0};startLevel()}
+function win(){S.acc=elapsed();S.t0=0;S.running=false;S.winT=performance.now();
+  (S.maps=S.maps||[]).push({P:S.pz.p,path:S.pz.path.slice()});if(S.clean){S.cleanN=(S.cleanN||0)+1;J.float($('#hCnt'),'一氣呵成！','#ffd45e')}
+  if(S.mode!=='prac'&&S.lv<2){toast(`第 ${S.lv+1} 關完成！`);setTimeout(()=>{S.lv++;startLevel();S.running=true},1100);return}
+  setTimeout(()=>showDone(),900)}
+function showDone(){const ms=Math.round(S.acc),n=S.maps.length;
+  $('#dTags').innerHTML=(S.cleanN?`<span class="tag">✨ 一氣呵成 ${S.cleanN}/${n} 關</span>`:'')+(S.hints?`<span class="tag">💡 提示 ${S.hints} 次${S.mode!=='prac'?'（+'+S.hints*5+' 秒）':''}</span>`:'');
+  if(window.PGBoard)PGBoard.pics.onestroke=()=>pic(S,ms);$('#dTime').textContent=fmt(ms)+' 秒';$('#board').innerHTML='';
   if(S.mode==='daily'){$('#dTitle').textContent='今日三關完成！';$('#dNext').textContent='再挑戰一次';const b=ls.get('os.daily',null);const nb=!b||b.day!==S.day||ms<b.ms;
     $('#dSub').textContent=nb?'今天的最佳紀錄！':`今天最佳：${fmt(b.ms)} 秒`;if(nb)ls.set('os.daily',{day:S.day,ms});if(window.PGBoard)PGBoard.submitDaily('onestroke',ms,$('#board'))}
   else if(S.mode==='free'){$('#dTitle').textContent='三關完成！';$('#dNext').textContent='再來 3 關';const b=ls.get('os.free',null);const nb=!b||ms<b;
     $('#dSub').textContent=nb?'自由挑戰新紀錄！':`最快：${fmt(b)} 秒`;if(nb)ls.set('os.free',ms);if(window.PGBoard)PGBoard.submit('onestroke',ms,$('#board'))}
   else{$('#dTitle').textContent='完成！';$('#dNext').textContent='再一題';$('#dSub').textContent=`練習・${['小','中','大'][S.lv]}地圖・${S.pz.p.count} 個景點`}
-  $('#ovDone').hidden=false}
+  $('#ovDone').hidden=false;J.pop($('#dTime'))}
 $('#bDaily').onclick=startDaily;$('#bFree').onclick=startFree;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPrac(+b.dataset.p));
-$('#bUndo').onclick=()=>{if(S&&S.running){S.pz.undo();draw()}};$('#bReset').onclick=()=>{if(S&&S.running){S.pz.reset();draw()}};
-const menu=()=>{if(S)S.running=false;S=null;$('#hud').hidden=$('#bar').hidden=true;['#ovDone'].forEach(s=>$(s).hidden=true);$('#ovMenu').hidden=false;showBest();draw()};
+$('#bUndo').onclick=()=>{if(S&&S.running&&S.pz.path.length>1){S.pz.undo();S.clean=false;J.sfx('tap')}};$('#bReset').onclick=()=>{if(S&&S.running){S.pz.reset();S.clean=false;J.sfx('tap')}};
+// 提示：接回正解的前段，亮出下一格；挑戰模式 +5 秒
+$('#bHint').onclick=()=>{if(!S||!S.running)return;const pz=S.pz,sol=pz.p.sol;let k=0;while(k<pz.path.length&&pz.path[k]===sol[k])k++;
+  while(pz.path.length>k)pz.undo();if(k>=sol.length)return;S.hint=sol[k];S.hintT=performance.now()+2500;S.clean=false;S.hints++;
+  if(!S.t0)S.t0=performance.now();if(S.mode!=='prac'){S.acc+=5000;J.float($('#hTime'),'+5 秒','#ff9a7a')}J.sfx('coin')};
+{const m=J.muteButton&&J.muteButton();if(m&&m.nodeType)$('#bar').append(m)}
+const menu=()=>{if(S)S.running=false;S=null;if(window.PGBoard)delete PGBoard.pics.onestroke;$('#hud').hidden=$('#bar').hidden=true;['#ovDone'].forEach(s=>$(s).hidden=true);$('#ovMenu').hidden=false;showBest();draw()};
 $('#bMenu').onclick=menu;$('#dMenu').onclick=menu;$('#dNext').onclick=()=>S.mode==='daily'?startDaily():S.mode==='free'?startFree():startPrac(S.lv);
 $('#bBoard').onclick=()=>{if(window.PGBoard)PGBoard.open('onestroke')};
 function showBest(){const b=ls.get('os.daily',null),f=ls.get('os.free',null);$('#myBest').textContent=(b&&b.day===twDay()?`今日題最快：${fmt(b.ms)} 秒`:'今天還沒挑戰今日題')+(f?` · 自由最快：${fmt(f)} 秒`:'')}
+
+// 成品圖：三關路線拼在一張（共用分享鈕用）
+function pic(S,ms){const n=S.maps.length,W=540,cw=W/n,mh=n>1?300:520,H=mh+170,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a4a63');g.addColorStop(1,'#0f2a3a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#f3fbff';x.font='900 34px "Noto Sans TC",sans-serif';x.textAlign='center';x.fillText('一筆畫台灣',W/2,50);
+  x.fillStyle='#9fc0cf';x.font='700 18px "Noto Sans TC",sans-serif';x.fillText({daily:'今日挑戰 '+S.day,free:'自由挑戰',prac:'練習'}[S.mode],W/2,80);
+  S.maps.forEach((m,k)=>{const P=m.P,cs=Math.min((cw-16)/P.W,(mh-10)/P.H);drawMap(x,P,m.path,{cs,ox:k*cw+(cw-cs*P.W)/2,oy:100+(mh-cs*P.H)/2},{done:1})});
+  x.fillStyle='#ffd45e';x.font='900 44px system-ui';x.fillText(fmt(ms)+' 秒',W/2,H-42);
+  x.fillStyle='#9fc0cf';x.font='600 14px system-ui';x.fillText('playgroundtw.com/onestroke'+(S.cleanN?'・一氣呵成 '+S.cleanN+' 關':''),W/2,H-14);return c}
 
 // 排行榜：pg-board（自由挑戰＝主榜 onestroke，今日三關＝小榜 onestroke_d）；舊 key 搬到全站 pg.nick／pg.dev
 addEventListener('resize',resize);showBest();resize();tick();
