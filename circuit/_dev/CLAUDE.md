@@ -17,3 +17,10 @@
 - 每日一題：`hashStr('cc'+台灣日期)` 選 DAILY 範本＋種子。
 - 排行榜（雙榜）：主榜 pg-board `circuit`＝限時連解題數（越多越好，0 題送 null）；小榜 `circuit_d`＝每日一題步數（1~999，越少越好，`PGBoard.submitDaily`）。
 - localStorage：`cc.prog`、`cc.daily`。
+
+## 手感與成品圖（2026-12-15 優化）
+- 接共用 `../pg-juice.js`：轉格 tap、燈新亮 good＋pop、新短路 bad＋shake 棋盤、過關 win；右上 `PGJuice.muteButton()`。
+- 通電的電線有流動的白色虛線（`draw` 裡 `lineDashOffset` 跟時間走）。
+- 限時連解：步數 ≤ par 解完＝「完美」+10 秒，連續完美顯示連擊（`RUN.maxC` 記最長，結算顯示）。
+- 成品圖：每次過關 `snap()` 存棋盤，結算設 `PGBoard.pics.circuit = () => card(...)`（連解＝最後一題＋題數；今日題＝步數）。分享鈕由 pg-board 共用，不另做。
+- 遊戲中隱藏「← 回 Playground」（底下已有結束／選關）。
