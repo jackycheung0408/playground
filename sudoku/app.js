@@ -6,7 +6,8 @@
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
   const today = () => { const d = new Date(Date.now() + 8 * 3600e3); return d.toISOString().slice(0, 10) };   // 台灣日期
   const dailyVariant = day => ['classic', 'killer', 'arrow'][Math.floor(Date.parse(day) / 864e5) % 3];
-  let errOn = ls.get('sdk.err', true), P = null, st = null, sel = -1, noteMode = false, tick = null;
+  const J = window.PGJuice || { sfx() {}, pop() {}, shake() {}, float() {}, buzz() {} };
+  let strikeOn = ls.get('sdk.strike', false), errOn = ls.get('sdk.err', true), P = null, st = null, sel = -1, noteMode = false, tick = null;
   const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
   // ---- 選單 ----
@@ -14,7 +15,7 @@
   const dv = dailyVariant(today()); $('dailyName').textContent = '· ' + VN[dv] + '數獨（中）';
   $('dailyBtn').onclick = () => { const sv = ls.get('sdk.save'); if (sv && sv.daily == today() && !sv.done) return resume(sv); start(dv, 1, 'day-' + today(), today()) };
   // 限時連解：10 分鐘，題數＝分數（主榜 sudoku）
-  const RUN_SEC = 600, SKIP_SEC = 60;
+  const RUN_SEC = 600, SKIP_SEC = 60, FAST_SEC = 90, FAST_BONUS = 15;   // 90 秒內解完 +15 秒
   $('runBtn').onclick = () => { const run = { k: 0, left: RUN_SEC, seed: 'run' + Date.now(), skips: 0 }; nextRun(run) };
   function nextRun(run) { $('busy').hidden = false;
     setTimeout(() => { P = S.generateRun(run.k, run.seed + 's' + run.skips); $('busy').hidden = true;
@@ -25,9 +26,11 @@
     const best = ls.get('sdk.runBest', 0), nb = run.k > best; if (nb) ls.set('sdk.runBest', run.k);
     $('winTitle').textContent = '時間到！';
     $('winInfo').innerHTML = `限時連解 10 分鐘　解出 <b>${run.k}</b> 題${nb ? '（新紀錄）' : ''}<br>跳過 ${run.skips} 題`;
-    $('winBoard').innerHTML = ''; $('win').hidden = false;
+    $('winBoard').innerHTML = ''; showWin({ title: '限時連解', big: run.k + ' 題', sub: `10 分鐘・跳過 ${run.skips} 題${nb ? '・新紀錄' : ''}` }); J.sfx(run.k ? 'win' : 'bad');
     if (window.PGBoard) PGBoard.submit('sudoku', run.k > 0 ? run.k : null, $('winBoard')) }
   $('contBtn').onclick = () => resume(ls.get('sdk.save'));
+  const setStrike = () => { $('strikeTog').textContent = strikeOn ? '開' : '關' };
+  $('strikeTog').onclick = () => { strikeOn = !strikeOn; ls.set('sdk.strike', strikeOn); setStrike() };
   const setErr = () => { $('errTog').textContent = errOn ? '開' : '關'; $('errBtn').classList.toggle('on', errOn) };
   $('errTog').onclick = $('errBtn').onclick = () => { errOn = !errOn; ls.set('sdk.err', errOn); setErr(); if (P) draw() };
   function menu() {
@@ -50,9 +53,9 @@
     $('runBar').hidden = !st.run; if (st.run) $('runCnt').textContent = '已解 ' + st.run.k + ' 題'; $('rule').textContent = RULE[st.v];
     build(); draw(); clearInterval(tick);
     const shown = () => st.run ? fmt(Math.max(0, st.run.left)) : fmt(st.t);
-    tick = setInterval(() => { if (document.hidden || st.done) return; st.t++; if (st.run) { st.run.left--; $('timer').textContent = shown(); if (st.run.left <= 0) endRun(); return }
+    tick = setInterval(() => { if (document.hidden || st.done) return; st.t++; if (st.run) { st.run.left--; $('timer').textContent = shown(); $('timer').classList.toggle('hurry', st.run.left <= 60); if (st.run.left <= 10 && st.run.left > 0) J.sfx('tick'); if (st.run.left <= 0) endRun(); return }
       $('timer').textContent = shown(); if (st.t % 5 == 0) save() }, 1000);
-    $('timer').textContent = shown();
+    $('timer').textContent = shown(); $('timer').classList.toggle('hurry', !!st.run && st.run.left <= 60); lives();
   }
   const save = () => { if (!st.run) ls.set('sdk.save', st) };
   // ---- 盤面 ----
@@ -103,10 +106,39 @@
     if (sel < 0 || P.givens[sel] || st.done) return;
     push();
     if (noteMode) { if (st.val[sel]) { st.hist.pop(); return } st.notes[sel] ^= 1 << d }
-    else { if (st.val[sel] == d) st.val[sel] = 0; else { st.val[sel] = d; if (d != P.solution[sel]) st.mist++;
-        for (const j of S.PEERS[sel]) st.notes[j] &= ~(1 << d) } }   // 填入時自動清掉同行列宮的筆記
-    draw(); save(); check();
+    else { if (st.val[sel] == d) st.val[sel] = 0; else { st.val[sel] = d; const wrong = d != P.solution[sel]; if (wrong) st.mist++;
+        for (const j of S.PEERS[sel]) st.notes[j] &= ~(1 << d)
+        draw(); if (wrong) { J.sfx('bad'); J.shake(cells[sel]); lives(); if (strikeLive() && st.mist >= 3) return lose() } else { J.pop(cells[sel]); const u = units(sel); if (u.length) { J.sfx('good'); u.forEach(g => g.forEach((x, k) => setTimeout(() => flash(x), k * 25))) } else J.sfx('put') } } }   // 填入時自動清掉同行列宮的筆記
+    if (noteMode) J.sfx('tap'); draw(); save(); check();
   }
+  function units(i) { const ok = g => g.every(x => st.val[x] == P.solution[x]), out = [];
+    const r = S.R(i), c = S.C(i), b = S.B(i), all = [...Array(81).keys()];
+    [all.filter(x => S.R(x) == r), all.filter(x => S.C(x) == c), all.filter(x => S.B(x) == b)].forEach(g => ok(g) && out.push(g)); return out }
+  function flash(x) { const c = cells[x]; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash') }
+  function flashAll() { for (let i = 0; i < 81; i++) setTimeout(() => flash(i), (S.R(i) + S.C(i)) * 30) }
+  const strikeLive = () => strikeOn && !st.run && !st.daily;
+  function lives() { $('lives').textContent = strikeLive() ? '❤️'.repeat(Math.max(0, 3 - st.mist)) + '🖤'.repeat(Math.min(3, st.mist)) : '' }
+  function lose() { st.done = true; clearInterval(tick); ls.set('sdk.save', null); J.shake($('board'));
+    $('winTitle').textContent = '錯 3 次，挑戰失敗'; $('winInfo').innerHTML = `${VN[st.v]} · ${DN[st.d]}　撐了 ${fmt(st.t)}<br>關掉「錯 3 次就輸」可以慢慢解`;
+    $('winBoard').innerHTML = ''; $('winPic').hidden = $('picBtn').hidden = true; $('win').hidden = false }
+  // 成績圖：解完的盤面＋成績
+  function showWin(o) { $('win').hidden = false; const cv = $('winPic'), x = cv.getContext('2d'), W = 600;
+    x.fillStyle = '#f6f1e7'; x.fillRect(0, 0, W, 760); x.fillStyle = '#24303f'; x.textAlign = 'center';
+    x.font = '800 34px system-ui,sans-serif'; x.fillText('數獨變體・' + o.title, W / 2, 56);
+    x.font = '900 64px system-ui,sans-serif'; x.fillStyle = '#3a6ed8'; x.fillText(o.big, W / 2, 128);
+    x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#24303f'; x.fillText(o.sub, W / 2, 166);
+    const B = 486, ox = (W - B) / 2, oy = 196, z = B / 9; x.fillStyle = '#fffdf8'; x.fillRect(ox, oy, B, B);
+    x.textBaseline = 'middle'; x.font = '700 32px system-ui,sans-serif';
+    for (let i = 0; i < 81; i++) { const v = st.val[i]; if (!v) continue; x.fillStyle = P.givens[i] ? '#24303f' : '#2f5fc4'; x.fillText(v, ox + (S.C(i) + .5) * z, oy + (S.R(i) + .55) * z) }
+    for (let k = 0; k <= 9; k++) { x.strokeStyle = k % 3 ? '#b9b2a3' : '#24303f'; x.lineWidth = k % 3 ? 1 : 3; x.beginPath(); x.moveTo(ox + k * z, oy); x.lineTo(ox + k * z, oy + B); x.moveTo(ox, oy + k * z); x.lineTo(ox + B, oy + k * z); x.stroke() }
+    x.textBaseline = 'alphabetic'; x.font = '600 22px system-ui,sans-serif'; x.fillStyle = '#24303f'; x.globalAlpha = .6; x.fillText('playgroundtw.com/sudoku', W / 2, 730); x.globalAlpha = 1;
+    cv.hidden = false; $('picBtn').hidden = false; J.pop($('winTitle')) }
+  $('picBtn').onclick = () => $('winPic').toBlob(async b => { const f = new File([b], 'sudoku.png', { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], title: '數獨變體', url: 'https://playgroundtw.com/sudoku/' }) } catch (e) { return }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'sudoku.png'; a.click() });
+  $('auto').onclick = () => { if (!P || st.done) return; push(); let n = 0;
+    for (let i = 0; i < 81; i++) { if (st.val[i]) continue; let m = 0; for (let d = 1; d <= 9; d++) if (!S.PEERS[i].some(j => st.val[j] == d)) m |= 1 << d; if (m != st.notes[i]) n++; st.notes[i] = m }
+    J.sfx('coin'); J.pop($('auto')); draw(); save() };
   $('erase').onclick = () => { if (sel < 0 || P.givens[sel] || st.done) return; push(); st.val[sel] = 0; st.notes[sel] = 0; draw(); save() };
   $('undo').onclick = () => { const h = st.hist.pop(); if (!h) return; st.val = h[0]; st.notes = h[1]; draw(); save() };
   $('note').onclick = () => { noteMode = !noteMode; $('note').classList.toggle('on', noteMode) };
@@ -116,18 +148,18 @@
     else if (k.startsWith('Arrow') && sel >= 0) { const r = S.R(sel), c = S.C(sel); sel = k == 'ArrowUp' ? Math.max(0, r - 1) * 9 + c : k == 'ArrowDown' ? Math.min(8, r + 1) * 9 + c : k == 'ArrowLeft' ? r * 9 + Math.max(0, c - 1) : r * 9 + Math.min(8, c + 1); draw() } });
   function check() {
     for (let i = 0; i < 81; i++) if (st.val[i] != P.solution[i]) return;
-    if (st.run) { st.run.k++; if (st.run.left <= 0) return endRun(); return nextRun(st.run) }
+    if (st.run) { st.run.k++; J.sfx('win'); flashAll(); if (st.t <= FAST_SEC) { st.run.left += FAST_BONUS; J.float($('timer'), '+' + FAST_BONUS + 's', '#2fbf71') } if (st.run.left <= 0) return endRun(); st.done = true; return setTimeout(() => nextRun(st.run), 550) }
     st.done = true; clearInterval(tick); save();
     $('winTitle').textContent = '完成！';
     const key = st.v + '-' + st.d, best = ls.get('sdk.best', {}); let nb = false; if (!best[key] || st.t < best[key]) { best[key] = st.t; nb = true; ls.set('sdk.best', best) }
     $('winInfo').innerHTML = `${VN[st.v]} · ${DN[st.d]}　用時 <b>${fmt(st.t)}</b>${nb ? '（新紀錄）' : ''}<br>填錯 ${st.mist} 次`;
-    $('winBoard').innerHTML = ''; $('win').hidden = false;
+    $('winBoard').innerHTML = ''; J.sfx('win'); flashAll(); showWin({ title: (st.daily ? '今日一題・' : '') + VN[st.v] + DN[st.d], big: fmt(st.t), sub: `填錯 ${st.mist} 次${nb ? '・新紀錄' : ''}` });
     if (st.daily) { const dd = ls.get('sdk.daily', {}); const first = !dd[st.daily];
       if (first) { dd[st.daily] = st.t; ls.set('sdk.daily', dd) }
       if (window.PGBoard) PGBoard.submitDaily('sudoku', first && st.daily == today() ? st.t : null, $('winBoard')) }
   }
-  $('winBtn').onclick = () => { $('win').hidden = true; menu() };
+  $('winBtn').onclick = () => { $('win').hidden = true; $('winPic').hidden = $('picBtn').hidden = true; menu() };
   // 測試掛鉤
   window.__sdk = { get P() { return P }, get st() { return st }, input, select: i => { sel = i; draw() }, start, endRun, nextRun };
-  setErr(); menu();
+  setErr(); setStrike(); if (window.PGJuice) $('muteSlot').appendChild(PGJuice.muteButton()); menu();
 })();

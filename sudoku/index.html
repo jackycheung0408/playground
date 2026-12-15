@@ -48,7 +48,7 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 #pad button{padding:10px 0 4px;border-radius:10px;background:var(--cell);border:1px solid var(--thin);font-size:22px;font-weight:700;color:var(--acc);display:flex;flex-direction:column;align-items:center;line-height:1}
 #pad button small{font-size:10px;color:var(--ink);opacity:.55;margin-top:2px}
 #pad button.done{opacity:.25}
-#tools{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tools{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 #tools button{padding:8px 0;border-radius:12px;background:var(--hl);font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px}
 #tools button b{font-size:19px}
 #tools button.on{background:var(--acc);color:#fff}
@@ -57,6 +57,10 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 #busy div{background:var(--cell);padding:18px 26px;border-radius:14px;font-weight:700}
 #win .card{text-align:center}
 #win h2{font-size:24px}
+#timer.hurry{color:var(--bad);animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.35}}
+.c.flash{animation:fl .5s ease-out}@keyframes fl{0%{background:#ffe27a}100%{}}
+#win canvas{width:100%;max-width:300px;border-radius:12px;align-self:center}
+.pgj-mute{font-size:18px;padding:0 4px}
 .tog{display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
@@ -79,23 +83,24 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="card"><h2>一般數獨</h2><small>每行、每列、每宮 1–9 各一次</small><div class="row" data-v="classic"></div></div>
   <div class="card"><h2>殺手數獨</h2><small>虛線籠子內數字相加＝左上角的數，籠內不重複</small><div class="row" data-v="killer"></div></div>
   <div class="card"><h2>箭頭數獨</h2><small>圓圈裡的數＝箭身格子相加（箭身可重複數字）</small><div class="row" data-v="arrow"></div></div>
-  <div class="card"><div class="tog">錯誤提示（填錯變紅）<button class="b" style="flex:none;padding:8px 14px" id="errTog"></button></div><small id="best"></small></div>
+  <div class="card"><div class="tog">錯誤提示（填錯變紅）<button class="b" style="flex:none;padding:8px 14px" id="errTog"></button></div><div class="tog">錯 3 次就輸（自選難度）<button class="b" style="flex:none;padding:8px 14px" id="strikeTog"></button></div><small id="best"></small></div>
 </section>
 <section id="game" class="scr" hidden>
-  <div class="top"><button id="back">← 選單</button><span class="sp" id="gname"></span><span id="timer">0:00</span></div>
+  <div class="top"><button id="back">← 選單</button><span class="sp" id="gname"></span><span id="lives"></span><span id="timer">0:00</span><span id="muteSlot"></span></div>
   <div class="top" id="runBar" hidden><span id="runCnt"></span><span class="sp"></span><button class="b" style="flex:none;padding:6px 12px" id="skipBtn">跳過（−60 秒）</button></div>
   <div id="board"><div id="grid"></div><svg id="ov" viewBox="0 0 9 9"></svg></div>
   <p class="rule" id="rule"></p>
   <div id="tools">
-    <button id="undo"><b>↶</b>悔棋</button><button id="erase"><b>⌫</b>擦除</button><button id="note"><b>✎</b>筆記</button><button id="errBtn"><b>!</b>錯誤提示</button>
+    <button id="undo"><b>↶</b>悔棋</button><button id="auto"><b>⚡</b>自動筆記</button><button id="erase"><b>⌫</b>擦除</button><button id="note"><b>✎</b>筆記</button><button id="errBtn"><b>!</b>錯誤提示</button>
   </div>
   <div id="pad"></div>
 </section>
 <div id="busy" hidden><div>出題中…</div></div>
-<div id="win" hidden><div class="card"><h2 id="winTitle">完成！</h2><div id="winInfo"></div><div id="winBoard"></div><button class="b main" id="winBtn">回選單</button></div></div>
+<div id="win" hidden><div class="card"><h2 id="winTitle">完成！</h2><div id="winInfo"></div><canvas id="winPic" width="600" height="760" hidden></canvas><button class="b" id="picBtn" hidden>📷 曬成績圖</button><div id="winBoard"></div><button class="b main" id="winBtn">回選單</button></div></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
