@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>震動測試</title>
+<style>body{margin:0;padding:20px;font:17px/1.6 system-ui,sans-serif;background:#fffaf3;color:#2a2320}button,label.big{display:block;width:100%;min-height:56px;margin:12px 0;font:700 18px system-ui;border:2px solid #2a2320;background:#ffd84a;box-shadow:3px 3px 0 #2a2320}label.big{display:flex;align-items:center;gap:12px;padding:0 14px;box-sizing:border-box;background:#fff}#info{font-size:14px;color:#6a5a4c}</style></head><body>
+<h2>iPhone 震動測試</h2><p id="info"></p>
+<p>依序按 1～4，記下哪幾個有「喀」一下：</p>
+<label class="big">1. 直接撥這個開關 <input type="checkbox" switch style="transform:scale(1.4)"></label>
+<button id="b2">2. 藏起來的開關（隱藏）</button>
+<button id="b3">3. 藏起來的開關（畫面外）</button>
+<button id="b4">4. 遊戲用的震動（pg-juice）</button>
+<script>
+const v=navigator.vibrate;document.getElementById('info').textContent=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||['','不是 iPhone'])[1].replace(/_/g,'.')+'｜原生 vibrate：'+(typeof v==='function'?'有':'沒有');
+function hidden(style){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText=style;const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);document.body.append(l);l.click();setTimeout(()=>l.remove(),500)}
+b2.onclick=()=>hidden('display:none');
+b3.onclick=()=>hidden('position:fixed;left:-200px;top:0;opacity:.01');
+b4.onclick=()=>{if(window.PGJuice){PGJuice.buzz(20)}else alert('pg-juice 沒載入')};
+</script><script src="pg-juice.js?v=2"></script></body></html>
