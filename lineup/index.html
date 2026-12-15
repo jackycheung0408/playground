@@ -33,6 +33,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .tk.e b{background:#0004;border-style:dashed;color:#fff;font-size:20px;box-shadow:none}
 .tk span{display:block;margin-top:3px;font-size:12px;line-height:16px;background:#0b1d15d9;border-radius:4px;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk.drag{z-index:5;opacity:.85}.tk.over b{outline:3px solid var(--acc)}
+.mode{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}.mode button{flex:1;min-height:38px;border-radius:8px;font-size:15px}.mode [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tk b{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}.tk.pop b{transform:scale(1.25)}
+.tk.f1 b{box-shadow:0 0 0 3px #ffc83d,0 2px 0 #0005}.tk.f0 b{box-shadow:0 0 0 3px #ff5a4e,0 2px 0 #0005}
+.tk i{position:absolute;top:-6px;right:6px;font-style:normal;font-size:11px;font-weight:700;background:#0b1d15;color:var(--acc);border-radius:8px;padding:0 4px;line-height:15px}
+#money{font-variant-numeric:tabular-nums}#money.bad{color:#ff8a80}
+.it[aria-disabled=true]{opacity:.42}.it .pw{font-style:normal;font-weight:700;color:var(--ink);width:auto;min-width:30px}
+#res{position:fixed;inset:0;z-index:12;background:#0b1d15f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 20px;text-align:center;overflow:auto}
+#res .big{font-size:64px;font-weight:900;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}#res p{margin:0;color:var(--mut)}#res .grade{font-size:22px;font-weight:700}
+#res .row{width:100%;max-width:360px}#res .btn{flex:1}#resbox{width:100%;max-width:360px}
 #hint{font-size:13px;color:var(--mut);text-align:center;min-height:18px}
 .bar .btn{flex:1;padding:0 4px;font-size:15px}
 #veil{position:fixed;inset:0;background:#0009;z-index:10}
@@ -48,40 +57,50 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 </head>
 <body>
 <div id="app">
-<div class="row"><a class="btn" href="../" aria-label="回 Playground">←</a><button class="btn grow" id="team">選球隊</button><button class="btn" id="form">陣型</button></div>
+<div class="row"><a class="btn" href="../" aria-label="回 Playground">←</a><button class="btn grow" id="team">選球隊</button><button class="btn" id="form">陣型</button><button class="btn" id="mute" aria-label="音效">🔊</button></div>
+<div class="mode" role="group" aria-label="模式"><button id="mFree">自由排陣容</button><button id="mCh">挑戰：8000 萬買 11 人</button></div>
 <div id="pitch"><svg viewBox="0 0 100 140" preserveAspectRatio="none" fill="none" stroke="#e8f5e066" stroke-width=".5"><path d="M0 70H100M22 0V20H78V0M22 140V120H78V140M37 0V7H63V0M37 140V133H63V140"/><ellipse cx="50" cy="70" rx="14" ry="13"/></svg></div>
 <div id="hint" role="status"></div>
-<div class="row bar"><button class="btn" id="auto">自動排</button><button class="btn" id="clear">清空</button><button class="btn" id="saved">我的陣容</button><button class="btn p" id="share">分享</button></div>
+<div class="row bar"><button class="btn" id="auto">自動排</button><button class="btn" id="clear">清空</button><button class="btn" id="saved">我的陣容</button><button class="btn p" id="share">分享</button><button class="btn p" id="go" hidden>開賽</button></div>
+<div id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rs"><div class="grade" id="rs"></div><div class="big" id="rsc"></div><p id="rsub"></p><div id="resbox"></div><div class="row"><button class="btn" id="rshare">分享陣容圖</button><button class="btn p" id="ragain">再組一隊</button></div><button class="btn" id="rclose" style="width:100%;max-width:360px;flex:none">回去改陣容</button></div>
 </div>
 <div id="veil" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh" hidden><div class="row"><h2 id="sh"></h2><button class="btn" id="x">關閉</button></div><input id="q" placeholder="搜尋" autocomplete="off" aria-label="搜尋"><div class="tabs" id="tabs"></div><div id="list"></div></div>
 <script src="logic.js"></script>
+<script src="../pg-board.js" defer></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem("lu."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("lu."+k,JSON.stringify(v));return true}catch(e){return false}}};
-let DB,T={},S,undo=null,ht;
+let DB,T={},S,undo=null,ht,PW={t:{},p:{}},MODE=LS.get("mode","free");
+const CH=()=>MODE=="ch";
+const pw=p=>p?(p[5]??LU.power(p[1],PW.p[p[4]+"|"+p[0]],PW.t[p[4]])):0,withPw=p=>p&&[...p.slice(0,5),pw(p)];
+// 音效＋震動（lu.mute 記住）
+let AC,MUTE=LS.get("mute",false);const tone=(f,d=.08,t="triangle",v=.15,at=0)=>{if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext);const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}};
+const buzz=ms=>{if(!MUTE)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const sfx={tap:()=>{tone(660,.05);buzz(8)},put:()=>{tone(523,.07);tone(784,.09,"triangle",.12,.06);buzz(15)},no:()=>{tone(180,.18,"square",.08);buzz([30,40,30])},win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,"triangle",.14,i*.1));buzz([20,60,40])}};
 const full=t=>t.p.map(p=>[...p,t.id]);
 const lum=c=>{const n=parseInt(c,16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))};
 const kit=p=>T[p[4]]?.color||"444444",txt=c=>lum(c)>150?"#111":"#fff";
 const hint=(m,ms)=>{$("hint").textContent=m;clearTimeout(ht);if(ms)ht=setTimeout(tip,ms)};
-const tip=()=>{const n=S.p.filter(Boolean).length;hint(n<11?`已排 ${n}/11，點圓圈選人`:"點球員換人，按住拖到別人身上互換")};
+const tip=()=>{const n=S.p.filter(Boolean).length;if(CH()){const j=LU.judge(S.f,S.p.map(withPw));return hint(n<11?`已買 ${n}/11，點圓圈買球員；同一隊最多 3 人`:j.left<0?"超出預算，換便宜一點的球員":"買滿了！按「開賽」算戰力")}hint(n<11?`已排 ${n}/11，點圓圈選人`:"點球員換人，按住拖到別人身上互換")};
 const teamName=id=>T[id]?.zh||"";
-const commit=s=>{S=s;LS.set("cur",S);draw()};
+const commit=(s,fx)=>{S=s;LS.set(CH()?"ch":"cur",S);draw(fx)};
 // ── 球場 ──
-function draw(){
- $("team").textContent=(S.n||teamName(S.t)||"選球隊")+" ▾";$("form").textContent=S.f+" ▾";
+function draw(fx){
+ if(CH()){const j=LU.judge(S.f,S.p.map(withPw));$("team").innerHTML="";const m=el("span","",`剩${j.left.toLocaleString()}萬`);m.id="money";if(j.left<0)m.className="bad";$("team").append(m,` · ${j.score}分`)}else $("team").textContent=(S.n||teamName(S.t)||"選球隊")+" ▾";$("form").textContent=S.f+" ▾";
+ $("mFree").setAttribute("aria-pressed",!CH());$("mCh").setAttribute("aria-pressed",CH());$("share").hidden=CH();$("go").hidden=!CH();$("saved").hidden=CH();$("auto").hidden=CH();$("mute").textContent=MUTE?"🔇":"🔊";
  document.querySelectorAll(".tk").forEach(e=>e.remove());
- LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],b=el("button","tk"+(p?"":" e")),c=el("b","",p?(p[2]??"–"):"+");
+ LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],ft=p?LU.fit(s.pos,p[1]):3,b=el("button","tk"+(p?"":" e")+(ft>=2.5?"":ft>=1.5?" f1":" f0")+(fx===i?" pop":"")),c=el("b","",p?(CH()?pw(p):(p[2]??"–")):"+");
   if(p){c.style.background="#"+kit(p);c.style.color=txt(kit(p))}
-  b.append(c,el("span","",p?LU.last(p[0]):LU.ZH[s.pos]));b.style.left=s.x+"%";b.style.top=s.y+"%";b.dataset.i=i;
+  b.append(c,el("span","",p?(LU.flag(p[3])+" "+LU.last(p[0])).trim():LU.ZH[s.pos]));if(p&&CH())b.append(el("i","",LU.price(pw(p))+"萬"));b.style.left=s.x+"%";b.style.top=s.y+"%";b.dataset.i=i;
   b.setAttribute("aria-label",LU.ZH[s.pos]+"："+(p?p[0]:"空"));
-  b.onclick=e=>{if(e.detail==0)pick(i)};drag(b,i);$("pitch").append(b)});tip()}
+  b.onclick=e=>{if(e.detail==0)pick(i)};drag(b,i);$("pitch").append(b)});if(fx!=null)setTimeout(()=>document.querySelector(".tk.pop")?.classList.remove("pop"),180);tip()}
 function drag(b,i){let sx,sy,mv,ov;
  b.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;mv=false;ov=null;b.setPointerCapture(e.pointerId)};
  b.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<9)return;if(!S.p[i])return;mv=true;b.classList.add("drag");b.style.transform=`translate(${dx}px,${dy}px)`;
   ov=null;let best=44;document.querySelectorAll(".tk").forEach(o=>{o.classList.remove("over");if(o===b)return;const r=o.getBoundingClientRect(),d=Math.hypot(r.left+35-e.clientX,r.top+22-e.clientY);if(d<best){best=d;ov=o}});ov?.classList.add("over")};
- b.onpointerup=()=>{if(sx==null)return;sx=null;if(!mv)return setTimeout(()=>pick(i),0);if(ov)commit({...S,p:LU.swap(S.p,i,+ov.dataset.i)});else draw()};
+ b.onpointerup=()=>{if(sx==null)return;sx=null;if(!mv)return setTimeout(()=>pick(i),0);if(ov){sfx.put();commit({...S,p:LU.swap(S.p,i,+ov.dataset.i)},+ov.dataset.i)}else draw()};
  b.onpointercancel=()=>{sx=null;draw()}}
 // ── 抽屜 ──
 let redo=null,tab=null,back=null;
@@ -93,13 +112,37 @@ const close=()=>{$("veil").hidden=$("sheet").hidden=true;back?.focus?.()};
 $("x").onclick=$("veil").onclick=close;$("q").oninput=()=>redo();addEventListener("keydown",e=>{if(e.key=="Escape")close()});
 function item(l,t,sub,r,fn,cls){const b=el("button","it"+(cls?" "+cls:""));if(l instanceof Node)b.append(l);else if(l!=null)b.append(el("i","",l));const d=el("div");d.append(t);if(sub)d.append(el("small","",sub));b.append(d);if(r)b.append(el("em","",r));b.onclick=fn;return b}
 const dot=c=>{const i=el("i","k");i.style.background="#"+c;return i};
-function pick(i){const pos=LU.slots(S.f)[i].pos,cur=S.p[i];
+function pick(i){sfx.tap();if(CH())return buy(i);const pos=LU.slots(S.f)[i].pos,cur=S.p[i];
  const mine=T[S.t];
  sheet("選"+LU.ZH[pos],{q:"搜尋球員（英文）",tabs:[["team",mine.zh],["all","全部五大聯賽"]],tab:"team",empty:"找不到，試試英文姓氏或切到全部五大聯賽",items:(q,tb)=>{
   let a=tb=="team"?full(mine):Object.values(T).flatMap(full);if(q)a=a.filter(p=>LU.norm(p[0]).includes(q));
   a=a.map(p=>[LU.fit(pos,p[1]),p]).sort((x,y)=>y[0]-x[0]).slice(0,120);
-  const r=a.map(([f,p])=>{const on=S.p.findIndex(o=>LU.same(o,p));return item(p[2]??"–",p[0],(tb=="all"?teamName(p[4])+" · ":"")+p[3],(on>=0?"已上場 · ":"")+LU.ZH[p[1]],()=>{close();commit({...S,p:LU.place(S.p,i,p)})},f>=2.5?"fit":"")});
+  const r=a.map(([f,p])=>{const on=S.p.findIndex(o=>LU.same(o,p));return item(p[2]??"–",p[0],(tb=="all"?teamName(p[4])+" · ":"")+p[3],(on>=0?"已上場 · ":"")+LU.ZH[p[1]],()=>{close();sfx.put();commit({...S,p:LU.place(S.p,i,p)},i)},f>=2.5?"fit":"")});
   if(cur&&!q)r.unshift(item("✕","移除 "+cur[0],"","",()=>{close();const n=S.p.slice();n[i]=null;commit({...S,p:n})}));return r}})}
+// 挑戰模式：從五大聯賽買球員
+let ALL=null;const allP=()=>ALL||(ALL=Object.values(T).flatMap(t=>full(t).map(withPw)));
+function buy(i){const pos=LU.slots(S.f)[i].pos,cur=S.p[i];
+ sheet("買"+LU.ZH[pos],{q:"搜尋球員（英文）",tabs:[["all","全部"],...DB.leagues.map(l=>[l.id,l.name])],tab:"all",empty:"找不到，試試英文姓氏",items:(q,tb)=>{
+  const ids=tb=="all"?null:new Set(DB.leagues.find(l=>l.id==tb).teams.map(t=>t.id));let a=allP().filter(p=>(!ids||ids.has(p[4]))&&(!q||LU.norm(p[0]).includes(q)));
+  a=a.map(p=>[LU.fit(pos,p[1]),p]).filter(x=>q||x[0]>=1.5).sort((x,y)=>(y[0]>=2.5)-(x[0]>=2.5)||y[1][5]-x[1][5]).slice(0,150);
+  const rest=S.p.map((p,k)=>k==i?null:p);
+  const r=a.map(([f,p])=>{const on=S.p.findIndex(o=>LU.same(o,p)),trial=LU.place(rest,i,p),j=LU.judge(S.f,trial.map(withPw)),bad=on<0&&(j.left<0||j.over.length)?(j.over.length?"同隊已 3 人":"預算不夠"):"";
+   const b=item(el("i","pw",p[5]),(LU.flag(p[3])+" "+p[0]).trim(),teamName(p[4])+" · "+LU.ZH[p[1]]+(on>=0?" · 已上場":"")+(bad?" · "+bad:""),LU.price(p[5])+" 萬",()=>{if(bad){sfx.no();return hint(bad==="預算不夠"?`還差 ${(-j.left).toLocaleString()} 萬，換便宜一點的`:"同一隊最多買 3 人",3500)}close();sfx.put();commit({...S,p:LU.place(S.p,i,p)},i)},f>=2.5?"fit":"");if(bad)b.setAttribute("aria-disabled","true");return b});
+  if(cur&&!q)r.unshift(item("✕","賣掉 "+cur[0],"拿回 "+LU.price(pw(cur))+" 萬","",()=>{close();const n=S.p.slice();n[i]=null;commit({...S,p:n})}));return r}})}
+function mode(m){if(m==MODE)return;LS.set(MODE=="ch"?"ch":"cur",S);MODE=m;LS.set("mode",m);const c=LU.clean(LS.get(m=="ch"?"ch":"cur",null));
+ if(m=="ch")commit(c?{...c,p:c.p.map(withPw)}:{t:S.t,n:"",f:"4-3-3",p:Array(11).fill(null)});else commit(c&&T[c.t]?c:{t:"359",n:"",f:"4-3-3",p:LU.auto("4-3-3",full(T["359"]))});if(m=="ch"&&!c)hint("8000 萬買 11 人，戰力越高越好；同一隊最多 3 人",6000)}
+$("mFree").onclick=()=>mode("free");$("mCh").onclick=()=>mode("ch");
+$("mute").onclick=()=>{MUTE=!MUTE;LS.set("mute",MUTE);draw();if(!MUTE)sfx.tap()};
+// 開賽：算分、上排行榜
+const GRADE=s=>s>=900?["傳奇陣容","S"]:s>=830?["冠軍熱門","A"]:s>=760?["歐冠水準","B"]:s>=680?["中游球隊","C"]:["保級邊緣","D"];
+$("go").onclick=()=>{const ps=S.p.map(withPw),j=LU.judge(S.f,ps);
+ if(!j.full){sfx.no();return hint(`還差 ${11-ps.filter(Boolean).length} 人才能開賽`,3000)}if(j.left<0){sfx.no();return hint("超出預算，換便宜一點的球員",3000)}if(j.over.length){sfx.no();return hint("同一隊最多 3 人",3000)}
+ const [g]=GRADE(j.score),best=+LS.get("best",0);$("rs").textContent=g;$("rsc").textContent=j.score;
+ $("rsub").textContent=`${S.f} · 花了 ${j.cost.toLocaleString()} 萬 · `+(j.score>best?"新紀錄！":"最佳 "+best);if(j.score>best)LS.set("best",j.score);
+ const lose=LU.slots(S.f).map((s,k)=>[ps[k][5]-j.each[k],ps[k],s]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0])[0];$("resbox").replaceChildren(el("p","",lose?`${LU.last(lose[1][0])} 踢${LU.ZH[lose[2].pos]}不順，少拿 ${lose[0]} 分`:"每個人都站在本職位置，滿分配置！"));
+ $("res").hidden=false;sfx.win();$("ragain").focus();if(window.PGBoard)PGBoard.submit('lineup',j.score,$("resbox"))};
+$("rclose").onclick=()=>{$("res").hidden=true};$("ragain").onclick=()=>{$("res").hidden=true;keep("已清空");commit({...S,p:Array(11).fill(null)});bye()};
+$("rshare").onclick=()=>image().toBlob(async blob=>{const f=new File([blob],"lineup.png",{type:"image/png"});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el("a");a.href=URL.createObjectURL(blob);a.download="lineup.png";a.click()}}catch(e){}},"image/png");
 function build(id){const t=T[id];commit({t:id,n:"",f:t.f,p:LU.auto(t.f,full(t))})}
 $("team").onclick=()=>{const lg=DB.leagues.find(l=>l.teams.some(t=>t.id==S.t))||DB.leagues[0];
  sheet("選球隊",{q:"搜尋球隊",tabs:DB.leagues.map(l=>[l.id,l.name]),tab:lg.id,items:(q,tb)=>(q?Object.values(T):DB.leagues.find(l=>l.id==tb).teams).filter(t=>!q||LU.norm(t.zh+t.en).includes(q)).map(t=>item(dot(t.color),t.zh,t.en,"",()=>{close();keep("已換成"+t.zh);build(t.id);bye()}))})};
@@ -115,21 +158,22 @@ $("saved").onclick=()=>{const get=()=>LS.get("saved",[]).map(LU.clean).filter(Bo
 // ── 分享 ──
 const link=()=>location.origin+location.pathname+"#l="+LU.encode(S);
 function image(){const W=1080,H=1440,c=document.createElement("canvas"),x=c.getContext("2d");c.width=W;c.height=H;const ff='"PingFang TC","Noto Sans TC",sans-serif';
- x.fillStyle="#10251d";x.fillRect(0,0,W,H);x.fillStyle="#f3f7ee";x.font="700 58px "+ff;x.fillText(S.n||teamName(S.t),48,92,760);x.font="700 46px "+ff;x.textAlign="right";x.fillStyle="#e8f36a";x.fillText(S.f,W-48,92);
+ x.fillStyle="#10251d";x.fillRect(0,0,W,H);x.fillStyle="#f3f7ee";x.font="700 58px "+ff;const J=CH()?LU.judge(S.f,S.p.map(withPw)):null;x.fillText(J?"戰力 "+J.score+" · "+GRADE(J.score)[0]:(S.n||teamName(S.t)),48,92,760);x.font="700 46px "+ff;x.textAlign="right";x.fillStyle="#e8f36a";x.fillText(S.f,W-48,92);
  const X=40,Y=130,w=W-80,h=1220;for(let i=0;i<10;i++){x.fillStyle=i%2?"#2a7247":"#2d7a4b";x.fillRect(X,Y+h*i/10,w,h/10)}
  x.strokeStyle="#e8f5e088";x.lineWidth=4;x.strokeRect(X,Y,w,h);x.beginPath();x.moveTo(X,Y+h/2);x.lineTo(X+w,Y+h/2);x.stroke();x.beginPath();x.arc(W/2,Y+h/2,130,0,7);x.stroke();x.strokeRect(X+w*.22,Y,w*.56,170);x.strokeRect(X+w*.22,Y+h-170,w*.56,170);
- x.textAlign="center";LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],a=X+w*s.x/100,b=Y+h*s.y/100-14,k=p?kit(p):"1c4a32";x.beginPath();x.arc(a,b,50,0,7);x.fillStyle="#"+k;x.fill();x.strokeStyle="#fff";x.lineWidth=5;x.stroke();x.fillStyle=txt(k);x.font="700 42px "+ff;x.fillText(p?(p[2]??"–"):"",a,b+15);
-  const n=p?LU.last(p[0]):LU.ZH[s.pos];x.font="600 30px "+ff;const m=Math.min(184,x.measureText(n).width);x.fillStyle="#0b1d15d9";x.fillRect(a-m/2-10,b+60,m+20,42);x.fillStyle="#fff";x.fillText(n,a,b+92,184)});
- x.textAlign="left";x.font="28px "+ff;x.fillStyle="#a5c0b0";x.fillText("Playground 五大聯賽排陣容 · "+DB.season,48,1404);return c}
+ x.textAlign="center";LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],a=X+w*s.x/100,b=Y+h*s.y/100-14,k=p?kit(p):"1c4a32";x.beginPath();x.arc(a,b,50,0,7);x.fillStyle="#"+k;x.fill();x.strokeStyle="#fff";x.lineWidth=5;x.stroke();x.fillStyle=txt(k);x.font="700 42px "+ff;x.fillText(p?(J?pw(p):(p[2]??"–")):"",a,b+15);
+  const n=p?(LU.flag(p[3])+" "+LU.last(p[0])).trim():LU.ZH[s.pos];x.font="600 30px "+ff;const m=Math.min(184,x.measureText(n).width);x.fillStyle="#0b1d15d9";x.fillRect(a-m/2-10,b+60,m+20,42);x.fillStyle="#fff";x.fillText(n,a,b+92,184)});
+ x.textAlign="left";x.font="28px "+ff;x.fillStyle="#a5c0b0";x.fillText("playgroundtw.com/lineup · "+DB.season+(J?" · 8000 萬買 11 人":""),48,1404);return c}
 $("share").onclick=()=>{let blob;image().toBlob(b=>blob=b,"image/png");
  sheet("分享陣容",{items:()=>[item("▣","存成圖片","手機可直接傳給朋友","",async()=>{if(!blob)return;const f=new File([blob],"lineup.png",{type:"image/png"});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el("a");a.href=URL.createObjectURL(blob);a.download="lineup.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}close()}catch(e){if(e.name!="AbortError"){close();hint("圖片分享失敗，請再試一次",4000)}}}),
   item("⌁","複製連結","朋友打開就看到這組陣容，還能接著改","",async()=>{const u=link();try{await navigator.clipboard.writeText(u);close();hint("連結已複製",3000)}catch(e){prompt("長按複製這個連結",u);close()}})]})};
 // ── 開始 ──
 function fromHash(){const m=location.hash.match(/^#l=([\w-]+)$/);if(!m)return null;history.replaceState(null,"",location.pathname);const s=LU.decode(m[1]);return s&&T[s.t]?s:false}
-function openHash(){const s=fromHash();if(s){keep("已打開朋友的陣容");commit(s);bye()}else if(s===false)hint("這個連結打不開",4000)}
+function openHash(){const s=fromHash();if(s&&CH()){MODE="free";LS.set("mode","free")}if(s){keep("已打開朋友的陣容");commit(s);bye()}else if(s===false)hint("這個連結打不開",4000)}
 (async()=>{hint("載入球員名單…");try{DB=await(await fetch("players.json")).json()}catch(e){return hint("名單載入失敗，請檢查網路後重新整理")}
- DB.leagues.forEach(l=>l.teams.forEach(t=>T[t.id]=t));const c=LU.clean(LS.get("cur",null));
- if(c&&T[c.t]){S=c;draw()}else build("359");openHash();addEventListener("hashchange",openHash)})();
+ try{PW=await(await fetch("power.json")).json()}catch(e){}
+ DB.leagues.forEach(l=>l.teams.forEach(t=>T[t.id]=t));const c=LU.clean(LS.get(CH()?"ch":"cur",null));
+ if(CH())commit(c?{...c,p:c.p.map(withPw)}:{t:"359",n:"",f:"4-3-3",p:Array(11).fill(null)});else if(c&&T[c.t]){S=c;draw()}else build("359");openHash();addEventListener("hashchange",openHash)})();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>

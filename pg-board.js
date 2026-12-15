@@ -51,6 +51,7 @@
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
     shaveice: { n: '剉冰堆山', f: pts, what: '一碗剉冰' },
+    lineup: { n: '五大聯賽排陣容', f: s => s + ' 戰力', what: '挑戰模式：8000 萬買 11 人的陣容戰力' },
     parking: { n: '騎樓停機車', f: s => s + ' 台', what: '限時連解 4 分鐘（隨機題，停好幾台）',
       daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
