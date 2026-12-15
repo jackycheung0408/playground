@@ -33,6 +33,8 @@ a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
 .big.alt{background:#e8a13a;box-shadow:0 4px 0 #b87818}
 #lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
 #lv button{padding:8px 0;border-radius:10px;background:#eee3cc;font-weight:800}
+.pgj-mute{background:none;font-size:15px;padding:0 4px 0 0;pointer-events:auto}
+#pic{display:block;width:100%;max-height:44dvh;object-fit:contain;border-radius:14px;margin:6px 0;-webkit-touch-callout:default}
 #lv button.ok{background:#9fd49a}#lv button:disabled{opacity:.4}
 </style>
 </head>
@@ -45,7 +47,7 @@ a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
  <h1>🐦 鴿子餵食廣場</h1>
  <p>點格子丟飼料，<b>最近</b>的餓鴿子（4 格內）會走過去吃。</p>
  <p>頭上數字＝還吃得下幾口，吃飽就不動。兩隻一樣近會<b>打架</b>，誰都不吃。</p>
- <p>用有限飼料把鴿群排成<b>虛線圖形</b>！限時連解：5 分鐘內排好幾個圖形，越後面越難；跳過扣 20 秒。</p>
+ <p>用有限飼料把鴿群排成<b>虛線圖形</b>！限時連解：5 分鐘內排好幾個圖形，越後面越難；用參考份數內排好＋10 秒，跳過扣 20 秒。</p>
  <button class="big" id="goSprint">限時連解 5 分鐘</button>
  <p id="sbest" style="font-size:13px"></p>
  <button class="big alt" id="goDaily">每日一題</button>
@@ -56,13 +58,16 @@ a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
 <div class="ov" id="end" hidden><div class="card">
  <h1 id="eh"></h1>
  <p id="ep"></p>
+ <img id="pic" alt="這局排好的鴿子圖形" hidden>
  <p id="nb"></p>
  <button class="big" id="next">下一關</button>
  <button class="big alt" id="retry">再玩一次</button>
 </div></div>
-<script src="core.js?v=2"></script>
+<script src="core.js?v=3"></script>
+<script src="../pg-juice.js"></script>
+<script src="pic.js?v=1"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>

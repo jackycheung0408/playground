@@ -73,7 +73,7 @@
   }
   // 限時連解：第 n 題（從 0），圖形越來越大、倒推步數越來越多；生成後照參考解模擬驗證
   const SPRINT_SHAPES = [['plus', 'L', 'T'], ['L', 'T', 'O', 'arrow', 'smile'], ['O', 'arrow', 'smile', 'Z', 'H', 'star'], ['Z', 'H', 'star', 'heart']];
-  const SPRINT_TIME = 300, SPRINT_SKIP = 20;
+  const SPRINT_TIME = 300, SPRINT_SKIP = 20, SPRINT_BONUS = 10;
   function verify(g) {
     const pos = g.start.slice(), hun = g.hun.slice();
     if (solved(pos, g.tgt) || new Set(pos).size !== pos.length) return false;
@@ -88,6 +88,6 @@
     }
     return sprint(Math.max(0, n - 1), seed + 1);
   }
-  const P = { W, H, R, SHAPES, LEVELS, idx, X, Y, dist, targetCells, feed, solved, generate, level, daily, verify, sprint, SPRINT_TIME, SPRINT_SKIP };
+  const P = { W, H, R, SHAPES, LEVELS, idx, X, Y, dist, targetCells, feed, solved, generate, level, daily, verify, sprint, SPRINT_TIME, SPRINT_SKIP, SPRINT_BONUS };
   if (typeof module !== 'undefined') module.exports = P; else root.PG_PIGEON = P;
 })(this);

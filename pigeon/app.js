@@ -2,6 +2,7 @@
   const P = window.PG_PIGEON, $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
   const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
   const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
+  const J = window.PGJuice || { sfx() { }, tone() { }, buzz() { }, pop() { }, shake() { }, float() { } }; let fx = [], cheer = 0;
   let sp = null, g, mode, lvN = 0, pos, hun, hist, used, anim = null, msg = null, cell, ox, oy, over = false;
   const cleared = () => +(ls.get('pigeon.lv') || 0);
   function buildMenu() {
@@ -13,7 +14,7 @@
   function play(m, n) {
     mode = m; lvN = n; g = m === 'daily' ? P.daily(today) : m === 'sprint' ? P.sprint(sp.n, sp.seed + sp.k * 7) : P.level(n);
     $('tm').hidden = $('skip').hidden = m !== 'sprint'; $('menu').textContent = m === 'sprint' ? '結束' : '選關';
-    pos = g.start.slice(); hun = g.hun.slice(); hist = []; used = 0; over = false; anim = null; msg = null;
+    fx = []; cheer = 0; pos = g.start.slice(); hun = g.hun.slice(); hist = []; used = 0; over = false; anim = null; msg = null;
     $('nm').textContent = (m === 'daily' ? '今日 · ' : m === 'sprint' ? '第 ' + (sp.n + 1) + ' 題 · ' : '第 ' + (n + 1) + ' 關 · ') + g.name;
     $('start').hidden = true; $('end').hidden = true; tip('排成虛線的' + g.name + '（參考 ' + g.sol.length + ' 份）'); hud();
   }
@@ -35,25 +36,28 @@
     const snap = { pos: pos.slice(), hun: hun.slice(), used };
     const r = P.feed(pos, hun, c);
     if (!r.ok) return;
-    hist.push(snap); used++; hud();
-    if (r.kind === 'none') { msg = { c, t: '沒鴿子看到…', at: performance.now() }; tip('4 格內沒有餓鴿子，飼料浪費了'); }
-    else if (r.kind === 'fight') { msg = { c, t: '打架！', who: r.who, at: performance.now() }; tip('兩隻一樣近，打起來誰都沒吃到'); }
+    hist.push(snap); used++; hud(); J.sfx('tap');
+    const cxy = [ox + (P.X(c) + .5) * cell, oy + (P.Y(c) + .5) * cell];
+    if (r.kind === 'none') { msg = { c, t: '沒鴿子看到…', at: performance.now() }; tip('4 格內沒有餓鴿子，飼料浪費了'); J.sfx('bad'); J.shake($('fd')); }
+    else if (r.kind === 'fight') { msg = { c, t: '打架！', who: r.who, at: performance.now() }; tip('兩隻一樣近，打起來誰都沒吃到'); coo(); J.buzz([30, 30, 30]); J.shake($('fd')); for (let i = 0; i < 10; i++) fx.push({ x: cxy[0], y: cxy[1] - cell * .3, vx: (Math.random() - .5) * 3, vy: -Math.random() * 2.5, r: Math.random() * 6, at: performance.now() }); }
     else { anim = { p: r.p, path: path(r.from, r.to), at: performance.now() }; tip(''); }
     if (!anim) check();
   }
+  function coo() { [0, .13, .26].forEach(t => J.tone(260 + Math.random() * 60, .1, 'sine', .12, t, 180)); }
   function path(a, b) { const out = [a]; let x = P.X(a), y = P.Y(a); while (x !== P.X(b)) { x += Math.sign(P.X(b) - x); out.push(P.idx(x, y)); } while (y !== P.Y(b)) { y += Math.sign(P.Y(b) - y); out.push(P.idx(x, y)); } return out; }
   function check() {
     if (mode === 'sprint') {
-      if (P.solved(pos, g.tgt)) { sp.n++; sp.k++; tip('排好了！下一題'); over = true; setTimeout(() => sp && !sp.done && play('sprint', 0), 500); }
+      if (P.solved(pos, g.tgt)) { sp.n++; sp.k++; sp.got.push({ tgt: g.tgt, name: g.name }); cheer = performance.now(); J.sfx('good'); J.pop($('nm'));
+        if (used <= g.sol.length) { sp.end += P.SPRINT_BONUS * 1000; sp.fr++; tip('省料！+' + P.SPRINT_BONUS + ' 秒'); setTimeout(() => J.sfx('coin'), 150); J.float($('tm'), '省料 +' + P.SPRINT_BONUS + 's'); } else tip('排好了！下一題'); over = true; setTimeout(() => sp && !sp.done && play('sprint', 0), 800); }
       else if (used >= g.limit) tip('飼料用完了：按上一步、重來，或跳過');
       return;
     }
-    if (P.solved(pos, g.tgt)) return setTimeout(() => win(), 350);
-    if (used >= g.limit) { over = true; setTimeout(() => end(false), 400); }
+    if (P.solved(pos, g.tgt)) { cheer = performance.now(); J.sfx('win'); return setTimeout(() => win(), 900); }
+    if (used >= g.limit) { over = true; J.sfx('bad'); setTimeout(() => end(false), 400); }
   }
   function win() { over = true; end(true); }
   function end(ok) {
-    $('end').hidden = false; $('nb').innerHTML = '';
+    $('end').hidden = false; $('nb').innerHTML = ''; $('pic').hidden = true;
     $('eh').textContent = ok ? '排好了！🎉' : '飼料用完了';
     $('ep').textContent = ok ? '用了 ' + used + ' 份飼料（參考解 ' + g.sol.length + ' 份）' : '鴿子還沒排好，按「上一步」或重來試試';
     $('next').hidden = !(ok && mode === 'lv' && lvN < P.LEVELS.length - 1);
@@ -64,11 +68,12 @@
       if (window.PGBoard) PGBoard.submitDaily('pigeon', ok ? used : null, $('nb'));
     }
   }
-  function sprintStart() { sp = { n: 0, k: 0, seed: (Math.random() * 4294967296) >>> 0, end: performance.now() + P.SPRINT_TIME * 1000, done: false }; play('sprint', 0); }
+  function sprintStart() { sp = { n: 0, k: 0, seed: (Math.random() * 4294967296) >>> 0, got: [], fr: 0, end: performance.now() + P.SPRINT_TIME * 1000, done: false }; play('sprint', 0); }
   function sprintEnd() {
     if (!sp || sp.done) return; sp.done = true; over = true;
     $('end').hidden = false; $('nb').innerHTML = ''; $('next').hidden = true;
-    $('eh').textContent = '時間到！'; $('ep').textContent = '5 分鐘排好 ' + sp.n + ' 個圖形';
+    $('eh').textContent = '時間到！'; $('ep').textContent = '5 分鐘排好 ' + sp.n + ' 個圖形' + (sp.fr ? '，省料 ' + sp.fr + ' 次' : ''); J.sfx('win');
+    if (window.PigeonPic) { const pic = PigeonPic.draw(sp, P); $('pic').src = pic.toDataURL('image/jpeg', .88); $('pic').hidden = false; if (window.PGBoard && PGBoard.pics) PGBoard.pics.pigeon = () => pic; }
     if (sp.n > +(ls.get('pigeon.sprint') || 0)) ls.set('pigeon.sprint', sp.n);
     if (window.PGBoard) PGBoard.submit('pigeon', sp.n > 0 ? sp.n : null, $('nb'));
   }
@@ -78,7 +83,7 @@
     $('tm').textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0');
     if (left <= 0) sprintEnd();
   }, 200);
-  $('skip').onclick = () => { if (mode !== 'sprint' || !sp || sp.done || anim) return; sp.end -= P.SPRINT_SKIP * 1000; sp.k++; play('sprint', 0); tip('跳過了，扣 ' + P.SPRINT_SKIP + ' 秒'); };
+  $('skip').onclick = () => { if (mode !== 'sprint' || !sp || sp.done || anim) return; sp.end -= P.SPRINT_SKIP * 1000; J.sfx('bad'); J.float($('tm'), '-' + P.SPRINT_SKIP + 's', '#e55'); sp.k++; play('sprint', 0); tip('跳過了，扣 ' + P.SPRINT_SKIP + ' 秒'); };
   $('goSprint').onclick = sprintStart;
   $('goRank').onclick = () => window.PGBoard && PGBoard.open('pigeon');
   $('next').onclick = () => play('lv', lvN + 1);
@@ -87,11 +92,13 @@
   $('undo').onclick = () => { if (!g || anim || !hist.length) return; if (mode === 'sprint' && (sp.done || P.solved(pos, g.tgt))) return; const s = hist.pop(); pos = s.pos; hun = s.hun; used = s.used; over = false; $('end').hidden = true; hud(); tip(''); };
   $('menu').onclick = () => { if (mode === 'sprint' && sp && !sp.done) return sprintEnd(); buildMenu(); $('start').hidden = false; };
   $('goDaily').onclick = () => play('daily', 0);
+  if (window.PGJuice) $('hud').lastElementChild.prepend(PGJuice.muteButton());
   buildMenu();
   // 繪圖
-  function bird(x, y, h, t, fight) {
+  function bird(x, y, h, t, fight, hop, flap) {
     const s = cell * .36, bob = fight ? Math.sin(t / 40) * 3 : 0;
-    cx.save(); cx.translate(x + bob, y);
+    cx.save(); cx.translate(x + bob, y - (hop || 0));
+    if (flap) { cx.fillStyle = '#9aa2b4'; const w = Math.sin(t / 45) * s * .6; cx.beginPath(); cx.ellipse(-s * .3, -s * .1, s * .55, s * .22, -.6 - w / s, 0, 7); cx.fill(); }
     cx.fillStyle = h > 0 ? '#8b93a6' : '#b7bcc8'; cx.beginPath(); cx.ellipse(0, s * .25, s, s * .75, 0, 0, 7); cx.fill();
     cx.fillStyle = '#6a7287'; cx.beginPath(); cx.arc(s * .45, -s * .45, s * .5, 0, 7); cx.fill();
     cx.fillStyle = '#4fa58a'; cx.fillRect(s * .1, -s * .1, s * .6, s * .18);
@@ -107,20 +114,24 @@
     requestAnimationFrame(frame);
     cx.fillStyle = '#d9cbb0'; cx.fillRect(0, 0, innerWidth, innerHeight);
     if (!g) return;
-    for (let y = 0; y < P.H; y++) for (let x = 0; x < P.W; x++) { cx.fillStyle = (x + y) % 2 ? '#e7dcc4' : '#eee5d0'; cx.fillRect(ox + x * cell, oy + y * cell, cell, cell); }
+    cx.fillStyle = '#a5553a'; cx.fillRect(ox - 8, oy - 8, cell * P.W + 16, cell * P.H + 16); cx.strokeStyle = '#7d3d28'; cx.lineWidth = 1; for (let i = 0; i < (cell * P.W + 16) / 16; i++) { cx.beginPath(); cx.moveTo(ox - 8 + i * 16, oy - 8); cx.lineTo(ox - 8 + i * 16, oy); cx.moveTo(ox - 8 + i * 16 + 8, oy + cell * P.H); cx.lineTo(ox - 8 + i * 16 + 8, oy + cell * P.H + 8); cx.stroke(); }
+    for (let y = 0; y < P.H; y++) for (let x = 0; x < P.W; x++) { cx.fillStyle = (x + y) % 2 ? '#e7dcc4' : '#eee5d0'; cx.fillRect(ox + x * cell, oy + y * cell, cell, cell); cx.strokeStyle = '#cdbd9c'; cx.lineWidth = 1; cx.strokeRect(ox + x * cell + .5, oy + y * cell + .5, cell - 1, cell - 1); }
     const done = new Set(g.tgt.filter(c => pos.includes(c)));
     cx.lineWidth = 2.5; cx.setLineDash([5, 4]);
     for (const c of g.tgt) { cx.strokeStyle = done.has(c) ? '#3f9a4a' : '#b5651d'; cx.fillStyle = done.has(c) ? '#3f9a4a22' : '#b5651d1a'; const x = ox + P.X(c) * cell + 3, y = oy + P.Y(c) * cell + 3; cx.fillRect(x, y, cell - 6, cell - 6); cx.strokeRect(x, y, cell - 6, cell - 6); }
     cx.setLineDash([]);
-    let ap = -1, axy = null;
+    let ap = -1, axy = null, ate = false;
     if (anim) {
       const k = (t - anim.at) / 90, i = Math.min(anim.path.length - 1, Math.floor(k)), f = Math.min(1, k - i), a = anim.path[i], b = anim.path[Math.min(anim.path.length - 1, i + 1)];
-      ap = anim.p; axy = [ox + (P.X(a) + (P.X(b) - P.X(a)) * f + .5) * cell, oy + (P.Y(a) + (P.Y(b) - P.Y(a)) * f + .5) * cell];
+      ap = anim.p; const arrived = k >= anim.path.length - 1; axy = [ox + (P.X(a) + (P.X(b) - P.X(a)) * f + .5) * cell, oy + (P.Y(a) + (P.Y(b) - P.Y(a)) * f + .5) * cell + (arrived ? Math.abs(Math.sin((k - anim.path.length + 1) * 20)) * cell * .08 : 0), arrived ? 0 : Math.sin(f * Math.PI) * cell * .18];
+      if (arrived && !anim.ate) { anim.ate = 1; J.sfx('put'); } ate = !!anim.ate;
       const to = anim.path[anim.path.length - 1]; cx.fillStyle = '#c9a24a'; for (let j = 0; j < 5; j++) { cx.beginPath(); cx.arc(ox + (P.X(to) + .5) * cell + Math.cos(j * 1.3) * cell * .15, oy + (P.Y(to) + .5) * cell + Math.sin(j * 2.1) * cell * .15, cell * .05, 0, 7); cx.fill(); }
-      if (k >= anim.path.length - 1 + .3) { anim = null; check(); }
+      if (k >= anim.path.length - 1 + 1.2) { anim = null; check(); }
     }
     const fighting = msg && msg.who && t - msg.at < 900 ? msg.who : [];
-    pos.forEach((c, i) => { const [x, y] = i === ap ? axy : [ox + (P.X(c) + .5) * cell, oy + (P.Y(c) + .5) * cell]; bird(x, y + cell * .05, i === ap ? hun[i] + 1 : hun[i], t, fighting.includes(i)); });
+    const ch = cheer && t - cheer < 900 ? t - cheer : 0;
+    pos.forEach((c, i) => { const [x, y, hp] = i === ap ? axy : [ox + (P.X(c) + .5) * cell, oy + (P.Y(c) + .5) * cell, ch ? Math.abs(Math.sin(ch / 120 + i)) * cell * .2 : 0]; bird(x, y + cell * .05, i === ap && !ate ? hun[i] + 1 : hun[i], t, fighting.includes(i), hp, !!ch || (i === ap && hp > 1)); });
+    fx = fx.filter(p => t - p.at < 900); for (const p of fx) { const d = (t - p.at) / 16; cx.save(); cx.globalAlpha = 1 - (t - p.at) / 900; cx.translate(p.x + p.vx * d, p.y + p.vy * d + .03 * d * d); cx.rotate(p.r + d * .1); cx.fillStyle = '#eef0f4'; cx.beginPath(); cx.ellipse(0, 0, cell * .12, cell * .04, 0, 0, 7); cx.fill(); cx.restore(); }
     if (msg && t - msg.at < 1100) { const x = ox + (P.X(msg.c) + .5) * cell, y = oy + (P.Y(msg.c) + .5) * cell; cx.fillStyle = '#c9a24a'; cx.beginPath(); cx.arc(x, y, cell * .12, 0, 7); cx.fill(); cx.fillStyle = '#2b2418'; cx.font = 'bold 14px system-ui'; cx.fillText(msg.t, x, y - cell * .5); }
   }
   requestAnimationFrame(frame);
