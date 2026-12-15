@@ -23,23 +23,25 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#9ee6ff,#3aa6e0);color:#06283d;font-weight:900;box-shadow:0 4px 0 #1d5f86}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c8dcec;font-size:14px;text-decoration:none;z-index:2}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#c8dcec;font-size:14px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 8px}
+#game:not([hidden])~a.home,body.ing a.home{display:none}
+.pgj-mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:6px;width:44px;height:44px;font-size:20px;z-index:6;border-radius:12px;background:rgba(255,255,255,.1)}
 #title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 15%,#2f6a92,#16324a 70%)}
 #title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#bfefff}
 #title p{margin:0;color:#c8dcec;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dde9f2}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#dde9f2}
 .rule b{color:var(--gold)}
 #lvls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.lv{padding:6px 2px;border-radius:12px;background:rgba(255,255,255,.13);font-weight:900;font-size:16px}
+.lv{min-height:44px;padding:5px 2px;border-radius:12px;background:rgba(255,255,255,.13);font-weight:900;font-size:16px}
 .lv small{display:block;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:-1px;min-height:13px}
 .lv.done{background:#2e6f8e}.lv[disabled]{opacity:.35}
-.sec{font-size:12px;color:#9fc3dc;text-align:left;margin-top:4px}
+.sec{font-size:14px;color:#9fc3dc;text-align:left;margin-top:4px}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
-#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;padding-left:64px}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;padding-right:50px;min-height:44px}
 #hud .n{font-size:15px;color:#dde9f2}
 #hud .s{color:var(--gold);font-size:15px;white-space:nowrap}
-#goal{font-size:13px;color:#bfefff;text-align:center}
+#goal{font-size:14px;color:#bfefff;text-align:center}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}
@@ -50,10 +52,15 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
 #msg h2{margin:0;font-size:26px;color:#bfefff}
 #msg .st{font-size:34px;letter-spacing:4px;color:var(--gold)}
 #msg p{margin:0;color:#dde9f2}
+details.lvbox{background:rgba(0,0,0,.18);border-radius:14px;padding:0 8px}
+details.lvbox summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;color:#dde9f2}
+details.lvbox[open]{padding-bottom:8px}
+#cv.sq{transition:none}
+@media (max-height:600px){#title{gap:7px;padding-top:48px}#title h1{font-size:30px}.btn{padding:11px}#pad{grid-template-rows:repeat(2,44px)}}
 </style>
 </head>
 <body>
-<a class="home" href="../">‹ 遊戲</a>
+<a class="home" href="../">← 回 Playground</a>
 <div id="title">
   <h1>滑冰撞牆</h1>
   <p>一滑就停不下來，撞到牆才會停</p>
@@ -62,7 +69,7 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
     <p id="rbest">時間內滑過幾題＝分數，越來越難；跳過扣 20 秒</p>
     <button class="btn" id="dailyBtn">今日一題</button>
     <p id="dbest"></p>
-    <div id="lvls"></div>
+    <details class="lvbox" id="lvbox"><summary>關卡模式（36 關）▾</summary><div id="lvls"></div></details>
     <button class="btn" id="rank">排行榜</button>
     <div class="rule">
       <b>玩法</b>：滑動手指（或按方向鍵）讓企鵝朝那個方向滑，<b>一路滑到撞牆或石頭才停</b>。<br>
@@ -73,7 +80,7 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
   </div>
 </div>
 <div id="game" hidden>
-  <div id="hud"><span class="n" id="lname"></span><span class="s" id="lstat"></span></div>
+  <div id="hud"><span class="n" id="lname" aria-live="polite"></span><span class="s" id="lstat"></span></div>
   <div id="goal"></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
   <div id="pad"><span></span><button data-d="0">▲</button><span></span><button data-d="3">◀</button><button data-d="2">▼</button><button data-d="1">▶</button></div>
@@ -91,8 +98,9 @@ canvas{display:block;touch-action:none;border-radius:12px;box-shadow:0 4px 20px 
 </div>
 <script src="levels.js"></script>
 <script src="core.js?v=2"></script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

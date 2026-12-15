@@ -16,3 +16,9 @@
 - 每日一題：`hashStr('ice'+日期)` 當種子，四種配方輪替，par 9–16。
 - 排行榜（雙榜）：主榜 pg-board `iceslide`＝限時連解題數（越多越好，0 題送 null）；小榜 `iceslide_d`＝每日一題步數（越少越好，1–200，`PGBoard.submitDaily`）。
 - localStorage：`is.prog`（各關最佳步數）、`is.daily`。
+
+## 2026-12-15 優化（手感＋連解加秒＋成品圖）
+- 接 `../pg-juice.js`：滑行音、撞牆咚＋震動＋企鵝壓扁回彈、冰屑粒子、吃星星 coin＋爆星、過關 win、掉水 bad；右上靜音鈕 `PGJuice.muteButton()`。
+- 限時連解：用最少步數（≤ par）過一題加 10 秒（`RUN.perfect`／`RUN.bonus`），結算顯示。
+- 成品圖 `PGBoard.pics.iceslide`（app.js `pic()`）：題數、最少步數題數、跳過數＋最後一題冰面（`snap()` 截 canvas）。分享鈕由 pg-board 共用，不自己做。
+- 開始畫面：36 關收進「關卡模式」`<details>`；回首頁連結「← 回 Playground」只在開始畫面顯示（`body.ing` 時隱藏）。
