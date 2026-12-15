@@ -9,12 +9,14 @@ function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function standalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}}
 var ios=/iP(hone|ad|od)/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
 var android=/Android/i.test(ua);
-var inapp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|Threads/i.test(ua);
+var inapp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|Threads|Barcelona/i.test(ua);
 var line=/Line\//i.test(ua);
 var iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua);
 // 從桌面圖示開過（或安裝成功、或按過「我已經加了」）→ 永遠不再提醒
 var sa=standalone();if(sa)set(I,'1');
-// 自動提醒：只在手機、沒安裝、沒按過「之後再說」；首頁頁尾的「加到桌面」按鈕用 PGInstall.show() 強制打開
+// 什麼時候提醒（2026-12-15 改）：玩完 2 局以後才提醒，而且不在遊戲中跳出來。
+//   遊戲頁：pg-board.js 在結算放一顆「加到桌面」鈕，按了才打開教學；首頁：玩過 2 局的人 4 秒後出現。
+//   局數＝pg.plays（pg-board.js 每次結算 +1）。首頁頁尾的「加到桌面」鈕用 PGInstall.show() 隨時能開。
 var auto=!sa&&(ios||android)&&!get(I)&&Date.now()-(+get(K)||0)>=14*DAY;
 function name(){var m=document.querySelector('meta[name="apple-mobile-web-app-title"]');return (m&&m.content)||(document.title||'Playground').split(/[｜|]/)[0].trim()}
 function css(){var s=document.createElement('style');s.textContent=
@@ -55,8 +57,7 @@ function show(force){
 }
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(document.getElementById('pgi')){hide();show()}});
 addEventListener('appinstalled',done);
-// 先讓玩家看一下畫面再出現；首頁 4 秒，遊戲頁 20 秒（避免一進來就擋到操作）
 var home=/^\/(index\.html)?$/.test(location.pathname);
-if(auto)setTimeout(show,home?4000:20000);
-window.PGInstall={show:function(){show(true)},can:!sa&&(ios||android)};
+if(auto&&home&&(+get('pg.plays')||0)>=2)setTimeout(show,4000);
+window.PGInstall={show:function(){show(true)},can:!sa&&(ios||android),ask:function(){return auto&&!get(I)&&Date.now()-(+get(K)||0)>=14*DAY}};
 })();

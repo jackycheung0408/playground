@@ -8,6 +8,7 @@
  * 新遊戲：在下面 GAMES 加一筆，並在 _dev/supabase/pg_scores.sql 的 pg_games 加上下限（套 SQL 要先問使用者）。
  * 分享成績：submit／submitDaily 會自動在榜的下面放「分享成績／成績圖」；結算畫面已有自己的「分享」鈕就不重複放。
  *   沒用 submit 的遊戲（自己的榜）：PGBoard.shareRow('zombie', 分數, 某個元素)
+ * 換一款玩：同一塊下面會放 3 款還沒玩過的封面＋「全部」；今日題多一句「明天有新的一題」；玩完 2 局（pg.plays）才出現「加到桌面」鈕。
  * 暱稱／裝置：localStorage pg.nick／pg.dev（全站共用）。名字一律用 textContent 顯示。 */
 (function (root) {
   'use strict';
@@ -186,7 +187,7 @@
   (function loadInstall() {
     if (typeof document === 'undefined' || document.getElementById('pginstall')) return;
     const me = document.currentScript || [...document.scripts].find(x => /pg-board\.js/.test(x.src));
-    const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=3'; s.defer = true;
+    const s = document.createElement('script'); s.id = 'pginstall'; s.src = (me && me.src ? me.src.replace(/pg-board\.js.*$/, '') : '../') + 'pg-install.js?v=4'; s.defer = true;
     document.head.appendChild(s);
   })();
   async function tok() {
@@ -234,6 +235,10 @@
 .pgb-btn{appearance:none;border:0;border-radius:999px;padding:8px 14px;font:700 14px system-ui,-apple-system,"PingFang TC",sans-serif;background:#2a2320;color:#fff;cursor:pointer;min-height:36px}
 .pgb-btn.pgb-l{background:#eee6dc;color:#2a2320}
 .pgb-in{border:1px solid #c9bcae;border-radius:10px;padding:7px 10px;font:600 16px system-ui,sans-serif;width:9em;max-width:60%}
+.pgb-next{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;font-size:13px}
+.pgb-next a{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden;background:#eee6dc;color:#2a2320;text-decoration:none;font:700 13px system-ui,-apple-system,"PingFang TC",sans-serif}
+.pgb-next img{width:48px;height:48px;object-fit:cover;display:block}.pgb-tip{margin-top:6px;font-size:13px}
+.pgb-own{flex-direction:row}.pgb-own .pgb-next{flex-basis:100%;margin-top:2px}
 .pgb-share{margin-top:8px}.pgb-share.pgb-own{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px auto}
 #pgb-ov{position:fixed;inset:0;z-index:99999;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:500 15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2a2320}
 #pgb-ov .pgb-card{background:#fffaf3;border-radius:18px;width:100%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.3)}
@@ -268,7 +273,7 @@
     if (!box && anchor) { box = el('div', 'pgb-box'); anchor.insertAdjacentElement('afterend', box) }
     if (box) {
       const outer = box, sh = shareEl(game, score); box = el('div', 'pgb-main');   // 上半塊換狀態文字，分享鈕留在下面不動
-      box.append(el('div', 'pgb-st', '全球榜：上傳中…')); outer.replaceChildren(box, sh);
+      box.append(el('div', 'pgb-st', '全球榜：上傳中…')); outer.replaceChildren(box, sh, ...nextEls(game));
       setTimeout(() => { if (ownShare()) sh.remove() }, 60);   // 等遊戲把結算畫面顯示出來再看
     }
     pend[game] = { score, box, extra: extra && typeof extra === 'object' ? extra : undefined };
@@ -361,11 +366,39 @@
     let busy = false; p.onclick = async () => { if (busy) return; busy = true; count('sharepic-' + id); try { await sharePic(info, id, picture(info, id), p) } catch (e) { flash(p, '做不出圖') } finally { busy = false } };
     row.append(s, p); return row;
   }
+  /* ---------- 換一款玩 ---------- */
+  // 好上手、一局短的優先；已經玩過的往後排。名字用 GAMES 的 n，封面 covers/<id>.webp（測試會擋漏檔）
+  const PICKS = 'goldfish mosquito ring towermaze autochess trash pancake siege price cardtower parking bomber claw balloon metro breakfast'.split(' ');
+  const played = () => { try { const a = JSON.parse(ls.get('pg.recent') || '[]'); return Array.isArray(a) ? a : [] } catch (e) { return [] } };
+  let lastPlay = 0;
+  function markPlay(id) {   // 記一局（同一次結算重複呼叫只算一次）；pg.recent 和首頁「最近玩過」共用
+    const t = Date.now(); if (t - lastPlay < 5000) return; lastPlay = t;
+    ls.set('pg.plays', String((+ls.get('pg.plays') || 0) + 1)); ls.set('pg.recent', JSON.stringify([id, ...played().filter(x => x !== id)].slice(0, 30)));
+  }
+  function picks(id) {
+    const r = played(), pool = PICKS.filter(x => x !== id), k = pool.length ? [...id].reduce((a, c) => a + c.charCodeAt(0), r.length) % pool.length : 0, rot = pool.slice(k).concat(pool.slice(0, k));
+    return rot.filter(x => !r.includes(x)).concat(rot.filter(x => r.includes(x))).slice(0, 3);
+  }
+  function nextEls(game) {
+    const g = conf(game), id = g.base || game, out = [], me = document.querySelector('script[src*="pg-board.js"]'), base = me ? me.src.replace(/pg-board\.js.*$/, '') : '../';
+    markPlay(id);
+    if (g.base) out.push(el('div', 'pgb-tip', '明天有新的一題，記得回來'));
+    const row = el('div', 'pgb-next'); row.append(el('span', '', '換一款玩'));
+    picks(id).forEach(x => {
+      const a = el('a'), im = el('img'); a.href = base + x + '/'; a.title = GAMES[x].n; a.setAttribute('aria-label', '玩' + GAMES[x].n);
+      im.src = base + 'covers/' + x + '.webp'; im.alt = ''; a.onclick = () => count('next-' + x); a.append(im); row.append(a);
+    });
+    const all = el('a', '', '全部'); all.href = base; all.setAttribute('aria-label', '看全部遊戲'); all.onclick = () => count('next-all'); row.append(all); out.push(row);
+    if ((+ls.get('pg.plays') || 0) >= 2 && root.PGInstall && PGInstall.ask && PGInstall.ask()) {
+      const r = el('div', 'pgb-row'), b = el('button', 'pgb-btn pgb-l', '加到桌面，下次直接玩'); b.type = 'button'; b.onclick = () => { count('install-ask'); PGInstall.show() }; r.append(b); out.push(r);
+    }
+    return out;
+  }
   /** 給沒用 submit 的遊戲：在 anchor 後面放分享鈕（重複呼叫會換成新的成績） */
   function shareRow(game, score, anchor) {
     if (!anchor || !anchor.parentNode || !conf(game) || !Number.isFinite(score)) return;
     css(); const old = anchor.parentNode.querySelector(':scope > .pgb-own'); if (old) old.remove();
-    const r = shareEl(game, Math.round(score)); r.classList.add('pgb-own'); anchor.insertAdjacentElement('afterend', r);
+    const r = shareEl(game, Math.round(score)); r.classList.add('pgb-own'); r.append(...nextEls(game)); anchor.insertAdjacentElement('afterend', r);
   }
 
   /* ---------- 看榜 ---------- */
@@ -414,5 +447,5 @@
   }
 
   const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
-  root.PGBoard = { submit, submitDaily, shareRow, shareInfo, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
+  root.PGBoard = { submit, submitDaily, shareRow, shareInfo, picks, PICKS, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -70,4 +70,10 @@ for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*(-?\d+),\s*\d+,\s*(tr
 assert.equal(B.shareInfo('goldfish', 1234).text, '我在《夜市撈撈樂》拿到 1,234 分，你能超過嗎？');
 assert.equal(B.shareInfo('goldfish_d', 900, Date.UTC(2026, 11, 14, 16, 1)).text, '我在《夜市撈撈樂》今日題 12/15 拿到 900 分，你能超過嗎？');   // 台灣午夜換日
 assert.equal(B.shareInfo('nope', 1), null); B.shareRow('zombie', 5, null);
+// 9. 換一款玩：推薦名單都有設定和封面；不推薦自己、優先沒玩過的
+for (const p of B.PICKS) { assert(B.GAMES[p], '推薦名單沒有這款：' + p); assert(fs.existsSync(root + 'covers/' + p + '.webp'), '推薦缺封面：' + p) }
+store['pg.recent'] = JSON.stringify(B.PICKS.slice(0, 5));
+for (const g of Object.keys(B.GAMES)) { const a = B.picks(g); assert.equal(new Set(a).size, 3); assert(!a.includes(g) && !a.some(x => B.PICKS.slice(0, 5).includes(x)), g) }
+// 10. 加到桌面提示不能在遊戲中自動跳出來
+assert(/auto&&home&&/.test(fs.readFileSync(root + 'pg-install.js', 'utf8')), 'pg-install 只有首頁能自動出現');
 console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小榜）✅ 全部通過`);
