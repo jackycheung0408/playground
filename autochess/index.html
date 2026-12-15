@@ -36,6 +36,8 @@ a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;color:#cfc6
 /* 遊戲 */
 #game{gap:4px}
 .top{display:flex;align-items:center;gap:5px;padding-left:44px;font-weight:800;flex-wrap:wrap;font-size:13px}
+.pgj-mute{flex:none;margin-left:auto;background:rgba(0,0,0,.45);border:0;border-radius:99px;padding:3px 8px;font-size:15px;color:#fff}
+.mvp{margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,216,74,.14);color:#ffe9a0}
 .pill{background:rgba(0,0,0,.35);padding:2px 7px;border-radius:99px;white-space:nowrap}
 .pill.hp{color:#ffb3b3}.pill.g{color:var(--acc)}
 .trs{display:flex;gap:4px;flex-wrap:wrap;min-height:22px}
@@ -63,6 +65,7 @@ a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;color:#cfc6
 .unit.dead{opacity:0;transition:opacity .3s}
 .unit.hit .e{animation:hit .2s}
 @keyframes hit{50%{transform:scale(.8) rotate(-8deg)}}
+.lvup{animation:lvup .9s}@keyframes lvup{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 4px #ffd84a,0 0 22px #ffd84a}}
 .unit.cast .e{animation:cast .35s}
 @keyframes cast{50%{transform:scale(1.35)}}
 .pop{position:absolute;font-weight:900;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;animation:up .6s forwards;z-index:3}
@@ -140,6 +143,7 @@ a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;color:#cfc6
   </div>
 </div>
 
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

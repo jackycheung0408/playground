@@ -8,6 +8,7 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e };
   const stars = n => '★'.repeat(n);
+  const J = window.PGJuice || { sfx() {}, buzz() {}, tone() {}, pop() {}, shake() {}, float() {}, muteButton: () => el('span') };
   function show(id) { for (const s of document.querySelectorAll('.scr')) s.hidden = s.id !== id }
   function toast(t, ms) { const o = el('div', 'toast'); o.textContent = t; document.body.append(o); setTimeout(() => o.remove(), ms || 1500) }
   function save() { if (!r) return; if (r.over) localStorage.removeItem(SAVE); else try { localStorage.setItem(SAVE, JSON.stringify(r)) } catch (e) {} }
@@ -114,8 +115,12 @@
       const u = T.U[id], c = el('button', `card c${u.c}${own.has(id) ? ' own' : ''}${r.gold < u.c ? ' no' : ''}`,
         `<div class="e">${u.e}</div><div class="nm">${u.n}</div><div class="tg">${T.TR[u.o].e}${T.TR[u.o].n} ${T.TR[u.cl].e}${T.TR[u.cl].n}</div><div class="cs">🪙${u.c}</div>`);
       c.disabled = !!fight;
-      c.onclick = () => { const before = r.merged || 0; if (!T.buy(r, i)) { toast(r.gold < u.c ? '金幣不夠' : '板凳滿了，先賣掉或擺上場'); return }
-        if ((r.merged || 0) > before) toast('✨ 合成升星！'); info = { id, star: 1 }; save(); draw() };
+      c.onclick = () => { const before = r.merged || 0; if (!T.buy(r, i)) { J.sfx('bad'); J.shake(c); toast(r.gold < u.c ? '金幣不夠' : '板凳滿了，先賣掉或擺上場'); return }
+        const up = (r.merged || 0) > before; J.float(c, '−' + u.c + '🪙', '#ffd84a');
+        if (up) { J.sfx('win'); toast('✨ 合成升星！') } else J.sfx('coin');
+        info = { id, star: 1 }; save(); draw();
+        if (up) { const all = [...r.board.map((x, k) => [x, 'board', k]), ...r.bench.map((x, k) => [x, 'bench', k])].filter(z => z[0] && z[0].id === id).sort((a, b) => b[0].star - a[0].star)[0];
+          if (all) { const t = all[1] === 'bench' ? $('#bench').children[all[2]] : [...$('#arena').querySelectorAll('.unit:not(.en)')][r.board.slice(0, all[2]).filter(Boolean).length]; if (t) { J.pop(t); t.classList.add('lvup'); setTimeout(() => t.classList.remove('lvup'), 900) } } } };
       box.append(c);
     });
   }
@@ -124,25 +129,25 @@
     return `<b>${u.e} ${u.n} ${stars(star)}</b>　${T.TR[u.o].e}${T.TR[u.o].n}・${T.TR[u.cl].e}${T.TR[u.cl].n}・${u.c} 費<br>❤${Math.round(u.hp * s)} ⚔${Math.round(u.atk * s)} 射程${u.rng}　技能：${T.skDesc(id, star)}`;
   }
   function drawInfo() {
-    const box = $('#info'); box.replaceChildren();
+    const box = $('#info'); box.replaceChildren(); queueMicrotask(() => box.append(J.muteButton()));
     if (fight) { box.append(el('div', 'tx', '自動對戰中……藍條是氣，滿了放技能')); return }
     if (sel) { const x = r[sel.w][sel.i]; if (x) { box.append(el('div', 'tx', unitText(x.id, x.star)));
-      const b = el('button', 'sellb', `賣 +${T.sellVal(x)}🪙`); b.onclick = () => { T.sell(r, sel.w, sel.i); sel = null; save(); draw() }; box.append(b); return } }
+      const b = el('button', 'sellb', `賣 +${T.sellVal(x)}🪙`); b.onclick = () => { const v = T.sellVal(x); T.sell(r, sel.w, sel.i); sel = null; J.sfx('coin'); save(); draw(); J.float($('#top .g'), '+' + v + '🪙') }; box.append(b); return } }
     if (info && info.tr) { const t = T.TR[info.tr]; box.append(el('div', 'tx', `<b>${t.e}${t.n}</b>　（2／4／6 隻不同角色）<br>${t.d.join('｜')}<br>${Object.values(T.U).filter(u => u.o === info.tr || u.cl === info.tr).map(u => u.e + u.n).join(' ')}`)); return }
     if (info && info.en) { box.append(el('div', 'tx', '對手：' + unitText(info.en.id, info.en.star, info.mult))); return }
     if (info && info.id) { box.append(el('div', 'tx', unitText(info.id, info.star))); return }
     box.append(el('div', 'tx', `點商店買角色；同角色同星 3 隻自動升星。每 10 🪙 多 1 利息（最多 5）。`));
   }
   function tapBoard(i) {
-    if (sel) { const ok = T.move(r, sel.w, sel.i, 'board', i); if (!ok && !(sel.w === 'board' && sel.i === i)) toast(`人口滿了（${T.pop(r)}），買經驗升級才能多擺`); sel = null; save(); draw(); return }
-    if (r.board[i]) { sel = { w: 'board', i }; info = null } draw();
+    if (sel) { const ok = T.move(r, sel.w, sel.i, 'board', i); J.sfx(ok ? 'put' : 'tap'); if (!ok && !(sel.w === 'board' && sel.i === i)) toast(`人口滿了（${T.pop(r)}），買經驗升級才能多擺`); sel = null; save(); draw(); return }
+    if (r.board[i]) { sel = { w: 'board', i }; info = null; J.sfx('tap') } draw();
   }
   function tapBench(i) {
-    if (sel) { T.move(r, sel.w, sel.i, 'bench', i); sel = null; save(); draw(); return }
-    if (r.bench[i]) sel = { w: 'bench', i }; draw();
+    if (sel) { T.move(r, sel.w, sel.i, 'bench', i); J.sfx('put'); sel = null; save(); draw(); return }
+    if (r.bench[i]) { sel = { w: 'bench', i }; J.sfx('tap') } draw();
   }
-  $('#bRef').onclick = () => { if (T.refresh(r)) { save(); draw() } };
-  $('#bXp').onclick = () => { const lv = r.lvl; if (T.buyXp(r)) { if (r.lvl > lv) toast(`升到 Lv${r.lvl}，可以擺 ${r.lvl} 隻`); save(); draw() } };
+  $('#bRef').onclick = () => { if (T.refresh(r)) { J.sfx('tick'); J.tone(880, .06, 'triangle', .08, .04); save(); draw(); [...$('#shop').children].forEach(c => J.pop(c)) } };
+  $('#bXp').onclick = () => { const lv = r.lvl; if (T.buyXp(r)) { if (r.lvl > lv) { J.sfx('good'); toast(`升到 Lv${r.lvl}，可以擺 ${r.lvl} 隻`) } else J.sfx('put'); save(); draw() } };
   $('#bLock').onclick = () => { r.lock = !r.lock; save(); draw() };
   $('#bGo').onclick = startFight;
 
@@ -150,7 +155,7 @@
   function startFight() {
     if (fight) return; sel = null; info = null;
     if (T.onBoard(r) < T.pop(r) && r.bench.some(Boolean)) { T.autofill(r); toast('空位自動補上板凳的角色') }
-    save(); fight = T.battle(r); draw();
+    save(); fight = T.battle(r); draw(); J.tone(196, .25, 'square', .08); J.tone(262, .3, 'square', .08, .18); J.buzz(30);
     let acc = 0, last = performance.now();
     const loop = now => {
       acc += Math.min(200, now - last) * speed; last = now;
@@ -166,20 +171,25 @@
     const cs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cs')), a = $('#arena');
     for (const f of fight.fx) { const u = fight.us[f.n]; if (!u || !u.el) continue;
       if (f.k === 'd') { u.el.classList.remove('hit'); void u.el.offsetWidth; u.el.classList.add('hit'); if (f.v >= 5) { const p = el('div', 'pop', f.v); p.style.left = (u.x + .3) * cs + 'px'; p.style.top = u.y * cs + 'px'; a.append(p); setTimeout(() => p.remove(), 600) } }
-      if (f.k === 'sk') { u.el.classList.remove('cast'); void u.el.offsetWidth; u.el.classList.add('cast') } }
+      if (f.k === 'd' && u.hp <= 0 && !u.boom) { u.boom = 1; if (speed < 9) { J.tone(u.side ? 180 : 520, .12, 'triangle', .1, 0, u.side ? 90 : 900); J.buzz(u.side ? 25 : 10) } }
+      if (f.k === 'sk') { u.el.classList.remove('cast'); void u.el.offsetWidth; u.el.classList.add('cast'); if (speed < 9) J.tone(u.side ? 740 : 330, .1, 'sine', .06, 0, u.side ? 1100 : 220) } }
   }
   function stopFight() { if (raf) cancelAnimationFrame(raf); raf = 0; fight = null }
   function done() {
     const b = fight; if (!b) return; const res = T.finish(r, b); fight = null; save();
     if (r.over) return over();
+    J.sfx(res.res === 'win' ? 'win' : res.res === 'draw' ? 'tap' : 'bad'); if (res.res === 'lose') J.shake($('#arena'));
+    const mv = b.us.filter(u => u.side).sort((a, c) => (c.dmg || 0) - (a.dmg || 0))[0];
+    const mvp = mv && mv.dmg ? `<div class="mvp">🏅 MVP：${mv.e} ${T.U[mv.id] ? T.U[mv.id].n : ''} ${stars(mv.star)}　輸出 ${mv.dmg}${mv.k ? `・擊倒 ${mv.k}` : ''}</div>` : '';
     const t = res.res === 'win' ? '🎉 贏了！' : res.res === 'draw' ? '🤝 平手（時間到）' : '😵 輸了';
     const inc = res.base + res.interest + res.sb + res.wb;
     modal(`<h2>第 ${res.round} 回合 ${t}</h2>${res.dmg ? `<div class="big" style="color:#ff8a8a">❤ −${res.dmg}</div>` : ''}
-      <div class="rows">收入 +${inc} 🪙：基本 5${res.interest ? `＋利息 ${res.interest}` : ''}${res.sb ? `＋${r.streak > 0 ? '連勝' : '連敗'} ${res.sb}` : ''}${res.wb ? '＋勝場 1' : ''}<br>經驗 +2${r.lock ? '' : '，商店已換新'}<br>剩 ❤ ${r.hp}</div>`, [['下一回合', 'main', draw]]);
+      ${mvp}<div class="rows">收入 +${inc} 🪙：基本 5${res.interest ? `＋利息 ${res.interest}` : ''}${res.sb ? `＋${r.streak > 0 ? '連勝' : '連敗'} ${res.sb}` : ''}${res.wb ? '＋勝場 1' : ''}<br>經驗 +2${r.lock ? '' : '，商店已換新'}<br>剩 ❤ ${r.hp}</div>`, [['下一回合', 'main', draw]]);
     draw();
   }
   function over() {
-    const sc = T.score(r), rounds = Math.floor(sc / 100);
+    const sc = T.score(r), rounds = Math.floor(sc / 100); J.sfx('bad'); J.shake($('#arena'));
+    const pic = drawPic(rounds); if (window.PGBoard && PGBoard.pics) PGBoard.pics.autochess = () => pic;
     const st = ld(STATS, {});
     if (r.daily) st.daily = { d: r.daily, s: Math.max(rounds, st.daily && st.daily.d === r.daily ? st.daily.s : 0) };
     else { st.best = Math.max(st.best || 0, rounds); st.runs = (st.runs || 0) + 1 }
@@ -189,6 +199,28 @@
     const slot = box.querySelector('#pgSlot');
     if (window.PGBoard) try { if (r.daily) { if (r.daily === today()) PGBoard.submitDaily('autochess', sc > 0 ? sc : null, slot) } else PGBoard.submit('autochess', sc > 0 ? sc : null, slot) } catch (e) {}
     draw();
+  }
+
+  // 結算成品圖：最終陣容 1080×1350（只讀資料，不影響玩法）
+  function drawPic(rounds) {
+    const W = 1080, H = 1350, F = 'system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#5a1420'); bg.addColorStop(1, '#1d0a10'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#ffb020' : '#e8402a'; g.beginPath(); g.ellipse(80 + i * 115, 70, 34, 44, 0, 0, 7); g.fill() }   // 廟會燈籠
+    g.textAlign = 'center'; g.fillStyle = '#ffd84a'; g.font = `900 64px ${F}`; g.fillText('廟會自走棋', W / 2, 200);
+    g.fillStyle = '#fff'; g.font = `900 120px ${F}`; g.fillText(`撐了 ${rounds} 回合`, W / 2, 340);
+    g.fillStyle = '#ffd0d0'; g.font = `600 40px ${F}`; g.fillText(`${r.daily ? '今日挑戰・' : ''}贏 ${r.wins} 場・Lv${r.lvl}`, W / 2, 410);
+    const cs = 170, bx = (W - cs * 5) / 2, by = 470;
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) { g.fillStyle = (x + y) % 2 ? '#3a1a22' : '#4a2230'; g.fillRect(bx + x * cs, by + y * cs, cs, cs) }
+    r.board.forEach((u, i) => { if (!u) return; const x = i % 5, y = Math.floor(i / 5), cx = bx + x * cs + cs / 2, cy = by + y * cs + cs / 2;
+      g.fillStyle = ['', '#8a8a8a', '#3fa34d', '#3a7bd5', '#a04fd0', '#e0a020'][T.U[u.id].c]; g.beginPath(); g.arc(cx, cy + 8, 66, 0, 7); g.fill();
+      g.font = `96px ${F}`; g.fillText(T.U[u.id].e, cx, cy + 40); g.fillStyle = '#ffd84a'; g.font = `900 34px ${F}`; g.fillText(stars(u.star), cx, cy - 46) });
+    g.strokeStyle = '#ffd84a'; g.lineWidth = 6; g.strokeRect(bx, by, cs * 5, cs * 3);
+    const t = T.traits(r.board), on = Object.keys(T.TR).filter(k => t.lv[k]).map(k => `${T.TR[k].e}${T.TR[k].n}${t.cnt[k]}`);
+    g.fillStyle = '#fff'; g.font = `700 44px ${F}`; g.fillText(on.length ? on.join('　') : '沒湊到羈絆', W / 2, by + cs * 3 + 90);
+    g.fillStyle = '#ffd0d0'; g.font = `600 36px ${F}`; g.fillText('你能撐幾回合？', W / 2, H - 110);
+    g.fillStyle = '#ffd84a'; g.font = `700 36px ${F}`; g.fillText('playgroundtw.com/autochess', W / 2, H - 55);
+    return c;
   }
 
   function help() {

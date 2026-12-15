@@ -154,7 +154,7 @@
   function hit(b, s, t, d) {
     if (t.hp <= 0) return; d = d * 100 / (100 + t.arm); d = Math.max(1, Math.round(d));
     const ab = Math.min(t.sh, d); t.sh -= ab; t.hp -= d - ab; t.mana = Math.min(t.mm, t.mana + 4);
-    b.fx.push({ k: 'd', n: t.n, v: d });
+    s.dmg = (s.dmg || 0) + d; b.fx.push({ k: 'd', n: t.n, v: d });
     if (t.hp <= 0) { t.hp = 0; s.k++ }
   }
   function cast(b, s, t) {

@@ -17,3 +17,8 @@
 ## 排行榜（2026-12-15）
 - 主榜 `autochess`：自由模式（每局隨機）。pg_games 列 `('autochess', 100, 99999, false, 30)`（待主 session 套用）。
 - 今日挑戰（種子 `daily-日期`，全站同一組商店與對手）：`PGBoard.submitDaily` 上 `autochess_d`，只有當天開的局才送。pg_games 列 `('autochess_d', 100, 99999, false, 30)`（待套用）。
+
+## 手感／MVP／成品圖（2026-12-15）
+- 接 `../pg-juice.js`：買（coin＋飄 −費）、合成升星（win＋金光 `.lvup`）、擺放、刷新、升級、開打鼓聲、技能／擊倒音（跳過時不響）、輸了晃棋盤。靜音鈕放在資訊列右側。
+- 每回合結算顯示 MVP（`core.js` 的 `hit` 記 `s.dmg` 輸出，不影響結果）。
+- 結束時 `drawPic` 畫最終陣容 1080×1350 成品圖，掛 `PGBoard.pics.autochess` →「曬成品圖」。
