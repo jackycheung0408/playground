@@ -21,4 +21,6 @@ const bot = seed => { const g = R.newGame(seed); while (!R.over(g)) { R.tick(g, 
 for (let s = 0; s < 50; s++) { const g = bot('b' + s); ok(g.score > 300 && R.validScore(g.score) && g.stats.bad === 0, '機器人 ' + g.score + ' bad ' + g.stats.bad); }
 // 亂玩不會壞
 for (let s = 0; s < 50; s++) { const g = R.newGame('r' + s); while (!R.over(g)) { R.tick(g, 0.3); Math.random() < .2 ? R.trash(g) : R.place(g, Math.floor(Math.random() * 6), Math.floor(Math.random() * 5)) } ok(R.validScore(g.score), '亂玩分數範圍') }
+// 下班人潮：最後 20 秒客人兩倍快
+{ const g = R.newGame('rush'); let a = 0, b = 0; while (!R.over(g)) { const n = R.tick(g, 0.1).length; g.t < R.RUSH ? a += n : b += n; g.queue[g.qi] = { p: 0, d: -1 } } ok(b > a * 0.6 && R.rush({ t: 45 }) && !R.rush({ t: 30 }), '人潮變快 ' + a + '/' + b); ok(R.verdict(g).name, '有評語'); }
 console.log(bad ? `restock 測試失敗 ${bad}` : 'restock 測試通過'); process.exit(bad ? 1 : 0);

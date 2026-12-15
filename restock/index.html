@@ -46,22 +46,34 @@ header .sign{font-size:15px}header .sign small{display:block;font-size:11px;opac
 .btn{display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#1f9e7a;color:#fff}
 .btn.g{background:#e3ece8;color:#1d2b27}
 .big{font-size:40px;font-weight:900;color:#1f6f5c}
+#bar{height:8px;background:#cfdcd6;border-radius:4px;margin-top:6px;overflow:hidden;position:relative}#bar i{display:block;height:100%;width:100%;background:#1f9e7a;transition:width .1s linear}
+#bar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:33.3%;background:repeating-linear-gradient(45deg,#e67e2240 0 4px,transparent 4px 8px)}
+body.rush #bar i{background:#e67e22}body.hurry #time{color:#ffd84a}body.rush header{background:#b8501f}
+#rushTag{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#e67e22;color:#fff;font-weight:900;font-size:20px;padding:8px 16px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8;white-space:nowrap}
+.lane.cold{background:linear-gradient(115deg,#e6f4fd 0 40%,#fff 46%,#e6f4fd 52%);border:2px solid #9cc9ea;border-bottom:5px solid #7fb2d8}
+.lane.cold .slots::after{content:"❄";position:absolute;right:4px;top:1px;font-size:10px;color:#7fb2d8}
+.lane.warm{background:radial-gradient(ellipse at 60% 0,#ffe2b8,#fff 70%);border-bottom-color:#e2a85a}
+.lane.warm .slots::after{content:"保溫中";position:absolute;right:4px;top:1px;font-size:9px;color:#c8643b}
+.it .dt.soon{background:#ffb347}.it .dt.x{background:#e74c3c;color:#fff}
+.pgj-mute{background:none;border:0;font-size:17px;padding:0;color:#fff}
+#pic{display:none;width:100%;border-radius:12px;margin:6px 0}
 a.home{color:#7a8a84;font-size:13px}
 </style>
 </head>
 <body>
 <div id="app">
   <header><div class="sign">好鄰角落商店<small id="today">今天 12/13</small></div><div id="hud"><span>⭐ <span id="score">0</span></span><span id="combo"></span><span id="time">60</span></div></header>
+  <div id="bar"><i></i></div>
   <div id="shelf"></div>
   <div id="dock"><div id="box"><span class="left" id="left"></span></div><div id="bin"><span class="e">🗑️</span>過期丟這</div></div>
 </div>
-<div id="drag"></div><div id="pop"></div>
+<div id="drag"></div><div id="pop"></div><div id="rushTag">🏃 下班人潮！客人變兩倍快</div>
 <div class="ov" id="start"><div class="card">
   <h1>便利商店補貨</h1>
   <p>📦 把箱子裡的商品<b>拖到對的價標</b>那排。</p>
   <p>📅 每排<b>左邊是最前面</b>，效期越早的要放越前面（先進先出），放到中間也可以。</p>
   <p>🗑️ 比「今天」還早的就是<b>過期品</b>，丟垃圾桶。新鮮的丟掉會扣分。</p>
-  <p>🧍 客人會一直買走最前面的，貨架空了會扣分。60 秒拚高分！</p>
+  <p>🧍 客人會一直買走最前面的，貨架空了會扣分。最後 20 秒<b>下班人潮</b>客人變兩倍快！</p>
   <button class="btn" id="bFree">隨機一批貨（上主榜）</button>
   <button class="btn g" id="bDaily">今日這批貨（今日題）</button>
   <button class="btn g" id="rank">看排行榜</button>
@@ -69,10 +81,12 @@ a.home{color:#7a8a84;font-size:13px}
 </div></div>
 <div class="ov" id="end" style="display:none"><div class="card">
   <h1>打烊！</h1><div class="big" id="eScore">0</div>
-  <p id="eStat" style="text-align:center"></p><div id="board"></div>
+  <p id="eStat" style="text-align:center"></p><img id="pic" alt=""><div id="board"></div>
   <button class="btn" id="bAgain">再補一次</button><button class="btn g" id="bMenu">回選單</button>
 </div></div>
 <script src="core.js"></script>
+<script src="pic.js"></script>
+<script src="../pg-juice.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>

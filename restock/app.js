@@ -5,38 +5,43 @@
   const todayMs = Date.parse(R.twDate() + 'T00:00:00Z');
   const md = d => { const x = new Date(todayMs + d * 864e5); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate() };
   $('#today').textContent = '今天 ' + md(0);
-  let g, daily, run = false, last = 0;
+  let g, daily, run = false, last = 0, rushOn = false, lastSec = 99;
+  const J = window.PGJuice || { sfx() { }, pop() { }, shake() { }, float() { } };
   const shelf = $('#shelf');
+  if (window.PGJuice) $('#hud').append(PGJuice.muteButton());
   R.P.forEach((p, i) => {
-    const l = document.createElement('div'); l.className = 'lane'; l.dataset.i = i;
+    const l = document.createElement('div'); l.className = 'lane ' + (p.cat === '牛奶' ? 'cold' : p.cat === '便當' ? 'warm' : ''); l.dataset.i = i;
     l.innerHTML = `<div class="tag">${p.name}<b>$${p.price}</b></div><div class="slots"><div class="ins"></div></div>`;
     shelf.appendChild(l);
   });
   const lanes = [...shelf.children];
   const clear = (root) => root.querySelectorAll('.it').forEach(e => e.parentNode.removeChild(e));
-  function card(it) { const p = R.P[it.p], e = document.createElement('div'); e.className = 'it'; e.style.background = p.col; e.innerHTML = `<span class="e">${p.emo}</span>${p.name.slice(-2)}<span class="dt">${md(it.d)}</span>`; return e }
+  function card(it) { const p = R.P[it.p], e = document.createElement('div'); e.className = 'it'; e.style.background = p.col; e.innerHTML = `<span class="e">${p.emo}</span>${p.name.slice(-2)}<span class="dt${it.d < 0 ? ' x' : it.d <= 1 ? ' soon' : ''}">${md(it.d)}</span>`; return e }
   function draw() {
     lanes.forEach((l, i) => { const s = l.querySelector('.slots'); clear(s); g.lanes[i].forEach(it => s.appendChild(card(it))) });
     const b = $('#box'); clear(b);
     const it = R.cur(g); if (it) b.prepend(card(it));
     $('#score').textContent = g.score; $('#combo').textContent = g.combo > 1 ? '🔥' + g.combo : '';
-    $('#left').textContent = '箱內第 ' + (g.qi + 1) + ' 件';
+    $('#left').textContent = '已補 ' + g.stats.ok + ' 件';
   }
   function pop(t, c) { const p = $('#pop'); p.textContent = t; p.style.color = c; p.style.opacity = 1; clearTimeout(pop.t); pop.t = setTimeout(() => p.style.opacity = 0, 600) }
-  const buzz = n => { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } };
-  function start(isDaily) {
+    function start(isDaily) {
     daily = isDaily; g = R.newGame(isDaily ? R.twDate() : Math.random());
     $('#start').style.display = 'none'; $('#end').style.display = 'none'; $('#board').innerHTML = '';
+    rushOn = false; lastSec = 99; document.body.classList.remove('rush', 'hurry'); $('#rushTag').style.opacity = 0;
     draw(); run = true; last = performance.now(); requestAnimationFrame(loop);
   }
   function loop(now) {
     if (!run) return;
     const ev = R.tick(g, Math.min(0.1, (now - last) / 1000)); last = now;
     ev.forEach(e => {
-      if (e.r === 'buy') { const f = lanes[e.lane].querySelector('.it'); if (f) { f.classList.add('sold'); setTimeout(draw, 350) } }
-      else { lanes[e.lane].classList.add('bad'); setTimeout(() => lanes[e.lane].classList.remove('bad'), 300); pop('缺貨！-5', '#c0392b') }
+      if (e.r === 'buy') { const f = lanes[e.lane].querySelector('.it'); if (f) { J.float(f, '+3', '#1f9e7a'); f.classList.add('sold'); setTimeout(draw, 350) } }
+      else { lanes[e.lane].classList.add('bad'); setTimeout(() => lanes[e.lane].classList.remove('bad'), 300); pop('缺貨！-5', '#c0392b'); J.sfx('bad') }
     });
-    $('#time').textContent = Math.ceil(Math.max(0, R.TIME - g.t)) + 's'; $('#score').textContent = g.score;
+    const sec = Math.ceil(Math.max(0, R.TIME - g.t)); $('#time').textContent = sec + 's';
+    $('#bar i').style.width = (100 * Math.max(0, 1 - g.t / R.TIME)) + '%';
+    if (!rushOn && R.rush(g)) { rushOn = true; document.body.classList.add('rush'); const t = $('#rushTag'); t.style.opacity = 1; J.pop(t); J.sfx('coin'); setTimeout(() => t.style.opacity = 0, 1600) }
+    if (sec <= 10 && sec !== lastSec) { lastSec = sec; document.body.classList.add('hurry'); J.sfx('tick'); J.pop($('#time')) } $('#score').textContent = g.score;
     if (R.over(g)) return end();
     requestAnimationFrame(loop);
   }
@@ -44,6 +49,10 @@
     run = false; dragEnd();
     $('#eScore').textContent = g.score + ' 分';
     $('#eStat').textContent = `上架 ${g.stats.ok}・丟過期 ${g.stats.trash}・失誤 ${g.stats.bad}・缺貨 ${g.stats.out}・最高連擊 ${g.best}`;
+    document.body.classList.remove('rush', 'hurry'); J.sfx('win');
+    const pic = window.RSPic ? RSPic.draw(g, md) : null, v = R.verdict(g);
+    if (pic) { $('#pic').src = pic.toDataURL('image/jpeg', .85); $('#pic').alt = v.name + '：' + v.say; $('#pic').style.display = 'block' }
+    if (window.PGBoard && PGBoard.pics && pic) PGBoard.pics.restock = () => pic;
     $('#end').style.display = 'flex';
     if (window.PGBoard) try { { const v = R.validScore(g.score) ? g.score : null; if (daily) PGBoard.submitDaily('restock', v, $('#board')); else PGBoard.submit('restock', v, $('#board')) } } catch (e) { }
   }
@@ -76,8 +85,9 @@
     const r = t.bin ? R.trash(g) : R.place(g, t.lane, t.pos);
     const msg = { ok: ['+' + r.pts, '#1f9e7a'], trash: ['丟得好 +15', '#1f9e7a'], waste: ['還沒過期！-10', '#c0392b'], expired: ['過期了！-10', '#c0392b'], wrong: ['價標不對 -5', '#c0392b'], order: ['舊的要放前面 -5', '#c0392b'], full: ['滿了，等客人買', '#7a8a84'] }[r.r];
     pop(msg[0], msg[1]);
-    if (r.pts < 0) { buzz(80); if (t.l) { t.l.classList.add('bad'); setTimeout(() => t.l.classList.remove('bad'), 300) } } else buzz(10);
+    if (r.pts < 0) { J.sfx('bad'); J.shake(t.l || $('#bin')) } else if (r.r === 'trash') J.sfx('good'); else if (r.r === 'ok') J.sfx(g.combo >= 5 ? 'good' : 'put');
     draw();
+    if (r.pts) { const tg = t.bin ? $('#bin') : t.l.querySelectorAll('.slots .it')[Math.min(t.pos, t.l.querySelectorAll('.slots .it').length - 1)] || t.l; J.float(tg, (r.pts > 0 ? '+' : '') + r.pts, r.pts > 0 ? '#1f9e7a' : '#c0392b'); if (r.pts > 0) J.pop($('#score')) }
   });
   $('#bDaily').onclick = () => start(true); $('#bFree').onclick = () => start(false);
   $('#bAgain').onclick = () => start(daily); $('#bMenu').onclick = () => { $('#end').style.display = 'none'; $('#start').style.display = 'flex' };

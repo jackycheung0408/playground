@@ -9,7 +9,7 @@
     { id: 'milk', name: '晨光鮮奶', cat: '牛奶', price: 45, emo: '🥛', col: '#8cc4f0' },
     { id: 'choco', name: '可可牛奶', cat: '牛奶', price: 35, emo: '🍫', col: '#9a6b4f' }
   ];
-  const CAP = 4, TIME = 60, CUST = 2.6;
+  const CAP = 4, TIME = 60, CUST = 2.6, RUSH = 40;   // 最後 20 秒下班人潮：客人兩倍快
   function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0 }
   function rng(seed) { let a = hash(String(seed)); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
   function newGame(seed) {
@@ -43,7 +43,7 @@
   function tick(g, dt) {
     g.t += dt; const ev = [];
     while (g.t >= g.nextCust && g.t < TIME) {
-      g.nextCust += CUST; let lane = g.cust[g.ci++ % g.cust.length]; const c = cur(g); if (c && c.d >= 0 && g.lanes[c.p].length >= CAP) lane = c.p; const L = g.lanes[lane];
+      g.nextCust += g.t >= RUSH ? CUST / 2 : CUST; let lane = g.cust[g.ci++ % g.cust.length]; const c = cur(g); if (c && c.d >= 0 && g.lanes[c.p].length >= CAP) lane = c.p; const L = g.lanes[lane];
       if (L.length) { L.shift(); g.score += 3; ev.push({ lane, r: 'buy' }) } else { g.score = Math.max(0, g.score - 5); g.stats.out++; ev.push({ lane, r: 'out' }) }
     }
     return ev;
@@ -53,6 +53,16 @@
   function bestPos(g, lane) { const L = g.lanes[lane], d = cur(g).d; let i = 0; while (i < L.length && L[i].d <= d) i++; return i }
   const validScore = s => Number.isInteger(s) && s >= 0 && s <= 5000;
   function twDate(now = Date.now()) { const d = new Date(now + 8 * 3600e3); return d.toISOString().slice(0, 10) }
-  const api = { P, CAP, TIME, newGame, cur, place, trash, tick, over, bestPos, sorted, validScore, twDate };
+  const rush = g => g.t >= RUSH && g.t < TIME;
+  // 結算評語（成品圖用）
+  function verdict(g) {
+    const s = g.stats, empty = g.lanes.filter(L => !L.length).length;
+    if (s.bad === 0 && s.out === 0 && s.ok >= 20) return { name: '模範店員', say: '效期管理滿分，店長要幫你加薪！' };
+    if (s.out >= 6 || empty >= 3) return { name: '空架危機', say: '客人站在空貨架前發呆…' };
+    if (s.bad >= 8) return { name: '手忙腳亂', say: '價標跟效期再看清楚一點喔。' };
+    if (g.best >= 15) return { name: '補貨快手', say: '連擊 ' + g.best + '，手速驚人！' };
+    return { name: '稱職店員', say: '貨架整整齊齊，明天繼續加油。' };
+  }
+  const api = { P, CAP, TIME, RUSH, rush, verdict, newGame, cur, place, trash, tick, over, bestPos, sorted, validScore, twDate };
   if (typeof module !== 'undefined') module.exports = api; else root.RS = api;
 })(this);
