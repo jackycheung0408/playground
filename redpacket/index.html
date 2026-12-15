@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 .panel .menu{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
 .rule{font-size:14px;color:#ffe9de;max-width:320px;text-align:left;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px}
 .big{font-size:44px;font-weight:900;color:var(--gold)}
+.mute{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:6;font-size:22px}
 a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#ffd9c9;font-size:14px;text-decoration:none;z-index:6}
 #game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
 </style>
@@ -42,7 +43,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#ff
 <div class="panel" id="title">
   <h1>搶紅包</h1>
   <p class="sub">過年紅包滿天飛，手指一劃就是你的</p>
-  <div class="rule">👆 手指劃過紅包就搶到，連續搶有加成<br>💬 長輩問話泡泡別劃到，會被問住 1 秒<br>⏱ 60 秒，比誰搶最多（遊戲幣）</div>
+  <div class="rule">👆 手指劃過紅包就搶到，連續搶有加成<br>💬 長輩問話泡泡別劃到，會被問住 1 秒<br>🫳「媽幫你收著」會拿走錢，???是空包<br>🧧 財神爺出現快劃，3 秒金紅包雨<br>⏱ 60 秒，比誰搶最多（遊戲幣）</div>
   <div class="sub" id="best"></div>
   <div class="menu"><button class="btn main" id="go">開搶！</button></div>
 </div>
@@ -50,9 +51,12 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#ff
   <div class="sub">60 秒到！你搶到</div>
   <div class="big" id="oMoney">$0</div>
   <div class="sub" id="oSub"></div>
+  <img id="oPic" alt="今年紅包戰績" hidden style="width:min(62vw,230px);border-radius:12px;box-shadow:0 6px 18px #0006">
   <div class="menu"><button class="btn main" id="again">再搶一次</button><a class="btn" href="../" style="text-decoration:none;color:#fff">回 Playground</a></div>
 </div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
+<script src="pic.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>

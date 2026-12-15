@@ -1,0 +1,23 @@
+// 搶紅包 成品圖：「今年紅包戰績」1080×1350。只讀結算資料，不影響玩法。
+window.RPPic = (G, nb) => {
+  const W = 1080, H = 1350, F = 'system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif';
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#b5222a'); bg.addColorStop(1, '#5e0a0e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,210,90,.07)'; g.font = `900 700px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('福', W / 2, H / 2 + 40);
+  // 一疊紅包：搶越多疊越高（最多 14 包）
+  const n = Math.min(14, Math.max(1, Math.round(G.grabbed / 6)));
+  for (let i = 0; i < n; i++) { g.save(); g.translate(W / 2 + Math.sin(i * 2.3) * 40, 760 - i * 24); g.rotate(Math.sin(i * 1.7) * .18);
+    g.fillStyle = i % 4 == 3 ? '#f4b400' : '#e0262f'; g.strokeStyle = '#ffd25a'; g.lineWidth = 5; g.beginPath(); g.roundRect(-150, -60, 300, 120, 14); g.fill(); g.stroke(); g.restore() }
+  g.fillStyle = '#ffd25a'; g.beginPath(); g.arc(W / 2 + Math.sin((n - 1) * 2.3) * 40, 760 - (n - 1) * 24, 26, 0, 7); g.fill();
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#ffe9de'; g.font = `800 56px ${F}`; g.fillText('🧧 今年紅包戰績', W / 2, 130);
+  g.fillStyle = '#ffd25a'; g.font = `900 150px ${F}`; g.fillText('$' + G.money.toLocaleString(), W / 2, 300);
+  if (nb) { g.fillStyle = '#fff2b0'; g.font = `800 44px ${F}`; g.fillText('★ 個人新紀錄', W / 2, 370) }
+  const rows = [['搶到', G.grabbed + ' 包'], ['最大一包', '$' + G.biggest.toLocaleString()], ['最高連搶', G.best + ' 連'], ['財神爺', G.rains ? G.rains + ' 次紅包雨' : '沒遇到'], ['媽幫你收著', G.momTaken ? '-$' + G.momTaken.toLocaleString() : '一毛沒被收']];
+  g.font = `700 44px ${F}`; rows.forEach(([k, v], i) => { const y = 900 + i * 62; g.textAlign = 'left'; g.fillStyle = '#ffd9c9'; g.fillText(k, 200, y); g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText(v, 880, y) });
+  const t = typeof topAsk === 'function' && topAsk(G); g.textAlign = 'center';
+  g.fillStyle = '#f4f1ea'; g.beginPath(); g.ellipse(W / 2, 1238, 420, 56, 0, 0, 7); g.fill(); g.fillStyle = '#333'; g.font = `700 40px ${F}`;
+  g.fillText(t ? `👵「${t.text}」×${t.n}` : '👵 今年長輩都沒問到你！', W / 2, 1252);
+  g.fillStyle = '#ffd9c9'; g.font = `600 32px ${F}`; g.fillText('playgroundtw.com/redpacket', W / 2, 1330);
+  return c;
+};
