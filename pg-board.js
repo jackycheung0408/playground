@@ -214,6 +214,35 @@
   const ERR = { 'bad words': '暱稱有不雅字，換一個', 'bad name': '暱稱要 1～12 字', 'bad score': '這個分數不合理，沒上傳', 'busy': '排行榜有點忙，等一下再試', 'too fast': '送太快了，等幾秒' };
   const errText = e => ERR[e && e.message] || '連不上排行榜，等一下再試';
 
+  /* ---------- 離線補傳 ----------
+   * 沒網路時成績存在 pg.queue（每個榜只留最好的一筆），連上網後在首頁或任何接榜的遊戲自動補傳。
+   * 主榜補傳算在補上的那天；今日題只有當天補得上（題目每天換，隔天送會混進別題），過期就丟掉。 */
+  const netErr = e => !!e && (e.name === 'TypeError' || /^http 5/.test(e.message) || e.message === 'busy' || !!(root.navigator && navigator.onLine === false));
+  const queue = () => { try { const q = JSON.parse(ls.get('pg.queue') || '{}'); return q && typeof q === 'object' && !Array.isArray(q) ? q : {} } catch (e) { return {} } };
+  const isDaily = game => game.endsWith(DS);
+  function enqueue(game, score, extra) {
+    const q = queue(), o = q[game], day = twDay();
+    if (!o || (isDaily(game) && o.day !== day) || (LOW.has(game) ? score < o.score : score > o.score)) { q[game] = { score, extra, day }; ls.set('pg.queue', JSON.stringify(q)) }
+  }
+  function unqueue(game, was) { const q = queue(); if (q[game] && q[game].score === was.score && q[game].day === was.day) { delete q[game]; ls.set('pg.queue', JSON.stringify(q)) } }
+  let flushing = false;
+  async function flush() {
+    if (flushing || !myNick() || (root.navigator && navigator.onLine === false)) return 0;
+    flushing = true; let n = 0, again = false;
+    try {
+      for (const [game, it] of Object.entries(queue())) {
+        if (!it || !Number.isFinite(it.score) || !conf(game) || (isDaily(game) && it.day !== twDay())) { unqueue(game, it || {}); continue }
+        const body = { p_game: game, p_device: devId(), p_name: myNick(), p_score: it.score }; if (it.extra) body.p_extra = it.extra;
+        try { await api.rpc('pg_submit', body); unqueue(game, it); n++ }
+        catch (e) { if (netErr(e)) break; if (e.message === 'too fast') { again = true; continue } if (e.message !== 'bad words' && e.message !== 'bad name') unqueue(game, it) }
+      }
+    } finally { flushing = false }
+    if (again && typeof document !== 'undefined') setTimeout(flush, 15000);
+    if (n && typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('pgb-flushed', { detail: n }));
+    return n;
+  }
+  if (typeof document !== 'undefined' && root.addEventListener) { setTimeout(flush, 3000); root.addEventListener('online', () => setTimeout(flush, 2000)) }
+
   /* ---------- 舊榜轉接：遊戲裡 rpc('gf_submit'…) 換成 PGBoard.legacy('gf_submit', body)，回傳舊格式 ---------- */
   async function legacy(fn, body) {
     const m = /^([a-z]+)_(submit|board|report)$/.exec(fn), L = m && LEGACY[m[1]];
@@ -222,7 +251,8 @@
     if (m[2] === 'submit') {
       const extra = {}; for (const k in body) if (k !== 'p_device' && k !== 'p_name') extra[k.slice(2)] = body[k];
       const score = L.c ? L.c(body) : body[L.s || 'p_score'];
-      const r = await api.rpc('pg_submit', { p_game: L.g, p_device: body.p_device, p_name: body.p_name, p_score: Math.round(score), p_extra: extra });
+      let r; try { r = await api.rpc('pg_submit', { p_game: L.g, p_device: body.p_device, p_name: body.p_name, p_score: Math.round(score), p_extra: extra }) }
+      catch (e) { if (netErr(e)) enqueue(L.g, Math.round(score), extra); throw e }
       return r && r.res;
     }
     if (m[2] === 'report') return api.rpc('pg_report', { p_game: L.g, p_key: String(body.p_id), p_device: body.p_device });
@@ -317,6 +347,7 @@
     } catch (e) {
       if (e.message === 'too fast' && !retry) { status(game, '等幾秒再上傳…'); setTimeout(() => send(game, true), 11000); return }
       if (e.message === 'bad words' || e.message === 'bad name') return askNick(game, true);
+      if (netErr(e)) { enqueue(game, p.score, p.extra); status(game, isDaily(game) ? '沒連上網，成績先存著，今天內連網會自動上榜' : '沒連上網，成績先存著，連網後自動上榜'); return }
       status(game, errText(e));
     }
   }
@@ -454,5 +485,5 @@
   }
 
   const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
-  root.PGBoard = { submit, submitDaily, shareRow, shareInfo, picks, PICKS, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
+  root.PGBoard = { submit, submitDaily, shareRow, shareInfo, picks, PICKS, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);

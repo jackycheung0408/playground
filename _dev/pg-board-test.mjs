@@ -70,6 +70,17 @@ for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*(-?\d+),\s*\d+,\s*(tr
 assert.equal(B.shareInfo('goldfish', 1234).text, '我在《夜市撈撈樂》拿到 1,234 分，你能超過嗎？');
 assert.equal(B.shareInfo('goldfish_d', 900, Date.UTC(2026, 11, 14, 16, 1)).text, '我在《夜市撈撈樂》今日題 12/15 拿到 900 分，你能超過嗎？');   // 台灣午夜換日
 assert.equal(B.shareInfo('nope', 1), null); B.shareRow('zombie', 5, null);
+// 8b. 離線補傳：存最好的一筆、連上網補送後清掉；今日題過期就丟；伺服器拒收的不重送、斷線的留著
+{ const good = ctx.fetch, q = () => JSON.parse(store['pg.queue'] || '{}'), w = ms => new Promise(r => setTimeout(r, ms)); calls.length = 0;
+  ctx.fetch = async () => { throw new TypeError('Failed to fetch') };
+  await assert.rejects(B.legacy('zb_submit', { p_device: d, p_name: '小明', p_score: 900, p_kills: 1 })); assert.equal(q().zombie.score, 900);
+  B.enqueue('metro', 300); B.enqueue('metro', 500); B.enqueue('metro', 400); assert.equal(q().metro.score, 500);
+  B.enqueue('golf', 300040); B.enqueue('golf', 280040); B.enqueue('golf', 290040); assert.equal(q().golf.score, 280040);   // 越少越好
+  B.enqueue('goldfish_d', 700, { fish: 7 }); assert.equal(await B.flush(), 0); assert.equal(Object.keys(q()).length, 4);
+  const o = q(); o.metro_d = { score: 5, day: '01/01' }; store['pg.queue'] = JSON.stringify(o); ctx.fetch = good;
+  assert.equal(await B.flush(), 4); assert.deepEqual(q(), {});
+  assert.deepEqual(calls.map(c => c[1].p_game).sort(), ['goldfish_d', 'golf', 'metro', 'zombie']); assert.deepEqual(calls.find(c => c[1].p_game === 'goldfish_d')[1].p_extra, { fish: 7 });
+  B.enqueue('metro', 9e9); ctx.fetch = async () => ({ ok: false, status: 400, json: async () => ({ message: 'bad score' }) }); assert.equal(await B.flush(), 0); assert.deepEqual(q(), {}); ctx.fetch = good; calls.length = 0 }
 // 9. 換一款玩：推薦名單都有設定和封面；不推薦自己、優先沒玩過的
 for (const p of B.PICKS) { assert(B.GAMES[p], '推薦名單沒有這款：' + p); assert(fs.existsSync(root + 'covers/' + p + '.webp'), '推薦缺封面：' + p) }
 store['pg.recent'] = JSON.stringify(B.PICKS.slice(0, 5));

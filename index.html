@@ -188,6 +188,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 // 沒網路時：只有存過的遊戲亮著（你畫我猜、小豬鎮一定要連網）
 async function netState(){const off=!navigator.onLine;document.getElementById('offbar').hidden=!off;
   for(const g of games){let ok=true;if(off)try{ok=!/^(draw|town)$/.test(g.dataset.id)&&!!await caches.match(g.href,{ignoreSearch:true})}catch{ok=false}g.classList.toggle('off',!ok)}}
+// 離線時存下的成績：有才載入排行榜程式來補傳
+const hasQueue=()=>{try{return Object.keys(JSON.parse(localStorage.getItem('pg.queue')||'{}')).length>0}catch{return false}};
+function sendQueue(){if(!navigator.onLine||!hasQueue()||document.getElementById('pgboard'))return;const s=document.createElement('script');s.id='pgboard';s.src='pg-board.js';document.head.append(s)}
+addEventListener('load',()=>setTimeout(sendQueue,1500));addEventListener('online',()=>setTimeout(sendQueue,1500));
+document.addEventListener('pgb-flushed',e=>{const b=document.getElementById('offbar');b.textContent=`離線時的成績補上排行榜了（${e.detail} 筆）`;b.hidden=false;setTimeout(()=>{b.textContent=OFFMSG;netState()},6000)});
+const OFFMSG=document.getElementById('offbar').textContent;
 addEventListener('online',netState);addEventListener('offline',netState);
 document.getElementById('random').addEventListener('click',()=>{
   const pool=games.filter(g=>!g.hidden&&!g.classList.contains('off'));if(!pool.length)return;
