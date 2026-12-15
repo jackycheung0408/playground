@@ -100,7 +100,7 @@ input.code{font:800 22px ui-monospace,monospace;letter-spacing:6px;text-transfor
 .board .c.aim{outline:3px solid var(--gold);outline-offset:-3px;z-index:1;background:#2c6a96}
 .board .sweep{position:absolute;border-radius:8px;pointer-events:none;background:conic-gradient(from 0deg,#7fe0ffaa,transparent 35%);animation:spin .6s linear 2;z-index:2}
 @keyframes spin{to{transform:rotate(360deg)}}
-#eb{width:min(100%,calc(100dvh - 318px));align-self:center}
+#eb{width:min(100%,calc(100dvh - 336px));align-self:center}
 .dock{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
 .dock .mine{display:flex;flex-direction:column;align-items:center;gap:2px}
 .board.small{width:116px;gap:1px;padding:3px;border-radius:9px;transition:transform .25s,box-shadow .25s}
@@ -243,7 +243,7 @@ function beginBattle(ships){
   G.my=BS.newBoard(ships);G.view=BS.newView();G.energy=0;G.moves=0;G.tool='n';G.aim=null;G.over=false;G.busy=false;G.lastMine=[];G.lastE=[];G.eSunk=[];G.cells=0;G.hitN=0;G.combo=0;G.bestCombo=0;
   if(G.mode==='ai'){G.aiShips=BS.randomFleet();G.ai=BS.newBoard(G.aiShips);G.aiView=BS.newView();G.aiEnergy=0;G.myTurn=true}
   $('#log').textContent=G.myTurn?'你先攻。點敵方海域瞄準，再按開砲':'對手先攻';
-  $('#bQuit').textContent='投降離開';show('battle');renderBattle();
+  $('#bQuit').textContent='投降';show('battle');renderBattle();
   if(G.mode==='ai'&&!G.myTurn)aiTurn();
 }
 function setTool(t){if(!G||G.over)return;J.sfx('tap');if(t!=='n'&&G.energy<BS.COST[t]){toast('能量不夠（需要 '+BS.COST[t]+'）');return}G.tool=t;if(G.aim&&!validAim(G.aim[0],G.aim[1]))G.aim=null;renderBattle()}
@@ -365,8 +365,7 @@ function finish(win){
   const pic=battlePic(win,acc);if(pic){if(window.PGBoard){PGBoard.pics=PGBoard.pics||{};PGBoard.pics.battleship=()=>pic}}
   if(!win&&G.mode==='ai'){ // 亮出敵艦位置
     const v=G.view;G.ai.ships.forEach(s=>BS.cellsOf(s).forEach(([y,x])=>{if(!v.k[y*N+x])eCells[y*N+x].classList.add('ship')}))}
-  if(G.mode==='ai'&&G.level==='hard'&&win&&window.PGBoard)PGBoard.submit('battleship',G.moves,p);
-  else if(G.mode==='ai'&&G.level==='easy'&&win){const n=document.createElement('p');n.className='stats';n.textContent='打贏困難 AI 才上全球榜';c.append(n)}
+  if(G.mode==='ai'&&G.level==='easy'&&win){const n=document.createElement('p');n.className='stats';n.textContent='打贏困難 AI 才上全球榜';c.append(n)}
   const row=document.createElement('div');row.className='row';
   const again=document.createElement('button');again.className='btn main';again.textContent='再來一局';
   const look=document.createElement('button');look.className='btn';look.textContent='看盤面';
@@ -374,7 +373,7 @@ function finish(win){
   again.onclick=()=>{$('#ov').hidden=true;if(G.mode==='ai'){G={mode:'ai',level:G.level};startPlace()}else NET.rematch()};
   look.onclick=()=>{$('#ov').hidden=true;$('#bQuit').textContent='回結算';};
   out.onclick=()=>{$('#ov').hidden=true;if(G.mode==='net')NET.leave();G=null;home()};
-  row.append(again,look);c.append(row,out);if(pic){const im=document.createElement('img');im.className='shot';im.src=pic.toDataURL();im.alt='戰報';c.append(im)}$('#ov').hidden=false;
+  row.append(again,look);c.append(row,out);if(G.mode==='ai'&&G.level==='hard'&&win&&window.PGBoard)PGBoard.submit('battleship',G.moves,out);if(pic){const im=document.createElement('img');im.className='shot';im.src=pic.toDataURL();im.alt='戰報';c.append(im)}$('#ov').hidden=false;
 }
 $('#bQuit').onclick=()=>{
   if(G&&G.over){$('#ov').hidden=false;return}
