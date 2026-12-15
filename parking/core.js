@@ -68,9 +68,11 @@
   const daily = (d = twDate()) => gen("parking-" + d, 22);
   const level = n => gen('parking-L' + n, n);
   // 限時連解：第 k 題（0 起）難度隨解題數往上，gen 內 BFS 驗證有解
-  const RUSH_SEC = 240, SKIP_SEC = 20;
+  const RUSH_SEC = 240, SKIP_SEC = 20, PERFECT_SEC = 5, BONUS_EVERY = 5, BONUS_SEC = 10;
+  // 連解結算的路人評語（依台數）
+  const verdict = n => n >= 30 ? ['騎樓之神', '管委會要頒你獎牌'] : n >= 20 ? ['停車達人', '阿嬤說明天幫你留位'] : n >= 12 ? ['老練騎士', '整排停得剛剛好'] : n >= 6 ? ['還算順手', '路過的阿伯點了點頭'] : n >= 1 ? ['新手上路', '後面的人在按喇叭了'] : ['還沒停進去', '機車還在馬路上繞'];
   const rushLv = k => Math.min(2 + k * 2, 26);
   const rush = (seed, k, solved = k) => gen('parking-R' + seed + '-' + k, rushLv(solved));
-  root.PK = { W, H, cells, grid, range, solve, gen, stars, daily, level, twDate, won, LEVELS: 30, RUSH_SEC, SKIP_SEC, rushLv, rush };
+  root.PK = { W, H, cells, grid, range, solve, gen, stars, daily, level, twDate, won, LEVELS: 30, RUSH_SEC, SKIP_SEC, PERFECT_SEC, BONUS_EVERY, BONUS_SEC, verdict, rushLv, rush };
   if (typeof module !== 'undefined') module.exports = root.PK;
 })(typeof window !== 'undefined' ? window : globalThis);

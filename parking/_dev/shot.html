@@ -1,0 +1,14 @@
+<!doctype html><body style="margin:0;background:#222;display:flex;gap:10px;padding:10px">
+<iframe id="a" src="../index.html" width="375" height="667" style="border:0"></iframe>
+<iframe id="b" src="../index.html" width="375" height="667" style="border:0"></iframe>
+<script>
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+onload=async()=>{const A=a.contentWindow,B=b.contentWindow;
+A.document.getElementById('wAgain').click();B.document.getElementById('wAgain').click();await w(1500);
+A.__pk.ru.combo=3;A.__pk.ru.k=6;
+const cv=A.document.getElementById('cv'),s=A.PK.solve(A.__pk.ps,A.__pk.L.goal),p=A.__pk.ps[s.first.i],r=cv.getBoundingClientRect(),cs=r.width/A.PK.W;
+const x=r.left+(p.x+.5)*cs,y=r.top+cs*.8+(p.y+.5)*cs;cv.dispatchEvent(new A.PointerEvent('pointerdown',{clientX:x,clientY:y,pointerId:1,bubbles:true}));
+cv.dispatchEvent(new A.PointerEvent('pointermove',{clientX:x+(p.v?0:cs*.4),clientY:y+(p.v?cs*.4:0),pointerId:1,bubbles:true}));
+const R=B.__pk.ru;R.k=15;R.skip=1;R.perfect=9;R.best=5;R.list=Array.from({length:14},(_,i)=>({c:['#4a90d9','#f2c94c','#5fb36a','#b57edc','#f08aa8','#e8e8e8'][i%6],p:i%3!=1}));R.end=Date.now();
+await w(800);document.title='ok'};
+</script></body>
