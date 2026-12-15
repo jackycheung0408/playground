@@ -48,6 +48,14 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
 #float{position:fixed;left:50%;top:40%;transform:translate(-50%);font-weight:900;font-size:28px;pointer-events:none;opacity:0;transition:opacity .2s}
 #score{font-size:52px;font-weight:900;color:var(--y);margin:0}
 #stats{color:#cfe3d4;font-size:14px}
+#combo{position:absolute;right:16px;top:178px;background:#ffd54a;color:#3a2a00;font-weight:900;font-size:14px;padding:3px 10px;border-radius:12px;transform:rotate(4deg);box-shadow:0 2px 0 #8a6a10}
+#game{position:fixed}
+.hurry b{color:#ff6b6b!important}
+.pgj-mute{font-size:18px;line-height:1}
+#grade{margin:0;color:#ffe07a;font-weight:800;font-size:15px;max-width:340px}
+#pic{width:min(70vw,240px);border-radius:8px;box-shadow:0 6px 18px #0008;transform:rotate(-2deg)}
+#end{overflow-y:auto;justify-content:flex-start;padding-top:max(40px,env(safe-area-inset-top))}
+#end h1,#score{margin:0}
 #pgb{width:100%;max-width:340px}
 </style>
 </head>
@@ -62,9 +70,9 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
   <p class="sub" id="best"></p>
 </section>
 <section id="game" class="scr" hidden>
-  <div class="hud"><span>⏱ <b id="t">60</b></span><span>第 <b id="k">1</b> 句</span><span>分數 <b id="s">0</b></span></div>
+  <div class="hud"><span id="mute"></span><span>⏱ <b id="t">60</b></span><span>第 <b id="k">1</b> 句</span><span>分數 <b id="s">0</b></span></div>
   <div id="board"><div id="chalk"></div><div id="erase"></div><div id="eraser"></div></div>
-  <div id="teacher"></div>
+  <div id="teacher"></div><div id="combo" hidden></div>
   <div id="note"></div>
   <div id="cards"></div>
 </section>
@@ -72,12 +80,17 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
   <h1>下課！</h1>
   <p id="score">0</p>
   <p id="stats"></p>
+  <p id="grade"></p>
+  <img id="pic" alt="這堂課的筆記">
+  <button class="btn" id="sharePic">📸 曬筆記</button>
   <div id="pgb"></div>
   <button class="btn main" id="again">再上一堂</button>
   <button class="btn" id="back">回教室門口</button>
 </section>
 <div id="float"></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
+<script src="pic.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>

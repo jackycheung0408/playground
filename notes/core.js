@@ -34,8 +34,22 @@
   const LEN = 60, WRONG = -15;
   // 每張對的卡 +5（app 算）；抄完一句再加：每卡 5 分＋剩餘時間獎勵
   function lineScore(n, done, left, stayT) { return done ? n * 5 + Math.round(20 * Math.max(0, left) / stayT) : 0 }
+  // 連抄：連續抄完不漏不錯，句子獎勵加乘（最多 ×2）
+  const mult = combo => 1 + 0.25 * Math.min(Math.max(0, combo), 4);
+  // 老師評語 5 級：看抄完率與點錯
+  const GRADES = [
+    { t: '模範生', c: '筆記工整，借你的去影印', m: '甲上' },
+    { t: '認真聽講', c: '抄得不錯，回家再複習', m: '甲' },
+    { t: '還算有在抄', c: '有些漏掉，跟同學借來補', m: '乙' },
+    { t: '心不在焉', c: '眼睛在黑板，心在便當', m: '丙' },
+    { t: '上課在睡覺', c: '下課來辦公室一趟', m: '丁' }
+  ];
+  function grade(done, miss, wrong) {
+    const n = done + miss, rate = n ? done / n : 0, pen = rate - wrong * 0.03;
+    return GRADES[pen >= .9 ? 0 : pen >= .72 ? 1 : pen >= .5 ? 2 : pen >= .28 ? 3 : 4];
+  }
   function twDate(t) { return new Date(t + 8 * 3600e3).toISOString().slice(0, 10) }
   const validScore = s => Number.isInteger(s) && s >= 0 && s <= 5000;
-  const NT = { BOARD, DECOY, chunks, rng, hash, shuffle, lesson, cards, stay, LEN, WRONG, lineScore, twDate, validScore };
+  const NT = { BOARD, DECOY, chunks, rng, hash, shuffle, lesson, cards, stay, LEN, WRONG, lineScore, mult, GRADES, grade, twDate, validScore };
   if (typeof module !== 'undefined') module.exports = NT; else root.NT = NT;
 })(this);

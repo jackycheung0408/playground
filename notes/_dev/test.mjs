@@ -1,6 +1,7 @@
 // node notes/_dev/test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+const require2 = createRequire(import.meta.url);
 const NT = createRequire(import.meta.url)('../core.js');
 let ok = 0;
 assert(NT.BOARD.length >= 30); assert.equal(new Set(NT.BOARD).size, NT.BOARD.length);
@@ -18,10 +19,10 @@ assert.notDeepEqual(NT.lesson(NT.hash('notes2026-12-13')), NT.lesson(NT.hash('no
 for (let i = 0; i < NT.BOARD.length; i++) { assert(NT.stay(i, 0) > NT.stay(i, 12)); assert(NT.stay(i, 30) >= 2.2); assert(NT.stay(i, 30) / NT.chunks(NT.BOARD[i]).length >= 0.5) } ok++;
 // 模擬：每張卡花 x 秒的玩家 60 秒拿幾分
 function sim(per, errRate, seed) {
-  const rr = NT.rng(seed), order = NT.lesson(seed); let t = 0, k = 0, sc = 0;
+  const rr = NT.rng(seed), order = NT.lesson(seed); let t = 0, k = 0, sc = 0, cb = 0;
   while (t < NT.LEN) { const i = order[k % order.length], n = NT.chunks(NT.BOARD[i]).length, st = NT.stay(i, k); let u = 0, pos = 0;
-    while (pos < n && u < st) { u += per; if (rr() < errRate) { sc = Math.max(0, sc + NT.WRONG); continue } if (u <= st) { pos++; sc += 5 } }
-    if (pos === n) sc += NT.lineScore(n, true, st - u, st); t += Math.min(u, st) + 0.28; k++ }
+    while (pos < n && u < st) { u += per; if (rr() < errRate) { sc = Math.max(0, sc + NT.WRONG); cb = -1; continue } if (u <= st) { pos++; sc += 5 } }
+    if (pos === n) { cb++; sc += Math.round(NT.lineScore(n, true, st - u, st) * NT.mult(cb)) } else cb = 0; if (cb < 0) cb = 0; t += Math.min(u, st) + 0.28; k++ }
   return sc;
 }
 const pro = sim(0.45, 0.03, 1), mid = sim(0.8, 0.1, 2), slow = sim(1.4, 0.15, 3);
@@ -30,4 +31,9 @@ assert.equal(NT.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14'); assert(!NT.va
 // 雙榜：自由模式上主榜、每日題上 notes_d
 { const _fs = await import('node:fs'), _app = _fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   if (!_app.includes("PGBoard.submitDaily('notes'") || !_app.includes("PGBoard.submit('notes'")) throw new Error('雙榜接線不見了'); }
+// 連抄加乘最多 ×2；評語 5 級
+assert.equal(NT.mult(0), 1); assert.equal(NT.mult(99), 2); assert.equal(NT.GRADES.length, 5);
+assert.equal(NT.grade(10, 0, 0).t, '模範生'); assert.equal(NT.grade(0, 8, 5).t, '上課在睡覺'); ok++;
+assert(_app2().includes('window.PGJuice'), '手感接線不見了'); ok++;
+function _app2() { return require2('fs').readFileSync(new URL('../app.js', import.meta.url), 'utf8') }
 console.log(`notes OK ${ok}（快手 ${pro}／普通 ${mid}／慢 ${slow} 分）`);
