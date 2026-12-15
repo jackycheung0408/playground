@@ -38,6 +38,8 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c8
 #hud{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;font-weight:800;padding-left:70px;min-height:28px;gap:6px}
 #who{display:flex;gap:5px;flex-wrap:wrap}
 #who span{padding:2px 7px;border-radius:9px;font-size:12px;opacity:.55;border:2px solid transparent}
+#who i{font-style:normal}
+.pgj-mute{font-size:18px;padding:0 4px}
 #who span.on{opacity:1;border-color:#fff}
 #msg{width:100%;max-width:460px;min-height:42px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 11px;font-size:14px;color:#e8ecff}
 #msg b{color:var(--acc)}
@@ -78,6 +80,7 @@ canvas{width:min(100%,520px,calc(100dvh - 230px));aspect-ratio:1;touch-action:no
   <div id="bar"></div>
 </div>
 <div id="ov" hidden><div id="card"></div></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

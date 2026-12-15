@@ -6,7 +6,9 @@
   const LS = { get: (k, d) => { try { const v = localStorage.getItem('tq.' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem('tq.' + k, JSON.stringify(v)) } catch (e) { } } };
   const COL = ['#ff5a5a', '#4aa3ff', '#4cd07a', '#ffd23f', '#b67cff', '#ff9a3c'];
   const NAME = ['你', '藍', '綠', '黃', '紫', '橘'];
-  let n = LS.get('n', 2), lv = LS.get('lv', 'easy'), g = null, sel = -1, opts = null, anim = null, busy = false, undoUsed = false, token = 0, lastPath = null, done = false;
+  let n = LS.get('n', 2), lv = LS.get('lv', 'easy'), g = null, sel = -1, opts = null, anim = null, busy = false, undoUsed = false, token = 0, lastPath = null, done = false, maxJump = 0, inCamp = [];
+  const J = window.PGJuice || { sfx() { }, tone() { }, buzz() { }, pop() { }, float() { } };
+  const campCnt = p => TQ.CAMP[TQ.target(g, p)].filter(i => g.b[i] === p).length;
   // 每個座位用的顏色：依座位（人類紅）
   const colOf = p => COL[[0, 1, 2, 3, 4, 5][p]];
 
@@ -85,17 +87,20 @@
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('tiaoqi') };
 
   function start(save) {
-    token++; g = TQ.newGame(n); undoUsed = false; done = false; sel = -1; opts = null; anim = null; lastPath = null; busy = false;
+    token++; g = TQ.newGame(n); maxJump = 0; undoUsed = false; done = false; sel = -1; opts = null; anim = null; lastPath = null; busy = false;
     if (save) { undoUsed = save.undo; for (const h of save.hist) { if (h.pass) TQ.pass(g); else TQ.play(g, { from: h.from, to: h.to, path: h.path }) } lastPath = g.hist.length ? g.hist[g.hist.length - 1] : null }
     $('#title').hidden = true; $('#game').hidden = false; $('#ov').hidden = true;
-    $('#who').innerHTML = g.seats.map((_, p) => `<span style="background:${colOf(p)}44">${NAME[p]}</span>`).join('');
+    $('#who').innerHTML = g.seats.map((_, p) => `<span style="background:${colOf(p)}44">${NAME[p]} <i>0</i>/10</span>`).join('');
+    inCamp = g.seats.map((_, p) => campCnt(p));
+    if (save) maxJump = Math.max(0, ...g.hist.filter(h => !h.pass && h.p === 0 && TQ.isJump(h.path)).map(h => h.path.length - 1));
     const bar = $('#bar'); bar.innerHTML = ''; bar.style.gridTemplateColumns = 'repeat(3,1fr)';
     for (const [t, f] of [['↶ 悔棋', doUndo], ['💡 提示', hint], ['選單', () => { save_(); title() }]]) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t; b.onclick = f; bar.appendChild(b) }
+    if (window.PGJuice && !$('#hud .pgj-mute')) $('#hud').append(PGJuice.muteButton());
     resize(); next();
   }
   function save_() { if (g && !done) LS.set('save', { n, lv, undo: undoUsed, hist: g.hist.map(h => h.pass ? { pass: 1 } : { from: h.from, to: h.to, path: h.path }) }) }
   function hud() {
-    [...$('#who').children].forEach((el, p) => el.classList.toggle('on', p === g.turn));
+    [...$('#who').children].forEach((el, p) => { el.classList.toggle('on', p === g.turn); const c = campCnt(p); el.querySelector('i').textContent = c; if (inCamp[p] != null && c > inCamp[p]) { J.pop(el); if (p === 0) J.sfx('coin') } inCamp[p] = c });
     $('#cnt').textContent = '第 ' + (g.moves[0] + 1) + ' 手' + (undoUsed ? '・悔過' : '');
   }
   function msg(h) { $('#msg').innerHTML = h }
@@ -117,19 +122,31 @@
   }
   function animate(p, m, cb) {
     const my = token; anim = { p, path: m.path, to: m.from, t0: performance.now(), dur: 170 * (m.path.length - 1) + 60 };
-    const tick = () => { if (my !== token) return; draw(); if (performance.now() - anim.t0 < anim.dur) requestAnimationFrame(tick); else { anim = null; cb() } };
+    const jump = TQ.isJump(m.path), segs = m.path.length - 1; let seg = -1;
+    const tick = () => { if (my !== token) return; draw(); const k = Math.min(segs, Math.floor((performance.now() - anim.t0) / anim.dur * segs)); if (k > seg) { seg = k; if (k < segs && jump) J.tone(440 * Math.pow(1.122, k), .07, 'triangle', p === 0 ? .12 : .06); if (k === segs) { J.tone(330, .06, 'sine', p === 0 ? .12 : .05); if (p === 0) J.buzz(12) } } if (performance.now() - anim.t0 < anim.dur) requestAnimationFrame(tick); else { anim = null; cb() } };
     requestAnimationFrame(tick);
   }
   function finish() {
-    done = true; LS.set('save', null);
+    done = true; LS.set('save', null); J.sfx(g.winner === 0 ? 'win' : 'bad');
     const win = g.winner === 0, key = n + '-' + lv, rec = LS.get('rec', {}); rec[key] = rec[key] || [0, 0]; rec[key][win ? 0 : 1]++; LS.set('rec', rec);
     const ranked = win && n === 2 && lv === 'hard' && !undoUsed, mv = g.moves[0];
     if (ranked) { const b = LS.get('best', 0); if (!b || mv < b) LS.set('best', mv) }
     const c = $('#card');
-    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div>你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + '<div id="pgSlot"></div>';
+    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div>你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + `<img id="pic" alt="終局棋盤" style="width:100%;border-radius:12px">` + '<div id="pgSlot"></div>';
     for (const [t, f, main] of [['再一局', () => { LS.set('save', null); start(null) }, 1], ['回選單', title]]) { const b = document.createElement('button'); b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.onclick = f; c.appendChild(b) }
+    const pic = makePic(win, mv); $('#pic').src = pic.toDataURL('image/jpeg', .85); if (window.PGBoard && PGBoard.pics) PGBoard.pics.tiaoqi = () => pic;
     $('#ov').hidden = false;
+    if (!(n === 2 && lv === 'hard' && ranked) && window.PGBoard) try { PGBoard.shareRow('tiaoqi', mv, $('#pgSlot')) } catch (e) { }
     if (n === 2 && lv === 'hard' && window.PGBoard) try { PGBoard.submit('tiaoqi', ranked && mv >= 10 && mv <= 300 ? mv : null, $('#pgSlot')) } catch (e) { }
+  }
+  function makePic(win, mv) {
+    draw(); const W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W; const x = c.getContext('2d'), F = 'system-ui,"PingFang TC","Noto Sans TC",sans-serif';
+    const bg = x.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, '#3a4580'); bg.addColorStop(1, '#1d2340'); x.fillStyle = bg; x.fillRect(0, 0, W, W);
+    x.drawImage(cv, 150, 190, 780, 780); x.textAlign = 'center';
+    x.fillStyle = '#ffd166'; x.font = `900 76px ${F}`; x.fillText(win ? '跳棋・我贏了！' : '跳棋・' + NAME[g.winner] + '色先到', W / 2, 100);
+    x.fillStyle = '#fff'; x.font = `800 44px ${F}`; x.fillText(`${n} 人・${lv === 'hard' ? '困難' : '簡單'}　${mv} 手　最長 ${maxJump} 連跳`, W / 2, 168);
+    x.fillStyle = '#aab3d8'; x.font = `700 34px ${F}`; x.fillText('playgroundtw.com/tiaoqi', W / 2, 1040);
+    return c;
   }
   function doUndo() {
     if (busy || done || !g) return;
@@ -153,7 +170,8 @@
     if (g.b[i] === 0) { sel = i; opts = TQ.dests(g.b, i); hover = null; draw(); msg(opts.size ? '選好了，點亮起來的格子。' : '這顆現在動不了，換一顆。'); return }
     if (sel >= 0 && opts && opts.has(i)) {
       const m = { from: sel, to: i, path: opts.get(i) }; sel = -1; opts = null; hover = null; busy = true;
-      animate(0, m, () => { TQ.play(g, m); lastPath = g.hist[g.hist.length - 1]; busy = false; save_(); next() });
+      const hops = TQ.isJump(m.path) ? m.path.length - 1 : 0; if (hops > maxJump) maxJump = hops;
+      animate(0, m, () => { if (hops >= 3) { J.float(cv, hops + ' 連跳！'); J.sfx('good') } TQ.play(g, m); lastPath = g.hist[g.hist.length - 1]; busy = false; save_(); next() });
       return;
     }
     sel = -1; opts = null; hover = null; draw();
