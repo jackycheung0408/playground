@@ -6,7 +6,8 @@
 - `app.js`：canvas 畫面、拖曳、復原／重來／提示、選關、存檔、排行榜。
 - `pic.js`：連解結算成品圖（騎樓停滿你停好的車＋`PK.verdict` 評語），掛 `PGBoard.pics.parking`＝「曬成品圖」。
 - 手感接 `../pg-juice.js`（拿車 tap、移動 put、頂車低音、停好 good／完美 coin、跳過 bad、最後 10 秒 tick、靜音鈕在選關旁）。
-- 截圖：`_dev/shot.html` 用 headless Chrome（`--allow-file-access-from-files`）截遊玩中＋結算合成圖。
+- UI（2026-12-15）：按鈕都 ≥44px、說明字 14px、320px 寬時分頁縮字不換行；結算主按鈕排在分數圖下面（flex order），排行榜區在後。
+- 截圖：`_dev/shot.html`（遊玩＋結算）、`_dev/shot2.html`（375／320 兩尺寸） 用 headless Chrome（`--allow-file-access-from-files`）截遊玩中＋結算合成圖。
 - `sw.js` 改了快取清單才把 `C` 加 1。圖示：`python3 parking/_dev/tools/make-icons.py`。
 - 測試：`node parking/_dev/test.mjs`（30 關＋每日都有解、沒重疊、照提示走步數＝最少、每日可重現、難度遞增）。約 20 秒。
 

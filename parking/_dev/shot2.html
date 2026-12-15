@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#222;display:flex;gap:10px;padding:10px;align-items:flex-start">
+<iframe id="a" src="../index.html" width="375" height="667" style="border:0"></iframe><iframe id="b" src="../index.html" width="375" height="667" style="border:0"></iframe>
+<iframe id="c" src="../index.html" width="320" height="568" style="border:0"></iframe><iframe id="d" src="../index.html" width="320" height="568" style="border:0"></iframe>
+<script>const w=ms=>new Promise(r=>setTimeout(r,ms));
+onload=async()=>{for(const f of [a,b,c,d])f.contentWindow.document.getElementById('wAgain').click();await w(1500);
+for(const f of [b,d]){const R=f.contentWindow.__pk.ru;R.k=15;R.skip=1;R.perfect=9;R.best=5;R.list=Array.from({length:14},(_,i)=>({c:['#4a90d9','#f2c94c','#5fb36a','#b57edc','#f08aa8','#e8e8e8'][i%6],p:i%3!=1}));R.end=Date.now()}await w(800)}</script>
