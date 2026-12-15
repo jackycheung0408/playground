@@ -18,16 +18,16 @@
 html,body{margin:0;height:100%;background:#e9f3ef;font-family:-apple-system,"Noto Sans TC",sans-serif;color:#1d2b27;overflow:hidden;touch-action:none}
 #app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px)}
 header{display:flex;align-items:center;justify-content:space-between;background:#1f6f5c;color:#fff;border-radius:12px;padding:6px 10px;font-weight:700}
-header .sign{font-size:15px}header .sign small{display:block;font-size:11px;opacity:.8;font-weight:400}
+header .sign{font-size:15px}header .sign small{display:block;font-size:12px;opacity:.8;font-weight:400}
 #hud{display:flex;gap:10px;font-size:15px;align-items:center}#time{min-width:42px;text-align:right}
 #shelf{flex:1;display:flex;flex-direction:column;gap:5px;margin:8px 0;min-height:0}
 .lane{flex:1;display:flex;align-items:stretch;background:#fff;border-radius:10px;border-bottom:5px solid #b9c7c1;position:relative;min-height:0}
 .lane.hot{outline:3px solid #1f9e7a}.lane.bad{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.tag{width:74px;flex:none;background:#fff8d6;border-right:2px dashed #e0cf86;border-radius:10px 0 0 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;line-height:1.2;text-align:center;padding:2px}
+.tag{width:74px;flex:none;background:#fff8d6;border-right:2px dashed #e0cf86;border-radius:10px 0 0 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:1.2;text-align:center;padding:2px}
 .tag b{font-size:18px;color:#c0392b}
 .slots{flex:1;display:flex;gap:4px;padding:4px;align-items:stretch;position:relative}
-.slots::before{content:"前";position:absolute;left:-2px;bottom:-16px;font-size:10px;color:#7a8a84}
+.slots::before{content:"前";position:absolute;left:-2px;bottom:-16px;font-size:10px;color:#56645f}
 .it{flex:0 0 calc(25% - 3px);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;text-shadow:0 1px 1px #0005;position:relative}
 .it .e{font-size:22px;line-height:1}.it .dt{background:#fff;color:#1d2b27;border-radius:4px;padding:0 3px;margin-top:2px;text-shadow:none;font-size:11px}
 .it.sold{animation:sold .35s forwards}@keyframes sold{to{transform:translateY(-20px);opacity:0}}
@@ -43,7 +43,7 @@ header .sign{font-size:15px}header .sign small{display:block;font-size:11px;opac
 .ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:20}
 .card{background:#fff;border-radius:16px;padding:18px;width:min(92vw,400px);max-height:90vh;overflow:auto;text-align:center}
 .card h1{margin:0 0 6px;font-size:24px;color:#1f6f5c}.card p{font-size:14px;line-height:1.6;margin:6px 0;text-align:left}
-.btn{display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#1f9e7a;color:#fff}
+.btn{display:block;width:100%;min-height:48px;margin:8px 0;padding:12px;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#17785d;color:#fff}
 .btn.g{background:#e3ece8;color:#1d2b27}
 .big{font-size:40px;font-weight:900;color:#1f6f5c}
 #bar{height:8px;background:#cfdcd6;border-radius:4px;margin-top:6px;overflow:hidden;position:relative}#bar i{display:block;height:100%;width:100%;background:#1f9e7a;transition:width .1s linear}
@@ -53,11 +53,12 @@ body.rush #bar i{background:#e67e22}body.hurry #time{color:#ffd84a}body.rush hea
 .lane.cold{background:linear-gradient(115deg,#e6f4fd 0 40%,#fff 46%,#e6f4fd 52%);border:2px solid #9cc9ea;border-bottom:5px solid #7fb2d8}
 .lane.cold .slots::after{content:"❄";position:absolute;right:4px;top:1px;font-size:10px;color:#7fb2d8}
 .lane.warm{background:radial-gradient(ellipse at 60% 0,#ffe2b8,#fff 70%);border-bottom-color:#e2a85a}
-.lane.warm .slots::after{content:"保溫中";position:absolute;right:4px;top:1px;font-size:9px;color:#c8643b}
+.lane.warm .slots::after{content:"保溫中";position:absolute;right:4px;top:1px;font-size:10px;color:#a8431b}
 .it .dt.soon{background:#ffb347}.it .dt.x{background:#e74c3c;color:#fff}
-.pgj-mute{background:none;border:0;font-size:17px;padding:0;color:#fff}
+.pgj-mute{background:none;border:0;font-size:20px;padding:0;color:#fff;min-width:44px;min-height:44px;margin:-8px -6px -8px 0}
 #pic{display:none;width:100%;border-radius:12px;margin:6px 0}
-a.home{color:#7a8a84;font-size:13px}
+a.home{color:#56645f;font-size:14px;display:inline-block;padding:12px 8px;min-height:44px}
+@media (max-height:600px){.card{padding:12px}.card h1{font-size:20px}.card p{margin:3px 0;line-height:1.45}.btn{margin:6px 0;padding:10px}.big{font-size:32px}#dock{height:96px}#box .it{height:78px;width:74px}}
 </style>
 </head>
 <body>
@@ -81,8 +82,9 @@ a.home{color:#7a8a84;font-size:13px}
 </div></div>
 <div class="ov" id="end" style="display:none"><div class="card">
   <h1>打烊！</h1><div class="big" id="eScore">0</div>
-  <p id="eStat" style="text-align:center"></p><img id="pic" alt=""><div id="board"></div>
+  <p id="eStat" style="text-align:center"></p>
   <button class="btn" id="bAgain">再補一次</button><button class="btn g" id="bMenu">回選單</button>
+  <img id="pic" alt=""><div id="board"></div>
 </div></div>
 <script src="core.js"></script>
 <script src="pic.js"></script>
