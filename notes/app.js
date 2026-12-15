@@ -62,7 +62,7 @@
     raf = requestAnimationFrame(tick);
   }
   function finish() {
-    G.running = false; show('end'); const s = G.score; $('#t').parentNode.classList.remove('hurry'); J.sfx('win');
+    G.running = false; show('end'); const s = Math.min(G.score, 5000); $('#t').parentNode.classList.remove('hurry'); J.sfx('win');
     const gr = NT.grade(G.done, G.miss, G.wrong); $('#grade').textContent = '老師評語：' + gr.t + '——' + gr.c;
     if (window.NTPic) { const cv = NTPic.draw(G.log, s, gr, G.best, G.daily ? NT.twDate(Date.now()) : ''); $('#pic').src = cv.toDataURL('image/png'); $('#sharePic').onclick = () => NTPic.share(cv, s) }
     $('#score').textContent = s + ' 分';
