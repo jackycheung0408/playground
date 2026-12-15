@@ -9,6 +9,8 @@
   let cfg = Object.assign({ mode: 'ai', lv: 1, side: 1, hint: 1 }, load('reversi.cfg', {}));
   const stats = Object.assign({ w: [0, 0, 0, 0], l: [0, 0, 0, 0], d: [0, 0, 0, 0], best: 0 }, load('reversi.stats', {}));
   // S = {mode:'ai'|'pvp'|'daily', lv, side, b, c, last, H:[{b,c,last}], undo, over, pz, pzMoves, pzLost}
+  const J = window.PGJuice; let pv = null; // pv = {s, flips} 按住預覽
+  if (J) { const m = J.muteButton(); m.id = 'mute'; document.body.append(m) }
   let S = null, busy = false, reqId = 0, worker = null, note = '', anim = null, hintAns = null;
 
   // ===== Worker =====
@@ -79,7 +81,7 @@
     if (S.over) m += overText();
     else if (busy) m += (S.mode == 'daily' ? '對手' : '電腦') + '（' + cname(S.c) + '）<span class="think">思考中…</span>';
     else if (S.mode == 'daily') m += pzGoal() + '<br>輪到你（' + cname(S.c) + '）';
-    else m += (S.mode == 'ai' ? '輪到你（' + cname(S.c) + '）' : '輪到' + cname(S.c)) + '・點' + (cfg.hint ? '有小點的格子' : '格子') + '落子';
+    else m += (S.mode == 'ai' ? '輪到你（' + cname(S.c) + '）' : '輪到' + cname(S.c)) + '・點' + (cfg.hint ? '有小點的格子' : '格子') + '落子<br><span style="font-size:12px;color:#a8c8b4">按住可先看會翻幾顆，滑開取消</span>';
     $('#msg').innerHTML = m;
     draw();
   }
@@ -100,7 +102,9 @@
     note = '';
     if (!nx) S.over = { d: R.finalDiff(S.b, 1) };
     else { if (nx == c) note = cname(3 - c) + '沒有地方可以下，<b>跳過</b>'; S.c = nx }
-    buzz(r.flips.length > 4 ? 18 : 8); persist(); update();
+    if (J) { J.sfx('put'); r.flips.forEach((_, k) => k < 8 && setTimeout(() => J.tone(700 + k * 70, .04, 'triangle', .06), 60 + k * 25)); if (r.flips.length >= 4) { const el = c == 1 ? $('#pB') : $('#pW'); J.float(el, '+' + r.flips.length, r.flips.length >= 7 ? '#ff9a3a' : '#ffd84a'); J.pop(el) } if (r.flips.length >= 7) J.buzz(25) } else buzz(r.flips.length > 4 ? 18 : 8);
+    if (note && J) J.sfx('tick');
+    persist(); update();
     if (S.mode == 'daily' && c == S.side) pzAfterMove(old);
     if (S.over) setTimeout(finish, 700); else maybeAI();
     return true;
@@ -142,15 +146,34 @@
       if (S.lv < 3 && won) h += '<p class="small">打贏「大師」才能上排行榜' + (S.lv == 2 ? '，試試看吧！' : '。') + '</p>';
     }
     const n = R.count(S.b);
-    $('#card').innerHTML = '<h2>' + title + '</h2><p>⚫ ' + n.b + ' ： ⚪ ' + n.w + (n.e ? '　空 ' + n.e + ' 格' : '') + '</p>' + h + '<div id="pgSlot"></div><button class="btn main" id="oAgain">再來一盤</button><button class="btn" id="oLook">看棋盤</button><button class="btn" id="oMenu">回選單</button>';
+    if (J) { const my = S.side == 1 ? d : -d; J.sfx(S.mode == 'pvp' ? (d ? 'win' : 'good') : my > 0 ? 'win' : my < 0 ? 'bad' : 'good') }
+    picTitle = title.replace(/[🎉⚫⚪]\s*/gu, '');
+    $('#card').innerHTML = '<h2>' + title + '</h2>' + sbar(n) + '<p>⚫ ' + n.b + ' ： ⚪ ' + n.w + (n.e ? '　空 ' + n.e + ' 格' : '') + '</p>' + h + '<div id="pgSlot"></div><button class="btn main" id="oAgain">再來一盤</button><button class="btn" id="oLook">看棋盤</button><button class="btn" id="oMenu">回選單</button>';
     $('#ov').hidden = false;
     if (S.mode == 'ai' && S.lv == 3 && window.PGBoard) try {
       const my = S.side == 1 ? d : -d, ok = my > 0 && !S.undo && my <= 64;
       PGBoard.submit('reversi', ok ? my : null, $('#pgSlot'));
     } catch (e) { }
+    if (window.PGBoard) PGBoard.pics = Object.assign(PGBoard.pics || {}, { reversi: pic });
     $('#oAgain').onclick = () => start(fresh(S.mode, S.lv, S.side));
     $('#oLook').onclick = () => { $('#ov').hidden = true };
     $('#oMenu').onclick = toMenu;
+  }
+  function sbar(n) { return '<div class="sbar"><i class="k" style="flex:' + (n.b || .01) + '"></i><i class="w" style="flex:' + (n.w || .01) + '"></i></div>' }
+  let picTitle = '';
+  function pic() { // 成品圖：終局棋盤
+    const P = 720, c = document.createElement('canvas'); c.width = P; c.height = 860; const g = c.getContext('2d');
+    g.fillStyle = '#0f2a1c'; g.fillRect(0, 0, P, 860);
+    g.fillStyle = '#ffd45e'; g.font = '900 46px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('黑白棋', P / 2, 62);
+    const n = R.count(S.b); g.fillStyle = '#fff'; g.font = '800 30px system-ui,sans-serif';
+    const sub = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日殘局';
+    g.fillText(sub + '　⚫ ' + n.b + ' : ' + n.w + ' ⚪', P / 2, 108);
+    const sW = W, sm = m0, sc = cell, sx = cx; W = 640; m0 = W * .035; cell = (W - 2 * m0) / 8; felt = null;
+    const bc = document.createElement('canvas'); bc.width = bc.height = W; const bg = bc.getContext('2d');
+    try { bg.drawImage(feltBg(), 0, 0, W, W); cxSwap(bg, () => { for (let s = 0; s < 64; s++) if (S.b[s]) { const [x, y] = XY(s); disc(x, y, S.b[s]) } }) } finally { }
+    W = sW; m0 = sm; cell = sc; felt = null;
+    g.drawImage(bc, 40, 140); g.fillStyle = '#cfe8d8'; g.font = '800 34px system-ui,sans-serif'; g.fillText(picTitle || '', P / 2, 830);
+    return c;
   }
   function toMenu() { killWorker(); $('#ov').hidden = true; $('#game').hidden = true; $('#title').hidden = false; refreshTitle() }
   $('#bUndo').onclick = undo;
@@ -195,6 +218,7 @@
     if (stars) h = '<div class="stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' + h;
     if (ok) { rec.done = true; rec.stars = Math.max(rec.stars || 0, stars) }
     save('reversi.daily', rec);
+    if (J) J.sfx(stars == 3 ? 'win' : ok ? 'good' : 'bad');
     h += '<p class="small">今天第 ' + rec.tries + ' 次挑戰' + (rec.done && rec.stars < 3 ? '・最好 ' + '★'.repeat(rec.stars) : '') + '</p>';
     $('#card').innerHTML = '<h2>' + title + '</h2>' + h + '<button class="btn main" id="oAgain">' + (stars == 3 ? '再玩一次' : '重來') + '</button>' + (stars < 3 ? '<button class="btn" id="oAns">看第一手答案</button>' : '') + '<button class="btn" id="oLook">看棋盤</button><button class="btn" id="oMenu">回選單</button>';
     $('#ov').hidden = false;
@@ -205,7 +229,8 @@
   }
 
   // ===== 畫棋盤 =====
-  const cv = $('#cv'), cx = cv.getContext('2d'); let W = 0, cell = 0, m0 = 0;
+  const cv = $('#cv'); let cx = cv.getContext('2d');
+  const cxSwap = (g, f) => { const o = cx; cx = g; try { f() } finally { cx = o } }; let W = 0, cell = 0, m0 = 0;
   function resize() {
     const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
     W = Math.max(200, r.width); cv.width = cv.height = Math.round(W * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -252,20 +277,32 @@
       }
       disc(x, y, v);
     }
-    if (S.last >= 0) { const [x, y] = XY(S.last); cx.fillStyle = '#ff4b3a'; cx.beginPath(); cx.arc(x, y, cell * .08, 0, 7); cx.fill() }
+    if (S.last >= 0) { const [x, y] = XY(S.last); cx.fillStyle = '#ff4b3a'; cx.beginPath(); cx.arc(x, y, cell * .08, 0, 7); cx.fill(); if (!A) { cx.strokeStyle = 'rgba(255,75,58,.7)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, cell * .47, 0, 7); cx.stroke() } }
+    if (pv) { const [x, y] = XY(pv.s); disc(x, y, S.c, 1, .45); cx.strokeStyle = '#ffd45e'; cx.lineWidth = 3; for (const f of pv.flips) { const [a, b] = XY(f); cx.beginPath(); cx.arc(a, b, cell * .44, 0, 7); cx.stroke() } cx.fillStyle = '#ffd45e'; cx.font = '900 ' + Math.round(cell * .36) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = S.c == 1 ? '#fff' : '#000'; cx.fillText(pv.flips.length, x, y) }
     if (!S.over && !busy && !isAI(S.c)) {
       const ms = R.legal(S.b, S.c);
       if (cfg.hint) for (const s of ms) { const [x, y] = XY(s); cx.fillStyle = S.c == 1 ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(x, y, cell * .12, 0, 7); cx.fill() }
       if (hintAns && S.H.length == 0) for (const s of hintAns) { const [x, y] = XY(s); cx.strokeStyle = '#ffd45e'; cx.lineWidth = 3; cx.strokeRect(x - cell * .44, y - cell * .44, cell * .88, cell * .88) }
     }
   }
-  cv.addEventListener('pointerdown', e => {
-    if (!S || S.over || busy || isAI(S.c)) return;
+  function cellAt(e) {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * W / r.height;
     const gx = Math.floor((x - m0) / cell), gy = Math.floor((y - m0) / cell);
-    if (gx < 0 || gy < 0 || gx > 7 || gy > 7) return;
-    const s = gy * 8 + gx;
-    if (!place(s)) { if (!S.b[s]) { $('#msg').innerHTML = '這格夾不到對手的子，不能下'; buzz(25) } }
+    return gx < 0 || gy < 0 || gx > 7 || gy > 7 ? -1 : gy * 8 + gx;
+  }
+  function setPv(s) { // 按住某格：顯示會翻幾顆
+    const r = s >= 0 ? R.play(S.b, s, S.c) : null, k = r ? s : -1;
+    if ((pv ? pv.s : -1) == k) return; pv = r ? { s, flips: r.flips } : null; draw();
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!S || S.over || busy || isAI(S.c)) return;
+    const s = cellAt(e); if (s < 0) return;
+    try { cv.setPointerCapture(e.pointerId) } catch (er) { }
+    setPv(s);
+    if (!pv && !S.b[s]) { $('#msg').innerHTML = '這格夾不到對手的子，不能下'; if (J) { J.sfx('bad'); J.shake($('#msg')) } else buzz(25) }
   });
+  cv.addEventListener('pointermove', e => { if (pv) setPv(cellAt(e)) });
+  cv.addEventListener('pointerup', e => { if (!pv) return; const s = pv.s; pv = null; if (cellAt(e) == s) place(s); else draw() });
+  cv.addEventListener('pointercancel', () => { pv = null; draw() });
   window.__reversi = { get S() { return S }, place, undo, startDaily, start, fresh };
 })();
