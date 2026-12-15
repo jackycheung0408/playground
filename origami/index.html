@@ -23,40 +23,43 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#9af0e4,#2fae9f);color:#08302b;font-weight:900;box-shadow:0 4px 0 #1b6e65}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c9d4e4;font-size:14px;text-decoration:none;z-index:2}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#c9d4e4;font-size:14px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 6px}
+body.play a.home{display:none}
 #title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 12%,#34496b,#1f2a3d 70%)}
 #title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#fff4dc}
 #title p{margin:0;color:#c9d4e4;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dfe6f0}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#dfe6f0}
 .rule b{color:var(--gold)}
 #lvls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.lv{padding:6px 2px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:16px}
+.lv{padding:6px 2px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:16px}
 .lv small{display:block;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:-1px;min-height:13px}
 .lv.done{background:#2b6f68}.lv[disabled]{opacity:.35}
-.sec{font-size:12px;color:#9fb6d0;text-align:left;margin-top:4px}
+.sec{font-size:14px;color:#b6c8dc;text-align:left;margin-top:4px}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
-#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;padding-left:64px}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
+.pgj-mute{font-size:18px;min-width:44px;min-height:44px}
 #hud .n{font-size:15px;color:#dfe6f0}
 #hud .s{color:var(--gold);font-size:15px;white-space:nowrap}
 #tgt{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.22);border-radius:14px;padding:6px 10px}
-#tgt .lab{font-size:13px;color:#c9d4e4;text-align:left;line-height:1.35}
+#tgt .lab{font-size:14px;color:#c9d4e4;text-align:left;line-height:1.35}
 #tgt .lab b{color:var(--acc);font-size:15px}
 #tcv,#bcv{display:block}
-#tgt .bk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#9fb6d0;margin-left:6px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12)}
-#tip{font-size:13px;color:#bfd0e4;text-align:center;min-height:18px}
+#tgt .bk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b6c8dc;margin-left:6px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12)}
+#tip{font-size:14px;color:#e6eef8;text-align:center;min-height:20px;font-weight:700}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
 #cv{display:block;touch-action:none}
 #bar{display:flex;gap:6px}
 #bar .btn{padding:12px 2px;flex:1;width:auto;font-size:15px}
-#msg{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(16,22,34,.96);border-radius:20px;padding:18px 20px;width:min(320px,88vw);text-align:center;display:flex;flex-direction:column;gap:9px;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#msg{position:fixed;left:50%;top:50%;max-height:calc(100dvh - 16px);overflow:auto;transform:translate(-50%,-50%);background:rgba(16,22,34,.96);border-radius:20px;padding:18px 20px;width:min(320px,88vw);text-align:center;display:flex;flex-direction:column;gap:9px;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #msg h2{margin:0;font-size:26px;color:#fff4dc}
 #msg .st{font-size:34px;letter-spacing:4px;color:var(--gold)}
 #msg p{margin:0;color:#dfe6f0}
+@media (max-height:600px){#msg{padding:10px 14px;gap:6px}#msg h2{font-size:20px}#msg .st{font-size:24px}}
 </style>
 </head>
 <body>
-<a class="home" href="../">‹ 遊戲</a>
+<a class="home" href="../">← 回 Playground</a>
 <div id="title">
   <h1>折紙解謎</h1>
   <p>沿著格線折，折成目標的樣子</p>
@@ -68,16 +71,16 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c9
     <div id="lvls"></div>
     <button class="btn" id="rank">排行榜</button>
     <div class="rule">
-      <b>玩法</b>：在紙上<b>從要翻的那半拖到想放的位置</b>，摺痕就在中間；或先<b>點一條格線</b>，再點要翻過去的那半。<br>
+      <b>怎麼折</b>：<b>按住紙的一邊，拖過虛線再放開</b>，那半就翻過去（拖的時候會預覽翻過去的樣子）。也可以先點虛線、再點要翻的那半。<br>
       翻過去的那半會<b>鏡射</b>，而且<b>露出背面的顏色</b>，疊在另一半上面。<br>
       折到<b>外形</b>和<b>朝上的顏色</b>都跟目標一樣就過關。用<b>最少折數</b>拿三星；用提示只拿一星。<br>
-      <b>限時連解</b>：5 分鐘內解出幾題就是分數，越解越難；跳過扣 20 秒，不能用提示。<br>
+      <b>限時連解</b>：5 分鐘內解出幾題就是分數，越解越難；用最少折數解出 <b>+10 秒</b>；跳過扣 20 秒，不能用提示。<br>
       今日一題比折數，同折數比秒數；用了提示就不上榜。
     </div>
   </div>
 </div>
 <div id="game" hidden>
-  <div id="hud"><span class="n" id="lname"></span><span class="s" id="lstat"></span></div>
+  <div id="hud"><span id="mute"></span><span class="n" id="lname"></span><span class="s" id="lstat"></span></div>
   <div id="tgt"><canvas id="tcv"></canvas><div class="lab"><b>目標</b><br><span id="tpar"></span></div><div class="bk"><canvas id="bcv"></canvas><div>背面（左右翻）</div></div></div>
   <div id="tip"></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
@@ -95,8 +98,9 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#c9
 </div>
 <script src="levels.js"></script>
 <script src="core.js?v=2"></script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
