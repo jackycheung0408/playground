@@ -3,17 +3,20 @@ const $ = s => document.querySelector(s);
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
 const today = () => dayKeyAt(Date.now());
 let set = ls.get('cr.set', { snd: true, vib: true });
+const PJ = window.PGJuice;
+try { if (PJ && localStorage.getItem('pg.mute') == null && set.snd === false) PJ.setMuted(true) } catch (e) { }
+if (PJ) set.snd = !PJ.muted;
 let G = null, hold = false, paused = false, last = 0, banT = 0, flash = 0, shake = 0;
 const cv = $("#cv"), cx = cv.getContext("2d");
 
 /* ---------- 音效 ---------- */
 let AC = null; const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() };
 function tone(f, d = .08, type = 'square', vol = .06, f2) {
-  if (!set.snd || !AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  if ((PJ && PJ.muted) || !AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
 }
-const buzz = ms => { if (set.vib && navigator.vibrate) navigator.vibrate(ms) };
+const buzz = ms => { if (set.vib && PJ) PJ.buzz(ms) };
 let chirpT = 0;
 
 /* ---------- 流程 ---------- */
@@ -46,8 +49,8 @@ function onEv(e) {
   else if (e.t === 'red') tone(300, .2, 'square', .04);
   else if (e.t === 'haz') { const nm = { turn: '左轉車！', yellow: '搶黃燈機車！', deliv: '外送員衝過來！', uncle: '推車阿伯來了' }[e.k]; tone(e.k === 'uncle' ? 500 : 880, .15, 'sawtooth', .05, e.k === 'uncle' ? 400 : 700); banner(nm, .8) }
   else if (e.t === 'bump') { tone(220, .15, 'triangle', .1); banner('阿伯借過～', .8); buzz(20) }
-  else if (e.t === 'hit') { tone(160, .35, 'sawtooth', .12, 60); buzz([60, 40, 90]); flash = .35; shake = .3; banner(G.hearts > 0 ? '叭——！被擦到了' : '叭——！', 1) }
-  else if (e.t === 'cross') { tone(990, .1, 'sine', .08); setTimeout(() => tone(1480, .12, 'sine', .08), 90); buzz(15); banner(`過了！+${Math.round(e.L)} 公尺　下一個：${G.X.name}`, 1.6); $("#hint").hidden = true }
+  else if (e.t === 'hit') { tone(160, .35, 'sawtooth', .12, 60); buzz([60, 40, 90]); flash = .35; shake = .3; if (PJ) { PJ.shake($('#hud')); PJ.float($('#hHeart'), '💔', '#ff6b6b') } banner(G.hearts > 0 ? '叭——！被擦到了' : '叭——！', 1) }
+  else if (e.t === 'cross') { tone(990, .1, 'sine', .08); setTimeout(() => tone(1480, .12, 'sine', .08), 90); buzz(15); if (PJ) { PJ.pop($('#hDist')); PJ.float($('#hDist'), '+' + Math.round(e.L), '#3ee07a') } banner(`過了！+${Math.round(e.L)} 公尺　下一個：${G.X.name}`, 1.6); $("#hint").hidden = true }
   else if (e.t === 'over') setTimeout(gameOver, 700);
 }
 function hud() {
@@ -58,10 +61,10 @@ function gameOver() {
   const s = score(G), daily = G.mode === 'daily'; let best = false;
   if (daily) { const d = ls.get('cr.dbest', null); if (!d || d.key !== G.key || s > d.score) { ls.set('cr.dbest', { key: G.key, score: s }); best = true } }
   else { if (s > ls.get('cr.best', 0)) { ls.set('cr.best', s); best = true } }
-  const c = $("#overCard"); c.innerHTML = `<h2>${G.crossed >= 10 ? '馬路如虎口，你是虎' : G.crossed >= 4 ? '平安回家（大概）' : '叭叭叭——'}</h2><div class="big"></div><p style="text-align:center" id="oSub"></p>` +
-    (hasBoard() ? '<button class="btn" id="oBoard">看排行榜</button>' : '') + '<button class="btn main" id="oAgain">再走一次</button><button class="btn" id="oHome">回首頁</button>';
+  const c = $("#overCard"); c.innerHTML = `<h2>${G.crossed >= 10 ? '馬路如虎口，你是虎' : G.crossed >= 4 ? '平安回家（大概）' : '叭叭叭——'}</h2><div class="big"></div><p style="text-align:center" id="oLine"></p><button class="btn main" id="oAgain">再走一次</button>` +
+    (hasBoard() ? '<button class="btn" id="oBoard">看排行榜</button>' : '') + '<button class="btn" id="oHome">回首頁</button><div id="oSub"></div>';
   c.querySelector('.big').textContent = s + ' 公尺';
-  $("#oSub").textContent = `過了 ${G.crossed} 個路口` + (best ? ' · 新紀錄！' : '');
+  $("#oLine").textContent = `過了 ${G.crossed} 個路口` + (best ? ' · 新紀錄！' : '');
   $("#mOver").hidden = false; const mode = G.mode, row = { score: s, crossed: G.crossed, hits: G.hits };
   $("#oAgain").onclick = () => { $("#mOver").hidden = true; start(mode) };
   $("#oHome").onclick = toTitle;
@@ -83,7 +86,7 @@ $("#bResume").onclick = () => { paused = false; $("#mPause").hidden = true; last
 $("#bQuit").onclick = () => { $("#mPause").hidden = true; paused = false; G.over = true; gameOver() };
 $("#bDaily").onclick = () => start('daily'); $("#bFree").onclick = () => start('free');
 $("#bBoard").onclick = openBoard;
-$("#tSnd").onclick = () => { set.snd = !set.snd; ls.set('cr.set', set); toTitle() };
+$("#tSnd").onclick = () => { set.snd = !set.snd; if (PJ) PJ.setMuted(!set.snd); ls.set('cr.set', set); toTitle() };
 $("#tVib").onclick = () => { set.vib = !set.vib; ls.set('cr.set', set); buzz(30); toTitle() };
 
 /* ---------- 畫面 ---------- */
@@ -202,11 +205,14 @@ function drawSignal(x, y, s, t) {
   }
   cx.fillStyle = g ? '#3ee07a' : '#ff4b4b'; cx.font = `900 ${h * .26}px ui-monospace,monospace`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   cx.fillText(String(Math.max(0, Math.ceil(G.lt))).padStart(2, '0'), x, y - h * .16);
-  if (g && G.lt < 5 && set.snd && AC && t - chirpT > .25) { chirpT = t; tone(2200, .03, 'square', .02) }
-  else if (g && set.snd && AC && t - chirpT > .6) { chirpT = t; tone(1800, .04, 'square', .015) }
+  if (g && G.lt < 5 && !(PJ && PJ.muted) && AC && t - chirpT > .25) { chirpT = t; tone(2200, .03, 'square', .02) }
+  else if (g && !(PJ && PJ.muted) && AC && t - chirpT > .6) { chirpT = t; tone(1800, .04, 'square', .015) }
 }
 
 /* ---------- 排行榜：之後接全站共用的 pg-board.js（pg_scores），這裡只留呼叫位置 ---------- */
+if (window.PGBoard && PGBoard.pics) PGBoard.pics.crossing = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#1d2a24'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 52px sans-serif'; x.fillText('🚦 紅綠燈過馬路', 360, 100);
+  x.fillStyle = '#3ee07a'; x.font = '900 170px sans-serif'; x.fillText(G ? score(G) : 0, 360, 360); x.fillStyle = '#fff'; x.font = '700 48px sans-serif'; x.fillText('公尺', 360, 430);
+  x.font = '60px sans-serif'; x.fillText(G ? '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(Math.max(0, HEARTS - G.hearts)) : '', 360, 540); x.font = '700 38px sans-serif'; x.fillText(G ? `過了 ${G.crossed} 個路口` : '', 360, 630); return c };
 // 結算時呼叫 submitScore(row)；pg-board.js 上線後在 index.html 載入它，提供 window.pgBoard.submit(game, row) 與 window.pgBoard.open(game)
 const hasBoard = () => !!window.PGBoard;
 // 無盡模式上主榜 crossing；今日挑戰上小榜 crossing_d

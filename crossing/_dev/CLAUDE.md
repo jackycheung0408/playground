@@ -17,3 +17,6 @@
 ## 規則
 - localStorage：`cr.set`、`cr.best`、`cr.dbest`；暱稱／裝置共用 `pg.nick`／`pg.dev`。
 - 排行榜：**改用全站共用 pg_scores／pg-board.js**（另一個 session 在做），不寫遊戲專屬 SQL。`app.js` 結算時呼叫 `submitScore({score, crossed, hits, mode})`，pg-board.js 上線後在 index.html 載入它、照它的 API 接上即可。合理上限：score ≤ crossed×24＋24。
+
+## 手感（2026-12-16）
+- 靜音走 `pg-juice.js`（`pg.mute`，舊 `cr.set.snd=false` 會轉進去），震動走 `PGJuice.buzz`；撞到晃 HUD、過路口彈跳＋飄「+公尺」；成品圖 `PGBoard.pics.crossing`；結算「再走一次」在榜單上面。320×568 驗過。
