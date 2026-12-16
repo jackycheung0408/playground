@@ -84,6 +84,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
 .chars button{font-size:26px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -362,10 +363,10 @@ const PAL={green:0xb5f0a8,grass:[0x86d993,0x7acf88],sand:0xf5dca0,wallTop:0xffd6
 
 /* ---------- 音效（WebAudio 合成） ---------- */
 let AC=null;function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function tone(f,d,type='sine',v=.2,f2=0,delay=0){const a=au();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-function noise(d,v=.2,lp=1200){const a=au();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
-const SFX={hit:p=>{tone(1200,.06,'triangle',.15+.2*p);noise(.04,.15,4000)},wall:i=>tone(260+Math.random()*40,.07,'triangle',Math.min(.25,.04+i*.05)),bump:()=>tone(600,.12,'square',.08,1300),
- sink:()=>{tone(180,.15,'sine',.3);[660,830,990,1320].forEach((f,i)=>tone(f,.16,'triangle',.14,0,.12+i*.09))},water:()=>{noise(.5,.3,700);tone(300,.3,'sine',.1,90)},portal:()=>tone(300,.35,'sine',.15,1500)};
+function tone(f,d,type='sine',v=.2,f2=0,delay=0){if(PGJuice.muted)return;const a=au();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.2,lp=1200){if(PGJuice.muted)return;const a=au();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+const SFX={hit:p=>{PGJuice.buzz(8+Math.round(p*14));tone(1200,.06,'triangle',.15+.2*p);noise(.04,.15,4000)},wall:i=>tone(260+Math.random()*40,.07,'triangle',Math.min(.25,.04+i*.05)),bump:()=>tone(600,.12,'square',.08,1300),
+ sink:()=>{PGJuice.buzz([20,40,20,40,20]);tone(180,.15,'sine',.3);[660,830,990,1320].forEach((f,i)=>tone(f,.16,'triangle',.14,0,.12+i*.09))},water:()=>{PGJuice.buzz([20,40,20,40,20]);noise(.5,.3,700);tone(300,.3,'sine',.1,90)},portal:()=>tone(300,.35,'sine',.15,1500)};
 
 /* ---------- Three.js 場景 ---------- */
 const cv=$('#cv'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});
@@ -516,7 +517,7 @@ function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode===
 const sumTo=n=>{let a=0,p=0;for(let i=0;i<n;i++){if(run.scores[i]==null)continue;a+=run.scores[i];p+=GC.HOLES[i].par}return a-p};
 const fmtDiff=d=>d===0?'平標準桿':d>0?'+'+d:''+d;
 const nameOf=(n,par)=>n===1?'一桿進洞！':n-par<=-3?'信天翁！':n-par===-2?'老鷹！':n-par===-1?'小鳥！':n===par?'平標準桿':n-par===1?'柏忌':n-par===2?'雙柏忌':'加油！';
-let toastT=0;function toast(a,b=''){const el=$('#toast');el.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;el.append(s)}el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1400)}
+let toastT=0;function toast(a,b=''){const el=$('#toast');el.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;el.append(s)}el.classList.add('on');PGJuice.pop(el);clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1400)}
 
 function startMain(fresh){mode='main';if(fresh||!run||run.done)run={h:0,scores:[],secs:[]};if(!run.secs)run.secs=[];holeIx=run.h;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])}
 function startDaily(){mode='daily';dailyH=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));hideAll();loadHole(dailyH)}
@@ -541,7 +542,18 @@ function showCard(n,par,picked){const last=holeIx>=8;$('#cTitle').textContent=pi
 $('#cNext').onclick=()=>{if(run.done)startMain(true);else{holeIx=run.h;hideAll();loadHole(GC.HOLES[holeIx])}};
 $('#cRetry').onclick=()=>{if(run.done){run.done=false}holeIx=Math.min(8,run.h-1);run.h=holeIx;run.scores.length=holeIx;if(run.secs)run.secs.length=holeIx;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])};
 $('#cHome').onclick=goHome;
+{const mb=PGJuice.muteButton();mb.style.cssText='pointer-events:auto;border-radius:14px;border:0;box-shadow:0 4px 14px rgba(43,33,64,.15);background:rgba(255,255,255,.88)';$('#bMenu').after(mb)}
 
+/* 成品圖：記分卡／今日一洞 */
+function golfPic(big,line,sub){const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#c9f2c7');x.fillStyle=g;x.fillRect(0,0,720,720);
+ x.fillStyle='#7fd6a0';x.beginPath();x.ellipse(360,560,300,110,0,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(450,545,10,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(300,560,22,0,7);x.fill();x.strokeStyle='#0003';x.lineWidth=3;x.stroke();
+ x.textAlign='center';x.fillStyle='#ff5c93';x.font='900 40px system-ui,sans-serif';x.fillText('⛳ 糖果高爾夫',360,90);
+ x.fillStyle='#2b2140';x.font='900 200px system-ui,sans-serif';x.fillText(big,360,320);x.font='900 44px system-ui,sans-serif';x.fillText(line,360,400);
+ x.font='700 30px system-ui,sans-serif';x.fillStyle='#5b5470';x.fillText(sub,360,450);return c}
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.golf=()=>{const d=!$('#dres').hidden;if(d){const b=myBest()||{};return golfPic(b.strokes+' 桿','今日一洞（標準桿 '+b.par+'）',b.sec+' 秒')}
+ const t=run.scores.reduce((a,b)=>a+(b||0),0),tp=run.scores.reduce((a,b,i)=>a+GC.HOLES[i].par,0);return golfPic(t+' 桿','九洞 '+fmtDiff(t-tp),'標準桿 '+tp)};
 /* ---------- 每日一洞結算 ---------- */
 const myBest=()=>{const b=ls.get('golf.daily',null);return b&&b.day===GC.dayKey()?b:null};
 const better=(a,b)=>!b||a.strokes<b.strokes||(a.strokes===b.strokes&&a.sec<b.sec);

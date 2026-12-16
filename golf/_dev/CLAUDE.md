@@ -30,3 +30,4 @@
 - 暱稱、裝置用全站共用的 `pg.nick`／`pg.dev`（最多 12 字，第一次送分時問）。
 - localStorage：`golf.run`（主線進度）、`golf.best`（各難度九洞最佳總桿）、`golf.diff`、`golf.char`、`golf.daily`（今天最佳）、`pg.nick`、`pg.dev`。
 - 回覆用繁體中文，簡短。
+- **手感優化**（2026-12-16）：接 `pg-juice.js`——自己的 `tone`／`noise` 遵守全站靜音 `PGJuice.muted`，擊球／進洞／落水加震動，提示字 `PGJuice.pop`，HUD 加靜音鈕，`PGBoard.pics.golf` 結算成品圖。
