@@ -15,16 +15,32 @@
   $('#back').onclick = () => { $('#end').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; showTitle() };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('parade') };
   $('#spd').onclick = () => { speed = speed == 1 ? 2 : speed == 2 ? 3 : 1; $('#spd').textContent = speed + '×' };
-  $('#go').onclick = () => { if (G && PD.startWave(G)) { paid = false; beep(330, .2); ui() } };
-  $('#up').onclick = () => { if (sel && PD.upgrade(G, sel)) { beep(660, .12); ui() } else toast('香油錢不夠') };
+  $('#go').onclick = () => { if (G && PD.startWave(G)) { paid = false; beep(330); ui() } };
+  $('#up').onclick = () => { if (sel && PD.upgrade(G, sel)) { beep(660); ui() } else toast('香油錢不夠') };
   $('#sell').onclick = () => { if (sel) { PD.sell(G, sel); sel = null; ui() } };
 
   let tt = 0;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 1200) }
-  function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.06, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
+  // 聲音：全站 PGJuice（pg.mute）；原本沒有靜音設定
+  const SFX = { 330: 'tap', 660: 'good', 520: 'put', 140: 'bad' };
+  function beep(f) { if (window.PGJuice) PGJuice.sfx(SFX[f] || 'tap') }
 
   function showTitle() { const d = PD.makeDay(PD.twDate()); $('#mapn').textContent = PD.MAPS[d.mi].n + `（${PD.MAPS[d.mi].paths.length} 條路）`; const b = +ls.get('pd.best') || 0; $('#best').textContent = b ? '我的最佳 ' + b.toLocaleString() : '' }
   showTitle();
+  if (window.PGJuice) { $('#hud').appendChild(PGJuice.muteButton()); const mt = PGJuice.muteButton(); mt.id = 'mute2'; document.querySelector('#title .box').appendChild(mt) }
+  // 成品圖：標題＋最後戰況＋分數
+  function pic() {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#7a2010'); bg.addColorStop(1, '#2a0d0d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#ffd98a'; g.font = '900 84px system-ui,sans-serif'; g.fillText('陣頭護遶境', W / 2, 130);
+    g.fillStyle = '#f0d0b8'; g.font = '700 42px system-ui,sans-serif'; g.fillText($('#endt').textContent, W / 2, 200);
+    const sw = cv.width, sh = cv.height, sc = Math.min(960 / sw, 700 / sh), dw = sw * sc, dh = sh * sc;
+    try { g.drawImage(cv, (W - dw) / 2, 250, dw, dh) } catch (e) { }
+    g.fillStyle = '#ffc83c'; g.font = '900 150px system-ui,sans-serif'; g.fillText($('#big').textContent, W / 2, 1100);
+    g.fillStyle = '#f3dcc8'; g.font = '700 38px system-ui,sans-serif'; g.fillText($('#ends').textContent.slice(0, 26), W / 2, 1180);
+    return c;
+  }
+  const setPic = () => { if (window.PGBoard) PGBoard.pics.parade = pic }; setPic(); addEventListener('load', setPic);
 
   function start(d) {
     daily = !!d; G = PD.newGame(daily ? PD.twDate() : 'free' + Math.random().toString(36).slice(2)); sel = null; paid = true; speed = 1; $('#spd').textContent = '1×';
@@ -42,7 +58,7 @@
     const t = PD.towerAt(G, x, y);
     if (t) { sel = sel === t ? null : t; ui(); return }
     if (G.road.has(x + ',' + y)) { sel = null; ui(); return }
-    if (PD.build(G, pick, x, y)) { sel = null; beep(520, .1); const nt = PD.towerAt(G, x, y), cs = PD.combosOf(G, nt); if (cs.length) toast('組合技！' + cs.map(c => c.n).join('、')); ui() }
+    if (PD.build(G, pick, x, y)) { sel = null; beep(520); const nt = PD.towerAt(G, x, y), cs = PD.combosOf(G, nt); if (cs.length) toast('組合技！' + cs.map(c => c.n).join('、')); ui() }
     else if (G.gold < PD.TOWERS[pick].cost) toast('香油錢不夠');
   });
 
@@ -71,8 +87,8 @@
     if (G && !G.over) {
       acc += dt * speed; let n = 0; const hp = G.lives;
       while (acc >= PD.DT && n++ < 20) { PD.step(G); acc -= PD.DT }
-      if (G.lives < hp) { beep(140, .25); try { navigator.vibrate && navigator.vibrate(40) } catch (e) { } }
-      if (!paid && PD.between(G)) { paid = true; const g = PD.interest(G); toast(`第 ${G.wave} 波擋住！香油錢 +${g}`); ui() }
+      if (G.lives < hp) { beep(140); if (window.PGJuice) PGJuice.shake($('#wrap')) }
+      if (!paid && PD.between(G)) { paid = true; const g = PD.interest(G); toast(`第 ${G.wave} 波擋住！香油錢 +${g}`); if (window.PGJuice) { PGJuice.sfx('coin'); PGJuice.pop($('#hud .g')); PGJuice.float($('#hud .g'), '+' + g) } ui() }
       if (G.over) return end();
       if ((now | 0) % 6 == 0 || n) hud();
     }
@@ -131,6 +147,7 @@
     $('#big').textContent = sc.toLocaleString();
     $('#ends').textContent = `擋到第 ${G.wave} 波・收妖 ${G.kills} 隻・剩 ${G.lives} 盞燈${sc > b ? '・新紀錄！' : ''}`;
     $('#game').hidden = true; $('#end').hidden = false;
+    if (window.PGJuice) { PGJuice.sfx(G.won ? 'win' : 'bad'); PGJuice.pop($('#big')) }
     if (window.PGBoard) try { daily ? PGBoard.submitDaily('parade', PD.validScore(sc) ? sc : null, $('#board')) : PGBoard.submit('parade', PD.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
   }
 })();

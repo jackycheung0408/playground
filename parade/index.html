@@ -23,41 +23,45 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#ffd76a,#e0901a);color:#4a1800;font-weight:900;box-shadow:0 4px 0 #8a4a10}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0c8a8;font-size:14px;text-decoration:none;z-index:2}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0c8a8;font-size:14px;text-decoration:none;z-index:4;min-height:44px;display:flex;align-items:center}
 #title,#end{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 20%,#7a2010,#2a0d0d 70%);z-index:3}
 h1{margin:0;font-size:34px;font-weight:900;letter-spacing:3px;color:#ffd98a}
 #title p,#end p{margin:0;color:#f0d0b8;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#f3dcc8}
+.rule{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#f3dcc8}
 .rule b{color:var(--gold)}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px;max-width:520px;margin:0 auto}
 #hud{display:flex;gap:8px;align-items:center;font-weight:900;font-size:15px}
 #hud span{white-space:nowrap}
 #hud .g{color:var(--gold)}
-#hud .sp{margin-left:auto;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.14);font-size:13px}
-#next{font-size:12px;color:#f0c8a8;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 8px;display:flex;justify-content:space-between;gap:6px}
+#hud .sp{margin-left:auto;padding:4px 10px;min-height:44px;min-width:44px;border-radius:10px;background:rgba(255,255,255,.14);font-size:14px}
+#hud .pgj-mute,#mute2{flex:none;border-radius:10px;border:0;box-shadow:none;background:rgba(255,255,255,.14);color:#fff}
+#mute2{align-self:center}
+#next{font-size:14px;color:#f0c8a8;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 8px;display:flex;justify-content:space-between;gap:6px}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 canvas{display:block;touch-action:none;border-radius:12px}
 #panel{min-height:96px;background:rgba(0,0,0,.3);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
 #build{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tw{background:rgba(255,255,255,.1);border-radius:12px;padding:5px 2px;font-size:12px;font-weight:800;line-height:1.2}
+.tw{background:rgba(255,255,255,.1);border-radius:12px;padding:5px 2px;min-height:44px;font-size:14px;font-weight:800;line-height:1.2}
 .tw .e{font-size:22px;display:block}
 .tw.sel{outline:3px solid var(--gold);background:rgba(255,200,60,.18)}
 .tw:disabled{opacity:.4}
-#info{font-size:12px;color:#f3dcc8;min-height:16px}
+#info{font-size:14px;color:#f3dcc8;min-height:16px}
 #info b{color:var(--gold)}
 #act{display:flex;gap:6px}
-#act button{flex:1;padding:9px;border-radius:12px;background:rgba(255,255,255,.13);font-weight:800;font-size:14px}
+#act button{flex:1;padding:9px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.13);font-weight:800;font-size:14px}
 #go{background:linear-gradient(180deg,#ffd76a,#e0901a)!important;color:#4a1800}
 #go:disabled{opacity:.45}
 #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,0);background:rgba(0,0,0,.75);padding:8px 16px;border-radius:14px;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
 #toast.show{opacity:1}
+#end #again{order:-2}#end #back{order:-1}
+#end{gap:6px}#end h1{font-size:28px}
 #big{font-size:44px;font-weight:900;color:var(--gold)}
-.tbl{width:100%;font-size:12px;border-collapse:collapse}.tbl td{padding:2px 4px;text-align:left}
+.tbl{width:100%;font-size:14px;border-collapse:collapse}.tbl td{padding:2px 4px;text-align:left}
 </style>
 </head>
 <body>
-<a class="home" href="../">‹ 遊戲間</a>
+<a class="home" href="../">← 回 Playground</a>
 <section id="title">
   <h1>陣頭護遶境</h1>
   <p>今天的地圖：<b id="mapn"></b></p>
@@ -90,6 +94,7 @@ canvas{display:block;touch-action:none;border-radius:12px}
   <button class="btn" id="back">回標題</button></div>
 </section>
 <div id="toast"></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>
