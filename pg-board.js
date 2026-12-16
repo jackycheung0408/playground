@@ -315,7 +315,8 @@
 .pgb-next a{border-radius:0;border:2px solid #2a2320;width:52px;height:52px}.pgb-next img{width:48px;height:48px}
 #pgb-ov .pgb-card{border-radius:0;border:2px solid #2a2320;box-shadow:6px 6px 0 #2a2320}
 #pgb-ov h3,.pgb-box .pgb-st b{font-family:"Cubic11","PingFang TC",system-ui,sans-serif;font-weight:400}
-#pgb-ov .pgb-tabs button{border-radius:0}`;
+#pgb-ov .pgb-tabs button{border-radius:0}
+@media (max-height:640px){.pgb-box{margin:6px auto;padding:6px 10px}.pgb-box .pgb-row{margin-top:4px}.pgb-next{gap:6px;margin-top:4px}.pgb-next a{width:42px;height:42px}.pgb-next img{width:38px;height:38px}.pgb-share{margin-top:4px}.pgb-tip{margin-top:2px}.pgb-btn.pgb-hot{min-height:44px;font-size:16px}}`;
     document.head.appendChild(s);
   }
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e };
