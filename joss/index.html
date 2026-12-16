@@ -45,6 +45,7 @@ ol{padding-left:22px;margin:8px 0}
 <canvas id="cv" aria-label="折金紙、往上滑放進金爐"></canvas>
 <div id="hud" hidden><div class="top"><span id="hT"></span><b id="hS"></b><button id="bPause" aria-label="暫停">Ⅱ</button></div></div>
 <div id="dlg" class="ov"><div class="card" id="card" role="dialog"></div></div>
+<script src="../pg-juice.js"></script>
 <script id="core">
 // 規則核心：不碰 DOM。
 // 火勢 F（0～100）會往「目標值＝燒著的張數×PER」靠；一張折好的金紙燒 LIFE 秒。
@@ -84,41 +85,46 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 // 版面：金爐在上半、金紙在下方
 const L=()=>{const s=Math.min(W,H*.62)/400;return{s,fx:W/2,fy:H*.36,sx:W/2,sy:H*.77}};
-function sound(f,d=.08,type='triangle',v=.08){try{au=au||new AudioContext();const o=au.createOscillator(),gn=au.createGain();o.type=type;o.frequency.value=f;
- gn.gain.setValueAtTime(v,au.currentTime);gn.gain.exponentialRampToValueAtTime(.001,au.currentTime+d);o.connect(gn).connect(au.destination);o.start();o.stop(au.currentTime+d)}catch(e){}}
-function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function sound(f,d=.08,type='triangle',v=.08){PGJuice.tone(f,d,type,v)}
+function vib(n){PGJuice.buzz(n)}
+const fold=()=>{sound(520+g.sheet.f*120,.06);vib(8);PGJuice.pop($('hS'))};
 // 操作：往下滑＝折一下；往上滑＝放進金爐
 let p0=null;
 cv.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY,t:performance.now()}});
 cv.addEventListener('pointerup',e=>{if(!p0||!g||g.over||paused)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;p0=null;
- if(dy>30&&Math.abs(dy)>Math.abs(dx)){if(g.fold()){sound(520+g.sheet.f*120,.06);vib(8)}else bump('已經折好了，往上滑放進去')}
+ if(dy>30&&Math.abs(dy)>Math.abs(dx)){if(g.fold())fold();else bump('已經折好了，往上滑放進去')}
  else if(dy<-30&&Math.abs(dy)>Math.abs(dx))doToss();
- else if(Math.hypot(dx,dy)<12){if(g.ready())doToss();else if(g.fold()){sound(520+g.sheet.f*120,.06);vib(8)}}});
+ else if(Math.hypot(dx,dy)<12){if(g.ready())doToss();else if(g.fold())fold()}});
 function bump(t){msgs.push({t,life:1.4,c:'#fff3dc'})}
 function doToss(){const s=g.sheet,e=g.toss();if(!e)return;const l=L();sheetFly={s,t:0};sheetY=60;
- if(e.kind=='good'){sound(330,.15,'sine',.1);msgs.push({t:'+'+e.pts+(g.combo>2?' 連'+g.combo:''),life:1,c:'#ffd34a'})}
+ if(e.kind=='good'){PGJuice.sfx(g.combo>2?'good':'coin');PGJuice.pop($('hS'));PGJuice.float($('hS'),'+'+e.pts+(g.combo>2?' ×'+g.combo:''),'#ffd34a');msgs.push({t:'+'+e.pts+(g.combo>2?' 連'+g.combo:''),life:1,c:'#ffd34a'})}
  else if(e.kind=='meh'){msgs.push({t:g.F<BZ.LO?'火小了，多放幾張':'+'+e.pts,life:1.1,c:'#ffe7b8'})}
- else{sound(140,.25,'sawtooth',.06);vib(30);shake=.3;msgs.push({t:e.kind=='flat'?'沒折好，紙灰飛出來了':'火太旺，紙灰飛出來了',life:1.4,c:'#cfcfcf'});
+ else{PGJuice.sfx('bad');PGJuice.shake($('hS'));shake=.3;msgs.push({t:e.kind=='flat'?'沒折好，紙灰飛出來了':'火太旺，紙灰飛出來了',life:1.4,c:'#cfcfcf'});
   for(let i=0;i<26;i++)parts.push({x:l.fx+(Math.random()-.5)*60*l.s,y:l.fy-40*l.s,vx:(Math.random()-.5)*260,vy:-120-Math.random()*220,life:2+Math.random(),k:'ash',r:3+Math.random()*5})}}
-function start(){g=new Burn((Math.random()*1e9)|0);parts=[];msgs=[];sheetFly=null;paused=false;$('dlg').hidden=true;$('hud').hidden=false;last=performance.now();sound(440,.1)}
-$('bPause').onclick=()=>{if(!g||g.over)return;paused=true;show(`<h2>暫停</h2><p class="sub">火會等你，慢慢來。</p><button class="btn main" id="bGo">繼續</button><button class="btn" id="bQuit">回選單</button>`);
+function start(){g=new Burn((Math.random()*1e9)|0);parts=[];msgs=[];sheetFly=null;paused=false;$('dlg').hidden=true;$('hud').hidden=false;last=performance.now();PGJuice.sfx('tap')}
+$('bPause').onclick=()=>{if(!g||g.over)return;paused=true;show(`<h2>暫停</h2><p class="sub">火會等你，慢慢來。</p><button class="btn main" id="bGo">繼續</button><button class="btn" id="bQuit">回選單</button><div id="mu"></div>`);$('mu').append(PGJuice.muteButton());
  $('bGo').onclick=()=>{paused=false;$('dlg').hidden=true;last=performance.now()};$('bQuit').onclick=menu};
 function show(h){$('card').innerHTML=h;$('dlg').hidden=false}
-function menu(){g=null;$('hud').hidden=true;show(`<a class="back" href="../">‹ Playground</a><h1>燒金紙</h1>
+function menu(){g=null;$('hud').hidden=true;show(`<a class="back" href="../">← 回 Playground</a><span id="mu" style="float:right"></span><h1>燒金紙</h1>
 <p class="sub">初一十五拜拜完，換你顧金爐。</p>
 <ol><li>手指<b>往下滑</b>把金紙折好（刈金、福金折 2 次，壽金折 3 次）</li>
 <li><b>往上滑</b>放進金爐（折好時點一下也可以）</li>
 <li>火勢條在<b>金色區</b>放進去才有分、能連擊</li>
 <li>放太快火太旺、沒折好就丟，紙灰會飛出來；放太慢，火會熄</li></ol>
 <p class="sub">一局 60 秒。最佳：<b>${best()}</b> 分</p>
-<button class="btn main" id="bStart">點火開始</button>`);$('bStart').onclick=start}
+<button class="btn main" id="bStart">點火開始</button>`);$('mu').append(PGJuice.muteButton());$('bStart').onclick=start}
+let endR=null;
+function shPic(){if(!endR)return null;const c=document.createElement('canvas');c.width=540;c.height=540;const x=c.getContext('2d'),r=endR;const bg=x.createLinearGradient(0,0,0,540);bg.addColorStop(0,'#1b0d12');bg.addColorStop(1,'#5a2c18');x.fillStyle=bg;x.fillRect(0,0,540,540);
+ x.fillStyle='#7a2a1a';x.beginPath();x.roundRect(170,330,200,150,12);x.fill();x.fillStyle='#1a0805';x.beginPath();x.roundRect(210,350,120,70,35);x.fill();const f=x.createRadialGradient(270,415,5,270,400,r.out?20:80);f.addColorStop(0,'#fff3b0');f.addColorStop(.4,'#ffb030');f.addColorStop(1,'rgba(220,60,20,0)');x.fillStyle=f;x.fillRect(150,280,240,200);
+ x.textAlign='center';x.fillStyle='#fff3dc';x.font='900 44px sans-serif';x.fillText('燒金紙',270,70);x.fillStyle='#f2c14e';x.font='900 110px sans-serif';x.fillText(r.score,270,190);x.font='900 52px sans-serif';x.fillText('★'.repeat(r.stars)+'☆'.repeat(3-r.stars),270,258);x.fillStyle='#e0bfa0';x.font='700 26px sans-serif';x.fillText('放進 '+r.n+' 張・最長連擊 '+r.best,270,512);return c}
+const setPic=()=>{if(window.PGBoard)PGBoard.pics.joss=shPic};setPic();addEventListener('load',setPic);
 function end(){const r=g.result(),nb=r.score>best();if(nb)localStorage.setItem('joss.best',r.score);$('hud').hidden=true;
  const word=r.out?'火熄了，重新點一次就好':r.stars==3?'燒得又旺又穩，心意滿滿':r.stars==2?'火顧得不錯，心意到了':r.stars==1?'心意到了，下次放穩一點':'金紙燒完了，心意到了';
  show(`<h2>${r.out?'火熄了':'燒完了'}</h2><p class="sub">${word}</p><div class="score">${r.score}<small> 分</small></div>
 <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div>${nb&&r.score>0?'<p><b>新紀錄！</b></p>':''}
 <table class="tbl"><tr><td>放進金爐</td><td>${r.n} 張</td></tr><tr><td>好火時放入</td><td>${r.good} 張</td></tr><tr><td>最長連擊</td><td>${r.best}</td></tr><tr><td>紙灰飛出</td><td>${r.ash} 次</td></tr></table>
 <button class="btn main" id="bAgain">再燒一爐</button><button class="btn" id="bMenu">回選單</button>`);
- $('bAgain').onclick=start;$('bMenu').onclick=menu;window.PGBoard&&PGBoard.submit('joss',r.score,$('bAgain').previousElementSibling)}
+ endR=r;PGJuice.pop(document.querySelector('.score'));PGJuice.sfx(r.stars>=2?'win':r.stars==1?'good':'bad');$('bAgain').onclick=start;$('bMenu').onclick=menu;window.PGBoard&&PGBoard.submit('joss',r.score,$('bAgain').previousElementSibling)}
 // 畫面
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function drawPaper(x,y,s,p,f,a=1,rot=0){const k=f>=p.need?.42:1-f/p.need*.5;const w=110*p.w*s*(f>=p.need?.82:1),h=140*p.h*s*k;
@@ -129,7 +135,7 @@ function drawPaper(x,y,s,p,f,a=1,rot=0){const k=f>=p.need?.42:1-f/p.need*.5;cons
   cx.fillStyle='#fff0c0';cx.font=`900 ${14*s}px "Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.n[0],0,-h*.03)}
  cx.restore()}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;const l=L(),s=l.s;
- if(g&&!paused&&!g.over){g.step(dt);if(g.over){setTimeout(end,g.over=='out'?900:300);if(g.over=='out')sound(110,.5,'sine',.1)}}
+ if(g&&!paused&&!g.over){g.step(dt);if(g.over){setTimeout(end,g.over=='out'?900:300);if(g.over=='out')PGJuice.sfx('bad')}}
  const F=g?g.F:30;
  // 背景：夜晚廟埕
  const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1b0d12');bg.addColorStop(.6,'#3a1c14');bg.addColorStop(1,'#5a2c18');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
