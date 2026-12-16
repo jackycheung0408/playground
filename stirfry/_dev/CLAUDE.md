@@ -16,3 +16,6 @@
 ## 規則
 - localStorage：`sf.set`、`sf.best`、`sf.dbest`。
 - 排行榜：`PGBoard.submit('stirfry', 分數|null, #oSub)`；`pg_games` 上限 30000（SQL 在根目錄 `_dev/supabase/pg_scores.sql`，套用前先問）。
+
+## 手感（2026-12-16）
+- 音效走 `PGJuice.tone`、靜音 `pg.mute`（舊 `sf.set.snd=false` 會轉進去）、震動 `PGJuice.buzz`；上對菜彈跳、被念晃桌＋飄 -$、吃飽飄小費；成品圖 `PGBoard.pics.stirfry`（結算時才設，因 pg-board 是 defer）。結算主按鈕在榜單上面；320×568 驗過（標題、遊戲、點菜面板、結算）。

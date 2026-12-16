@@ -5,11 +5,11 @@ const set = Object.assign({ snd: true, vib: true }, JSON.parse(ls.get('sf.set') 
 let G = null, mode = 'free', last = 0, paused = false, sel = null, cur = null, ticket = [], readT = 0, readMax = 0, seenLog = 0;
 
 // ---- 音效 ----
-let AC = null;
-function beep(f, d = 0.08, type = 'square', v = 0.06) {
-  if (!set.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d) } catch (e) { }
-}
-const buzz = p => { if (set.vib && navigator.vibrate) navigator.vibrate(p) };
+const PJ = window.PGJuice;
+try { if (PJ && localStorage.getItem('pg.mute') == null && set.snd === false) PJ.setMuted(true) } catch (e) { }
+if (PJ) set.snd = !PJ.muted;
+const beep = (f, d = 0.08, type = 'square', v = 0.06) => { if (PJ) PJ.tone(f, d, type, v * 2) };
+const buzz = p => { if (set.vib && PJ) PJ.buzz(p) };
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1500) }
 
 // ---- 標題 ----
@@ -19,7 +19,7 @@ function title() {
   $('#tBest').textContent = (b ? '最佳一晚 $' + b.toLocaleString() : '') + (d && d.k === dayKeyAt(Date.now()) ? '　今日 $' + d.s.toLocaleString() : '');
   $('#tSnd').textContent = set.snd ? '🔊 音效開' : '🔇 音效關'; $('#tVib').textContent = set.vib ? '📳 震動開' : '📴 震動關';
 }
-$('#tSnd').onclick = () => { set.snd = !set.snd; ls.set('sf.set', JSON.stringify(set)); title() };
+$('#tSnd').onclick = () => { set.snd = !set.snd; if (PJ) PJ.setMuted(!set.snd); ls.set('sf.set', JSON.stringify(set)); title() };
 $('#tVib').onclick = () => { set.vib = !set.vib; ls.set('sf.set', JSON.stringify(set)); title() };
 $('#bDaily').onclick = () => start('daily');
 $('#bFree').onclick = () => start('free');
@@ -46,8 +46,8 @@ function tapTable(id) {
   if (sel != null) {
     const d = G.pass.find(x => x.uid === sel); const r = serve(G, sel, id); sel = null;
     const el = $('.tb[data-t="' + id + '"]');
-    if (r === 'wrong') { beep(140, .25, 'sawtooth', .08); buzz([60, 40, 60]); flash(el, 'flash'); toast(id + ' 桌：「我沒點' + DISHES[d.d].n + '啦！」被念 -$' + SCOLD) }
-    else if (r) { beep(880, .07); beep(1320, .1, 'triangle'); flash(el, 'good') }
+    if (r === 'wrong') { beep(140, .25, 'sawtooth', .08); buzz([60, 40, 60]); flash(el, 'flash'); if (PJ) { PJ.shake(el); PJ.float(el, '-$' + SCOLD, '#ff6b6b') } toast(id + ' 桌：「我沒點' + DISHES[d.d].n + '啦！」被念 -$' + SCOLD) }
+    else if (r) { if (PJ) { PJ.sfx('good'); PJ.pop(el); PJ.float(el, '+', '#7dff9f') } flash(el, 'good') }
     return;
   }
   if (T.st === 'call') openOrder(id);
@@ -107,6 +107,7 @@ function loop(now) {
   while (seenLog < G.log.length) {
     const e = G.log[seenLog++];
     if (e.k === 'leave') { toast(e.t + ' 桌：「等那麼久，不吃了！」'); beep(120, .3, 'sawtooth', .08); buzz(200) }
+    if (e.k === 'done' && PJ) { PJ.sfx('coin'); PJ.pop($('#hM')); PJ.float($('#hM'), '+$' + e.tip, '#ffc93c') }
     if (e.k === 'done') toast(e.t + ' 桌吃飽了 小費 $' + e.tip);
   }
   draw();
@@ -136,7 +137,9 @@ function finish() {
   const b = +ls.get('sf.best') || 0; if (s > b) ls.set('sf.best', s);
   if (mode === 'daily') { const d = JSON.parse(ls.get('sf.dbest') || 'null'); if (!d || d.k !== dk || s > d.s) ls.set('sf.dbest', JSON.stringify({ k: dk, s })) }
   const word = G.scold === 0 ? '一次都沒被念，神外場！' : G.scold <= 3 ? '老闆點頭：還可以。' : G.scold <= 8 ? '被念了幾次，明天再加油。' : '老闆娘：你明天不用來了。';
-  $('#overCard').innerHTML = '<h2>打烊了！' + (mode === 'daily' ? '（今日挑戰）' : '') + '</h2><div class="big">$' + s.toLocaleString() + '</div><p style="text-align:center">' + word + '</p><p>上了 ' + G.served + ' 道菜・吃飽 ' + G.happy + ' 桌・被念 ' + G.scold + ' 次（走掉 ' + G.left + ' 桌）</p><div id="oSub"></div><button class="btn main" id="oAgain">再做一晚</button><button class="btn" id="oHome">回標題</button>';
+  $('#overCard').innerHTML = '<h2>打烊了！' + (mode === 'daily' ? '（今日挑戰）' : '') + '</h2><div class="big">$' + s.toLocaleString() + '</div><p style="text-align:center">' + word + '</p><p>上了 ' + G.served + ' 道菜・吃飽 ' + G.happy + ' 桌・被念 ' + G.scold + ' 次（走掉 ' + G.left + ' 桌）</p><button class="btn main" id="oAgain">再做一晚</button><button class="btn" id="oHome">回標題</button><div id="oSub"></div>';
+  if (PJ) PJ.sfx(s > b ? 'win' : 'good');
+  if (window.PGBoard && PGBoard.pics) PGBoard.pics.stirfry = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#2a1410'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 52px sans-serif'; x.fillText('🥘 熱炒店喊菜', 360, 100); x.fillStyle = '#ffc93c'; x.font = '900 150px sans-serif'; x.fillText('$' + s.toLocaleString(), 360, 380); x.fillStyle = '#fff'; x.font = '700 40px sans-serif'; x.fillText('上了 ' + G.served + ' 道菜・吃飽 ' + G.happy + ' 桌', 360, 500); x.fillText('被念 ' + G.scold + ' 次', 360, 570); return c };
   $('#mOver').hidden = false;
   $('#oAgain').onclick = () => start(mode); $('#oHome').onclick = () => { $('#mOver').hidden = true; G = null; title() };
   if (window.PGBoard) try { { if (mode === 'daily') PGBoard.submitDaily('stirfry', s, $('#oSub')); else PGBoard.submit('stirfry', s, $('#oSub')) } } catch (e) { }
