@@ -27,11 +27,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
 #title .sub{color:#f2cde8;font-size:15px;margin:0 0 6px}
 #title .menu{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
 #title .best{color:#ffe9a8;font-size:14px;min-height:20px}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2cde8;font-size:14px;text-decoration:none}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2cde8;font-size:15px;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 8px}
+.mutew{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:5}
+#game .mutew{position:absolute;left:50%;right:auto;transform:translateX(-50%);top:max(2px,env(safe-area-inset-top))}
 #game{position:fixed;inset:0;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;font-weight:900;font-size:22px;pointer-events:none;text-shadow:0 2px 3px #000}
-#hud small{font-size:12px;color:#f2cde8;display:block}
+#hud small{font-size:14px;color:#f2cde8;display:block}
 #hint{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));text-align:center;font-weight:900;pointer-events:none;text-shadow:0 2px 4px #000}
 .modal{position:fixed;inset:0;background:rgba(10,0,12,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .card{background:#fff8ee;color:#3a1a2a;border-radius:22px;padding:18px;width:100%;max-width:400px;max-height:88dvh;overflow:auto;text-align:center}
@@ -40,6 +42,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
 .card p{margin:4px 0;font-size:14px}
 .card .btn{background:#f1e4ea;margin-top:8px}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 </head>
 <body>
@@ -47,6 +50,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
   <a class="home" href="../">← Playground</a>
   <h1>夜市彈珠台</h1>
   <p class="sub">按住拉桿、放開彈珠<br>60 秒無限珠，打進收珠口換獎品</p>
+  <span class="mutew" id="mT"></span>
   <div class="best" id="tBest"></div>
   <div class="menu">
     <button class="btn main" id="bFree">自由玩（上榜）</button>
@@ -56,22 +60,25 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
 </section>
 <section id="game" hidden>
   <canvas id="cv"></canvas>
+  <span class="mutew" id="mG"></span>
   <div id="hud"><div><small>分數</small><span id="hS">0</span></div><div style="text-align:right"><small>剩下</small><span id="hT">60</span></div></div>
   <div id="hint">按住任何地方拉桿，放開發射</div>
 </section>
 <div class="modal" id="over" hidden><div class="card">
   <h2>時間到！</h2><div class="big" id="oS">0</div>
-  <div class="prize" id="oP"></div><p id="oN"></p><p id="oB"></p><div id="oSub"></div>
-  <button class="btn main" id="oAgain">再玩一次</button><button class="btn" id="oHome">回主選單</button>
+  <div class="prize" id="oP"></div><p id="oN"></p><p id="oB"></p>
+  <button class="btn main" id="oAgain">再玩一次</button><div id="oSub"></div><button class="btn" id="oHome">回主選單</button>
 </div></div>
 <script src="core.js"></script>
 <script>
 'use strict';
+const J=window.PGJuice;
+['mT','mG'].forEach(i=>{const b=J.muteButton();document.getElementById(i).append(b);b.addEventListener('pointerdown',e=>e.stopPropagation())});
 const P=PachiCore,$=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d');
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let g=null,mode='free',hold=null,pow=0,fx=[],last=0,sc=1,ox=0,oy=0,ac=null;
 function showBest(){const b=ls.get('pc.best')||0,d=ls.get('pc.dbest');$('#tBest').textContent=(b?'最高 '+b+' 分':'')+(d&&d.d==P.twDate()?'　今日 '+d.s+' 分':'')}
-function beep(f,t=.06,v=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+function beep(f,t=.06,v=.08){J.tone(f,t,'triangle',v*1.5)}
 function resize(){const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;sc=Math.min(w/P.W,(h-70)/P.H);ox=(w-P.W*sc)/2;oy=Math.max(50,(h-P.H*sc)/2+10);cx.setTransform(d*sc,0,0,d*sc,d*ox,d*oy)}
 addEventListener('resize',resize);
 function start(m){mode=m;g=P.newGame(m=='daily'?'pachi-'+P.twDate():'free-'+Date.now());fx=[];$('#title').hidden=true;$('#over').hidden=true;$('#game').hidden=false;resize();last=performance.now();requestAnimationFrame(loop)}
@@ -80,11 +87,11 @@ $('#bBoard').onclick=()=>window.PGBoard&&PGBoard.open('pachi');
 $('#oAgain').onclick=()=>start(mode);$('#oHome').onclick=()=>{$('#over').hidden=true;$('#game').hidden=true;$('#title').hidden=false;showBest()};
 const game=$('#game');
 game.addEventListener('pointerdown',e=>{if(!g||g.over||g.t>=P.TIME)return;hold=performance.now();e.preventDefault()});
-addEventListener('pointerup',()=>{if(hold==null||!g)return;if(P.launch(g,pow)){beep(220+pow*400,.08);navigator.vibrate&&navigator.vibrate(10);$('#hint').textContent=''}hold=null;pow=0});
+addEventListener('pointerup',()=>{if(hold==null||!g)return;if(P.launch(g,pow)){beep(220+pow*400,.08);J.buzz(10);$('#hint').textContent=''}hold=null;pow=0});
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(hold!=null){const t=(now-hold)/1000;pow=Math.min(1,t/1.1)}
  P.step(g,dt);
- for(const e of g.events){if(e.pts){fx.push({x:e.x,y:Math.min(e.y,550),t:0,s:'+'+e.pts,big:e.pts>=100});beep(e.pts>=300?1200:e.pts>=100?900:600,.12,.1);if(e.pts>=300&&navigator.vibrate)navigator.vibrate([30,40,30])}else if(e.back)fx.push({x:336,y:540,t:0,s:'力道不夠',big:0})}
+ for(const e of g.events){if(e.pts){fx.push({x:e.x,y:Math.min(e.y,550),t:0,s:'+'+e.pts,big:e.pts>=100});beep(e.pts>=300?1200:e.pts>=100?900:600,.12,.1);if(e.pts>=300)J.buzz([30,40,30]);const hs=$('#hS');J.pop(hs);if(e.pts>=100)J.float(hs,'+'+e.pts,e.pts>=300?'#ff7ac0':'#ffe14a')}else if(e.back){fx.push({x:336,y:540,t:0,s:'力道不夠',big:0});J.sfx('bad');J.shake(cv)}}
  draw();$('#hS').textContent=g.score;$('#hT').textContent=Math.ceil(P.timeLeft(g));
  if(g.over)return end();requestAnimationFrame(loop)}
 function draw(){const c=cx;c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#2a0f2e';c.fillRect(0,0,cv.width,cv.height);c.restore();
@@ -109,12 +116,21 @@ function draw(){const c=cx;c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#2a
  if(!g.balls.length&&g.t>=P.TIME){}
  // 分數飄字
  fx=fx.filter(f=>(f.t+=1/60)<1);for(const f of fx){c.globalAlpha=1-f.t;c.fillStyle=f.big?'#ffe14a':'#fff';c.font='900 '+(f.big?20:14)+'px system-ui';c.fillText(f.s,f.x,f.y-30*f.t)}c.globalAlpha=1}
-function end(){const s=g.score,pz=P.prize(s);$('#oS').textContent=s+' 分';$('#oP').textContent='🎁 '+pz.name;
+function end(){const s=g.score,pz=P.prize(s);J.sfx('win');$('#oS').textContent=s+' 分';$('#oP').textContent='🎁 '+pz.name;
  $('#oN').textContent=pz.next?'再 '+(pz.next[0]-s)+' 分換「'+pz.next[1]+'」':'全部獎品都拿到了！';
  if(s>(ls.get('pc.best')||0))ls.set('pc.best',s);
  if(mode=='daily'){const d=ls.get('pc.dbest');if(!d||d.d!=P.twDate()||s>d.s)ls.set('pc.dbest',{d:P.twDate(),s})}
  $('#oB').textContent=mode=='daily'?'今日挑戰：每個人同一台釘子配置':'自由玩：上全球主榜';$('#oSub').innerHTML='';
  $('#over').hidden=false;try{window.PGBoard&&(mode=='daily'?PGBoard.submitDaily('pachi',s,$('#oSub')):PGBoard.submit('pachi',s,$('#oSub')))}catch(e){}}
+function pic(){const W=720,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const bg=x.createRadialGradient(W/2,260,40,W/2,260,560);bg.addColorStop(0,'#5a1f5e');bg.addColorStop(1,'#2a0f2e');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.fillStyle='#fff';for(let i=0;i<40;i++){x.beginPath();x.arc((i*97)%W,(i*163)%H,5,0,7);x.fill()}
+ x.textAlign='center';x.fillStyle='#ffe9a8';x.font='900 56px system-ui,sans-serif';x.fillText('★ 夜市彈珠台 ★',W/2,110);
+ x.fillStyle='#ffc93c';x.font='900 190px system-ui,sans-serif';x.fillText(g?g.score:0,W/2,360);
+ x.fillStyle='#fff';x.font='900 52px system-ui,sans-serif';x.fillText('分',W/2,430);
+ x.fillStyle='#ff9ad0';x.font='900 48px system-ui,sans-serif';x.fillText('🎁 '+(g?P.prize(g.score).name:''),W/2,540);
+ x.fillStyle='#f2cde8';x.font='36px system-ui,sans-serif';x.fillText(mode=='daily'?'今日挑戰':'60 秒自由玩',W/2,620);return c}
+window.addEventListener('load',()=>{if(window.PGBoard&&PGBoard.pics)PGBoard.pics.pachi=pic});
 showBest();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
