@@ -20,3 +20,4 @@
 ## 規則
 - localStorage：`sc.save`、`sc.run`、`sc.rbest`、`sc.daily`、`sc.dbest`、`sc.set`、`sc.seen`；暱稱／裝置共用 `pg.nick`／`pg.dev`。
 - 改經濟或計分要一起看 SQL 的 `sc_sane` 與上限 300000，測試會抓。
+- 手感（2026-12-16）：音效／震動走 `pg-juice.js`（舊 `sc.set.snd=false` 啟動時轉成 `pg.mute`；刮擦聲仍是自己的 noise＋濾波，但受 `PGJuice.muted` 管）；收入增加時現金跳動飄字、中獎印章彈跳、槓龜晃動；結算成品圖 `PGBoard.pics.scratch／scratch_d`；按鈕 ≥44px、內文 ≥14px。

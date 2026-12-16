@@ -34,10 +34,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title h1{margin:0;font-size:44px;font-weight:900;text-align:center;letter-spacing:2px;color:var(--gold);text-shadow:0 4px 0 #8a2a3a}
 #title .sub{text-align:center;color:var(--mut);margin:0 0 10px}
 #title .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#title .tiny{text-align:center;font-size:12px;color:var(--mut);margin-top:6px}
-#title .link{font-size:13px;color:var(--mut);text-decoration:underline;padding:6px}
+#title .tiny{text-align:center;font-size:14px;color:var(--mut);margin:2px 0}#title .tiny a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px}#title .btn{min-height:44px}
+#title .link{font-size:14px;color:var(--mut);text-decoration:underline;padding:6px;min-height:44px}
 .tg{display:flex;gap:8px;justify-content:center}
-.tg button{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}
+.tg button{padding:8px 14px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}
 /* 遊戲畫面 */
 #game{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
 #hud{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
@@ -69,15 +69,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #queue{position:absolute;right:10px;bottom:52px;font-size:26px;letter-spacing:-6px;opacity:.75}
 #dock{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 10px max(10px,env(safe-area-inset-bottom));min-height:0}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tabs button{padding:9px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700}
+.tabs button{padding:9px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700}
 .tabs button.on{background:#fff;color:var(--ink)}
 #list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
 .item{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 10px}
 .item .ic{width:46px;height:58px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px}
-.item h4{margin:0;font-size:16px}.item p{margin:0;font-size:12px;color:var(--mut)}
+.item h4{margin:0;font-size:16px}.item p{margin:0;font-size:14px;color:var(--mut)}
 .item .acts{display:flex;flex-direction:column;gap:4px;align-items:stretch}
-.item .acts button{padding:7px 10px;border-radius:10px;background:var(--gold);color:#3a1d00;font-weight:900;font-size:14px;white-space:nowrap}
-.item .acts button.ghost{background:rgba(255,255,255,.12);color:#fff;font-weight:400;font-size:12px;padding:4px 8px}
+.item .acts button{padding:7px 10px;min-height:44px;border-radius:10px;background:var(--gold);color:#3a1d00;font-weight:900;font-size:14px;white-space:nowrap}
+.item .acts button.ghost{background:rgba(255,255,255,.12);color:#fff;font-weight:400;font-size:14px;padding:4px 8px}
 .item.lock{opacity:.5}
 #log{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px;font-size:14px}
 #log div{background:rgba(255,255,255,.07);border-radius:12px;padding:7px 10px;animation:pop .3s}
@@ -90,7 +90,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #scrWho{font-size:40px}
 #scrSay{flex:1;background:#fff;color:var(--ink);border-radius:14px;padding:6px 12px;font-weight:700;font-size:15px}
 #scrSay.win{background:var(--gold)}
-#scrN{font-size:13px;color:var(--mut);white-space:nowrap}
+#scrN{font-size:14px;color:var(--mut);white-space:nowrap}
 #tbar{width:100%;max-width:400px;height:8px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
 #tbar i{display:block;height:100%;width:100%;background:var(--mint);transform-origin:left}
 #tbar.slow i{background:#888}
@@ -100,7 +100,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #stamp{position:absolute;left:50%;top:19%;transform:translate(-50%,-50%) rotate(-12deg) scale(.4);opacity:0;font-size:40px;font-weight:900;color:#e0202f;border:6px solid #e0202f;border-radius:16px;padding:2px 16px;background:rgba(255,255,255,.85);white-space:nowrap;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.6,.5,1),opacity .2s}
 #stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
 #stamp.lose{color:#555;border-color:#555;font-size:32px}
-#scrHint{font-size:13px;color:var(--mut)}
+#scrHint{font-size:14px;color:var(--mut)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 /* 視窗 */
 .modal{position:fixed;inset:0;background:rgba(10,2,16,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card .btn{background:#eee2f2;margin-top:8px}.card .btn.main{background:linear-gradient(180deg,#ffd75a,#ffaa1f)}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .sum div{background:#f3e7f6;border-radius:12px;padding:8px;text-align:center}
-.sum b{display:block;font-size:20px}.sum span{font-size:12px;color:#7a6280}
+.sum b{display:block;font-size:20px}.sum span{font-size:14px;color:#7a6280}
 .big{font-size:34px;font-weight:900;text-align:center;color:#c2185b}
 ol.board{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
 ol.board li{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;padding:7px 6px;border-bottom:1px solid #eadcef}
@@ -192,6 +192,7 @@ ol.board li.nick{display:flex;flex-direction:column;gap:6px}
   <button class="btn main" id="hClose">知道了</button>
 </div></div>
 
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>

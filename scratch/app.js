@@ -6,7 +6,10 @@ const fmt = n => "$" + Math.round(n).toLocaleString();
 const amt = v => v >= 10000 ? (v / 10000) + "萬" : v.toLocaleString();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const today = () => dayKeyAt(Date.now());
-const set = Object.assign({ snd: true, vib: true }, ls.get('sc.set', {}));
+const set = Object.assign({ vib: true }, ls.get('sc.set', {}));
+// 聲音走全站 PGJuice（pg.mute）；舊的 sc.set.snd=false 讀進來轉成 pg.mute
+if (set.snd === false) { try { if (localStorage.getItem('pg.mute') == null) PGJuice.setMuted(true) } catch (e) { } }
+if ('snd' in set) { delete set.snd; ls.set('sc.set', set) }
 let S = null, token = 0;
 
 /* ---------- 聲音、震動 ---------- */
@@ -16,16 +19,12 @@ function ac() {
   if (AC && AC.state === "suspended") AC.resume(); return AC;
 }
 function scrape(speed) {
-  if (!set.snd) return; const a = ac(); if (!a) return; const t = a.currentTime;
+  if (PGJuice.muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
   const s = a.createBufferSource(); s.buffer = NB; const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2000 + Math.min(speed, 3) * 1500 + Math.random() * 700; f.Q.value = 1.1;
   const g = a.createGain(), v = Math.min(.35, .06 + speed * .1); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .075);
   s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random() * .9, .09);
 }
-function tone(fr, d, type = "triangle", v = .14, when = 0) {
-  if (!set.snd) return; const a = ac(); if (!a) return; const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(fr, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
-}
+function tone(fr, d, type = "triangle", v = .14, when = 0) { PGJuice.tone(fr, d, type, v, when) }
 const sfx = {
   sale() { tone(1320, .08, "square", .06); tone(1760, .18, "square", .06, .07) },
   win(big) { const n = big ? [523, 659, 784, 1047, 1319, 1568] : [659, 784, 1047]; n.forEach((f, i) => tone(f, .25, "triangle", .16, i * .08)); if (big) for (let i = 0; i < 8; i++) tone(2000 + i * 150, .1, "square", .04, .5 + i * .06) },
@@ -33,7 +32,7 @@ const sfx = {
   tap() { tone(880, .05, "sine", .08) },
   bye() { tone(300, .2, "sine", .08) },
 };
-const buzz = p => { if (set.vib && navigator.vibrate) try { navigator.vibrate(p) } catch (e) { } };
+const buzz = p => { if (set.vib) PGJuice.buzz(p) };
 
 /* ---------- 碎屑、彩帶 ---------- */
 const fx = $("#fx"), fxc = fx.getContext("2d"); let parts = [], fxOn = false, fxLast = 0;
@@ -134,7 +133,7 @@ function checkDone() {
   const p = s.x.prize, big = p >= s.t.face * 10, rc = tk.getBoundingClientRect();
   setTimeout(() => {
     stamp.textContent = p ? "中 $" + amt(p) + "！" : "槓龜～"; stamp.className = "on" + (p ? "" : " lose");
-    if (p) { sfx.win(big); buzz(big ? [40, 60, 40, 60, 120] : [30, 50, 30]); spawn(rc.left + rc.width / 2, rc.top + rc.height * .45, 0, 0, big ? 160 : 60, true) } else { sfx.lose(); buzz(20) }
+    PGJuice.pop(stamp); if (p) { sfx.win(big); buzz(big ? [40, 60, 40, 60, 120] : [30, 50, 30]); spawn(rc.left + rc.width / 2, rc.top + rc.height * .45, 0, 0, big ? 160 : 60, true) } else { sfx.lose(); buzz(20); PGJuice.shake(tk) }
     s.onDone(s);
   }, 350);
 }
@@ -182,7 +181,9 @@ function scratchSession(cur) {
 
 /* ---------- 店面畫面 ---------- */
 let tab = "stock";
+let lastCash = null;
 function hud() {
+  if (lastCash != null && S.cash > lastCash && !$("#game").hidden) { PGJuice.pop($("#hCash")); PGJuice.float($("#hCash"), "+" + fmt(S.cash - lastCash), "#5fe0b5") } lastCash = S.cash;
   $("#hCash").textContent = fmt(S.cash); $("#hPop").textContent = S.pop;
   $("#hDay").textContent = S.mode !== "free" ? `第 ${Math.min(S.day, DAYS)}/${DAYS} 天` : `第 ${S.day} 天`; $("#hMode").textContent = S.mode === "daily" ? "今日挑戰" : S.mode === "run" ? "自由挑戰" : "經營";
   $("#lvTag").textContent = lvlOf(S) + " 級店"; $("#sign").className = "sign" + (S.up.light ? " neon" + S.up.light : "");
@@ -270,6 +271,7 @@ function showSum(sum) {
     if (daily) { const best = ls.get('sc.dbest', null); if (ok && (!best || best.key !== S.dayKey || score > best.score)) ls.set('sc.dbest', { key: S.dayKey, score }) }
     else if (score > ls.get('sc.rbest', 0)) ls.set('sc.rbest', score);
     c.innerHTML = `<h2>${daily ? "今日挑戰" : "自由挑戰"}完成！</h2><p style="text-align:center">7 天後總資產</p><div class="big">${fmt(score)}</div>${grid}<div id="sRank"></div>${ok ? "" : '<p style="text-align:center;font-size:13px;color:#7a6280">已經過了午夜，這局不計入排行榜。</p>'}<button class="btn main" id="sNext">${daily ? "再挑戰一次" : "再來一局"}</button><button class="btn" id="sMenu">回選單</button>`;
+    RES = { score, daily }; PGJuice.pop(c.querySelector('.big')); PGJuice.sfx(score >= 6000 ? 'win' : 'good');
     // 全站榜（../pg-board.js）：自由挑戰上主榜 scratch，今日挑戰上小榜 scratch_d
     if (!daily) PGBoard.submit('scratch', score, $("#sRank"), extra); else if (ok) PGBoard.submitDaily('scratch', score, $("#sRank"), extra);
     $("#sNext").onclick = () => { m.hidden = true; (daily ? $("#tDaily") : $("#tRun")).onclick() };
@@ -288,10 +290,10 @@ function toTitle() {
   $("#tRun").innerHTML = "▶ 自由挑戰" + (r && !r.done ? `（第 ${r.day}/${DAYS} 天）` : "") + `<small>${rb ? "你的最佳 " + fmt(rb) + " · " : ""}隨機一批客人，7 天賺最多上主榜</small>`;
   const dOk = d && d.dayKey === today(), bOk = best && best.key === today();
   $("#tDaily").innerHTML = "⭐ 今日挑戰" + (dOk && !d.done ? `（第 ${d.day}/${DAYS} 天）` : "") + `<small>${bOk ? "今天最佳 " + fmt(best.score) + " · 可以再挑戰" : "7 天賺最多，全台同一批客人"}</small>`;
-  $("#tSnd").textContent = set.snd ? "🔊 聲音開" : "🔇 聲音關"; $("#tVib").textContent = set.vib ? "📳 震動開" : "📴 震動關";
+  $("#tSnd").textContent = PGJuice.muted ? "🔇 聲音關" : "🔊 聲音開"; $("#tVib").textContent = set.vib ? "📳 震動開" : "📴 震動關";
 }
 function start(st) {
-  S = st; $("#title").hidden = true; $("#game").hidden = false; $("#log").innerHTML = ""; tab = "stock";
+  S = st; lastCash = null; $("#title").hidden = true; $("#game").hidden = false; $("#log").innerHTML = ""; tab = "stock";
   if (S.phase === "open") runDay(); else phaseUI();
   if (!ls.get('sc.seen', false)) { ls.set('sc.seen', true); $("#mHelp").hidden = false }
 }
@@ -302,7 +304,7 @@ $("#tDaily").onclick = () => { ac(); const d = ls.get('sc.daily', null), k = tod
 $("#tBoard").onclick = () => PGBoard.open('scratch');
 $("#tHelp").onclick = () => { $("#mHelp").hidden = false };
 $("#hClose").onclick = () => { $("#mHelp").hidden = true };
-$("#tSnd").onclick = () => { set.snd = !set.snd; ls.set('sc.set', set); toTitle() };
+$("#tSnd").onclick = () => { PGJuice.setMuted(!PGJuice.muted); if (!PGJuice.muted) PGJuice.sfx('tap'); toTitle() };
 $("#tVib").onclick = () => { set.vib = !set.vib; ls.set('sc.set', set); buzz(30); toTitle() };
 $("#bMenu").onclick = () => { save(); toTitle() };
 $("#tabStock").onclick = () => { tab = "stock"; renderPrep() };
@@ -318,3 +320,15 @@ if (!localStorage.getItem('pg.dev') && localStorage.getItem('sc.dev')) localStor
 // 測試用：直接把目前這張刮開
 window.__sc = { get S() { return S }, reveal() { if (!SC || SC.done) return false; SC.got = SC.need.slice(); checkDone(); return true } };
 toTitle();
+
+/* ---------- 成品圖（分享用） ---------- */
+let RES = null;
+function shPic() {
+  if (!RES) return null; const c = document.createElement("canvas"); c.width = 540; c.height = 540; const x = c.getContext("2d");
+  const bg = x.createLinearGradient(0, 0, 0, 540); bg.addColorStop(0, "#2b1238"); bg.addColorStop(1, "#5a2a3a"); x.fillStyle = bg; x.fillRect(0, 0, 540, 540);
+  x.fillStyle = "#ff4f6e"; x.beginPath(); x.roundRect(40, 30, 460, 70, 16); x.fill(); x.fillStyle = "#fff"; x.font = "900 38px sans-serif"; x.textAlign = "center"; x.fillText("刮刮樂老闆" + (RES.daily ? " 今日挑戰" : ""), 270, 79);
+  x.fillStyle = "#c9ced6"; x.beginPath(); x.roundRect(90, 140, 360, 200, 18); x.fill(); x.fillStyle = "#3a1d00"; x.font = "900 74px sans-serif"; x.fillText(fmt(RES.score), 270, 255);
+  x.font = "700 28px sans-serif"; x.fillText("7 天後總資產", 270, 305);
+  x.fillStyle = "#ffc93c"; x.font = "900 34px sans-serif"; x.fillText("🎟 你也來開一間？", 270, 430); return c;
+}
+const setPic = () => { if (window.PGBoard) { PGBoard.pics.scratch = shPic; PGBoard.pics.scratch_d = shPic } }; setPic(); addEventListener("load", setPic);
