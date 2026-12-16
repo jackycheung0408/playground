@@ -238,7 +238,11 @@ input[type=text]{border:2px solid var(--ol);box-shadow:inset 2px 2px 0 #f2c6a8}
 #title .sub{border:2px solid var(--ol);font-weight:400}
 #title canvas{width:150px;height:170px}
 b,strong,h2,h3{font-weight:400}
+#speed button{min-height:44px;min-width:44px}.btn{min-height:44px}
+.mute,.small{font-size:14px}.cal small,.clock .d,.rate{font-size:12px}#nav button{min-height:48px}
+#speed .pgj-mute{min-width:44px;border-radius:9px;border:2px solid #c06a3e;box-shadow:none;background:#fff3e6}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -273,6 +277,7 @@ const B=window.Boba,$=s=>document.querySelector(s),app=$('#app');
 const MS_PER_MIN=110,SAVE='boba.save';
 let S=null,speed=1,panel=null,modalOpen=false,acc=0,last=performance.now(),walkers=[],floats=[],bgCache=null,shakeT=0;
 const settings=Object.assign({sound:true,bgm:true,nightFast:true},JSON.parse(localStorage.getItem('boba.settings')||'{}'));
+settings.sound=!PGJuice.muted;// 靜音全站共用 pg.mute
 const saveSettings=()=>localStorage.setItem('boba.settings',JSON.stringify(settings));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
@@ -300,7 +305,8 @@ function bgmStop(){clearInterval(bgmT);bgmT=null;if(bgmGain){try{bgmGain.disconn
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(S&&$('#title').classList.contains('hidden'))bgmStart()});
 document.addEventListener('pointerdown',()=>{if(S&&$('#title').classList.contains('hidden'))bgmStart()});
 function sfx(k){
-  if(!settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  if(!settings.sound)return;
+  if(k==='bad'||k==='fan')PGJuice.buzz([20,40,20,40,20]);else if(k==='click'||k==='pop')PGJuice.buzz(8);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
   const env=(a,d,v=.12)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
   if(k==='coin'){o.type='square';o.frequency.setValueAtTime(988,t);o.frequency.setValueAtTime(1319,t+.07);env(.005,.22,.05);o.start(t);o.stop(t+.3)}
@@ -656,7 +662,7 @@ function handleEvents(ev){
     else if(e.t==='serve'){const w=walkers.find(x=>x.id===e.id);if(w){w.state='walk';w.dir=w.t<-5?-1:(Math.random()<.5?-1:1);w.drink=true;w.sp=.1;w.emo=e.sat>=9?'🤩':e.sat>=8.5?'❤️':e.sat>=6?'😊':e.sat>=4?'😐':'🤮';w.emoT=e.sat>=9?80:50;if(e.sat>=9)w.wow=80}
       {const lo=Math.min(99,...floats.map(f=>f.y));if(lo<16)floats.forEach(f=>f.y+=16-lo)}floats.push({t:'+'+money(B.recipe(S,e.mid)?S.menu.find(m=>m.id===e.mid).price*e.cups:0).slice(0),x:(Math.random()-.5)*30,y:0,a:1.2,c:'#2a9d5c'});if(floats.length>4)floats.shift();
       if(e.lost)floats.push({t:'找錯錢 -'+e.lost,x:0,y:-14,a:1.4,c:'#e5484d'});
-      if(performance.now()-coinT>350){sfx('coin');coinT=performance.now()}shakeT=performance.now()}
+      if(performance.now()-coinT>350){sfx('coin');coinT=performance.now();PGJuice.pop($('#hCash'))}shakeT=performance.now()}
     else if(e.t==='leave'){const w=walkers.find(x=>x.id===e.id);if(w){w.state='walk';w.dir=-1;w.emo='💢';w.emoT=60;w.sp=.14}}
     else if(e.t==='day'){save()}
   }
@@ -687,6 +693,7 @@ function showModal(html,p){modalQ.push({html,p});if(!modalOpen)nextModal()}
 function nextModal(){
   const m=modalQ.shift();if(!m){modalOpen=false;return}
   modalOpen=true;const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="box"><div class="w98t"><span>🥤 手搖大亨</span>${m.html.includes('data-m="ok"')?'<button class="wb" data-x="1">×</button>':''}</div>${m.html}</div>`;app.appendChild(d);
+  if(m.p&&m.p.t==='end'){PGJuice.sfx(m.p.bankrupt?'bad':'win');PGJuice.shake(d.firstChild)}
   if(m.p&&m.p.t==='month')sfx('fan');if(m.p&&m.p.t==='level')sfx('fan');
   d.addEventListener('click',e=>{if(e.target.closest('[data-x]')){d.querySelector('[data-m="ok"]')?.click();return}const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;
     if(k==='ok'){d.remove();nextModal()}
@@ -979,7 +986,7 @@ function onPanelClick(e){
     case'upgrade':if(!err(B.upgrade(S))){closePanel();bgCache=null;drainPopups()}else re();return;
     case'ad':err(B.runAd(S,v));re();return;
     case'hours':{if(v==='open')S.open=B.clamp(S.open+d,0,S.close-4);else S.close=B.clamp(S.close+d,S.open+4,24);re();return}
-    case'set':settings[v]=!settings[v];saveSettings();if(v==='bgm'||v==='sound'){bgmStop();bgmStart()}re();return;
+    case'set':settings[v]=!settings[v];if(v==='sound')PGJuice.setMuted(!settings.sound);saveSettings();if(v==='bgm'||v==='sound'){bgmStop();bgmStart()}re();return;
     case'board':closePanel();openBoard();return;
     case'help':closePanel();showModal(helpHtml());return;
     case'reset':if(confirm('確定要關掉這家店重新開始？目前的進度會消失。')){closePanel();localStorage.removeItem(SAVE);S=null;titleScreen()}return;
@@ -1088,6 +1095,12 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=`<img src="${iconURL(e.dataset.ic)}" alt="">`);
 resize();titleScreen();requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+{const mb=PGJuice.muteButton();mb.addEventListener('click',()=>{settings.sound=!PGJuice.muted;bgmStop();bgmStart()});$('#speed').appendChild(mb)}
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.boba=()=>{const e=S&&S.ended;if(!e)return null;const c=document.createElement('canvas');c.width=600;c.height=600;const x=c.getContext('2d');
+  x.fillStyle='#ffe6cf';x.fillRect(0,0,600,600);x.strokeStyle='#4a2414';x.lineWidth=8;x.strokeRect(14,14,572,572);x.textAlign='center';x.fillStyle='#5a2e1a';
+  x.font='900 44px sans-serif';x.fillText('🥤 '+(S.name||'手搖大亨'),300,100);x.font='120px sans-serif';x.fillText(e.win?'👑':e.bankrupt?'💸':'🧋',300,250);
+  x.font='900 64px sans-serif';x.fillStyle='#ff7a59';x.fillText(money(e.asset),300,350);x.fillStyle='#5a2e1a';x.font='700 32px sans-serif';
+  x.fillText('總資產',300,400);x.fillText('賣出 '+e.cups.toLocaleString()+' 杯・第 '+e.rank+' 名',300,470);x.fillText(e.days+' 天',300,520);return c};
 </script>
 </body>
 </html>
