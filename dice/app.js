@@ -19,15 +19,15 @@
   let AC = null, lastClk = 0;
   function audio() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() }
   function clk(v) {
-    if (!AC || AC.currentTime - lastClk < .03) return; lastClk = AC.currentTime;
+    if (!AC || (window.PGJuice && PGJuice.muted) || AC.currentTime - lastClk < .03) return; lastClk = AC.currentTime;
     const t = AC.currentTime, len = .05, buf = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
     const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
     s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 2200 + Math.random() * 1800; f.Q.value = 3; g.gain.value = Math.min(.6, v);
     s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
   }
-  function tone(fr, dur = .15, type = 'triangle', vol = .15) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.value = fr; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur) }
-  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (e) { } };
+  const tone = (fr, dur = .15, type = 'triangle', vol = .15) => { if (window.PGJuice) PGJuice.tone(fr, dur, type, vol) };
+  const buzz = ms => { if (window.PGJuice) PGJuice.buzz(ms) };
 
   // ---------- 骰子物理 ----------
   // 每顆：x,y（碗內座標）、vx,vy、z（高度）、vz、a（角度）、va、face（顯示中的點）、fin（最後點數）
@@ -149,7 +149,7 @@
   const today = DC.twDate(), bestKey = 'dice.best';
   function best() { try { const o = JSON.parse(localStorage[bestKey] || '{}'); return o.d === today ? o.s : 0 } catch (e) { return 0 } }
   const nick = $('#nick'); nick.value = localStorage['pg.nick'] || ''; nick.onchange = () => { localStorage['pg.nick'] = nick.value.trim().slice(0, 12) };
-  function show(id) { for (const s of ['#home', '#shop', '#result']) $(s).hidden = s !== id; const g = id === null; cv.hidden = !g; $('#hud').hidden = !g; $('#panel').hidden = !g }
+  function show(id) { for (const s of ['#home', '#shop', '#result']) $(s).hidden = s !== id; const g = id === null; const hm = $('.home'); hm.textContent = g ? '←' : '← 回 Playground'; hm.setAttribute('aria-label', '回 Playground'); cv.hidden = !g; $('#hud').hidden = !g; $('#panel').hidden = !g }
   const setMsg = s => { $('#msg').textContent = s };
   function hud() { $('#hCoins').textContent = `🪙 ${run.coins}`; $('#hStall').textContent = `第 ${Math.min(run.stall + 1, 6)}/6 攤 · ${mode === 'daily' ? '今日' : '自由'}` }
   function start(m) {
@@ -216,7 +216,7 @@
       const msgs = { win: `贏 ${r.delta}！`, lose: `輸 ${-r.delta}…`, tie: '同點，和局', fold: `棄牌，輸 ${-r.delta}` };
       setMsg(msgs[r.res] + (r.res === 'fold' ? (R.npc.e.rank >= DC.NPCS[run.stall - (r.cleared ? 1 : 0)].thr ? '（他是真的大）' : '（他在唬你！）') : ''));
       bubble = r.res === 'win' ? '哎呀～' : r.res === 'lose' || r.res === 'fold' ? '謝謝光臨～' : '再來！';
-      if (r.res === 'win') { tone(990, .15); setTimeout(() => tone(1320, .2), 120); buzz(40) } else if (r.res !== 'tie') tone(220, .3, 'sawtooth', .07);
+      if (r.res === 'win') { if (window.PGJuice) { PGJuice.sfx('coin'); PGJuice.pop($('#hCoins')); PGJuice.float($('#hCoins'), '+' + r.delta) } } else if (r.res !== 'tie') { if (window.PGJuice) { PGJuice.sfx('bad'); PGJuice.shake($('#hCoins')) } }
       setTimeout(() => {
         if (run.over) return finish();
         if (r.cleared) return shopScreen();
@@ -231,7 +231,7 @@
     const paint = () => {
       $('#sCoins').textContent = run.coins;
       $('#shopList').innerHTML = Object.entries(DC.ITEMS).map(([k, it]) => `<button data-k="${k}" ${run.coins - it.price < DC.MIN_BET || run.items[k] >= 3 ? 'disabled' : ''}><b>${it.em}</b><span>${it.name} · ${it.price} 元（有 ${run.items[k]}）<small>${it.desc}</small></span></button>`).join('');
-      $('#shopList').querySelectorAll('button').forEach(b => b.onclick = () => { if (DC.buy(run, b.dataset.k)) { tone(1500, .1, 'sine'); paint() } });
+      $('#shopList').querySelectorAll('button').forEach(b => b.onclick = () => { if (DC.buy(run, b.dataset.k)) { if (window.PGJuice) PGJuice.sfx('coin'); paint() } });
     };
     paint(); $('#nextTip').innerHTML = `下一攤：<b>${N.em} ${N.name}</b>（本錢 ${N.bank}）<br>${N.say}<br><span class="note">提示：${N.tip}</span>`;
   }
@@ -244,7 +244,24 @@
     if (mode === 'daily' && s > best()) localStorage[bestKey] = JSON.stringify({ d: today, s });
     if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('dice', DC.validScore(s) ? s : null, $('#rBoard')) : PGBoard.submit('dice', DC.validScore(s) ? s : null, $('#rBoard')) } catch (e) { }
     paintBest();
+    if (window.PGJuice) { PGJuice.sfx(run.won ? 'win' : 'bad'); PGJuice.pop($('#rScore')) }
+    lastRes = { s, title: $('#rTitle').textContent, sub: $('#rSub').textContent, mode: $('#rMode').textContent, stall: run.stall };
   }
+  let lastRes = null;
+  function pic() {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = lastRes || { s: 0, title: '', sub: '', mode: '', stall: 0 };
+    const bg = g.createRadialGradient(W / 2, 200, 50, W / 2, 500, 1100); bg.addColorStop(0, '#5a3418'); bg.addColorStop(1, '#1c120c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#ffe9b0'; g.font = '900 96px system-ui,sans-serif'; g.fillText('廟口十八仔', W / 2, 150);
+    g.fillStyle = '#f2d3a8'; g.font = '700 44px system-ui,sans-serif'; g.fillText(r.mode, W / 2, 225);
+    g.font = '120px system-ui,sans-serif'; g.fillText('🎲🎲🎲🎲', W / 2, 460);
+    g.font = '90px system-ui,sans-serif'; DC.NPCS.forEach((n, i) => { g.globalAlpha = i <= r.stall ? 1 : .3; g.fillText(n.em, 150 + i * 156, 640) }); g.globalAlpha = 1;
+    g.fillStyle = '#ffcf3f'; g.font = '900 170px system-ui,sans-serif'; g.fillText(r.s.toLocaleString(), W / 2, 920);
+    g.fillStyle = '#ffe9b0'; g.font = '700 48px system-ui,sans-serif'; g.fillText('分', W / 2 + 330, 920); g.fillText(r.title, W / 2, 1020);
+    g.fillStyle = '#f2d3a8'; g.font = '700 38px system-ui,sans-serif'; g.fillText(r.sub, W / 2, 1090);
+    return c;
+  }
+  const setPic = () => { if (window.PGBoard) PGBoard.pics.dice = pic }; setPic(); addEventListener('load', setPic);
+  if (window.PGJuice) { const mb = PGJuice.muteButton(); mb.id = 'mute'; document.body.appendChild(mb) }
   function paintBest() { const b = best(); $('#best').textContent = b ? `今日最佳 ${b} 分` : '今日廟口：每人同一組骰運，比誰剩最多錢' }
   $('#bRank').onclick = () => { if (window.PGBoard) PGBoard.open('dice') };
   $('#bDaily').onclick = () => start('daily'); $('#bFree').onclick = () => start('free');

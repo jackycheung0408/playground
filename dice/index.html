@@ -32,21 +32,22 @@ h1{margin:0;font-weight:900;font-size:36px;letter-spacing:3px;color:#ffe9b0;text
 h2{margin:0;font-size:22px;color:#ffe9b0}
 .sub{color:#f2d3a8;font-size:14px;margin:0}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-#nick{width:100%;padding:11px 14px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:center}
-.note{color:#c9a582;font-size:12px;margin:0}
-.rules{text-align:left;font-size:13px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;color:#f2e2c8}
+#nick{width:100%;min-height:44px;padding:11px 14px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:center}
+.note{color:#c9a582;font-size:14px;margin:0}
+.rules{text-align:left;font-size:14px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;color:#f2e2c8}
 .rules b{color:var(--gold)}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2d3a8;font-size:14px;text-decoration:none;z-index:6}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2d3a8;font-size:14px;text-decoration:none;z-index:6;min-height:44px;min-width:44px;display:flex;align-items:center;padding:0 6px}
+#mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:6px;z-index:7;border-radius:12px;border:0;box-shadow:none;background:rgba(255,255,255,.14);color:#fff}
 #game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
-#hud{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 12px 0 64px;font-size:14px;color:#ffe9b0;pointer-events:none;z-index:2}
+#hud{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 60px 0 56px;align-items:center;min-height:44px;font-size:14px;color:#ffe9b0;pointer-events:none;z-index:2}
 #panel{position:fixed;left:0;right:0;bottom:0;padding:8px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;align-items:center;z-index:2;pointer-events:none}
 #panel>*{pointer-events:auto;width:100%;max-width:400px}
 #msg{text-align:center;font-weight:700;min-height:24px;color:#ffe9b0;pointer-events:none!important;text-shadow:0 2px 4px #000}
 .chips,.acts,.its{display:flex;gap:6px}
-.chips button{flex:1;padding:9px 2px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;font-size:14px}
+.chips button{flex:1;padding:9px 2px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;font-size:14px}
 .chips button.on{background:var(--gold);color:#3a1e00}
 .acts .btn{flex:1}
-.its button{flex:1;padding:7px 2px;border-radius:12px;background:rgba(0,0,0,.35);font-size:12px;border:1px solid rgba(255,255,255,.15)}
+.its button{flex:1;padding:7px 2px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);font-size:14px;border:1px solid rgba(255,255,255,.15)}
 .shop{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
 .shop button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.1)}
 .shop button b{font-size:26px}.shop small{display:block;color:#d9b890}
@@ -57,7 +58,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
 </style>
 </head>
 <body>
-<a class="home" href="../">‹ 首頁</a>
+<a class="home" href="../">← 回 Playground</a>
 
 <section class="pane" id="home">
   <h1>廟口十八仔</h1>
@@ -105,6 +106,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f2
   <div class="box" id="rBoard"></div>
 </section>
 
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>
