@@ -48,7 +48,7 @@ input[type=text]{font:inherit;font-size:16px;background:var(--bg);color:var(--in
 input[type=text]:focus{outline:none;border-color:var(--hot)}
 /* 遊戲 */
 #hud{display:flex;align-items:stretch;gap:6px;padding:6px;flex:none}
-#hud .ib{flex:none;width:40px;background:var(--panel);border:2px solid var(--line);font-size:18px}
+#hud .ib{flex:none;width:44px;min-height:44px;background:var(--panel);border:2px solid var(--line);font-size:18px}
 .pl{flex:1;min-width:0;background:var(--panel);border:2px solid var(--line);padding:3px 6px;display:flex;flex-direction:column;gap:2px;position:relative}
 .pl.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot) inset}
 .pl .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -123,6 +123,7 @@ input[type=text]:focus{outline:none;border-color:var(--hot)}
 <!-- 遊戲 -->
 <section id="game" class="scr" hidden>
  <div id="hud">
+  <span id="muteSlot" style="display:flex"></span>
   <button class="ib" id="btnMenu" aria-label="選單">≡</button>
   <div class="pl" id="pl0"><span class="dot"></span><div class="nm"></div><div class="bl"></div></div>
   <div class="pl" id="pl1"><span class="dot"></span><div class="nm"></div><div class="bl"></div></div>
@@ -176,6 +177,7 @@ input[type=text]:focus{outline:none;border-color:var(--hot)}
 <!-- 規則 -->
 <div class="ov" id="rules" hidden><div class="card"><h2 id="rulesT"></h2><div class="rules"><ul id="rulesL"></ul></div><button class="big" id="rulesOk">知道了</button></div></div>
 
+<script src="../pg-juice.js"></script>
 <script src="engine.js?v=1"></script>
 <script>
 "use strict";
@@ -188,6 +190,7 @@ function devId(){let d=ls.get('pg.dev',null);if(!d||d.length<8){d=(crypto.random
 const myNick=()=>ls.get('pg.nick','')||'';
 const setts=Object.assign({aim:true,snd:true,lv:2,rule:'8'},ls.get('pool.settings',{}));
 const saveSet=()=>ls.set('pool.settings',setts);
+setts.snd=!PGJuice.muted;// 靜音全站共用 pg.mute
 const stats=Object.assign({ai:{},online:{w:0,l:0}},ls.get('pool.stats',{}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms||1800)}
@@ -349,7 +352,7 @@ function hud(){const S=G.S;if(!S)return;
       if(ns.every(n=>S.balls[n].in))h+=`<b style="background:#161616;outline:1px solid #ffcf4a"></b>`}
     el.querySelector('.bl').innerHTML=h;
     const d=el.querySelector('.dot');d.style.display=G.mode==='online'?'block':'none';if(G.mode==='online')d.classList.toggle('off',!(i===NET.seat||NET.peerOn))}
-  const m=$('#msg');m.textContent=S.msg||'';m.classList.toggle('warn',/犯規/.test(S.msg||''));
+  const m=$('#msg');const foul=/犯規/.test(S.msg||'');if(foul&&G.lastMsg!==S.msg){PGJuice.sfx('bad');PGJuice.shake(m)}G.lastMsg=S.msg;m.textContent=S.msg||'';m.classList.toggle('warn',foul);
   const canCtl=myTurnIdle();$('#ctrl').classList.toggle('off',!canCtl)}
 
 // ================= 回合流程 =================
@@ -382,7 +385,7 @@ function doShot(shot,res,after){
   G.anim={ev:res.ev,balls,t0:performance.now()-(G.fast?1e6:0),hi:G.fast?1e9:0};G.remoteAim=null;G.aiAim=null;hud();
   const A=G.anim,fin=()=>{if(G.anim!==A||A.done)return;A.done=true;const ro=A.ev.rots[A.ev.rots.length-1];if(ro)A.balls.forEach((b,bi)=>{G.ori[b.n]=qmul([ro[bi*4],ro[bi*4+1],ro[bi*4+2],ro[bi*4+3]],oriOf(b.n))});for(const b of res.state.balls)if(!b.in&&A.ev.pocketed.some(p=>p.n===b.n))G.ori[b.n]=null;G.anim=null;G.busy=false;after(res)};
   const tick=()=>{if(G.anim!==A)return;const t=(performance.now()-A.t0)/1000;
-    while(A.hi<A.ev.hits.length&&A.ev.hits[A.hi].t<=t){const h=A.ev.hits[A.hi++];snd(h.k,h.s/80)}
+    while(A.hi<A.ev.hits.length&&A.ev.hits[A.hi].t<=t){const h=A.ev.hits[A.hi++];snd(h.k,h.s/80);if(h.k==='p'){PGJuice.buzz(15);PGJuice.pop($('#hud'))}}
     draw();if(t*60>=A.ev.frames.length-1){fin();return}requestAnimationFrame(tick)};
   // 分頁在背景時 requestAnimationFrame 不會跑：時間到就直接收尾
   setTimeout(fin,G.fast?20:A.ev.frames.length/60*1000+400);requestAnimationFrame(tick);return res}
@@ -457,7 +460,7 @@ function showEnd(){const S=G.S;if(!S||S.winner==null)return;
   if(S.mode==='141')$('#endR').textContent+=`（${G.names[0]} ${S.score[0]} : ${S.score[1]} ${G.names[1]}）`;
   $('#endS').textContent=G.mode==='ai'?`${P.MODES[S.mode].name}對${P.LV_NAMES[G.lv]}：${(stats.ai[sk]||{}).w||0} 勝 ${(stats.ai[sk]||{}).l||0} 敗`:G.mode==='online'?`線上戰績：${stats.online.w} 勝 ${stats.online.l} 敗`:'';
   $('#again').textContent=G.mode==='online'?(NET.again[NET.seat]?'等對方按再來一局…':'再來一局'):'再來一局';$('#again').disabled=G.mode==='online'&&NET.again[NET.seat];
-  if(win||G.mode==='local')snd('win');$('#end').hidden=false;window.PGBoard&&PGBoard.submit('pool',G.mode==='ai'&&win&&G.pgPts?G.pgPts:null,$('#endS'))}
+  if(win||G.mode==='local'){snd('win');PGJuice.buzz([20,40,20,40,20])}else PGJuice.sfx('bad');PGJuice.shake($('#endT'));$('#end').hidden=false;window.PGBoard&&PGBoard.submit('pool',G.mode==='ai'&&win&&G.pgPts?G.pgPts:null,$('#endS'))}
 $('#again').onclick=()=>{if(G.mode==='online'){NET.rematch();return}$('#end').hidden=true;G.counted=false;startGame(G.mode,{lv:G.lv,breaker:1-G.breaker,rule:G.S.mode})};
 $('#endQuit').onclick=()=>{$('#end').hidden=true;quit()};
 function quit(){cancelAI();G.anim=null;G.S=null;if(G.mode==='online')NET.leave();G.mode=null;history.replaceState(null,'',location.pathname);show('menu');menu()}
@@ -468,7 +471,7 @@ $('#pzQuit').onclick=()=>{$('#pause').hidden=true;quit()};
 $('#pzResign').onclick=()=>{if(!confirm('確定認輸？'))return;$('#pause').hidden=true;resign()};
 $('#pzRules').onclick=()=>showRules(G.S&&G.S.mode);$('#showRules').onclick=e=>{e.preventDefault();showRules(setts.rule)};
 $('#rulesOk').onclick=()=>{$('#rules').hidden=true};
-for(const [a,b] of [['#optAim','#optAim2'],['#optSnd','#optSnd2']])for(const id of [a,b])$(id).onchange=e=>{const key=id.startsWith('#optAim')?'aim':'snd';setts[key]=e.target.checked;saveSet();$(a).checked=$(b).checked=setts[key];draw()};
+for(const [a,b] of [['#optAim','#optAim2'],['#optSnd','#optSnd2']])for(const id of [a,b])$(id).onchange=e=>{const key=id.startsWith('#optAim')?'aim':'snd';setts[key]=e.target.checked;if(key==='snd')PGJuice.setMuted(!setts.snd);saveSet();$(a).checked=$(b).checked=setts[key];draw()};
 function resign(){const S=G.S;if(!S||S.winner!=null)return;cancelAI();const me=G.mode==='online'?NET.seat:0;const s=P.clone(S);s.winner=1-me;s.reason=`${G.names[me]} 認輸`;s.msg=s.reason;s.ver++;G.S=s;G.anim=null;G.busy=false;if(G.mode==='online'){NET.sendState();NET.save()}turnStart()}
 
 // ---- 主選單 ----
@@ -594,6 +597,11 @@ menu();
   else openLobby(c)}}
 // 測試用（瀏覽器自動測試會用到；G.fast=true 跳過動畫）
 window.PoolApp={G,NET,P,startGame,playerShoot,draw};
+{const mb=PGJuice.muteButton();mb.style.cssText='width:44px;border:2px solid var(--line);background:var(--panel);box-shadow:none';mb.addEventListener('click',()=>{setts.snd=!PGJuice.muted;saveSet();$('#optSnd').checked=$('#optSnd2').checked=setts.snd});$('#muteSlot').append(mb)}
+window.PGBoard&&(PGBoard.pics=PGBoard.pics||{});window.addEventListener('load',()=>{PGBoard.pics.pool=()=>{const S=G.S;if(!S||S.winner==null)return null;const c=document.createElement('canvas');c.width=600;c.height=600;const x=c.getContext('2d');
+  x.fillStyle='#10261c';x.fillRect(0,0,600,600);x.strokeStyle='#8a5a2b';x.lineWidth=18;x.strokeRect(9,9,582,582);x.textAlign='center';x.fillStyle='#ffcf4a';x.font='900 48px sans-serif';x.fillText('🎱 撞球間',300,100);
+  const win=G.mode==='local'||G.ctl[S.winner]==='me';x.font='140px sans-serif';x.fillText(win?'🏆':'🎱',300,270);x.fillStyle='#f3ead2';x.font='900 56px sans-serif';x.fillText(win?'我贏了！':'再接再厲',300,370);
+  x.font='700 30px sans-serif';x.fillText(P.MODES[S.mode].name+(G.mode==='ai'?'・對'+P.LV_NAMES[G.lv]:''),300,430);x.fillStyle='#9fc2ae';x.fillText(($('#endR').textContent||'').slice(0,24),300,490);return c}});
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <script src="../pg-board.js" defer></script>

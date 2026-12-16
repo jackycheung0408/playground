@@ -36,3 +36,6 @@
 ## 其他
 - localStorage：`pool.settings`、`pool.stats`、`pool.room`、共用 `pg.nick`／`pg.dev`。
 - 回覆用繁體中文，簡短。
+
+## 手感優化（2026-12-16）
+- 接 `pg-juice.js`：靜音同步全站 `pg.mute`（遊戲上方多一顆 🔊，選單／暫停的音效勾選同一個設定）；進袋輕震＋上方條彈跳、犯規壞聲＋訊息晃動、結算勝負音震動；`PGBoard.pics.pool` 成品圖。sw `pool-v5`。
