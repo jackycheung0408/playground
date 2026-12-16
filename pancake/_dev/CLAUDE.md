@@ -18,3 +18,4 @@
 
 ## 排行榜（2026-12-14 雙榜）
 自由開攤→主榜 pancake；今日客人→pancake_d。主入口是自由模式，今日題是第二顆按鈕。
+- 2026-12-16 優化：靜音接 pg-juice（舊 pc.settings.snd=false 轉 pg.mute）、完美送出分數彈跳飄字、客人走掉晃動、成品圖 PGBoard.pics.pancake、移除自製分享鈕、結算按鈕移到統計上方免捲動。

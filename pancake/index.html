@@ -39,7 +39,7 @@ h1{font-size:34px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .how{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}.how b{color:var(--accd);white-space:nowrap}
 .big{font-size:60px;font-weight:900;line-height:1.1;color:var(--acc);text-align:center}
 .st{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:8px 0;font-size:13px;color:var(--mut)}.st b{display:block;font-size:22px;color:var(--ink)}
-.home{display:inline-block;margin-top:12px;color:var(--mut);font-size:14px;padding:8px 0}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--mut);font-size:14px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -110,26 +110,29 @@ class Game{
 const RANKS=[[0,"打翻麵糊"],[300,"鐵板學徒"],[800,"巷口老闆"],[1500,"排隊名店"],[2300,"蔥抓餅快手"]];
 const rankOf=s=>RANKS.filter(r=>s>=r[0]).pop()[1];
 </script>
+<script src="../pg-juice.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const set=Object.assign({snd:true,vib:true},ls.get('pc.settings',{})),cv=$('#cv'),g2=cv.getContext('2d'),ov=$('#ov');
+try{if(set.snd===false&&localStorage.getItem('pg.mute')==null)PGJuice.setMuted(true);set.snd=!PGJuice.muted}catch{}
+const snd=()=>!PGJuice.muted;
 let game=new Game(1),mode='daily',day='',paused=true,last=0,clock=0,learn=ls.get('pc.learn',0);
 let W=375,H=812,DPR=1,L={},fx=[],anim=Array.from({length:PANS},()=>({})),seatA=Array.from({length:SEATS},()=>({})),ptrs=new Map(),nag='',nagT=0;
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const buzz=p=>{if(set.vib&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+const buzz=p=>{if(set.vib&&snd()&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 
 /* ── 聲音：每一爐一條滋滋聲，熟度越高越亮越脆，焦了變粗 ── */
 let ac=null,noise=null,siz=[],master=null;
-function wake(){if(!set.snd)return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
+function wake(){if(!snd())return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.55+.45*Math.sin(i/ac.sampleRate*Math.PI*14));
   for(let i=0;i<PANS;i++){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;s.playbackRate.value=.9+i*.07;f.type='bandpass';f.Q.value=.9;g.gain.value=0;s.connect(f);f.connect(g);let o=g;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=i%2?.45:-.45;g.connect(p);o=p}o.connect(master);s.start();siz.push({f,g,pop:0})}}
   if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
-const live=()=>set.snd&&ac&&ac.state==='running';
+const live=()=>snd()&&ac&&ac.state==='running';
 function tone(f,d=.1,v=.15,type='triangle',at=0,f2=0){if(!live())return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d)}
 function hiss(f,d,v,q=1){if(!live())return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(master);s.start(t,Math.random()*1.5);s.stop(t+d)}
 function sizzle(dt){if(!ac)return;for(let i=0;i<PANS;i++){const p=game.pans[i],z=siz[i];if(!z)continue;let f=900,v=0,r=0;
-  if(p&&!paused&&set.snd){const h=p.h[p.down],s=stage(h);f=[900+h*1500,1500+(h-RAW)*3000,4600,2600,1100][s];v=[.035,.05,.085,.12,.16][s];r=[1,3,9,16,24][s]}
+  if(p&&!paused&&snd()){const h=p.h[p.down],s=stage(h);f=[900+h*1500,1500+(h-RAW)*3000,4600,2600,1100][s];v=[.035,.05,.085,.12,.16][s];r=[1,3,9,16,24][s]}
   z.f.frequency.setTargetAtTime(f,ac.currentTime,.12);z.g.gain.setTargetAtTime(v,ac.currentTime,.08);
   if(r&&Math.random()<r*dt)hiss(stage(p.h[p.down])===2?6000+Math.random()*2000:f*1.3,.03,.1,4)}}
 
@@ -248,10 +251,10 @@ function events(){for(const e of game.ev.splice(0)){const c=e.i!=null?L.cells[e.
   if(e.k==='no'){a.sh=1;say(e.why);tone(170,.14,.14,'square');buzz(40)}
   if(e.k==='open'){hiss(700,.7,.4);tone(523,.12,.12);tone(784,.2,.12,'triangle',.1);say('多一爐！')}
   if(e.k==='come')seatA[e.j]={in:0},tone(660,.08,.08,'sine');
-  if(e.k==='leave'){seatA[e.j]={out:1,sad:true,who:e.who};addTxt('走掉了',seatX(e.j),L.top+60,'#ff8a6a',20,1.3);tone(300,.35,.14,'triangle',0,140);buzz([30,40,30])}
+  if(e.k==='leave'){seatA[e.j]={out:1,sad:true,who:e.who};addTxt('走掉了',seatX(e.j),L.top+60,'#ff8a6a',20,1.3);tone(300,.35,.14,'triangle',0,140);buzz([30,40,30]);PGJuice.shake($('#score'))}
   if(e.k==='serve'){const x=seatX(e.j);seatA[e.j]={out:1,who:e.who};fx.push({k:'cake',i:e.i,p:e.p,x:c.x,y:c.y,x2:x,y2:L.top+L.seatH-30,t:0,d:.35});
     addTxt('+'+e.pt,x,L.top+82,'#ffd24d',28,1.3);addTxt(e.perfect?(e.combo>1?'完美 ×'+e.combo:'完美！'):e.gold<2?'差一點金黃':'沒抓鬆',c.x,c.y,e.perfect?'#ffd24d':'#fff',e.perfect?30:20);
-    if(e.perfect){[0,4,7,12].forEach((n,k)=>tone(523*2**((n+Math.min(8,e.combo-1))/12),.18,.13,'triangle',k*.06));bits(x,L.top+80,'#ffd24d',14);buzz([15,30,25])}else{tone(523,.1,.12);tone(659,.14,.12,'triangle',.08);buzz(20)}
+    if(e.perfect){[0,4,7,12].forEach((n,k)=>tone(523*2**((n+Math.min(8,e.combo-1))/12),.18,.13,'triangle',k*.06));bits(x,L.top+80,'#ffd24d',14);buzz([15,30,25]);PGJuice.pop($('#score'));PGJuice.float($('#score'),'+'+(e.pt||''),'#ffd24d')}else{tone(523,.1,.12);tone(659,.14,.12,'triangle',.08);buzz(20)}
     if(learn<3){learn++;ls.set('pc.learn',learn)}}
   if(e.k==='over'){setTimeout(finish,REDUCE?300:900);tone(784,.2,.15);tone(523,.4,.15,'triangle',.2);buzz([60,50,60])}
 }}
@@ -303,12 +306,12 @@ function home(){mode='daily';day=today();reset(dailySeed(day));const d=ls.get('p
 function start(m){mode=m;day=today();reset(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);ov.hidden=true;paused=false}
 function pause(){if(paused||game.over)return;card(`<h2>暫停</h2>${HOW}<button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div><button class="btn" id="s">設定</button>`);
   const back=()=>{paused=true;ov.hidden=true;paused=false};on('#a',back);on('#b',()=>start(mode));on('#c',home);on('#s',()=>settings(()=>{paused=false;pause()}))}
-function settings(back){const t=k=>set[k]?'開':'關';card(`<h2>設定</h2><button class="btn" id="a">聲音：${t('snd')}</button><button class="btn" id="b">震動：${t('vib')}</button><button class="btn" id="t">再看一次教學</button><button class="btn main" id="c">好</button>`);
-  const tog=k=>{set[k]=!set[k];ls.set('pc.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('pc.learn',0);back()});on('#c',back)}
+function settings(back){const t=k=>(k==='snd'?snd():set[k])?'開':'關';card(`<h2>設定</h2><button class="btn" id="a">聲音：${t('snd')}</button><button class="btn" id="b">震動：${t('vib')}</button><button class="btn" id="t">再看一次教學</button><button class="btn main" id="c">好</button>`);
+  const tog=k=>{set[k]=!set[k];if(k==='snd')PGJuice.setMuted(!set.snd);ls.set('pc.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('pc.learn',0);back()});on('#c',back)}
 function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;if(mode==='daily'){const d=ls.get('pc.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('pc.daily',d)}}else{best=s>ls.get('pc.best',0);if(best)ls.set('pc.best',s)}
-  card(`<h2 class="c">${rankOf(s)}</h2><div class="big">${s}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<div class="st"><span><b>${game.served}</b>送出</span><span><b>${game.perfect}</b>完美</span><span><b>${game.bestCombo}</b>最高連擊</span><span><b>${game.lost}</b>走掉</span></div><button class="btn main" id="a">再來一局</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);
-  on('#a',()=>start(mode));on('#c',home);on('#d',share);window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('pancake',s,ov.querySelector('.st')):PGBoard.submit('pancake',s,ov.querySelector('.st')))}
-async function share(){const t=`蔥抓餅快手${mode==='daily'?' '+day:''}\n${game.log.map(l=>l===2?'🟡':l===1?'⚪':l===0?'🟤':'💨').join('')}\n${game.score} 分・${rankOf(game.score)}`,url='https://playgroundtw.com/pancake/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
+  card(`<h2 class="c">${rankOf(s)}</h2><div class="big">${s}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<button class="btn main" id="a">再來一局</button><button class="btn" id="c">回首頁</button><div class="st"><span><b>${game.served}</b>送出</span><span><b>${game.perfect}</b>完美</span><span><b>${game.bestCombo}</b>最高連擊</span><span><b>${game.lost}</b>走掉</span></div>`);
+  on('#a',()=>start(mode));on('#c',home);PGJuice.pop(ov.querySelector('.big'));if(best&&s)PGJuice.sfx('win');window.PGBoard&&(PGBoard.pics.pancake=()=>resultPic(s),mode==='daily'?PGBoard.submitDaily('pancake',s,ov.querySelector('.st')):PGBoard.submit('pancake',s,ov.querySelector('.st')))}
+function resultPic(s){const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.fillStyle='#f3d9a4';x.fillRect(0,0,1080,1080);x.textAlign='center';x.fillStyle='#2d241c';x.font='900 80px system-ui,sans-serif';x.fillText('蔥抓餅快手',540,150);x.fillStyle='#d8493e';x.font='900 240px system-ui,sans-serif';x.fillText(s,540,430);x.fillStyle='#2d241c';x.font='700 56px system-ui,sans-serif';x.fillText(rankOf(s),540,530);x.font='80px system-ui,sans-serif';x.fillText(game.log.map(l=>l===2?'🟡':l===1?'⚪':l===0?'🟤':'💨').slice(-10).join(''),540,680);x.font='700 48px system-ui,sans-serif';x.fillText('送出 '+game.served+'・完美 '+game.perfect+'・連擊 '+game.bestCombo,540,800);return c}
 $('#bPause').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 layout();home();requestAnimationFrame(frame);document.fonts?.ready.then(layout);
