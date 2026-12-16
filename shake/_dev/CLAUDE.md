@@ -21,3 +21,4 @@
 - 力道換算：搖晃 13 m/s²＝1、滑動 900 px/秒＝1。**實機搖晃的手感還沒驗證**，太難或太簡單先調 `motionVec` 的 13。
 - localStorage：`sk.settings`、`sk.daily`、`sk.best`。
 - 回覆用繁體中文，簡短。
+- 2026-12-16 優化：接 pg-juice（音效走 PGJuice.tone、靜音＝全站 pg.mute、震動走 PGJuice.buzz）、杯子結束晃動、結算分數／星星彈跳飄字、PGBoard.pics.shake 成品圖、拿掉自製分享鈕、連結改「← 回 Playground」。
