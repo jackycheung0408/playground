@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .money.shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #hJars{font-size:13px;color:var(--mut);white-space:nowrap}
-.hb{pointer-events:auto;min-width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:15px;padding:0 8px}
+.hb{pointer-events:auto;min-width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:15px;padding:0 8px}
 #dock{position:fixed;left:0;right:0;bottom:0;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(10,8,20,.9) 18%);display:flex;flex-direction:column;gap:6px}
 .strip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding-top:4px}
 .strip::-webkit-scrollbar{display:none}
@@ -137,6 +137,7 @@ h3{margin:16px 0 8px;font-size:16px}
 @keyframes tap{50%{transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){#banner{transition:none}#tut .spot,#tut .finger{animation:none}}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -256,7 +257,7 @@ h3{margin:16px 0 8px;font-size:16px}
 const {COLS,ROWS,SPAWN,UNITS,UNIT_ORDER,VEGS,SKILLS,SKILL_ORDER,LEVELS,Game}=ZB;
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const settings=ls.get('zb.settings',{snd:true});
+const settings=ls.get('zb.settings',{snd:true});settings.snd=!PGJuice.muted;// 靜音全站共用 pg.mute
 let prog=ls.get('zb.prog',{stars:[]});if(!Array.isArray(prog.stars))prog={stars:[]};
 const saveProg=()=>ls.set('zb.prog',prog);
 const cleared=()=>prog.stars.filter(s=>s>0).length;
@@ -303,7 +304,8 @@ function tone(f,d,type='square',v=.08,f2){const a=ac();if(!a)return;const o=a.cr
 function noise(d,v=.15,hp=400){const a=ac();if(!a)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start()}
 let sndGate={};
-function sfx(n){const now=performance.now();if(sndGate[n]&&now-sndGate[n]<70)return;sndGate[n]=now;
+const BZ={jar:25,boom:[20,40,20],lose:[20,40,20,40,20],win:[20,40,20,40,20],veg:8,tap:6};
+function sfx(n){const now=performance.now();if(sndGate[n]&&now-sndGate[n]<70)return;sndGate[n]=now;if(BZ[n])PGJuice.buzz(BZ[n]);if(n==='jar'||n==='boom'){const c=$('#cv');PGJuice.shake(c)}
   switch(n){case'spawn':tone(180,.15,'square',.06,90);break;case'shoot':tone(900,.05,'square',.025,600);break;case'hit':noise(.05,.05,1500);break;
     case'bite':noise(.08,.08,800);break;case'veg':tone(300,.12,'sawtooth',.06,120);noise(.12,.08);break;case'jar':noise(.4,.25,300);tone(220,.3,'triangle',.1,80);break;
     case'boom':noise(.6,.3,80);tone(90,.4,'sawtooth',.12,40);break;case'crow':tone(500,.12,'sawtooth',.06,900);setTimeout(()=>tone(700,.25,'sawtooth',.06,1100),130);break;
@@ -517,12 +519,12 @@ function levelEnd(win){const g=game,i=curLv;$('#hud').hidden=true;$('#dock').hid
     $('#rNext').hidden=false;$('#rNext').textContent=i===LEVELS.length-1?'挑戰無盡模式':'下一關';$('#rNext').onclick=()=>i===LEVELS.length-1?startEndless():openIntro(i+1)}
   else{$('#rTitle').textContent='冥紙燒光了…';$('#rStars').innerHTML='<s>★★★</s>';$('#rSub').textContent='阿嬤繼續種菜。換條路、先打弱的那幾路，或用符咒開路再試一次。';$('#rNext').hidden=true}
   $('#rStats').innerHTML=`<div><b>${g.jar.filter(Boolean).length}/5</b><span>醬菜甕</span></div><div><b>${g.kills}</b><span>咬掉蔬菜</span></div><div><b>${g.money.toLocaleString()}</b><span>剩下冥紙</span></div>`;
-  show('res')}
+  show('res');PGJuice.pop($('#rStars'))}
 $('#rAgain').onclick=()=>pigLv?startPig():startLevel(curLv);$('#rLevels').onclick=openLevels;
 function endlessEnd(){const g=game,s=g.summary();$('#hud').hidden=true;$('#dock').hidden=true;hint('');
   $('#eScore').textContent=s.score.toLocaleString();const best=ls.get('zb.best',null),isNew=!best||s.score>best.score;if(isNew&&s.score>0)ls.set('zb.best',s);$('#eNew').hidden=!(isNew&&s.score>0);
   $('#eStats').innerHTML=`<div><b>${s.rounds}</b><span>攻破菜園</span></div><div><b>${s.jars}</b><span>打破甕</span></div><div><b>${s.kills}</b><span>咬掉蔬菜</span></div>`;
-  show('eres');if(s.score>0){submitScore(s);try{PGBoard.shareRow('zombie',s.score,$('#eBoard'))}catch(e){}}else renderBoard($('#eBoard'))}
+  show('eres');PGJuice.pop($('#eScore'));window._zbEnd=s;if(s.score>0){submitScore(s);try{PGBoard.shareRow('zombie',s.score,$('#eBoard'))}catch(e){}}else renderBoard($('#eBoard'))}
 $('#eAgain').onclick=startEndless;
 for(const b of document.querySelectorAll('[data-back]'))b.onclick=toMenu;
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>show('menu');
@@ -542,7 +544,7 @@ $('#bHelp').onclick=()=>{const u=$('#dexU'),v=$('#dexV'),s=$('#dexS');u.innerHTM
   UNIT_ORDER.forEach(k=>{const r=newsRow(k,UNITS[k].name,UNITS[k].desc+`（第 ${UNITS[k].unlock} 關登場，血 ${UNITS[k].hp}${UNITS[k].armor?'＋鍋 '+UNITS[k].armor:''}）`);const c=document.createElement('span');c.className='c';c.textContent=UNITS[k].cost+' 冥紙';r.querySelector('b').append(c);u.append(r)});
   Object.keys(VEGS).forEach(k=>v.append(newsRow(k,VEGS[k].name,VEGS[k].desc+(VEGS[k].bounty?`（賞金 ${VEGS[k].bounty}）`:''))));
   SKILL_ORDER.forEach(k=>s.append(newsRow(k,SKILLS[k].name,SKILLS[k].desc+`（冷卻 ${SKILLS[k].cd} 秒，第 ${SKILLS[k].unlock} 關解鎖）`)));show('help')};
-$('#bSnd').onclick=()=>{settings.snd=!settings.snd;ls.set('zb.settings',settings);$('#bSnd').textContent='音效 '+(settings.snd?'開':'關');if(settings.snd)sfx('tap')};
+$('#bSnd').onclick=()=>{settings.snd=!settings.snd;PGJuice.setMuted(!settings.snd);ls.set('zb.settings',settings);$('#bSnd').textContent='音效 '+(settings.snd?'開':'關');if(settings.snd)sfx('tap')};
 $('#bSnd').textContent='音效 '+(settings.snd?'開':'關');
 $('#bBoard').onclick=()=>{const b=ls.get('zb.best',null);$('#bMine').innerHTML=b?`<div><b>${(+b.score).toLocaleString()}</b><span>你的最高分</span></div><div><b>${+b.rounds}</b><span>攻破幾座菜園</span></div>`:'<div><b>—</b><span>還沒玩過無盡模式</span></div><div><b>第 15 關</b><span>過了就解鎖</span></div>';show('board');renderBoard($('#bList'))};
 (()=>{const c=$('#titleArt'),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(spr('hop'),2,14,16,16);x.drawImage(spr('slip'),18,10,16,16);x.drawImage(spr('paper'),24,0,14,14);x.drawImage(spr('C'),40,14,16,16);x.drawImage(spr('P'),50,14,14,14)})();
@@ -612,6 +614,10 @@ async function renderBoard(el){el.innerHTML='<li><span class="msg">載入排行�
   el.innerHTML='';const top=(d&&d.top)||[];if(!top.length){const li=document.createElement('li');li.innerHTML='<span class="msg">還沒有人上榜，你可以當第一名。</span>';el.append(li);return}
   top.forEach(r=>el.append(boardRow(r,r.me)));if(d.mine&&d.mine.rk>30)el.append(boardRow(d.mine,true));
   const n=document.createElement('li');n.innerHTML='<span class="msg"></span>';n.querySelector('.msg').textContent=`共 ${d.total} 人挑戰`+(myNick()?` · 你的暱稱：${myNick()}`:'');el.append(n)}
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.zombie=()=>{const s=window._zbEnd;if(!s)return null;const c=document.createElement('canvas');c.width=600;c.height=600;const x=c.getContext('2d');
+  x.fillStyle='#1c2a1c';x.fillRect(0,0,600,600);x.strokeStyle='#f6d24a';x.lineWidth=8;x.strokeRect(14,14,572,572);x.textAlign='center';x.fillStyle='#f6d24a';x.font='900 44px sans-serif';x.fillText('🧟 跳跳殭屍攻菜園',300,100);
+  x.font='120px sans-serif';x.fillText('🏺',300,250);x.fillStyle='#fff';x.font='900 84px sans-serif';x.fillText(s.score.toLocaleString(),300,360);x.font='700 32px sans-serif';
+  x.fillText('無盡模式分數',300,410);x.fillText('攻破 '+s.rounds+' 座菜園・打破 '+s.jars+' 個甕',300,480);x.fillText('咬掉 '+s.kills+' 棵蔬菜',300,525);return c};
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==='https:')addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>

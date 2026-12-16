@@ -21,3 +21,6 @@
 - 無盡分數 `endlessScore`＝100×破甕＋2×蔬菜賞金＋150×rounds×(rounds+1)；**改計分或蔬菜賞金上限（75）要一起改 SQL 的 `zb_sane`**，測試會抓。
 - localStorage：`zb.prog`（各關星數）、`zb.best`、`zb.settings`；暱稱／裝置用全站 `pg.nick`／`pg.dev`。
 - 回覆用繁體中文，簡短。
+
+## 手感優化（2026-12-16）
+- 接 `pg-juice.js`：音效鈕改走全站 `pg.mute`；破甕／爆炸晃動戰場並震動、輸贏連震三下；過關星星與無盡分數彈跳；`PGBoard.pics.zombie` 成品圖（無盡分數、破園、破甕）。HUD 按鈕 44px。sw `zombie-v3`。
