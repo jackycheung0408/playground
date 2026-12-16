@@ -21,16 +21,10 @@
   addEventListener('resize', resize); resize();
 
   // ---------- 聲音 ----------
-  let ac = null;
-  function beep(f, d, type, vol, slide) {
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
-      g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
-    } catch (e) { }
-  }
+  function beep(f, d, type, vol, slide) { PGJuice.tone(f, d, type || 'square', (vol || 0.05) * 2.5, 0, slide) }
+  // 靜音：全站 pg.mute；本款原本沒有靜音設定，舊 key 若有就轉過去
+  try { const o = localStorage.getItem('pk.mute'); if (o === '1' && localStorage.getItem('pg.mute') == null) PGJuice.setMuted(true); localStorage.removeItem('pk.mute') } catch (e) { }
+  $('#mT').append(PGJuice.muteButton());
 
   // ---------- 選單 ----------
   function dayInfo() { const d = ls.get('pk.daily', {}); return d.day === PK.twDate() ? d : { day: PK.twDate(), best: 0, tries: 0 } }
@@ -82,6 +76,7 @@
     $('#od').textContent = d.toLocaleString() + ' m'; $('#op').textContent = txt;
     const bd = $('#board'); bd.textContent = '';
     if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('parkour', PK.validScore(d) ? d : null, bd) : PGBoard.submit('parkour', PK.validScore(d) ? d : null, bd) } catch (e) { }
+    PGJuice.sfx(nb ? 'win' : 'bad'); if (nb) PGJuice.pop($('#od'));
     $('#over').hidden = false; $('#hud').hidden = $('#hint').hidden = $('#pause').hidden = true; $('#home').hidden = false;
   }
 
@@ -103,6 +98,13 @@
     return { j: !s.ground && s.vy < 0 };
   }
 
+  // 成品圖：目前畫面加標題與成績
+  const pic = () => { const w = 720, ch = Math.round(w * cv.height / cv.width), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = ch + 130;
+    g.fillStyle = '#0d1230'; g.fillRect(0, 0, w, c.height); g.drawImage(cv, 0, 130, w, ch);
+    g.textAlign = 'center'; g.fillStyle = '#ff4fa3'; g.font = '900 46px system-ui,sans-serif'; g.fillText('屋頂跑酷', w / 2, 58);
+    g.fillStyle = '#ffd166'; g.font = '900 40px system-ui,sans-serif'; g.fillText($('#od').textContent, w / 2, 112); return c };
+  const setPic = () => { if (window.PGBoard) PGBoard.pics.parkour = pic }; setPic(); addEventListener('load', setPic);
+
   // ---------- 特效 ----------
   function puff(x, y, n, col, sp) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * (sp || 160), vy: -Math.random() * (sp || 160) * 0.7, t: 0, l: 0.35 + Math.random() * 0.3, c: col || '#9aa3d8', r: 2 + Math.random() * 2 }) }
   function onEvents() {
@@ -112,10 +114,10 @@
       else if (e === 'dj') { beep(560, 0.1, 'triangle', 0.05, 900); puff(S.x + 11, S.y, 8, '#fff', 120) }
       else if (e === 'wj') { beep(500, 0.08, 'square', 0.04, 760); puff(S.x + 22, S.y - 20, 6, '#ffd166', 140) }
       else if (e === 'land') puff(S.x + 11, S.y, 5)
-      else if (e === 'coin') beep(1200 + Math.random() * 200, 0.06, 'sine', 0.04, 1800);
-      else if (e.startsWith('pow:')) { beep(660, 0.25, 'triangle', 0.06, 1320); puff(S.x + 11, S.y - 20, 16, '#7ff0ff', 220) }
-      else if (e === 'shieldhit' || e === 'rescue') { beep(200, 0.3, 'sawtooth', 0.06, 900); shake = 10; puff(S.x + 11, S.y - 20, 20, '#4fe3ff', 260) }
-      else if (e === 'die') { beep(300, 0.5, 'sawtooth', 0.07, 60); shake = 14; puff(S.x + 11, S.y - 20, 24, SKINS[save.skin].c, 300); try { navigator.vibrate && navigator.vibrate(120) } catch (er) { } }
+      else if (e === 'coin') { beep(1200 + Math.random() * 200, 0.06, 'sine', 0.04, 1800); PGJuice.pop($('#hc')) }
+      else if (e.startsWith('pow:')) { beep(660, 0.25, 'triangle', 0.06, 1320); PGJuice.buzz(15); puff(S.x + 11, S.y - 20, 16, '#7ff0ff', 220) }
+      else if (e === 'shieldhit' || e === 'rescue') { beep(200, 0.3, 'sawtooth', 0.06, 900); shake = 10; PGJuice.buzz(30); puff(S.x + 11, S.y - 20, 20, '#4fe3ff', 260) }
+      else if (e === 'die') { beep(300, 0.5, 'sawtooth', 0.07, 60); shake = 14; puff(S.x + 11, S.y - 20, 24, SKINS[save.skin].c, 300); PGJuice.buzz(120); PGJuice.shake($('#hm')) }
     }
   }
 

@@ -20,3 +20,5 @@
 - localStorage：`pk.best`、`pk.coins`、`pk.own`、`pk.skin`、`pk.daily`（{day,best,tries}）。
 - pg_games：`('parkour', 10, 200000, false, 10)`（已寫進 `_dev/supabase/pg_scores.sql`，待主 session 套用）。
 - 雙榜（2026-12-14）：「自由跑」隨機地圖上主榜 `parkour`（主按鈕）；「今日地圖」上小榜 `parkour_d`。
+
+- 優化（2026-12-16）：接 `pg-juice.js`（音效／震動／靜音走全站 `pg.mute`，靜音鈕固定在暫停鈕左邊）、金幣／護盾／死亡／結算回饋、`PGBoard.pics.parkour` 成品圖（共用分享鈕）、「← 回 Playground」、按鈕 ≥44px。
