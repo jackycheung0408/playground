@@ -8,3 +8,6 @@
 - 每日：`dailyLevel`／`dailySeed`（台灣日期）；改生成邏輯會換掉當天的地。
 - 本機：`ws.best`、`ws.open`、`ws.daily`、`ws.got`、`ws.mute`。沒有排行榜。
 - 測試 `node wash/_dev/test.mjs`（加參數 `all` 列出每日標準）；圖示 `python3 wash/_dev/tools/make-icons.py`。改快取清單才把 sw.js 版本加 1。
+
+## 手感（2026-12-16）
+音效／震動走 `pg-juice.js`，靜音＝全站 `pg.mute`（舊 `ws.mute` 搬一次）；貓衝刺晃動＋飄字、過關星星彈跳、`PGBoard.pics.wash` 成品圖。結算卡改 flex，排行榜框排最後，小螢幕主按鈕不用捲動。
