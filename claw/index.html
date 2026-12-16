@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none!important}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:fixed;top:0;left:0;right:0;padding:max(8px,env(safe-area-inset-top)) 12px 8px;color:#fff;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:linear-gradient(#1a0d2a 70%,transparent);z-index:2}
+#hud{position:fixed;top:0;left:0;right:0;padding:max(8px,env(safe-area-inset-top)) 12px 8px;color:#fff;display:grid;grid-template-columns:44px 1fr auto 44px;gap:10px;align-items:center;background:linear-gradient(#1a0d2a 70%,transparent);z-index:2}
 #bMenu{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);font-weight:900;font-size:20px}
 #day{font-weight:900;font-size:17px;line-height:1.2}#day small{display:block;font-size:12px;font-weight:700;opacity:.8}
 #money{text-align:right;font-weight:900;font-size:22px;line-height:1.15}#money small{display:block;font-size:12px;font-weight:700;opacity:.85}
@@ -54,6 +54,7 @@ h1{font-size:30px;font-weight:900;margin:0;line-height:1.2}h2{font-size:22px;fon
 input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #0002;margin-top:8px}
 .home{display:inline-block;margin-top:12px;color:var(--mut);font-size:14px;padding:8px 0}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -163,7 +164,7 @@ function clawTry(s,x){const u=uncle(s);if(s.over||s.cash<PRICE||!u.items.length)
 "use strict";
 const $=q=>document.querySelector(q),cv=$('#cv');let g=cv.getContext('2d');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const set=Object.assign({snd:true,seen:false},ls.get('cw.settings',{}));const saveSet=()=>ls.set('cw.settings',set);
+const set=Object.assign({snd:true,seen:false},ls.get('cw.settings',{}));const saveSet=()=>ls.set('cw.settings',set);Object.defineProperty(set,'snd',{get:()=>!PGJuice.muted,set:v=>PGJuice.setMuted(!v),enumerable:false});
 let S=ls.get('cw.save',null);if(!S||S.v!==1)S=null;
 const save=()=>ls.set('cw.save',S);
 const fmt=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -173,8 +174,8 @@ let mode='shop',W=0,H=0,dpr=1,cells=[],now=0,night=null,U=null;
 let ac=null;function wake(){if(!set.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
 function tone(f,t=.1,v=.12,type='sine',f2=f,del=0){if(!ac||!set.snd)return;const o=ac.createOscillator(),gn=ac.createGain(),n=ac.currentTime+del;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);gn.gain.setValueAtTime(v,n);gn.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(gn).connect(ac.destination);o.start(n);o.stop(n+t)}
 let lastCoin=0;const sCoin=()=>{if(now-lastCoin<.09)return;lastCoin=now;tone(1500,.07,.05,'square',2000)};
-const sWin=()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.14,.1,'triangle',f,i*.07))};
-const sDrop=()=>tone(220,.18,.12,'sine',90);const sClick=()=>tone(700,.05,.06,'square',500);
+const sWin=()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.14,.1,'triangle',f,i*.07));if(mode!=='night')PGJuice.buzz([20,40,20,40,20])};
+const sDrop=()=>{tone(220,.18,.12,'sine',90);if(mode!=='night')PGJuice.buzz(15)};const sClick=()=>{tone(700,.05,.06,'square',500);PGJuice.buzz(8)};
 // ---- 版面 ----
 function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);layout()}
 function layout(){if(!S)return;const top=$('#hud').getBoundingClientRect().bottom+4,bot=$('#bar').getBoundingClientRect().top-4,n=S.machines.length,slots=Math.min(MAXM,n+1),rows=Math.ceil(slots/2),pad=10;
@@ -284,7 +285,7 @@ cv.addEventListener('pointermove',e=>{if(mode==='uncle'&&U.ph==='move'){const B=
 const up=()=>{if(mode==='uncle'&&U.ph==='move')uncleRelease()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // ---- 介面 ----
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1800)}
-function big(t){const el=$('#big');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+function big(t){const el=$('#big');el.textContent=t;PGJuice.pop(el);el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 const stars=r=>'★★★★★'.slice(0,Math.round(r/20))+'☆☆☆☆☆'.slice(0,5-Math.round(r/20));
 function hud(){if(!S)return;const inf=dayInfo(S),wx={晴:'☀️',雨:'🌧️',冷:'🥶'}[inf.weather];
  if(mode==='night'){$('#day').innerHTML=`第 ${night.res.day} 天營業中<small>客人 ${night.served} 人 · 今晚 ${fmt(night.earn)}</small>`}
@@ -335,6 +336,9 @@ function menu(){if(mode==='night')return;const o=showOv(`<h1>夾娃娃機台主<
  o.querySelector('#oGo').onclick=hideOv;o.querySelector('#oBoard').onclick=()=>boardOv(menu);o.querySelector('#oHelp').onclick=()=>help(menu);
  o.querySelector('#oSnd').onclick=()=>{set.snd=!set.snd;saveSet();menu()};o.querySelector('#oNew').onclick=()=>{if(confirm('把店收掉重新開始？現在的進度會消失（排行榜成績會留著）。')){newRun();hideOv()}}}
 $('#bMenu').onclick=()=>{sClick();menu()};
+{const mb=PGJuice.muteButton();mb.style.cssText='border:0;border-radius:14px;background:rgba(255,255,255,.16);box-shadow:none;color:#fff';$('#hud').append(mb)}
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.claw=()=>{const c=document.createElement('canvas');c.width=c.height=720;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,720);gr.addColorStop(0,'#ff6fa5');gr.addColorStop(1,'#8f7cff');x.fillStyle=gr;x.fillRect(0,0,720,720);x.textAlign='center';x.fillStyle='#fff';x.font='900 44px system-ui,sans-serif';x.fillText('🧸 夾娃娃機台主',360,100);
+ const ids=['bear','shiba','chick','blind','buds'];ids.forEach((id,i)=>{try{drawToy(x,id,110+i*125,300,48)}catch(e){}});x.fillStyle='#fff';x.font='900 120px system-ui,sans-serif';x.fillText(fmt(S?S.best:0),360,510);x.font='700 36px system-ui,sans-serif';x.fillText('最高總資產・撐了 '+(S?S.day-1:0)+' 天',360,580);return c};
 // ---- 排行榜（Supabase RPC，只比最高總資產）----
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
 const rpc=(fn,body)=>PGBoard.legacy(fn,body);// 全站共用榜 pg_scores（舊的 rpcOld 留著備用）

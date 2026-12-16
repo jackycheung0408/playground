@@ -17,3 +17,4 @@
 - `_dev/supabase/cw_board.sql`（共用專案 `gerqdagicybtyilihvvm`，2026-12-13 已套用）：每台裝置一列只留最高總資產（現金＋庫存成本＋機台×800）；`cw_sane`：資產 ≤ 20000 + 天數×8000（改經濟數值要跑測試確認放得下）。
 - 只走 `cw_submit`／`cw_board`／`cw_report`。暱稱 `pg.nick`、裝置 `pg.dev`（全站共用）。
 - localStorage：`cw.save`、`cw.settings`、`cw.sent`。
+- **手感優化**（2026-12-16）：接 `pg-juice.js`——`set.snd` 改為全站靜音 `PGJuice.muted` 的別名，HUD 加靜音鈕、點擊／出貨／阿伯台震動（營業動畫中不震）、大字提示彈跳、`PGBoard.pics.claw` 成品圖。
