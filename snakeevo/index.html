@@ -23,24 +23,25 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#8ff5b2,#2fae62);color:#062;font-weight:900;box-shadow:0 4px 0 #156a38}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#bcd;font-size:14px;text-decoration:none;z-index:2}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#bcd;font-size:14px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center}
+#mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:56px;z-index:3;border-radius:12px;border:0;box-shadow:none;background:rgba(255,255,255,.12);color:#fff}
 #title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 15%,#23405a,#101826 70%)}
 #title h1{margin:0;font-size:38px;font-weight:900;letter-spacing:3px;color:var(--acc);text-shadow:0 0 14px #2fae62}
 #title p{margin:0;color:#cde}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.3);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#dde8f0}
+.rule{background:rgba(0,0,0,.3);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#dde8f0}
 .rule b{color:#ffd84a}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
-#hud{width:100%;max-width:520px;display:flex;justify-content:space-between;font-weight:900;padding-left:4px}
+#hud{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:900;padding:0 104px 0 4px}
 #hud .f{color:var(--acc)}
 #prog{width:100%;max-width:520px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 #prog i{display:block;height:100%;background:var(--acc);width:0}
-#muts{width:100%;max-width:520px;display:flex;flex-wrap:wrap;gap:4px;min-height:22px;font-size:12px}
+#muts{width:100%;max-width:520px;display:flex;flex-wrap:wrap;gap:4px;min-height:22px;font-size:14px}
 #muts span{padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.12)}
 #wrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #cv{border-radius:10px;background:#0b111c}
-#hint{font-size:12px;color:#89a}
-#pause{position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));font-size:18px;padding:2px 8px}
+#hint{font-size:14px;color:#89a}
+#pause{position:fixed;right:6px;top:max(4px,env(safe-area-inset-top));font-size:18px;min-width:44px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.12);z-index:3}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 14px;border-radius:14px;font-weight:900;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;text-align:center}
 #toast.show{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(5,10,20,.85);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
@@ -48,15 +49,16 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#bc
 .card h2{margin:0 0 6px}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border-radius:14px;background:#26384f;border:2px solid transparent}
 .opt:active{border-color:var(--acc)}
-.opt b{font-size:17px}.opt small{display:block;color:#bcd;font-size:13px;margin-top:2px}
+.opt b{font-size:17px}.opt small{display:block;color:#bcd;font-size:14px;margin-top:2px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .big{font-size:34px;font-weight:900;color:var(--acc)}
 .stat{font-size:14px;color:#bcd;margin:6px 0 12px}
 .card .btn{margin-top:8px}
+#end .card{display:flex;flex-direction:column}#end #again{order:-2}#end #back{order:-1}#end .card>h2,#end .card>.big,#end .card>.stat{order:-3}#end .card .stat{margin:2px 0 6px}
 </style>
 </head>
 <body>
-<a class="home" href="../">← Playground</a>
+<a class="home" href="../">← 回 Playground</a>
 <section id="title">
   <h1>蛇的進化</h1>
   <p>吃什麼顏色，就長成什麼樣子</p>
@@ -87,8 +89,9 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#bc
   <button class="btn main" id="again">再爬一次</button>
   <button class="btn" id="back">回首頁</button>
 </div></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 </body>

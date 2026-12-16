@@ -18,8 +18,9 @@
 
   let tt = 0;
   function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), ms || 900) }
-  function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.06, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
-  function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
+  // 聲音：全站 PGJuice（pg.mute）；原本沒有靜音設定
+  const J = window.PGJuice, sfx = n => { if (J) J.sfx(n) }, fx = (f, el, t, c) => { if (J) J[f](el, t, c) };
+  const vib = () => { };
 
   // 滑動：移動超過 18px 就轉，手指不放可以連續轉
   let sx = 0, sy = 0, on = false;
@@ -56,16 +57,16 @@
   }
   function events() {
     for (const ev of S.log) {
-      if (ev === 'eat') beep(700, .05);
-      else if (ev === 'combo') { beep(1000, .08); toast('同色連擊！') }
-      else if (ev === 'kill') { beep(300, .12); toast('敵蛇陣亡') }
-      else if (ev === 'boss') { beep(200, .3); toast('王蛇倒了！', 1400); vib(80) }
-      else if (ev === 'bite') { beep(500, .08); vib(20) }
-      else if (ev === 'cut') { beep(160, .2); toast('被咬斷了'); vib(60) }
-      else if (ev === 'shield') { beep(250, .15); toast('硬頭擋下！'); vib(60) }
-      else if (ev === 'phase') beep(900, .06);
-      else if (ev === 'exit') { beep(1200, .15); toast('出口開了！') }
-      else if (ev === 'dead') { beep(120, .4); vib(200) }
+      if (ev === 'eat') sfx('tick');
+      else if (ev === 'combo') { sfx('coin'); fx('pop', $('#sc')); toast('同色連擊！') }
+      else if (ev === 'kill') { sfx('good'); fx('pop', $('#sc')); fx('float', $('#sc'), '擊倒'); toast('敵蛇陣亡') }
+      else if (ev === 'boss') { sfx('win'); fx('float', $('#sc'), '王蛇倒了'); toast('王蛇倒了！', 1400) }
+      else if (ev === 'bite') sfx('tap')
+      else if (ev === 'cut') { sfx('bad'); fx('shake', $('#wrap')); toast('被咬斷了') }
+      else if (ev === 'shield') { sfx('put'); toast('硬頭擋下！') }
+      else if (ev === 'phase') sfx('tick');
+      else if (ev === 'exit') { sfx('good'); toast('出口開了！') }
+      else if (ev === 'dead') { sfx('bad'); fx('shake', $('#wrap')) }
     }
     S.log.length = 0; hud();
   }
@@ -79,18 +80,31 @@
     if (!$('#pick').hidden) return;
     $('#pickT').textContent = '第 ' + S.floor + ' 層通過！選一個突變';
     $('#opts').innerHTML = S.choice.map(m => { const M = SE.MUTS[m], l = S.muts[m] || 0; return `<button class="opt" data-m="${m}"><b><span class="dot" style="background:${CC[M.c]}"></span>${M.n}${l ? ' → ' + (l + 1) + ' 級' : ''}</b><small>${M.d[l]}</small></button>` }).join('');
-    $('#pick').hidden = false; beep(880, .2);
+    $('#pick').hidden = false; sfx('win');
   }
   function end() {
     const tot = SE.total(S);
     $('#endF').textContent = '爬到第 ' + S.floor + ' 層'; $('#endS').textContent = S.score + ' 分 · 擊倒 ' + S.kills + ' 條 · 突變 ' + Object.values(S.muts).reduce((a, b) => a + b, 0) + ' 個';
-    $('#board').innerHTML = ''; $('#end').hidden = false;
+    $('#board').innerHTML = ''; $('#end').hidden = false; fx('pop', $('#endF'));
     const k = daily ? 'se.bestDaily.' + SE.twDate() : 'se.best';
     if (tot > +(ls.get(k) || 0)) ls.set(k, tot);
     if (window.PGBoard) try { daily ? PGBoard.submitDaily('snakeevo', SE.validScore(tot) ? tot : null, $('#board')) : PGBoard.submit('snakeevo', SE.validScore(tot) ? tot : null, $('#board')) } catch (e) { }
   }
   function showBest() { const b = +(ls.get('se.best') || 0), d = +(ls.get('se.bestDaily.' + SE.twDate()) || 0); $('#best').textContent = [d && '今日：第 ' + Math.floor(d / 1e5) + ' 層 ' + d % 1e5 + ' 分', b && '自由最佳：第 ' + Math.floor(b / 1e5) + ' 層'].filter(Boolean).join('　') }
   showBest();
+  if (J) { const mb = J.muteButton(); mb.id = 'mute'; document.body.appendChild(mb) }
+  // 成品圖：標題＋最後畫面＋層數分數
+  function pic() {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#23405a'); bg.addColorStop(1, '#101826'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#7cf0a0'; g.font = '900 96px system-ui,sans-serif'; g.fillText('蛇的進化', W / 2, 140);
+    const sw = cv.width, sh = cv.height, sc = Math.min(760 / sw, 760 / sh), dw = sw * sc, dh = sh * sc;
+    try { g.drawImage(cv, (W - dw) / 2, 200, dw, dh) } catch (e) { }
+    g.fillStyle = '#7cf0a0'; g.font = '900 120px system-ui,sans-serif'; g.fillText($('#endF').textContent, W / 2, 1100);
+    g.fillStyle = '#cde'; g.font = '700 40px system-ui,sans-serif'; g.fillText($('#endS').textContent, W / 2, 1180);
+    return c;
+  }
+  const setPic = () => { if (window.PGBoard) PGBoard.pics.snakeevo = pic }; setPic(); addEventListener('load', setPic);
 
   function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); cx.fill() }
   function draw(t) {
