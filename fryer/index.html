@@ -23,28 +23,29 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#ffd76a,#e09a20);color:#4a2200;font-weight:900;box-shadow:0 4px 0 #8a5a10}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0d0a8;font-size:14px;text-decoration:none;z-index:2}
-#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 20%,#6a3810,#2a1608 70%)}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f0d0a8;font-size:15px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 8px}
+.mutew{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:3}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(56px,calc(env(safe-area-inset-top) + 50px)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 20%,#6a3810,#2a1608 70%)}
 #title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffd98a}
 #title p{margin:0;color:#f0d0a8;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#f3dcc0}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#f3dcc0}
 .rule b{color:var(--gold)}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px;max-width:520px;margin:0 auto}
-#hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px}
+#hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;min-height:44px;white-space:nowrap;gap:6px}
 #hud .t{color:var(--gold)}
 #queue{display:flex;gap:6px;align-items:stretch}
 #order{flex:1;background:#fff8e8;color:var(--ink);border-radius:14px;padding:8px 10px;position:relative;overflow:hidden}
-#order .who{font-size:13px;color:#8a6040}
+#order .who{font-size:14px;color:#8a6040}
 #order .its{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.tag{font-size:13px;font-weight:800;padding:2px 8px;border-radius:9px;background:#f3e0c0}
+.tag{font-size:14px;font-weight:800;padding:2px 8px;border-radius:9px;background:#f3e0c0}
 .tag.ok{background:#bfe6a0}
 #order .ss{font-weight:900;color:#c0391b;font-size:14px}
 #pat{position:absolute;left:0;bottom:0;height:5px;background:#3fbf5f;width:100%}
-#wait{width:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;color:#e8c8a0;background:rgba(0,0,0,.2);border-radius:14px}
+#wait{width:58px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;color:#e8c8a0;background:rgba(0,0,0,.2);border-radius:14px}
 #wait b{font-size:22px}
-#pot{flex:1;min-height:150px;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#d89a2a,#9a5a10 60%,#4a2a08);border:6px solid #555;box-shadow:inset 0 0 30px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
-.bk{border:3px dashed rgba(255,255,255,.35);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;font-weight:900;color:rgba(255,255,255,.6);font-size:13px}
+#pot{flex:1;min-height:110px;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#d89a2a,#9a5a10 60%,#4a2a08);border:6px solid #555;box-shadow:inset 0 0 30px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.bk{border:3px dashed rgba(255,255,255,.35);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;font-weight:900;color:rgba(255,255,255,.6);font-size:14px}
 .bk.on{border-style:solid;border-color:#ccc;background:rgba(0,0,0,.12)}
 .food{width:62px;height:44px;border-radius:40% 45% 42% 48%;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#3a2410}
 .bk.on .food{animation:bub .5s infinite alternate}
@@ -52,21 +53,21 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0
 .bar{width:84%;height:9px;border-radius:5px;background:rgba(0,0,0,.45);position:relative;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;background:rgba(255,230,120,.45)}
 .bar u{position:absolute;top:0;bottom:0;left:0;background:#fff;width:0}
-.bk .lb{font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+.bk .lb{font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
 #tray{min-height:62px;background:#d8d8d0;border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;background-image:repeating-linear-gradient(90deg,#c8c8c0 0 3px,#dcdcd4 3px 9px)}
-#tray .empty{color:#666;font-size:13px;width:100%;text-align:center}
-#tray .food{width:52px;height:38px;font-size:11px;position:relative}
+#tray .empty{color:#555;font-size:14px;width:100%;text-align:center}
+#tray .food{width:60px;height:40px;font-size:14px;position:relative}
 #tray .food.oil::after{content:"💧";position:absolute;top:-8px;right:-6px;font-size:12px}
-#tray .food .g{position:absolute;bottom:-9px;font-size:10px;background:#333;color:#fff;border-radius:5px;padding:0 3px}
+#tray .food .g{position:absolute;bottom:-10px;font-size:12px;background:#333;color:#fff;border-radius:5px;padding:0 3px}
 #act{display:flex;gap:6px}
-.sb{flex:1;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:14px}
+.sb{flex:1;min-height:44px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:14px}
 .sb.on{background:#c0391b;box-shadow:0 0 0 2px #ffd0a0 inset}
 #bag{flex:1.3;background:linear-gradient(180deg,#ffd76a,#e09a20);color:#4a2200}
 #bag:disabled{opacity:.4}
 #bins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .bin{background:#fff3dc;color:var(--ink);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:14px;box-shadow:0 3px 0 #a07a50}
 .bin:active{transform:translateY(2px);box-shadow:0 1px 0 #a07a50}
-.bin small{font-weight:600;color:#8a6040;font-size:11px}
+.bin small{font-weight:600;color:#8a6040;font-size:14px}
 .bin .sw{width:26px;height:14px;border-radius:7px;margin-bottom:2px}
 #toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:8px 16px;border-radius:14px;font-weight:900;font-size:17px;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;white-space:nowrap;z-index:5}
 #toast.show{opacity:1}
@@ -80,7 +81,8 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0
 </style>
 </head>
 <body>
-<a class="home" href="../">← Playground</a>
+<a class="home" href="../">← 回 Playground</a>
+<span class="mutew" id="mT"></span>
 <section id="title">
   <h1>鹽酥雞炸鍋</h1>
   <p>90 秒顧攤，看顏色撈起來</p>
@@ -93,7 +95,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0
   </div>
 </section>
 <section id="game" hidden>
-  <div id="hud"><span class="t" id="time">90</span><span id="score">$0</span><span id="combo"></span></div>
+  <div id="hud"><span class="t" id="time">90</span><span id="score">$0</span><span id="combo"></span><span id="mG"></span></div>
   <div id="queue"><div id="order"><div class="who" id="who"></div><div class="its" id="its"></div><div class="ss" id="ss"></div><div id="pat"></div></div><div id="wait"><b id="wn">0</b>排隊</div></div>
   <div id="pot"></div>
   <div id="tray"></div>
@@ -105,10 +107,11 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0
   <h2>收攤！</h2>
   <div class="big" id="endScore"></div>
   <div class="stat" id="endStat"></div>
-  <div id="board"></div>
   <button class="btn main" id="again">再開一次</button>
+  <div id="board"></div>
   <button class="btn" id="back">回首頁</button>
 </div></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

@@ -3,6 +3,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
+  ['mG', 'mT'].forEach(id => { const b = window.PGJuice.muteButton(); document.getElementById(id).append(b) });
   const NB = 4;
   let S = null, last = 0, raf = 0;
 
@@ -21,8 +22,9 @@
 
   let tt = 0;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 1100) }
-  function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.08, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
-  function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
+  const J = window.PGJuice;
+  function beep(f, d) { J.tone(f, d, 'triangle', .12) }
+  function vib(n) { J.buzz(n) }
 
   let lastDaily = false;
   function start(daily) {
@@ -39,7 +41,7 @@
   function drop(f) {
     const i = S.baskets.indexOf(null);
     if (i < 0) { toast('油鍋滿了'); return }
-    S.baskets[i] = { food: f, t: 0 }; beep(180, .15); vib(10);
+    S.baskets[i] = { food: f, t: 0 }; beep(180, .15); vib(10); J.pop(document.querySelector('#pot').children[i]);
   }
   function lift(i) {
     const b = S.baskets[i]; if (!b) return;
@@ -48,6 +50,7 @@
     S.tray.push({ food: b.food, d, drip: FR.DRAIN_SEC });
     if (S.tray.length > 10) S.tray.shift();
     toast(FR.FOOD[b.food].n + '・' + FR.GRADE_N[g]); beep(g === 'gold' ? 880 : 300, .12);
+    if (g === 'gold') J.sfx('coin'); else J.shake($('#tray'));
     drawTray();
   }
   function toggle(k) { S[k] = !S[k]; drawSeason() }
@@ -65,6 +68,7 @@
     let msg = (r.pts >= 0 ? '+$' : '-$') + Math.abs(r.pts);
     if (r.perfect) msg += '　完美！'; else if (!r.seasonOk) msg += '　粉撒錯'; else if (r.oily) msg += '　太油'; else if (r.gold < items.length) msg += '　熟度差一點';
     toast(msg); beep(r.perfect ? 1200 : 600, .2); vib(r.perfect ? [20, 40, 20] : 20);
+    if (r.pts < 0) { J.sfx('bad'); J.shake($('#order')) } else { J.sfx(r.perfect ? 'good' : 'tap'); J.pop($('#score')); J.float($('#score'), (r.pts >= 0 ? '+$' : '-$') + Math.abs(r.pts), r.perfect ? '#ffd84a' : '#fff') }
     next();
   }
   function next() { S.oi++; S.pat = cur().patience; S.salt = S.spicy = false; drawOrder(); drawTray(); drawSeason(); drawHud() }
@@ -77,7 +81,7 @@
     let dripChanged = false;
     S.tray.forEach(t => { if (t.drip > 0) { t.drip -= dt; if (t.drip <= 0) dripChanged = true } });
     if (dripChanged) drawTray();
-    if (S.pat <= 0) { S.gone++; S.combo = 0; S.score = Math.max(0, S.score - 80); toast(cur().who + ' 等不及走了 -$80'); vib(80); next() }
+    if (S.pat <= 0) { S.gone++; S.combo = 0; S.score = Math.max(0, S.score - 80); toast(cur().who + ' 等不及走了 -$80'); vib(80); J.sfx('bad'); J.shake($('#queue')); next() }
     drawPot(); drawHud();
     $('#pat').style.width = Math.max(0, S.pat / cur().patience * 100) + '%';
     $('#pat').style.background = S.pat / cur().patience < .3 ? '#e04030' : '#3fbf5f';
@@ -126,7 +130,7 @@
 
   function end() {
     cancelAnimationFrame(raf);
-    const sc = S.score;
+    const sc = S.score; J.sfx('win'); lastRes = { sc, served: S.served, gold: S.gold, daily: S.daily };
     $('#endScore').textContent = '$' + sc;
     $('#endStat').textContent = `出了 ${S.served} 袋・金黃 ${S.gold} 塊・焦掉 ${S.burnt} 塊・跑掉 ${S.gone} 位`;
     const key = 'fr.best', b = JSON.parse(ls.get(key) || '{}');
@@ -137,6 +141,17 @@
     window.__fr = { score: sc, served: S.served };
     S = null;
   }
+  let lastRes = null;
+  function pic() {
+    const R = lastRes || { sc: 0, served: 0, gold: 0, daily: false }, c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d');
+    const g = x.createRadialGradient(360, 260, 40, 360, 260, 560); g.addColorStop(0, '#6a3810'); g.addColorStop(1, '#2a1608'); x.fillStyle = g; x.fillRect(0, 0, 720, 720);
+    x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '900 60px system-ui,sans-serif'; x.fillText('鹽酥雞炸鍋', 360, 110);
+    x.fillStyle = '#ffc23c'; x.font = '900 190px system-ui,sans-serif'; x.fillText('$' + R.sc, 360, 340);
+    x.fillStyle = '#fff'; x.font = '700 44px system-ui,sans-serif'; x.fillText('出了 ' + R.served + ' 袋・金黃 ' + R.gold + ' 塊', 360, 430);
+    const cols = ['#e8c060', '#d89a2a', '#b8741a', '#e8d090']; cols.forEach((cl, i) => { x.fillStyle = cl; x.beginPath(); x.ellipse(180 + i * 120, 540, 46, 32, i * .3, 0, 7); x.fill() });
+    x.fillStyle = '#f0d0a8'; x.font = '36px system-ui,sans-serif'; x.fillText(R.daily ? '今日客人' : '90 秒營業額', 360, 650); return c
+  }
+  window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.fryer = pic });
   function showBest() {
     let b = {}; try { b = JSON.parse(ls.get('fr.best') || '{}') } catch (e) { }
     $('#best').textContent = b.day === FR.twDate() ? '今日最佳 $' + b.s : '';
