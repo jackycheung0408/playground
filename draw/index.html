@@ -32,6 +32,9 @@ input{font:inherit;font-size:16px}
 .ghost{min-height:44px;border-radius:14px;background:var(--chip);font-weight:700;padding:0 14px}
 .card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .mut{color:var(--mut);font-size:14px}
+#mT{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:30}
+#game:not([hidden])~#mT{display:none}
+.pgj-mute{background:rgba(255,255,255,.14)!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
 /* ---- 首頁 ---- */
 #home{overflow:auto;align-items:center}
 #home .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;margin:auto 0}
@@ -42,7 +45,7 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
 .row{display:flex;gap:10px;align-items:stretch}
 #codeIn{width:0;flex:1;text-transform:uppercase;letter-spacing:6px;font-weight:900;text-align:center;font-size:22px}
 .rules{color:#cfdcf2;font-size:14px;margin:0;padding-left:20px}
-.back{color:#cfdcf2;text-align:center;font-size:14px}.back a{color:#fff}
+.back{color:#cfdcf2;text-align:center;font-size:14px;margin:0}.back a{color:#fff;display:inline-block;min-height:44px;line-height:44px;padding:0 12px}
 /* ---- 房間 ---- */
 #room{overflow:auto;align-items:center}
 #room .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
@@ -56,17 +59,17 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
 .seg button:disabled{opacity:.6}
 /* ---- 遊戲 ---- */
 #game{padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));gap:6px}
-#top{display:grid;grid-template-columns:44px 1fr 56px;align-items:center;gap:6px;color:#fff;flex:none}
+#top{display:grid;grid-template-columns:44px 44px 1fr 56px;align-items:center;gap:6px;color:#fff;flex:none}
 #top .x{min-height:44px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:900;font-size:18px}
 #word{text-align:center;font-weight:900;font-size:22px;letter-spacing:1px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#word small{display:block;font-size:12px;font-weight:700;color:#cfdcf2;letter-spacing:0}
+#word small{display:block;font-size:14px;font-weight:700;color:#cfdcf2;letter-spacing:0}
 #clock{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:conic-gradient(var(--gold) calc(var(--p,1)*360deg),rgba(255,255,255,.18) 0);position:relative}
 #clock::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
 #clock span{position:relative}
 #clock.hurry{animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.1)}}
 #strip{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none;padding-bottom:2px}
 #strip::-webkit-scrollbar{display:none}
-.pc{flex:none;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;line-height:1.3;text-align:center;min-width:64px;max-width:110px}
+.pc{flex:none;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:3px 9px;font-size:14px;font-weight:700;line-height:1.3;text-align:center;min-width:64px;max-width:110px}
 .pc b{display:block;font-size:15px}.pc span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pc.dr{background:var(--gold);color:var(--ink)}.pc.ok{background:var(--ok)}.pc.off{opacity:.4}.pc.me span{text-decoration:underline}
 #stage{flex:none;align-self:center;position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
@@ -75,7 +78,7 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
 #ov h2{margin:0 0 8px;font-size:22px}
 #ov .ch{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
 #ov .ch button{min-height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:900;font-size:20px}
-#ov .ch button small{display:block;font-size:12px;font-weight:700;opacity:.7;margin-top:-4px}
+#ov .ch button small{display:block;font-size:14px;font-weight:700;opacity:.7;margin-top:-4px}
 #ov .ans{font-size:30px;font-weight:900;color:var(--accd);margin:2px 0 6px}
 #ov ol{margin:6px 0 0;padding:0;list-style:none;font-weight:700;font-size:15px}
 #ov ol li{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
@@ -151,7 +154,7 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
 
 <!-- 遊戲 -->
 <section id="game" class="scr" hidden>
- <div id="top"><button class="x" id="quitBtn" aria-label="離開">✕</button><div id="word"></div><div id="clock"><span id="clockN"></span></div></div>
+ <div id="top"><button class="x" id="quitBtn" aria-label="離開">✕</button><span id="mG"></span><div id="word"></div><div id="clock"><span id="clockN"></span></div></div>
  <div id="strip"></div>
  <div id="stage"><canvas id="cv" width="300" height="300"></canvas><div id="ov" hidden></div></div>
  <div id="tools" hidden></div>
@@ -159,9 +162,11 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
  <form id="say" autocomplete="off"><input id="sayIn" maxlength="20" placeholder="猜猜看…" enterkeyhint="send"><button id="sayBtn">送出</button></form>
 </section>
 
+<span id="mT"></span>
 <div id="banner" hidden></div>
 <div id="toast" hidden></div>
 
+<script src="../pg-juice.js"></script>
 <script src="words.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -180,8 +185,10 @@ function setVh(){const h=window.visualViewport?visualViewport.height:innerHeight
 (window.visualViewport||window).addEventListener('resize',setVh);addEventListener('resize',setVh);setVh();
 
 // ---- 聲音 ----
-let AC=null;function beep(f,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=v||.08;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-const sHit=()=>{beep(880,.12);setTimeout(()=>beep(1320,.18),110)};
+// 靜音走全站 pg.mute（本款原本沒有靜音設定）
+function beep(f,d,v){PGJuice.tone(f,d,'triangle',(v||.08)*1.6)}
+const sHit=()=>PGJuice.sfx('good');
+$('#mT').append(PGJuice.muteButton());$('#mG').append(PGJuice.muteButton());
 
 // ================= 狀態 =================
 let S=null;                 // 房間狀態（房主算、大家同步）
@@ -292,11 +299,11 @@ function onState(prev,cur){
   for(const p of prev.players)if(!cur.players.some(q=>q.id===p.id))addChat('sys',p.nick+' 離開了');
   if(prev.host!==cur.host&&cur.players.some(p=>p.id===cur.host))addChat('sys',cur.host===NET.me?'你現在是房主（房主離開或斷線）':`${nick(cur.host)} 接手當房主`);
   if(prev.phase==='choose'&&cur.turnId!==prev.turnId&&cur.game===prev.game&&prev.drawer)addChat('sys',`${nick(prev.drawer)} 不在線上，跳過`);
-  if(cur.phase==='choose'&&(prev.turnId!==cur.turnId||prev.phase!=='choose')){addChat('sys',`輪到 ${nick(cur.drawer)} 畫`);if(cur.drawer===NET.me){beep(660,.15);navigator.vibrate&&navigator.vibrate(60)}}
+  if(cur.phase==='choose'&&(prev.turnId!==cur.turnId||prev.phase!=='choose')){addChat('sys',`輪到 ${nick(cur.drawer)} 畫`);if(cur.drawer===NET.me){beep(660,.15);PGJuice.buzz(60)}}
   if(prev.turnId===cur.turnId)for(const id of Object.keys(cur.guessed))if(prev.guessed[id]==null){
-    addChat('hit',(id===NET.me?'你':nick(id))+` 猜中了！+${cur.guessed[id]}`);if(id===NET.me||cur.drawer===NET.me){sHit();navigator.vibrate&&navigator.vibrate(40)}else beep(990,.08,.05)}
+    addChat('hit',(id===NET.me?'你':nick(id))+` 猜中了！+${cur.guessed[id]}`);if(id===NET.me||cur.drawer===NET.me){sHit();PGJuice.pop($('#clock'))}else beep(990,.08,.05)}
   if(cur.phase==='reveal'&&prev.phase!=='reveal'){const w=D.dec(cur.word);addChat('sys',`答案是「${w?w.w:'?'}」（${cur.msg}）`)}
-  if(cur.phase==='end'&&prev.phase!=='end'){beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)}
+  if(cur.phase==='end'&&prev.phase!=='end')PGJuice.sfx('win')
 }
 
 // ---- 猜題 ----
@@ -311,7 +318,7 @@ $('#say').onsubmit=e=>{e.preventDefault();const t=$('#sayIn').value.trim().slice
   if(isDrawer()||S.phase!=='draw'||S.guessed[NET.me]!=null){$('#sayIn').value='';return}
   $('#sayIn').value='';const w=D.dec(S.word);const r=w?D.judge(w,t):'miss';
   NET.send({k:'guess',t});onGuess(NET.me,t);
-  if(r==='close')addChat('close',`「${t}」差一點！`);};
+  if(r==='close'){addChat('close',`「${t}」差一點！`);PGJuice.shake($('#sayIn'))}};
 function addChat(type,text,nick){chatLog.push({type,text,nick});if(chatLog.length>80)chatLog.shift();renderChat()}
 function renderChat(){const c=$('#chat');c.textContent='';for(const m of chatLog){const p=document.createElement('p');p.className=m.type;
   if(m.nick){const b=document.createElement('b');b.textContent=m.nick+'：';p.append(b)}p.append(document.createTextNode(m.text));c.append(p)}c.scrollTop=c.scrollHeight}
@@ -473,6 +480,5 @@ addEventListener('online',()=>{if(NET.ch)NET.hello()});
 window.DrawApp={NET,D,get S(){return S},get strokes(){return strokes},addChat};
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-<script src="../pg-juice.js" defer></script>
 </body>
 </html>
