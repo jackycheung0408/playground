@@ -56,8 +56,9 @@ h1{font-size:54px;font-weight:900;line-height:1.1;margin:0;color:var(--r);-webki
 .in p{margin:0;font-weight:700}.in .btn{margin-top:0}.em{font-size:78px;line-height:1.2}
 .sc{font-size:72px;font-weight:900;line-height:1;color:var(--r)}.sc small{font-size:22px;color:var(--ink)}.sq{font-size:32px;letter-spacing:4px}
 .ls{background:var(--pa);border-radius:4px;padding:10px 14px;text-align:left;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.15)}.ls div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:4px 0}.ls div+div{border-top:2px dashed #d8d0b4}.ls div>:nth-child(2n){text-align:right}.ls small{color:#6b6148;font-weight:700}
-.row{display:flex;justify-content:center;gap:20px;font-size:15px;font-weight:700}.row a,.row button{color:var(--ink);padding:10px;min-height:44px;text-decoration:underline;font-weight:700}
+.row{display:flex;justify-content:center;gap:20px;font-size:15px;font-weight:700}.row a,.row button{color:var(--ink);padding:10px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-weight:700}
 @media(max-height:700px){#reg{min-height:290px}.vfd{min-height:62px}.seg,.seg svg{height:42px}#nm{font-size:21px}.em{font-size:56px}h1{font-size:44px}.sc{font-size:56px}}
+@media(max-height:640px){.in{gap:6px;padding-top:10px;padding-bottom:10px}.in .em{display:none}h1{font-size:40px}.sc{font-size:44px}.in h2{font-size:22px!important}.sq{font-size:24px;letter-spacing:2px}.ls{padding:4px 12px;line-height:1.35}.ls div{padding:2px 0}.in .btn{min-height:50px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -73,6 +74,7 @@ h1{font-size:54px;font-weight:900;line-height:1.1;margin:0;color:var(--r);-webki
 </div>
 <div id="page"></div>
 <script src="questions.js"></script>
+<script src="../pg-juice.js"></script>
 <script id="core">
 "use strict";
 // 規則：純計算，不碰畫面和亂數
@@ -102,14 +104,13 @@ const shareText=(key,ss)=>"猜多少錢 "+key.slice(5).replace("-","/")+"　"+ss
 <script>
 "use strict";
 const $=i=>document.getElementById(i),ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmt=n=>n.toLocaleString("en-US"),pick=a=>a[Math.floor(Math.random()*a.length)],buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const fmt=n=>n.toLocaleString("en-US"),pick=a=>a[Math.floor(Math.random()*a.length)];
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-// 聲音
-let mute=ls.get('pr.settings',{}).mute||false,ac;
-const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume()}catch(e){}};
-addEventListener("pointerdown",wake);
-function tone(f,d=.06,v=.1,ty="square",at=0){if(mute||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
-function drawer(at=0){if(mute||!ac)return;const n=ac.sampleRate*.18,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.25;s.buffer=b;s.connect(g).connect(ac.destination);s.start(ac.currentTime+at)}
+// 聲音：全站共用 PGJuice（pg.mute）；舊的 pr.settings.mute 讀進來轉成 pg.mute
+(function(){try{const o=ls.get('pr.settings',{});if(o.mute&&localStorage.getItem('pg.mute')==null)PGJuice.setMuted(true);if(o.mute!=null){delete o.mute;ls.set('pr.settings',o)}}catch(e){}})();
+const tone=(f,d=.06,v=.1,ty="square",at=0)=>PGJuice.tone(f,d,ty,v,at);
+const buzz=p=>PGJuice.buzz(p);
+const drawer=()=>PGJuice.tone(200,.16,"sawtooth",.08,0,70);
 const kaching=()=>{drawer();for(const[f,a]of[[1760,.08],[2637,.16],[3520,.16]]){tone(f,.7,.1,"sine",a);tone(f*2.01,.4,.03,"sine",a)}};
 const sad=()=>[330,294,247].forEach((f,i)=>tone(f,.22,.09,"triangle",i*.16));
 // 七段數字
@@ -139,13 +140,13 @@ $("bGo").onclick=()=>{if(busy)return;busy=true;$("bGo").disabled=true;const q=G.
   if(k<1){if(k*26>step){step++;tone(600+k*1200,.03,.06);buzz(5)}T=requestAnimationFrame(roll)}else done(q)})();
 };
 function done(q){
- const s=score(q,g),k=grade(s),d=g-q.p,way=d<0?"lo":"hi";$("burst").className="hit";
+ const s=score(q,g),k=grade(s),d=g-q.p,way=d<0?"lo":"hi";$("burst").className="hit";PGJuice.pop($("burst"));
  if(k>0)kaching();else sad();buzz(k==3?[40,40,40,40,90]:k?60:[120]);
- const say=s==100?SAY.p:k>=2?SAY.g:k==1?SAY["m"+way]:SAY[way];
+ if(k==0)PGJuice.shake($("mid"));const say=s==100?SAY.p:k>=2?SAY.g:k==1?SAY["m"+way]:SAY[way];
  const a=$("ans");a.innerHTML='<div class="pt"></div><div class="cmp"></div><div class="sn"></div><div class="qp"></div><button class="btn"></button>';
  const[pt,cmp,sn,qp,b]=a.children;pt.innerHTML="+"+s+" <small>分 "+SQ[k]+"</small>";cmp.textContent=d==0?"一塊都沒差":Math.abs(d)>=1&&("你猜"+(d<0?"低":"高")+"了 "+fmt(Math.abs(d))+" 元");
  sn.textContent=pick(say);qp.textContent=q.q;b.textContent=G.i<4?"下一個":"看結果";b.onclick=()=>{G.i++;G.i<5?show():end()};
- $("ask").style.display="none";a.hidden=false;
+ $("ask").style.display="none";a.hidden=false;PGJuice.pop(pt);PGJuice.float(pt,"+"+s,k==0?"#ff8a8a":"#ffd91a");if(s==100)PGJuice.sfx("win");
 }
 const ssOf=()=>G.qs.map((q,i)=>score(q,G.gs[i]));
 const RANK=s=>s==500?"收銀機之神":s>=430?"物價通":s>=350?"精打細算王":s>=260?"普通消費者":s>=160?"衝動購物派":"盤子俱樂部";
@@ -154,21 +155,27 @@ function resHtml(ss){const t=ss.reduce((a,b)=>a+b,0);return'<p>'+(G.mode=="day"?
 function end(){
  const ss=ssOf(),t=ss.reduce((a,b)=>a+b,0);
  if(G.mode=="day"){const D=ls.get('pr.daily',{}),first=!D[G.key];if(first){D[G.key]={s:t,g:G.gs};for(const k of Object.keys(D).sort().slice(0,-60))delete D[k];ls.set('pr.daily',D)}ls.set('pr.now',null);
-  page(resHtml(ss)+'<button class="btn" id="pS">分享</button><button class="btn sub" id="pP">再玩（無限練習）</button><div class="row"><button id="pM">選單</button></div>');
-  $("pS").onclick=()=>share(ss);window.PGBoard&&PGBoard.submitDaily('price',(first)?t:null,$("pS"))}
- else{const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>');window.PGBoard&&PGBoard.submit('price',t,$("pP"))}
+  page(resHtml(ss)+'<button class="btn" id="pP">再玩（無限練習）</button><div class="row"><button id="pM">選單</button></div>');
+  LAST={ss,t,day:1};window.PGBoard&&(first?PGBoard.submitDaily('price',t,$("pP")):PGBoard.shareRow('price',t,$("pP")))}
+ else{LAST={ss,t};const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>');window.PGBoard&&PGBoard.submit('price',t,$("pP"))}
  $("pP").onclick=practice;$("pM").onclick=menu;
+ PGJuice.pop(document.querySelector("#page .sc"));if(t==500)PGJuice.sfx("win")
 }
-async function share(ss){const t=shareText(G.key,ss),b=$("pS");try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);b.textContent="已複製，去貼上"}catch(e){if(e.name=="AbortError")return;try{await navigator.clipboard.writeText(t);b.textContent="已複製，去貼上"}catch(_){prompt("複製這段",t)}}}
+let LAST=null;
+function shPic(){if(!LAST||!G)return null;const c=document.createElement("canvas");c.width=540;c.height=540;const x=c.getContext("2d");
+ x.fillStyle="#ffd91a";x.fillRect(0,0,540,540);x.fillStyle="#e0142b";x.fillRect(0,0,540,86);x.fillStyle="#fff";x.font="900 40px sans-serif";x.textAlign="center";x.fillText("猜多少錢"+(LAST.day?" "+G.key.slice(5).replace("-","/"):""),270,58);
+ x.fillStyle="#e0142b";x.font="900 120px sans-serif";x.fillText(LAST.t,270,230);x.fillStyle="#1b1712";x.font="900 34px sans-serif";x.fillText("/ 500　"+RANK(LAST.t),270,280);
+ x.font="52px sans-serif";x.fillText(LAST.ss.map(s=>SQ[grade(s)]).join(" "),270,360);x.font="46px sans-serif";x.fillText(G.qs.map(q=>q.e).join(" "),270,440);x.font="700 26px sans-serif";x.fillStyle="#5c4a00";x.fillText("你猜得比我準嗎？",270,500);return c}
+const setPic=()=>{if(window.PGBoard)PGBoard.pics.price=shPic};setPic();addEventListener("load",setPic);
 function day(){const key=today(),qs=daily(key),D=ls.get('pr.daily',{})[key],n=ls.get('pr.now',null);
  G={mode:"day",key,qs,gs:D?D.g:n&&n.d==key?n.g.slice(0,5):[],i:0};G.i=G.gs.length;G.i>=5?end():show()}
 function practice(){const seen=ls.get('pr.seen',[]),left=BANK.filter(q=>!seen.includes(q.id)),qs=shuffle(left,Math.random).slice(0,5);ls.set('pr.seen',[...seen,...qs.map(q=>q.id)].slice(-90));G={mode:"fun",qs,gs:[],i:0};show()}
 function streak(){const D=ls.get('pr.daily',{});let n=0,t=Date.now();if(!D[dayKeyAt(t)])t-=864e5;while(D[dayKeyAt(t)]){n++;t-=864e5}return n}
 function menu(){G=null;const d=ls.get('pr.daily',{})[today()],b=ls.get('pr.best',0),n=streak(),now=ls.get('pr.now',null),mid=now&&now.d==today()&&now.g.length;
- page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pP">無限練習（上榜）'+(b?"<small>最佳 "+b+" 分</small>":"")+'</button>'+'<button class="btn sub" id="pD">'+(d?"今日 5 題　"+d.s+" 分<small>看結果、分享</small>":"今日 5 題<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button>'+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">回遊戲間</a><button id="pQ">'+(mute?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
+ page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pP">無限練習（上榜）'+(b?"<small>最佳 "+b+" 分</small>":"")+'</button>'+'<button class="btn sub" id="pD">'+(d?"今日 5 題　"+d.s+" 分<small>看結果、分享</small>":"今日 5 題<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button>'+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">← 回 Playground</a><button id="pQ">'+(PGJuice.muted?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
  $("pD").onclick=day;$("pP").onclick=practice;$("pQ").onclick=()=>{snd();menu()}}
-function snd(){mute=!mute;ls.set('pr.settings',{mute});$("bSnd").textContent=mute?"🔇":"🔊"}
-$("bSnd").textContent=mute?"🔇":"🔊";$("bSnd").onclick=snd;$("bHome").onclick=menu;
+function snd(){PGJuice.setMuted(!PGJuice.muted);$("bSnd").textContent=PGJuice.muted?"🔇":"🔊";if(!PGJuice.muted)PGJuice.sfx("tap")}
+$("bSnd").textContent=PGJuice.muted?"🔇":"🔊";$("bSnd").onclick=snd;$("bHome").onclick=menu;
 menu();
 if("serviceWorker"in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
 </script>
