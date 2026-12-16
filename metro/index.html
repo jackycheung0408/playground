@@ -67,7 +67,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;text-align:left}td{padd
 <div class="ov" id="pause" hidden><div class="card"><h2>暫停中</h2><button class="btn main" id="bResume">繼續</button><button class="btn" id="bQuit">回首頁</button></div></div>
 <div class="ov" id="end" hidden><div class="card">
  <h2 id="eTitle"></h2><div class="big" id="eScore"></div><div id="eBest" class="sub"></div><table id="eRows"></table>
- <button class="btn main" id="bAgain">再來一班</button><div class="row"><button class="btn" id="bShare">分享</button><button class="btn" id="bHome">回首頁</button></div>
+ <button class="btn main" id="bAgain">再來一班</button><div class="row" style="grid-template-columns:1fr"><button class="btn" id="bHome">回首頁</button></div>
 </div></div>
 
 <script id="core">
@@ -150,8 +150,8 @@ class Game{
 const $=id=>document.getElementById(id),cv=$('cv'),X=cv.getContext('2d');
 const LS={get(k,d){try{const v=localStorage.getItem('mt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mt.'+k,JSON.stringify(v))}catch(e){}}};
 const dayKey=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
-let mute=LS.get('mute',false),ac=null;
+const buzz=p=>PGJuice.buzz(p);
+let mute=PGJuice.muted,ac=null;
 function audio(){if(mute)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){ac=null}return ac}
 function tone(f,d=.1,type='sine',v=.12,at=0,f2){const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const sfx={in:n=>{tone(440*Math.pow(2,[0,2,4,7,9][n%5]/12+Math.min(1,Math.floor(n/5)/5)),.14,'triangle',.16)},out:()=>tone(300,.2,'triangle',.12,0,150),squish:()=>tone(170,.09,'sawtooth',.04,0,110),beep:()=>{tone(1250,.11,'square',.05)},open:()=>{tone(660,.2,'sine',.14);tone(880,.3,'sine',.14,.18)},close:()=>{tone(90,.25,'sawtooth',.2,0,45);tone(220,.08,'square',.1)},ouch:i=>tone(700,.3,'triangle',.16,.1+i*.1,260),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.11))};
@@ -173,15 +173,20 @@ function finish(){const s=g.summary(),D=LS.get('daily',null),old=mode==='daily'?
  $('eTitle').textContent=s.rate<40?'還很空耶':s.rate<65?'有位子坐':s.rate<85?'尖峰時段':s.rate<100?'擠成沙丁魚':'門關得上是奇蹟';
  $('eScore').textContent=s.score;$('eBest').innerHTML=nw?'<span class="new">新紀錄！</span>':(mode==='daily'?'今日最佳 ':'最高紀錄 ')+old;
  $('eRows').innerHTML=`<tr><td>上車 ${s.n} 人</td><td>+${s.pts}</td></tr><tr><td>乘載率 ${s.rate}%</td><td>+${s.bonus}</td></tr>`+(s.clamped?`<tr class="bad"><td>夾到 ${s.clamped} 人</td><td>−${s.clamped*MT.PEN}</td></tr>`:'<tr><td>沒夾到人</td><td>👍</td></tr>');
- $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('metro',s.score,$('eBest')):PGBoard.submit('metro',s.score,$('eBest')));if(nw&&s.score){sfx.win();buzz([30,40,30])}
- shareTxt=`捷運擠車廂 ${mode==='daily'?g.day+' 今日班車':'隨機班車'}\n🚃 ${s.score} 分｜${s.n} 人｜乘載率 ${s.rate}%${s.clamped?'｜夾到 '+s.clamped+' 人':''}`}
-let shareTxt='';
+ $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');PGJuice.pop($('eScore'));window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('metro',s.score,$('eBest')):PGBoard.submit('metro',s.score,$('eBest')));if(nw&&s.score){sfx.win();buzz([30,40,30])}
+ lastEnd=s;shareTxt=`捷運擠車廂 ${mode==='daily'?g.day+' 今日班車':'隨機班車'}\n🚃 ${s.score} 分｜${s.n} 人｜乘載率 ${s.rate}%${s.clamped?'｜夾到 '+s.clamped+' 人':''}`}
+let shareTxt='',lastEnd=null;
+(function(){const t=setInterval(()=>{if(!window.PGBoard)return;clearInterval(t);PGBoard.pics.metro=()=>{const r=lastEnd;if(!r)return null;
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle='#1d2a3a';x.fillRect(0,0,1080,1350);
+  const w=1000,h=Math.round(cv.height/cv.width*w);try{x.drawImage(cv,40,260,w,Math.min(h,700))}catch(e){}
+  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 70px system-ui,sans-serif';x.fillText('捷運擠車廂',540,120);
+  x.fillStyle='#fff';x.font='900 130px system-ui,sans-serif';x.fillText(r.score+' 分',540,230);
+  x.font='700 52px system-ui,sans-serif';x.fillStyle='#e8eef6';x.fillText(`${r.n} 人 · 乘載率 ${r.rate}%`+(r.clamped?` · 夾到 ${r.clamped} 人`:''),540,1070);return c}},200)})();
 $('bDaily').onclick=()=>start('daily');$('bFree').onclick=()=>start('free');$('bAgain').onclick=()=>start(mode);$('bHome').onclick=$('bQuit').onclick=menu;
 function pause(){if(!playing||paused||g.over)return;paused=true;ptr=null;g.drop();show('pause')}
 $('bPause').onclick=pause;$('bResume').onclick=()=>{paused=false;show('');audio()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('bMute').onclick=()=>{mute=!mute;LS.set('mute',mute);$('bMute').textContent=mute?'🔇 音效關':'🔊 音效開';if(!mute)sfx.open()};
-$('bShare').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({text:shareTxt,url});else{await navigator.clipboard.writeText(shareTxt+'\n'+url);$('bShare').textContent='已複製';setTimeout(()=>$('bShare').textContent='分享',1200)}}catch(e){}};
+$('bMute').onclick=()=>{mute=!mute;PGJuice.setMuted(mute);$('bMute').textContent=mute?'🔇 音效關':'🔊 音效開';if(!mute)sfx.open()};
 const L=e=>[(e.clientX-OX)/S,(e.clientY-OY)/S];
 cv.addEventListener('pointerdown',e=>{if(!playing||paused||intro>0||g.over||ptr!=null)return;if(g.grab(...L(e))){ptr=e.pointerId;try{cv.setPointerCapture(ptr)}catch(x){}buzz(8)}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===ptr)g.moveTo(...L(e))});
@@ -265,6 +270,7 @@ function draw(now){const d=X.d||1;X.setTransform(d,0,0,d,0,0);X.fillStyle='#2340
 size();menu();requestAnimationFrame(tick);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 </body>
 </html>
