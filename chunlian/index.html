@@ -62,7 +62,7 @@ canvas{display:block;max-width:100%}
 .mode small{font-size:14px;color:#6a4a3a;display:block;line-height:1.4}
 .mode em{font-style:normal;color:#b8161d;font-weight:700}
 .foot{display:flex;justify-content:center;gap:16px;font-size:14px}
-.foot button{color:var(--mut);text-decoration:underline}
+.foot button,.foot a{color:var(--mut);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}.lbl,.note,.lic,.work{font-size:14px}.work small,.stats span,.res span,.board small,.rep,.preset small,.hud small{font-size:13px}
 /* 寫字板 */
 .padbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
 .padbar b{font-size:18px;color:var(--gold)}
@@ -138,6 +138,7 @@ details[open] summary{margin-bottom:8px}
 @media (min-width:700px){.scr{padding-top:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -381,13 +382,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.ov.on').forEach
 function chips(el,items,cur,on){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.className='chip';b.innerHTML=(it.sw?`<span class="sw" style="background:${it.sw}"></span>`:'')+it.label;b.setAttribute('aria-pressed',it.id===cur);b.onclick=()=>{$$('#'+el.id+' .chip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');on(it.id)};el.append(b)})}
 
 /* ---------- 音效（WebAudio 合成） ---------- */
-let AC=null,snd=ls.get('cl.snd',true);
-function beep(type){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+let AC=null,snd=!PGJuice.muted;// 靜音全站共用 pg.mute
+function beep(type){if(!snd)return;PGJuice.buzz(type==='bad'?[20,40,20,40,20]:type==='ok'?8:[20,40,20,40,20]);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
   if(type==='ok'){o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1320,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)}
   else if(type==='bad'){o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(150,t+.15);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)}
   else{o.disconnect();for(let i=0;i<14;i++){const b=AC.createBufferSource(),len=AC.sampleRate*.06|0,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,3);b.buffer=buf;const gg=AC.createGain();gg.gain.value=.18;b.connect(gg);gg.connect(AC.destination);b.start(t+i*.07+Math.random()*.04)}}}catch(e){}}
 function sndLabel(){$('#sndBtn').textContent='音效：'+(snd?'開':'關')}
-$('#sndBtn').onclick=()=>{snd=!snd;ls.set('cl.snd',snd);sndLabel()};sndLabel();
+$('#sndBtn').onclick=()=>{snd=!snd;PGJuice.setMuted(!snd);sndLabel();if(snd)PGJuice.sfx('tap')};sndLabel();
 $('#aboutBtn').onclick=()=>$('#aboutOv').classList.add('on');
 
 /* ---------- 字形資料 ---------- */
@@ -777,19 +778,19 @@ function trUp(e){if(!tr.cur||e.pointerId!==tr.pid)return;tr.cur.push(trPt(e,tr.t
   const S=tr.cv.width,k=TK(),o=TO(),U=st.map(p=>[(p[0]*S-o)/k,(p[1]*S-o)/k]);trJudge(U,st)}
 tr.cv.addEventListener('pointerup',trUp);tr.cv.addEventListener('pointercancel',trUp);
 function trJudge(U,st){const t=trT(),r=t.add(U);
-  if(r.r==='ok'){TR.hands[TR.idx].push(st.map(p=>p.map(v=>Math.round(v*1000)/1000)));tr.hint=null;beep('ok');toast(r.q>.85?'漂亮！':r.q>.6?'好':'可以，再貼近一點','good')}
+  if(r.r==='ok'){TR.hands[TR.idx].push(st.map(p=>p.map(v=>Math.round(v*1000)/1000)));tr.hint=null;beep('ok');PGJuice.pop($('#trCv'));toast(r.q>.85?'漂亮！':r.q>.6?'好':'可以，再貼近一點','good')}
   else{beep('bad');const msg=r.r==='order'?`筆順不對：這是第 ${r.j+1} 筆，先寫第 ${r.i+1} 筆`:r.r==='reverse'?'方向反了':'這一筆不太像，照紅色字帖描';toast(r.auto?msg+'，幫你補上了':msg,'bad');tr.hint=r.auto?null:1}
   trHud();trDraw();if(t.done)trCharDone()}
 $('#trHint').onclick=()=>{if(!TR||trT().done)return;const t=trT();t.hint();tr.hint=t.done?null:1;trHud();trDraw();toast('藍色虛線是這一筆，從圓點開始');if(t.done)trCharDone()};
 $('#trRedo').onclick=()=>{if(!TR)return;const c=TR.chars[TR.idx];TR.tracers[TR.idx]=new Tracer(c,TR.data[TR.idx]);TR.tracers[TR.idx].miss=trT().miss;TR.hands[TR.idx]=[];tr.hint=null;trHud();trDraw();toast('重寫這個字（之前錯的仍然算）')};
 $('#trBack').onclick=()=>{if(TR&&!confirm('離開這次練習？'))return;clearInterval(tr.timer);TR=null;show('m3')};
-function trCharDone(){trBusy=true;const sc=trT().score();toast(`${TR.chars[TR.idx]}：${sc.total} 分 · ${grade(sc.total)}`,'good');
+function trCharDone(){trBusy=true;const sc=trT().score();PGJuice.float($('#trCv'),'+'+sc.total,sc.total>=80?'#ffd84a':'#fff');PGJuice.pop($('#trCv'));toast(`${TR.chars[TR.idx]}：${sc.total} 分 · ${grade(sc.total)}`,'good');
   setTimeout(()=>{trBusy=false;if(TR.idx<TR.chars.length-1){TR.idx++;trOpen()}else trFinish()},1100)}
 async function trFinish(){clearInterval(tr.timer);TR.sec=Math.max(1,Math.round((performance.now()-TR.t0)/1000));const {score,miss}=sumScore(TR.tracers),n=TR.chars.length;
   beep('fire');$('#tresTitle').textContent=TR.daily?'今日字帖成績':TR.free?'自由寫成績':'練習成績';show('tres');
   $('#tresChars').innerHTML=TR.tracers.map(t=>{const s=t.score();return `<div><b>${s.total}</b><span>${t.ch} · ${grade(s.total)}<br>筆順 ${s.order}／40<br>準確 ${s.acc}／60</span></div>`}).join('');
   $('#tresChars').style.gridTemplateColumns=`repeat(${Math.min(4,n)},1fr)`;
-  await tresDraw(score,n);
+  await tresDraw(score,n);PGJuice.pop($('#tresCv'));$('#tresShare').hidden=!!(TR.free||TR.daily);
   // 全站榜（../pg-board.js）：自由寫上主榜 chunlian，今日字帖上小榜 chunlian_d；自己挑字的練習不上榜
   const extra={sec:TR.sec,miss},at=$('#tresRank');at.innerHTML='';
   if(TR.daily){if(TR.day===dayKey(Date.now())){const mb=myBest();if(!mb||score>mb.score)ls.set('cl.daily',{day:TR.day,score,...extra});
@@ -821,6 +822,7 @@ if(!localStorage.getItem('pg.dev')&&localStorage.getItem('cl.dev'))localStorage.
 
 // 測試用：?test 時把內部狀態掛出來
 if(/[?&]test\b/.test(location.search))window.__cl={TR:()=>TR,trJudge,M1,pad,G,genDraw,glyph,Tracer,show,renderPrint,printPlan,openPrint,prFiles:()=>prFiles};
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.chunlian=()=>$('#tresCv');
 </script>
 <script>if("serviceWorker" in navigator&&!/[?&]test\b/.test(location.search))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>

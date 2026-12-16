@@ -33,3 +33,6 @@
 - 暱稱／裝置用全站共用 `pg.nick`／`pg.dev`。其他 localStorage：`cl.works`、`cl.draft`、`cl.brush`、`cl.psize`、`cl.m1`、`cl.m2`、`cl.daily`、`cl.best`、`cl.streak`、`cl.snd`。
 - `?test` 會關掉 SW 並掛出 `window.__cl` 給瀏覽器實測用。
 - 回覆用繁體中文，簡短。
+
+## 手感優化（2026-12-16）
+- 接 `pg-juice.js`：「音效」鈕改走全站 `pg.mute`；描對一筆彈跳＋輕震、錯筆連震、每字得分飄字、結算成績圖彈跳；`PGBoard.pics.chunlian` 用成績畫布；自由寫／今日字帖用共用分享鈕，隱藏自己的「分享成績」（練習模式仍保留）。字級 13/14px、頁尾連結 44px。sw `chunlian-v4`。
