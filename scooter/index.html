@@ -95,11 +95,11 @@ addEventListener('resize',size);size();
 // ---- 音效 ----
 let A=null,eng=null;
 function ac(){try{if(!A){A=new (window.AudioContext||window.webkitAudioContext)();const o=A.createOscillator(),o2=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(A.destination);o.start();o2.start();eng={o,o2,f,g}}if(A.state!=='running')A.resume().catch(()=>{})}catch(e){}}
-function tone(f,t,d,type='square',v=.08,f2){if(!A||!set.snd)return;const o=A.createOscillator(),g=A.createGain(),n=A.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(A.destination);o.start(n);o.stop(n+d)}
-let nb=null;function noise(d,f,v,q=1){if(!A||!set.snd)return;if(!nb){nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain(),n=A.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(b);b.connect(g);g.connect(A.destination);s.start();s.stop(n+d)}
+function tone(f,t,d,type='square',v=.08,f2){PGJuice.tone(f,d,type,v,t,f2)}
+let nb=null;function noise(d,f,v,q=1){if(!A||PGJuice.muted)return;if(!nb){nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain(),n=A.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(b);b.connect(g);g.connect(A.destination);s.start();s.stop(n+d)}
 const sfx={near(){noise(.22,1400,.3);tone(700+Math.min(12,game.combo)*50,0,.1,'triangle',.12)},sq(){noise(.3,1900,.35);tone(880,0,.1,'triangle',.14);tone(1320,.08,.14,'triangle',.14)},yellow(){tone(880,0,.12,'square',.07);tone(880,.18,.12,'square',.07)},red(){tone(392,0,.5,'sawtooth',.09);tone(494,0,.5,'sawtooth',.09)},rush(){[660,880,1175].forEach((f,i)=>tone(f,i*.07,.16,'triangle',.13))},brake(){tone(1900,0,.45,'sawtooth',.035,1300);noise(.5,2600,.14,4)},green(){tone(784,0,.1,'triangle',.12);tone(1047,.1,.18,'triangle',.12)},ticket(){tone(300,0,.2,'square',.07);tone(220,.2,.35,'square',.07)},crash(){noise(.7,500,.8,.5);noise(.3,3000,.3);tone(160,0,.5,'sawtooth',.2,40)},go(){tone(1047,0,.25,'triangle',.12)},tick(){tone(523,0,.1,'triangle',.1)}};
-const vib=p=>{if(set.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
-function engine(){if(!eng)return;const on=set.snd&&(state==='play')&&game,v=on?game.v:0,n=A.currentTime;eng.g.gain.setTargetAtTime(on?.028:0,n,.06);eng.o.frequency.setTargetAtTime(48+v*5,n,.05);eng.o2.frequency.setTargetAtTime(24.5+v*2.5,n,.05);eng.f.frequency.setTargetAtTime(260+v*28,n,.05)}
+const vib=p=>{if(set.vib)PGJuice.buzz(p)};
+function engine(){if(!eng)return;const on=!PGJuice.muted&&(state==='play')&&game,v=on?game.v:0,n=A.currentTime;eng.g.gain.setTargetAtTime(on?.028:0,n,.06);eng.o.frequency.setTargetAtTime(48+v*5,n,.05);eng.o2.frequency.setTargetAtTime(24.5+v*2.5,n,.05);eng.f.frequency.setTargetAtTime(260+v*28,n,.05)}
 
 // ---- 投影與畫圖 ----
 let cam=2;
@@ -198,7 +198,9 @@ let state='menu',mode='daily',game=null,demo=new Game(20261210),count=0,lastC=0,
 const day=()=>{const b=ls.get('sc.daily',null);return b&&b.day===dayKey()?b.score:0};
 function show(id){for(const e of document.querySelectorAll('.ov'))e.hidden=e.id!==id}
 function menu(){state='menu';game=null;$('#hud').hidden=$('#lamp').hidden=$('#bBrake').hidden=$('#tip').hidden=true;pops=[];crashT=0;lean=0;show('menu');const k=dayKey(),d=day(),b=ls.get('sc.best',0);$('#mDaily').textContent=+k.slice(5,7)+'/'+ +k.slice(8)+(d?' 最佳 '+d.toLocaleString():' 今天還沒騎');$('#mBest').textContent=b?'最佳 '+b.toLocaleString():'每次路都不一樣';opts()}
-function opts(){$('#bSnd').textContent='音效：'+(set.snd?'開':'關');$('#bVib').textContent='震動：'+(set.vib?'開':'關')}
+function scPic(){const s=window.scRes;if(!s)return null;const k=document.createElement('canvas');k.width=540;k.height=675;const x=k.getContext('2d');x.fillStyle='#2a2438';x.fillRect(0,0,540,675);try{const r=cv.width/cv.height,h=380,w=Math.min(540,h*r);x.drawImage(cv,(540-w)/2,110,w,h)}catch(e){}x.fillStyle='#fff';x.textAlign='center';x.font='900 46px sans-serif';x.fillText('騎車鑽車陣',270,70);x.fillStyle='#ffc93c';x.font='900 92px sans-serif';x.fillText(s.score.toLocaleString(),270,575);x.fillStyle='#fff';x.font='700 28px sans-serif';x.fillText(s.dist+'m・擦身 '+s.near+'・衝過 '+s.rush+'・連擊 '+s.combo,270,625);return k}
+const setPic=()=>{if(window.PGBoard)PGBoard.pics.scooter=scPic};setPic();addEventListener('load',setPic);
+function opts(){$('#bSnd').textContent='音效：'+(PGJuice.muted?'關':'開');$('#bVib').textContent='震動：'+(set.vib?'開':'關')}
 function start(m){ac();mode=m;playDay=dayKey();game=new Game(m==='daily'?dailySeed(playDay):(Math.random()*4294967296)>>>0);pops=[];puffs=[];crashT=0;lean=0;drag=null;hM='';keys={};lampT=0;$('#hud').hidden=false;$('#lamp').hidden=$('#bBrake').hidden=true;go(1.4);tipT=4}
 function go(n){state='count';count=n;lastC=0;show('')}
 function pause(){if(state!=='play'&&state!=='count')return;state='pause';show('pause');drag=null;$('#bBrake').hidden=true}
@@ -206,18 +208,18 @@ function finish(){state='end';$('#hud').hidden=true;$('#lamp').hidden=true;const
   if(nw)key?ls.set('sc.daily',{day:playDay,score:s.score}):ls.set('sc.best',s.score);
   $('#rWhy').textContent={car:'撞上汽車了',taxi:'撞上計程車了',truck:'撞上菜車了',bus:'追撞公車了',hole:'摔進坑洞了',cone:'衝進施工區了',cross:'闖紅燈被橫向來車撞了'}[s.by]||'出車禍了';
   $('#rScore').textContent=s.score.toLocaleString();$('#rNew').hidden=!nw;$('#rBest').textContent=(key?'今日挑戰':'無盡騎')+' 最佳 '+Math.max(prev,s.score).toLocaleString();
-  $('#rDist').textContent=s.dist+'m';$('#rNear').textContent=s.near;$('#rRush').textContent=s.rush;$('#rCombo').textContent=s.combo;show('res');window.PGBoard&&(key?PGBoard.submitDaily('scooter',s.score,$('#rBest')):PGBoard.submit('scooter',s.score,$('#rBest')))}
+  $('#rDist').textContent=s.dist+'m';$('#rNear').textContent=s.near;$('#rRush').textContent=s.rush;$('#rCombo').textContent=s.combo;show('res');window.scRes=s;PGJuice.pop($('#rScore'));PGJuice.float($('#rScore'),'+'+s.score.toLocaleString(),'#ffc93c');window.PGBoard&&(key?PGBoard.submitDaily('scooter',s.score,$('#rBest')):PGBoard.submit('scooter',s.score,$('#rBest')))}
 function lamp(cls,t,s,l=9){const e=$('#lamp');e.className=cls;e.hidden=false;$('#lampT').textContent=t;$('#lampS').textContent=s;lampT=l}
 function events(){for(const e of game.ev)switch(e.t){
-  case'near':e.sq?sfx.sq():sfx.near();vib(e.sq?[15,30,15]:12);pop((e.sq?'鑽縫！+':'擦身 +')+e.p,e.sq?'#ffc93c':'#fff',e.sq?32:24,PX(game.x,0)+(e.side||0)*50);burst(PX(game.x,0)-e.side*18,PY(.4,0),5,['#ffe6a3','#fff'],120);break;
+  case'near':PGJuice.pop($('#hScore'));e.sq?sfx.sq():sfx.near();vib(e.sq?[15,30,15]:12);pop((e.sq?'鑽縫！+':'擦身 +')+e.p,e.sq?'#ffc93c':'#fff',e.sq?32:24,PX(game.x,0)+(e.side||0)*50);burst(PX(game.x,0)-e.side*18,PY(.4,0),5,['#ffe6a3','#fff'],120);break;
   case'yellow':sfx.yellow();vib(20);lamp('','黃燈！衝還是煞？','不動＝衝，往下滑＝煞車');break;
   case'red':sfx.red();vib([40,40,40]);lamp('r','紅燈了！','快煞車，或鑽過車流空隙');break;
-  case'rush':sfx.rush();vib(25);pop('衝過了！+'+e.p,'#ffc93c',34);$('#lamp').hidden=true;break;
+  case'rush':PGJuice.pop($('#hScore'));PGJuice.pop($('#hMult'));sfx.rush();vib(25);pop('衝過了！+'+e.p,'#ffc93c',34);$('#lamp').hidden=true;break;
   case'ticket':sfx.ticket();pop('闖紅燈 罰單 −'+e.p,'#ff8d82',28);$('#lamp').hidden=true;break;
   case'brake':sfx.brake();lamp('r','煞車！','停等紅燈，連擊減半');break;
   case'stop':lamp('r','停等紅燈','連擊減半');break;
   case'green':sfx.green();lamp('g','綠燈，走！','',.9);break;
-  case'crash':sfx.crash();vib([120,40,200]);shake=16;crashT=.01;endT=1.2;state='crash';$('#lamp').hidden=true;burst(PX(game.x,0),PY(.5,0),26,['#ffc93c','#f0602f','#fff','#6a6474'],260)}game.ev.length=0}
+  case'crash':PGJuice.shake($('#hud'));sfx.crash();vib([120,40,200]);shake=16;crashT=.01;endT=1.2;state='crash';$('#lamp').hidden=true;burst(PX(game.x,0),PY(.5,0),26,['#ffc93c','#f0602f','#fff','#6a6474'],260)}game.ev.length=0}
 let hM='',last=0;
 function frame(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;now=t/1000;
   if(Math.abs(cv.clientWidth-W)>1||Math.abs(cv.clientHeight-H)>1||DPR!==Math.min(2,devicePixelRatio||1))size();if(W<1){requestAnimationFrame(frame);return}
@@ -248,10 +250,11 @@ function resume(){ac();go(1.4)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(A)A.suspend()}else if(A)A.resume().catch(()=>{})});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 $('#bDaily').onclick=()=>start('daily');$('#bEndless').onclick=()=>start('endless');$('#bAgain').onclick=$('#bRe2').onclick=()=>start(mode);$('#bHome').onclick=$('#bHome2').onclick=menu;$('#bPause').onclick=pause;$('#bResume').onclick=resume;
-$('#bSnd').onclick=()=>{set.snd=!set.snd;ls.set('sc.settings',set);ac();opts();sfx.tick()};$('#bVib').onclick=()=>{set.vib=!set.vib;ls.set('sc.settings',set);opts();vib(30)};
+$('#bSnd').onclick=()=>{PGJuice.setMuted(!PGJuice.muted);ac();opts();sfx.tick()};$('#bVib').onclick=()=>{set.vib=!set.vib;ls.set('sc.settings',set);opts();vib(30)};
 menu();requestAnimationFrame(frame);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 </body>
 </html>

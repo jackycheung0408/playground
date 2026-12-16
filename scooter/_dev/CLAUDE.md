@@ -21,3 +21,4 @@
 
 ## 排行榜（2026-12-14 雙榜）
 無盡騎→主榜 scooter；今日挑戰→scooter_d。主入口是自由模式，今日題是第二顆按鈕。
+- 2026-12-16 優化：接 pg-juice（音效走 PGJuice.tone、靜音＝全站 pg.mute、震動走 PGJuice.buzz）、擦身／衝過 HUD 彈跳、撞車 HUD 晃動、結算分數彈跳飄字、PGBoard.pics.scooter 成品圖（截遊戲畫面＋分數）。
