@@ -16,3 +16,4 @@
 - 暱稱／裝置 id 用全站 `pg.nick`／`pg.dev`（舊 `pc.nick`／`pc.dev` 開頁時自動搬過去）。
 - localStorage：`pc.settings`、`pc.album`、`pc.dex`、`pc.daily`、`pc.nick`、`pc.dev`。
 - 回覆用繁體中文，簡短。
+- **手感優化**（2026-12-16）：接 `pg-juice.js`——自己的 `noise`／`tone` 遵守全站靜音、`buzz` 走 `PGJuice.buzz`、header 加靜音鈕（和音量滑桿的 master 增益連動）、稀有飄字、進度彈跳、結算音效；自己的「複製成績」鈕拿掉，改 `PGBoard.pics.pore` 成品圖（診療畫面＋分數）給共用分享鈕；header 按鈕 44px。

@@ -54,7 +54,7 @@ h3{font-size:17px;margin:18px 0 8px}
 .board .rep{font:inherit;font-size:12px;border:0;background:none;color:var(--mut);cursor:pointer;padding:0 4px}
 .dexbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 0 14px}.dexbar i{display:block;height:100%;background:var(--acc2)}
 .sp{flex:1}
-.ghost{min-height:40px;padding:0 14px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:500}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:500}
 #stage{position:relative;margin:0 max(2vw,12px);border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--m1) 0 38%,var(--m2) 100%);box-shadow:inset 0 0 0 6px var(--tray),inset 0 0 40px rgba(0,0,0,.12);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .hud{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;flex-wrap:wrap}
@@ -101,6 +101,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 @media(max-width:600px){h1{font-size:19px}.prog{min-width:150px}.prog .big{font-size:22px}.hud{top:12px;left:12px;right:12px}.tool{min-width:66px}#stage{border-radius:22px}.who{display:none}}
 @media(prefers-reduced-motion:reduce){.fl{animation-duration:.01s}.sheet,.scrim{transition:none}}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -163,7 +164,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <img class="shot" id="rImg" alt="這次診療的畫面">
   <div class="stats" id="rStats"></div>
   <div id="rBoardAt"></div>
-  <div class="acts"><button class="btn" id="bNext">下一位客人</button><button class="btn alt" id="bCopy">複製成績</button><button class="btn alt" data-close>繼續看</button></div>
+  <div class="acts"><button class="btn" id="bNext">下一位客人</button><button class="btn alt" data-close>繼續看</button></div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -230,7 +231,7 @@ if(locked(CLIENTS[S.client]||{}))S.client=0;renderClients();
 $('#tray').innerHTML=TOOLS.map((t,i)=>`<button class="tool" data-t="${t.id}" aria-pressed="false"><svg viewBox="0 0 24 24">${ICON[t.id]}</svg>${t.name}<kbd>${i+1}</kbd></button>`).join('')+'<button class="tool fin" id="bFin"><svg viewBox="0 0 24 24"><path d="M9 3h6v4l2 3v10H7V10l2-3z"/><path d="M7 14h10"/></svg>化妝水收尾</button>';
 $('#sliders').innerHTML=SL.map(([k,l,mn,mx,st])=>`<label class="sl"><span>${l}</span><input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}"><output id="o_${k}"></output></label>`).join('');
 function syncSliders(){SL.forEach(([k,,,,,f])=>{const el=$('#s_'+k);el.value=S[k];$('#o_'+k).textContent=f(+S[k])})}
-SL.forEach(([k,,,,,f])=>$('#s_'+k).addEventListener('input',e=>{S[k]=+e.target.value;$('#o_'+k).textContent=f(S[k]);if(LIVE.includes(k)){if(master)master.gain.value=S.vol;ls.set('pc.settings',S)}}));
+SL.forEach(([k,,,,,f])=>$('#s_'+k).addEventListener('input',e=>{S[k]=+e.target.value;$('#o_'+k).textContent=f(S[k]);if(LIVE.includes(k)){if(master)master.gain.value=PGJuice.muted?0:S.vol;ls.set('pc.settings',S)}}));
 let hintT=0;
 function hint(t,ms=1800){hintEl.textContent=t;hintEl.style.opacity=1;clearTimeout(hintT);if(ms)hintT=setTimeout(()=>hintEl.style.opacity=0,ms)}
 function setTool(id){tool=id;document.querySelectorAll('.tool[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===id));const t=TOOLS.find(t=>t.id===id);hint(t.name+'：'+t.tip,2600)}
@@ -246,13 +247,13 @@ $('#clients').addEventListener('click',e=>{const b=e.target.closest('[data-c]');
 
 /* ---------- audio (synthesised) ---------- */
 let AC=null,master=null,nb=null,suckSrc=null,suckGain=null;
-function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=S.vol;master.connect(AC.destination);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}catch(e){AC=null}}
-function noise(dur,freq,q,gain,f2){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
-function tone(f1,f2,dur,gain,type='sine'){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
+function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=PGJuice.muted?0:S.vol;master.connect(AC.destination);nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}catch(e){AC=null}}
+function noise(dur,freq,q,gain,f2){if(!AC||PGJuice.muted)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function tone(f1,f2,dur,gain,type='sine'){if(!AC||PGJuice.muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
 const sPop=(r,L=.2,c=1,how)=>{const k=1+Math.min(c,8)*.06,f=Math.max(240,760-L*900)*k;tone(f,f*.18,.1+L*.15,.5);noise(.06,1900*k,1.2,.3);noise(.14,500,2,.18,2600);if(how==='suck')noise(.28,280,1,.3,1800);if(r){tone(1320,1320,.35,.15,'triangle');setTimeout(()=>tone(1760,1760,.4,.12,'triangle'),90)}};
 let lastSq=0;const sSquish=(e=0)=>{const n=performance.now();if(n-lastSq<95)return;lastSq=n;noise(.08,340+e*760+Math.random()*160,3.5,.24);if(Math.random()<.35)noise(.05,1300+e*900,6,.08);buzz(4)};
 function suckOn(on){if(!AC)return;if(on&&!suckSrc){suckSrc=AC.createBufferSource();suckSrc.buffer=nb;suckSrc.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;suckGain=AC.createGain();suckGain.gain.value=0;suckGain.gain.linearRampToValueAtTime(.35,AC.currentTime+.15);suckSrc.connect(f).connect(suckGain).connect(master);suckSrc.start()}else if(!on&&suckSrc){suckGain.gain.linearRampToValueAtTime(0,AC.currentTime+.1);suckSrc.stop(AC.currentTime+.12);suckSrc=null}}
-const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>PGJuice.buzz(ms);
 
 /* ---------- 3D scene ---------- */
 const R=3,Y=new THREE.Vector3(0,1,0);
@@ -349,7 +350,7 @@ function pop(p,how){if(p.state!=='in'&&p.state!=='pull')return;
   p.state='fly';p.t=0;
   p.vel=p.n.clone().multiplyScalar(how==='suck'?7:2.6+Math.random()*1.5).add(new THREE.Vector3(gauss()*.6,1+Math.random(),gauss()*.4));
   p.spin=new THREE.Vector3(Math.random(),Math.random(),Math.random()).normalize();p.ext=1;setExt(p);
-  [p.body.material,p.cap.material].forEach(m=>{m.transparent=true});flyers.push(p);const nt=performance.now();combo=nt-lastPop<1400?combo+1:1;lastPop=nt;count(p);sPop(p.rare,p.L,combo,how);buzz(p.rare?40:15);
+  [p.body.material,p.cap.material].forEach(m=>{m.transparent=true});flyers.push(p);const nt=performance.now();combo=nt-lastPop<1400?combo+1:1;lastPop=nt;count(p);sPop(p.rare,p.L,combo,how);buzz(p.rare?[20,40,20]:15);PGJuice.pop($('#pct'));if(p.rare)PGJuice.float($('#find'),'稀有！','#ffd84a');
   const cp=p.cap.getWorldPosition(new THREE.Vector3());burst(cp,p.n,p.rare?KIND[p.type].body:0xf3e6b8,p.rare?34:14);if(p.rare)burst(cp,p.n,0xffffff,16,1.6);
   shake=p.rare?.09:p.slow?.06:.03;if(combo>=3)floatLabel(p,`連擊 ×${combo}`,false,-26)}
 function snap(p){p.broke=true;const cp=p.cap.getWorldPosition(new THREE.Vector3());burst(cp,p.n,0xe9dcb0,18,1.3);p.L*=.55;p.ext=.12;p.body.scale.y=p.L/p.L0;p.cap.material.color.set(0xe3d3a4);setExt(p);
@@ -460,14 +461,15 @@ function showResult(){const c=CLIENTS[S.client],pct=Math.round(st.removed/Math.m
   $('#rTitle').textContent=pct===100?`${c.name}的鼻頭，全乾淨了`:`${c.name}的鼻頭清掉了 ${pct}%`;
   $('#rSub').textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒 · 已存到相簿`;
   $('#rStats').innerHTML=[[st.removed+' / '+st.total,'清出的粉刺'],[st.longest.toFixed(1)+' mm','最長的一根'],[st.rare,'稀有粉刺'],[st.strips,'撕了幾片粉刺貼']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  const sc=scoreOf(pct,sec),extra={pct,sec,rare:st.rare,longest:+st.longest.toFixed(1)};$('#bNext').textContent=daily?'再挑戰一次':'下一位客人';
+  const sc=scoreOf(pct,sec);lastScore=sc.total;PGJuice.sfx(pct>=60?'win':'good');const extra={pct,sec,rare:st.rare,longest:+st.longest.toFixed(1)};$('#bNext').textContent=daily?'再挑戰一次':'下一位客人';
   if(daily){$('#rTitle').textContent=`今日挑戰 ${sc.total.toLocaleString()} 分`;
     $('#rStats').innerHTML=[[pct+'%',`清除率 → ${sc.a} 分`],[st.rare,`稀有粉刺 → ${sc.b} 分`],[st.longest.toFixed(1)+' mm',`最長一根 → ${sc.c} 分`],[`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,pct===100?`速度獎勵 → ${sc.d} 分`:'全部清完才有速度獎勵']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
     lastResult=`毛孔小診所 每日挑戰 ${daily.key}｜${sc.total} 分｜清除 ${pct}%｜稀有 ${st.rare} 顆｜最長 ${st.longest.toFixed(1)}mm｜${Math.floor(sec/60)}分${sec%60}秒`;
     const mb=myBest();if(!mb||sc.total>mb.score)ls.set('pc.daily',{day:daily.key,score:sc.total,...extra});sheet('#shRes');PGBoard.submitDaily('pore',sc.total,$('#rBoardAt'),extra);return}
   lastResult=`毛孔小診所｜${c.name}｜清除 ${pct}%（${st.removed}/${st.total}）｜最長 ${st.longest.toFixed(1)}mm｜稀有 ${st.rare} 顆｜${sc.total} 分｜${Math.floor(sec/60)}分${sec%60}秒`;$('#rSub').textContent+=` · ${sc.total.toLocaleString()} 分`;sheet('#shRes');PGBoard.submit('pore',sc.total,$('#rBoardAt'),extra)}
 let lastResult='';
-$('#bCopy').onclick=async e=>{try{await navigator.clipboard.writeText(lastResult);e.target.textContent='已複製'}catch(err){e.target.textContent='無法複製'}setTimeout(()=>e.target.textContent='複製成績',1500)};
+{const mb=PGJuice.muteButton();mb.onclick=()=>{PGJuice.setMuted(!PGJuice.muted);if(master)master.gain.value=PGJuice.muted?0:S.vol;if(!PGJuice.muted)PGJuice.sfx('tap')};$('#bSet').before(mb)}
+let lastScore=0;PGBoard.pics=PGBoard.pics||{};PGBoard.pics.pore=()=>{const c=document.createElement('canvas');c.width=c.height=720;const x=c.getContext('2d');x.fillStyle='#ffe3d6';x.fillRect(0,0,720,720);const im=$('#rImg');try{const w=im.naturalWidth||1,h=im.naturalHeight||1,k=Math.max(620/w,330/h),dw=w*k,dh=h*k;x.save();x.beginPath();x.roundRect?x.roundRect(50,200,620,330,24):x.rect(50,200,620,330);x.clip();x.drawImage(im,50+(620-dw)/2,200+(330-dh)/2,dw,dh);x.restore()}catch(e){}x.textAlign='center';x.fillStyle='#b04a3a';x.font='900 42px system-ui,sans-serif';x.fillText('🪥 毛孔小診所',360,90);x.fillStyle='#2a2320';x.font='900 90px system-ui,sans-serif';x.fillText(lastScore.toLocaleString()+' 分',360,175);x.font='700 34px system-ui,sans-serif';x.fillText($('#rTitle').textContent.slice(0,22),360,600);x.fillStyle='#7a5a50';x.font='600 28px system-ui,sans-serif';x.fillText($('#rSub').textContent.replace(/ · 已存到相簿/,'').slice(0,30),360,650);return c}
 $('#bNext').onclick=()=>{if(daily){startDaily();return}do{S.client=(S.client+1)%CLIENTS.length}while(locked(CLIENTS[S.client]));Object.assign(S,CLIENTS[S.client]);ls.set('pc.settings',S);newSession()};
 function saveAlbum(img,title){const a=ls.get('pc.album',[]);a.unshift({img,title,t:Date.now()});while(a.length>12)a.pop();
   if(!ls.set('pc.album',a)){a.pop();ls.set('pc.album',a)}}
