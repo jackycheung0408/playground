@@ -18,3 +18,4 @@
 
 ## 排行榜（2026-12-14 雙榜）
 連續守夜累計→主榜 mosquito（每過一晚就送）；今天這晚→mosquito_d。主入口是自由模式，今日題是第二顆按鈕。
+- 2026-12-16 優化：靜音接 pg-juice（舊 mq.settings.snd=false 轉 pg.mute）、打死分數彈跳、被叮時鐘晃動、成品圖 PGBoard.pics.mosquito、移除自製分享鈕、結算按鈕移到統計上方免捲動。

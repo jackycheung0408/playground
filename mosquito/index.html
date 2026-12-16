@@ -45,7 +45,7 @@ h1{font-size:34px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .btn.main{background:var(--acc);color:var(--dk);font-size:20px;font-weight:900;box-shadow:0 5px 0 var(--accd);margin-bottom:14px}.btn small{display:block;font-size:13px;font-weight:700;opacity:.85}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seg{display:flex;gap:6px;margin:4px 0 12px}.seg button{flex:1;min-height:44px;border-radius:22px;background:var(--chip);font-weight:700}.seg button.on{background:var(--acc);color:var(--dk)}
 .big{font-size:60px;font-weight:900;line-height:1.1;color:var(--acc)}.stat{display:flex;justify-content:space-between;border-bottom:1px solid #353c70;padding:4px 0}
-.home{display:inline-block;margin-top:8px;color:var(--mut);font-size:14px;padding:10px 0}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--mut);font-size:14px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -105,21 +105,24 @@ const toneOf=m=>640-(Math.max(0,Math.min(RH,m.y))/RH)*260; // 越高的位置音
 // 聲波條：side -1 左、1 右；在高度 y 的長度 0～1（和喇叭同一份資料）
 const levels=(g,side,y)=>g.active.reduce((s,m)=>s+m.v*(1+side*panOf(m))/2*Math.exp(-(((m.y-y)/55)**2)),0);
 </script>
+<script src="../pg-juice.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const set=Object.assign({snd:true,vib:true,bars:true,dark:1},ls.get('mq.settings',{}));
+try{if(set.snd===false&&localStorage.getItem('pg.mute')==null)PGJuice.setMuted(true);set.snd=!PGJuice.muted}catch{}
+const snd=()=>!PGJuice.muted;
 const cv=$('#cv'),cx=cv.getContext('2d');let W,H,D,S,OX,OY,layers={};
 let game=null,mode='daily',day='',paused=true,run=0,nightNo=1,slaps=[],fx=[],marks=[],time=0,known=false;
-const vib=p=>{if(set.vib)try{navigator.vibrate?.(p)}catch{}};
+const vib=p=>{if(set.vib&&snd())try{navigator.vibrate?.(p)}catch{}};
 /* 聲音 */
 let ac=null,master=null,voices=new Map();
 function wake(){try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createDynamicsCompressor();master.connect(ac.destination)}if(ac.state!=='running')ac.resume?.()?.catch?.(()=>{})}catch{}}
 function voice(){const o=ac.createOscillator(),o2=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?.();o.type='sawtooth';o2.type='square';l.frequency.value=23;lg.gain.value=14;l.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);f.type='bandpass';f.frequency.value=1300;f.Q.value=.8;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);if(p){g.connect(p);p.connect(master)}else g.connect(master);for(const n of[o,o2,l])n.start();
   return{set(hz,pan,vol){const t=ac.currentTime;o.frequency.setTargetAtTime(hz,t,.05);o2.frequency.setTargetAtTime(hz*1.012,t,.05);p?.pan.setTargetAtTime(pan,t,.04);g.gain.setTargetAtTime(vol,t,vol?.05:.015)},stop(){g.gain.setTargetAtTime(0,ac.currentTime,.01);for(const n of[o,o2,l])n.stop(ac.currentTime+.1)}}}
-function buzz(){if(!ac)return;const live=game&&!paused&&!game.over&&set.snd?game.active:[];for(const m of live){let v=voices.get(m);if(!v){v=voice();voices.set(m,v)}v.set(toneOf(m)+Math.sin(time*9+m.wob)*12,panOf(m),m.st==='fly'?.05+m.v*m.v*.22:0)}for(const[m,v]of voices)if(!live.includes(m)){v.stop();voices.delete(m)}}
-function tone(f,d,v=.15,type='triangle',to=f,at=0){if(!ac||!set.snd)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d)}
-function smack(v){if(!ac||!set.snd)return;const n=ac.sampleRate*.12|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/n*9);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=2600;g.gain.value=v;s.connect(f);f.connect(g);g.connect(master);s.start()}
+function buzz(){if(!ac)return;const live=game&&!paused&&!game.over&&snd()?game.active:[];for(const m of live){let v=voices.get(m);if(!v){v=voice();voices.set(m,v)}v.set(toneOf(m)+Math.sin(time*9+m.wob)*12,panOf(m),m.st==='fly'?.05+m.v*m.v*.22:0)}for(const[m,v]of voices)if(!live.includes(m)){v.stop();voices.delete(m)}}
+function tone(f,d,v=.15,type='triangle',to=f,at=0){if(!ac||!snd())return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d)}
+function smack(v){if(!ac||!snd())return;const n=ac.sampleRate*.12|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/n*9);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=2600;g.gain.value=v;s.connect(f);f.connect(g);g.connect(master);s.start()}
 function demo(){wake();if(!ac)return;const v=voice(),t0=performance.now(),b=ov.querySelector('#t');const iv=setInterval(()=>{const u=(performance.now()-t0)/3000;if(u>=1||!b.isConnected){v.stop();clearInterval(iv);if(b.isConnected)b.innerHTML='試聽左右聲道<small>沒聲音也能玩</small>';return}v.set(510,u*2-1,set.snd?.2:0);b.textContent=u<.34?'◀ 左邊':u<.67?'中間':'右邊 ▶'},40)}
 /* 場景：畫一張開燈的房間，關燈版用正片疊底壓暗 */
 const R=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()},E=(g,x,y,a,b,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,rot,0,7);g.fill()};
@@ -187,9 +190,9 @@ const tip=t=>{$('#tip').textContent=t};
 function events(){for(const e of game.ev.splice(0)){
   if(e.k==='land'&&!known)tip('安靜了＝停下來了，點紅光！');
   if(e.k==='flee'&&!known)tip('飛走了，再等牠停');
-  if(e.k==='kill'){known=true;tip('');smack(.9);tone(300,.12,.25,'sine',70);[784,1047].forEach((f,i)=>tone(f,.14,.1,'triangle',f,.06+i*.07));vib([35,30,20]);fx.push({x:e.x,y:e.y-24,vy:-40,l:1,s:(e.air?'空中！':'啪！')+' +'+e.pt,c:'#ffd46b'});for(let i=0;i<12;i++){const a=i/12*6.28;fx.push({x:e.x,y:e.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,l:.6,r:2+i%3,c:i%3?'#e2463b':'#24202f'})}}
+  if(e.k==='kill'){known=true;tip('');smack(.9);tone(300,.12,.25,'sine',70);[784,1047].forEach((f,i)=>tone(f,.14,.1,'triangle',f,.06+i*.07));vib([35,30,20]);PGJuice.pop($('#score'));fx.push({x:e.x,y:e.y-24,vy:-40,l:1,s:(e.air?'空中！':'啪！')+' +'+e.pt,c:'#ffd46b'});for(let i=0;i<12;i++){const a=i/12*6.28;fx.push({x:e.x,y:e.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,l:.6,r:2+i%3,c:i%3?'#e2463b':'#24202f'})}}
   if(e.k==='miss'){smack(.5);vib(12);const s=SPOTS.find(s=>Math.hypot(s.x-e.x,s.y-e.y)<40);fx.push({x:e.x,y:e.y-24,vy:-30,l:.9,s:s?'打到自己'+s.n:'打空',c:'#c9cdf0'});if(game.wake>=55)tip('室友快醒了，輕一點')}
-  if(e.k==='bite'){marks.push({x:e.s.x+(Math.random()*12-6),y:e.s.y+(Math.random()*10-5)});say('被叮一包！');tone(420,.35,.16,'sawtooth',180);vib([20,30,20,30,60])}
+  if(e.k==='bite'){marks.push({x:e.s.x+(Math.random()*12-6),y:e.s.y+(Math.random()*10-5)});say('被叮一包！');tone(420,.35,.16,'sawtooth',180);vib([20,30,20,30,60]);PGJuice.shake($('#clock'))}
   if(e.k==='light'){tone(1800,.04,.12,'square',900);vib(10)}
   if(e.k==='over'){const g=game;tip('');if(g.win){say(e.why==='clear'?'全部打光！':'天亮了！');[523,659,784,1047].forEach((f,i)=>tone(f,.25,.15,'triangle',f,i*.11))}else{say(e.why==='wake'?'室友醒了！':'被叮滿了！');[330,262,196].forEach((f,i)=>tone(f,.3,.15,'sawtooth',f*.95,i*.18));vib([80,60,160])}setTimeout(()=>{if(game===g)finish()},1500)}}}
 let pt=0;function loop(t){const dt=Math.min(.05,(t-pt)/1000||0);pt=t;time+=dt;if(game&&(!paused||game.over)){if(!paused){game.step(dt);events()}for(const s of slaps)s.t+=dt;slaps=slaps.filter(s=>s.t<.35);for(const f of fx){f.x+=(f.vx||0)*dt;f.y+=f.vy*dt;f.l-=dt*1.1}fx=fx.filter(f=>f.l>0);hud()}buzz();render();requestAnimationFrame(loop)}
@@ -208,14 +211,14 @@ function begin(bites){slaps=[];fx=[];game=new Night(mode==='daily'?dailySeed(day
 function pause(){if(!game||game.over)return;card('<h2>暫停</h2><button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重新開始</button><button class="btn" id="s">設定</button></div><button class="btn" id="c">回首頁</button>');on('#a',play);on('#b',()=>start(mode));on('#s',()=>settings(pause));on('#c',home)}
 $('#bPause').onclick=()=>{if(!paused)pause()};
 function settings(back){const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-k="${k}" data-v='${JSON.stringify(v)}' class="${set[k]===v?'on':''}">${n}</button>`).join('')}</div>`,oo=[[true,'開'],[false,'關']];card(`<h2>設定</h2><b>兩側聲波條</b>（沒聲音也能玩）${seg('bars',oo)}<b>房間亮度</b>${seg('dark',[[0,'很黑'],[1,'普通'],[2,'亮一點']])}<div class="row"><div><b>聲音</b>${seg('snd',oo)}</div><div><b>震動</b>${seg('vib',oo)}</div></div><button class="btn main" id="a">好</button>`);
-  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{set[b.dataset.k]=JSON.parse(b.dataset.v);ls.set('mq.settings',set);layers={};settings(back)});on('#a',back)}
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{set[b.dataset.k]=JSON.parse(b.dataset.v);if(b.dataset.k==='snd')PGJuice.setMuted(!set.snd);ls.set('mq.settings',set);layers={};settings(back)});on('#a',back)}
 function finish(){const g=game;if(!g||!g.over||paused)return;run+=g.score;const bitten=g.bites-g.bit0,star='★'.repeat(g.stars)+'☆'.repeat(3-g.stars),why={clear:'全部打光！',dawn:'撐到天亮！',bite:'被叮滿了',wake:'室友醒了'}[g.over];let best=false;
   const stats=`<div class="stat"><span>打死</span><b>${g.kills} / ${g.cfg.total} 隻</b></div><div class="stat"><span>被叮</span><b>${bitten} 包</b></div><div class="stat"><span>打空</span><b>${g.miss} 次</b></div>`;
-  if(mode==='free'&&g.win){card(`<h2>第 ${nightNo} 晚 ${why} <span style="color:var(--acc)">${star}</span></h2>${stats}<p>天亮擦藥，消 2 包。</p><button class="btn main" id="a">第 ${nightNo+1} 晚</button><button class="btn" id="c">收工（${run} 分）</button>`);const nb=Math.max(0,g.bites-2);keep();window.PGBoard&&PGBoard.submit('mosquito',run,ov.querySelector('p'));on('#a',()=>{nightNo++;marks=marks.slice(0,nb);begin(nb)});on('#c',home);return}
+  if(mode==='free'&&g.win){card(`<h2>第 ${nightNo} 晚 ${why} <span style="color:var(--acc)">${star}</span></h2>${stats}<button class="btn main" id="a">第 ${nightNo+1} 晚</button><button class="btn" id="c">收工（${run} 分）</button><p>天亮擦藥，消 2 包。</p>`);const nb=Math.max(0,g.bites-2);keep();PGJuice.sfx('good');window.PGBoard&&(PGBoard.pics.mosquito=()=>resultPic(g,star),PGBoard.submit('mosquito',run,ov.querySelector('p')));on('#a',()=>{nightNo++;marks=marks.slice(0,nb);begin(nb)});on('#c',home);return}
   if(mode==='daily'){const d=ls.get('mq.daily',{});best=d[day]==null||run>d[day];if(best){d[day]=run;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('mq.daily',d)}}else best=keep();
-  card(`<h2>${mode==='free'?'第 '+nightNo+' 晚 ':''}${why} <span style="color:var(--acc)">${mode==='daily'?star:''}</span></h2><div class="big">${run}<span style="font-size:22px"> 分${best&&run?'・新紀錄！':''}</span></div>${stats}<button class="btn main" id="a">再玩一次</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);on('#a',()=>start(mode));on('#c',home);on('#d',()=>share(g,star));window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('mosquito',run,ov.querySelector('.big')):PGBoard.submit('mosquito',run,ov.querySelector('.big')))}
+  card(`<h2>${mode==='free'?'第 '+nightNo+' 晚 ':''}${why} <span style="color:var(--acc)">${mode==='daily'?star:''}</span></h2><div class="big">${run}<span style="font-size:22px"> 分${best&&run?'・新紀錄！':''}</span></div><button class="btn main" id="a">再玩一次</button><button class="btn" id="c">回首頁</button><div class="stats">${stats}</div>`);on('#a',()=>start(mode));on('#c',home);PGJuice.pop(ov.querySelector('.big'));if(best&&run)PGJuice.sfx('win');window.PGBoard&&(PGBoard.pics.mosquito=()=>resultPic(g,star),mode==='daily'?PGBoard.submitDaily('mosquito',run,ov.querySelector('.stats')):PGBoard.submit('mosquito',run,ov.querySelector('.stats')))}
 function keep(){const b=ls.get('mq.best',null);if(!b||nightNo>b.n||(nightNo===b.n&&run>b.s)){ls.set('mq.best',{n:nightNo,s:run});return true}return false}
-async function share(g,star){const t=`半夜打蚊子 ${mode==='daily'?day+' '+star:'第 '+nightNo+' 晚'}\n${'🦟'.repeat(g.kills)}${'🔴'.repeat(g.bites)}\n${run} 分`,url='https://playgroundtw.com/mosquito/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
+function resultPic(g,star){const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.fillStyle='#1a1830';x.fillRect(0,0,1080,1080);x.textAlign='center';x.fillStyle='#fff';x.font='900 80px system-ui,sans-serif';x.fillText('半夜打蚊子',540,150);x.fillStyle='#ffd46b';x.font='900 240px system-ui,sans-serif';x.fillText(run,540,450);x.fillStyle='#fff';x.font='700 56px system-ui,sans-serif';x.fillText(mode==='daily'?day+' '+star:'第 '+nightNo+' 晚',540,540);x.font='70px system-ui,sans-serif';x.fillText('🦟'.repeat(Math.min(g.kills,10))+'🔴'.repeat(Math.min(g.bites,8)),540,680);x.font='700 48px system-ui,sans-serif';x.fillText('打死 '+g.kills+' 隻・被叮 '+g.bites+' 包',540,800);return c}
 size();home();requestAnimationFrame(loop);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
