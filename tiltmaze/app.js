@@ -33,8 +33,10 @@
 
   let tt = 0;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 900) }
-  function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.08, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
-  function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
+  // 聲音：全站 PGJuice（pg.mute）；沒有舊的靜音設定
+  const SFX = { 160: 'bad', 500: 'bad', 700: 'tap', 880: 'coin', 220: 'tick', 990: 'good' };
+  function beep(f) { if (window.PGJuice) PGJuice.sfx(SFX[f] || 'tap') }
+  function vib() { }
 
   addEventListener('deviceorientation', e => {
     if (e.beta == null) return; gotGyro = true; gyro = { b: e.beta, g: e.gamma };
@@ -81,7 +83,7 @@
     fit();
   }
   function rushEnd() {
-    stop(); rush.left = 0; const n = rush.n; beep(500, .4);
+    stop(); rush.left = 0; const n = rush.n; if (window.PGJuice) PGJuice.sfx(n ? 'win' : 'bad');
     $('#endN').textContent = '時間到！限時連解'; $('#endT').textContent = n + ' 題';
     const best = +ls.get('tm.rush') || 0; if (n > best) ls.set('tm.rush', n);
     $('#endS').textContent = n > best && n ? '新紀錄！' : best ? `最佳 ${best} 題` : '';
@@ -108,10 +110,10 @@
     for (let i = 0; i < n && !S.done; i++) {
       TM.step(S, tilt.x, tilt.y, dt / n);
       for (const e of S.ev) {
-        if (e === 'fall') { shrink = .45; beep(160, .3); vib(80); toast('掉下去了！') }
-        else if (e === 'spring') { beep(700, .08); vib(20) }
-        else if (e === 'switch') { beep(880, .15); toast('門打開了') }
-        else if (e === 'bump') beep(220, .03);
+        if (e === 'fall') { shrink = .45; beep(160); if (window.PGJuice) PGJuice.shake($('#wrap')); toast('掉下去了！') }
+        else if (e === 'spring') { beep(700) }
+        else if (e === 'switch') { beep(880); toast('門打開了') }
+        else if (e === 'bump') beep(220);
       }
       if (shrink > 0) break;
     }
@@ -120,8 +122,8 @@
     if (S.done) finish();
   }
   function finish() {
-    if (rush) { rush.n++; beep(990, .2); vib(30); toast(`第 ${rush.n} 題！`); load(TM.rush(rush.n, rseed())); return }
-    stop(); beep(990, .3); vib([30, 40, 30]);
+    if (rush) { rush.n++; beep(990); if (window.PGJuice) { PGJuice.pop($('#lvn')); PGJuice.float($('#lvn'), '+1', '#ffd166') } toast(`第 ${rush.n} 題！`); load(TM.rush(rush.n, rseed())); return }
+    stop(); if (window.PGJuice) PGJuice.sfx('win');
     const ms = Math.round(S.t * 1000);
     $('#endT').textContent = fmt(ms) + ' 秒'; $('#endS').textContent = `掉洞 ${S.falls} 次`;
     $('#board').innerHTML = '';
@@ -165,5 +167,21 @@
   }
   function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fill() }
   window.__tmS = () => S;
+  // 靜音鈕（全站 pg.mute）
+  if (window.PGJuice) { const mb = PGJuice.muteButton(); mb.id = 'mute'; $('#hud').insertBefore(mb, $('#cal').nextSibling);
+    const mt = PGJuice.muteButton(); mt.id = 'mute2'; $('#title .box').appendChild(mt); }
+  // 成品圖：標題＋最後一個畫面＋成績
+  function pic() {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2c4a6a'); bg.addColorStop(1, '#14202e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#ffe08a'; g.font = '900 84px system-ui,sans-serif'; g.fillText('重力迷宮', W / 2, 130);
+    g.fillStyle = '#b8cce0'; g.font = '700 40px system-ui,sans-serif'; g.fillText($('#endN').textContent || '', W / 2, 200);
+    const sw = cv.width, sh = cv.height, sc = Math.min(900 / sw, 640 / sh), dw = sw * sc, dh = sh * sc;
+    try { g.drawImage(cv, (W - dw) / 2, 250, dw, dh) } catch (e) { }
+    g.fillStyle = '#ffd166'; g.font = '900 150px system-ui,sans-serif'; g.fillText($('#endT').textContent || '', W / 2, 1060);
+    g.fillStyle = '#d0e0f0'; g.font = '700 44px system-ui,sans-serif'; g.fillText($('#endS').textContent || '', W / 2, 1140);
+    return c;
+  }
+  const setPic = () => { if (window.PGBoard) PGBoard.pics.tiltmaze = pic }; setPic(); addEventListener('load', setPic);
   menu();
 })();

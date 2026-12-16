@@ -23,25 +23,29 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#ffe08a,#f0a020);color:#3a2400;font-weight:900;box-shadow:0 4px 0 #8a5a10}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#b8cce0;font-size:14px;text-decoration:none;z-index:2}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#b8cce0;font-size:14px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center}
 #title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 15%,#2c4a6a,#14202e 70%)}
 #title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffe08a}
 #title p{margin:0;color:#b8cce0;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#d0e0f0}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#d0e0f0}
 .rule b{color:var(--gold)}
 #lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.lv{padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:17px}
-.lv small{display:block;font-size:10px;font-weight:600;color:#b8cce0}
+.lv{padding:8px 2px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:17px}
+.lv small{display:block;font-size:14px;font-weight:600;color:#b8cce0}
 .lv.done{background:#2f6a4c}.lv[disabled]{opacity:.35}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
 #hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
 #hud .t{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
 #hud .n{font-size:14px;color:#d0e0f0}
-.sm{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700}
+.sm{padding:6px 8px;min-height:44px;border-radius:10px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700;white-space:nowrap}
+#hud{gap:6px}#hud .t{flex:1;text-align:center}
+#lvn{text-align:center;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .pgj-mute,#mute2{flex:none;border-radius:10px;border:0;box-shadow:none;background:rgba(255,255,255,.12);color:#fff}
+#mute2{align-self:center;margin-top:4px}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none}
 canvas{display:block;border-radius:10px;touch-action:none}
-#hint{text-align:center;font-size:12px;color:#b8cce0;min-height:16px}
+#hint{text-align:center;font-size:14px;color:#b8cce0;min-height:16px}
 #end{position:fixed;inset:0;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:3}
 #end .card{background:#22344a;border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:9px}
 #endT{font-size:40px;font-weight:900;color:var(--gold)}
@@ -50,7 +54,7 @@ canvas{display:block;border-radius:10px;touch-action:none}
 </style>
 </head>
 <body>
-<a class="home" href="../">← 遊樂場</a>
+<a class="home" href="../">← 回 Playground</a>
 <div id="title">
   <h1>重力迷宮</h1>
   <p>轉動手機，讓鋼珠滾到終點</p>
@@ -66,8 +70,9 @@ canvas{display:block;border-radius:10px;touch-action:none}
   </div>
 </div>
 <div id="game" hidden>
-  <div id="hud"><button class="sm" id="quit">離開</button><span class="n" id="lvn"></span><span class="t" id="time">0.00</span><button class="sm" id="skip" hidden>跳過 -20s</button><button class="sm" id="cal">歸零</button></div>
+  <div id="hud"><button class="sm" id="quit">離開</button><span class="t" id="time">0.00</span><button class="sm" id="skip" hidden>跳過-20s</button><button class="sm" id="cal">歸零</button></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
+  <div class="n" id="lvn"></div>
   <div id="hint"></div>
 </div>
 <div id="end" hidden><div class="card">
@@ -78,8 +83,9 @@ canvas{display:block;border-radius:10px;touch-action:none}
   <div id="board"></div>
 </div></div>
 <div id="toast"></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 </body>

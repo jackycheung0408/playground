@@ -12,3 +12,4 @@
 - 12 關固定種子；每日一關 seed＝hashStr('tm'+日期)。
 - **限時連解（主按鈕，2026-12-14 定）**：4 分鐘（`RUSH_T`）內滾到幾個終點＝分數；跳過扣 20 秒（`RUSH_SKIP`）。第 n 題用 `LEVELS[min(11,n)]` 的設定＋隨機種子（`rush(n, seed)`），`solve` 走得到且 `autoplay` 機器人 120 秒內實滾到終點才出題，否則換種子。
 - 排行榜：主榜 pg-board `tiltmaze`＝連解題數（1~200，越多越好，0 題不送）；小榜 `tiltmaze_d`＝每日一關毫秒（2000~900000，越少越好，`submitDaily`）。localStorage `tm.rush`（連解最佳）。localStorage `tm.prog`（各關最佳、解鎖）、`tm.daily`、`tm.mode`。
+- 優化（2026-12-16）：音效／震動／靜音走 `PGJuice`（原本沒靜音，新增全站 pg.mute 鈕：選單底與遊戲上方列）；掉洞晃動、連解 +1 飄字、結算 win 音；`PGBoard.pics.tiltmaze` 成品圖（標題＋最後畫面＋成績）；回 Playground、按鈕 ≥44px。
