@@ -15,3 +15,4 @@
 - 每日：種子 `hashStr('scrape-'+台灣日期)`，改生成邏輯會讓當天地板變掉。
 - 只存本機：`sg.settings`、`sg.best`、`sg.open`（解鎖到第幾關）、`sg.daily`。沒有排行榜。
 - 觸控時接觸點在手指上方 44px，避免手指遮住。
+- 2026-12-16 優化：接 pg-juice（音效走 PGJuice.tone、靜音＝全站 pg.mute，HUD 加靜音鈕）、刮傷晃動／過關與結算彈跳、PGBoard.pics.scrape 成品圖、回 Playground 加箭頭。
