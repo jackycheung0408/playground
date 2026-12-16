@@ -17,3 +17,6 @@
 - 不寫遊戲專屬 SQL，改用全站共用 `pg_scores`／`pg-board.js`（另一個 session 在做，2026-12-13 還沒上 main）。
 - 已留好位置：`index.html` 的 `PG.submit('zongzi', 一串總分)`、`PG.show('zongzi')`；pg-board.js 上線後在 `<head>` 引入、照它的 API 對一下即可。分數 0～1000，越高越好。
 - 未接上前排行榜按鈕顯示「即將開放」＋本機最佳。
+
+## 手感（2026-12-16）
+- 音效／震動／靜音走 `pg-juice.js`（舊 `zz.mute` 會轉進 `pg.mute`）；HUD 有共用靜音鈕；結算成品圖 `PGBoard.pics.zongzi`。320×568 驗過無橫向捲軸、按鈕≥44px。

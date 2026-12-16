@@ -24,8 +24,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 button:disabled{opacity:.4}
 [hidden]{display:none!important}
 #hud{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 6px;color:#fff}
-#hud .t{flex:1;font-weight:900;font-size:17px;line-height:1.2}#hud .t small{display:block;font-size:12px;opacity:.8;font-weight:700}
-.ib{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.15);font-size:19px;font-weight:900}
+#hud .t{flex:1;font-weight:900;font-size:17px;line-height:1.2}#hud .t small{display:block;white-space:nowrap;font-size:14px;opacity:.8;font-weight:700}
+.ib{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.15);font-size:19px;font-weight:900}
 #stage{flex:1;position:relative;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #tip{position:absolute;left:12px;right:12px;top:6px;text-align:center;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 2px #0006;pointer-events:none}
@@ -44,20 +44,21 @@ button:disabled{opacity:.4}
 .card p{margin:6px 0;color:var(--mut)}
 .row{display:flex;gap:10px;margin:12px 0}.row button{flex:1}
 .pick{border-radius:16px;padding:12px 8px;background:#fff;box-shadow:0 3px 0 #d8cca8;font-weight:900;font-size:18px}
-.pick small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
-.lnk{background:none;color:var(--acc);font-weight:800;padding:8px}
+.pick small{display:block;font-weight:500;font-size:14px;color:var(--mut)}
+.lnk{background:none;color:var(--acc);font-weight:800;padding:8px 12px;min-height:44px;font-size:15px}.bk{display:inline-block;padding:12px;min-height:44px;color:inherit}
 ol.board{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:15px}
 ol.board li{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #e6dcc2}
 ol.board li.me{background:#fff1c2}ol.board .rk{width:28px;font-weight:900}ol.board .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ol.board .rp{font-size:12px;color:var(--mut);background:none;padding:2px 4px}
+ol.board .rp{font-size:14px;color:var(--mut);background:none;padding:2px 4px}
 .msg{flex:1;text-align:center;color:var(--mut)}
 input[type=text]{font:inherit;padding:8px;border-radius:10px;border:2px solid #d8cca8;width:100%;margin:6px 0}
 .gr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;margin:8px auto;max-width:260px;font-size:15px}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
-<div id="hud"><button class="ib" id="bHome" aria-label="選單">☰</button><div class="t" id="title">綁粽子<small id="sub"></small></div><button class="ib" id="bBoard" aria-label="排行榜">🏆</button></div>
+<div id="hud"><button class="ib" id="bHome" aria-label="選單">☰</button><div class="t" id="title">綁粽子<small id="sub"></small></div><span id="muteSlot"></span><button class="ib" id="bBoard" aria-label="排行榜">🏆</button></div>
 <div id="stage"><canvas id="cv"></canvas><div id="tip"></div><div id="pop"></div></div>
 <div id="ctl"></div>
 <div id="rope"><canvas id="rc"></canvas></div>
@@ -68,7 +69,7 @@ input[type=text]{font:inherit;padding:8px;border-radius:10px;border:2px solid #d
  <div class="row"><button class="pick" data-st="south">南部粽<small>花生・栗子・水煮</small></button><button class="pick" data-st="north">北部粽<small>蝦米・油蔥・炒米蒸</small></button></div>
  <p id="best"></p>
  <button class="lnk" id="bHow">怎麼玩</button><button class="lnk" id="bBoard2">排行榜</button>
- <p><a href="../" style="color:inherit">← 回 Playground</a></p>
+ <p><a class="bk" href="../">← 回 Playground</a></p>
 </div></div>
 <div class="ov" id="ovHow" hidden><div class="card" style="text-align:left">
  <h2>怎麼玩</h2>
@@ -122,8 +123,12 @@ const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d'),rc=$('#r
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let G=null,S=null,W0=0,H0=0,DPR=1;
 // ---------- 聲音 ----------
-let AC=null;function snd(f,d=.08,type='sine',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch{}}
-const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch{}};
+const PJ=window.PGJuice;
+try{if(localStorage.getItem('pg.mute')==null&&localStorage.getItem('zz.mute')==='1'&&PJ)PJ.setMuted(true)}catch{}
+const kind=(f,type)=>type==='square'||type==='sawtooth'?'bad':f>=800?'good':f>=500?'put':'tap';
+function snd(f,d,type){PJ&&PJ.sfx(kind(f,type))}
+const buzz=n=>{PJ&&PJ.buzz(n)};
+const ms=document.getElementById('muteSlot');if(PJ&&ms)ms.replaceWith(PJ.muteButton());
 // ---------- 版面 ----------
 function fit(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W0=r.width;H0=r.height;cv.width=W0*DPR;cv.height=H0*DPR;const q=rc.getBoundingClientRect();rc.width=q.width*DPR;rc.height=q.height*DPR;drawRope()}
 addEventListener('resize',fit);
@@ -145,12 +150,12 @@ function setStep(){const k=STEPS[S.step];S.v=0;S.hold=false;$('#tip').textConten
 function bigBtn(t){const b=document.createElement('button');b.className='big';b.textContent=t;$('#ctl').append(b);return b}
 function release(){const k=STEPS[S.step],f={fold:sFold,rice1:sRice1,rice2:sRice2,tie:sTie}[k];finish(f(S.v),S.v)}
 function finish(score,val){const k=STEPS[S.step];S.parts[k]=score;if(val!=null)S['val_'+k]=val;
- pop(score>=90?'剛好！':score>=60?'不錯':score>0?'差一點':k==='tie'?'繩子斷了！':k==='fold'?'葉子裂了！':'糟糕',score>=60?'#fff':'#ffb0a0');snd(score>=90?880:score>=60?660:220,.12,score>0?'sine':'square');if(score>=90)buzz(15);
+ pop(score>=90?'剛好！':score>=60?'不錯':score>0?'差一點':k==='tie'?'繩子斷了！':k==='fold'?'葉子裂了！':'糟糕',score>=60?'#fff':'#ffb0a0');snd(score>=90?880:score>=60?660:220,.12,score>0?'sine':'square');if(score>=90&&PJ)PJ.pop($('#pop'));if(score===0&&PJ)PJ.shake($('#stage'));
  S.step++;$('#ctl').innerHTML='';if(S.step>=STEPS.length){setTimeout(endZong,500)}else setTimeout(setStep,380)}
-function endZong(){const s=total(S.parts),[g]=grade(s);S.done=true;S.score=s;G.list.push(s);if(hangs(s)){snd(523,.1);setTimeout(()=>snd(784,.15),110)}else{snd(180,.3,'sawtooth',.08);buzz([30,40,30])}
+function endZong(){const s=total(S.parts),[g]=grade(s);S.done=true;S.score=s;G.list.push(s);if(PJ){if(hangs(s)){PJ.sfx(s>=92?'win':'good');PJ.pop($('#hud .t'));PJ.float($('#pop'),'+'+s,'#ffe08a')}else PJ.sfx('bad')}
  $('#tip').textContent=`${g}　${s} 分`+(hangs(s)?'　掛上去！':'　米撒了一地…');pop(g+' '+s,hangs(s)?'#ffe08a':'#ffb0a0');drawRope();hud();
  const c=$('#ctl');c.innerHTML='';const b=bigBtn(G.list.length>=PER?'看這串成績':'下一顆');b.onclick=()=>G.list.length>=PER?endRope():newZong()}
-function hud(){if(!G)return;$('#sub').textContent=`${STYLES[G.style].name}・第 ${Math.min(G.list.length+(S&&!S.done?1:0),PER)}/${PER} 顆・${ropeScore(G.list)} 分`}
+function hud(){if(!G)return;$('#sub').textContent=`${Math.min(G.list.length+(S&&!S.done?1:0),PER)}/${PER} 顆・${ropeScore(G.list)} 分`}
 let popT=0;function pop(t,c){const p=$('#pop');p.textContent=t;p.style.color=c||'#fff';p.style.opacity=1;clearTimeout(popT);popT=setTimeout(()=>p.style.opacity=0,800)}
 function endRope(){const sc=ropeScore(G.list),n=G.list.filter(hangs).length,pf=G.list.filter(s=>s>=92).length,best=ls.get('zz.best',0);
  if(sc>best)ls.set('zz.best',sc);$('#endT').textContent=`這串 ${sc} 分`;$('#endP').textContent=`掛上 ${n}/${PER} 顆・完美 ${pf} 顆`+(sc>best?'・新紀錄！':`・最佳 ${Math.max(sc,best)}`);
@@ -229,6 +234,10 @@ function ropeDraw(c,w,h,list,bg){c.fillStyle=bg?'#24442a':'#1b3320';c.fillRect(0
   c.fillStyle=s>=92?'#4f9a3f':s>=78?'#5d9a45':'#7d9a4a';c.beginPath();c.moveTo(x-z,30);c.lineTo(x+z,30);c.lineTo(x+sw,30+z*1.6);c.closePath();c.fill();
   c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.moveTo(x-z*.6,38);c.lineTo(x+z*.6,38);c.stroke();
   c.fillStyle=s>=92?'#f2c14e':'#fff';c.font='700 11px sans-serif';c.textAlign='center';c.fillText(s,x,30+z*1.6+13)}}
+function ropePic(){const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');x.fillStyle='#24442a';x.fillRect(0,0,720,720);x.fillStyle='#fff';x.textAlign='center';x.font='900 56px sans-serif';x.fillText('🎋 綁粽子',360,110);
+ const t=document.createElement('canvas');t.width=360;t.height=110;ropeDraw(t.getContext('2d'),360,110,G?G.list:[],1);x.drawImage(t,0,200,720,220);
+ const sc=G?ropeScore(G.list):0;x.font='900 120px sans-serif';x.fillStyle='#ffe08a';x.fillText(sc+' 分',360,560);x.font='700 36px sans-serif';x.fillStyle='#fff';x.fillText(G?`掛上 ${G.list.filter(hangs).length}/${PER} 顆`:'',360,640);return c}
+if(window.PGBoard&&PGBoard.pics)PGBoard.pics.zongzi=ropePic;
 // ---------- 排行榜：全站共用 pg-board.js（pg_scores）上線後接上 ----------
 // 結算時呼叫 PG.submit('zongzi', 一串總分 0～1000)；排行榜按鈕呼叫 PG.show('zongzi')。
 const PG=window.PGBoard?{submit:(g,v,o)=>PGBoard.submit(g,v,o&&o.el),show:g=>PGBoard.open(g)}:null;
