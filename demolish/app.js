@@ -9,8 +9,12 @@
 
   let tt = 0;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 1100) }
-  function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
+  function vib(n) { PGJuice.buzz(n) }
+  // 靜音：全站 pg.mute；舊設定若有就轉過去（本款原本沒有靜音設定）
+  try { const o = localStorage.getItem('dm.mute'); if (o === '1' && localStorage.getItem('pg.mute') == null) PGJuice.setMuted(true); localStorage.removeItem('dm.mute') } catch (e) { }
+  $('#mT').append(PGJuice.muteButton()); $('#mG').append(PGJuice.muteButton());
   function boom() {
+    if (PGJuice.muted) return;
     try {
       const A = boom.a || (boom.a = new (window.AudioContext || window.webkitAudioContext)()), n = A.sampleRate, buf = A.createBuffer(1, n, n), d = buf.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
@@ -37,7 +41,7 @@
     $('#res').textContent = '時間到！拆了 ' + n + ' 棟'; $('#stars').textContent = ''; $('#detail').textContent = n > best && n ? '新紀錄！' : best ? `最佳 ${best} 棟` : '';
     $('#score').textContent = ''; $('#board').innerHTML = ''; $('#next').hidden = true; $('#retry').textContent = '再挑戰一次';
     if (window.PGBoard) try { PGBoard.submit('demolish', DM.validRush(n) ? n : null, $('#board')) } catch (err) { }
-    window.__dmRush = n; $('#end').hidden = false;
+    window.__dmRush = n; if (n) PGJuice.sfx('win'); PGJuice.pop($('#score')); $('#end').hidden = false;
   }
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('demolish') };
   $('#quit').onclick = () => { cancelAnimationFrame(raf); menu() };
@@ -106,13 +110,14 @@
   function finish() {
     S.mode = 'done'; hud();
     const e = DM.evaluate(S.W), L = S.L; S.res = e;
+    if (e.pass) { if (!rush) PGJuice.sfx('win'); PGJuice.pop($('#wrap')) } else { PGJuice.sfx('bad'); PGJuice.shake($('#wrap')) }
     $('#res').textContent = e.pass ? '拆除成功！' : '失敗';
     $('#stars').textContent = e.pass ? '★'.repeat(e.stars) + '☆'.repeat(3 - e.stars) : '💢';
     $('#detail').textContent = e.pass ? `用了 ${e.used} 個炸藥（三星 ≤ ${L.par}）· 黃框內 ${Math.round(e.pct * 100)}%` : e.why + (e.hit ? '' : `（黃框內 ${Math.round(e.pct * 100)}%）`);
     $('#score').textContent = e.pass ? e.score + ' 分' : '';
     $('#board').innerHTML = '';
     if (rush) {
-      if (e.pass) { rush.n++; toast(`拆掉第 ${rush.n} 棟！`); setTimeout(() => { if (rush && S.mode === 'done') rnext() }, 900); return }
+      if (e.pass) { rush.n++; toast(`拆掉第 ${rush.n} 棟！`); PGJuice.sfx('good'); PGJuice.pop($('#toast')); PGJuice.float($('#bn'), '+1', '#ffc83c'); setTimeout(() => { if (rush && S.mode === 'done') rnext() }, 900); return }
       $('#next').hidden = true; $('#score').textContent = '';
       setTimeout(() => { if (S.mode === 'done') $('#end').hidden = false }, 700); return;
     }
@@ -181,5 +186,12 @@
     }
   }
 
+  // 成品圖：把畫面加上標題與成績
+  window.addEventListener('load', () => { if (window.PGBoard) PGBoard.pics.demolish = () => {
+    const c = document.createElement('canvas'), w = 720, h = Math.round(w * cv.height / cv.width) + 120, g = c.getContext('2d');
+    g.fillStyle = '#1d2733'; g.fillRect(0, 0, w, h); g.drawImage(cv, 0, 120, w, h - 120);
+    g.fillStyle = '#ffd98a'; g.font = '900 44px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('物理拆樓', w / 2, 56);
+    g.fillStyle = '#fff'; g.font = '700 30px system-ui,sans-serif';
+    g.fillText(rush ? '連解 ' + (window.__dmRush || 0) + ' 棟' : (S && S.res && S.res.pass ? S.res.score + ' 分　' + '★'.repeat(S.res.stars) : '拆樓失敗'), w / 2, 100); return c } });
   menu();
 })();
