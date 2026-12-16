@@ -15,3 +15,4 @@
 
 ## 排行榜（2026-12-14 雙榜）
 自由玩票數→主榜 balloon（extra.acc 命中率）；今日挑戰命中率×100→balloon_d。主入口是自由模式，今日題是第二顆按鈕。
+- 2026-12-16 優化：靜音接 `PGJuice`、震動走 `PGJuice.buzz`、命中票／命中率彈跳、成品圖 `PGBoard.pics.balloon`（pg-board 載入後才設）、自製分享鈕拿掉改用共用鈕、暫停鈕 44px。

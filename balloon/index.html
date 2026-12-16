@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .hr small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
 .hr b{display:block;font-size:24px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
 #hTime.low{color:var(--acc)}
-#bPause{pointer-events:auto;width:40px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:900}
+#bPause{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:900}
 #wind{margin-top:6px;height:42px;border-radius:14px;background:#f7f0da;color:#173440;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:900;font-size:17px;white-space:nowrap}
 #wind .ar{font-size:24px;letter-spacing:-2px;color:#d6481a;min-width:100px;line-height:1}
 #wind .l{text-align:right}#wind.soon{background:var(--gold);animation:bk .4s steps(2) infinite}
@@ -86,7 +86,7 @@ ul{padding-left:1.2em;margin:8px 0}li{margin:7px 0}li b{color:var(--gold)}
 <div class="ov" id="res" hidden><div class="card">
   <h2 id="rT"></h2><div class="big" id="rBig"></div><p class="note" id="rNote"></p><div class="prize" id="rPrize"></div>
   <button class="btn main" id="bAgain">再玩一次</button>
-  <div class="row"><button class="btn" id="bShare">分享</button><button class="btn" id="bBook2">圖鑑</button><button class="btn" id="bHome">選單</button></div>
+  <div class="row" style="grid-template-columns:repeat(2,1fr)"><button class="btn" id="bBook2">圖鑑</button><button class="btn" id="bHome">選單</button></div>
 </div></div>
 
 <script id="core">
@@ -144,11 +144,11 @@ const ls={get(k,d){try{const v=localStorage.getItem('bl.'+k);return v===null?d:J
 const settings=Object.assign({snd:true,vib:true},ls.get('settings',{}));
 /* ---- 音效 ---- */
 let AC=null;
-function ac(){if(!settings.snd)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
 function tone(f,d,o={}){const a=ac();if(!a)return;const t=a.currentTime+(o.at||0),s=a.createOscillator(),g=a.createGain();s.type=o.type||'sine';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(a.destination);s.start(t);s.stop(t+d)}
 function noise(d,f,v){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.7;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);s.start()}
 const sfx={shot(){noise(.07,2600,.35)},pop(gold){noise(.14,900,1);tone(520,.1,{to:160,v:.25,type:'triangle'});if(gold)[880,1175,1568].forEach((f,i)=>tone(f,.18,{at:.05+i*.07,v:.12}))},miss(){tone(140,.09,{v:.18,type:'triangle'})},tick(){tone(700,.06,{v:.1})},go(){tone(1050,.25,{v:.15})},wind(){tone(420,.3,{to:300,v:.06})},end(w){(w?[523,659,784,1047]:[392,330]).forEach((f,i)=>tone(f,.28,{at:i*.13,v:.14,type:'triangle'}))}};
-const vib=p=>{if(settings.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const vib=p=>PGJuice.buzz(p);
 /* ---- 娃娃圖 ---- */
 const face=(x,y,s=1,m='M-5 6Q0 12 5 6')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-11" cy="0" rx="3.2" ry="4.5" fill="#2b1a1a"/><ellipse cx="11" cy="0" rx="3.2" ry="4.5" fill="#2b1a1a"/><circle cx="-10" cy="-2" r="1.2" fill="#fff"/><circle cx="12" cy="-2" r="1.2" fill="#fff"/><ellipse cx="-18" cy="7" rx="4.5" ry="3" fill="#ff6f7d" opacity=".6"/><ellipse cx="18" cy="7" rx="4.5" ry="3" fill="#ff6f7d" opacity=".6"/><path d="${m}" fill="none" stroke="#2b1a1a" stroke-width="2.4" stroke-linecap="round"/></g>`;
 const P=(d,f,x='')=>`<path d="${d}" fill="${f}" stroke="#2b1a1a" stroke-width="2.5" stroke-linejoin="round" ${x}/>`,E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="#2b1a1a" stroke-width="2.5"/>`,L=(d,w=4,c='#2b1a1a')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -224,14 +224,20 @@ function fire(e){if(state!=='play')return;e.preventDefault();const x=(e.clientX-
   aim={x,y};if(game.shoot(x,y)){sfx.shot();vib(8);hud()}}
 cv.addEventListener('pointerdown',fire);cv.addEventListener('contextmenu',e=>e.preventDefault());
 function events(now){for(const e of game.ev){
-  if(e.k==='pop'){sfx.pop(e.gold);vib(e.gold?[20,30,30]:18);for(let i=0;i<9;i++){const a=i*.7+Math.random();fx.push({k:'bit',x:e.x,y:e.y,vx:Math.cos(a)*55,vy:Math.sin(a)*55-20,a,c:e.c,t:now,d:.5})}fx.push({k:'txt',s:e.gold?'+3':'+1',x:e.x,y:e.y,c:e.gold?'#b86a00':'#d6481a',t:now,d:.7})}
-  else{sfx.miss();holes.push({x:e.x,y:e.y,t:now});if(holes.length>14)holes.shift();fx.push({k:'txt',s:'沒中',x:e.x,y:e.y-6,c:'#5a4a3a',t:now,d:.5})}}game.ev.length=0}
+  if(e.k==='pop'){PGJuice.pop($('#hPts'));sfx.pop(e.gold);vib(e.gold?[20,30,30]:18);for(let i=0;i<9;i++){const a=i*.7+Math.random();fx.push({k:'bit',x:e.x,y:e.y,vx:Math.cos(a)*55,vy:Math.sin(a)*55-20,a,c:e.c,t:now,d:.5})}fx.push({k:'txt',s:e.gold?'+3':'+1',x:e.x,y:e.y,c:e.gold?'#b86a00':'#d6481a',t:now,d:.7})}
+  else{PGJuice.pop($('#hAcc'));sfx.miss();holes.push({x:e.x,y:e.y,t:now});if(holes.length>14)holes.shift();fx.push({k:'txt',s:'沒中',x:e.x,y:e.y-6,c:'#5a4a3a',t:now,d:.5})}}game.ev.length=0}
 let prev=0;
 function loop(ms){const now=ms/1000,dt=Math.min(.25,now-prev||0);prev=now;
   if(state==='count'){cd-=dt;const n=Math.ceil(cd);if(n!==lastN){lastN=n;if(n>0){$('#banner').textContent=n;sfx.tick()}}if(cd<=0){state='play';$('#banner').textContent='';sfx.go()}}
   else if(state==='play'){game.step(dt);events(now);hud();const sec=Math.ceil(BL.DUR-game.t);if(sec!==lastSec){lastSec=sec;if(sec<=5&&sec>0)sfx.tick()}const sg=Math.floor(game.t/BL.WSEG);if(sg!==lastSeg){lastSeg=sg;if(game.t<BL.DUR)sfx.wind()}if(game.over)finish()}
   else if(state==='menu'){demo.t=(demo.t+dt)%38}
   draw(game&&state!=='menu'?game:demo,now);requestAnimationFrame(loop)}
+PGBoard_pic();
+function PGBoard_pic(){const t=setInterval(()=>{if(!window.PGBoard)return;clearInterval(t);PGBoard.pics.balloon=()=>{const r=lastRes||{pts:0,hits:0,shots:0,mode:'free'};
+  const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,1080);gr.addColorStop(0,'#2a3b7a');gr.addColorStop(1,'#101a3c');x.fillStyle=gr;x.fillRect(0,0,1080,1080);
+  const cols=['#ff5b7a','#ffd66b','#5bc8ff','#9dff9a','#ff9ad5'];for(let i=0;i<12;i++){x.fillStyle=cols[i%5];x.beginPath();x.ellipse(90+i%6*180+(i>5?90:0),810+(i>5?110:0),62,78,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(70+i%6*180+(i>5?90:0),785+(i>5?110:0),14,22,0,0,7);x.fill()}
+  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 72px system-ui,sans-serif';x.fillText('夜市射氣球',540,130);x.fillStyle='#fff';x.font='900 230px system-ui,sans-serif';
+  const daily=r.mode==='daily';x.fillText(daily?accText(r.hits,r.shots):String(r.pts),540,430);x.font='700 48px system-ui,sans-serif';x.fillStyle='#cfe8ff';x.fillText(daily?`今日挑戰 · ${r.hits}／${r.shots} 發`:`張票 · 命中率 ${accText(r.hits,r.shots)}`,540,520);return c}},200)}
 function finish(){state='res';$('#hud').hidden=true;const s=game.summary(),own=ls.get('dolls',{}),d=pickDoll(s.pts,own,Math.random);lastRes={...s,mode,day};
   let isNew=false;const note=$('#rNote');note.className='note';
   if(mode==='daily'){const row={...s,day},old=todayBest();isNew=better(row,old);if(isNew)ls.set('daily',row);$('#rT').textContent='今日挑戰 · 時間到';$('#rBig').innerHTML=accText(s.hits,s.shots)+` <small>${s.hits}／${s.shots} 發</small>`;
@@ -239,11 +245,11 @@ function finish(){state='res';$('#hud').hidden=true;const s=game.summary(),own=l
   else{const old=ls.get('best',0);isNew=s.pts>old;if(isNew)ls.set('best',s.pts);$('#rT').textContent='時間到';$('#rBig').innerHTML=`${s.pts} <small>張票</small>`;note.textContent=`命中率 ${accText(s.hits,s.shots)} · ${isNew?'新紀錄！':'最佳 '+old+' 張'}`}
   const pz=$('#rPrize');if(d){const first=!own[d.id];own[d.id]=(own[d.id]||0)+1;ls.set('dolls',own);const nx=BL.TIERS[tierOf(s.pts)];pz.innerHTML=svg(d.id)+`<div><span>${s.pts} 張票換到${TIER_NAME[d.t]}</span><b>${d.n}</b>${first?'<em class="tag" style="font-style:normal">新娃娃</em>':`<span>第 ${own[d.id]} 隻</span>`}${nx?`<br><span>${nx} 張票換${TIER_NAME[d.t+1]}</span>`:''}</div>`}
   else pz.innerHTML=`<div><b>這次沒換到娃娃</b><span>${BL.TIERS[0]} 張票就能換第一隻。</span></div>`;
-  if(window.PGBoard){if(mode==='daily')PGBoard.submitDaily('balloon',(qualified({...s,day})&&s.shots)?s.hits/s.shots*10000:null,$('#rNote'));else PGBoard.submit('balloon',s.pts,$('#rNote'),{acc:s.shots?Math.round(s.hits/s.shots*1000)/10:0})}$('#bShare').hidden=false;show('res');sfx.end(!!d);vib(d?[30,40,60]:30)}
+  if(window.PGBoard){if(mode==='daily')PGBoard.submitDaily('balloon',(qualified({...s,day})&&s.shots)?s.hits/s.shots*10000:null,$('#rNote'));else PGBoard.submit('balloon',s.pts,$('#rNote'),{acc:s.shots?Math.round(s.hits/s.shots*1000)/10:0})}show('res');sfx.end(!!d);vib(d?[30,40,60]:30);if(d)setTimeout(()=>PGJuice.pop($('#rPrize')),300)}
 const todayBest=()=>{const b=ls.get('daily',null);return b&&b.day===dayKey()?b:null};
 function menu(){state='menu';game=null;$('#hud').hidden=true;$('#banner').textContent='';const b=todayBest(),own=ls.get('dolls',{}),best=ls.get('best',0);
   $('#dLabel').textContent=b?`今天最佳 ${accText(b.hits,b.shots)}（${b.hits}／${b.shots}）`:`同一面牆，比命中率 · 至少 ${BL.MIN} 發`;$('#fLabel').textContent=best?`最佳 ${best} 張票`:'隨機的牆，換娃娃';
-  $('#mBook').textContent=`娃娃 ${DOLLS.filter(d=>own[d.id]).length}／${DOLLS.length}`;$('#bSnd').textContent='音效 '+(settings.snd?'開':'關');show('menu')}
+  $('#mBook').textContent=`娃娃 ${DOLLS.filter(d=>own[d.id]).length}／${DOLLS.length}`;$('#bSnd').textContent='音效 '+(PGJuice.muted?'關':'開');show('menu')}
 let back='menu';
 function book(from){back=from;const own=ls.get('dolls',{});$('#bkT').textContent=`娃娃圖鑑 ${DOLLS.filter(d=>own[d.id]).length}／${DOLLS.length}`;
   $('#bkB').innerHTML=[1,2,3,4].map(t=>`<h3>${TIER_NAME[t]} · ${BL.TIERS[t-1]} 張票起</h3><div class="dolls">`+DOLLS.filter(d=>d.t===t).map(d=>own[d.id]?`<div><i>×${own[d.id]}</i>${svg(d.id)}${d.n}</div>`:`<div class="no">${svg(d.id)}？？？</div>`).join('')+'</div>').join('');show('book')}
@@ -253,12 +259,11 @@ $('#bRes').onclick=()=>{state=pause.was;show(null)};$('#bQuit').onclick=menu;
 $('#bDaily').onclick=()=>start('daily');$('#bFree').onclick=()=>start('free');$('#bAgain').onclick=()=>start(mode);$('#bHome').onclick=menu;
 $('#bBook').onclick=()=>book('menu');$('#bBook2').onclick=()=>book('res');$('#bHelp').onclick=()=>{back='menu';show('help')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>back==='menu'?menu():show(back));
-$('#bSnd').onclick=()=>{settings.snd=!settings.snd;ls.set('settings',settings);menu();sfx.tick()};
-$('#bShare').onclick=async()=>{const r=lastRes,txt=(r.mode==='daily'?`夜市射氣球 ${r.day}\n命中率 ${accText(r.hits,r.shots)}（${r.hits}／${r.shots}）`:`夜市射氣球 自由玩\n${r.pts} 張票，命中率 ${accText(r.hits,r.shots)}`)+'\nhttps://playgroundtw.com/balloon/',b=$('#bShare');
-  try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);b.textContent='已複製';setTimeout(()=>b.textContent='分享',1500)}}catch(e){if(e.name!=='AbortError'){b.textContent='分享失敗';setTimeout(()=>b.textContent='分享',1500)}}};
+$('#bSnd').onclick=()=>{PGJuice.setMuted(!PGJuice.muted);menu();sfx.tick()};
 addEventListener('resize',resize);resize();menu();requestAnimationFrame(loop);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 </body>
 </html>
