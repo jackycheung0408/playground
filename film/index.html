@@ -31,7 +31,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #hFace{width:44px;height:44px;border-radius:50%;background:#fff}
 #hSay{font-size:14px;line-height:1.3;font-weight:700}
 #hTime{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-#steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;font-size:13px;font-weight:700;text-align:center;line-height:24px}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;font-size:14px;font-weight:700;text-align:center;line-height:24px}
 #steps span{border-radius:7px;background:rgba(255,255,255,.1);color:#b9bde6}
 #steps .ok{background:rgba(200,240,74,.22);color:var(--acc)}#steps .on{background:var(--acc);color:var(--ink)}
 #bot{position:fixed;left:0;right:0;bottom:0;padding:0 14px max(12px,env(safe-area-inset-bottom));color:#fff}
@@ -50,13 +50,13 @@ h2{margin:0 0 4px;font-size:23px;font-weight:900;line-height:1.3}
 .btn{display:block;width:100%;min-height:50px;border-radius:15px;background:var(--chip);font-weight:700;font-size:16px;margin-top:10px;padding:8px 12px}
 .btn.main{background:var(--acc);font-size:20px;font-weight:900;box-shadow:0 5px 0 var(--accd);margin-bottom:5px}
 .btn.main:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accd)}
-.btn small{display:block;font-size:13px;font-weight:400}
-#lvls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}
+.btn small{display:block;font-size:14px;font-weight:400}
+#lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
 #lvls button{border-radius:12px;background:var(--chip);height:50px;font-weight:900;font-size:17px;padding:0;line-height:1.1}
-#lvls small{display:block;font-size:11px;color:#9a6700}
+#lvls small{display:block;font-size:14px;color:#9a6700}
 #lvls button:disabled{opacity:.4;cursor:default}#lvls .cur{box-shadow:inset 0 0 0 3px #5560e8}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row.two{grid-template-columns:1fr 1fr}
-.foot{display:block;text-align:center;margin-top:12px;font-size:14px;color:var(--mut)}
+.foot{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:4px;font-size:14px;color:var(--mut)}
 #rTitle{font-size:20px;white-space:nowrap}#rTop{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center}
 #rFace{width:60px;height:60px;border-radius:50%;background:var(--chip)}
 #rScore{font-size:48px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
@@ -64,7 +64,8 @@ h2{margin:0 0 4px;font-size:23px;font-weight:900;line-height:1.3}
 .stats{display:grid;gap:5px;margin:12px 0 2px}
 .stats div{display:flex;justify-content:space-between;background:var(--chip);border-radius:10px;padding:6px 12px;font-size:15px}.stats b{font-variant-numeric:tabular-nums}
 ol{padding-left:24px;margin:10px 0}li{margin:7px 0}
-@media (max-height:640px){.stats div{padding:3px 12px}#lvls button{height:42px}}
+#oRes .card{display:flex;flex-direction:column}#oRes .pgb-box{order:9}
+@media (max-height:640px){#oRes .card{padding:12px 16px}#oRes .btn{min-height:46px;margin-top:6px;padding:4px 12px}.stats{margin:6px 0 0}.stats div{padding:3px 12px}#lvls button{height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -78,15 +79,16 @@ ol{padding-left:24px;margin:10px 0}li{margin:7px 0}
   <button class="btn main" id="bFree">連續接單<small id="fInfo"></small></button>
   <button class="btn" id="bDaily">今日手機<small id="dInfo"></small></button><div id="lvls"></div>
   <div class="row"><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd"></button><button class="btn" id="bVib"></button></div>
-  <a class="foot" href="../" style="color:inherit">回 Playground</a></div></div>
+  <a class="foot" href="../" style="color:inherit">← 回 Playground</a></div></div>
 <div class="ov" id="oHelp" hidden><div class="card"><h2>怎麼玩</h2><ol>
   <li><b>擦灰</b>：來回擦掉灰塵和指紋。</li><li><b>對準</b>：拖膜移動，拖下方拉片轉正。</li><li><b>貼下</b>：往下慢慢拖，太快會多出氣泡。</li><li><b>刮氣泡</b>：把氣泡推到邊緣或鏡頭孔排出去。</li></ol>
   <p class="sub"><b>刮卡變紅就是太猛，氣泡會分裂。</b></p><button class="btn main" id="bHelpX">知道了</button></div></div>
 <div class="ov" id="oPause" hidden><div class="card"><h2>休息一下</h2><button class="btn main" id="bResume">繼續貼</button><button class="btn" id="bRetry">換一張膜重來</button><button class="btn" id="bQuit">回主畫面</button></div></div>
 <div class="ov" id="oRes" hidden><div class="card"><div id="rTop"><canvas id="rFace" width="216" height="216"></canvas><div><h2 id="rTitle"></h2><div class="stars" id="rStars"></div></div><div id="rScore"></div></div>
   <div class="stats" id="rStats"></div><p class="sub" id="rBest" style="margin:8px 0 0;text-align:center"></p>
-  <button class="btn main" id="rNext"></button><div class="row"><button class="btn" id="rAgain">再貼一次</button><button class="btn" id="rShare">分享</button><button class="btn" id="rMenu">主畫面</button></div></div></div>
+  <button class="btn main" id="rNext"></button><div class="row two"><button class="btn" id="rAgain">再貼一次</button><button class="btn" id="rMenu">主畫面</button></div></div></div>
 
+<script src="../pg-juice.js"></script>
 <script id="core">
 // 規則核心：不碰 DOM，測試直接拿來跑。座標單位＝螢幕格，左上角 (0,0)，寬 100。
 const D0=2.5,RR=4.3,CLOTH=10,HW=15; // 氣泡粒子間距、互相吸引範圍、抹布半徑、刮卡半寬
@@ -197,11 +199,12 @@ let set=ls.get('fm.settings',{snd:true,vib:true}),best=ls.get('fm.best',{}),open
 let W,H,V={},g=null,mode='menu',cur=null,paused=false,fx=[],lit=0,endT=0,down=null,now=0,toolX=0,toolY=0,squeeze=0,shake=0,chain=0,chainT=0;
 // ── 聲音
 let ac,ng,nf;
-function audio(){if(!set.snd)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;nf=ac.createBiquadFilter();nf.type='bandpass';ng=ac.createGain();ng.gain.value=0;s.connect(nf);nf.connect(ng);ng.connect(ac.destination);s.start();ac.noise=b}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
-function rub(f,q,v){if(!ac||!ng)return;nf.frequency.setTargetAtTime(f,ac.currentTime,.03);nf.Q.value=q;ng.gain.setTargetAtTime(set.snd?v:0,ac.currentTime,.04)}
-function tone(f0,f1,t,v,ty='sine',at=0){if(!ac||!set.snd)return;const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+t);a.gain.setValueAtTime(v,s);a.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(a);a.connect(ac.destination);o.start(s);o.stop(s+t)}
-function puff(v=.15){if(!ac||!set.snd)return;const s=ac.createBufferSource(),a=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;f.type='highpass';f.frequency.value=1800;s.buffer=ac.noise;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f);f.connect(a);a.connect(ac.destination);s.start(t,Math.random());s.stop(t+.17)}
-const buzz=p=>{try{if(set.vib&&navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}};
+function audio(){if(PGJuice.muted)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;nf=ac.createBiquadFilter();nf.type='bandpass';ng=ac.createGain();ng.gain.value=0;s.connect(nf);nf.connect(ng);ng.connect(ac.destination);s.start();ac.noise=b}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function rub(f,q,v){if(!ac||!ng)return;nf.frequency.setTargetAtTime(f,ac.currentTime,.03);nf.Q.value=q;ng.gain.setTargetAtTime(PGJuice.muted?0:v,ac.currentTime,.04)}
+function tone(f0,f1,t,v,ty='sine',at=0){if(!ac||PGJuice.muted)return;const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+t);a.gain.setValueAtTime(v,s);a.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(a);a.connect(ac.destination);o.start(s);o.stop(s+t)}
+function puff(v=.15){if(!ac||PGJuice.muted)return;const s=ac.createBufferSource(),a=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;f.type='highpass';f.frequency.value=1800;s.buffer=ac.noise;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f);f.connect(a);a.connect(ac.destination);s.start(t,Math.random());s.stop(t+.17)}
+try{if(set.snd===false){if(localStorage.getItem('pg.mute')===null)PGJuice.setMuted(true);set.snd=true;ls.set('fm.settings',set)}}catch(e){}
+const buzz=p=>{if(set.vib&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))PGJuice.buzz(p)};
 // ── 版面
 let bufc=document.createElement('canvas'),bx=bufc.getContext('2d'),img,fld;const BS=2;
 function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);view()}
@@ -328,24 +331,27 @@ function menu(){mode='menu';paused=false;down=null;fx=[];rub(800,1,0);$('hud').h
  cur={seed:5};g=new Game({...LEVELS[3]},5);g.dust=[];g.phase='squeeze';g.dx=g.dy=g.a=0;g.front=999;g.seeds.forEach(s=>g.cluster(s.x,s.y,s.n+5));g.seeds=[];lit=1;view();V.y=56;
  const d=today(),l=dailyLevel(d);daily=ls.get('fm.daily',null);$('dInfo').textContent=PHONES[l.phone].name+(daily&&daily.day===d?` · 最佳 ${daily.score} 分`:'');{const fb=ls.get('fm.free',0);$('fInfo').textContent=fb?`最佳累計 ${fb} 分`:'客人一直來，貼到被嫌為止'}
  $('lvls').innerHTML='';LEVELS.forEach((l,i)=>{const b=document.createElement('button'),s=best[i];b.innerHTML=`${i+1}<small>${s?'★'.repeat(s.stars)||s.score:'&nbsp;'}</small>`;b.ariaLabel=`第 ${i+1} 關 ${PHONES[l.phone].name}`;b.disabled=i>=open;if(i===open-1&&!s)b.className='cur';b.onclick=()=>startLv(i);$('lvls').append(b)});toggles()}
+let lastR=null;
+function pic(){const k=document.createElement('canvas');k.width=k.height=720;const c=k.getContext('2d'),{r,tot}=lastR;c.fillStyle='#262a5c';c.fillRect(0,0,720,720);c.fillStyle='#fff';c.beginPath();c.roundRect(40,40,640,640,36);c.fill();c.drawImage($('rFace'),70,70,150,150);c.textAlign='left';c.fillStyle='#20234a';c.font='900 40px "Noto Sans TC",sans-serif';c.fillText('貼膜師傅',250,130);c.font='900 32px "Noto Sans TC",sans-serif';c.fillText($('rTitle').textContent,250,190);c.textAlign='center';c.font='900 150px "Noto Sans TC",sans-serif';c.fillText(tot,360,400);c.fillStyle='#ffb92e';c.font='900 60px sans-serif';c.fillText('★'.repeat(r.stars)+'☆'.repeat(3-r.stars),360,490);c.fillStyle='#20234a';c.font='700 32px "Noto Sans TC",sans-serif';c.fillText('氣泡 '+(r.left?r.left+' 顆':'零！')+'　灰塵 '+(r.dust?r.dust+' 處':'零'),360,570);c.fillText(Math.round(r.t)+' 秒',360,620);return k}
+function setPic(){if(window.PGBoard){PGBoard.pics=PGBoard.pics||{};PGBoard.pics.film=()=>lastR?pic():null}}setPic();addEventListener('load',setPic);
 function result(){mode='res';const r=g.result,bad=r.stars===0;face($('rFace'),cur.seed,r.stars>1?2:r.stars?0:-1);$('rTitle').textContent=r.left===0&&r.stars===3?'完美交貨！':['客人臉很臭','勉強收下','貼得不錯！','客人超滿意！'][r.stars];
  $('rStars').innerHTML='<b>'+'★'.repeat(r.stars)+'</b>'+'★'.repeat(3-r.stars);$('rScore').textContent=r.total;
  $('rStats').innerHTML=[['氣泡 '+(r.left?r.left+' 顆':'零！'),r.bubble,45],['對齊 '+(r.err<.01?'完美':'偏了 '+r.err.toFixed(1)),r.align,25],['灰塵 '+(r.dust?r.dust+' 處':'零'),r.clean,20],['手腳 '+Math.round(r.t)+' 秒',r.speed,10]].map(([a,b,c])=>`<div><span>${a}</span><b>${b} / ${c}</b></div>`).join('');
  let prevBest,n,tot=r.total;if(cur.free){tot=cur.free.bank+r.total;prevBest=ls.get('fm.free',0);if(tot>prevBest)ls.set('fm.free',tot);n=bad?'重新開店':'下一位客人'}
  else if(cur.day){prevBest=daily&&daily.day===cur.day?daily.score:0;if(r.total>prevBest){daily={day:cur.day,score:r.total};ls.set('fm.daily',daily)}n='再挑戰一次'}
  else{prevBest=best[cur.i]?best[cur.i].score:0;if(r.total>prevBest){best[cur.i]={score:r.total,stars:r.stars};ls.set('fm.best',best)}if(!bad&&cur.i+2>open&&cur.i<LEVELS.length-1){open=cur.i+2;ls.set('fm.open',open)}n=bad?'再貼一次':cur.i<LEVELS.length-1?'下一位客人':'挑戰今日手機'}
- $('rBest').textContent=cur.free?`第 ${cur.free.n} 位客人 · 累計 ${tot} 分`+(bad?' · 被嫌了，收店':'')+(tot>prevBest?' · 新紀錄！':''):r.total>prevBest?'新紀錄！':`最佳 ${prevBest} 分`;$('rNext').textContent=n;$('rAgain').textContent=cur.free?'從頭開店':'再貼一次';$('rShare').textContent='分享';$('bot').hidden=$('hud').hidden=true;$('oRes').hidden=false;if(window.PGBoard){if(cur.day)PGBoard.submitDaily('film',r.total,$('rStats'));else if(cur.free)PGBoard.submit('film',tot,$('rStats'))}
+ $('rBest').textContent=cur.free?`第 ${cur.free.n} 位客人 · 累計 ${tot} 分`+(bad?' · 被嫌了，收店':'')+(tot>prevBest?' · 新紀錄！':''):r.total>prevBest?'新紀錄！':`最佳 ${prevBest} 分`;$('rNext').textContent=n;$('rAgain').textContent=cur.free?'從頭開店':'再貼一次';$('bot').hidden=$('hud').hidden=true;$('oRes').hidden=false;if(window.PGBoard){if(cur.day)PGBoard.submitDaily('film',r.total,$('rStats'));else if(cur.free)PGBoard.submit('film',tot,$('rStats'))}
+ lastR={r,tot};PGJuice.pop($('rScore'));PGJuice.pop($('rStars'));if(r.total)PGJuice.float($('rScore'),'+'+r.total,'#86a81c');
  V.y=Math.min(V.y,60)}
 $('rNext').onclick=()=>{if(cur.free){const r=g.result;return r.stars===0?startFree():startFree(cur.free.n+1,cur.free.bank+r.total)}if(cur.day)return startDaily();if(g.result.stars===0)return startLv(cur.i);cur.i<LEVELS.length-1?startLv(cur.i+1):startDaily()};
 const again=()=>cur.free?startFree():cur.day?startDaily():startLv(cur.i);$('rAgain').onclick=again;$('rMenu').onclick=menu;
-$('rShare').onclick=async()=>{const r=g.result,t=`貼膜師傅 ${cur.free?'連續接單 '+cur.free.n+' 位':cur.day||'第 '+(cur.i+1)+' 關'}：${cur.free?cur.free.bank+r.total:r.total} 分 ${'★'.repeat(r.stars)}${r.left?'':'（零氣泡）'}\nhttps://playgroundtw.com/film/`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('rShare').textContent='已複製'}}catch(e){if(e.name!=='AbortError')$('rShare').textContent='無法分享'}};
 $('bDaily').onclick=startDaily;$('bFree').onclick=()=>startFree();$('bNext').onclick=()=>{audio();g.next();events();ui()};$('bBack').onclick=()=>{g.back();ui()};
 function pause(){if(mode!=='play'||!g||g.over)return;up();paused=true;$('oPause').hidden=false}
 $('bPause').onclick=pause;$('bResume').onclick=()=>{paused=false;$('oPause').hidden=true};$('bRetry').onclick=again;$('bQuit').onclick=menu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('bHelp').onclick=()=>$('oHelp').hidden=false;$('bHelpX').onclick=()=>$('oHelp').hidden=true;
-function toggles(){$('bSnd').textContent='聲音 '+(set.snd?'開':'關');$('bVib').textContent='震動 '+(set.vib?'開':'關')}
-$('bSnd').onclick=()=>{set.snd=!set.snd;ls.set('fm.settings',set);toggles();audio();rub(800,1,0);tone(660,880,.1,.08)};$('bVib').onclick=()=>{set.vib=!set.vib;ls.set('fm.settings',set);toggles();buzz(20)};
+function toggles(){$('bSnd').textContent='聲音 '+(PGJuice.muted?'關':'開');$('bVib').textContent='震動 '+(set.vib?'開':'關')}
+$('bSnd').onclick=()=>{PGJuice.setMuted(!PGJuice.muted);toggles();audio();rub(800,1,0);tone(660,880,.1,.08)};$('bVib').onclick=()=>{set.vib=!set.vib;ls.set('fm.settings',set);toggles();buzz(20)};
 window.__fm={get g(){return g},get V(){return V}};
 size();menu();size();V.y=56;requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
