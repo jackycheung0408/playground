@@ -31,16 +31,17 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
 .demo i{font-style:normal;width:40px;height:40px;display:grid;place-items:center;background:var(--paper);color:var(--ink);font-size:24px;font-weight:900;border-radius:9px;box-shadow:0 3px 0 #b6a784}
 .demo i.g{background:var(--gold)}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:#e4eef0}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#e4eef0}
 .rule b{color:var(--gold)}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
-#hud{display:flex;align-items:center;gap:8px;padding-left:62px;min-height:26px}
+body.playing a.home{display:none}
+#hud{display:flex;align-items:center;gap:8px;padding-left:0;min-height:44px}
 #hud .s{font-weight:900;color:var(--gold);font-size:20px}
-#hud .m{font-size:12px;color:#cfe2e6;font-weight:600;flex:1}
-#hud button{background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
+#hud .m{font-size:14px;color:#cfe2e6;font-weight:600;flex:1}
+#hud button{background:rgba(255,255,255,.12);border-radius:10px;padding:4px 12px;min-height:44px;min-width:44px;font-size:14px;font-weight:700}
 #mid{flex:1;display:flex;gap:6px;min-height:0;justify-content:center}
 #side{display:flex;flex-direction:column;gap:6px;width:64px;flex:none}
-.pv{background:rgba(0,0,0,.25);border-radius:12px;padding:5px 4px;text-align:center;font-size:11px;color:#cfe2e6}
+.pv{background:rgba(0,0,0,.25);border-radius:12px;padding:5px 4px;text-align:center;font-size:12px;color:#cfe2e6}
 .pv canvas{display:block;margin:3px auto 0;width:52px;height:52px}
 .pv.used{opacity:.45}
 #stat{font-size:11px;color:#cfe2e6;line-height:1.5;text-align:center;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 2px}
@@ -54,7 +55,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
 .pop.big{font-size:26px;color:var(--gold)}
 .pop.ch{font-size:22px;color:#7fe0ff}
 @keyframes up{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
-#feed{height:24px;overflow:hidden;white-space:nowrap;font-size:13px;color:#cfe2e6;text-align:center}
+#feed{height:24px;overflow:hidden;white-space:nowrap;font-size:14px;color:#cfe2e6;text-align:center}
 #feed b{color:var(--gold);margin:0 3px}
 #pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #pad button{height:60px;border-radius:14px;background:rgba(255,255,255,.13);font-size:24px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.35)}
@@ -69,7 +70,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
 </style>
 </head>
 <body>
-<a class="home" href="../">‹ 遊戲</a>
+<a class="home" href="../">← 回 Playground</a>
 <div id="title">
   <h1>拼字方塊</h1>
   <p>字卡往下掉，拼成詞語就消掉</p>
@@ -78,9 +79,9 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
     <div class="rule">字卡<b>兩個一組</b>往下掉，可以左右移、旋轉。落地後每個字各自往下掉。<br>相鄰的字<b>從左到右</b>或<b>從上到下</b>連成常見二字詞就消除；消完上面的字掉下來又成詞＝<b>連鎖</b>，分數倍增。<br><b>金色字卡</b>是成語，會分兩組來，四字拼齊 100 分起跳。<br>每消 6 個詞升一級，掉得越來越快。可以「保留」一組換下一組，提示會告訴你最好的落點。</div>
     <button class="btn main" id="bFree">無盡模式（上排行榜）</button>
     <button class="btn" id="bDaily">今日挑戰</button>
-    <p id="dinfo" style="font-size:13px"></p>
+    <p id="dinfo" style="font-size:14px"></p>
     <button class="btn" id="rank">🏆 排行榜</button>
-    <p style="font-size:12px;color:#a8c4ca">今日挑戰大家拿到的字序一樣（擺法會影響之後發的字），排行榜比分數。詞庫約 2900 個常見二字詞、780 個成語。</p>
+    <p style="font-size:14px;color:#a8c4ca">今日挑戰大家拿到的字序一樣（擺法會影響之後發的字），排行榜比分數。詞庫約 2900 個常見二字詞、780 個成語。</p>
   </div>
 </div>
 <div id="game" hidden>
@@ -104,6 +105,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#cf
   </div>
 </div>
 <div id="msg" hidden></div>
+<script src="../pg-juice.js"></script>
 <script src="words.js"></script>
 <script src="core.js"></script>
 <script src="../pg-board.js" defer></script>

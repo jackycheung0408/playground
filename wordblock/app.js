@@ -16,9 +16,8 @@
 
   // ---------- 音效（很小聲的嗶） ----------
   var AC = null;
-  function beep(f, d, v) {
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), gn = AC.createGain(); o.frequency.value = f; o.type = 'triangle'; gn.gain.value = v || .05; gn.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(gn); gn.connect(AC.destination); o.start(); o.stop(AC.currentTime + d) } catch (e) { }
-  }
+  function beep(f, d, v) { if (window.PGJuice) PGJuice.tone(f, d, 'triangle', (v || .05) * 2.2) }
+
 
   // ---------- 版面 ----------
   function fit() {
@@ -108,7 +107,7 @@
   // ---------- 流程 ----------
   function start(daily) {
     g = daily ? WB.daily(today()) : WB.newGame();
-    $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true;
+    $('#title').hidden = true; $('#game').hidden = false; document.body.classList.add('playing'); $('#msg').hidden = true;
     $('#mode').textContent = daily ? '今日挑戰 ' + today().slice(5) : '無盡模式';
     feed = []; $('#feed').textContent = '拖曳移動・點一下旋轉・往下滑直接落下';
     phase = 'fall'; acc = 0; lockT = 0; lockN = 0; anim = null; hintP = null; paused = false; $('#bPause').textContent = '暫停';
@@ -132,9 +131,12 @@
     draw(now);
     requestAnimationFrame(loop);
   }
+  var lastRes = null;
+  if (window.PGJuice) $('#bPause').after(PGJuice.muteButton());
+  if (window.PGBoard) { PGBoard.pics = PGBoard.pics || {}; PGBoard.pics.wordblock = function () { var R = lastRes || { s: 0, g: { level: 1, words: 0, idioms: 0, chainMax: 0, log: [] } }, G = R.g, c = document.createElement('canvas'); c.width = c.height = 720; var x = c.getContext('2d'); var gr = x.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, '#16424a'); gr.addColorStop(1, '#0b2428'); x.fillStyle = gr; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#ffd84a'; x.font = '900 44px system-ui,sans-serif'; x.fillText('拼字方塊' + (G.daily ? '・今日挑戰' : ''), 360, 90); x.fillStyle = '#fff'; x.font = '900 150px system-ui,sans-serif'; x.fillText(R.s.toLocaleString(), 360, 280); x.font = '700 34px system-ui,sans-serif'; x.fillStyle = '#cfe2e6'; x.fillText('第 ' + G.level + ' 級・' + G.words + ' 個詞・成語 ' + G.idioms + ' 個・' + G.chainMax + ' 連鎖', 360, 350); var ws = (G.log || []).slice(-8); ws.forEach(function (w, i) { var cx = 360 + (i - (ws.length - 1) / 2) * 0; }); var t = (G.log || []).slice(-6); var tw = t.join('').length; var row = []; t.forEach(function (w) { row.push(w) }); var X = 360 - (row.length * 100) / 2 + 50; row.forEach(function (w, i) { x.fillStyle = '#f3ead2'; x.fillRect(X + i * 100 - 44, 430, 88, 150); x.fillStyle = '#2a2320'; x.font = '900 38px system-ui,sans-serif'; x.fillText(w[0] || '', X + i * 100, 490); x.fillText(w[1] || '', X + i * 100, 545) }); return c } }
   function land() {
     phase = 'anim'; hintP = null;
-    var falls = WB.lock(g); beep(220, .06, .04);
+    var falls = WB.lock(g); beep(220, .06, .04); if (window.PGJuice) PGJuice.buzz(10);
     if (falls.length) { var mx = 0; falls.forEach(function (m) { mx = Math.max(mx, m.to - m.from) }); anim = { kind: 'fall', falls: falls, t0: performance.now(), dur: 60 + mx * 35, next: check } }
     else check();
   }
@@ -148,7 +150,7 @@
       feedAdd('<b>' + o.w + '</b>');
     });
     pop('+' + r.gained + (r.chain > 1 ? '  ' + r.chain + ' 連鎖！' : ''), T * W / 2, T * 2.2, r.chain > 1 ? 'ch' : '');
-    beep(520 + r.chain * 120, .14, .06); if (r.words.some(function (o) { return o.w.length == 4 })) setTimeout(function () { beep(880, .25, .06) }, 120);
+    beep(520 + r.chain * 120, .14, .06); if (window.PGJuice) { PGJuice.buzz(r.chain > 1 ? [20, 40, 20] : 18); PGJuice.pop($('#score')); if (r.chain > 1 || r.words.some(function (o) { return o.w.length == 4 })) PGJuice.shake($('#wrap')) } if (r.words.some(function (o) { return o.w.length == 4 })) setTimeout(function () { beep(880, .25, .06) }, 120);
     if (r.levelUp) { pop('升到第 ' + g.level + ' 級！更快了', T * W / 2, T * H / 2, 'big'); beep(660, .3, .05) }
     hud();
     anim = { kind: 'clear', cells: before, removed: r.removed, t0: performance.now(), dur: 420, next: function () {
@@ -187,14 +189,14 @@
     var p = document.createElement('p'); p.textContent = (rec ? rec + '　' : '') + '第 ' + g.level + ' 級・' + g.words + ' 個詞・成語 ' + g.idioms + ' 個・最多 ' + g.chainMax + ' 連鎖'; m.appendChild(p);
     if (g.best) { var b = document.createElement('p'); b.textContent = '最大一手：' + g.best.w + '（+' + g.best.pts + '）'; m.appendChild(b) }
     if (g.log.length) { var wl = document.createElement('div'); wl.className = 'wl'; wl.textContent = '拼出：' + g.log.slice(-40).join('、'); m.appendChild(wl) }
-    var anchor = document.createElement('div'); m.appendChild(anchor);
+    var anchor = document.createElement('div'); m.appendChild(anchor); lastRes = { s: s, g: g };
     var again = document.createElement('button'); again.className = 'btn main'; again.textContent = '再玩一次'; var wasDaily = g.daily;
     again.onclick = function () { start(wasDaily) }; m.appendChild(again);
     var back = document.createElement('button'); back.className = 'btn'; back.textContent = '回主選單';
-    back.onclick = function () { m.hidden = true; $('#game').hidden = true; $('#title').hidden = false; g = null; dinfo() }; m.appendChild(back);
+    back.onclick = function () { m.hidden = true; $('#game').hidden = true; $('#title').hidden = false; document.body.classList.remove('playing'); g = null; dinfo() }; m.appendChild(back);
     m.hidden = false;
     if (window.PGBoard) try { var sc = WB.validScore(s) ? s : null; if (g.daily) PGBoard.submitDaily('wordblock', sc, anchor); else PGBoard.submit('wordblock', sc, anchor) } catch (e) { }
-    beep(160, .5, .06);
+    beep(160, .5, .06); if (window.PGJuice) PGJuice.buzz([20, 40, 20, 40, 20]);
   }
   function setPause(v) {
     if (!g || phase == 'over') return;
