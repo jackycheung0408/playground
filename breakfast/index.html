@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 svg{display:block}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #hud{flex:none;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:max(6px,env(safe-area-inset-top)) 10px 6px;color:#fff;background:var(--bg)}
-#bPause{width:44px;height:40px;border-radius:12px;background:rgba(0,0,0,.25);font-weight:900}
+#bPause{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.25);font-weight:900}
 #clock{font-weight:900;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}#clock small{font-size:13px;font-weight:700;opacity:.85;margin-left:6px}#clock.hot{color:var(--gold)}
 #money{text-align:right;font-weight:900;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
 /* 櫃台 */
@@ -110,9 +110,10 @@ h1{font-size:32px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .how{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:15px}.how b{color:var(--accd);white-space:nowrap}
 .big{font-size:56px;font-weight:900;line-height:1.1;color:var(--acc);text-align:center}
 .st{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:8px 0;font-size:13px;color:var(--mut)}.st b{display:block;font-size:22px;color:var(--ink)}
-.home{display:inline-block;margin-top:12px;color:var(--mut);font-size:14px;padding:8px 0}
+.home{display:inline-block;margin-top:4px;color:var(--mut);font-size:14px;padding:12px 8px;min-height:44px}
 .rep{font-size:12px;color:var(--mut);padding:2px 6px}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -131,18 +132,20 @@ h1{font-size:32px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 <script>
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const set=Object.assign({snd:true,vib:true},ls.get('bf.settings',{})),ov=$('#ov');
+const set=Object.assign({snd:true,vib:true},ls.get('bf.settings',{})),ov=$('#ov'),PJ=window.PGJuice;
+try{if(PJ&&localStorage.getItem('pg.mute')==null&&set.snd===false)PJ.setMuted(true)}catch{}
+if(PJ)set.snd=!PJ.muted;
 let game=new Game(1),mode='daily',day='',paused=true,last=0,learn=ls.get('bf.learn',0),nag='',nagT=0,nagBad=false;
-const buzz=p=>{if(set.vib&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+const buzz=p=>{if(set.vib&&PJ)PJ.buzz(p)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ── 聲音 ── */
 let ac=null,noise=null,master=null,siz=null;
-function wake(){if(!set.snd)return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
+function wake(){if(PJ&&PJ.muted)return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/ac.sampleRate*Math.PI*18));
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=3200;f.Q.value=.7;g.gain.value=0;s.connect(f);f.connect(g);g.connect(master);s.start();siz=g}
   if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
-const live=()=>set.snd&&ac&&ac.state==='running';
+const live=()=>!(PJ&&PJ.muted)&&ac&&ac.state==='running';
 function tone(f,d=.1,v=.15,type='triangle',at=0,f2=0){if(!live())return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d)}
 function hiss(f,d,v,q=1){if(!live())return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(master);s.start(t,Math.random()*1.5);s.stop(t+d)}
 const coinSnd=()=>{tone(2200,.06,.08,'sine');tone(3300,.08,.06,'sine',.03)};
@@ -253,17 +256,17 @@ function events(){for(const e of game.ev.splice(0)){
   if(e.k==='pour'){hiss(900,1.1,.12,2)}
   if(e.k==='full')tone(880,.08,.08,'sine');
   if(e.k==='toggle')tone(700,.04,.08,'square');
-  if(e.k==='no'){say(e.why);tone(170,.12,.12,'square');buzz(30)}
+  if(e.k==='no'){if(PJ)PJ.shake($('#tip'));say(e.why);tone(170,.12,.12,'square');buzz(30)}
   if(e.k==='come'){tone(1046,.08,.08,'sine');tone(1318,.1,.08,'sine',.08);const c=game.seats[e.j];requestAnimationFrame(()=>{const[x,y]=seatXY(e.j);bubble(c.again?'老樣子！':HELLO[c.id%HELLO.length],x,y+4)})}
   if(e.k==='greet'){const[x,y]=seatXY(e.j);bubble(e.call+'早！'+(e.warm?'':''),x,y+10,true);if(e.warm){tone(784,.1,.1);tone(1046,.14,.1,'triangle',.08)}buzz(10)}
   if(e.k==='peek'){const[x,y]=seatXY(e.j);bubble('上次那個啦～',x,y+4)}
   if(e.k==='give'){const[x,y]=seatXY(e.j);float(e.all?'齊了！':'✓',x,y-20,'#ffd24d');tone(660,.08,.12);tone(880,.12,.12,'triangle',.07);buzz(15)}
-  if(e.k==='wrong'){const[x,y]=seatXY(e.j);bubble(e.why,x,y+4);say(e.why);tone(200,.18,.14,'square',0,150);buzz([30,30,30])}
+  if(e.k==='wrong'){if(PJ)PJ.shake($('#money'));const[x,y]=seatXY(e.j);bubble(e.why,x,y+4);say(e.why);tone(200,.18,.14,'square',0,150);buzz([30,30,30])}
   if(e.k==='reg'){tone(1200,.05,.1,'square');tone(900,.1,.1,'square',.06)}
   if(e.k==='coin')coinSnd();
   if(e.k==='short'){say(e.why);tone(200,.2,.14,'square');buzz([40,30,40])}
   if(e.k==='paid'){const[x,y]=seatXY(e.j);[0,4,7,12].forEach((n,k)=>tone(784*2**(n/12),.12,.1,'triangle',k*.05));
-    float('+$'+(e.tot+e.tip),x,y-20,'#ffd24d');if(e.over)setTimeout(()=>float('多找 $'+e.over,x,y+10,'#ff8a6a'),300);
+    float('+$'+(e.tot+e.tip),x,y-20,'#ffd24d');if(PJ)PJ.pop($('#money'));if(e.over)setTimeout(()=>float('多找 $'+e.over,x,y+10,'#ff8a6a'),300);
     bubble(e.remember?'還記得我耶！':e.over?'謝啦老闆娘～':'謝謝～',x,y+4);if(learn<3){learn++;ls.set('bf.learn',learn)}buzz([15,30,20])}
   if(e.k==='leave'||e.k==='walk'){say(e.k==='leave'?'客人等太久走掉了':'排隊的人走掉了');tone(300,.35,.12,'triangle',0,140);buzz([30,40,30])}
   if(e.k==='over'){setTimeout(finish,700);tone(784,.2,.15);tone(523,.4,.15,'triangle',.2);buzz([60,50,60])}
@@ -296,20 +299,22 @@ const today=()=>dayKeyAt(Date.now());
 const HOW='<div class="how"><b>點客人</b><span>第一下打招呼（帥哥美女早！），之後送餐、結帳</span><b>做餐</b><span>先拿底（餅皮／麵包／吐司），蛋和豬排要上鐵板煎</span><b>看單</b><span>紅字是客製：不要美乃滋、蛋煎熟一點…</span><b>飲料</b><span>先切冰熱、中大，再點飲料</span><b>找錢</b><span>自己算，點錢再按「找錢」</span><b>熟客</b><span>說「老樣子」要記得上次點什麼</span></div>';
 function reset(s){game=new Game(s);for(const k in keys)delete keys[k];for(const el of $$('#app *'))el._k=undefined;nagT=0;lastSec=-1;fxEl.innerHTML='';$('#grill').innerHTML=''}
 function home(){mode='daily';day=today();reset(dailySeed(day));const d=ls.get('bf.daily',{})[day],b=ls.get('bf.best',0);
-  card(`<h1>早餐店老闆娘</h1><p>6 點開門，10 點打烊，一個人顧店。</p>${HOW}<button class="btn main" id="b">開店・自由營業<small>${b?'最高 $'+b:'每次不同客人・上全球榜'}</small></button><div class="row"><button class="btn" id="a">今日客人<small>${d!=null?'今天最高 $'+d:'全站同一批客人'}</small></button><button class="btn" id="r">排行榜<small>全球</small></button></div><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
+  card(`<a class="home" href="../" style="margin:0 0 4px">← 回 Playground</a><h1>早餐店老闆娘</h1><p>6 點開門，10 點打烊，一個人顧店。</p>${HOW}<button class="btn main" id="b">開店・自由營業<small>${b?'最高 $'+b:'每次不同客人・上全球榜'}</small></button><div class="row"><button class="btn" id="a">今日客人<small>${d!=null?'今天最高 $'+d:'全站同一批客人'}</small></button><button class="btn" id="r">排行榜<small>全球</small></button></div><button class="btn" id="s">設定</button>`);
   on('#a',()=>start('daily'));on('#b',()=>start('free'));on('#r',()=>PGBoard.open('breakfast'));on('#s',()=>settings(home))}
 function start(m){mode=m;day=today();reset(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);ov.hidden=true;paused=false}
 function pause(){if(paused||game.over)return;card(`<h2>暫停</h2>${HOW}<button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div><button class="btn" id="s">設定</button>`);
   on('#a',()=>{ov.hidden=true;paused=false});on('#b',()=>start(mode));on('#c',home);on('#s',()=>settings(()=>{paused=false;pause()}))}
 function settings(back){const t=k=>set[k]?'開':'關';card(`<h2>設定</h2><button class="btn" id="a">聲音：${t('snd')}</button><button class="btn" id="b">震動：${t('vib')}</button><button class="btn" id="t">再看一次教學提示</button><button class="btn main" id="c">好</button>`);
-  const tog=k=>{set[k]=!set[k];ls.set('bf.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('bf.learn',0);back()});on('#c',back)}
+  const tog=k=>{set[k]=!set[k];if(k==='snd'&&PJ){PJ.setMuted(!set.snd);if(set.snd)wake()}ls.set('bf.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('bf.learn',0);back()});on('#c',back)}
 function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;
   if(mode==='daily'){const d=ls.get('bf.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('bf.daily',d)}}else{best=s>ls.get('bf.best',0);if(best)ls.set('bf.best',s)}
   card(`<h2 class="c">${rankOf(s)}</h2><div class="big">$${s.toLocaleString()}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<p class="c mut">營收 $${game.rev}・小費 $${game.tips}・浪費 $${game.waste}${game.overpay?'・多找 $'+game.overpay:''}</p><div class="st"><span><b>${game.served}</b>客人</span><span><b>${game.lost}</b>走掉</span><span><b>${game.wrong}</b>找錯</span><span><b>${game.miss}</b>送錯</span></div>
-  <div id="rBoardAt"></div><button class="btn main" id="a">再開一天</button><div class="row"><button class="btn" id="d">分享</button><button class="btn" id="c">回首頁</button></div>`);
-  on('#a',()=>start(mode));on('#c',home);on('#d',share);
+  <button class="btn main" id="a">再開一天</button><button class="btn" id="c">回首頁</button><div id="rBoardAt"></div>`);
+  on('#a',()=>start(mode));on('#c',home);
   const extra={served:game.served,lost:game.lost,wrong:game.wrong};if(mode==='daily')PGBoard.submitDaily('breakfast',s,$('#rBoardAt'),extra);else PGBoard.submit('breakfast',s,$('#rBoardAt'),extra)}
-async function share(){const t=`早餐店老闆娘${mode==='daily'?' '+day:''}\n${game.log.map(l=>l===3?'😍':l===2?'🙂':l===1?'💸':'💨').join('')}\n$${game.score}・${rankOf(game.score)}`,url='https://playgroundtw.com/breakfast/';try{if(navigator.share)await navigator.share({text:t,url});else{await navigator.clipboard.writeText(t+'\n'+url);ov.querySelector('#d').textContent='已複製'}}catch{}}
+if(PGBoard.pics)PGBoard.pics.breakfast=()=>{const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');x.fillStyle='#c8402a';x.fillRect(0,0,720,720);x.fillStyle='#fff';x.textAlign='center';x.font='900 52px sans-serif';x.fillText('🍳 早餐店老闆娘',360,100);
+  x.font='900 64px sans-serif';x.fillStyle='#ffd24d';x.fillText(rankOf(game.score),360,230);x.font='900 150px sans-serif';x.fillStyle='#fff';x.fillText('$'+game.score,360,420);
+  x.font='64px sans-serif';x.fillText(game.log.slice(0,14).map(l=>l===3?'😍':l===2?'🙂':l===1?'💸':'💨').join(''),360,520);x.font='700 36px sans-serif';x.fillText(`客人 ${game.served}・走掉 ${game.lost}・找錯 ${game.wrong}`,360,620);return c};
 
 $('#menu').innerHTML='<h3>價目表</h3>'+Object.values(MENU).map(m=>`<span>${m.n}<b>${m.p}</b></span>`).join('')+DRINK.map(d=>`<span>${d.n}<b>${d.p}</b></span>`).join('')+`<span>大杯／加起司<b>+10</b></span>`;
 const fitMenu=()=>{const m=$('#menu');m.classList.remove('no');m.classList.toggle('no',$('#counter').clientHeight<m.offsetHeight+150)};addEventListener('resize',fitMenu);document.fonts?.ready.then(fitMenu);

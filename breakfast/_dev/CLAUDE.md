@@ -20,3 +20,6 @@
 - 本機存：`bf.settings`、`bf.best`、`bf.daily`、`bf.learn`；暱稱／裝置共用 `pg.nick`／`pg.dev`。
 - 雙榜（2026-12-14）：首頁主按鈕「開店・自由營業」（隨機客人）→ `PGBoard.submit('breakfast', 分數, #rBoardAt, {served,lost,wrong})`＝主榜；第二顆「今日客人」→ `PGBoard.submitDaily('breakfast', …)`＝小榜 `breakfast_d`。看榜 `PGBoard.open('breakfast')`。自己畫的榜與 `bf_*` RPC 已刪；`bf_daily.sql` 只剩歷史參考（每位客人 ≤ $220 的上限測試仍比對）。
 - localhost 有 `window.__bf`（game、advance、act、start）給測試用。
+
+## 手感（2026-12-16）
+- 靜音走 `pg-juice.js`（`pg.mute`；舊 `bf.settings.snd=false` 會轉進去），震動走 `PGJuice.buzz`；鐵板滋滋聲仍自己合成（遵守全站靜音）。結算改用共用分享鈕＋`PGBoard.pics.breakfast`；結算主按鈕放榜單上面，320×568 免捲動。
