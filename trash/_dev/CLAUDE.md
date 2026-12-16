@@ -21,3 +21,6 @@
 - 音樂是自編旋律，不要換成《少女的祈禱》《給愛麗絲》或任何現成曲。
 - 不要做成跟 `scooter/` 一樣的背後 3D 視角。
 - localStorage：`tr.settings`、`tr.best`、`tr.daily`。
+
+## 手感（2026-12-16）
+音效／震動走 `pg-juice.js`，靜音＝全站 `pg.mute`（舊 `tr.settings.snd=false` 搬一次）；音樂仍是自己的 AudioContext 但看 `PGJuice.muted`。結算用共用分享鈕＋`PGBoard.pics.trash`；排行榜框要錨在 `<table>` 不是 `<tbody>`（不然會塞進表格裡把按鈕擠出畫面）。

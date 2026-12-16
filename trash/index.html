@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 #hScore{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
 #hTime{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}#hTime.low{color:var(--acc)}
 #bPause{pointer-events:auto;justify-self:end;width:44px;height:44px;border-radius:14px;background:var(--chip);font-weight:900}
-#far{margin-top:6px;height:26px;border-radius:99px;background:rgba(255,250,240,.92);position:relative;font-size:13px;font-weight:700;overflow:hidden}
+#far{margin-top:6px;height:26px;border-radius:99px;background:rgba(255,250,240,.92);position:relative;font-size:14px;font-weight:700;overflow:hidden}
 #far i{position:absolute;inset:0;transform-origin:left;background:#f2b61c}#far.bad i{background:#ef6a55}
 #far span{position:absolute;inset:0;text-align:center;line-height:26px}
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:44px;font-weight:900;pointer-events:none;-webkit-text-stroke:8px var(--panel);paint-order:stroke fill;opacity:0;transform:scale(.7);transition:opacity .12s,transform .18s cubic-bezier(.2,1.6,.4,1)}
@@ -50,6 +50,8 @@ p{margin:4px 0}.sub{color:var(--mut)}
 .newbest{font-size:14px;background:var(--acc);color:#fff;border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:middle}
 .tbl{width:100%;border-collapse:collapse;margin-top:8px}.tbl td{padding:6px 0;border-top:1.5px solid #dfe5d6}.tbl td:last-child{text-align:right;font-weight:900}
 ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}
+.card{display:flex;flex-direction:column}.card .pgb-box{order:9}
+@media(max-height:640px){#end .card{padding:12px 16px}#end h2{font-size:20px}#end .score{font-size:40px}#end .stars{font-size:22px}#end .tbl td{padding:2px 0}#end .btn{margin-top:6px;min-height:46px;padding:4px 12px}#end .sub{margin:0;font-size:14px}}
 @media (prefers-reduced-motion:reduce){#banner{transition:none}}
 </style>
 </head>
@@ -63,7 +65,7 @@ ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}
   <button class="btn main" id="bFree">隨便追<small id="fLabel"></small></button>
   <button class="btn" id="bDaily">今日巷子<small id="dLabel"></small></button>
   <div class="row"><button class="btn" id="bSnd"></button><button class="btn" id="bVib"></button><button class="btn" id="bHelp">怎麼玩</button></div>
-  <a class="back" href="../">← 回遊戲間</a>
+  <a class="back" href="../">← 回 Playground</a>
 </div></div>
 <div class="ov dim" id="help" hidden><div class="card"><h2>怎麼玩</h2>
   <ol><li><b>左右滑</b>換道：閃機車、曬衣架。</li><li><b>上滑</b>跳：跳過水溝、野狗。</li><li>追到車尾，往<b>同色的桶</b>滑：左、上、右。</li><li>撞到會掉袋子，離太遠就追丟。</li></ol>
@@ -73,26 +75,29 @@ ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}
   <h2 id="eTitle"></h2><p class="sub" id="eSay"></p>
   <div><span class="score" id="eScore"></span><span class="newbest" id="eNew" hidden>新紀錄</span></div><div class="stars" id="eStars"></div>
   <table class="tbl"><tbody id="eTbl"></tbody></table>
-  <button class="btn main" id="bAgain">再追一次</button><div class="row two"><button class="btn" id="bShare">分享成績</button><button class="btn" id="bHome">回選單</button></div>
+  <button class="btn main" id="bAgain">再追一次</button><button class="btn" id="bHome">回選單</button>
 </div></div>
 </div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script>
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
 const ls={get(k,d){try{const v=localStorage.getItem('tr.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tr.'+k,JSON.stringify(v))}catch(e){}}};
-const set=Object.assign({snd:true,vib:true},ls.get('settings',{})),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const set=Object.assign({snd:true,vib:true},ls.get('settings',{}));
+try{if(set.snd===false){if(localStorage.getItem('pg.mute')===null)PGJuice.setMuted(true);set.snd=true;ls.set('settings',set)}}catch(e){}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=375,H=812;function size(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin=g.lineCap='round'}addEventListener('resize',size);size();
 let state='menu',game=null,mode='free',day=dayKey(),before='play',count=0,lastN=0,rem=0,shake=0,fly=[],puff=[],pops=[];
 // ---- 音效與自編的垃圾車歌 ----
 let A=null,mus=null,nb=null;
 function ac(){try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();mus=A.createGain();mus.gain.value=0;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;mus.connect(f);f.connect(A.destination)}A.resume()}catch(e){}}
-function tone(f,d,v=.12,type='triangle',f2,at=0,out){if(!A||!set.snd)return;const o=A.createOscillator(),n=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(n);n.connect(out||A.destination);o.start(t);o.stop(t+d+.02)}
-function noise(d,f,v){if(!A||!set.snd)return;if(!nb){nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),n=A.createGain(),t=A.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(n);n.connect(A.destination);s.start(t);s.stop(t+d)}
-const vib=p=>{if(set.vib&&navigator.vibrate&&!(navigator.userActivation&&!navigator.userActivation.hasBeenActive))try{navigator.vibrate(p)}catch(e){}};
+function tone(f,d,v=.12,type='triangle',f2,at=0,out){if(!A||PGJuice.muted)return;const o=A.createOscillator(),n=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(n);n.connect(out||A.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,f,v){if(!A||PGJuice.muted)return;if(!nb){nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),n=A.createGain(),t=A.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(n);n.connect(A.destination);s.start(t);s.stop(t+d)}
+const vib=p=>{if(set.vib&&!(navigator.userActivation&&!navigator.userActivation.hasBeenActive))PGJuice.buzz(p)};
 // 原創旋律（F 大調，4/4，八分音符；0＝休止）
 const SONG=[65,0,69,72,70,69,67,0, 70,0,67,64,65,67,60,0, 65,67,69,0,74,72,69,67, 69,0,67,0,65,0,0,0, 77,0,74,72,0,69,72,0, 70,70,69,67,0,64,67,0, 72,0,70,69,67,65,62,64, 65,0,60,0,65,0,0,0],BASS=[41,46,48,41,46,48,43,41];
 let sn=0,st=0;const hz=m=>440*2**((m-69)/12);
-function music(){if(!A)return;const on=state==='play'||state==='ready';mus.gain.setTargetAtTime(on&&set.snd&&game?Math.max(.12,.95-game.gap/34):0,A.currentTime,.1);if(!on){st=0;return}
+function music(){if(!A)return;const on=state==='play'||state==='ready';mus.gain.setTargetAtTime(on&&!PGJuice.muted&&game?Math.max(.12,.95-game.gap/34):0,A.currentTime,.1);if(!on){st=0;return}
   if(st<A.currentTime)st=A.currentTime+.05;const b=60/(132+Math.min(60,(game?game.catches:0)*6))/2;
   while(st<A.currentTime+.2){const i=sn++%64,at=st-A.currentTime;if(SONG[i]){tone(hz(SONG[i]),b*1.5,.16,'square',0,at,mus);tone(hz(SONG[i]+12),b*.9,.06,'sine',0,at,mus)}if(i%2===0)tone(hz(BASS[i>>3]+(i%4?19:12)),b*.9,.1,'triangle',0,at,mus);st+=b}}
 // ---- 操作 ----
@@ -112,7 +117,7 @@ const hideAll=()=>{for(const i of['menu','help','pause','end'])$(i).hidden=true}
 function begin(m){ac();mode=m;day=dayKey();game=new Game(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);hideAll();$('hud').hidden=false;state='ready';count=1.8;lastN=0;rem=0;sn=0;fly=[];puff=[];pops=[];ptr=null;hud()}
 function home(){state='menu';game=null;hideAll();$('hud').hidden=true;$('menu').hidden=false;labels()}
 function pause(){if(state!=='play'&&state!=='ready')return;before=state;state='pause';$('pause').hidden=false}
-function labels(){const d=ls.get('daily',null),b=ls.get('best',0);$('dLabel').textContent=d&&d.day===dayKey()?`今日最佳 ${d.score}`:'大家都跑同一條';$('fLabel').textContent=b?`最佳 ${b}`:'每次都不一樣';$('bSnd').textContent='音效 '+(set.snd?'開':'關');$('bVib').textContent='震動 '+(set.vib?'開':'關')}
+function labels(){const d=ls.get('daily',null),b=ls.get('best',0);$('dLabel').textContent=d&&d.day===dayKey()?`今日最佳 ${d.score}`:'大家都跑同一條';$('fLabel').textContent=b?`最佳 ${b}`:'每次都不一樣';$('bSnd').textContent='音效 '+(PGJuice.muted?'關':'開');$('bVib').textContent='震動 '+(set.vib?'開':'關')}
 function frame(dt){music();
   if(state==='ready'){count-=dt;const n=Math.ceil(count/.6);if(n!==lastN&&n>0){lastN=n;banner(n,400);tone(440,.1)}if(count<=0){state='play';banner('快追！');tone(880,.2)}}
   else if(state==='play'){rem+=dt;let n=0;while(rem>=TR.DT&&n++<6){game.step();rem-=TR.DT}if(n>=6)rem=0;events();hud();if(game.over)finish()}
@@ -120,26 +125,28 @@ function frame(dt){music();
 function events(){for(const e of game.ev){const px=X(game.x),py=PY();
   if(e.k==='jump'){tone(330,.16,.1,'sine',660)}
   else if(e.k==='lane')noise(.07,900,.12);
-  else if(e.k==='pick'){tone(784,.09,.1);tone(1047,.12,.1,'triangle',0,.07);vib(15);pops.push({s:'+1 袋',x:px,y:py-70,t:0,m:.8})}
-  else if(e.k==='hit'){noise(.25,300,.5);tone(180,.25,.15,'sawtooth',70);if(e.o==='dog'){tone(520,.09,.12,'sawtooth',300,.05);tone(520,.09,.12,'sawtooth',300,.2)}vib([60,40,60]);shake=1;banner({scooter:'撞到機車',dog:'被狗絆倒',ditch:'踩進水溝',rack:'撞曬衣架'}[e.o],700,1);if(e.bag!==undefined)fly.push({b:e.bag,x0:px,y0:py-20,x1:px+(Math.random()<.5?-90:90),y1:py+70,t:0,m:.6,h:70})}
-  else if(e.k==='catch'){banner('追到了！',600);tone(523,.12);tone(659,.12,.12,'triangle',0,.1);tone(784,.2,.12,'triangle',0,.2);vib(30)}
+  else if(e.k==='pick'){tone(784,.09,.1);tone(1047,.12,.1,'triangle',0,.07);vib(15);PGJuice.pop($('hScore'));pops.push({s:'+1 袋',x:px,y:py-70,t:0,m:.8})}
+  else if(e.k==='hit'){noise(.25,300,.5);tone(180,.25,.15,'sawtooth',70);if(e.o==='dog'){tone(520,.09,.12,'sawtooth',300,.05);tone(520,.09,.12,'sawtooth',300,.2)}vib([60,40,60]);shake=1;PGJuice.shake($('hScore'));PGJuice.shake($('far'));banner({scooter:'撞到機車',dog:'被狗絆倒',ditch:'踩進水溝',rack:'撞曬衣架'}[e.o],700,1);if(e.bag!==undefined)fly.push({b:e.bag,x0:px,y0:py-20,x1:px+(Math.random()<.5?-90:90),y1:py+70,t:0,m:.6,h:70})}
+  else if(e.k==='catch'){banner('追到了！',600);tone(523,.12);tone(659,.12,.12,'triangle',0,.1);tone(784,.2,.12,'triangle',0,.2);vib(30);PGJuice.pop($('hTime'))}
   else if(e.k==='ready'){}
   else if(e.k==='toss'){const b=binPos(e.i);if(e.i<0){tone(200,.2,.1,'sawtooth',120);fly.push({b:e.bag,x0:px,y0:py-20,x1:px+70,y1:py+60,t:0,m:.5,h:30});pops.push({s:'太慢了',x:px,y:py-80,t:0,m:.8,bad:1})}
-    else{fly.push({b:e.bag,x0:px,y0:py-50,x1:b.x,y1:b.y,t:0,m:.3,h:60});pops.push({s:e.ok?'+'+e.pts:e.pts?'丟錯 '+e.pts:'丟錯',x:b.x,y:b.y-34,t:0,m:.9,bad:!e.ok});if(e.ok){noise(.12,600,.3);tone(880,.1,.12);tone(1175,.14,.12,'triangle',0,.08);vib(20)}else{tone(160,.3,.16,'square',110);vib([40,40,40])}}}
+    else{fly.push({b:e.bag,x0:px,y0:py-50,x1:b.x,y1:b.y,t:0,m:.3,h:60});pops.push({s:e.ok?'+'+e.pts:e.pts?'丟錯 '+e.pts:'丟錯',x:b.x,y:b.y-34,t:0,m:.9,bad:!e.ok});if(e.ok){PGJuice.pop($('hScore'));noise(.12,600,.3);tone(880,.1,.12);tone(1175,.14,.12,'triangle',0,.08);vib(20)}else{tone(160,.3,.16,'square',110);vib([40,40,40])}}}
   else if(e.k==='perfect'){banner('全對 +'+e.pts,800)}
  }game.ev.length=0}
 function hud(){const l=Math.max(0,Math.ceil(TR.DUR-game.t));$('hScore').textContent=game.score;$('hTime').textContent=l;$('hTime').className=l<=10?'low':'';
   const f=Math.max(0,Math.min(1,1-(game.gap-TR.CATCH)/(TR.LOST-TR.CATCH))),far=$('far');far.firstChild.style.transform=`scaleX(${f})`;far.className=f<.35?'bad':'';far.lastChild.textContent=game.phase!=='run'?'丟垃圾！':!game.bags.length?'手上沒袋子，先撿一袋':f<.35?'快追丟了！':`離垃圾車 ${Math.max(0,Math.round(game.gap-TR.CATCH))} 公尺`}
 function finish(){state='over';const r=game.result(),G=game;vib([60,60,120]);banner(r.why==='lost'?'追丟了':'時間到',1000,r.why==='lost');(r.why==='lost'?[392,349,294]:[523,659,784,1047]).forEach((f,i)=>tone(f,.25,.13,'triangle',f,i*.13));setTimeout(()=>{if(state==='over'&&game===G)showEnd(r)},1000)}
-function showEnd(r){state='end';$('hud').hidden=true;$('end').hidden=false;let nb;if(mode==='daily'){const o=ls.get('daily',null);nb=r.score>(o&&o.day===day?o.score:0);if(nb)ls.set('daily',{day,score:r.score})}else{nb=r.score>ls.get('best',0);if(nb)ls.set('best',r.score)}
+let lastR=null;
+function showEnd(r){lastR=r;state='end';$('hud').hidden=true;$('end').hidden=false;let nb;if(mode==='daily'){const o=ls.get('daily',null);nb=r.score>(o&&o.day===day?o.score:0);if(nb)ls.set('daily',{day,score:r.score})}else{nb=r.score>ls.get('best',0);if(nb)ls.set('best',r.score)}
   $('eTitle').textContent=r.why==='lost'?`撐了 ${r.sec} 秒，追丟了`:'跑完 90 秒';$('eSay').textContent=r.stars===3?'清潔隊想找你去上班。':r.stars===2?'今天家裡沒有味道了。':r.stars===1?'還剩幾袋，明天再追。':'垃圾只好先放陽台。';
   $('eScore').textContent=r.score;$('eNew').hidden=!nb;$('eStars').textContent='★'.repeat(r.stars)+'☆'.repeat(3-r.stars);
-  window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('trash',r.score,$('eTbl')):PGBoard.submit('trash',r.score,$('eTbl')));$('eTbl').innerHTML=[['追到',r.catches+' 次'],['丟對',r.right+' 袋'],['丟錯',r.wrong+' 袋'],['撞到',r.hits+' 次']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
+  window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('trash',r.score,$('eTbl').parentNode):PGBoard.submit('trash',r.score,$('eTbl').parentNode));PGJuice.pop($('eScore'));if(r.score)PGJuice.float($('eScore'),'+'+r.score,'#d63c2f');$('eTbl').innerHTML=[['追到',r.catches+' 次'],['丟對',r.right+' 袋'],['丟錯',r.wrong+' 袋'],['撞到',r.hits+' 次']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
 $('bDaily').onclick=()=>begin('daily');$('bFree').onclick=()=>begin('free');$('bAgain').onclick=$('bRe').onclick=()=>begin(mode);$('bHome').onclick=$('bQuit').onclick=home;$('bPause').onclick=pause;
 $('bResume').onclick=()=>{ac();$('pause').hidden=true;state=before};
-$('bSnd').onclick=()=>{set.snd=!set.snd;ls.set('settings',set);labels();if(set.snd){ac();tone(660,.1)}};$('bVib').onclick=()=>{set.vib=!set.vib;ls.set('settings',set);labels();vib(30)};
+$('bSnd').onclick=()=>{PGJuice.setMuted(!PGJuice.muted);labels();if(!PGJuice.muted){ac();tone(660,.1)}};$('bVib').onclick=()=>{set.vib=!set.vib;ls.set('settings',set);labels();vib(30)};
 $('bHelp').onclick=()=>$('help').hidden=false;$('bHelpX').onclick=()=>$('help').hidden=true;
-$('bShare').onclick=async()=>{const r=game.result(),s=`追垃圾車${mode==='daily'?' '+day:''}\n${'★'.repeat(r.stars)||'☆'} ${r.score} 分 · 追到 ${r.catches} 次\n`+location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({text:s});else{await navigator.clipboard.writeText(s);toast('已複製成績')}}catch(e){if(e.name!=='AbortError')toast('分享失敗，再試一次')}};
+function pic(){const k=document.createElement('canvas');k.width=k.height=720;const c=k.getContext('2d'),r=lastR;c.fillStyle='#cfe8d8';c.fillRect(0,0,720,720);c.fillStyle='#fffaf0';c.beginPath();c.roundRect(60,60,600,600,40);c.fill();c.textAlign='center';c.fillStyle='#24405c';c.font='900 44px "Noto Sans TC",sans-serif';c.fillText('追垃圾車',360,140);c.font='900 40px "Noto Sans TC",sans-serif';c.fillText('🚛💨 🗑️🗑️🗑️',360,230);c.font='900 150px "Noto Sans TC",sans-serif';c.fillText(r.score,360,420);c.fillStyle='#b87a00';c.font='900 56px sans-serif';c.fillText('★'.repeat(r.stars)+'☆'.repeat(3-r.stars),360,500);c.fillStyle='#24405c';c.font='700 34px "Noto Sans TC",sans-serif';c.fillText(`追到 ${r.catches} 次　丟對 ${r.right} 袋`,360,580);c.fillText(r.why==='lost'?`撐了 ${r.sec} 秒`:'跑完 90 秒',360,630);return k}
+function setPic(){if(window.PGBoard){PGBoard.pics=PGBoard.pics||{};PGBoard.pics.trash=()=>lastR?pic():null}}setPic();addEventListener('load',setPic);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(A)A.suspend()}else{if(A)A.resume();if(state==='menu')labels()}});
 // ---- 畫面：俯視平面、剪紙色塊、右下長影 ----
 const LW=()=>W*.232,X=l=>W/2+(l-1)*LW(),PY=()=>H*.78,M=()=>H*.044,Y=d=>PY()-(d-game.d)*M();
