@@ -80,7 +80,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd66b;outline-offset:2p
 </head>
 <body>
 <canvas id="cv" aria-label="紙箱：用手指劃開膠帶"></canvas>
-<div id="top"><a class="ic" href="../" aria-label="回遊戲站">‹ 首頁</a><div class="mid"><b id="tName">拆快遞箱</b><span id="tSub"></span></div><button class="ic" id="bSnd">音效開</button></div>
+<div id="top"><a class="ic" href="../" aria-label="回遊戲站">‹ Playground</a><div class="mid"><b id="tName">拆快遞箱</b><span id="tSub"></span></div><button class="ic" id="bSnd">音效開</button></div>
 <div id="tip" aria-live="polite"></div>
 <div id="bar"><button class="bt" id="bDaily">今日包裹<small id="dSub"></small></button><button class="bt" id="bBook">圖鑑<small id="kSub"></small></button></div>
 <button class="bt" id="bRip" hidden>直接撕開</button>
@@ -158,7 +158,7 @@ class Wrap{constructor(n){this.n=n;this.pop=new Set();this.chain=0;this.best=0;t
 const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const st=Object.assign({got:{},opened:0,dry:0,dup:0,chain:0},ls.get('ub.save',{})),save=()=>ls.set('ub.save',st);
 if(!st.got||typeof st.got!=='object')st.got={};
-let mute=ls.get('ub.mute',false);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let mute=PGJuice.muted;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RC=['#766257','#1f7f74','#a8407a','#b86a00'],today=()=>twDay(Date.now()),myDaily=()=>{const d=ls.get('ub.daily',{});return d.day===today()?d:null},have=()=>ITEMS.filter(i=>st.got[i.id]).length;
 const vib=p=>{try{if(!mute&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 // ---- 音效 ----
@@ -211,6 +211,15 @@ const up=e=>{if(!ptr||e.pointerId!==ptr.id)return;if(e.type==='pointerup'&&stage
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 // ---- 開出小物 ----
+let lastRes=null;
+PGBoard_pic();
+function PGBoard_pic(){const t=setInterval(()=>{if(!window.PGBoard)return;clearInterval(t);PGBoard.pics.unbox=()=>{const r=lastRes;if(!r)return null;
+  const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.fillStyle='#2b1d12';x.fillRect(0,0,1080,1080);
+  const col=RC[r.it.r];x.fillStyle=col;x.globalAlpha=.25;x.beginPath();x.arc(540,470,360,0,7);x.fill();x.globalAlpha=1;
+  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 68px system-ui,sans-serif';x.fillText('拆快遞箱',540,120);
+  x.fillStyle=col;x.font='900 64px system-ui,sans-serif';x.fillText(RAR[r.it.r],540,330);x.fillStyle='#fff';x.font='900 120px system-ui,sans-serif';x.fillText(r.it.name,540,500);
+  x.font='700 46px system-ui,sans-serif';x.fillStyle='#e9dcc4';x.fillText(r.it.desc,540,590);
+  x.fillStyle='#fff';x.font='900 170px system-ui,sans-serif';x.fillText(r.score.toLocaleString(),540,850);x.font='700 48px system-ui,sans-serif';x.fillStyle='#e9dcc4';x.fillText(`分 · 最長連捏 ${r.best}`+(r.full?' · 全破':''),540,930);return c}},200)}
 function reveal(t){if(stage!=='wrap')return;const full=wrap.done,score=wrap.score(t);stage='out';$('#bRip').hidden=true;
   let res,dd=null,fresh=true,nb=false,it=box.item;
   if(box.daily){const old=ls.get('ub.daily',{}),prev=old.day===dailyDay?old:null;fresh=!prev;nb=!prev||score>prev.score;dd={day:dailyDay,score:Math.max(score,prev?prev.score:0)};ls.set('ub.daily',dd)}
@@ -219,14 +228,15 @@ function reveal(t){if(stage!=='wrap')return;const full=wrap.done,score=wrap.scor
   snd.rip();vib(it.r>=2?[20,30,60]:25);shake=10;
   for(let i=0;i<grid.list.length;i++)if(!wrap.pop.has(i))popT[i]=t;
   burst(bx,by,calm?0:36,['#fff','#ffd66b','#bfe9f5',RC[it.r]],8);
+  lastRes={it,score,full,best:wrap.best};
   const me=gen;setTimeout(()=>{if(me!==gen)return;const v=$('#rev');v.style.setProperty('--rc',RC[it.r]);v.dataset.r=it.r;$('#rArt').innerHTML=svgOf(it);$('#rTag').textContent=RAR[it.r];$('#rNew').hidden=!res.isNew;$('#rName').textContent=it.name;$('#rDesc').textContent=it.desc;
     $('#rScore').hidden=false;if(dd)$('#rScore').textContent=`${score.toLocaleString()} 分`+(nb?'　今日新紀錄':`　今日最佳 ${dd.score.toLocaleString()}`);else{const fb=Math.max(score,st.fbest||0),fn=score>(st.fbest||0);if(fn){st.fbest=score;save()}$('#rScore').textContent=`${score.toLocaleString()} 分`+(fn?'　新紀錄':`　最佳 ${fb.toLocaleString()}`)}
     $('#rStat').textContent=(fresh?(res.n>1?`第 ${res.n} 個 · `:''):'今天已收過這個 · ')+(full?'全破 · ':'')+`最長連捏 ${wrap.best}`+(rec?'（新紀錄）':'')+` · 圖鑑 ${have()}／${ITEMS.length}`;
-    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日包裹';v.hidden=false;if(window.PGBoard){if(box.daily)PGBoard.submitDaily('unbox',score,$('#rScore'));else PGBoard.submit('unbox',score,$('#rScore'))}snd.win(it.r)},calm?60:210)}
+    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日包裹';v.hidden=false;if(window.PGBoard){if(box.daily)PGBoard.submitDaily('unbox',score,$('#rScore'));else PGBoard.submit('unbox',score,$('#rScore'))}snd.win(it.r);PGJuice.pop($('#rArt'));if(it.r>=2)PGJuice.pop($('#rTag'))},calm?60:210)}
 $('#bRip').onclick=()=>{ac();reveal(now())};
 $('#bAgain').onclick=()=>{ac();newBox(false)};$('#bRevD').onclick=()=>{ac();newBox(true)};
 $('#bDaily').onclick=()=>{ac();newBox(!box.daily)};
-$('#bSnd').onclick=()=>{mute=!mute;ls.set('ub.mute',mute);ac();hud();if(!mute)snd.pop(3)};
+$('#bSnd').onclick=()=>{mute=!mute;PGJuice.setMuted(mute);ac();hud();if(!mute)snd.pop(3)};
 // ---- 圖鑑 ----
 function openBook(){const l=$('#bList');l.innerHTML='';$('#det').hidden=true;$('#bCnt').textContent=`${have()}／${ITEMS.length} 種 · 共開 ${st.opened} 箱`;
   SERIES.forEach((s,si)=>{const its=ITEMS.filter(i=>i.s===si),h=document.createElement('h3');h.innerHTML=`${s}<span>${its.filter(i=>st.got[i.id]).length}／${its.length}</span>`;const gr=document.createElement('div');gr.className='grid';
@@ -268,6 +278,7 @@ function frame(t){requestAnimationFrame(frame);if(!$('#rev').hidden||!$('#book')
 layout();newBox(false);requestAnimationFrame(frame);
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 </body>
 </html>

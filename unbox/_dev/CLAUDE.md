@@ -17,3 +17,4 @@
 
 ## localStorage
 `ub.save`（got 收藏數、opened、dry、dup、chain）、`ub.daily`（day、score）、`ub.mute`。
+- 2026-12-16 優化：靜音接 `PGJuice`（`ub.mute` 不再用）、開箱結果彈跳、成品圖 `PGBoard.pics.unbox`、返回鈕改「‹ Playground」。
