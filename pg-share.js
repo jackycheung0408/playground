@@ -166,7 +166,10 @@
     const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; (document.querySelector('dialog[open]') || document.body).append(a); a.select();
     try { return document.execCommand('copy') } catch (e) { return false } finally { a.remove() }
   }
+  // LINE 的官方參數：點開直接用手機瀏覽器，存檔和成績才不會困在 LINE 裡（其他 App 會忽略它）
+  const ext = u => /openExternalBrowser=/.test(u) ? u : u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
   async function send(o) {
+    o = Object.assign({}, o, { url: ext(o.url) });
     const all = o.text + '\n' + o.url, f = o.blob && typeof File === 'function' && new File([o.blob], o.file + '.png', { type: 'image/png' });
     if (phone() && navigator.share) {   // 網址寫進文字裡：有些 App 收到圖就不理 url 欄位
       try { await navigator.share(f && navigator.canShare && navigator.canShare({ files: [f] }) ? { files: [f], text: all } : { text: o.text, url: o.url }); return } catch (e) { if (e.name === 'AbortError') return }

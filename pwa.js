@@ -5,7 +5,7 @@
   async function warm() {
     try {
       await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-      const c = await caches.open('pgroot-v3'), o = location.origin, page = o + location.pathname;
+      const c = await caches.open('pgroot-v4'), o = location.origin, page = o + location.pathname;
       const id = (location.pathname.match(/^\/([a-z0-9]+)\//) || [])[1];   // 順便存這款的封面，離線首頁才有圖
       const urls = [page, ...(id ? [o + '/covers/' + id + '.webp'] : []), ...performance.getEntriesByType('resource').map(x => x.name)].filter(u => u.startsWith(o + '/') && !/\/sw\.js/.test(u));
       for (const u of new Set(urls)) if (!await c.match(u)) { try { const r = await fetch(u); if (r.ok) await c.put(u, r) } catch (e) {} }

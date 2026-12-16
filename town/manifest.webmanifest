@@ -4,8 +4,22 @@
   "description": "和朋友住在同一個小鎮：照顧自己吃飯睡覺洗澡，去朋友家幫忙、送禮、惡作劇或扁他一頓。",
   "id": "./",
   "orientation": "portrait",
-  "categories": ["games"],
-  "shortcuts": [{"name": "回到小鎮", "short_name": "小鎮", "url": "./?app=1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}],
+  "categories": [
+    "games"
+  ],
+  "shortcuts": [
+    {
+      "name": "回到小鎮",
+      "short_name": "小鎮",
+      "url": "./?app=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
   "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
@@ -13,8 +27,28 @@
   "theme_color": "#f6a5c0",
   "lang": "zh-Hant",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
 }
