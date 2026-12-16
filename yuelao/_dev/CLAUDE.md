@@ -16,3 +16,4 @@
 ## 規則
 - localStorage：`yl.best`（今日最佳）、`yl.got`（已收籤號）、`yl.name`、`yl.motion`。
 - 語氣：尊重信仰、溫馨帶點幽默；籤詩一律自創，新增要維持 7 字 4 句、附白話解。
+- 2026-12-16 優化：接 pg-juice（音效／震動／全站靜音鈕；聖筊 pop、其他 shake、抽籤 win）、成品圖 `PGBoard.pics.yuelao`（籤詩卡）、拿掉自製分享鈕改共用鈕、返回鈕與小字 44px／14px。

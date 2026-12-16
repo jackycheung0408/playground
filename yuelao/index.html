@@ -26,45 +26,48 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 .btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
 .btn.main{background:linear-gradient(180deg,#ffd76a,#e0a420);color:#4a1a00;font-weight:900;box-shadow:0 4px 0 #9a6a10}
-#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(48px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 18%,#7a2018,#3a0f0f 70%)}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(56px,calc(env(safe-area-inset-top) + 50px)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 18%,#7a2018,#3a0f0f 70%)}
 #title h1{margin:0;font:900 38px "Noto Serif TC",serif;letter-spacing:4px;color:#ffe2a8}
 #title .sub{color:#f0c8b8;font-size:14px;margin:0}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
 #nick{width:100%;padding:11px 14px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:center}
 #nick::placeholder{color:#d9b0a0}
 .cat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:11px 16px;border-radius:16px;background:linear-gradient(180deg,#a8281e,#7a1a12);box-shadow:0 3px 0 #4a0d08}
-.cat b{font-size:18px;color:#ffe2a8}.cat small{color:#f3cbbd;font-size:13px}
+.cat b{font-size:18px;color:#ffe2a8}.cat small{color:#f3cbbd;font-size:14px}
 .cat:active{transform:translateY(2px)}
-.note{color:#d9a898;font-size:12px;margin:4px 0 0}
-a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0c8b8;font-size:14px;text-decoration:none;z-index:2}
+.note{color:#d9a898;font-size:14px;margin:4px 0 0}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f0c8b8;font-size:15px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 8px}
+.mutew{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:3}
+#game .mutew{position:absolute;left:50%;right:auto;transform:translateX(-50%);top:max(2px,env(safe-area-inset-top))}
 #game{position:fixed;inset:0;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:900;text-shadow:0 2px 3px rgba(0,0,0,.6)}
-#hud .r{text-align:right;font-size:13px;color:#f3d8c8}
+#hud .r{text-align:right;font-size:14px;color:#f3d8c8}
 #dots{font-size:22px;color:var(--gold);letter-spacing:2px}
-#hud button{pointer-events:auto;font-size:13px;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 10px;margin-top:4px;font-weight:700}
+#hud button{pointer-events:auto;font-size:14px;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 10px;margin-top:4px;min-height:44px;font-weight:700}
 #talk{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none;padding:0 16px}
 #msg{font:900 21px "Noto Serif TC",serif;color:#ffe9c7;text-shadow:0 2px 6px #000}
 #sub{font-size:14px;color:#f0c8b8;margin-top:4px;text-shadow:0 2px 4px #000}
-#meter{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#e9b9a6;pointer-events:none}
+#meter{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-size:14px;color:#e9b9a6;pointer-events:none}
 .modal{position:fixed;inset:0;background:rgba(20,4,2,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
 .card{background:var(--paper);color:var(--ink);border-radius:20px;padding:18px;width:100%;max-width:400px;max-height:90dvh;overflow:auto;border:3px solid #c9952a}
 .lot{text-align:center}
 .lot .top{display:flex;justify-content:center;align-items:center;gap:10px;font:900 22px "Noto Serif TC",serif}
 .grade{font-size:15px;padding:2px 10px;border-radius:8px;color:#fff}.gup{background:#c8342a}.gmid{background:#c47a1a}.glow{background:#6a6a7a}
-#lotCat{font-size:13px;color:#8a5a40}
+#lotCat{font-size:14px;color:#8a5a40}
 #lotLines{display:flex;flex-direction:row-reverse;justify-content:center;gap:12px;margin:14px 0;font:900 21px/1.25 "Noto Serif TC",serif}
 #lotLines span{writing-mode:vertical-rl;letter-spacing:4px;background:#fdecc8;padding:10px 4px;border-radius:6px;border:1px solid #e3c48a}
 #lotPlain{text-align:left;background:#fff;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 8px}
 #lotPlain::before{content:"白話解｜";font-weight:900;color:var(--red)}
-#lotStat{font-size:13px;color:#8a5a40;margin:0 0 10px}
+#lotStat{font-size:14px;color:#8a5a40;margin:0 0 10px}
 .row{display:flex;gap:8px;margin-top:8px}.row .btn{background:#f0dcc0;color:var(--ink)}
 .row .btn.main{background:linear-gradient(180deg,#ffd76a,#e0a420)}
-.disc{font-size:11px;color:#9a7a6a;margin:10px 0 0}
+.disc{font-size:14px;color:#9a7a6a;margin:10px 0 0}
 </style>
 </head>
 <body>
-<a class="home" href="../">‹ Playground</a>
+<a class="home" href="../">← 回 Playground</a>
+<span class="mutew" id="mT"></span>
 <section id="title">
   <div style="font-size:54px;line-height:1">🏮</div>
   <h1>拜月老求籤</h1>
@@ -80,6 +83,7 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0
 </section>
 <section id="game" hidden>
   <canvas id="cv"></canvas>
+  <span class="mutew" id="mG"></span>
   <div id="hud"><div><div>擲 <span id="cnt">0</span> 次</div><button id="back">‹ 換問題</button></div><div class="r"><div id="dots">○ ○ ○</div>聖筊連續<br><button id="motion">甩手機：關</button></div></div>
   <div id="talk"><div id="msg"></div><div id="sub"></div></div>
   <div id="meter">👆 手指往上滑出去＝拋筊，力道適中、直直往上最好</div>
@@ -91,12 +95,12 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#f0
     <div id="lotLines"></div>
     <p id="lotPlain"></p>
     <p id="lotStat"></p>
+    <div class="row"><button class="btn main" id="again">再求一次</button><button class="btn" id="other">換個問題</button></div>
     <div id="board"></div>
-    <div class="row"><button class="btn main" id="again">再求一次</button><button class="btn" id="share">分享籤詩</button></div>
-    <div class="row"><button class="btn" id="other">換個問題</button></div>
     <p class="disc">同一天問同一件事，月老給的是同一支籤。</p>
   </div>
 </div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>

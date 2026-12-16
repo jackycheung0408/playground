@@ -5,6 +5,7 @@
   const cv = $('#cv'), ctx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1;
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
+  ['mT', 'mG'].forEach(id => { const b = window.PGJuice.muteButton(); document.getElementById(id).append(b); b.addEventListener('pointerdown', e => e.stopPropagation()) });
   const S = { cat: null, throws: 0, streak: 0, busy: false, anim: null, blocks: null, msg: '', sub: '', motion: false, done: false };
 
   // ---------- 標題 ----------
@@ -45,6 +46,7 @@
   }
   function land(res) {
     S.busy = false; clack(1); buzz(res === 'holy' ? [30, 40, 30] : 25);
+    if (res === 'holy') { J.sfx('good'); J.pop($('#dots')) } else { J.sfx('bad'); J.shake(cv) }
     const pick = a => a[Math.floor(Math.random() * a.length)];
     if (res === 'holy') {
       S.streak++;
@@ -67,7 +69,8 @@
     const ls = $('#lotLines'); ls.textContent = ''; p.lines.forEach(l => { const d = document.createElement('span'); d.textContent = l; ls.appendChild(d) });
     $('#lotPlain').textContent = p.plain;
     $('#lotStat').textContent = `擲了 ${n} 次求得${isBest ? '（今天最佳）' : ''}`;
-    $('#result').hidden = false; $('#result .card').scrollTop = 0;
+    $('#result').hidden = false; $('#result .card').scrollTop = 0; J.sfx('win'); J.pop($('#lotNo'));
+    S.poem = p;
     $('#board').textContent = '';
     if (window.PGBoard) try { PGBoard.submit('yuelao', YL.validScore(n) ? n : null, $('#board')) } catch (e) { }
   }
@@ -160,18 +163,31 @@
     if (flat) { ctx.strokeStyle = 'rgba(255,230,200,.6)'; ctx.beginPath(); ctx.moveTo(-28, -6); ctx.quadraticCurveTo(0, -14, 28, -6); ctx.stroke() }
     else { ctx.fillStyle = 'rgba(255,190,160,.35)'; ctx.beginPath(); ctx.ellipse(-8, -12, 16, 4, -.2, 0, 7); ctx.fill() }
     ctx.restore();
-    if (!idle && !S.anim && S.blocks) { ctx.fillStyle = '#ffe9c7'; ctx.font = '700 13px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(flat ? '平' : '凸', x, y + 40) }
+    if (!idle && !S.anim && S.blocks) { ctx.fillStyle = '#ffe9c7'; ctx.font = '700 14px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(flat ? '平' : '凸', x, y + 40) }
   }
   setInterval(() => { if (!$('#game').hidden && !S.anim) draw() }, 60);
 
   // ---------- 音效震動 ----------
-  let ac; function clack(v) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 520 + Math.random() * 200; g.gain.setValueAtTime(.25 * v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .12); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .13) } catch (e) { } }
-  function buzz(p) { try { navigator.vibrate && navigator.vibrate(p) } catch (e) { } }
+  const J = window.PGJuice;
+  function clack(v) { J.tone(520 + Math.random() * 200, .12, 'triangle', .25 * v) }
+  function buzz(p) { J.buzz(p) }
 
   // ---------- 按鈕 ----------
+  // 成品圖：籤詩卡（分享鈕由 pg-board 共用）
+  function pic() {
+    const p = S.poem || YL.dailyPoem(S.cat || YL.CATS[0].id, YL.twDate()), c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d');
+    const g = x.createRadialGradient(360, 200, 40, 360, 200, 560); g.addColorStop(0, '#7a2018'); g.addColorStop(1, '#3a0f0f'); x.fillStyle = g; x.fillRect(0, 0, 720, 720);
+    x.fillStyle = '#fff6e6'; x.strokeStyle = '#c9952a'; x.lineWidth = 8; x.beginPath(); x.roundRect ? x.roundRect(60, 50, 600, 620, 30) : x.rect(60, 50, 600, 620); x.fill(); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = '#3a1a10'; x.font = '900 50px "Noto Serif TC",serif'; x.fillText(p.name + '　' + p.grade, 360, 130);
+    x.font = '700 30px "Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('拜月老求籤・擲 ' + (S.throws || 3) + ' 次連三聖筊', 360, 180);
+    x.fillStyle = '#3a1a10'; x.font = '900 44px "Noto Serif TC",serif';
+    p.lines.slice(0, 4).forEach((l, i) => { x.fillText(l, 360, 280 + i * 70) });
+    x.font = '700 28px "Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('同一天問同一件事，是同一支籤', 360, 630);
+    return c
+  }
+  window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.yuelao = pic });
   $('#again').onclick = () => start(S.cat);
   $('#other').onclick = $('#back').onclick = () => { $('#result').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; renderTitle() };
-  $('#share').onclick = async () => { const p = YL.dailyPoem(S.cat, YL.twDate()); const txt = `我在「拜月老求籤」擲了 ${S.throws} 次連三聖筊，抽到${p.name}（${p.grade}）：\n${p.lines.join('，')}\n${location.href}`; try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); $('#share').textContent = '已複製！' } } catch (e) { } };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('yuelao') };
   $('#nick').value = store.get('yl.name', '');
   renderTitle();
