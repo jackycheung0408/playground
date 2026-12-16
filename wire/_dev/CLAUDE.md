@@ -14,3 +14,4 @@
 - 星星：最少步數＝3、多 2 步內＝2、其他 1。復原會把步數扣回去。
 - 每日：`dailyOf(台灣日期)`，星期一最簡單、星期日最難；52 週用完就翻面。
 - 只存本機：`wr.settings`、`wr.stars`、`wr.daily`。
+- 手感（2026-12-16）：音效／震動走 `pg-juice.js`（舊 `wr.settings.snd=false` 啟動時轉成 `pg.mute`；「震動」開關仍是 `wr.settings.vib`）；解開線／收線有彈跳飄字；結算成品圖 `PGBoard.pics.wire／wire_d`；自製「分享」鈕已移除（今日題由 pg-board 放共用鈕）。

@@ -39,7 +39,7 @@ h1{font-size:34px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.grid button{min-height:56px;border-radius:12px;background:var(--chip);font-weight:900;line-height:1.2}.grid button:disabled{opacity:.4}.grid small{display:block;font-size:12px;color:#a06c00;min-height:15px}.grid .now{background:var(--acc);color:#fff}
 .star{font-size:48px;text-align:center;color:#e0a100;line-height:1.2;letter-spacing:6px}
-.home{display:block;margin-top:12px;color:var(--mut);font-size:14px;padding:8px 0;text-align:center}
+.home{display:block;margin-top:8px;color:var(--mut);font-size:15px;padding:12px 0;min-height:44px;text-align:center}
 </style>
 </head>
 <body>
@@ -48,22 +48,24 @@ h1{font-size:34px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 <div id="tip" aria-live="polite"></div>
 <div id="bar"><button id="bUndo">復原</button><span></span><button id="bRe">重來</button></div>
 <div id="ov" class="ov"></div>
+<script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="levels.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const cv=$('#cv'),g2=cv.getContext('2d');let W,H,D,S,OX,OY;
-let opt=Object.assign({snd:true,vib:true},ls.get('wr.settings',{})),stars=ls.get('wr.stars',[]),daily=ls.get('wr.daily',{});
+let opt=Object.assign({vib:true},ls.get('wr.settings',{})),stars=ls.get('wr.stars',[]),daily=ls.get('wr.daily',{});
 const COL=[['#e5484d','紅線'],['#2f7df0','藍線'],['#f0a800','黃線'],['#1f9d5b','綠線'],['#9a4fe0','紫線'],['#e85fae','粉線']];
 let game=null,mode='level',idx=0,day='',lv=null,flip=0,ropes=[],zipped=[],drag=null,pick=null,fx=[],ended=false,playing=false,pal=[0,1,2,3,4,5],clock=0,last=0,endT=0;
-/* 聲音 */
-let ac=null;function wake(){if(!opt.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
-function tone(f,t=.1,v=.15,type='sine',f2=f,del=0){if(!ac||!opt.snd)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+del;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}
-let nbuf;function noise(t,v,fr,up=3){if(!ac||!opt.snd)return;if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=nbuf;b.type='bandpass';b.frequency.setValueAtTime(fr,n);b.frequency.exponentialRampToValueAtTime(fr*up,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(b).connect(g).connect(ac.destination);s.start();s.stop(n+t)}
+/* 聲音：全站共用 PGJuice（pg.mute）；舊的 wr.settings.snd=false 讀進來轉成 pg.mute */
+if(opt.snd===false){try{if(localStorage.getItem('pg.mute')==null)PGJuice.setMuted(true)}catch{}delete opt.snd;ls.set('wr.settings',opt)}
+function wake(){}
+const tone=(f,t=.1,v=.15,type='sine',f2=f,del=0)=>PGJuice.tone(f,t,type,v,del,f2!==f?f2:undefined);
+const noise=(t,v,fr,up=3)=>PGJuice.tone(fr,t,'sawtooth',v*.25,0,fr*up);
 const sPull=()=>{tone(420,.07,.16,'triangle',760);noise(.06,.2,2200,1.2);vib(8)},sPlug=()=>{tone(190,.07,.28,'sine',90);noise(.04,.3,1500,.8);vib(16)},sBad=()=>{tone(150,.16,.14,'square',110);vib([12,40,12])};
 const sZip=n=>{noise(.42,.5,500,9);tone(260,.4,.08,'sawtooth',1500);tone(523*[1,1.122,1.26,1.498,1.682,2][Math.min(5,n)],.25,.16,'triangle',undefined,.36);vib([10,20,10,20,30])};
-const vib=p=>{if(opt.vib&&navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))try{navigator.vibrate(p)}catch{}};
+const vib=p=>{if(opt.vib)PGJuice.buzz(p)};
 /* 尺寸 */
 function size(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const top=$('#hud').offsetHeight+10,bot=H-$('#tip').offsetTop+8;S=Math.min((W-20)/BW,(H-top-bot)/BH,1.5);OX=(W-BW*S)/2;OY=top+Math.max(0,(H-top-bot-BH*S)/2)}
 const spool=()=>[BW/2,(H-34-OY)/S];
@@ -125,7 +127,7 @@ let acc=0;function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;cl
 /* 操作 */
 const toB=e=>[(e.clientX-OX)/S,(e.clientY-OY)/S];
 function nearH(p,r,f){let b=-1,bd=r;game.pts.forEach((q,h)=>{const d=distP(p,q);if(d<bd&&f(h)){bd=d;b=h}});return b}
-function refuse(h){const w=game.why(h),p=game.plugAt(h);if(!w)return false;sBad();const r=ropeOf(p.id);r&&r.jolt(120);if(w==='fixed')tip('這個插頭鎖死了，拔不動',1);else{const a=game.above(p.id);a.forEach(i=>ropeOf(i)&&ropeOf(i).jolt(90));tip('被'+a.map(i=>COL[pal[i%6]][1]).join('、')+'壓住了，先動上面的',1)}return true}
+function refuse(h){const w=game.why(h),p=game.plugAt(h);if(!w)return false;sBad();PGJuice.shake($('#tip'));const r=ropeOf(p.id);r&&r.jolt(120);if(w==='fixed')tip('這個插頭鎖死了，拔不動',1);else{const a=game.above(p.id);a.forEach(i=>ropeOf(i)&&ropeOf(i).jolt(90));tip('被'+a.map(i=>COL[pal[i%6]][1]).join('、')+'壓住了，先動上面的',1)}return true}
 cv.addEventListener('pointerdown',e=>{if(!playing||ended||drag)return;wake();const p=toB(e);
   if(pick!=null){const t=nearH(p,32,h=>!game.plugAt(h));if(t>=0){const f=pick;pick=null;go(f,t);return}}
   const h=nearH(p,40,h=>!!game.plugAt(h));if(h<0){pick=null;return}if(refuse(h)){pick=null;return}
@@ -142,11 +144,19 @@ function go(f,t){const before=(lv.k||[]).map(k=>game.lockLeft(k[0])),r=game.move
   ropes=ropes.filter(o=>game.live(o.id));
   if((lv.k||[]).some((k,i)=>before[i]>0&&!game.lockLeft(k[0]))&&!game.won)tip('鎖住的孔打開了！');
   else if(r.free.length&&!game.won)tip('解開 '+r.free.length+' 條！');
-  hud();if(game.won){ended=true;endT=1.1+r.free.length*.22}else if(game.stuck())tip('沒有能動的線了，按「復原」',1)}
+  hud();PGJuice.pop($('#mv'));if(r.free.length){PGJuice.pop($('#ttl'));PGJuice.float($('#ttl'),'解開 '+r.free.length,'#7dffb0')}if(game.won){ended=true;endT=1.1+r.free.length*.22}else if(game.stuck())tip('沒有能動的線了，按「復原」',1)}
 let tipT=0;function tip(s,bad){const t=$('#tip');t.textContent=s;t.classList.remove('bad');if(bad){void t.offsetWidth;t.classList.add('bad')}}
 function hud(){$('#ttl').innerHTML=(mode==='daily'?'今日的線':mode==='endless'?`連解 第 ${run.n+1} 題・${Math.ceil(run.left/1000)} 秒`:'第 '+(idx+1)+' 關')+`<small>還有 ${game.order.length} 條</small>`;$('#mv').innerHTML=game.moves+`<small>最少 ${lv.m} 步</small>`;$('#bUndo').disabled=!game.hist.length;$('#bRe').disabled=!game.hist.length}
 $('#bUndo').onclick=()=>{if(playing&&!ended&&!drag&&game.undo()){wake();pick=null;tone(520,.1,.12,'triangle',300);tip('');sync()}};
 $('#bRe').onclick=()=>{if(playing&&!ended&&!drag){wake();begin()}};$('#bPause').onclick=pause;
+let LAST=null;
+function shPic(){if(!LAST)return null;const c=document.createElement('canvas');c.width=540;c.height=540;const x=c.getContext('2d');x.fillStyle='#2c2350';x.fillRect(0,0,540,540);
+ x.lineCap='round';[['#e5484d',60,400,480,360],['#2f7df0',60,430,480,330],['#f0a800',60,460,480,300]].forEach(([k,a,b,d,e])=>{x.strokeStyle='#2a2340';x.lineWidth=22;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(200,b+40,340,e-40,d,e);x.stroke();x.strokeStyle=k;x.lineWidth=16;x.stroke()});
+ x.textAlign='center';x.fillStyle='#fff';x.font='900 44px sans-serif';x.fillText('解耳機線'+(LAST.day?' '+LAST.day.slice(5).replace('-','/'):''),270,70);
+ if(LAST.run){x.fillStyle='#ffc93c';x.font='900 120px sans-serif';x.fillText('★ '+LAST.st,270,210);x.fillStyle='#d8d0f5';x.font='700 32px sans-serif';x.fillText('3 分鐘解開 '+LAST.n+' 團',270,265)}
+ else{x.fillStyle='#ffc93c';x.font='900 100px sans-serif';x.fillText('★'.repeat(LAST.s)+'☆'.repeat(3-LAST.s),270,200);x.fillStyle='#fff';x.font='900 56px sans-serif';x.fillText(LAST.m+' 步',270,275);x.fillStyle='#d8d0f5';x.font='700 30px sans-serif';x.fillText('最少 '+LAST.mn+' 步',270,320)}
+ return c}
+const setPic=()=>{if(window.PGBoard){PGBoard.pics.wire=shPic;PGBoard.pics.wire_d=shPic}};setPic();addEventListener('load',setPic);
 /* 流程 */
 const ov=$('#ov'),card=h=>{ov.hidden=false;playing=false;drag=null;ov.innerHTML='<div class="card">'+h+'</div>'},on=(s,f)=>{const b=ov.querySelector(s);if(b)b.onclick=()=>{wake();tone(600,.06,.1,'triangle');f()}};
 const today=()=>dayKeyAt(Date.now()),nextLv=()=>{let i=0;while(i<LEVELS.length&&stars[i])i++;return i},WD='一二三四五六日';
@@ -157,7 +167,7 @@ function begin(){game=new Game(lv,LAYOUTS,flip);ropes=[];zipped=[];fx=[];drag=pi
 const start=(m,i)=>{clearInterval(runT);if(m==='endless'){run={n:0,st:0,left:RUN_MS};let t0=performance.now();runT=setInterval(()=>{const t=performance.now(),dt=t-t0;t0=t;if(mode!=='endless'){clearInterval(runT);return}if(playing&&!ended){run.left-=dt;if(run.left<=0){run.left=0;clearInterval(runT);endRun()}else if(game)hud()}},250)}load(m,i);begin()};
 function endRun(){playing=false;const b=ls.get('wr.run',0),nb=run.st>b;if(nb)ls.set('wr.run',run.st);vib([30,40,60]);
   card(`<h2>時間到！</h2><div class="star">★ ${run.st}</div><p style="text-align:center;font-weight:700">3 分鐘解開 ${run.n} 團・${nb?'新紀錄':'最佳 ★ '+b}</p><button class="btn main" id="r">再連解一次</button><div class="row"><button class="btn" id="c">回首頁</button></div>`);
-  window.PGBoard&&PGBoard.submit('wire',run.st,ov.querySelector('.star'));on('#r',()=>start('endless'));on('#c',home)}
+  LAST={run:1,st:run.st,n:run.n};PGJuice.pop(ov.querySelector('.star'));PGJuice.sfx('win');window.PGBoard&&PGBoard.submit('wire',run.st,ov.querySelector('.star'));on('#r',()=>start('endless'));on('#c',home)}
 function intro(){if(mode==='level'){if(idx===0)return'拖插頭到空孔，讓線不再交叉';if(idx===1)return'解開的線會自己收走';if(idx===2)return'被壓住的線拉不動，先動上面那條'}if(lv.k)return'黃色的孔鎖著，收走幾條線就會開';if(lv.f)return'有鎖頭的插頭拔不動';if(lv.c.some(c=>c[2]))return'白斜紋的是短線，拉不遠';return''}
 function home(){clearInterval(runT);load('level',Math.min(nextLv(),LEVELS.length-1));begin();playing=false;tip('');const t=today(),dd=dailyOf(t,POOL),rec=daily[t],n=nextLv();
   card(`<h1>解耳機線</h1><p>拖插頭到空孔，讓線不再交叉就會收走。</p>
@@ -165,16 +175,16 @@ function home(){clearInterval(runT);load('level',Math.min(nextLv(),LEVELS.length
   <button class="btn" id="a">${n===0?'開始玩':n<LEVELS.length?'闖關 第 '+(n+1)+' 關':'重玩最後一關'}</button>
   <button class="btn" id="d">今日的線<small>星期${WD[dd.d]}・${dd.lv.c.length} 條線・${rec?'最佳 '+rec.m+' 步 '+'★'.repeat(rec.s):'最少 '+dd.lv.m+' 步'}</small></button>
   <button class="btn" id="l">選關<small>★ ${stars.reduce((a,b)=>a+(b||0),0)} / ${LEVELS.length*3}</small></button>
-  <div class="row"><button class="btn" id="s">音效：${opt.snd?'開':'關'}</button><button class="btn" id="v">震動：${opt.vib?'開':'關'}</button></div><a class="home" href="../">回遊樂場</a>`);
-  on('#e',()=>start('endless'));on('#a',()=>start('level',Math.min(n,LEVELS.length-1)));on('#d',()=>start('daily'));on('#l',list);const tg=k=>()=>{opt[k]=!opt[k];ls.set('wr.settings',opt);home()};on('#s',tg('snd'));on('#v',tg('vib'))}
+  <div class="row"><button class="btn" id="s">音效：${PGJuice.muted?'關':'開'}</button><button class="btn" id="v">震動：${opt.vib?'開':'關'}</button></div><a class="home" href="../">← 回 Playground</a>`);
+  on('#e',()=>start('endless'));on('#a',()=>start('level',Math.min(n,LEVELS.length-1)));on('#d',()=>start('daily'));on('#l',list);const tg=k=>()=>{opt[k]=!opt[k];ls.set('wr.settings',opt);home()};on('#s',()=>{PGJuice.setMuted(!PGJuice.muted);home()});on('#v',tg('vib'))}
 function list(){const n=nextLv();card(`<h2>選關</h2><div class="grid">${LEVELS.map((_,i)=>`<button data-i="${i}" class="${i===n?'now':''}" ${i>n+2&&!stars[i]?'disabled':''}>${i+1}<small>${'★'.repeat(stars[i]||0)}</small></button>`).join('')}</div><button class="btn" id="b">返回</button>`);ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{wake();start('level',+b.dataset.i)});on('#b',home)}
 function pause(){if(!playing||ended)return;card(`<h2>暫停</h2><button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div>`);on('#a',()=>{ov.hidden=true;playing=true});on('#b',begin);on('#c',home)}
 function result(){const s=starsOf(game.moves,lv.m),m=game.moves;
-  if(mode==='endless'){run.n++;run.st+=s;[523,659,784].slice(0,s).forEach((f,i)=>tone(f,.2,.14,'triangle',f,i*.08));vib(30);load('endless');begin();tip(`+${'★'.repeat(s)}　共 ★ ${run.st}`);return}
+  if(mode==='endless'){run.n++;run.st+=s;[523,659,784].slice(0,s).forEach((f,i)=>tone(f,.2,.14,'triangle',f,i*.08));vib(30);load('endless');begin();tip(`+${'★'.repeat(s)}　共 ★ ${run.st}`);PGJuice.float($('#ttl'),'+'+'★'.repeat(s),'#ffc93c');PGJuice.sfx(s>=2?'good':'coin');return}
   if(mode==='daily'){if(!daily[day]||m<daily[day].m){daily[day]={m,s};const ks=Object.keys(daily).sort();while(ks.length>60)delete daily[ks.shift()];ls.set('wr.daily',daily)}}else{stars[idx]=Math.max(stars[idx]||0,s);for(let i=0;i<idx;i++)stars[i]=stars[i]||0;ls.set('wr.stars',stars)}
   [523,659,784,1047].forEach((f,i)=>tone(f,.25,.16,'triangle',f,i*.09));vib([30,40,60]);const more=mode==='level'&&idx+1<LEVELS.length;
-  card(`<h2>${mode==='daily'?'今日的線解開了':'全部解開！'}</h2><div class="star">${'★'.repeat(s)+'☆'.repeat(3-s)}</div><p style="text-align:center;font-weight:700">${m} 步・最少 ${lv.m} 步</p>${more?'<button class="btn main" id="n">下一關</button>':`<button class="btn main" id="r">${s<3?'再挑戰三顆星':'再玩一次'}</button>`}<div class="row">${more?`<button class="btn" id="r">${s<3?'拿三顆星':'再玩一次'}</button>`:'<button class="btn" id="sh">分享</button>'}<button class="btn" id="c">回首頁</button></div>`);
-  if(window.PGBoard){if(mode==='daily')PGBoard.submitDaily('wire',m,ov.querySelector('.star'));else PGBoard.submit('wire',null,ov.querySelector('.star'))}on('#n',()=>start('level',idx+1));on('#r',begin);on('#c',home);on('#sh',async()=>{const x=`解耳機線 ${mode==='daily'?day:'第 '+(idx+1)+' 關'}\n${'★'.repeat(s)+'☆'.repeat(3-s)} ${m} 步（最少 ${lv.m}）\nhttps://playgroundtw.com/wire/`;try{if(navigator.share)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);const b=ov.querySelector('#sh');if(b)b.textContent='已複製'}}catch{}})}
+  LAST={s,m,mn:lv.m,day:mode==='daily'?day:null,lvl:mode==='level'?idx+1:0};card(`<h2>${mode==='daily'?'今日的線解開了':'全部解開！'}</h2><div class="star">${'★'.repeat(s)+'☆'.repeat(3-s)}</div><p style="text-align:center;font-weight:700">${m} 步・最少 ${lv.m} 步</p>${more?'<button class="btn main" id="n">下一關</button>':`<button class="btn main" id="r">${s<3?'再挑戰三顆星':'再玩一次'}</button>`}<div class="row">${more?`<button class="btn" id="r">${s<3?'拿三顆星':'再玩一次'}</button>`:''}<button class="btn" id="c">回首頁</button></div>`);PGJuice.pop(ov.querySelector('.star'));PGJuice.sfx(s===3?'win':'good');if(!more)ov.querySelector('.row').style.gridTemplateColumns='1fr';
+  if(window.PGBoard){if(mode==='daily')PGBoard.submitDaily('wire',m,ov.querySelector('.star'));else PGBoard.submit('wire',null,ov.querySelector('.star'))}on('#n',()=>start('level',idx+1));on('#r',begin);on('#c',home)}
 addEventListener('resize',size);for(const t of['gesturestart','contextmenu'])document.addEventListener(t,e=>e.preventDefault());
 hudInit();function hudInit(){load('level',0);game=new Game(lv,LAYOUTS);hud();size();home();requestAnimationFrame(frame)}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
