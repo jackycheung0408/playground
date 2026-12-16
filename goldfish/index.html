@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .paper.warn i{background:var(--acc);animation:blink .3s steps(2) infinite}
 #hPaperTxt{font-size:12px;color:var(--mut);display:block;margin-top:2px}
 #hCombo.hot{color:var(--gold)}
-#bPause{pointer-events:auto;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:16px}
+#bPause{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:16px}
 @keyframes blink{50%{opacity:.35}}
 #banner{position:fixed;left:0;right:0;top:36%;text-align:center;font-size:clamp(26px,8vw,44px);font-weight:900;pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 24px rgba(255,91,122,.6);opacity:0;transform:scale(.6);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1);padding:0 16px}
 #banner.on{opacity:1;transform:scale(1)}
@@ -72,6 +72,7 @@ h3{margin:18px 0 8px;font-size:17px}
 .kinds small{color:var(--mut);display:block;font-size:12px}
 @media (prefers-reduced-motion:reduce){#banner{transition:none}}
 </style>
+<script src="../pg-juice.js"></script>
 <script src="../pg-board.js"></script>
 </head>
 <body>
@@ -254,7 +255,7 @@ const bagPos=()=>({x:W/2,y:Math.min(Hs-56,oy+S*GF.H+58)});
 
 /* ---------- 聲音（WebAudio 合成） ---------- */
 let AC=null;
-function ac(){if(!settings.snd)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
 function tone(f0,f1,dur,type='sine',vol=.18,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),v=a.createGain();o.type=type;
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,f0,f1,vol=.25,type='lowpass',delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
@@ -273,7 +274,7 @@ const SFX={
   end(){[0,.15,.3].forEach((d,i)=>tone([784,659,523][i],[784,659,523][i],.25,'triangle',.14,d))},
   go(){tone(523,1046,.2,'square',.08)}
 };
-const vib=p=>{if(settings.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const vib=p=>PGJuice.buzz(p);
 
 /* ---------- 特效 ---------- */
 let ripples=[],flyers=[],floats=[],tears=[],bagFish=[],bagCount=0,bagPop=0;
@@ -380,12 +381,12 @@ function handle(e){const P=(x,y)=>({x,y});
     case 'catch':{if(e.fish.some(f=>f.k==='gold')&&window.PG&&PG.egg&&PG.egg('goldfish'))setTimeout(()=>banner('🐠 金鱗魚送到小豬鎮！<small>你家多了一個魚缸，也解鎖稱號「金魚達人」</small>',2600),900);const bp=bagPos();e.fish.forEach((f,i)=>flyers.push({...f,x0:sx(f.x),y0:sy(f.y),x1:bp.x,y1:bp.y,t:-i*.06,dur:.6}));
       floatTxt(e.x,e.y-.05,'+'+e.pts,e.n>1||e.fish.some(f=>f.k==='gold')?'#ffd66b':'#fff',e.n>2?30:24);
       if(e.mult>1)floatTxt(e.x,e.y+.04,'×'+e.mult.toFixed(2).replace(/0$/,''),'#ff9ad5',16);
-      SFX.catch(e.combo,e.n);vib(e.n>1?[15,30,15]:15);
+      PGJuice.pop($('#hScore'));if(e.n>1)PGJuice.pop($('#hCombo'));SFX.catch(e.combo,e.n);vib(e.n>1?[15,30,15]:15);
       if(e.fish.some(f=>f.k==='gold')){SFX.gold();banner('金鱗魚！<small>+100 起跳</small>',1100)}else if(e.n>=3)banner(`一網 ${e.n} 隻！`,900);
       if(e.turtle)floatTxt(e.x,e.y+.1,'烏龜滑走了','#9dff9a',15);break}
     case 'empty':floatTxt(e.x,e.y,'空網','#c9bde0',18);SFX.empty();break;
     case 'slip':floatTxt(e.x,e.y,'烏龜滑走了','#9dff9a',18);SFX.empty();break;
-    case 'tear':tears.push({x:e.x,y:e.y,t:0});SFX.tear();vib([30,40,30]);banner('紙網破了！'+(e.lost?`<small>跑了 ${e.lost} 隻・換新網中…</small>`:'<small>換新網中…</small>'),1800);break;
+    case 'tear':PGJuice.shake(cv);tears.push({x:e.x,y:e.y,t:0});SFX.tear();vib([30,40,30]);banner('紙網破了！'+(e.lost?`<small>跑了 ${e.lost} 隻・換新網中…</small>`:'<small>換新網中…</small>'),1800);break;
     case 'newnet':SFX.newnet();floatTxt(.5,GF.H/2,'新網來了','#ffd66b',20);break;
     case 'nibble':floatTxt(e.x,e.y-.12,'喀滋','#9dff9a',16);SFX.nib();vib(10);break;
     case 'gold':banner('金鱗魚出現！<small>快撈，牠一下子就游走</small>',1300);SFX.gold();break;
@@ -434,8 +435,8 @@ $('#rAgain').onclick=()=>start(mode);$('#rMenu').onclick=toMenu;
 $('#bHelp').onclick=()=>show('help');
 $('#bBoard').onclick=()=>PGBoard.open('goldfish');
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{show('menu');menuInfo()};
-const sndLabel=()=>{$('#bSnd').textContent='音效 '+(settings.snd?'開':'關')};sndLabel();
-$('#bSnd').onclick=()=>{settings.snd=!settings.snd;ls.set('gf.settings',settings);sndLabel();if(settings.snd)SFX.newnet()};
+const sndLabel=()=>{$('#bSnd').textContent='音效 '+(PGJuice.muted?'關':'開')};sndLabel();
+$('#bSnd').onclick=()=>{PGJuice.setMuted(!PGJuice.muted);sndLabel();if(!PGJuice.muted)SFX.newnet()};
 
 /* ---------- 小圖示 ---------- */
 function fishIcon(k){const c=document.createElement('canvas'),d=2;c.width=40*d;c.height=28*d;const keep=[g,DPR];
@@ -444,8 +445,20 @@ $('#kinds').append(...['red','calico','black','gold','turtle'].map(k=>{const el=
   const t=document.createElement('span');t.innerHTML=`<b></b><small></small>`;t.querySelector('b').textContent=KINDS[k].name+(KINDS[k].pts?` ${KINDS[k].pts} 分`:'');t.querySelector('small').textContent=KINDS[k].tip;el.append(t);return el}));
 
 /* ---------- 結算 ---------- */
+PGBoard.pics.goldfish=()=>{const s=lastSum||{score:0,caught:{red:0,calico:0,black:0,gold:0},fish:0,combo:0,big:0};
+  const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');
+  const gr=x.createLinearGradient(0,0,0,1080);gr.addColorStop(0,'#1b6f9a');gr.addColorStop(1,'#0a2a45');x.fillStyle=gr;x.fillRect(0,0,1080,1080);
+  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 72px system-ui,sans-serif';x.fillText('夜市撈撈樂',540,130);
+  x.fillStyle='#fff';x.font='900 220px system-ui,sans-serif';x.fillText(s.score.toLocaleString(),540,420);
+  x.font='700 44px system-ui,sans-serif';x.fillStyle='#cfe8ff';x.fillText(`撈 ${s.fish} 隻 · 連擊 ${s.combo} · 一網 ${s.big}`,540,500);
+  const ks=['red','calico','black','gold'];ks.forEach((k,i)=>{const cx=180+i*240,cy=680;x.fillStyle=KINDS[k].col;x.beginPath();x.ellipse(cx,cy,80,48,0,0,7);x.fill();
+    x.beginPath();x.moveTo(cx-70,cy);x.lineTo(cx-125,cy-40);x.lineTo(cx-125,cy+40);x.fill();x.fillStyle='#111';x.beginPath();x.arc(cx+40,cy-10,8,0,7);x.fill();
+    x.fillStyle='#fff';x.font='900 56px system-ui,sans-serif';x.fillText('× '+s.caught[k],cx,cy+130)});
+  return c};
+
 const myBest=()=>{const b=ls.get('gf.daily',{});return b.day===dayKey()?b:null};
-function finish(){state='end';ptr=null;SFX.end();vib([40,60,40]);banner('時間到！',1100);const s=game.summary();
+let lastSum=null;
+function finish(){state='end';ptr=null;SFX.end();vib([40,60,40]);banner('時間到！',1100);const s=game.summary();lastSum=s;
   setTimeout(()=>{if(state!=='end')return;hideBanner();$('#hud').hidden=true;
     $('#rTitle').textContent=mode==='daily'?'今日挑戰 · 時間到！':'自由玩 · 時間到！';$('#rScore').textContent=s.score.toLocaleString();
     const ul=$('#rFish');ul.innerHTML='';for(const k of ['red','calico','black','gold']){const li=document.createElement('li');li.append(fishIcon(k));const sp=document.createElement('span');sp.textContent=KINDS[k].name;const b=document.createElement('b');b.textContent='× '+s.caught[k];li.append(sp,b);ul.append(li)}

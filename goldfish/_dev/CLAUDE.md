@@ -25,3 +25,4 @@
 - 暱稱／裝置：全站共用 `pg.nick`／`pg.dev`（舊的 `gf.nick`／`gf.dev` 開站時搬過去）。
 - localStorage：`gf.settings`、`gf.daily`（今日挑戰最高）、`gf.best`（自由玩最高）。
 - 回覆用繁體中文，簡短。
+- 2026-12-16 優化：靜音接 `PGJuice`（選單鈕同步全站 `pg.mute`）、震動走 `PGJuice.buzz`、得分／連擊彈跳、破網晃動、成品圖 `PGBoard.pics.goldfish`、暫停鈕 44px。
