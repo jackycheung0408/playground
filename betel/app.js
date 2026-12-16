@@ -3,6 +3,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
+  document.getElementById('mG').append(window.PGJuice.muteButton()); document.getElementById('mT').append(window.PGJuice.muteButton());
   let S = null, sel = new Set(), last = 0, raf = 0, logN = 0, busyMax = 1;
 
   $('#acts1').innerHTML = BT.NS.map(n => `<button class="ab" data-n="${n}">${n}<small>顆</small></button>`).join('');
@@ -21,21 +22,22 @@
 
   let tt = 0;
   function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), ms || 1200) }
-  function beep(f, d) { try { const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.07, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + d); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + d) } catch (e) { } }
-  function vib(n) { try { navigator.vibrate && navigator.vibrate(n) } catch (e) { } }
+  const J = window.PGJuice;
+  function beep(f, d) { J.tone(f, d, 'triangle', .12) }
+  function vib(n) { J.buzz(n) }
 
   function doAct(step, n) {
     const idx = [...sel].filter(i => S.boards[i]);
     if (step === 'trash') { if (!idx.length) return toast('先選砧板'); idx.forEach(i => { const b = S.boards[i]; b.n = 0; b.lime = null; b.wrap = false }); toast('倒掉重來'); draw(); return }
     const err = BT.act(S, step, idx, n);
-    if (err) { toast(err); vib(30); return }
+    if (err) { toast(err); vib(30); J.sfx('bad'); J.shake($('#boards')); return }
     busyMax = S.busy; beep(step === 'wrap' ? 520 : 420, .05); draw();
   }
   function serve(i) {
     const r = BT.serve(S, i); if (!r) return;
     if (r.err) { toast(r.err); return }
     sel.delete(i);
-    if (r.ok) { toast('+$' + r.pts); beep(880, .1) } else { vib(120); beep(180, .25) }
+    if (r.ok) { toast('+$' + r.pts); beep(880, .1); J.sfx('coin'); J.pop($('#score')); J.float($('#score'), '+$' + r.pts, '#ffd84a') } else { vib(120); beep(180, .25); J.sfx('bad'); J.shake($('#boards')) }
     busyMax = S.busy; draw();
   }
 
@@ -75,7 +77,7 @@
   }
   function end() {
     cancelAnimationFrame(raf);
-    const sc = S.score;
+    const sc = S.score; J.sfx('win'); lastRes = { sc, served: S.served, pieces: S.pieces, codes: S.codes, daily: S.daily };
     $('#endScore').textContent = '$' + sc;
     $('#endStat').textContent = `出了 ${S.served} 盒（${S.pieces} 顆）・熟客暗號對 ${S.codes} 次・包錯 ${S.wrong}・跑掉 ${S.gone}。老闆今晚一顆都沒吃，牙齒保住了。`;
     const key = 'bt.best'; let b = {}; try { b = JSON.parse(ls.get(key) || '{}') } catch (e) { }
@@ -85,6 +87,17 @@
     window.__bt = { score: sc, served: S.served };
     S = null;
   }
+  let lastRes = null;
+  function pic() {
+    const R = lastRes || { sc: 0, served: 0, pieces: 0, codes: 0, daily: false }, c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d');
+    const g = x.createRadialGradient(360, 200, 40, 360, 200, 560); g.addColorStop(0, '#3a2a4a'); g.addColorStop(1, '#14241a'); x.fillStyle = g; x.fillRect(0, 0, 720, 720);
+    x.textAlign = 'center'; x.fillStyle = '#ff4fa3'; x.shadowColor = '#ff4fa3'; x.shadowBlur = 20; x.font = '900 64px system-ui,sans-serif'; x.fillText('檳榔攤包葉', 360, 110); x.shadowBlur = 0;
+    x.fillStyle = '#ffd84a'; x.font = '900 180px system-ui,sans-serif'; x.fillText('$' + R.sc, 360, 330);
+    x.fillStyle = '#fff'; x.font = '700 42px system-ui,sans-serif'; x.fillText('出了 ' + R.served + ' 盒（' + R.pieces + ' 顆）', 360, 420); x.fillText('熟客暗號對 ' + R.codes + ' 次', 360, 480);
+    for (let i = 0; i < 5; i++) { x.fillStyle = '#3f8a3a'; x.beginPath(); x.ellipse(200 + i * 80, 560, 26, 34, 0, 0, 7); x.fill() }
+    x.fillStyle = '#9ab09a'; x.font = '30px system-ui,sans-serif'; x.fillText((R.daily ? '今晚客人' : '3 分鐘營業額') + '・只包不吃', 360, 665); return c
+  }
+  window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.betel = pic });
   function showBest() {
     let b = {}; try { b = JSON.parse(ls.get('bt.best') || '{}') } catch (e) { }
     $('#best').textContent = b.day === BT.twDate() ? `今晚最佳 $${b.s}` : '';
