@@ -478,5 +478,6 @@ if(!localStorage.getItem('pg.nick')&&ls.get('gf.nick',''))ls.set('pg.nick',ls.ge
 if(!localStorage.getItem('pg.dev')&&localStorage.getItem('gf.dev'))localStorage.setItem('pg.dev',ls.get('gf.dev',''));
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<style>/* 手機點擊區至少 44px、小字至少 12px */html body .card div.foot>a:not([hidden]){min-height:44px;display:flex;align-items:center;justify-content:center;}</style>
 </body>
 </html>
