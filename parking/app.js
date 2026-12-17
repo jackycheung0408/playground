@@ -149,4 +149,6 @@
   if (window.PGJuice) $('bLv').before(PGJuice.muteButton());
   ui(); $('wT').textContent = '⏱ 限時連解'; $('wS').textContent = '🛵'; $('wSub').textContent = `${PK.RUSH_SEC / 60} 分鐘內停好幾台？越停越難，最少步停好＝完美 +${PK.PERFECT_SEC} 秒，每 ${PK.BONUS_EVERY} 台再 +${PK.BONUS_SEC} 秒；跳過扣 ${PK.SKIP_SEC} 秒`;
   $('wNext').style.display = 'none'; $('wAgain').textContent = '開始'; $('ovWin').style.display = 'flex';
+  // 切到背景的時間不算（回來時把計時起點往後挪）
+  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (ru && !ru.over) ru.end += d });
 })();

@@ -211,8 +211,8 @@ function vTalk(){
   $('#bRe').onclick=()=>pickSelf();
   if(all){$('#bVote').onclick=()=>go('vote');$('#bAgain').onclick=()=>go('talk',{k:0});return}
   $('#bNext').onclick=()=>{sfx('tap');if(k+1<o.length)go('talk',{k:k+1});else go('vote')};
-  if(T){const end=Date.now()+T*1000;let lastS=T;const arc=$('#arc'),sec=$('#sec'),ring=$('#ring');
-    const tick=()=>{const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);arc.style.strokeDashoffset=C*(1-left/(T*1000));
+  if(T){let rest=T*1000,prev=Date.now(),lastS=T;const arc=$('#arc'),sec=$('#sec'),ring=$('#ring');
+    const tick=()=>{const now=Date.now();if(!document.hidden)rest-=Math.min(now-prev,500);prev=now;const left=Math.max(0,rest),s=Math.ceil(left/1000);arc.style.strokeDashoffset=C*(1-left/(T*1000));
       if(s!==lastS){lastS=s;sec.textContent=s?s+' 秒':'時間到！';if(s<=5&&s>0){ring.classList.add('late');sfx('tick');J.pop(sec)}
         if(!s){ring.classList.add('over');sfx('bad');stopTimer()}}};
     tmr=setInterval(tick,100);tick()}

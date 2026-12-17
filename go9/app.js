@@ -224,4 +224,6 @@
   title();
   if (!LS.get('tut', 0)) $('#goTut').textContent = '📖 新手教學（5 步）← 先看這個';
   window.__go9 = { get g() { return g }, get pz() { return pz }, tapPlay, tapPz };
+  // 切到背景的時間不算（回來時把計時起點往後挪）
+  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (daily) daily.t0 += d });
 })();

@@ -150,4 +150,6 @@
   $('#homo').checked = !!load('wc.homo', false);
   $('#homo').onchange = function () { save('wc.homo', $('#homo').checked) };
   dinfo();
+  // 切到背景的時間不算（回來時把計時起點往後挪）
+  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (S && !S.over) S.t0 += d });
 })();

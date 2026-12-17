@@ -357,4 +357,6 @@
   window.__og = { start, startRush, skip, doFold, undo, hint, get G() { return G }, get RU() { return RU } };
   if (J.muteButton) $('#mute').append(J.muteButton());
   menu();
+  // 切到背景的時間不算（回來時把計時起點往後挪）
+  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (RU && !RU.over) RU.end += d; if (G && G.daily && !G.over) G.t0 += d });
 })();

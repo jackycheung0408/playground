@@ -136,4 +136,6 @@
   }
   requestAnimationFrame(frame);
   window.__pigeon = { get g() { return g }, get pos() { return pos }, get used() { return used }, play, drop, get anim() { return anim }, get sp() { return sp }, sprintStart, sprintEnd };
+  // 切到背景的時間不算（回來時把計時起點往後挪）
+  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (sp && !sp.done) sp.end += d });
 })();
