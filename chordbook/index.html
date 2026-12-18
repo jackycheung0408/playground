@@ -2827,5 +2827,6 @@ window.addEventListener('offline',()=>{online=false;status('離線中，修改�
     navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update();});}).catch(()=>{});}
 })();
 </script>
+<style>/* 手機點擊區至少 44px、小字至少 12px */html body #meBtn:not([hidden]),html body #thBtn:not([hidden]){min-height:44px;min-width:44px}html body #newBtn:not([hidden]){min-height:44px}html body #sync{font-size:12px!important}html body .hchips button.chip:not([hidden]){min-height:44px}html body .tb a.logo:not([hidden]),html body .tb nav.nav>a:not([hidden]){min-height:44px;display:flex;align-items:center;justify-content:center}</style>
 </body>
 </html>

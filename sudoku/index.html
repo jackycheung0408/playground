@@ -105,5 +105,6 @@ svg#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <script src="../pg-board.js" defer></script>
 <script src="app.js?v=3"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+<style>/* 手機點擊區至少 44px、小字至少 12px */@media(max-width:480px){#pad{grid-template-columns:repeat(5,1fr)}#board{width:min(100%,460px,calc(100dvh - 305px))}}</style>
 </body>
 </html>
