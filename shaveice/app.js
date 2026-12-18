@@ -17,7 +17,7 @@
     const s = SI.score(b), best = +localStorage['si.best'] || 0;
     $('tb').innerHTML = [['冰山高度 ' + s.cm + ' cm', s.height], ['堆得正', s.shape], ['配料', s.tops], ['煉乳', s.milk], ...(s.fall ? [['塌掉 ×' + b.falls, -s.fall]] : [])].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
     $('tot').textContent = s.total + ' 分';
-    $('nb').textContent = s.total > best ? '🎉 新紀錄！' : '最佳 ' + best + ' 分';
+    $('nb').textContent = s.total > best ? '★ 新紀錄！' : '最佳 ' + best + ' 分';
     if (s.total > best) localStorage['si.best'] = s.total;
     const pic = SIPic.draw(b), v = SI.verdict(b); $('pic').src = pic.toDataURL('image/jpeg', .85); $('pic').alt = `${v.name}：${v.say}`;
     $('end').hidden = false; $('endcard').scrollTop = 0;
@@ -37,7 +37,7 @@
   cv.addEventListener('pointerdown', e => { down = true; pt(e); });
   cv.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') pt(e); });
   addEventListener('pointerup', () => down = false);
-  $('tools').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { tool = k; for (const x of $('tools').children) x.classList.toggle('on', x === e.target); } });
+  $('tools').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) { tool = k; for (const x of $('tools').children) x.classList.toggle('on', x.dataset.k === k); } });
   $('done').onclick = finish; $('go').onclick = start; $('again').onclick = start;
   const best = +localStorage['si.best'] || 0; if (best) $('best').textContent = '最佳 ' + best + ' 分';
   // 迴圈
@@ -52,50 +52,57 @@
     for (const p of parts) {
       p.v += 900 * dt; p.y += p.v * dt;
       const c = Math.round(colOf(p.x)), surf = c >= 0 && c < N ? by - b.h[c] * gp : H + 50;
-      if (p.y >= surf) { p.dead = true; if (st === 'ice') { SI.drop(b, colOf(p.x)); const s = SI.stats(b); if (s.risk >= 1) { SI.collapse(b); shake = .6; say('塌了！' + (s.H > 48 ? '太高' : '太歪') + '啦'); } else if (s.risk > .7 && msgT <= 0) say('⚠ 快歪了，往另一邊補！'); } }
+      if (p.y >= surf) { p.dead = true; if (st === 'ice') { SI.drop(b, colOf(p.x)); const s = SI.stats(b); if (s.risk >= 1) { SI.collapse(b); shake = .6; say('塌了！' + (s.H > 48 ? '太高' : '太歪') + '啦'); } else if (s.risk > .7 && msgT <= 0) say('！快歪了，往另一邊補！'); } }
     }
     parts = parts.filter(p => !p.dead);
     if (shake > 0) shake -= dt;
   }
+  // 像素畫法：所有東西對齊 P 格的方塊
+  const P = 4, sn = v => Math.round(v / P) * P;
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(sn(x), sn(y), Math.max(P, sn(w)), Math.max(P, sn(h))) };
+  const INK = '#2a2320';
   function draw() {
     const s = b ? SI.stats(b) : null;
-    g.fillStyle = '#7fd3e8'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#e9c48a'; g.fillRect(0, by + 30, W, H); // 桌子
+    R(0, 0, W, H, '#7fd3e8');
+    for (const [fx, fy] of [[.08, .16], [.7, .3], [.14, .44]]) { R(W * fx, H * fy, 48, 12, '#fff'); R(W * fx + 12, H * fy - 8, 24, 8, '#fff'); }
+    R(0, by + 32, W, H, '#c98d4e'); R(0, by + 32, W, 4, INK); R(0, by + 36, W, 8, '#e9c48a'); // 桌子
+    for (let y = by + 80; y < H; y += 40) R(0, y, W, 4, '#a8713c');
     g.save();
-    if (shake > 0) g.translate((Math.random() - .5) * 10 * shake, 0);
-    else if (s && s.risk > .6 && st === 'ice') g.translate(Math.sin(performance.now() / 50) * (s.risk - .6) * 6, 0);
-    // 碗
-    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(bx - 14, by); g.lineTo(bx + bw + 14, by); g.quadraticCurveTo(bx + bw, by + 40, bx + bw / 2, by + 42); g.quadraticCurveTo(bx, by + 40, bx - 14, by); g.fill();
-    g.fillStyle = '#4aa3d8'; g.fillRect(bx + bw * .2, by + 14, bw * .6, 5);
+    if (shake > 0) g.translate(sn((Math.random() - .5) * 12 * shake), 0);
+    else if (s && s.risk > .6 && st === 'ice') g.translate(sn(Math.sin(performance.now() / 50) * (s.risk - .6) * 8), 0);
+    // 碗：階梯狀
+    [[-16, 0], [-12, 8], [-4, 16], [12, 24], [36, 32]].forEach(([in_, y]) => { R(bx + in_ - 4, by + y, bw - in_ * 2 + 8, 12, INK); });
+    [[-16, 0], [-12, 8], [-4, 16], [12, 24], [36, 32]].forEach(([in_, y]) => { R(bx + in_, by + y, bw - in_ * 2, 8, '#fff'); });
+    R(bx + bw * .2, by + 16, bw * .6, 8, '#4aa3d8');
     if (b) {
-      // 冰山
-      g.fillStyle = '#f4fbff'; g.beginPath(); g.moveTo(bx, by);
-      for (let i = 0; i < N; i++) g.lineTo(bx + (i + .5) * cp, by - b.h[i] * gp);
-      g.lineTo(bx + bw, by); g.fill();
-      g.strokeStyle = '#cfe9f5'; g.lineWidth = 2; g.stroke();
-      // 煉乳
-      g.strokeStyle = '#fff3c8'; g.lineWidth = 5; g.lineCap = 'round';
-      for (let i = 0; i < N; i++) if (b.milk[i] && b.h[i] > 0) { g.beginPath(); g.moveTo(bx + i * cp, by - b.h[i] * gp + 1); g.lineTo(bx + (i + 1) * cp, by - b.h[Math.min(N - 1, i + 1)] * gp + 1); g.stroke(); }
-      // 配料
-      const C = { mango: '#ffb020', bean: '#7a2a2a', ball: '#2a1a14', taro: '#b79be0' };
-      for (const tp of b.tops) { g.fillStyle = C[tp.kind]; const x = bx + (tp.col + .5) * cp, y = by - b.h[tp.col] * gp - 4;
-        if (tp.kind === 'mango') g.fillRect(x - 6, y - 6, 12, 10); else if (tp.kind === 'taro') g.fillRect(x - 7, y - 3, 14, 7); else { g.beginPath(); g.arc(x, y, tp.kind === 'ball' ? 5 : 3.5, 0, 7); g.fill(); } }
+      // 冰山：每 P 寬一根柱子
+      for (let x = sn(bx); x < bx + bw; x += P) {
+        const i = Math.max(0, Math.min(N - 1, Math.floor((x + P / 2 - bx) / cp))), h = sn(b.h[i] * gp);
+        if (h <= 0) continue;
+        R(x, by - h, P, h, (x / P) % 5 ? '#f4fbff' : '#dff2fb'); R(x, by - h, P, P, '#a9d8ee');
+        if (b.milk[i]) R(x, by - h, P, P * 2, '#fff3c8');
+      }
+      for (const tp of b.tops) PX.draw(g, tp.kind, sn(bx + (tp.col + .5) * cp), sn(by - b.h[tp.col] * gp - 4), 2);
     }
     g.restore();
     // 刨冰機
     if (st === 'ice' || st === 'idle') {
-      const x = bx + nz * bw, y = H * .2, a = performance.now() / 120;
-      g.fillStyle = '#e2453c'; g.fillRect(x - 34, y - 70, 68, 52); g.fillStyle = '#c33'; g.fillRect(x - 10, y - 20, 20, 18);
-      g.strokeStyle = '#555'; g.lineWidth = 4; g.beginPath(); g.arc(x + 44, y - 44, 12, 0, 7); g.stroke();
-      g.beginPath(); g.moveTo(x + 44, y - 44); g.lineTo(x + 44 + Math.cos(a) * 18, y - 44 + Math.sin(a) * 18); g.stroke();
-      g.fillStyle = '#cfefff'; g.fillRect(x - 22, y - 86, 44, 18);
+      const x = sn(bx + nz * bw), y = sn(H * .2), a = Math.floor(performance.now() / 120) % 4;
+      R(x - 28, y - 92, 56, 24, INK); R(x - 24, y - 88, 48, 20, '#cfefff');
+      R(x - 40, y - 72, 80, 56, INK); R(x - 36, y - 68, 72, 48, '#e2453c'); R(x - 32, y - 64, 8, 40, '#ff8a80');
+      R(x - 16, y - 20, 32, 20, INK); R(x - 12, y - 20, 24, 16, '#b5342d');
+      const [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][a];
+      R(x + 40, y - 48, 12, 8, INK);
+      for (let k = 0; k <= 4; k++) R(x + 52 + dx * k * 4, y - 48 + dy * k * 4, 4, 4, INK);
+      R(x + 48 + dx * 20, y - 52 + dy * 20, 12, 12, '#ffd34a');
     }
-    g.fillStyle = '#fff'; for (const p of parts) g.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+    for (const p of parts) R(p.x - 2, p.y - 2, P, P, '#fff');
     // 穩定度條
     if (s && st !== 'idle') {
-      const r = Math.min(1, s.risk), w = 120, x = W / 2 - w / 2, y = by + 56;
-      g.fillStyle = '#0003'; g.fillRect(x, y, w, 8); g.fillStyle = r > .7 ? '#e2453c' : r > .4 ? '#ffb020' : '#3c9'; g.fillRect(x, y, w * r, 8);
-      g.fillStyle = '#123'; g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillText('搖晃度', W / 2, y + 22);
+      const r = Math.min(1, s.risk), w = 128, x = sn(W / 2 - w / 2), y = sn(by + 60);
+      R(x - 4, y - 4, w + 8, 20, INK); R(x, y, w, 12, '#fffaf3');
+      if (r > 0) R(x, y, w * r, 12, r > .7 ? '#e2453c' : r > .4 ? '#ffb020' : '#33bb88');
+      g.fillStyle = INK; g.font = '14px Cubic11, sans-serif'; g.textAlign = 'center'; g.fillText('搖晃度', W / 2, y + 36);
       $('h').textContent = (s.H * .5).toFixed(1) + ' cm';
     }
     $('t').textContent = Math.max(0, Math.ceil(t));

@@ -14,27 +14,33 @@
 <meta name="description" content="左右滑控制刨冰機落點，把冰堆成又高又正的冰山，歪了會塌！最後淋煉乳、放芒果紅豆粉圓芋圓。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:#7fd3e8;color:#123;font:16px/1.5 system-ui,"PingFang TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+/* 像素風：Cubic11 字、直角、3px 深色框、硬陰影（和小豬鎮同一套） */
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+:root{--ink:#2a2320;--paper:#fffaf3;--red:#e2453c;--yellow:#ffd34a}
+*{box-sizing:border-box;border-radius:0}html,body{height:100%}
+body{margin:0;background:#7fd3e8;color:var(--ink);font:16px/1.6 "Cubic11","PingFang TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:3px solid var(--ink);color:var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 [hidden]{display:none!important}
-#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;font-weight:800;pointer-events:none}
-#hud span{background:rgba(255,255,255,.8);padding:3px 10px;border-radius:12px}
-a.home{pointer-events:auto;color:#123;text-decoration:none}
-#tip{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 36px);left:0;right:0;text-align:center;font-weight:800;color:#fff;text-shadow:0 1px 3px #0068}
-#tools{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:6px;justify-content:center;padding:0 8px}
-#tools button{flex:1;max-width:76px;padding:8px 0;border-radius:14px;background:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 #0003}
-#tools button.on{background:#ffd34a;transform:translateY(2px)}
-#tools #done{background:#ff6b6b;color:#fff}
-.ov{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:360px;text-align:center;max-height:92dvh;overflow:auto}
-.card h1{margin:0 0 4px;font-size:32px}
-.card p{margin:6px 0;font-size:14px;color:#456}
-.big{display:block;width:100%;margin-top:12px;padding:13px;border-radius:16px;background:#ff6b6b;color:#fff;font-weight:900;font-size:18px;box-shadow:0 4px 0 #c33}
-table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right;font-weight:800}
-#pic{display:block;height:min(37dvh,400px);max-width:100%;object-fit:contain;margin:0 auto 6px;border-radius:14px;-webkit-touch-callout:default}
-.tot{font-size:30px;font-weight:900;color:#e2453c}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+#hud span{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+a.home{pointer-events:auto;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:38px}
+#tip{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 56px);left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+#tools{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:8px;justify-content:center;padding:0 10px}
+#tools button{flex:1;max-width:76px;min-height:56px;padding:4px 0;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tools button.on{background:var(--yellow);transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+#tools #done{background:var(--red);color:#fff}
+#tools svg{width:24px;height:24px;pointer-events:none}
+.ov{position:fixed;inset:0;background:#2a232088;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:20px;width:100%;max-width:360px;text-align:center;max-height:92dvh;overflow:auto}
+.card h1{margin:0 0 6px;font-size:30px;font-weight:400}
+.card h1 svg{width:48px;height:48px;display:block;margin:0 auto 4px}
+.card p{margin:8px 0;font-size:15px}
+.big{display:block;width:100%;margin-top:14px;padding:12px;min-height:52px;background:var(--red);color:#fff;font-size:20px}
+table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right}
+#pic{display:block;height:min(37dvh,400px);max-width:100%;object-fit:contain;margin:0 auto 6px;border:3px solid var(--ink);-webkit-touch-callout:default}
+.tot{font-size:30px;color:var(--red)}
 </style>
 </head>
 <body>
@@ -42,10 +48,10 @@ table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right;font
 <div id="hud"><span><a class="home" href="../">←</a> <b id="t">40</b>s</span><span id="h">0 cm</span></div>
 <div id="tip"></div>
 <div id="tools" hidden>
- <button data-k="milk" class="on">煉乳</button><button data-k="mango">芒果</button><button data-k="bean">紅豆</button><button data-k="ball">粉圓</button><button data-k="taro">芋圓</button><button id="done">完成</button>
+ <button data-k="milk" class="on"><span data-px="milk"></span>煉乳</button><button data-k="mango"><span data-px="mango"></span>芒果</button><button data-k="bean"><span data-px="bean"></span>紅豆</button><button data-k="ball"><span data-px="ball"></span>粉圓</button><button data-k="taro"><span data-px="taro"></span>芋圓</button><button id="done">完成</button>
 </div>
 <div class="ov" id="start"><div class="card">
- <h1>🍧 剉冰堆山</h1>
+ <h1><span data-px="ice"></span>剉冰堆山</h1>
  <p>手指<b>左右滑</b>移動刨冰機，冰會一直落下。</p>
  <p>堆得<b>越高越正</b>分越多；越高越不能歪，歪了會<b>塌</b>！</p>
  <p>40 秒後淋煉乳、放配料加分。</p>
@@ -59,11 +65,11 @@ table{width:100%;font-size:15px;margin:8px 0}td:last-child{text-align:right;font
  <button class="big" id="again">再刨一碗</button>
  <table id="tb"></table>
 </div></div>
+<script src="sprites.js"></script>
 <script src="core.js"></script>
 <script src="pic.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
-<style>/* 手機點擊區至少 44px、小字至少 12px */a.home{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px}</style>
 </body>
 </html>
