@@ -5,9 +5,8 @@
     var log = s.log.slice(-40), rows = Math.max(1, Math.ceil(log.length / cols));
     var top = 170, H = top + rows * (chh + gy) + 90;
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    var g = x.createRadialGradient(W / 2, 80, 40, W / 2, 200, H); g.addColorStop(0, '#6a3a22'); g.addColorStop(1, '#3a1f14');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    var F = 'system-ui,"PingFang TC","Noto Sans TC",sans-serif';
+    x.fillStyle = '#4a2818'; x.fillRect(0, 0, W, H);
+    var F = 'Cubic11,system-ui,"PingFang TC","Noto Sans TC",sans-serif';
     x.textAlign = 'center'; x.fillStyle = '#ffcf5a'; x.font = '900 44px ' + F; x.fillText('詞語接龍', W / 2, 64);
     x.fillStyle = '#fff'; x.font = '900 52px ' + F;
     x.fillText((s.sprint ? '3 分鐘接了 ' : s.daily ? '今日挑戰接了 ' : '連續接了 ') + s.n + ' 個', W / 2, 130);
@@ -18,7 +17,7 @@
     log.forEach(function (e, i) {
       var p = pos(i);
       x.fillStyle = e.who == 'me' ? '#ffd98a' : '#f6ead2';
-      x.beginPath(); if (x.roundRect) x.roundRect(p[0], p[1], cw, chh, 14); else x.rect(p[0], p[1], cw, chh); x.fill();
+      x.fillStyle = '#2a2320'; x.fillRect(p[0] + 4, p[1] + 4, cw, chh); x.fillRect(p[0] - 3, p[1] - 3, cw + 6, chh + 6); x.fillStyle = e.who == 'me' ? '#ffd98a' : '#f6ead2'; x.fillRect(p[0], p[1], cw, chh);
       var w = e.w, fs = w.length > 2 ? 30 : 36; x.font = '900 ' + fs + 'px ' + F;
       var tw = x.measureText(w).width, sx = p[0] + cw / 2 - tw / 2; x.textAlign = 'left';
       for (var j = 0; j < w.length; j++) {
