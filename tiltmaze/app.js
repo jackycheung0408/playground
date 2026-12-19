@@ -150,22 +150,24 @@
       if (c === '#') { ctx.fillStyle = '#0d1622'; ctx.fillRect(X, Y, T, T); ctx.fillStyle = '#1d2b3c'; ctx.fillRect(X, Y, T, T * .82); continue }
       ctx.fillStyle = (x + y) % 2 ? '#c9a46a' : '#c29b60'; ctx.fillRect(X, Y, T, T);
       if (c === '~') { ctx.fillStyle = '#05080c'; ctx.fillRect(X + 1, Y + 1, T - 2, T - 2) }
-      else if (c === 'O') { const r = ctx.createRadialGradient(cx, cy, 1, cx, cy, T * .45); r.addColorStop(0, '#000'); r.addColorStop(.8, '#1a1208'); r.addColorStop(1, '#6a4a20'); ctx.fillStyle = r; circ(cx, cy, T * .45) }
-      else if (c === 'G') { ctx.fillStyle = '#ffd166'; circ(cx, cy, T * .42); ctx.fillStyle = '#7a4a00'; circ(cx, cy, T * .3); ctx.fillStyle = '#ffe9a8'; ctx.font = `900 ${T * .4}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', cx, cy + 1) }
-      else if (c === 'S') { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, T * .35, 0, 7); ctx.stroke() }
-      else if (c === 'J') { ctx.fillStyle = '#7a1020'; circ(cx, cy + 2, T * .34); ctx.fillStyle = '#ff4d6d'; circ(cx, cy, T * .34); ctx.fillStyle = '#ffc2cc'; circ(cx, cy, T * .14) }
-      else if (c === 'M') { ctx.lineWidth = T * .16; ctx.strokeStyle = '#d33'; ctx.beginPath(); ctx.arc(cx, Y + T * .45, T * .24, Math.PI, 0); ctx.stroke(); ctx.strokeStyle = '#ddd'; ctx.beginPath(); ctx.moveTo(X + T * .26, Y + T * .45); ctx.lineTo(X + T * .26, Y + T * .74); ctx.moveTo(X + T * .74, Y + T * .45); ctx.lineTo(X + T * .74, Y + T * .74); ctx.stroke() }
-      else if (c === 'K') { const id = L.sw[x + ',' + y], on = S.open.has(id); ctx.fillStyle = '#333'; circ(cx, cy, T * .36); ctx.fillStyle = on ? '#555' : DOORC[id]; circ(cx, cy + (on ? 2 : 0), T * .27) }
-      else if (c === 'D') { const id = L.door[x + ',' + y]; if (!S.open.has(id)) { ctx.fillStyle = DOORC[id]; ctx.fillRect(X + 2, Y + 2, T - 4, T - 4); ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 1; i < 4; i++) ctx.fillRect(X + i * T / 4 - 1, Y + 2, 2, T - 4) } else { ctx.strokeStyle = DOORC[id]; ctx.lineWidth = 2; ctx.strokeRect(X + 3, Y + 3, T - 6, T - 6) } }
+      else if (c === 'O') { ctx.fillStyle = '#2a2320'; circ(cx, cy, T * .45); ctx.fillStyle = '#000'; circ(cx, cy, T * .35) }
+      else if (c === 'G') { ctx.fillStyle = '#2a2320'; circ(cx, cy, T * .45); ctx.fillStyle = '#ffd166'; circ(cx, cy, T * .38); ctx.fillStyle = '#7a4a00'; circ(cx, cy, T * .26); ctx.fillStyle = '#ffe9a8'; const q = Math.max(3, Math.round(T * .16)); ctx.fillRect(Math.round(cx - q / 2), Math.round(cy - q / 2), q, q) }
+      else if (c === 'S') { const q = Math.max(3, Math.round(T * .12)); for (let k = 0; k < 3; k++) { ctx.fillStyle = '#2a2320'; ctx.fillRect(Math.round(X + T * .22), Math.round(Y + T * (.24 + k * .24)), Math.round(T * .56), q + 2); ctx.fillStyle = k % 2 ? '#e8e8e8' : '#9ab0c8'; ctx.fillRect(Math.round(X + T * .26), Math.round(Y + T * (.24 + k * .24)) + 1, Math.round(T * .48), q) } }
+      else if (c === 'J') { ctx.fillStyle = '#2a2320'; circ(cx, cy + 2, T * .4); ctx.fillStyle = '#7a1020'; circ(cx, cy + 2, T * .34); ctx.fillStyle = '#ff4d6d'; circ(cx, cy, T * .34); ctx.fillStyle = '#ffc2cc'; circ(cx, cy, T * .14) }
+      else if (c === 'M') { const w = Math.max(3, Math.round(T * .16)), x1 = Math.round(X + T * .22), x2 = Math.round(X + T * .78 - w), y1 = Math.round(Y + T * .22); ctx.fillStyle = '#2a2320'; ctx.fillRect(x1 - 2, y1 - 2, x2 - x1 + w + 4, w + 4); ctx.fillRect(x1 - 2, y1 - 2, w + 4, Math.round(T * .56) + 4); ctx.fillRect(x2 - 2, y1 - 2, w + 4, Math.round(T * .56) + 4); ctx.fillStyle = '#d33'; ctx.fillRect(x1, y1, x2 - x1 + w, w); ctx.fillRect(x1, y1, w, Math.round(T * .3)); ctx.fillRect(x2, y1, w, Math.round(T * .3)); ctx.fillStyle = '#ddd'; ctx.fillRect(x1, y1 + Math.round(T * .3), w, Math.round(T * .26)); ctx.fillRect(x2, y1 + Math.round(T * .3), w, Math.round(T * .26)) }
+      else if (c === 'K') { const id = L.sw[x + ',' + y], on = S.open.has(id); ctx.fillStyle = '#2a2320'; circ(cx, cy, T * .4); ctx.fillStyle = '#555'; circ(cx, cy, T * .34); ctx.fillStyle = on ? '#777' : DOORC[id]; circ(cx, cy + (on ? 2 : 0), T * .24) }
+      else if (c === 'D') { const id = L.door[x + ',' + y]; if (!S.open.has(id)) { ctx.fillStyle = DOORC[id]; ctx.fillRect(X + 2, Y + 2, T - 4, T - 4); ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 1; i < 4; i++) ctx.fillRect(X + i * T / 4 - 1, Y + 2, 2, T - 4); ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 2; ctx.strokeRect(X + 2, Y + 2, T - 4, T - 4) } else { ctx.strokeStyle = DOORC[id]; ctx.lineWidth = 2; ctx.strokeRect(X + 3, Y + 3, T - 6, T - 6) } }
     }
     for (const p of L.plats) { const q = TM.platPos(p, S.t); ctx.fillStyle = '#8a5a2a'; ctx.fillRect((q.x - .48) * T, (q.y - .48) * T, T * .96, T * .96); ctx.strokeStyle = '#d9a56a'; ctx.lineWidth = 2; ctx.strokeRect((q.x - .42) * T, (q.y - .42) * T, T * .84, T * .84) }
     const k = shrink > 0 ? shrink / .45 : 1, r = TM.BR * T * k, bx = S.x * T, by = S.y * T;
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; circ(bx + 2, by + 3, r);
-    const gr = ctx.createRadialGradient(bx - r * .35, by - r * .35, r * .1, bx, by, Math.max(r, .2)); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, '#c8d2dc'); gr.addColorStop(1, '#4a5a6a');
-    ctx.fillStyle = gr; circ(bx, by, r);
-    if (Math.hypot(tilt.x, tilt.y) > .05) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + tilt.x * T * .8, by + tilt.y * T * .8); ctx.stroke() }
+    ctx.fillStyle = '#6a4a20'; circ(bx + 3, by + 3, r + 2);
+    ctx.fillStyle = '#2a2320'; circ(bx, by, r + 2); ctx.fillStyle = '#c8d2dc'; circ(bx, by, r); ctx.fillStyle = '#fff'; circ(bx - r * .35, by - r * .35, r * .35);
+    if (Math.hypot(tilt.x, tilt.y) > .05) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + tilt.x * T * .8, by + tilt.y * T * .8); ctx.stroke() }
   }
-  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fill() }
+  function circ(x, y, r) { // 像素圓：方塊拼成
+    if (r <= 0) return; const u = Math.max(2, Math.round(r / 3.2)), n = Math.ceil(r / u);
+    for (let j = -n; j < n; j++) for (let i = -n; i < n; i++) { const dx = (i + .5) * u, dy = (j + .5) * u; if (dx * dx + dy * dy <= r * r) ctx.fillRect(Math.round(x + i * u), Math.round(y + j * u), u, u) }
+  }
   window.__tmS = () => S;
   // 靜音鈕（全站 pg.mute）
   if (window.PGJuice) { const mb = PGJuice.muteButton(); mb.id = 'mute'; $('#hud').insertBefore(mb, $('#cal').nextSibling);
@@ -173,13 +175,13 @@
   // 成品圖：標題＋最後一個畫面＋成績
   function pic() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2c4a6a'); bg.addColorStop(1, '#14202e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.textAlign = 'center'; g.fillStyle = '#ffe08a'; g.font = '900 84px system-ui,sans-serif'; g.fillText('重力迷宮', W / 2, 130);
-    g.fillStyle = '#b8cce0'; g.font = '700 40px system-ui,sans-serif'; g.fillText($('#endN').textContent || '', W / 2, 200);
+    g.fillStyle = '#1d3248'; g.fillRect(0, 0, W, H); g.fillStyle = '#2a2320'; g.fillRect(0, 0, W, 16); g.fillRect(0, H - 16, W, 16);
+    g.textAlign = 'center'; g.fillStyle = '#ffe08a'; g.font = '900 84px Cubic11,system-ui,sans-serif'; g.fillText('重力迷宮', W / 2, 130);
+    g.fillStyle = '#b8cce0'; g.font = '700 40px Cubic11,system-ui,sans-serif'; g.fillText($('#endN').textContent || '', W / 2, 200);
     const sw = cv.width, sh = cv.height, sc = Math.min(900 / sw, 640 / sh), dw = sw * sc, dh = sh * sc;
     try { g.drawImage(cv, (W - dw) / 2, 250, dw, dh) } catch (e) { }
-    g.fillStyle = '#ffd166'; g.font = '900 150px system-ui,sans-serif'; g.fillText($('#endT').textContent || '', W / 2, 1060);
-    g.fillStyle = '#d0e0f0'; g.font = '700 44px system-ui,sans-serif'; g.fillText($('#endS').textContent || '', W / 2, 1140);
+    g.fillStyle = '#ffd166'; g.font = '900 150px Cubic11,system-ui,sans-serif'; g.fillText($('#endT').textContent || '', W / 2, 1060);
+    g.fillStyle = '#d0e0f0'; g.font = '700 44px Cubic11,system-ui,sans-serif'; g.fillText($('#endS').textContent || '', W / 2, 1140);
     return c;
   }
   const setPic = () => { if (window.PGBoard) PGBoard.pics.tiltmaze = pic }; setPic(); addEventListener('load', setPic);
