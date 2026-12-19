@@ -1,0 +1,7 @@
+/* 全站像素風（樣板：剉冰堆山）。只換字體、直角、硬陰影，不動版面尺寸與顏色。
+ * 棋盤／格子裡的東西不動（圓棋子、球要保持圓的）。 */
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+html body,html body :is(button,input,select,textarea,h1,h2,h3,p,span,b,small,td,th,a,li,label,div){font-family:"Cubic11","PingFang TC","Noto Sans TC",sans-serif!important}
+html body :is(button,input:not([type=range],[type=radio],[type=checkbox]),select,textarea,.btn,.card,.box,.panel,.modal,.sheet,.chip,.pill,.tag,.toast,#hud span,img):not([id*=board i] *,[class*=board i] *,[id*=grid i] *,[class*=grid i] *){border-radius:0!important}
+html body :is(button,.btn,.card,.modal,.sheet):not([id*=board i] *,[class*=board i] *,[id*=grid i] *,[class*=grid i] *,[id*=kb i] *){box-shadow:3px 3px 0 #2a2320!important}
+html body :is(button,.btn):not([id*=board i] *,[class*=board i] *,[id*=grid i] *,[class*=grid i] *,[id*=kb i] *):active{box-shadow:1px 1px 0 #2a2320!important}

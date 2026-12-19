@@ -374,5 +374,6 @@ if(S.over)gameOver();else if(!set.seen)help();
 window.__cw={get S(){return S},get mode(){return mode},get night(){return night},get U(){return U},startNight,openUncle,uncleCoin,uncleRelease,setX:x=>{if(U)U.tx=U.x=x},tick:(dt,n=1)=>{for(let k=0;k<n;k++){if(mode==='uncle'&&U)uncleStep(dt);if(mode==='night'&&night)stepNight(dt)}}};
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>
