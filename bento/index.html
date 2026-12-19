@@ -290,18 +290,18 @@ function showResult(fresh){const r=G.done,d=G.mode==='daily',f=G.mode==='free',s
   if(d){if(fresh)PGBoard.submitDaily('bento',r.score,$('#rBoardAt'),extra)}
   else if(f&&fresh)PGBoard.submit('bento',r.score,$('#rBoardAt'),extra)
   openSheet()}
-function bentoPic(){// 成品圖：漆盒＋塞滿的菜
-  const c=60,pad=34,top=70,cv=document.createElement('canvas'),W=G.w*c+pad*2,H=G.h*c+pad*2+top;cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.fillStyle='#fbe9cf';x.fillRect(0,0,W,H);x.fillStyle='#3b2418';x.font='900 30px "Noto Sans TC",sans-serif';x.textAlign='center';
+const PXI={};function pxi(e){if(PXI[e])return PXI[e];const d=document.createElement('span');d.textContent=e;document.body.append(d);window.PGPix&&PGPix.fix(d);const im=d.querySelector('img'),r=new Image();d.remove();if(!im)return r;r.src=im.src;return PXI[e]=r}
+function bentoPic(){// 成品圖：像素漆盒＋塞滿的菜（方塊、硬描邊）
+  const c=60,pad=34,top=70,cv=document.createElement('canvas'),W=G.w*c+pad*2,H=G.h*c+pad*2+top;cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+  x.fillStyle='#fffaf3';x.fillRect(0,0,W,H);x.fillStyle='#2a2320';x.font='900 30px "Cubic11","Noto Sans TC",sans-serif';x.textAlign='center';
   x.fillText(G.mode==='daily'?`今日便當 #${B.dayNo(G.key)}`:'隨機一盒',W/2,46);
-  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
-  const g=x.createLinearGradient(0,top,W,H);g.addColorStop(0,'#5a2c22');g.addColorStop(1,'#2f1711');x.fillStyle=g;rr(pad-14,top+pad-14,G.w*c+28,G.h*c+28,22);x.fill();
-  x.fillStyle='#f7eedb';rr(pad,top+pad,G.w*c,G.h*c,10);x.fill();
-  G.obs.forEach(i=>{const X=pad+(i%G.w)*c+c/2,Y=top+pad+Math.floor(i/G.w)*c+c/2;x.fillStyle='#c62a40';x.beginPath();x.arc(X,Y,c*.26,0,7);x.fill()});
-  x.textBaseline='middle';x.font=`${c*.6}px sans-serif`;
-  for(const p of G.pcs){if(p.x==null)continue;const cs=cells(p),F=B.FOODS[p.food];x.fillStyle=F.c;
-    cs.forEach(([a,b])=>{rr(pad+(p.x+a)*c+2,top+pad+(p.y+b)*c+2,c-4,c-4,c*.28);x.fill()});
-    const [a,b]=cs[Math.floor(cs.length/2)];x.fillText(F.e,pad+(p.x+a)*c+c/2,top+pad+(p.y+b)*c+c/2+2)}
+  x.fillStyle='#2a2320';x.fillRect(pad-10,top+pad-10,G.w*c+20,G.h*c+20);x.fillStyle='#5a2c22';x.fillRect(pad-7,top+pad-7,G.w*c+14,G.h*c+14);
+  x.fillStyle='#f7eedb';x.fillRect(pad,top+pad,G.w*c,G.h*c);
+  G.obs.forEach(i=>{const X=pad+(i%G.w)*c,Y=top+pad+Math.floor(i/G.w)*c;x.fillStyle='#2a2320';x.fillRect(X+14,Y+14,32,32);x.fillStyle='#c62a40';x.fillRect(X+18,Y+18,24,24)});
+  x.textBaseline='middle';
+  for(const p of G.pcs){if(p.x==null)continue;const cs=cells(p),F=B.FOODS[p.food];
+    cs.forEach(([a,b])=>{const X=pad+(p.x+a)*c,Y=top+pad+(p.y+b)*c;x.fillStyle='#2a2320';x.fillRect(X,Y,c,c);x.fillStyle=F.c;x.fillRect(X+3,Y+3,c-6,c-6);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+3,Y+3,c-6,6)});
+    const [a,b]=cs[Math.floor(cs.length/2)],im=pxi(F.e);if(im.complete&&im.naturalWidth)x.drawImage(im,pad+(p.x+a)*c+8,top+pad+(p.y+b)*c+8,c-16,c-16)}
   return cv}
 function openSheet(){$('#sheet').classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on')}
@@ -336,9 +336,46 @@ addEventListener('resize',()=>{if(G&&document.body.dataset.v==='play'&&!D){layou
 // 過了午夜還停在首頁：回到前景時更新日期
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.dataset.v==='home')goHome()});
 goHome();
+B.FOODS.forEach(f=>pxi(f.e));addEventListener('load',()=>B.FOODS.forEach(f=>pxi(f.e)));
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <style>/* 手機點擊區至少 44px、小字至少 12px */html body #tDots>small{font-size:12px!important;}</style>
+<style>
+/* 像素風：平色、直角、硬陰影、不用漸層／柔光／emoji */
+html body{--bg:#fffaf3;--card:#fffaf3;--ink:#2a2320;--mut:#6b5a4e;--chip:#f3dfc2;--line:#2a2320;--rice:#f7eedb;--slot:#dcc49a;color-scheme:light}
+html body .logo{filter:none}
+html body .today,html body .how li,html body .board li,html body #sheet .in{border:3px solid #2a2320;box-shadow:4px 4px 0 #2a2320!important;border-radius:0!important}
+html body #sheet .in{box-shadow:none!important;border-width:3px 3px 0}
+html body .big{border:3px solid #2a2320;background:#e8573f;box-shadow:4px 4px 0 #2a2320!important;transition:none}
+html body .big.done{background:#2f8a4e}
+html body .big:active{transform:translate(3px,3px)}
+html body .ghost,html body .icon,html body #hintB{border:3px solid #2a2320;background:#f3dfc2}
+html body #hintB.arm{background:#e8573f}
+html body #box{background:#3a1810;border:3px solid #2a2320;box-shadow:5px 5px 0 #2a2320!important;border-radius:0!important}
+html body #box::before{display:none}
+html body #grid{border-radius:0!important;background:#dcc49a}
+html body .slot{border-radius:0!important;background-image:none!important;background-color:#f7eedb;box-shadow:inset 0 0 0 1px rgba(42,35,32,.18)!important}
+html body .slot.ume{background-image:none!important;background-color:#f7eedb}
+html body .slot.ume::before{content:"";position:absolute;left:30%;top:30%;width:40%;height:40%;background:#c62a40;box-shadow:0 0 0 3px #2a2320}
+html body .slot.ume::after{left:50%;top:14%;width:16%;height:12%;background:#3f8a3a;border-radius:0}
+html body .pc,html body #grid .pc,html body #drag .pc{filter:none!important}
+html body #drag .pc{filter:drop-shadow(4px 4px 0 rgba(42,35,32,.5))!important}
+html body .ce{--g:0px;border-radius:0!important;background-image:none!important;box-shadow:inset 0 0 0 3px #2a2320,inset 5px 5px 0 rgba(255,255,255,.35)}
+html body .pc[data-f] .ce{background-image:none!important}
+html body .pc.locked .ce{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.4) 0 4px,transparent 4px 8px)!important}
+html body #ghost .ce{box-shadow:none}
+html body .toast{border-radius:0!important;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
+html body #sheet{background:rgba(42,35,32,.55)}
+html body .lid{border-radius:0;background:#5a2c22;border:3px solid #2a2320;box-shadow:5px 5px 0 #2a2320;inset:-6px}
+html body .lid::before{box-shadow:none;border-block:3px solid #2a2320}
+html body .lid span{filter:none}
+html body .board input{border-radius:0;border:3px solid #2a2320}
+html body .ce .em img.pxi{width:1.25em;height:1.25em}
+html body .slot.ume,html body .slot{animation:none}
+@keyframes up{from{transform:none}}
+</style>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>
