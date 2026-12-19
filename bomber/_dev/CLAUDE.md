@@ -29,3 +29,4 @@
 - localStorage：`bm.n`（上次選幾個電腦）、`bm.s1`/`bm.s2`/`bm.s3`（各模式連勝）、`bm.mute`。
 
 - 優化（2026-12-16）：接 `pg-juice.js`（音效／震動／靜音走全站 `pg.mute`，舊 `bm.mute` 會轉過去；首頁右上、遊戲上方列各一顆靜音鈕）、撿道具／被炸／回合結算回饋、`PGBoard.pics.bomber` 成品圖（共用分享鈕；線上房間的「傳給朋友」保留）、「← 回 Playground」、按鈕 ≥44px。
+- 像素風（2026-12-19）：套完整 pg-pixel.css（Cubic11，375×812 版面不破）、角色／道具／彈／爆風／場地 canvas 皆方塊像素（sprite()+blit() 整數倍放大），道具圖在 pixel-icons.js 的 BMPIX（canvas 與 emoji 共用）。
