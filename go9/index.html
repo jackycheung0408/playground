@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2b2118">
+<meta name="theme-color" content="#fffaf3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="迷你圍棋">
@@ -15,40 +15,39 @@
 <meta name="description" content="9 路迷你圍棋：跟電腦對下（三種難度、提示、悔棋、新手教學），中國規則數子貼 7 目；每日 3 題吃子題比速度。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#2b2118;--wood:#dcb36a;--ink:#3a2a14;--acc:#ffcf5a}
+:root{color-scheme:light;--bg:#fffaf3;--wood:#dcb36a;--ink:#2a2320;--acc:#ffcf5a;--line:#2a2320}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 [hidden]{display:none!important}
-.btn{display:block;width:100%;min-height:44px;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
-.btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a);color:#3a2a10;font-weight:900;box-shadow:0 4px 0 #8a5d10}
+.btn{display:block;width:100%;min-height:44px;padding:12px;border:3px solid var(--line);background:#fff;font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);color:var(--ink);font-weight:900}
 .btn:disabled{opacity:.4}
-a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;min-height:44px;display:flex;align-items:center;padding:0 6px;color:#e8d6b8;font-size:14px;text-decoration:none;z-index:3}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;min-height:44px;display:flex;align-items:center;padding:0 6px;color:var(--ink);font-size:14px;text-decoration:none;z-index:3}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(52px,calc(env(safe-area-inset-top) + 48px)) 14px max(16px,env(safe-area-inset-bottom))}
-#title{text-align:center;gap:10px;background:radial-gradient(circle at 50% 12%,#5a4028,#2b2118 70%)}
-#title h1{margin:0;font-size:36px;letter-spacing:4px;color:var(--acc)}
-#title p{margin:0;color:#e8d6b8;font-size:14px}
+#title{text-align:center;gap:10px;background:var(--bg)}
+#title h1{margin:0;font-size:36px;letter-spacing:4px;color:var(--ink);text-shadow:3px 3px 0 var(--acc)}
+#title p{margin:0;color:#5a4a3a;font-size:14px}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px}
 .row{display:flex;gap:8px}.row>*{flex:1}
-.lv{min-height:44px;padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
-.lv.on{background:var(--acc);color:#3a2a10}
-.small{font-size:14px;color:#d6c6a8}
+.lv{min-height:44px;padding:11px 4px;border:3px solid var(--line);background:#fff;font-weight:800}
+.lv.on{background:var(--acc);color:var(--ink)}
+.small{font-size:14px;color:#6e5638}
 #hud{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;font-weight:800;min-height:28px}
 #mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:3}
 #hud .pop{display:inline-block}
-#msg{width:100%;max-width:460px;min-height:42px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 11px;font-size:14px;color:#f3e6cc}
-#msg b{color:var(--acc)}
-canvas{width:min(100%,460px,calc(100dvh - 250px));aspect-ratio:1;touch-action:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#msg{width:100%;max-width:460px;min-height:42px;background:#fff;border:3px solid var(--line);padding:8px 11px;font-size:14px;color:var(--ink)}
+#msg b{color:#b8321f}
+canvas{width:min(100%,460px,calc(100dvh - 250px));aspect-ratio:1;touch-action:none;border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);image-rendering:pixelated}
 #bar{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 #bar .btn{padding:11px 2px;font-size:15px}
-.stone{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:3px}
-.stone.b{background:#111;border:1px solid #666}.stone.w{background:#fff}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-#ov .card{background:#fff8ea;color:var(--ink);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
+.stone{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:3px;border:2px solid var(--line)}
+.stone.b{background:#111}.stone.w{background:#fff}
+#ov{position:fixed;inset:0;background:rgba(42,35,32,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov .card{background:var(--bg);color:var(--ink);border:3px solid var(--line);padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
 #ov h2{margin:0;font-size:24px}
-#ov .btn{background:#eadcc0}#ov .small{color:#6e5638}#ov .btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a)}
-.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.ok{background:#7fe08a}.dots i.now{background:var(--acc)}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border:2px solid var(--line);background:#fff}.dots i.ok{background:#7fe08a}.dots i.now{background:var(--acc)}
 </style>
 </head>
 <body>
@@ -86,6 +85,8 @@ canvas{width:min(100%,460px,calc(100dvh - 250px));aspect-ratio:1;touch-action:no
 <script src="puzzles.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script src="pic.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>

@@ -33,12 +33,15 @@
   // ---------- 畫棋盤 ----------
   let S = 0, M = 0, C = 0;
   let wood = null;
-  function mkWood() {
-    const w = document.createElement('canvas'); w.width = w.height = cv.width; const x = w.getContext('2d'), Z = w.width;
-    const gr = x.createLinearGradient(0, 0, Z, Z); gr.addColorStop(0, '#e6bf76'); gr.addColorStop(.5, '#d9ae62'); gr.addColorStop(1, '#cf9f52'); x.fillStyle = gr; x.fillRect(0, 0, Z, Z);
-    let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 46; i++) { const y0 = rn() * Z, a = 2 + rn() * 6, f = 1 + rn() * 3; x.strokeStyle = `rgba(${120 + rn() * 40 | 0},${70 + rn() * 30 | 0},20,${.06 + rn() * .1})`; x.lineWidth = .5 + rn() * Z / 300; x.beginPath(); for (let X = 0; X <= Z; X += Z / 40) { const Y = y0 + Math.sin(X / Z * f * 6.28 + i) * a * Z / 300; X ? x.lineTo(X, Y) : x.moveTo(X, Y) } x.stroke() }
-    wood = w;
+  function mkWood() { wood = null }
+  // 像素圓：方塊拼成圓，邊緣一圈描邊
+  function pxDisc(x, y, r, fill, edge, hi) {
+    const u = Math.max(2, r / 4.5), n = Math.ceil(r / u), inn = (i, j) => (i * i + j * j) * u * u <= r * r;
+    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (inn(i, j)) {
+      const e = !inn(i - 1, j) || !inn(i + 1, j) || !inn(i, j - 1) || !inn(i, j + 1);
+      cx.fillStyle = e ? edge : (hi && i + j < -n * .5 && i < 1 && j < 1 ? hi : fill);
+      cx.fillRect(Math.round(x + i * u - u / 2), Math.round(y + j * u - u / 2), Math.ceil(u), Math.ceil(u));
+    }
   }
   function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); S = r.width; cv.width = cv.height = Math.round(S * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); C = S / (N + 0.6); M = C * 0.8; mkWood(); draw() }
   window.addEventListener('resize', () => { if (!$('#game').hidden) resize() });
@@ -46,19 +49,17 @@
   function board() { const P2 = mode === 'pz' || mode === 'tut' && tut && tut.pz; return P2 ? (pz ? pz.b : null) : g ? g.b : null }
   function draw() {
     const b = board(); if (!b || !S) return;
-    if (wood) cx.drawImage(wood, 0, 0, S, S); else { cx.fillStyle = '#dcb36a'; cx.fillRect(0, 0, S, S) }
+    cx.fillStyle = '#e3b868'; cx.fillRect(0, 0, S, S)
     const now = performance.now();
-    cx.strokeStyle = '#5a3d14'; cx.lineWidth = 1;
-    for (let i = 0; i < N; i++) { cx.beginPath(); cx.moveTo(M, M + i * C); cx.lineTo(M + 8 * C, M + i * C); cx.moveTo(M + i * C, M); cx.lineTo(M + i * C, M + 8 * C); cx.stroke() }
-    cx.fillStyle = '#5a3d14'; for (const p of [20, 24, 40, 56, 60]) { const [x, y] = XY(p); cx.beginPath(); cx.arc(x, y, C * 0.09, 0, 7); cx.fill() }
-    cx.font = `${C * 0.28}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = '#2a2320'; const lw = Math.max(2, Math.round(S / 200));
+    for (let i = 0; i < N; i++) { const q = Math.round(M + i * C - lw / 2); cx.fillRect(Math.round(M - lw / 2), q, Math.round(8 * C + lw), lw); cx.fillRect(q, Math.round(M - lw / 2), lw, Math.round(8 * C + lw)) }
+    cx.fillStyle = '#2a2320'; for (const p of [20, 24, 40, 56, 60]) { const [x, y] = XY(p), d = Math.max(4, C * .18); cx.fillRect(Math.round(x - d / 2), Math.round(y - d / 2), Math.round(d), Math.round(d)) }
+    cx.font = `${C * 0.28}px Cubic11,system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     if (own) for (let p = 0; p < 81; p++) if (own[p] && (!b[p] || (dead && dead.includes(p)))) { const [x, y] = XY(p); cx.fillStyle = own[p] === 1 ? '#111' : '#fff'; cx.fillRect(x - C * .14, y - C * .14, C * .28, C * .28) }
     const stone = (p, c, a, sc) => {
       const [x, y] = XY(p), r = C * 0.47 * sc; cx.globalAlpha = a;
-      cx.fillStyle = 'rgba(40,20,0,.35)'; cx.beginPath(); cx.arc(x + r * .1, y + r * .14, r, 0, 7); cx.fill();
-      const gr = cx.createRadialGradient(x - r * .35, y - r * .4, r * .08, x, y, r);
-      if (c === 1) { gr.addColorStop(0, '#7a7a7a'); gr.addColorStop(.35, '#2a2a2a'); gr.addColorStop(1, '#050505') } else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#ece8df'); gr.addColorStop(1, '#bdb6a8') }
-      cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.globalAlpha = 1;
+      cx.fillStyle = '#2a2320'; cx.fillRect(Math.round(x - r + 2), Math.round(y - r + 3), Math.round(r * 2), Math.round(r * 2));
+      pxDisc(x, y, r, c === 1 ? '#1a1a1a' : '#fffaf3', '#2a2320', c === 1 ? '#555' : null); cx.globalAlpha = 1;
     };
     for (let p = 0; p < 81; p++) if (b[p]) {
       const f = fx.find(e => e.k === 'in' && e.p === p), t = f ? Math.min(1, (now - f.t0) / 180) : 1;
@@ -67,12 +68,12 @@
     for (const e of fx) if (e.k === 'cap' && !b[e.p]) { const t = Math.min(1, (now - e.t0) / 380); stone(e.p, e.c, 1 - t, 1 + t * .35) }
     if (ghost >= 0 && !b[ghost]) stone(ghost, 1, .5, 1);
     const last = mode === 'play' ? g.moves[g.moves.length - 1] : pz && pz.last;
-    if (last >= 0 && b[last]) { const [x, y] = XY(last); cx.fillStyle = '#e8322a'; cx.strokeStyle = b[last] === 1 ? '#fff' : '#000'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, C * .13, 0, 7); cx.fill(); cx.stroke() }
-    if (pz && (mode === 'pz' || tut && tut.pz) && pz.b[pz.t] === 2) for (const p of G9.libsOf(pz.b, pz.t).stones) { const [x, y] = XY(p), r = C * .2; cx.fillStyle = '#d02020'; cx.beginPath(); cx.moveTo(x, y - r); cx.lineTo(x + r, y + r * .8); cx.lineTo(x - r, y + r * .8); cx.fill() }
+    if (last >= 0 && b[last]) { const [x, y] = XY(last); const d = Math.max(5, C * .24); cx.fillStyle = '#e8322a'; cx.fillRect(Math.round(x - d / 2), Math.round(y - d / 2), Math.round(d), Math.round(d)) }
+    if (pz && (mode === 'pz' || tut && tut.pz) && pz.b[pz.t] === 2) for (const p of G9.libsOf(pz.b, pz.t).stones) { const [x, y] = XY(p), r = C * .2; cx.fillStyle = '#d02020'; cx.beginPath(); cx.moveTo(x, y - r); cx.lineTo(x + r, y + r * .8); cx.lineTo(x - r, y + r * .8); cx.closePath(); cx.fill() }
     const ko = mode === 'play' ? g.ko : -1; if (ko >= 0) { const [x, y] = XY(ko); cx.strokeStyle = '#a02020'; cx.lineWidth = 2; cx.strokeRect(x - C * .2, y - C * .2, C * .4, C * .4) }
     if (dead) for (const p of dead) { const [x, y] = XY(p), r = C * .2; cx.strokeStyle = '#e02020'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x - r, y - r); cx.lineTo(x + r, y + r); cx.moveTo(x + r, y - r); cx.lineTo(x - r, y + r); cx.stroke() }
-    hints.forEach((p, i) => { if (p < 0) return; const [x, y] = XY(p); cx.fillStyle = i ? 'rgba(60,140,255,.55)' : 'rgba(40,200,90,.85)'; cx.beginPath(); cx.arc(x, y, C * .3, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = `bold ${C * .32}px system-ui`; cx.fillText(i + 1, x, y + 1) });
-    if (tut && tut.mark >= 0) { const [x, y] = XY(tut.mark); cx.strokeStyle = '#e0302a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, C * .32, 0, 7); cx.stroke() }
+    hints.forEach((p, i) => { if (p < 0) return; const [x, y] = XY(p); pxDisc(x, y, C * .32, i ? '#6fb0ff' : '#3fcf6a', '#2a2320'); cx.fillStyle = '#fff'; cx.font = `bold ${C * .32}px Cubic11,system-ui`; cx.fillText(i + 1, x, y + 1) });
+    if (tut && tut.mark >= 0) { const [x, y] = XY(tut.mark); cx.strokeStyle = '#e0302a'; cx.lineWidth = 3; cx.strokeRect(Math.round(x - C * .32), Math.round(y - C * .32), Math.round(C * .64), Math.round(C * .64)) }
     fx = fx.filter(e => now - e.t0 < 400);
     if (fx.length && !raf) raf = requestAnimationFrame(() => { raf = 0; draw() });
   }
