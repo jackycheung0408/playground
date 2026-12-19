@@ -1,6 +1,7 @@
 /* 全站像素圖示：把畫面上的 emoji 自動換成自己畫的像素圖（含黑色描邊），沒畫過的 emoji 維持原樣。
  * 用法：<script src="../pg-pixel-icons.js" defer></script>；程式用 textContent／innerHTML 放 emoji 都會被換。
- * 加圖：在 S 裡加一筆「emoji: [列…]」，字母見 C，'.' 透明；描邊會自動加。canvas 文字不處理。 */
+ * 加圖：共用的放這裡的 S；只有某款遊戲用到的，寫在 <遊戲>/pixel-icons.js 用 PGPix.add（兩個 script 都要 defer，圖示庫在前）。
+ * 字母見 C，'.' 透明；描邊會自動加。canvas 文字不處理。 */
 (function () {
   if (window.PGPix) return;
   const C = { k: '#2a2320', w: '#ffffff', r: '#e2453c', R: '#9b2a24', o: '#ff9f1c', y: '#ffd34a', g: '#4cc36b', G: '#2f8a4a', b: '#4aa3d8', B: '#2f6fa8', c: '#9fe8f0', p: '#b07be0', P: '#6f3fa8', n: '#8b5a2b', t: '#e9c48a', s: '#9aa3ad', l: '#d6dbe0', m: '#ff8fb0', e: '#4a4a55' };
@@ -43,11 +44,70 @@
     '🟢': ['.ggggg.', 'gwgggGg', 'ggggggG', 'ggggggG', 'gggggGG', '.gGGGG.'],
     '📜': ['wwwwwww.', 'wnwnwnw.', 'wwwwwwww', '.wnwnwnw', '.wwwwwww', '.wnwnwww', '..wwwww.'],
     '⚡': ['....yy', '...yy.', '..yy..', '.yyyyy', '...yy.', '..yy..', '.yy...', 'y.....'],
+    '🍳': ['.eeeeee..', 'eewwwwee.', 'ewwyywwe.', 'ewwyywwen', 'eewwwwee.', '.eeeeeenn'],
+    '💳': ['bbbbbbbbb', 'bbbbbbbbb', 'yyybbbbbb', 'yyybbbbbb', 'bbbbbbbbb', 'bwwbwwbbb', 'bbbbbbbbb'],
+    '🌶': ['......g..', '.....gg..', '....rrr..', '...rrrr..', '..rrrr...', '.rrrR....', 'rrrR.....', 'rR......'],
+    '🧂': ['..sss..', '..lll..', '.lwlwl.', '.lwwwl.', '.lwwwl.', '.lwwwl.', '.lllll.'],
+    '🍽': ['..lllll..', '.lwwwwwl.', 'lwwwwwwwl', 'lwwwwwwwl', 'lwwwwwwwl', '.lwwwwwl.', '..lllll..'],
+    '🥢': ['......nn.', '.....nn..', '....nn..n', '...nn..nn', '..nn..nn.', '.nn..nn..', 'nn..nn...', 'n..nn....'],
+    '🐱': ['t.....t', 'tt...tt', 'ttttttt', 'tgtttgt', 'ttttttt', 'ttmmmtt', 'tttwttt'],
+    '🐈': ['t.....t', 'tt...tt', 'ttttttt', 'tgtttgt', 'ttttttt', 'ttmmmtt', 'tttwttt'],
+    '🧧': ['rrrrrrr', 'rRRyRRr', 'rrryrrr', 'rryyyrr', 'rrryrrr', 'rrrrrrr', 'rrrrrrr'],
+    '🥣': ['ttttttt..', '.wwwwwww.', '.wbwbwbw.', '..wwwww..', '...www...'],
+    '🧊': ['ccccccc.', 'cwwcccBB', 'cwccccBB', 'cccccccB', 'cccccccB', '.BBBBBBB'],
+    '🏮': ['...nn...', '..rrrr..', '.rrrrrr.', 'rryyyyrr', 'rryyyyrr', '.rrrrrr.', '..rrrr..', '...yy...'],
+    '🔖': ['rrrrr', 'rrrrr', 'rrrrr', 'rrrrr', 'rrrrr', 'rr.rr', 'r...r'],
+    '🧣': ['.rrrrr...', 'rrrrrrr..', 'rr...rrr.', 'rrr..rrr.', '.....rrr.', '....wrrr.', '....rrrr.'],
+    '🪙': ['.yyyy.', 'yyyyoy', 'yyoyoy', 'yyoyoy', 'yyyyoy', '.oooo.'],
+    '🍵': ['..s..s...', '...s..s..', 'wwwwwww..', 'wgggggwww', 'wgggggw.w', 'wgggggwww', '.wwwww...', '..www....'],
+    '🛍': ['..wwww..', '.w....w.', 'rrrrrrrrr', 'rrryyrrrr', 'rrrrrrrrr', 'rrrrrrrrr', 'rrrrrrrrr'],
+    '🍚': ['.wwwwwww.', 'wwwwwwwww', 'wwwwwwwww', 'rrrrrrrrr', '.rrrrrrr.', '..rrrrr..'],
+    '🛒': ['s.......', 'ss.....s.', '.ssssssss', '.s.s.s.s.', '.ssssss..', '..s...s..', '.ee..ee.'],
+    '🪧': ['nnnnnnn', 'nwwwwwn', 'nwkwkwn', 'nwwwwwn', 'nnnnnnn', '...n...', '...n...'],
+    '📣': ['....rr..', '..rrrrw.', 'rrrrrrr.', 'rrrrrrw.', '..rrrrw.', '....rr..'],
+    '🪳': ['n.n...n.n', '.n.nnn.n.', 'n.nnnnn.n', '.nnnnnnn.', 'nnnnnnnnn', '.nnnnnnn.', '..nn.nn..'],
+    '🐀': ['.ss......', 'sssss....', 'skssssss.', 'ssssssssss', 'mssssss..', '..s.s....', '...s.s...'],
+    '🗑': ['..sss....', 'ssssssss.', 'slslslsl.', '.sslsls..', '.slslsl..', '.sslsls..', '..sssss..'],
+    '🐦': ['..bbb....', '.bbbbb...', 'bbwkbb...', 'bbbbboo..', 'bbbbbb...', '.bbbb....', '..y.y....'],
+    '🐍': ['..gggg...', '.gwkgg...', '.gggg....', '.ggg.....', '..gggg...', '...gggg..', '.....ggg.', '...rggg..'],
+    '🐷': ['m.....m', 'mm...mm', 'mmmmmmm', 'mkmmmkm', 'mmpppmm', 'mmpkpmm', 'mmpppmm'],
+    '🐕': ['n.....n', 'nn...nn', 'ntttttn', 'tkttktt', 'tttkttt', 'tttkttt', '.ttrtt.'],
+    '🪣': ['.s...s.', '.sssss.', 'sllllls', 'sllllls', '.slllls.', '..ssss..'],
+    '🟫': ['nnnnnn', 'nnnnnn', 'nnnnnn', 'nnnnnn', 'nnnnnn', 'nnnnnn'],
+    '🍡': ['.mmm.', 'mmmmm', '.mmm.', 'wwwww', 'wwwww', '.www.', 'ggggg', 'ggggg', '.ggg.'],
+    '🐙': ['.ppppp.', 'ppppppp', 'pwkpwkp', 'ppppppp', 'p.p.p.p', 'p.p.p.p'],
+    '🍢': ['..n.....', '..nrr...', '..nrr...', '..nww...', '..nww...', '..ntt...', '..ntt...', '..n.....'],
+    '🦝': ['e.....e', 'eeeeeee', 'ekkeekk', 'ewkwwkw', 'ewwkwww', 'eewwwee'],
+    '🦍': ['..eee..', '.eeeee.', 'eeeeeee', 'ewkeekw', 'eeeeeee', 'ellllle', '.eeeee.'],
+    '👯': ['.tt..tt.', 'tttttttt', 'tktttktt', 'tttttttt', 'm..mm..m'],
+    '😠': ['..yyyyy..', '.yyyyyyy.', 'ykkyyykky', 'yykyyykyy', 'yyyyyyyyy', 'yykkkkkyy', '.yyyyyyy.', '..yyyyy..'],
+    '🧨': ['...rr.y..', '...rr...', '..rrrr..', '..rwwr..', '..rrrr..', '..rwwr..', '..rrrr..'],
+    '🦁': ['ooooooo', 'oyyyyyo', 'oykyykyo', 'oyyyyyyo', 'oyyknyyo', 'oyyyyyyo', 'ooooooo'],
+    '👻': ['.wwwww.', 'wwwwwww', 'wkkwkkw', 'wkkwkkw', 'wwwwwww', 'wwwwwww', 'w.w.w.w'],
+    '👨': ['.kkkkk.', 'kkkkkkk', 'ktttttk', 'tktttkt', 'ttttttt', 'tttrttt', '.ttttt.'],
+    '👴': ['.lllll.', 'lllllll', 'ltttttl', 'tkttktt', 'ttttttt', 'lllllll', '.lllll.'],
+    '🧋': ['...n....', '...n....', '.wwwwww.', 'wttttttw', '.tttttt.', '.tttttt.', '..tkkt..', '.tkkkkt.', '..tttt..'],
+    '❓': ['.ppppp.', 'pp...pp', '....pp.', '...pp..', '..pp...', '..pp...', '.......', '..pp...'],
+    '🎁': ['..rr.rr..', '.r..rr..r', 'ggggrgggg', 'ggggrgggg', 'rrrrrrrrr', 'ggggrgggg', 'ggggrgggg'],
+    '🥟': ['.....w...', '..wwwwww.', '.wwwwwwww', 'wwwwwwwww', 'wlwlwlwlw', '.wwwwwww.'],
+    '👛': ['..yy.yy..', '.y..y..y.', 'rrrrrrrrr', 'rrrrrrrrr', 'rwrrrrrrr', 'rrrrrrrrr', '.rrrrrrr.'],
+    '🎰': ['rrrrrrrrr', 'rwwwwwwwr', 'rwrwywbwr', 'rwwwwwwwr', 'rrrrrrrrr', 'rrrrrrrrr', 'rkkkkkkkr'],
+    '⛩': ['rrrrrrrrr', '.rrrrrrr.', '..r...r..', 'rrrrrrrrr', '..r...r..', '..r...r..', '..r...r..'],
+    '🧹': ['......n..', '.....n...', '....n....', '...n.....', '..yyy....', '.yyyyy...', 'yyyyyyy..'],
+    '⬆': ['....y....', '...yyy...', '..yyyyy..', '.yyyyyyy.', '...yyy...', '...yyy...', '...yyy...'],
+    '⬇': ['...yyy...', '...yyy...', '...yyy...', '.yyyyyyy.', '..yyyyy..', '...yyy...', '....y....'],
+    '⚫': ['.eeee.', 'eeeeee', 'eeeeee', 'eeeeee', 'eeeeee', '.eeee.'],
+    '⚠': ['....y....', '...yyy...', '...yky...', '..yykyy..', '..yykyy..', '.yyyyyyy.', '.yyykyyy.', 'yyyyyyyyy'],
+    '🗺': ['tttttttt', 'tgtbtttt', 'tggbtbbt', 'tbtgggtt', 'ttrttttt', 'tttttttt'],
+    '💾': ['bbbbbbbb.', 'bwwwwwwbb', 'bwwwwwwbb', 'bbbbbbbbb', 'bllllllbb', 'bllllllbb', 'bllkllbb'],
+    '🂠': ['bbbbbbb', 'bwbwbwb', 'bbwbwbb', 'bwbwbwb', 'bbwbwbb', 'bwbwbwb', 'bbbbbbb'],
     '🔊': ['...w.....', '..ww..w..', 'wwww...w.', 'wwww.w.w.', 'wwww.w.w.', 'wwww...w.', '..ww..w..', '...w.....'],
     '🔇': ['...w.....', '..ww.....', 'wwww.r.r.', 'wwww..r..', 'wwww.r.r.', 'wwww.....', '..ww.....', '...w.....'],
     '🔥': ['....r....', '...rr..r.', '..rrr.rr.', '.rroorrr.', '.roooorrr', 'rooyyoorr', 'rooyyyoor', '.roooooor', '..rrrrrr.']
   };
-  const re = new RegExp('(' + Object.keys(S).join('|') + ')\\uFE0F?', 'g');
+  let re;
+  const rebuild = () => { re = new RegExp('(' + Object.keys(S).join('|') + ')\\uFE0F?', 'g') };
+  rebuild();
   const cache = {};
   function url(k) {
     if (cache[k]) return cache[k];
@@ -80,5 +140,6 @@
   const ob = new MutationObserver(() => { if (!q) q = requestAnimationFrame(run) });
   const go = () => { run() };
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
-  window.PGPix = { fix, has: k => !!S[k] };
+  // 每款遊戲可以用 PGPix.add({ '🍗': ['列…'] }) 補自己的圖（見 <遊戲>/pixel-icons.js），不用改這個檔
+  window.PGPix = { fix, has: k => !!S[k], add(m) { Object.assign(S, m); for (const k in m) delete cache[k]; rebuild(); if (document.body) run() } };
 })();
