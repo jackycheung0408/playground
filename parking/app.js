@@ -1,7 +1,9 @@
 /* 騎樓停機車：畫面與操作 */
 (function () {
   'use strict';
-  const { W, H } = PK, $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
+  const { W, H } = PK, $ = id => document.getElementById(id), cv = $('cv'), hx = cv.getContext('2d'), lo = document.createElement('canvas'), lx = lo.getContext('2d'), PS = 3; let cx = lx, post = [];
+  const OUT = '#2a2320', FN = '"Cubic11",sans-serif';
+  const tx = (str, x, y, font, col) => post.push(() => { hx.font = font; hx.fillStyle = col; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText(str, x, y) });
   const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
   const J = window.PGJuice || { sfx() { }, buzz() { }, pop() { }, shake() { }, float() { } };
   let park = null, stains = [];
@@ -43,47 +45,49 @@
   function fit() {
     const r = $('wrap').getBoundingClientRect(), dpr = devicePixelRatio || 1;
     cs = Math.floor(Math.min(r.width / W, r.height / (H + .8))); const w = cs * W, h = cs * (H + .8);
-    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; lo.width = Math.ceil(w / PS); lo.height = Math.ceil(h / PS);
     ox = 0; oy = cs * .8; draw();
   }
   const COL = { me: '#ff5a4a', bike: ['#4a90d9', '#f2c94c', '#5fb36a', '#b57edc', '#f08aa8', '#e8e8e8'], truck: '#2f7a8c' };
-  function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect(x, y, w, h, r) }
+  function rr(x, y, w, h) { cx.beginPath(); cx.rect(Math.round(x), Math.round(y), w, h) }
   function draw() {
-    const w = cs * W, h = cs * H;
+    const w = cs * W, h = cs * H, dpr = devicePixelRatio || 1; post = []; cx.setTransform(1 / PS, 0, 0, 1 / PS, 0, 0); cx.imageSmoothingEnabled = false;
     // 店面招牌與鐵捲門
-    cx.fillStyle = '#6b4a35'; cx.fillRect(0, 0, w, oy); cx.fillStyle = '#ffd9a8'; cx.font = `bold ${cs * .32}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText('🏪 阿嬤雜貨店　騎樓', w / 2, oy / 2); cx.fillStyle = '#ffcf6b'; cx.fillRect(0, oy - 3, w, 3);
+    cx.fillStyle = '#6b4a35'; cx.fillRect(0, 0, w, oy); tx('阿嬤雜貨店　騎樓', w / 2, oy / 2, `bold ${cs * .32}px ${FN}`, '#ffd9a8'); cx.fillStyle = OUT; cx.fillRect(0, oy - 6, w, 6); cx.fillStyle = '#ffcf6b'; cx.fillRect(0, oy - 3, w, 3);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { cx.fillStyle = (x + y) % 2 ? '#d8c4a8' : '#cdb898'; cx.fillRect(ox + x * cs, oy + y * cs, cs, cs) }
-    stains.forEach(([sx, sy, sr]) => { cx.fillStyle = 'rgba(70,50,30,.13)'; cx.beginPath(); cx.ellipse(ox + sx * cs, oy + sy * cs, sr * cs, sr * cs * .6, .4, 0, 7); cx.fill() }); // 地上油漬
+    stains.forEach(([sx, sy, sr]) => { cx.fillStyle = 'rgba(70,50,30,.13)'; cx.fillRect(ox + (sx - sr) * cs, oy + (sy - sr * .6) * cs, sr * 2 * cs, sr * 1.2 * cs) }); // 地上油漬
     // 停車格（目標）
-    cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.setLineDash([6, 5]); cx.strokeRect(ox + L.goal * cs + 4, oy + 4, cs - 8, cs * 2 - 8); cx.setLineDash([]);
-    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = `bold ${cs * .45}px sans-serif`; cx.fillText('P', ox + L.goal * cs + cs / 2, oy + cs);
+    cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.setLineDash([9, 7]); cx.strokeRect(ox + L.goal * cs + 4, oy + 4, cs - 8, cs * 2 - 8); cx.setLineDash([]);
+    tx('P', ox + L.goal * cs + cs / 2, oy + cs, `bold ${cs * .45}px ${FN}`, 'rgba(255,255,255,.75)');
     // 下方是馬路
-    cx.fillStyle = '#555'; cx.fillRect(0, oy + h - 2, w, 2);
+    cx.fillStyle = OUT; cx.fillRect(0, oy + h - 3, w, 3);
     ps.forEach((p, i) => {
       let x = ox + p.x * cs, y = oy + p.y * cs;
       const up = drag && drag.i == i; if (up) { if (p.v) y += drag.off; else x += drag.off }
       if (park && p.kind == 'me') y -= park.t * cs * .25;
       if (shake && shake.i == i) { const a = Math.sin(shake.t * 1.3) * 3 * (shake.t / 12); if (p.v) y += a; else x += a }
       const lw = p.v ? cs : cs * p.len, lh = p.v ? cs * p.len : cs;
-      if (hint && hint.i == i) { cx.fillStyle = 'rgba(255,230,80,.55)'; rr(x + 1, y + 1, lw - 2, lh - 2, 8); cx.fill() }
-      if (p.kind == 'pole') { cx.fillStyle = '#8a8a8a'; cx.beginPath(); cx.arc(x + cs / 2, y + cs / 2, cs * .34, 0, 7); cx.fill(); cx.fillStyle = '#aaa'; cx.beginPath(); cx.arc(x + cs / 2 - 3, y + cs / 2 - 3, cs * .16, 0, 7); cx.fill(); return }
-      if (up) { cx.fillStyle = 'rgba(0,0,0,.25)'; rr(x + 5, y + 7, lw - 6, lh - 6, 10); cx.fill(); x -= 2; y -= 3 } // 拿起來浮著
+      if (hint && hint.i == i) { cx.fillStyle = 'rgba(255,230,80,.55)'; rr(x + 1, y + 1, lw - 2, lh - 2); cx.fill() }
+      if (p.kind == 'pole') { const q = cs * .34; cx.fillStyle = OUT; cx.fillRect(x + cs / 2 - q - 3, y + cs / 2 - q - 3, q * 2 + 6, q * 2 + 6); cx.fillStyle = '#8a8a8a'; cx.fillRect(x + cs / 2 - q, y + cs / 2 - q, q * 2, q * 2); cx.fillStyle = '#aaa'; cx.fillRect(x + cs / 2 - q, y + cs / 2 - q, q, q); return }
+      if (up) { cx.fillStyle = OUT; rr(x + 6, y + 6, lw - 4, lh - 4); cx.fill(); x -= 3; y -= 3 } // 拿起來浮著
       const c = p.kind == 'me' ? COL.me : p.kind == 'truck' ? COL.truck : COL.bike[i % 6], pad = cs * .14;
       cx.save(); cx.translate(x + lw / 2, y + lh / 2); if (!p.v) cx.rotate(Math.PI / 2);
       const L2 = cs * p.len / 2 - pad, R = cs / 2 - pad;
-      cx.fillStyle = '#222'; rr(-R * .38, -L2, R * .76, cs * .3, 5); cx.fill(); rr(-R * .38, L2 - cs * .3, R * .76, cs * .3, 5); cx.fill(); // 輪胎
-      cx.fillStyle = c; rr(-R * .8, -L2 + cs * .12, R * 1.6, L2 * 2 - cs * .24, R * .7); cx.fill();
-      cx.fillStyle = 'rgba(0,0,0,.35)'; rr(-R * .5, -L2 * .1, R, L2 * .7, R * .4); cx.fill(); // 坐墊
-      cx.strokeStyle = '#333'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-R, -L2 + cs * .28); cx.lineTo(R, -L2 + cs * .28); cx.stroke(); // 龍頭
-      cx.fillStyle = '#fff3b0'; cx.beginPath(); cx.arc(0, -L2 + cs * .16, R * .22, 0, 7); cx.fill(); // 車燈
-      cx.fillStyle = '#333'; cx.beginPath(); cx.arc(-R * 1.05, -L2 + cs * .2, R * .14, 0, 7); cx.arc(R * 1.05, -L2 + cs * .2, R * .14, 0, 7); cx.fill(); // 後照鏡
+      cx.fillStyle = OUT; rr(-R * .8 - 3, -L2 + cs * .12 - 3, R * 1.6 + 6, L2 * 2 - cs * .24 + 6); cx.fill();
+      cx.fillStyle = '#222'; rr(-R * .38, -L2, R * .76, cs * .3); cx.fill(); rr(-R * .38, L2 - cs * .3, R * .76, cs * .3); cx.fill(); // 輪胎
+      cx.fillStyle = c; rr(-R * .8, -L2 + cs * .12, R * 1.6, L2 * 2 - cs * .24); cx.fill();
+      cx.fillStyle = 'rgba(0,0,0,.35)'; rr(-R * .5, -L2 * .1, R, L2 * .7); cx.fill(); // 坐墊
+      cx.fillStyle = '#333'; cx.fillRect(-R, -L2 + cs * .26, R * 2, 5); // 龍頭
+      cx.fillStyle = '#fff3b0'; cx.fillRect(-R * .22, -L2 + cs * .1, R * .44, R * .3); // 車燈
+      cx.fillStyle = '#333'; cx.fillRect(-R * 1.15, -L2 + cs * .12, R * .2, R * .2); cx.fillRect(R * .95, -L2 + cs * .12, R * .2, R * .2); // 後照鏡
       cx.fillStyle = '#f4f4f4'; cx.fillRect(-R * .3, L2 - cs * .2, R * .6, cs * .08); // 車牌
-      if (p.kind == 'truck') { cx.fillStyle = '#c9a36a'; rr(-R * .9, L2 * .1, R * 1.8, L2 * .8, 4); cx.fill() }
-      if (p.kind == 'me') { cx.fillStyle = '#fff'; cx.font = `bold ${cs * .3}px sans-serif`; cx.fillText('我', 0, -L2 * .45) }
+      if (p.kind == 'truck') { cx.fillStyle = '#c9a36a'; rr(-R * .9, L2 * .1, R * 1.8, L2 * .8); cx.fill() }
       cx.restore();
+      if (p.kind == 'me') { const ccx = x + lw / 2, ccy = y + lh / 2, L3 = cs * p.len / 2 - pad; const ox2 = p.v ? ccx : ccx + L3 * .45, oy2 = p.v ? ccy - L3 * .45 : ccy; tx('我', ox2, oy2, `bold ${cs * .3}px ${FN}`, '#fff') }
     });
-    if (park) { cx.strokeStyle = `rgba(255,216,74,${1 - park.t})`; cx.lineWidth = 4; cx.beginPath(); cx.arc(ox + L.goal * cs + cs / 2, oy + cs, cs * (.6 + park.t * .9), 0, 7); cx.stroke() }
+    if (park) { cx.strokeStyle = `rgba(255,216,74,${1 - park.t})`; cx.lineWidth = 6; const q = cs * (.6 + park.t * .9); cx.strokeRect(ox + L.goal * cs + cs / 2 - q, oy + cs - q, q * 2, q * 2) }
+    hx.setTransform(1, 0, 0, 1, 0, 0); hx.imageSmoothingEnabled = false; hx.clearRect(0, 0, cv.width, cv.height); hx.drawImage(lo, 0, 0, lo.width, lo.height, 0, 0, lo.width * PS * dpr, lo.height * PS * dpr);
+    hx.setTransform(dpr, 0, 0, dpr, 0, 0); for (const f of post) f(); hx.setTransform(1, 0, 0, 1, 0, 0);
   }
   function parkAnim(cb) { const t0 = performance.now(); park = { t: 0 }; (function f(now) { park.t = Math.min(1, (now - t0) / 420); draw(); if (park.t < 1) requestAnimationFrame(f); else { park = null; cb() } })(t0) }
   function anim() { if (shake) { shake.t--; if (shake.t <= 0) shake = null; draw(); requestAnimationFrame(anim) } }

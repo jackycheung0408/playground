@@ -8,23 +8,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#3a2f28;color:#fff6ea;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#3a2f28;color:#fff6ea;font-family:"Cubic11",-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 header{display:flex;align-items:center;gap:8px}
 header a{color:#ffd9a8;text-decoration:none;font-size:22px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
 header button{min-height:44px;min-width:44px}
 h1{font-size:18px;margin:0;flex:1}
 .tabs{display:flex;gap:6px;margin:8px 0}
-.tabs button,.bar button,.ov button{border:0;border-radius:12px;font:inherit;font-weight:700;padding:9px 12px;background:#5a4a3e;color:#fff6ea}
+.tabs button,.bar button,.ov button{border:3px solid #2a2320;border-radius:0;box-shadow:3px 3px 0 #2a2320;font:inherit;font-weight:700;padding:9px 12px;background:#5a4a3e;color:#fff6ea}
+.tabs button:active,.bar button:active,.ov button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2320}
 .tabs button,.bar button{min-height:44px}.tabs button{flex:1}.tabs button.on{background:#e8833a}
 #info{display:flex;justify-content:space-between;font-size:15px;margin:2px 4px 6px}
 #info b{color:#ffcf6b}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
-canvas{display:block;touch-action:none}
+canvas{display:block;touch-action:none;image-rendering:pixelated}
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:17px}
 .bar{display:flex;gap:6px;margin-top:8px}.bar button{flex:1}
 .ov{position:fixed;inset:0;background:rgba(20,14,10,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
-.ov .card{background:#fff6ea;color:#3a2f28;border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;max-height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.ov .card{background:#fffaf3;color:#3a2f28;border:3px solid #2a2320;box-shadow:5px 5px 0 #2a2320;border-radius:0;padding:18px;width:100%;max-width:360px;text-align:center;max-height:100%;overflow-y:auto;display:flex;flex-direction:column}
 .ov .card>#wNext,.ov .card>#wAgain,.ov .card>#lvX{align-self:center;min-width:160px;min-height:48px;font-size:18px;margin:4px 0 8px}
 .ov p{margin:4px 0;font-size:15px}.ov .card>*{order:2}#wT,#wS,#pic,#wSub{order:0}.ov .card>#wNext,.ov .card>#wAgain{order:1}.ov .card{overflow-x:hidden}
 @media(max-width:340px){.tabs button,.bar button{font-size:14px;padding:6px 4px;white-space:nowrap}h1{font-size:16px}}
@@ -34,13 +35,13 @@ canvas{display:block;touch-action:none}
 #lvgrid button{margin:0;padding:10px 0;min-height:44px;background:#e8d9c6;color:#3a2f28;font-size:15px}
 #lvgrid button small{display:block;font-size:10px;color:#e8a21a;height:12px}
 #lvgrid button:disabled{opacity:.35}
-.pgj-mute{border:0;border-radius:10px;background:#5a4a3e;color:#fff6ea;font-size:16px;min-width:44px;min-height:44px}
-#pic{display:block;width:100%;max-height:30dvh;object-fit:contain;border-radius:12px;margin:4px auto 6px}
+.pgj-mute{border:3px solid #2a2320;border-radius:0;background:#5a4a3e;color:#fff6ea;font-size:16px;min-width:44px;min-height:44px}
+#pic{display:block;width:100%;max-height:30dvh;object-fit:contain;border-radius:0;image-rendering:pixelated;margin:4px auto 6px}
 .tip{font-size:14px;opacity:.75;margin:6px 4px 0;text-align:center}
 </style><script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head><body>
 <div id="app">
-<header><a href="../">‹</a><h1>🛵 騎樓停機車</h1><button id="bLv" style="border:0;border-radius:10px;background:#5a4a3e;color:#fff6ea;font:inherit;padding:6px 10px">選關</button></header>
+<header><a href="../">‹</a><h1>🛵 騎樓停機車</h1><button id="bLv" style="background:#5a4a3e;color:#fff6ea;font:inherit;padding:6px 10px">選關</button></header>
 <div class="tabs"><button id="tRu" class="on">⏱ 限時連解</button><button id="tDy">今日一題</button><button id="tLv">關卡</button></div>
 <div id="info"><span id="iT">第 1 關</span><span>步數 <b id="iM">0</b>　最少 <span id="iMin">?</span></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="msg">排車中…</div></div>
@@ -50,6 +51,8 @@ canvas{display:block;touch-action:none}
 <div class="ov" id="ovWin"><div class="card"><h2 id="wT">停好了！</h2><div class="st" id="wS">★★★</div><img id="pic" style="display:none" alt=""><p id="wSub"></p><div id="oSub"></div><button id="wNext">下一關</button><button id="wAgain">再停一次</button></div></div>
 <div class="ov" id="ovLv"><div class="card"><h2>選關</h2><div id="lvgrid"></div><button id="lvX">關閉</button></div></div>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script src="core.js?v=3"></script>
 <script src="pic.js?v=1"></script>
 <script src="../pg-board.js" defer></script>
