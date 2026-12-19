@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2a1a10">
+<meta name="theme-color" content="#fffaf3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="象棋">
@@ -15,40 +15,40 @@
 <meta name="description" content="中國象棋：跟電腦對下（新手／中手／高手／大師四種難度）或雙人同機，完整規則（照面、蹩馬腿、塞象眼、長將判負），有悔棋、提示、翻轉棋盤；打贏大師比最少手數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#2a1a10;--acc:#ffcf5a}
+:root{color-scheme:light;--bg:#fffaf3;--ink:#2a2320;--acc:#ffd34a;--wood:#e9c48a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 [hidden]{display:none!important}
-.btn{display:block;min-height:44px;width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
-.btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a);color:#3a2a10;font-weight:900;box-shadow:0 4px 0 #8a5d10}
-a.home{position:fixed;top:max(0px,env(safe-area-inset-top));left:4px;padding:12px 8px;color:#e8d6b8;font-size:14px;text-decoration:none;z-index:3}
+.btn{display:block;min-height:44px;width:100%;padding:12px;border:3px solid var(--ink);background:#fff;font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);font-weight:900}
+a.home{position:fixed;top:max(0px,env(safe-area-inset-top));left:4px;padding:12px 8px;color:var(--ink);font-size:14px;text-decoration:none;z-index:3}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(44px,calc(env(safe-area-inset-top) + 36px)) 10px max(12px,env(safe-area-inset-bottom))}
-#title{text-align:center;background:radial-gradient(circle at 50% 12%,#5a3620,#2a1a10 70%)}
-#title h1{margin:0;font:900 44px "Kaiti TC","STKaiti","BiauKai",serif;letter-spacing:10px;color:var(--acc)}
-#title p{margin:0;color:#e8d6b8;font-size:14px}
+#title{text-align:center}
+#title h1{margin:0;font-size:44px;font-weight:900;letter-spacing:10px;color:var(--ink);text-shadow:3px 3px 0 var(--acc)}
+#title p{margin:0;color:#6b5a48;font-size:14px}
 .logo{display:flex;gap:10px;justify-content:center;margin:4px 0}
-.logo i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe7c0,#e8c28a 70%,#b98a4c);display:flex;align-items:center;justify-content:center;font:900 28px "Kaiti TC","STKaiti",serif;font-style:normal;box-shadow:0 3px 6px rgba(0,0,0,.5);border:2px solid #8a5d28}
-.logo i.r{color:#b8231b}.logo i.k{color:#1f1a16}
+.logo i{width:52px;height:52px;background:var(--wood);display:flex;align-items:center;justify-content:center;font:900 28px "Cubic11",sans-serif;font-style:normal;box-shadow:3px 3px 0 var(--ink);border:3px solid var(--ink)}
+.logo i.r{color:#c0281f}.logo i.k{color:var(--ink)}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px}
 .row{display:flex;gap:7px}.row>*{flex:1}
-.lv{min-height:44px;padding:11px 2px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:800}
-.lv.on{background:var(--acc);color:#3a2a10}
-.small{font-size:14px;color:#c8b89a}
+.lv{min-height:44px;padding:11px 2px;border:3px solid var(--ink);background:#fff;font-weight:800}
+.lv.on{background:var(--acc)}
+.small{font-size:14px;color:#6b5a48}
 #hud{width:100%;max-width:470px;display:flex;justify-content:space-between;align-items:center;font-weight:800;white-space:nowrap;min-height:24px;font-size:14px}
-#msg{width:100%;max-width:470px;min-height:40px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 11px;font-size:14px;color:#f3e6cc}
-#msg b{color:var(--acc)}#msg b.r{color:#ff7d6e}#msg b.k{color:#e8e0d0}#msg b.warn{color:#ff5a4a}
-canvas{width:min(100%,470px,calc((100dvh - 250px) * 0.94));touch-action:none;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#msg{width:100%;max-width:470px;min-height:40px;background:#fff;border:3px solid var(--ink);padding:6px 10px;font-size:14px;color:var(--ink)}
+#msg b{color:#8a5d00}#msg b.r{color:#c0281f}#msg b.k{color:var(--ink)}#msg b.warn{color:#c0281f}
+canvas{width:min(100%,470px,calc((100dvh - 250px) * 0.94));touch-action:none;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);image-rendering:pixelated}
 #bar{width:100%;max-width:470px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 #bar .btn{padding:11px 2px;font-size:15px}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-#ov .card{background:#fff8ea;color:#3a2a14;border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
+#ov{position:fixed;inset:0;background:rgba(42,35,32,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov .card{background:var(--bg);color:var(--ink);border:3px solid var(--ink);padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:9px;max-height:88vh;overflow:auto}
 #ov h2{margin:0;font-size:24px}#ov p{margin:0}
-#ov .btn{background:#eadcc0}#ov .btn.main{background:linear-gradient(180deg,#ffd877,#e0a52a)}
-.cap{width:100%;max-width:470px;min-height:20px;display:flex;flex-wrap:wrap;gap:2px;font:900 14px "Kaiti TC","STKaiti",serif;line-height:20px}
-.cap i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#e8c28a;text-align:center;box-shadow:0 1px 2px #0008}
-.cap i.r{color:#b8231b}.cap i.k{color:#1f1a16}
+#ov .btn.main{background:var(--acc)}
+.cap{width:100%;max-width:470px;min-height:20px;display:flex;flex-wrap:wrap;gap:3px;font:900 14px "Cubic11",sans-serif;line-height:20px}
+.cap i{font-style:normal;width:20px;height:20px;background:var(--wood);border:2px solid var(--ink);text-align:center;line-height:16px;font-size:12px}
+.cap i.r{color:#c0281f}.cap i.k{color:var(--ink)}
 .pgj-mute{background:none!important;border:0!important;box-shadow:none!important;position:fixed;top:max(0px,env(safe-area-inset-top));right:4px;width:44px;height:44px;font-size:20px;z-index:3}
 .pzl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .pzl .lv{padding:6px 2px}.pzl .lv small{display:block;font-size:14px;font-weight:600}
@@ -93,6 +93,8 @@ canvas{width:min(100%,470px,calc((100dvh - 250px) * 0.94));touch-action:none;bor
 <script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="app.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
