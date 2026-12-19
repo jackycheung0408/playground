@@ -30,20 +30,20 @@
   window.addEventListener('resize', function () { if (g) fit() });
 
   // ---------- 畫圖 ----------
-  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
+  function rr(c, x, y, w, h) { c.beginPath(); c.rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)) }
   function tile(c, t, px, py, s, o) {
     o = o || {};
     var p = Math.max(1.5, s * .05), r = s * .2;
     c.save(); c.globalAlpha = o.alpha == null ? 1 : o.alpha;
-    if (o.ghost) { rr(c, px + p, py + p, s - 2 * p, s - 2 * p, r); c.strokeStyle = 'rgba(255,255,255,.45)'; c.setLineDash([4, 3]); c.lineWidth = 2; c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.35)'; c.font = '900 ' + (s * .5) + 'px "PingFang TC","Noto Sans TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t.c, px + s / 2, py + s / 2 + 1); c.restore(); return }
+    if (o.ghost) { rr(c, px + p, py + p, s - 2 * p, s - 2 * p, r); c.strokeStyle = 'rgba(255,255,255,.45)'; c.setLineDash([4, 3]); c.lineWidth = 2; c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.35)'; c.font = '900 ' + (s * .5) + 'px "Cubic11","PingFang TC","Noto Sans TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t.c, px + s / 2, py + s / 2 + 1); c.restore(); return }
     if (o.scale) { c.translate(px + s / 2, py + s / 2); c.scale(o.scale, o.scale); c.translate(-px - s / 2, -py - s / 2) }
-    rr(c, px + p, py + p + s * .06, s - 2 * p, s - 2 * p, r); c.fillStyle = t.gold ? '#b8862a' : '#a99b78'; c.fill();
+    rr(c, px + p + 2, py + p + 2, s - 2 * p, s - 2 * p, r); c.fillStyle = '#2a2320'; c.fill();
     rr(c, px + p, py + p, s - 2 * p, s - 2 * p, r);
     c.fillStyle = o.flash ? '#ffffff' : t.gold ? '#ffd36a' : o.cur ? '#fff4d2' : '#f4ecd8'; c.fill();
-    if (o.cur) { c.lineWidth = Math.max(2, s * .06); c.strokeStyle = '#d2412f'; c.stroke() }
+    c.lineWidth = Math.max(2, s * .07); c.strokeStyle = o.cur ? '#d2412f' : '#2a2320'; c.stroke();
     if (o.hint) { c.lineWidth = 3; c.strokeStyle = '#7fe0ff'; c.stroke() }
     c.fillStyle = t.gold ? '#5a3500' : '#23180e';
-    c.font = '900 ' + (s * .56) + 'px "PingFang TC","Noto Sans TC","Heiti TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '900 ' + (s * .56) + 'px "Cubic11","Cubic11","PingFang TC","Noto Sans TC","Heiti TC",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(t.c, px + s / 2, py + s / 2 + s * .03);
     c.restore();
   }
@@ -52,7 +52,7 @@
     now = now || performance.now();
     var c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, T * W, T * H);
-    rr(c, 0, 0, T * W, T * H, 12); c.fillStyle = '#0c2229'; c.fill();
+    rr(c, 0, 0, T * W, T * H, 0); c.fillStyle = '#0c2229'; c.fill();
     c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1;
     for (var x = 1; x < W; x++) { c.beginPath(); c.moveTo(x * T + .5, 0); c.lineTo(x * T + .5, H * T); c.stroke() }
     for (var y = 1; y < H; y++) { c.beginPath(); c.moveTo(0, y * T + .5); c.lineTo(W * T, y * T + .5); c.stroke() }
@@ -133,7 +133,7 @@
   }
   var lastRes = null;
   if (window.PGJuice) $('#bPause').after(PGJuice.muteButton());
-  if (window.PGBoard) { PGBoard.pics = PGBoard.pics || {}; PGBoard.pics.wordblock = function () { var R = lastRes || { s: 0, g: { level: 1, words: 0, idioms: 0, chainMax: 0, log: [] } }, G = R.g, c = document.createElement('canvas'); c.width = c.height = 720; var x = c.getContext('2d'); var gr = x.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, '#16424a'); gr.addColorStop(1, '#0b2428'); x.fillStyle = gr; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#ffd84a'; x.font = '900 44px system-ui,sans-serif'; x.fillText('拼字方塊' + (G.daily ? '・今日挑戰' : ''), 360, 90); x.fillStyle = '#fff'; x.font = '900 150px system-ui,sans-serif'; x.fillText(R.s.toLocaleString(), 360, 280); x.font = '700 34px system-ui,sans-serif'; x.fillStyle = '#cfe2e6'; x.fillText('第 ' + G.level + ' 級・' + G.words + ' 個詞・成語 ' + G.idioms + ' 個・' + G.chainMax + ' 連鎖', 360, 350); var ws = (G.log || []).slice(-8); ws.forEach(function (w, i) { var cx = 360 + (i - (ws.length - 1) / 2) * 0; }); var t = (G.log || []).slice(-6); var tw = t.join('').length; var row = []; t.forEach(function (w) { row.push(w) }); var X = 360 - (row.length * 100) / 2 + 50; row.forEach(function (w, i) { x.fillStyle = '#f3ead2'; x.fillRect(X + i * 100 - 44, 430, 88, 150); x.fillStyle = '#2a2320'; x.font = '900 38px system-ui,sans-serif'; x.fillText(w[0] || '', X + i * 100, 490); x.fillText(w[1] || '', X + i * 100, 545) }); return c } }
+  if (window.PGBoard) { PGBoard.pics = PGBoard.pics || {}; PGBoard.pics.wordblock = function () { var R = lastRes || { s: 0, g: { level: 1, words: 0, idioms: 0, chainMax: 0, log: [] } }, G = R.g, c = document.createElement('canvas'); c.width = c.height = 720; var x = c.getContext('2d'); x.fillStyle = '#1b3d48'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#ffd84a'; x.font = '900 44px Cubic11,system-ui,sans-serif'; x.fillText('拼字方塊' + (G.daily ? '・今日挑戰' : ''), 360, 90); x.fillStyle = '#fff'; x.font = '900 150px Cubic11,system-ui,sans-serif'; x.fillText(R.s.toLocaleString(), 360, 280); x.font = '700 34px Cubic11,system-ui,sans-serif'; x.fillStyle = '#cfe2e6'; x.fillText('第 ' + G.level + ' 級・' + G.words + ' 個詞・成語 ' + G.idioms + ' 個・' + G.chainMax + ' 連鎖', 360, 350); var ws = (G.log || []).slice(-8); ws.forEach(function (w, i) { var cx = 360 + (i - (ws.length - 1) / 2) * 0; }); var t = (G.log || []).slice(-6); var tw = t.join('').length; var row = []; t.forEach(function (w) { row.push(w) }); var X = 360 - (row.length * 100) / 2 + 50; row.forEach(function (w, i) { x.fillStyle = '#f3ead2'; x.fillRect(X + i * 100 - 44, 430, 88, 150); x.fillStyle = '#2a2320'; x.font = '900 38px system-ui,sans-serif'; x.fillText(w[0] || '', X + i * 100, 490); x.fillText(w[1] || '', X + i * 100, 545) }); return c } }
   function land() {
     phase = 'anim'; hintP = null;
     var falls = WB.lock(g); beep(220, .06, .04); if (window.PGJuice) PGJuice.buzz(10);
