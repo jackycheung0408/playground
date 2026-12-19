@@ -3,6 +3,9 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const cv = $('#cv'), cx = cv.getContext('2d');
+  // 場景先畫在低解析畫布（每格 PX 個螢幕像素），再放大成方塊像素
+  const PX = 3, lo = document.createElement('canvas'), lc = lo.getContext('2d');
+  let D = 1 / PX;
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
   const SKINS = [{ n: '霓虹粉', c: '#ff4fa3', p: 0 }, { n: '青光', c: '#4fe3ff', p: 150 }, { n: '琥珀', c: '#ffb020', p: 300 }, { n: '螢光綠', c: '#7cff6b', p: 500 }, { n: '紫電', c: '#b07cff', p: 800 }];
   const POWN = { shield: '🛡 護盾', feather: '🪶 二段跳', magnet: '🧲 磁鐵', slow: '⏳ 慢動作' };
@@ -15,7 +18,7 @@
   const h32 = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); return ((h ^ (h >>> 12)) >>> 0) / 4294967296 };
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR; SC = Math.min(H / 560, W / 440);
+    cv.width = W * DPR; cv.height = H * DPR; lo.width = Math.ceil(W / PX); lo.height = Math.ceil(H / PX); SC = Math.min(H / 560, W / 440);
     stars = []; for (let i = 0; i < 90; i++) stars.push([h32(i, 1) * W, h32(i, 2) * H * 0.7, h32(i, 3) * 1.4 + 0.3]);
   }
   addEventListener('resize', resize); resize();
@@ -100,9 +103,9 @@
 
   // 成品圖：目前畫面加標題與成績
   const pic = () => { const w = 720, ch = Math.round(w * cv.height / cv.width), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = ch + 130;
-    g.fillStyle = '#0d1230'; g.fillRect(0, 0, w, c.height); g.drawImage(cv, 0, 130, w, ch);
-    g.textAlign = 'center'; g.fillStyle = '#ff4fa3'; g.font = '900 46px system-ui,sans-serif'; g.fillText('屋頂跑酷', w / 2, 58);
-    g.fillStyle = '#ffd166'; g.font = '900 40px system-ui,sans-serif'; g.fillText($('#od').textContent, w / 2, 112); return c };
+    g.fillStyle = '#14183a'; g.fillRect(0, 0, w, c.height); g.drawImage(cv, 0, 130, w, ch);
+    g.textAlign = 'center'; g.fillStyle = '#ff4fa3'; g.font = '900 46px Cubic11,system-ui,sans-serif'; g.fillText('屋頂跑酷', w / 2, 58);
+    g.fillStyle = '#ffd166'; g.font = '900 40px Cubic11,system-ui,sans-serif'; g.fillText($('#od').textContent, w / 2, 112); return c };
   const setPic = () => { if (window.PGBoard) PGBoard.pics.parkour = pic }; setPic(); addEventListener('load', setPic);
 
   // ---------- 特效 ----------
@@ -155,18 +158,17 @@
 
   // ---------- 畫圖 ----------
   const NEON = ['#ff4fa3', '#4fe3ff', '#ffd166', '#7cff6b', '#b07cff', '#ff7a4f'];
-  function draw() {
-    const c = cx; c.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070a22'); g.addColorStop(0.6, '#1b1a4a'); g.addColorStop(1, '#4a2160');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    for (const [x, y, r] of stars) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + r * 0.3) + ')'; c.fillRect(x, y, r, r) }
-    c.fillStyle = '#fff6d8'; c.shadowColor = '#fff6d8'; c.shadowBlur = 30; c.beginPath(); c.arc(W * 0.78, H * 0.16, 26, 0, 7); c.fill(); c.shadowBlur = 0;
+  function drawWorld() {
+    const c = lc; c.setTransform(D, 0, 0, D, 0, 0); c.imageSmoothingEnabled = false;
+    [['#0a0e2c', 0], ['#10153a', 0.2], ['#171a48', 0.4], ['#201c52', 0.6], ['#2e2060', 0.78], ['#442668', 0.92]].forEach(([col, y]) => { c.fillStyle = col; c.fillRect(0, y * H, W, H) });
+    for (const [x, y, r] of stars) { c.fillStyle = r > 1 ? '#ffffff' : '#9aa3d8'; c.fillRect(x, y, PX, PX) }
+    c.fillStyle = '#fff6d8'; { const mx = Math.round(W * 0.78 / PX) * PX, my = Math.round(H * 0.16 / PX) * PX; c.fillRect(mx - 21, my - 9, 42, 18); c.fillRect(mx - 15, my - 21, 30, 42); c.fillRect(mx - 9, my - 27, 18, 54); c.fillStyle = '#e8dcb0'; c.fillRect(mx - 9, my - 6, 9, 9) }
     if (!S) return;
     const sx = shake ? (Math.random() - 0.5) * shake : 0, sy = shake ? (Math.random() - 0.5) * shake : 0;
     // 遠景兩層
     layer(0.15, '#151640', 180, 90, 0.35, 11);
     layer(0.4, '#0f1033', 120, 60, 0.6, 23);
-    c.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * (sx - camX * SC), DPR * (sy - camY * SC));
+    c.setTransform(D * SC, 0, 0, D * SC, D * (sx - camX * SC), D * (sy - camY * SC));
     const vx0 = camX - 50, vx1 = camX + viewW() + 50, vbot = camY + viewH() + 20;
     // 大樓
     for (const b of S.bld) {
@@ -190,38 +192,43 @@
       if (o.gone || o.x + o.w < vx0 || o.x > vx1) continue;
       if (o.k === 'vent') {
         const hgt = o.y1 - o.y0; c.fillStyle = '#2b3266'; c.fillRect(o.x + 3, o.y0 + hgt * 0.6, 3, hgt * 0.4); c.fillRect(o.x + o.w - 6, o.y0 + hgt * 0.6, 3, hgt * 0.4);
-        c.fillStyle = '#3c4588'; c.beginPath(); c.roundRect ? c.roundRect(o.x, o.y0, o.w, hgt * 0.65, 5) : c.rect(o.x, o.y0, o.w, hgt * 0.65); c.fill();
+        c.fillStyle = '#3c4588'; c.fillRect(o.x, o.y0, o.w, hgt * 0.65);
         c.fillStyle = '#5a66b8'; c.fillRect(o.x + 3, o.y0 + 3, o.w - 6, 3);
       } else {
         const col = NEON[Math.floor(h32(o.x | 0, 3) * NEON.length)];
         c.strokeStyle = '#2a2f62'; c.lineWidth = 3; c.beginPath(); c.moveTo(o.x + 8, o.y0); c.lineTo(o.x + 8, o.y0 - 400); c.moveTo(o.x + o.w - 8, o.y0); c.lineTo(o.x + o.w - 8, o.y0 - 400); c.stroke();
         c.fillStyle = '#0b0c22'; c.fillRect(o.x, o.y0, o.w, o.y1 - o.y0);
-        c.shadowColor = col; c.shadowBlur = 16; c.strokeStyle = col; c.lineWidth = 3; c.strokeRect(o.x + 3, o.y0 + 3, o.w - 6, o.y1 - o.y0 - 6);
+         c.strokeStyle = col; c.lineWidth = 3; c.strokeRect(o.x + 3, o.y0 + 3, o.w - 6, o.y1 - o.y0 - 6);
         c.lineWidth = 4; const n = Math.max(1, Math.floor((o.w - 20) / 22)), flick = h32(o.x | 0, S.t * 8 | 0) > 0.04;
         if (flick) for (let k = 0; k < n; k++) { const yy = o.y0 + 18 + h32(o.x | 0, k) * (o.y1 - o.y0 - 36); c.beginPath(); c.moveTo(o.x + 12 + k * 22, yy); c.lineTo(o.x + 24 + k * 22, yy + (h32(k, o.x | 0) - 0.5) * 20); c.stroke() }
-        c.shadowBlur = 0;
+        
       }
     }
     // 道具
     for (const it of S.items) {
       if (it.got || it.x < vx0 || it.x > vx1) continue;
-      if (it.k === 'coin') { const sw = Math.abs(Math.sin(S.t * 5 + it.x * 0.05)); c.fillStyle = '#ffd166'; c.shadowColor = '#ffd166'; c.shadowBlur = 8; c.beginPath(); c.ellipse(it.x, it.y, 7 * sw + 1.5, 7, 0, 0, 7); c.fill(); c.shadowBlur = 0 }
+      if (it.k === 'coin') { const sw = Math.abs(Math.sin(S.t * 5 + it.x * 0.05)); c.fillStyle = '#ffd166';  const cw = Math.max(PX / SC, Math.round((7 * sw + 1.5) / (PX / SC)) * (PX / SC)); c.fillStyle = '#2a2320'; c.fillRect(it.x - cw - PX / SC, it.y - 8 - PX / SC, cw * 2 + 2 * PX / SC, 16 + 2 * PX / SC); c.fillStyle = '#ffd166'; c.fillRect(it.x - cw, it.y - 8, cw * 2, 16); c.fillStyle = '#fff2b0'; c.fillRect(it.x - cw, it.y - 8, Math.min(cw, PX / SC), 16); c.shadowBlur = 0 }
       else {
         const col = { shield: '#4fe3ff', feather: '#ffffff', magnet: '#ff4f6a', slow: '#b07cff' }[it.k], bob = Math.sin(S.t * 4 + it.x) * 4;
-        c.fillStyle = 'rgba(0,0,0,.5)'; c.strokeStyle = col; c.lineWidth = 2.5; c.shadowColor = col; c.shadowBlur = 14; c.beginPath(); c.arc(it.x, it.y + bob, 15, 0, 7); c.fill(); c.stroke(); c.shadowBlur = 0;
-        c.font = '17px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(POWN[it.k].split(' ')[0], it.x, it.y + bob + 1);
+        const u = PX / SC, art = (window.PK_ART || {})[{ shield: '🛡', feather: '🪶', magnet: '🧲', slow: '⏳' }[it.k]];
+        c.fillStyle = '#14183a'; c.fillRect(it.x - 15, it.y + bob - 15, 30, 30); c.fillStyle = col; c.fillRect(it.x - 15, it.y + bob - 15, 30, u); c.fillRect(it.x - 15, it.y + bob + 15 - u, 30, u); c.fillRect(it.x - 15, it.y + bob - 15, u, 30); c.fillRect(it.x + 15 - u, it.y + bob - 15, u, 30);
+        if (art) { const PAL = { k: '#2a2320', w: '#fff', r: '#e2453c', b: '#4aa3d8', B: '#2f6fa8', p: '#b07be0', P: '#6f3fa8', n: '#8b5a2b', l: '#d6dbe0' }, ox = Math.round(it.x / u) * u - art[0].length * u / 2, oy = Math.round((it.y + bob) / u) * u - art.length * u / 2; art.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] !== '.') { c.fillStyle = PAL[row[x]] || '#fff'; c.fillRect(ox + x * u, oy + y * u, u, u) } }) }
       }
     }
     runner(c);
     for (const p of parts) { c.globalAlpha = 1 - p.t / p.l; c.fillStyle = p.c; c.fillRect(p.x, p.y, p.r, p.r) } c.globalAlpha = 1;
     // 速度線＋慢動作
-    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.setTransform(D, 0, 0, D, 0, 0);
     if (S.sp > 470 && !S.dead) { c.strokeStyle = 'rgba(255,255,255,' + Math.min(0.25, (S.sp - 470) / 600) + ')'; c.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const y = h32(i, S.t * 20 | 0) * H, x = h32(S.t * 20 | 0, i) * W; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 80, y); c.stroke() } }
     if (S.slow > 0) { c.fillStyle = 'rgba(120,80,220,.12)'; c.fillRect(0, 0, W, H) }
-    if (paused) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = '900 28px system-ui'; c.textAlign = 'center'; c.fillText('暫停中', W / 2, H / 2) }
+  }
+  function draw() {
+    drawWorld();
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(lo, 0, 0, lo.width, lo.height, 0, 0, lo.width * PX * DPR, lo.height * PX * DPR);
+    if (paused) { cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = '#fff'; cx.font = '900 28px Cubic11,system-ui'; cx.textAlign = 'center'; cx.fillText('暫停中', W / 2, H / 2) }
   }
   function layer(par, col, bw, bh, light, salt) {
-    const c = cx, base = H * 0.95, off = camX * SC * par, wdt = bw * SC;
+    const c = lc, base = H * 0.95, off = camX * SC * par, wdt = bw * SC;
     const i0 = Math.floor(off / wdt) - 1, n = Math.ceil(W / wdt) + 2;
     for (let k = 0; k < n; k++) {
       const i = i0 + k, x = i * wdt - off, hh = (0.35 + h32(i, salt) * 0.6) * H * (par < 0.3 ? 0.55 : 0.4) + bh * SC * 0.2;
@@ -233,7 +240,7 @@
     const s = S, col = SKINS[save.skin].c, x = s.x + 11, y = s.y, ph = s.x * 0.06;
     c.save(); c.translate(x, y);
     if (s.inv > 0 && (s.t * 20 | 0) % 2) c.globalAlpha = 0.4;
-    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.lineCap = 'butt'; c.lineJoin = 'miter';
     let hip, head, l1, l2, a1, a2, lean = 0.25;
     if (s.slide) { hip = [-2, -8]; head = [12, -16]; l1 = [[-12, -4], [-24, -2]]; l2 = [[-10, -6], [-20, -8]]; a1 = [[16, -10], [22, -6]]; a2 = [[4, -10], [-4, -4]] }
     else if (s.wall >= 0) { hip = [0, -18]; head = [4, -36]; l1 = [[8, -10], [10, -2]]; l2 = [[6, -16], [10, -12]]; a1 = [[8, -34], [10, -42]]; a2 = [[8, -28], [11, -36]] }
@@ -241,9 +248,9 @@
     else { const a = Math.sin(ph), b2 = Math.cos(ph); hip = [0, -18]; head = [5, -36]; l1 = [[a * 9, -9], [a * 12 - 2, -Math.max(0, b2) * 6]]; l2 = [[-a * 9, -9], [-a * 12 - 2, -Math.max(0, -b2) * 6]]; a1 = [[a * -7 + 4, -26], [a * -10 + 6, -20]]; a2 = [[a * 7 + 4, -26], [a * 10 + 6, -20]] }
     // 圍巾
     const neck = [(hip[0] + head[0]) / 2 + 1, head[1] + 7];
-    c.strokeStyle = col; c.lineWidth = 4; c.shadowColor = col; c.shadowBlur = 10; c.beginPath(); c.moveTo(neck[0], neck[1]);
+    c.strokeStyle = col; c.lineWidth = 4;  c.beginPath(); c.moveTo(neck[0], neck[1]);
     for (let k = 1; k <= 4; k++) c.lineTo(neck[0] - k * 7, neck[1] + Math.sin(s.t * 18 - k) * 3 + k * (s.vy < 0 ? 2 : -0.5));
-    c.stroke(); c.shadowBlur = 0;
+    c.stroke();
     // 身體（剪影＋描邊光）
     const limb = (p, q) => { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0][0], q[0][1]); c.lineTo(q[1][0], q[1][1]); c.stroke() };
     for (const [w, st] of [[8, 'rgba(140,200,255,.55)'], [5.5, '#05050c']]) {
@@ -252,11 +259,11 @@
       const sh = [(hip[0] * 0.3 + head[0] * 0.7), head[1] + 8];
       c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(sh[0], sh[1]); c.stroke();
       limb(sh, a2); limb(sh, a1);
-      c.fillStyle = st; c.beginPath(); c.arc(head[0], head[1], w === 8 ? 7.5 : 6, 0, 7); c.fill();
+      c.fillStyle = st; { const hr = w === 8 ? 7.5 : 6; c.fillRect(head[0] - hr, head[1] - hr, hr * 2, hr * 2) }
     }
     void lean;
-    if (s.shield) { c.strokeStyle = 'rgba(79,227,255,.8)'; c.lineWidth = 2; c.shadowColor = '#4fe3ff'; c.shadowBlur = 12; c.beginPath(); c.arc(2, -20, 28 + Math.sin(s.t * 6) * 2, 0, 7); c.stroke(); c.shadowBlur = 0 }
-    if (s.feather > 0 && s.jumps > 0) { c.fillStyle = '#fff'; c.globalAlpha = 0.7; c.beginPath(); c.ellipse(-8, -24, 8, 3, -0.6, 0, 7); c.fill() }
+    if (s.shield) { c.strokeStyle = 'rgba(79,227,255,.8)'; c.lineWidth = 2;  c.lineWidth = 3; c.strokeRect(-24, -48, 52, 56); c.shadowBlur = 0 }
+    if (s.feather > 0 && s.jumps > 0) { c.fillStyle = '#fff'; c.globalAlpha = 0.7; c.fillRect(-16, -26, 16, 4) }
     c.restore();
   }
 
