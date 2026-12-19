@@ -1,5 +1,5 @@
 // 排陣容：自己的檔案網路優先，離線用上次的
-const C="lineup-v2",SHELL=["./","index.html","logic.js","players.json","power.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="lineup-v3",SHELL=["./","index.html","logic.js","players.json","power.json","pixel-icons.js","../pg-pixel-icons.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("lineup-")&&k!=C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!="GET"||/supabase\.co$/.test(u.hostname))return;
