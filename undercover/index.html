@@ -89,6 +89,23 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:15px;p
 .order span,.dead span,.ppl .x,.lbl small,.ppl em{font-size:14px}
 @media (prefers-reduced-motion:reduce){.flip>div,.peek,.cf{transition:none;animation:none!important}.cf{display:none}}
 .card{background:var(--bg2);border-radius:22px;padding:20px;width:min(380px,100%)}
+
+/* 像素風：平色、直角、3px 描邊、硬陰影 */
+:root{--ln:#2a2320}
+body{background:var(--bg)!important}
+.top button,.step button,.names input,.seg button,.chips button,.btn,.vote button,.guess input,.guess button,.order span,.dead span,.ppl div,.ppl em,.words div,.box,.card,.role,.mvp,.tog i,.tog i::after,.peek,.flip .fb,.top a{border-radius:0!important;border:3px solid var(--ln)!important}
+.tog i::after{border:0!important;top:1px;left:1px}.tog.on i::after{left:25px}
+.tog i{height:34px}
+.box,.card,.words div,.ppl div,.peek,.mvp{box-shadow:4px 4px 0 var(--ln)!important}
+.top button,.step button,.seg button,.chips button,.btn,.vote button,.guess button{box-shadow:3px 3px 0 var(--ln)!important}
+.btn.main{box-shadow:4px 4px 0 var(--ln)!important}.btn.main:active,.vote button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ln)!important}
+.peek{background:#323a57!important;transition:none}.peek.open{background:var(--paper)!important;transform:none}.peek.open .wd{animation:none}
+.flip .fb{background:#323a57!important}
+.ring svg circle{stroke-linecap:butt!important}
+.mvp{background:#4a3a12!important}
+.dock{background:var(--bg)!important;border-top:3px solid var(--ln)}
+.cf i{border-radius:0!important}
+.ov{background:rgba(10,12,22,.85)}
 </style>
 </head>
 <body>
@@ -97,6 +114,8 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:15px;p
 <script src="words.js"></script>
 <script src="core.js"></script>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
