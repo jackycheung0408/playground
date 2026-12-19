@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#c8402a">
+<meta name="theme-color" content="#e8573f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="早餐店">
@@ -152,41 +152,44 @@ const coinSnd=()=>{tone(2200,.06,.08,'sine');tone(3300,.08,.06,'sine',.03)};
 function sizzle(){if(!siz)return;const n=paused?0:game.grill.filter(Boolean).length;siz.gain.setTargetAtTime(n*.025,ac.currentTime,.15)}
 
 /* ── 圖 ── */
-const EGGC=[['rgba(250,246,232,.75)','#ffb300'],['#fffdf5','#ffa31a'],['#fffaf0','#f2c24f'],['#a37b52','#6e4a22']];
+const K='#2a2320';
+const PX=(rows,pal)=>rows.map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x*4}" y="${y*4}" width="4" height="4" fill="${c==='k'?K:pal[c]}"/>`).join('')).join('');
+const EGGC=[['#f3efe0','#ffb300'],['#fffdf5','#ffa31a'],['#fffaf0','#f2c24f'],['#a37b52','#6e4a22']];
 const ICON={
-  crepe:()=>`<ellipse cx="20" cy="22" rx="17" ry="11" fill="#f6dc9c" stroke="#d9a94e" stroke-width="2"/><path d="M5 21Q20 13 35 21" stroke="#e7b45a" fill="none" stroke-width="2"/><circle cx="14" cy="24" r="1.5" fill="#7fbf5a"/><circle cx="25" cy="25" r="1.5" fill="#7fbf5a"/>`,
-  bun:()=>`<path d="M4 24Q4 8 20 8Q36 8 36 24Z" fill="#d98c3a"/><rect x="4" y="25" width="32" height="8" rx="4" fill="#e7a45a"/><g fill="#fff6dc"><ellipse cx="14" cy="15" rx="1.6" ry="1"/><ellipse cx="21" cy="12" rx="1.6" ry="1"/><ellipse cx="27" cy="16" rx="1.6" ry="1"/></g>`,
-  toast:()=>`<path d="M7 34V16Q7 6 20 6Q33 6 33 16V34Z" fill="#c98a3e"/><path d="M10 31V17Q10 10 20 10Q30 10 30 17V31Z" fill="#f6e2b4"/>`,
-  egg:(s=1)=>{const[w,y]=EGGC[s];return`<path d="M6 21Q5 9 17 9Q22 5 29 9Q37 13 34 23Q33 33 21 32Q8 33 6 21Z" fill="${w}" stroke="${s===3?'#4a2d14':'#e2cfa0'}" stroke-width="1.5"/><circle cx="20" cy="20" r="${s===2?6:7}" fill="${y}"/>${s<2?'<circle cx="18" cy="18" r="2" fill="#fff" opacity=".7"/>':''}`},
-  pork:(s=1)=>{const c=['#e9a3a0','#b8712f','#3b2a20'][s];return`<ellipse cx="20" cy="21" rx="16" ry="11" fill="${c}" stroke="#6e3c1a" stroke-width="1.5"/>${s===1?'<path d="M10 16l10 12M16 13l11 13M22 12l8 10" stroke="#7e4519" stroke-width="2"/>':''}`},
-  ham:()=>`<circle cx="20" cy="20" r="14" fill="#f2a0a8" stroke="#d9707e" stroke-width="2"/><circle cx="15" cy="17" r="2" fill="#fbd0d4"/><circle cx="24" cy="24" r="1.6" fill="#fbd0d4"/>`,
-  cheese:()=>`<path d="M6 10H34V29Q29 34 25 29Q19 34 15 29Q10 33 6 29Z" fill="#ffd23d" stroke="#d9a40f" stroke-width="2"/><circle cx="14" cy="17" r="2.4" fill="#eeb31a"/><circle cx="25" cy="20" r="3" fill="#eeb31a"/>`,
-  corn:()=>`<g fill="#ffd23d" stroke="#d9a40f" stroke-width="1">${[[12,14],[20,12],[28,15],[10,22],[18,21],[26,23],[14,29],[22,29],[30,27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6"/>`).join('')}</g>`,
-  lettuce:()=>`<path d="M5 24Q8 12 14 16Q16 8 22 13Q28 7 31 15Q37 15 35 24Q30 31 20 30Q8 31 5 24Z" fill="#7ccf5c" stroke="#3f9a35" stroke-width="2"/><path d="M12 24Q20 18 30 22" stroke="#c4efa8" stroke-width="2" fill="none"/>`,
-  mayo:()=>`<rect x="12" y="13" width="16" height="23" rx="6" fill="#fff8d8" stroke="#d6c27a" stroke-width="2"/><path d="M16 13L20 4L24 13Z" fill="#e05a3a"/><text x="20" y="28" font-size="8" text-anchor="middle" fill="#c9a13a" font-weight="900">美</text>`,
-  chili:()=>`<rect x="12" y="13" width="16" height="23" rx="6" fill="#d8342a" stroke="#8f1c14" stroke-width="2"/><path d="M16 13L20 4L24 13Z" fill="#3f9a35"/><text x="20" y="28" font-size="8" text-anchor="middle" fill="#ffd0c4" font-weight="900">辣</text>`,
+  crepe:()=>PX(['..........','..kkkkkk..','.kyyyyyyk.','kyyyYyyyyk','kyyyyggyyk','kyYyyggyyk','kyyyyyyyYk','.kyyyyyyk.','..kkkkkk..','..........'],{y:'#f6dc9c',Y:'#e7b45a',g:'#7fbf5a'}),
+  bun:()=>PX(['..........','...kkkk...','.kkoooook.','kooowoowok','koowooooook'.slice(0,10),'kooooowoook'.slice(0,10),'kkkkkkkkkk','kttttttttk','.kttttttk.','..kkkkkk..'],{o:'#d98c3a',w:'#fff6dc',t:'#e7a45a'}),
+  toast:()=>PX(['..........','.kkkkkkkk.','kkttttttkk','ktttttttk.'.slice(0,10),'ktwwwwwwtk','ktwwwwwwtk','ktwwwwwwtk','ktwwwwwwtk','ktwwwwwwtk','kkkkkkkkkk'],{t:'#c98a3e',w:'#f6e2b4'}),
+  egg:(s=1)=>{const[w,y]=EGGC[s];return PX(['..........','..kkkkk...','.kwwwwwkk.','kwwwwwwwwk','kwwyyyywwk','kwwyyyywwk','kwwwwwwwwk','.kwwwwwwk.','..kkkkkk..','..........'].map((r,i)=>s<2&&i===4?r.replace('yyyy','wyyy'):r),{w,y})},
+  pork:(s=1)=>{const c=['#e9a3a0','#b8712f','#3b2a20'][s];return PX(['..........','..kkkkkk..','.kccccccck'.slice(0,10),'kccccccccck'.slice(0,10),s===1?'kcdcdcdccck'.slice(0,10):'kccccccccck'.slice(0,10),s===1?'kccdcdcdck'.slice(0,10):'kccccccccck'.slice(0,10),'kccccccccck'.slice(0,10),'.kcccccck.','..kkkkkk..','..........'],{c,d:'#7e4519'})},
+  ham:()=>PX(['..........','..kkkkkk..','.kppppppk.','kppllpppPk','kpplpppppk','kpppppppPk','kpppppllpk','.kppppppk.','..kkkkkk..','..........'],{p:'#f2a0a8',P:'#d9707e',l:'#fbd0d4'}),
+  cheese:()=>PX(['..........','kkkkkkkkkk','kyyyyyyyyk','kyyhhyyyyk','kyyhhyyyhk','kyyyyyyhhk','kyyyyyyyyk','kkyyykyyyk','..kkk.kkkk','..........'],{y:'#ffd23d',h:'#eeb31a'}),
+  corn:()=>PX(['..........','.kk..kk...','kyykkyyk..','kyykkyyk.k','.kk..kk.kyyk'.slice(0,10),'kk..kk..kk','yyk.yyk.yyk'.slice(0,10),'kk..kk..kk','..........','..........'],{y:'#ffd23d'}),
+  lettuce:()=>PX(['..........','.k.kk.kk..','kgkgGkgGk.','kgggggggGk','kgGgggGggk','kggggggggk','.kgGgggGk.','..kkgggk..','....kkk...','..........'],{g:'#7ccf5c',G:'#c4efa8'}),
+  mayo:()=>BOT('#fff8d8','#e05a3a','美','#c9a13a'),
+  chili:()=>BOT('#d8342a','#3f9a35','辣','#ffd0c4'),
 };
-const svg=(k,s)=>`<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k](s)}</svg>`;
+function BOT(b,cap,t,tc){return PX(['....kk....','....cc....','...kccck..'.slice(0,10),'..kkkkkk..','.kbbbbbbk.','.kbbbbbbk.','.kbbbbbbk.','.kbbbbbbk.','.kbbbbbbk.','..kkkkkk..'],{b,c:cap})+`<text x="20" y="31" font-size="9" text-anchor="middle" fill="${tc}" font-weight="900">${t}</text>`}
+const svg=(k,s)=>`<svg viewBox="0 0 40 40" shape-rendering="crispEdges" aria-hidden="true">${ICON[k](s)}</svg>`;
 const DCOL=['#a4521f','#c99a6c','#efe3c4'];
 let cupN=0;
-function cupSVG(t,ice,big,f=1){const top=big?6:16,h=58-top,lv=58-h*f,id='cc'+(++cupN);
-  return`<svg viewBox="0 0 46 62" aria-hidden="true"><path d="M8 ${top}H38L35 58H11Z" fill="rgba(255,255,255,.75)" stroke="#8a7a5a" stroke-width="2"/>
-  ${f>0?`<clipPath id="${id}"><path d="M8 ${top}H38L35 58H11Z"/></clipPath><rect x="0" y="${lv}" width="46" height="62" fill="${DCOL[t]}" clip-path="url(#${id})"/>`:''}
-  ${ice&&f>.5?`<g fill="rgba(255,255,255,.8)"><rect x="14" y="${lv+3}" width="7" height="7" rx="1.5" transform="rotate(12 17 ${lv+6})"/><rect x="24" y="${lv+6}" width="7" height="7" rx="1.5"/></g>`:''}
-  <rect x="7" y="${top-3}" width="32" height="4" rx="2" fill="#8a7a5a"/>${ice?`<rect x="26" y="${top-12}" width="3" height="14" fill="#e0457b"/>`:`<path d="M17 ${top-5}q-3-4 0-8M25 ${top-5}q-3-4 0-8" stroke="#bbb" stroke-width="2" fill="none" opacity="${f>.9?1:0}"/>`}</svg>`}
-function face(w,mood){const f=FACES[w],ink='#3a2a20';let back='',front='',extra='';
-  const fr=`<path d="M-29 -2Q-30 -34 0 -33Q30 -34 29 -2Q22 -20 0 -22Q-20 -20 -29 -2Z" fill="${f.h}"/>`;
+function cupSVG(t,ice,big,f=1){const top=big?6:16,h=58-top,lv=Math.round(58-h*f),id='cc'+(++cupN),P=`M9 ${top}H37V52H35V58H11V52H9Z`;
+  return`<svg viewBox="0 0 46 62" shape-rendering="crispEdges" aria-hidden="true"><path d="${P}" fill="#f4f1e6" stroke="${K}" stroke-width="3"/>
+  ${f>0?`<clipPath id="${id}"><path d="${P}"/></clipPath><rect x="0" y="${lv}" width="46" height="62" fill="${DCOL[t]}" clip-path="url(#${id})"/>`:''}
+  ${ice&&f>.5?`<g fill="#fff" stroke="${K}" stroke-width="2"><rect x="13" y="${lv+4}" width="8" height="8"/><rect x="24" y="${lv+8}" width="8" height="8"/></g>`:''}
+  <rect x="7" y="${top-5}" width="32" height="5" fill="#8a7a5a" stroke="${K}" stroke-width="2"/>${ice?`<rect x="27" y="${top-15}" width="4" height="12" fill="#e0457b" stroke="${K}" stroke-width="1"/>`:`<g fill="#d8d4cc" opacity="${f>.9?1:0}"><rect x="16" y="${top-14}" width="3" height="8"/><rect x="25" y="${top-14}" width="3" height="8"/></g>`}</svg>`}
+function face(w,mood){const f=FACES[w],ink=K,R=(x,y,W,H,c)=>`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="${c}"/>`;let back='',front='',extra='';
+  const fr=R(-30,-30,60,14,f.h)+R(-30,-30,10,34,f.h)+R(20,-30,10,34,f.h);
   if(f.t==='short'||f.t==='glasses')front=fr;
-  if(f.t==='long'){back=`<rect x="-34" y="-30" width="68" height="64" rx="28" fill="${f.h}"/>`;front=`<path d="M-29 -2Q-28 -34 0 -33Q28 -34 29 -2Q16 -20 -2 -21Q-18 -16 -29 -2Z" fill="${f.h}"/>`}
-  if(f.t==='bald')front=`<path d="M-29 4Q-31 -12 -22 -17L-20 -2ZM29 4Q31 -12 22 -17L20 -2Z" fill="${f.h}"/><path d="M-9 9Q0 6 9 9Q0 12 -9 9Z" fill="${f.h}"/>`;
-  if(f.t==='perm')back=[[-26,-18],[-14,-28],[0,-31],[14,-28],[26,-18],[30,-4],[-30,-4]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="${f.h}"/>`).join('');
-  if(f.t==='cap'){front=fr+`<path d="M-28 -8Q-28 -37 0 -37Q28 -37 28 -8Z" fill="${f.c}"/><rect x="2" y="-13" width="38" height="7" rx="3" fill="#b07a10"/>`}
-  if(f.t==='pig'){back=`<circle cx="-33" cy="8" r="11" fill="${f.h}"/><circle cx="33" cy="8" r="11" fill="${f.h}"/>`;front=fr}
-  if(f.t==='helmet')front=`<path d="M-32 0A32 34 0 0 1 32 0Z" fill="${f.h}"/><rect x="-33" y="-4" width="66" height="7" rx="3" fill="#8f1c14"/><path d="M-10 -26Q0 -30 10 -26" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>`;
-  if(f.t==='bun'){back=`<circle cx="0" cy="-36" r="12" fill="${f.h}"/>`;front=fr}
-  if(f.t==='glasses')extra=`<circle cx="-11" cy="4" r="8" fill="none" stroke="${ink}" stroke-width="2.5"/><circle cx="11" cy="4" r="8" fill="none" stroke="${ink}" stroke-width="2.5"/><path d="M-3 4H3" stroke="${ink}" stroke-width="2.5"/>`;
-  const mouth=mood>.5?`<path d="M-9 13Q0 22 9 13" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`:mood>.25?`<path d="M-7 16H7" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`:`<path d="M-8 19Q0 12 8 19" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-18 -7L-6 -3M18 -7L6 -3" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
-  return`<svg viewBox="-50 -50 100 100" aria-hidden="true"><rect x="-38" y="28" width="76" height="40" rx="22" fill="${f.c}"/>${back}<circle r="29" fill="${mood<.25?'#ee9a78':f.s}"/>${front}<circle cx="-11" cy="4" r="3.6" fill="${ink}"/><circle cx="11" cy="4" r="3.6" fill="${ink}"/>${extra}${mouth}<circle cx="-18" cy="13" r="4.5" fill="rgba(232,110,90,.35)"/><circle cx="18" cy="13" r="4.5" fill="rgba(232,110,90,.35)"/></svg>`}
+  if(f.t==='long'){back=R(-40,-30,80,70,f.h);front=R(-30,-30,60,14,f.h)+R(-30,-30,12,34,f.h)}
+  if(f.t==='bald')front=R(-30,-6,8,14,f.h)+R(22,-6,8,14,f.h)+R(-10,10,20,4,f.h);
+  if(f.t==='perm')back=R(-40,-40,80,30,f.h)+R(-40,-20,20,30,f.h)+R(20,-20,20,30,f.h);
+  if(f.t==='cap'){front=fr+R(-30,-40,60,20,f.c)+R(0,-20,40,8,'#b07a10')}
+  if(f.t==='pig'){back=R(-40,0,12,20,f.h)+R(28,0,12,20,f.h);front=fr}
+  if(f.t==='helmet')front=R(-34,-36,68,40,f.h)+R(-34,-6,68,8,'#8f1c14')+R(-14,-28,28,5,'rgba(255,255,255,.5)');
+  if(f.t==='bun'){back=R(-12,-46,24,18,f.h);front=fr}
+  if(f.t==='glasses')extra=`<rect x="-20" y="-4" width="18" height="16" fill="none" stroke="${ink}" stroke-width="3"/><rect x="2" y="-4" width="18" height="16" fill="none" stroke="${ink}" stroke-width="3"/>`+R(-2,2,4,3,ink);
+  const mouth=mood>.5?R(-10,12,4,4,ink)+R(-6,16,12,4,ink)+R(6,12,4,4,ink):mood>.25?R(-8,16,16,4,ink):R(-8,18,16,4,ink)+R(-12,14,4,4,ink)+R(8,14,4,4,ink)+R(-20,-10,12,4,ink)+R(8,-10,12,4,ink);
+  return`<svg viewBox="-50 -50 100 100" shape-rendering="crispEdges" aria-hidden="true">${R(-40,28,80,40,K)}${R(-37,31,74,37,f.c)}${back}${R(-30,-20,60,50,K)}${R(-20,-30,40,60,K)}${R(-27,-17,54,44,mood<.25?'#ee9a78':f.s)}${R(-17,-27,34,54,mood<.25?'#ee9a78':f.s)}${front}${R(-14,0,7,8,ink)}${R(7,0,7,8,ink)}${extra}${mouth}${mood>.25?R(-24,10,6,5,'rgba(232,110,90,.5)')+R(18,10,6,5,'rgba(232,110,90,.5)'):''}</svg>`}
 
 /* ── 畫面（只在內容變了才重畫） ── */
 const keys={},put=(el,k,h)=>{if(el._k===k)return false;el._k=k;el.innerHTML=h;return true};
@@ -312,9 +315,13 @@ function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;
   <button class="btn main" id="a">再開一天</button><button class="btn" id="c">回首頁</button><div id="rBoardAt"></div>`);
   on('#a',()=>start(mode));on('#c',home);
   const extra={served:game.served,lost:game.lost,wrong:game.wrong};if(mode==='daily')PGBoard.submitDaily('breakfast',s,$('#rBoardAt'),extra);else PGBoard.submit('breakfast',s,$('#rBoardAt'),extra)}
-if(PGBoard.pics)PGBoard.pics.breakfast=()=>{const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');x.fillStyle='#c8402a';x.fillRect(0,0,720,720);x.fillStyle='#fff';x.textAlign='center';x.font='900 52px sans-serif';x.fillText('🍳 早餐店老闆娘',360,100);
-  x.font='900 64px sans-serif';x.fillStyle='#ffd24d';x.fillText(rankOf(game.score),360,230);x.font='900 150px sans-serif';x.fillStyle='#fff';x.fillText('$'+game.score,360,420);
-  x.font='64px sans-serif';x.fillText(game.log.slice(0,14).map(l=>l===3?'😍':l===2?'🙂':l===1?'💸':'💨').join(''),360,520);x.font='700 36px sans-serif';x.fillText(`客人 ${game.served}・走掉 ${game.lost}・找錯 ${game.wrong}`,360,620);return c};
+const PXI={};function pxi(e){if(PXI[e])return PXI[e];const d=document.createElement('span');d.textContent=e;document.body.append(d);window.PGPix&&PGPix.fix(d);const im=d.querySelector('img'),r=new Image();d.remove();if(!im)return r;r.src=im.src;return PXI[e]=r}
+if(PGBoard.pics)PGBoard.pics.breakfast=()=>{const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#fffaf3';x.fillRect(0,0,720,720);x.fillStyle='#e8573f';x.fillRect(0,0,720,150);x.fillStyle='#2a2320';x.fillRect(0,150,720,6);x.textAlign='center';
+  const F='"Cubic11","Noto Sans TC",sans-serif';x.fillStyle='#fff';x.font=`900 52px ${F}`;x.fillText('早餐店老闆娘',360,100);
+  x.font=`900 64px ${F}`;x.fillStyle='#e8573f';x.fillText(rankOf(game.score),360,250);x.font=`900 150px ${F}`;x.fillStyle='#2a2320';x.fillText('$'+game.score,360,420);
+  const L=game.log.slice(0,14),sz=40,gap=8,w0=360-(L.length*(sz+gap)-gap)/2;L.forEach((l,i)=>{const im=pxi(l===3?'😍':l===2?'🙂':l===1?'💸':'💨');if(im.complete&&im.naturalWidth)x.drawImage(im,w0+i*(sz+gap),470,sz,sz)});
+  x.fillStyle='#2a2320';x.font=`700 36px ${F}`;x.fillText(`客人 ${game.served}・走掉 ${game.lost}・找錯 ${game.wrong}`,360,620);x.fillRect(0,714,720,6);return c};
+['😍','🙂','💸','💨'].forEach(pxi);addEventListener('load',()=>['😍','🙂','💸','💨'].forEach(pxi));
 
 $('#menu').innerHTML='<h3>價目表</h3>'+Object.values(MENU).map(m=>`<span>${m.n}<b>${m.p}</b></span>`).join('')+DRINK.map(d=>`<span>${d.n}<b>${d.p}</b></span>`).join('')+`<span>大杯／加起司<b>+10</b></span>`;
 const fitMenu=()=>{const m=$('#menu');m.classList.remove('no');m.classList.toggle('no',$('#counter').clientHeight<m.offsetHeight+150)};addEventListener('resize',fitMenu);document.fonts?.ready.then(fitMenu);
@@ -325,6 +332,49 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__bf={get game(){
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <style>/* 手機點擊區至少 44px、小字至少 12px */html body .cup span.lb{font-size:12px!important;}</style>
+<style>
+/* 像素風：平色、直角、硬陰影、不用漸層／柔光／emoji */
+html body{--bg:#e8573f;--bgd:#9b2a24;--ink:#2a2320;--paper:#fffaf3;--chip:#f3dfc2;--acc:#e8573f;--accd:#2a2320;--wall:#fbefd6}
+html body #bPause{border-radius:0;background:#2a2320;color:#fff}
+html body #counter{box-shadow:none;border-top:6px solid #2a2320}
+html body #counter::after{background:#a8662f;border-top:3px solid #2a2320}
+html body .seat{border-radius:0}
+html body .tk{border-radius:0;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
+html body .tk .peek,html body .nick,html body .hi{border-radius:0}
+html body .hi{border:2px solid #2a2320}
+html body .pat,html body .pat i,html body .bar,html body .bar b{border-radius:0}
+html body .pat{border:2px solid #2a2320;background:#2a2320}
+html body #menu{border-radius:0;border:4px solid #2a2320;opacity:1}
+html body #grill{background:#8d979b;border-top:3px solid #2a2320}
+html body .slot{border-radius:0;border:3px solid #2a2320;box-shadow:none;background:#3c4347}
+html body .slot.hot{background:#5a4a40}
+html body #bench,html body #pad,html body #reg{background:#e9dcc2}
+html body #plate{border-radius:0;border:3px dashed #2a2320;background:#fffaf3}
+html body #plate.full{border:3px solid #2a2320}
+html body .x{border-radius:0;border:2px solid #fff}
+html body .cup{border-radius:0;border:3px solid #2a2320;background:#d8ccb1}
+html body .k{border-radius:0;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320;background:#fffaf3}
+html body .k:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2320}
+html body .k.hot{background:#ffe0c4}html body .k.dr{background:#f4e3cf}
+html body .k.tg{background:#2a2320}html body .k.tg span{border-radius:0}html body .k.tg span.on{background:#e8573f}
+html body #reg .top{border-radius:0;background:#2a2320}
+html body #reg .c{border-radius:0;border:3px solid #2a2320;background:#f1d88a;box-shadow:3px 3px 0 #2a2320}
+html body #reg .c.bill{background:#a9d8a2;box-shadow:3px 3px 0 #2a2320}html body #reg .c.b5{background:#d9b8e8;box-shadow:3px 3px 0 #2a2320}
+html body #reg .c:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2320}
+html body #reg .act{border-radius:0;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
+html body #reg .act.go{background:#e8573f;box-shadow:3px 3px 0 #2a2320}
+html body #reg .coins i{border-radius:0;border:2px solid #2a2320}
+html body .fl{-webkit-text-stroke:5px #2a2320}
+html body .say{border-radius:0;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
+html body .ov{background:rgba(42,35,32,.7)}
+html body .card{border-radius:0;border:3px solid #2a2320;box-shadow:5px 5px 0 #2a2320!important;background:#fffaf3}
+html body .btn{border-radius:0;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
+html body .btn.main{background:#e8573f;box-shadow:4px 4px 0 #2a2320!important}
+html body .btn:active{transform:translate(2px,2px)}
+html body img.pxi{width:1.25em;height:1.25em}
+</style>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>
