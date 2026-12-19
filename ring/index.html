@@ -132,7 +132,7 @@ const rankOf=s=>s>=450?["老闆嚇壞了",3]:s>=250?["套圈高手",2]:s>=100?["
 <script>
 "use strict";
 const $=s=>document.querySelector(s),ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const cv=$('#cv'),hx0=cv.getContext('2d');let cx=hx0;let W,H,D,cam,bg,lo,lx,hx;const S=4;
+const cv=$('#cv'),hx0=cv.getContext('2d');let cx=hx0;let W,H,D,cam,bg,lo,lx,hx;const S=2;
 let set=Object.assign({snd:true,vib:true,sens:1},ls.get('rg.settings',{})),dex=ls.get('rg.dex',{});
 try{if(set.snd===false&&localStorage.getItem('pg.mute')==null)PGJuice.setMuted(true);set.snd=!PGJuice.muted}catch{}
 const snd=()=>!PGJuice.muted;
