@@ -1,0 +1,15 @@
+/* 和弦室像素風補強：去漸層／柔光／大圓角／模糊陰影；和弦圖（canvas／SVG／琴格）不動 */
+html body{background:var(--bg)!important;letter-spacing:0}
+html body .hhero,html body .hhero-old{background:var(--panel)!important;border-radius:0!important;border:3px solid #2a2320!important;box-shadow:4px 4px 0 #2a2320!important}
+html body .htitle h1 span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--chord)!important}
+html body .cover{background:var(--c1)!important;border-radius:0!important;border:3px solid #2a2320}
+html body .cover::after{display:none}
+html body .hprog .bar,html body .hprog .bar i{border-radius:0!important;background-image:none}
+html body .hprog .bar i{background:var(--accent)!important}
+html body :is(.pill,.vchip,.chip,.seg,.seg button,.card,.panel,.sheet,.modal,.menu,.pop,.toast,input,select,textarea,button,.linkbtn,.fixbar,.lbrow,.rrow){border-radius:0!important}
+html body :is(.card,.panel,.modal,.menu,.pop,.toast,.fixbar){box-shadow:3px 3px 0 #2a2320!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body *{text-shadow:none!important}
+html body :is(.secmenu,.ytcard,.n,.nav,.hprog,.hfeat,.rimg,.keybar,.secbar,details.more,.barin,pre.preview,.addres,.beat,.memo,.pk,.dlgbox,#auPlayer,.hfeat img,.rimg img){border-radius:0!important}
+html body :is(.secmenu,.ytcard,.hprog,.hfeat,.keybar,.secbar,details.more,.addres,.memo,.pk,.dlgbox,#auPlayer){box-shadow:3px 3px 0 #2a2320!important;background-image:none!important}
+html body .dlgbox{border:3px solid #2a2320!important;box-shadow:5px 5px 0 #2a2320!important}
+html body ::backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.6)}
