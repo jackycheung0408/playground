@@ -76,13 +76,13 @@
         // 內角補線
         });
         const sp = document.createElement('span'); sp.className = 'sum'; sp.textContent = c.sum; cells[c.cells[0]].appendChild(sp) });
-      ov.innerHTML = `<g stroke="currentColor" stroke-width=".035" stroke-dasharray=".12 .08" fill="none" style="color:var(--ink);opacity:.75">${s}</g>`;
+      ov.innerHTML = `<g stroke="currentColor" stroke-width=".05" stroke-dasharray=".12 .08" fill="none" style="color:var(--ink);opacity:.85">${s}</g>`;
     } else if (st.v == 'arrow') {
       P.cons.forEach(a => { const ctr = i => [S.C(i) + .5, S.R(i) + .5], [cx, cy] = ctr(a.circle), pts = a.path.map(ctr);
         const [fx, fy] = pts[0], dx = fx - cx, dy = fy - cy, dl = Math.hypot(dx, dy), sx = cx + dx / dl * .4, sy = cy + dy / dl * .4;
         const all = [[sx, sy], ...pts], [ex, ey] = all[all.length - 1], [px, py] = all[all.length - 2], ux = ex - px, uy = ey - py, ul = Math.hypot(ux, uy), nx = ux / ul, ny = uy / ul;
-        s += `<circle cx="${cx}" cy="${cy}" r=".4"/><polyline points="${all.map(p => p.join(',')).join(' ')}"/><polyline points="${ex - nx * .25 - ny * .18},${ey - ny * .25 + nx * .18} ${ex},${ey} ${ex - nx * .25 + ny * .18},${ey - ny * .25 - nx * .18}"/>` });
-      ov.innerHTML = `<g stroke="currentColor" stroke-width=".07" fill="none" stroke-linejoin="round" stroke-linecap="round" style="color:var(--ink);opacity:.35">${s}</g>`;
+        s += `<rect x="${cx-.4}" y="${cy-.4}" width=".8" height=".8"/><polyline points="${all.map(p => p.join(',')).join(' ')}"/><polyline points="${ex - nx * .25 - ny * .18},${ey - ny * .25 + nx * .18} ${ex},${ey} ${ex - nx * .25 + ny * .18},${ey - ny * .25 - nx * .18}"/>` });
+      ov.innerHTML = `<g stroke="currentColor" stroke-width=".08" fill="none" stroke-linejoin="miter" stroke-linecap="square" style="color:var(--ink);opacity:.5">${s}</g>`;
     } else ov.innerHTML = '';
     const pad = $('pad'); pad.innerHTML = '';
     for (let d = 1; d <= 9; d++) { const b = document.createElement('button'); b.innerHTML = d + '<small></small>'; b.onclick = () => input(d); pad.appendChild(b) }
@@ -123,14 +123,14 @@
     $('winBoard').innerHTML = ''; $('winPic').hidden = $('picBtn').hidden = true; $('win').hidden = false }
   // 成績圖：解完的盤面＋成績
   function showWin(o) { $('win').hidden = false; const cv = $('winPic'), x = cv.getContext('2d'), W = 600;
-    x.fillStyle = '#f6f1e7'; x.fillRect(0, 0, W, 760); x.fillStyle = '#24303f'; x.textAlign = 'center';
+    x.imageSmoothingEnabled = false; x.fillStyle = '#f6f1e7'; x.fillRect(0, 0, W, 760); x.fillStyle = '#24303f'; x.textAlign = 'center';
     x.font = '800 34px system-ui,sans-serif'; x.fillText('數獨變體・' + o.title, W / 2, 56);
     x.font = '900 64px system-ui,sans-serif'; x.fillStyle = '#3a6ed8'; x.fillText(o.big, W / 2, 128);
     x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#24303f'; x.fillText(o.sub, W / 2, 166);
     const B = 486, ox = (W - B) / 2, oy = 196, z = B / 9; x.fillStyle = '#fffdf8'; x.fillRect(ox, oy, B, B);
     x.textBaseline = 'middle'; x.font = '700 32px system-ui,sans-serif';
     for (let i = 0; i < 81; i++) { const v = st.val[i]; if (!v) continue; x.fillStyle = P.givens[i] ? '#24303f' : '#2f5fc4'; x.fillText(v, ox + (S.C(i) + .5) * z, oy + (S.R(i) + .55) * z) }
-    for (let k = 0; k <= 9; k++) { x.strokeStyle = k % 3 ? '#b9b2a3' : '#24303f'; x.lineWidth = k % 3 ? 1 : 3; x.beginPath(); x.moveTo(ox + k * z, oy); x.lineTo(ox + k * z, oy + B); x.moveTo(ox, oy + k * z); x.lineTo(ox + B, oy + k * z); x.stroke() }
+    for (let k = 0; k <= 9; k++) { x.strokeStyle = k % 3 ? '#8f8776' : '#2a2320'; x.lineWidth = k % 3 ? 1 : 4; x.beginPath(); x.moveTo(ox + k * z, oy); x.lineTo(ox + k * z, oy + B); x.moveTo(ox, oy + k * z); x.lineTo(ox + B, oy + k * z); x.stroke() }
     x.textBaseline = 'alphabetic'; x.font = '600 22px system-ui,sans-serif'; x.fillStyle = '#24303f'; x.globalAlpha = .6; x.fillText('playgroundtw.com/sudoku', W / 2, 730); x.globalAlpha = 1;
     cv.hidden = false; $('picBtn').hidden = false; J.pop($('winTitle')) }
   $('picBtn').onclick = () => $('winPic').toBlob(async b => { const f = new File([b], 'sudoku.png', { type: 'image/png' });
