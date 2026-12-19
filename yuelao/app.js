@@ -23,7 +23,7 @@
     const nm = $('#nick').value.trim().slice(0, 12); store.set('yl.name', nm);
     const c = YL.CATS.find(x => x.id === cat);
     say(`「月老在上，${nm ? '信眾' + nm : '弟子'}想問${c.n}」`, '往上滑把筊拋出去（或開啟甩手機）');
-    $('#title').hidden = true; $('.home').hidden = true; $('#game').hidden = false; $('#result').hidden = true;
+    $('#title').hidden = true; $('.home').hidden = true; $('#mT').hidden = true; $('#game').hidden = false; $('#result').hidden = true;
     hud(); resize();
   }
   function say(m, sub) { S.msg = m; S.sub = sub || ''; $('#msg').textContent = m; $('#sub').textContent = S.sub }
@@ -191,7 +191,7 @@
   }
   window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.yuelao = pic });
   $('#again').onclick = () => start(S.cat);
-  $('#other').onclick = $('#back').onclick = () => { $('#result').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; renderTitle() };
+  $('#other').onclick = $('#back').onclick = () => { $('#result').hidden = true; $('#game').hidden = true; $('#title').hidden = false; $('.home').hidden = false; $('#mT').hidden = false; renderTitle() };
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('yuelao') };
   $('#nick').value = store.get('yl.name', '');
   renderTitle();
