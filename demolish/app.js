@@ -3,7 +3,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
-  const cv = $('#cv'), cx = cv.getContext('2d');
+  const cv = $('#cv'), cx = cv.getContext('2d'), cv2 = $('#cv2'), cx2 = cv2.getContext('2d');
   let S = null, raf = 0;
   const prog = () => ls.get('dm.lv') || {};
 
@@ -76,8 +76,8 @@
     const wr = $('#wrap'); wr.style.flex = '1'; wr.style.height = '';
     const avail = wr.getBoundingClientRect(), want = avail.width * (y1 + gnd) / (x1 - x0);
     if (want < avail.height) { wr.style.flex = 'none'; wr.style.height = want + 'px' }
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const r = cv.getBoundingClientRect(), dpr = .4, dp2 = Math.min(2, window.devicePixelRatio || 1); // 場景用低解析度，放大成方塊像素；文字另一層
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cv2.width = r.width * dp2; cv2.height = r.height * dp2;
     const k = Math.min(cv.width / (x1 - x0), cv.height / (y1 + gnd));
     V = { k, ox: (cv.width - (x1 - x0) * k) / 2 - x0 * k, oy: cv.height - gnd * k };
   }
@@ -147,49 +147,50 @@
     const W = S.W, L = S.L, k = V.k;
     cx.setTransform(1, 0, 0, 1, 0, 0);
     if (S.shake > 0) { S.shake *= 0.9; if (S.shake < 0.02) S.shake = 0; cx.translate((Math.random() - .5) * 14 * S.shake, (Math.random() - .5) * 14 * S.shake) }
-    const g = cx.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#7fb2db'); g.addColorStop(1, '#cfe4f2');
-    cx.fillStyle = g; cx.fillRect(-20, -20, cv.width + 40, cv.height + 40);
+    const sh = cx.getTransform(); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, cv2.width, cv2.height); const q = cv2.width / cv.width; cx2.setTransform(1, 0, 0, 1, sh.e * q, sh.f * q); // 文字層跟著搖
+    cx.fillStyle = '#7fb2db'; cx.fillRect(-20, -20, cv.width + 40, cv.height + 40);
+    cx.fillStyle = '#9cc6e4'; cx.fillRect(-20, cv.height * .45, cv.width + 40, cv.height * .25); cx.fillStyle = '#b8d8ee'; cx.fillRect(-20, cv.height * .7, cv.width + 40, cv.height);
     // 地面、黃框
-    cx.fillStyle = '#6b5a45'; cx.fillRect(-20, V.oy, cv.width + 40, cv.height);
-    cx.fillStyle = 'rgba(255,205,40,.35)'; cx.fillRect(sx(L.zone[0]), V.oy - 2, (L.zone[1] - L.zone[0]) * k, cv.height);
-    cx.strokeStyle = '#ffcd28'; cx.lineWidth = 3; cx.beginPath();
-    for (const z of L.zone) { cx.moveTo(sx(z), V.oy - 18); cx.lineTo(sx(z), cv.height) } cx.stroke();
+    cx.fillStyle = '#6b5a45'; cx.fillRect(-20, Math.round(V.oy), cv.width + 40, cv.height); cx.fillStyle = '#4e8a3a'; cx.fillRect(-20, Math.round(V.oy), cv.width + 40, 2); cx.fillStyle = '#5a4a38'; for (let x = 0; x < cv.width; x += 6) cx.fillRect(x, Math.round(V.oy) + 4 + (x / 6 % 3) * 2, 2, 1);
+    cx.fillStyle = '#b09a3a'; cx.fillRect(Math.round(sx(L.zone[0])), Math.round(V.oy) + 2, Math.round((L.zone[1] - L.zone[0]) * k), cv.height);
+    cx.fillStyle = '#ffcd28'; for (const z of L.zone) cx.fillRect(Math.round(sx(z)) - 1, Math.round(V.oy) - 7, 2, cv.height);
     // 限高線
-    cx.setLineDash([8, 6]); cx.strokeStyle = '#e03a2a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(sx(L.zone[0]), sy(L.hmax)); cx.lineTo(sx(L.zone[1]), sy(L.hmax)); cx.stroke(); cx.setLineDash([]);
-    cx.fillStyle = '#e03a2a'; cx.font = `bold ${Math.max(11, k * 1.6)}px system-ui`; cx.fillText('限高', sx(L.zone[0]) + 3, sy(L.hmax) - 4);
+    cx.fillStyle = '#e03a2a'; { const y0 = Math.round(sy(L.hmax)), xa = Math.round(sx(L.zone[0])), xb = Math.round(sx(L.zone[1])); for (let x = xa; x < xb; x += 6) cx.fillRect(x, y0, 3, 1) }
+    cx2.fillStyle = '#e03a2a'; cx2.font = `bold ${Math.max(12, k * 1.6 * q)}px "Cubic11",system-ui`; cx2.fillText('限高', sx(L.zone[0]) * q + 4, sy(L.hmax) * q - 5);
     // 鄰居
     L.houses.forEach((h, i) => {
-      const hit = W.houseHit.has(i), x = sx(h.x), y = sy(h.h), w = h.w * k, bh = h.h * k, rf = bh * 0.3;
+      const hit = W.houseHit.has(i), x = Math.round(sx(h.x)), y = Math.round(sy(h.h)), w = Math.round(h.w * k), bh = Math.round(h.h * k), rf = Math.round(bh * 0.3);
       cx.fillStyle = hit ? '#e86a5a' : '#f3e3c3'; cx.fillRect(x, y + rf, w, bh - rf);
-      cx.fillStyle = hit ? '#a02a1a' : '#b8503a'; cx.beginPath(); cx.moveTo(x - 4, y + rf); cx.lineTo(x + w / 2, y); cx.lineTo(x + w + 4, y + rf); cx.fill();
-      cx.fillStyle = '#5a7da0'; const ww = w * 0.22; cx.fillRect(x + w * 0.15, y + rf + bh * 0.15, ww, ww); cx.fillRect(x + w * 0.63, y + rf + bh * 0.15, ww, ww);
-      cx.fillStyle = '#7a4a2a'; cx.fillRect(x + w * 0.4, V.oy - bh * 0.3, w * 0.2, bh * 0.3);
-      if (hit) { cx.fillStyle = '#fff'; cx.font = `900 ${k * 4}px system-ui`; cx.textAlign = 'center'; cx.fillText('!', x + w / 2, y + rf + bh * 0.5); cx.textAlign = 'left' }
+      cx.fillStyle = hit ? '#a02a1a' : '#b8503a'; for (let j = 0; j < rf; j++) { const m = Math.round((w / 2 + 2) * (j + 1) / rf); cx.fillRect(x + Math.round(w / 2) - m, y + j, m * 2, 1) }
+      cx.fillStyle = '#2a2320'; cx.fillRect(x, y + rf + bh - rf - 1, w, 1);
+      cx.fillStyle = '#5a7da0'; const ww = Math.round(w * 0.22); cx.fillRect(Math.round(x + w * 0.15), Math.round(y + rf + bh * 0.15), ww, ww); cx.fillRect(Math.round(x + w * 0.63), Math.round(y + rf + bh * 0.15), ww, ww);
+      cx.fillStyle = '#7a4a2a'; cx.fillRect(Math.round(x + w * 0.4), Math.round(V.oy - bh * 0.3), Math.round(w * 0.2), Math.round(bh * 0.3));
+      if (hit) { cx2.fillStyle = '#fff'; cx2.font = `900 ${k * 4 * q}px "Cubic11",system-ui`; cx2.textAlign = 'center'; cx2.fillText('!', (x + w / 2) * q, (y + rf + bh * 0.5) * q); cx2.textAlign = 'left' }
     });
     // 方塊
     for (const b of W.B) if (b.alive) {
       const p = poly(W, b); cx.beginPath(); cx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < 4; i++) cx.lineTo(p[i][0], p[i][1]); cx.closePath();
-      cx.fillStyle = COL[b.m]; cx.fill(); cx.strokeStyle = 'rgba(0,0,0,.35)'; cx.lineWidth = 1; cx.stroke();
+      cx.fillStyle = COL[b.m]; cx.fill(); cx.strokeStyle = '#2a2320'; cx.lineWidth = 1; cx.stroke();
     }
     // 炸藥
     if (S.mode === 'plan') for (const kk of S.bombs) {
       const b = L.blocks[kk], x = sx(b.x + b.w / 2), y = sy(b.y + b.h / 2), r = Math.max(7, k * 0.9);
-      cx.fillStyle = '#d42a1a'; cx.fillRect(x - r * 0.6, y - r, r * 1.2, r * 2); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.strokeRect(x - r * 0.6, y - r, r * 1.2, r * 2);
-      cx.strokeStyle = '#333'; cx.beginPath(); cx.moveTo(x, y - r); cx.quadraticCurveTo(x + r, y - r * 1.6, x + r * 0.4, y - r * 2); cx.stroke();
+      { const rr = Math.max(3, Math.round(r * .4)), X = Math.round(x), Y = Math.round(y); cx.fillStyle = '#2a2320'; cx.fillRect(X - rr - 1, Y - rr * 2 - 1, rr * 2 + 2, rr * 4 + 2); cx.fillStyle = '#d42a1a'; cx.fillRect(X - rr, Y - rr * 2, rr * 2, rr * 4); cx.fillStyle = '#fffaf3'; cx.fillRect(X - rr, Y - 1, rr * 2, 2); cx.fillStyle = '#2a2320'; cx.fillRect(X, Y - rr * 2 - 3, 1, 3); cx.fillRect(X + 1, Y - rr * 2 - 4, 2, 1); cx.fillStyle = '#ffd34a'; cx.fillRect(X + 3, Y - rr * 2 - 5, 1, 1) }
     }
     // 爆炸
     S.fx = S.fx.filter(f => (f.t += 1 / 60) < 0.6);
     for (const f of S.fx) {
       const r = (2 + f.t * 18) * k, a = 1 - f.t / 0.6;
-      cx.fillStyle = `rgba(255,${180 - f.t * 200 | 0},40,${a})`; cx.beginPath(); cx.arc(sx(f.x), sy(f.y), r, 0, 7); cx.fill();
-      cx.fillStyle = `rgba(120,110,100,${a * 0.6})`; cx.beginPath(); cx.arc(sx(f.x), sy(f.y) - r * 0.5, r * 1.2, 0, 7); cx.fill();
+      const R = Math.round(r), X = Math.round(sx(f.x)), Y = Math.round(sy(f.y));
+      cx.globalAlpha = a > .5 ? 1 : a * 2; cx.fillStyle = '#b8b0a4'; cx.fillRect(X - Math.round(R * 1.1), Y - Math.round(R * 1.6), Math.round(R * 2.2), Math.round(R * 1.2));
+      cx.fillStyle = f.t < .2 ? '#fff4b0' : f.t < .4 ? '#ffa828' : '#e0602a'; cx.fillRect(X - R, Y - R, R * 2, R * 2); cx.globalAlpha = 1;
     }
   }
 
   // 成品圖：把畫面加上標題與成績
   window.addEventListener('load', () => { if (window.PGBoard) PGBoard.pics.demolish = () => {
     const c = document.createElement('canvas'), w = 720, h = Math.round(w * cv.height / cv.width) + 120, g = c.getContext('2d');
-    g.fillStyle = '#1d2733'; g.fillRect(0, 0, w, h); g.drawImage(cv, 0, 120, w, h - 120);
+    g.fillStyle = '#1d2733'; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 120, w, h - 120);
     g.fillStyle = '#ffd98a'; g.font = '900 44px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('物理拆樓', w / 2, 56);
     g.fillStyle = '#fff'; g.font = '700 30px system-ui,sans-serif';
     g.fillText(rush ? '連解 ' + (window.__dmRush || 0) + ' 棟' : (S && S.res && S.res.pass ? S.res.score + ' 分　' + '★'.repeat(S.res.stars) : '拆樓失敗'), w / 2, 100); return c } });

@@ -15,27 +15,27 @@
 <meta name="description" content="物理解謎：在違建柱子上放有限的炸藥，一次引爆，讓整棟倒進黃框、不能砸到隔壁。12 關＋每日一關比最少炸藥。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#1d2733;--gold:#ffc83c}
+:root{color-scheme:dark;--bg:#1d2733;--gold:#ffc83c;--ink:#2a2320;--card:#2a3a4c;--btn:#3a4e64}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 [hidden]{display:none!important}
-.btn{display:block;width:100%;min-height:48px;padding:13px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700;font-size:16px}
-.btn.main{background:linear-gradient(180deg,#ffd76a,#e09a20);color:#4a2200;font-weight:900;box-shadow:0 4px 0 #8a5a10}
-.btn.red{background:linear-gradient(180deg,#ff6a4a,#c8301a);font-weight:900;box-shadow:0 4px 0 #7a1a0a}
+.btn{display:block;width:100%;min-height:48px;padding:13px;border:3px solid var(--ink);background:var(--btn);font-weight:700;font-size:16px}
+.btn.main{background:#ffc83c;color:#4a2200;font-weight:900}
+.btn.red{background:#e0402a;font-weight:900}
 .btn:disabled{opacity:.4}
 a.home{position:fixed;top:max(0px,env(safe-area-inset-top));left:6px;color:#bcd;font-size:14px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 8px}
 #mT{position:fixed;top:max(0px,env(safe-area-inset-top));right:8px;z-index:2}
-.pgj-mute{background:rgba(255,255,255,.13)!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
-#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 20%,#3a5068,#1d2733 70%)}
+.pgj-mute{background:var(--btn)!important;border:3px solid var(--ink)!important;box-shadow:none!important}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:#26364a}
 #title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#ffd98a}
 #title p{margin:0;color:#cde;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#dde8f0}
+.rule{background:var(--card);border:3px solid var(--ink);padding:10px 12px;text-align:left;font-size:14px;color:#dde8f0}
 .rule b{color:var(--gold)}
 #lvs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.lv{min-height:48px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 2px;font-weight:900;font-size:18px}
+.lv{min-height:48px;background:var(--btn);border:3px solid var(--ink);padding:8px 2px;font-weight:900;font-size:18px}
 .lv small{display:block;font-size:14px;font-weight:700;color:var(--gold);min-height:15px}
 .lv:disabled{opacity:.35}
 #game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px;max-width:560px;margin:0 auto;justify-content:center}
@@ -43,18 +43,19 @@ a.home{position:fixed;top:max(0px,env(safe-area-inset-top));left:6px;color:#bcd;
 #hud .b{color:var(--gold)}
 #quit{min-height:44px;padding:0 6px;font-size:14px;white-space:nowrap;color:#bcd;font-weight:700}
 #tip{font-size:14px;color:#cde;text-align:center;min-height:18px}
-#wrap{flex:1;position:relative;border-radius:16px;overflow:hidden;background:#87b8dc}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#wrap{flex:1;position:relative;overflow:hidden;background:#87b8dc;outline:3px solid var(--ink)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#cv2{pointer-events:none;image-rendering:auto}
 #bar{display:flex;gap:8px}
 #bar .btn{flex:1}
 #bar #fire{flex:2}
-#end{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-#end .card{background:#26323f;border-radius:20px;padding:18px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:9px}
+#end{position:fixed;inset:0;background:rgba(20,16,14,.7);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#end .card{background:var(--card);border:3px solid var(--ink);padding:18px;width:100%;max-width:340px;max-height:94dvh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:9px}
 #end h2{margin:0;font-size:26px}
 #stars{font-size:30px;color:var(--gold);letter-spacing:4px}
 #detail{font-size:14px;color:#cde}
 #score{font-size:30px;font-weight:900;color:var(--gold)}
-#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:rgba(0,0,0,.75);padding:8px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:#2a2320;border:3px solid var(--gold);padding:8px 16px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
 </head>
@@ -77,7 +78,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <div id="game" hidden>
   <div id="hud"><button id="quit">‹ 選單</button><span id="lname" style="overflow:hidden;text-overflow:ellipsis"></span><span>炸藥 <span class="b" id="bn"></span></span><span id="mG"></span></div>
   <div id="tip"></div>
-  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="wrap"><canvas id="cv"></canvas><canvas id="cv2"></canvas></div>
   <div id="bar"><button class="btn" id="clear">清除</button><button class="btn" id="skip" hidden>跳過 -20s</button><button class="btn red" id="fire">引爆 💥</button></div>
 </div>
 <div id="end" hidden>
@@ -94,8 +95,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 </div>
 <div id="toast"></div>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script src="core.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <link rel="stylesheet" href="../pg-pixel.css">
