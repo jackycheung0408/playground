@@ -7,7 +7,8 @@ const PJ = window.PGJuice;
 try { if (PJ && localStorage.getItem('pg.mute') == null && set.snd === false) PJ.setMuted(true) } catch (e) { }
 if (PJ) set.snd = !PJ.muted;
 let G = null, hold = false, paused = false, last = 0, banT = 0, flash = 0, shake = 0;
-const cv = $("#cv"), cx = cv.getContext("2d");
+const cv = $("#cv"), hx = cv.getContext("2d"), lo = document.createElement("canvas"), lx = lo.getContext("2d"); let cx = lx; const PS = 3; let post = [];
+const tx = (str, x, y, font, col, al) => { const a = cx.globalAlpha; post.push(() => { hx.globalAlpha = a; hx.font = font; hx.fillStyle = col; hx.textAlign = al || "center"; hx.textBaseline = "middle"; hx.fillText(str, x, y); hx.globalAlpha = 1 }) };
 
 /* ---------- 音效 ---------- */
 let AC = null; const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() };
@@ -91,16 +92,17 @@ $("#tVib").onclick = () => { set.vib = !set.vib; ls.set('cr.set', set); buzz(30)
 
 /* ---------- 畫面 ---------- */
 let W = 0, H = 0, DPR = 1;
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR }
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; lo.width = Math.ceil(W / PS); lo.height = Math.ceil(H / PS) }
 addEventListener('resize', resize);
 const CAR = ['#e84a3c', '#f2f2f2', '#2f6fd6', '#f4c430', '#3b3b3b', '#8fa3b5'], MOTO = ['#e8e8e8', '#d23b3b', '#2c8bd6', '#222', '#f08a24', '#6fbf5a'];
-function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h) }
+function rr(x, y, w, h) { cx.beginPath(); cx.rect(x, y, w, h) }
+const OUT = '#2a2320';
 function draw(t) {
   if (!G) return; const X = G.X, top = 70, bot = 40, avail = H - top - bot;
   const s = Math.min(Math.max(W / (2 * VIEW), W / 17), avail / (X.L + 7)), ox = W / 2, oy = top + (avail + (X.L + 7) * s) / 2 - 3.5 * s;
   const SX = x => ox + x * s, SY = y => oy - y * s;
-  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (shake > 0) { shake -= 1 / 60; cx.translate((Math.random() - .5) * 8 * shake / .3, (Math.random() - .5) * 8 * shake / .3) }
+  cx.setTransform(1 / PS, 0, 0, 1 / PS, 0, 0); cx.imageSmoothingEnabled = false; post = []; let shx = 0, shy = 0;
+  if (shake > 0) { shake -= 1 / 60; shx = Math.round((Math.random() - .5) * 8 * shake / .3); shy = Math.round((Math.random() - .5) * 8 * shake / .3) }
   // 人行道
   cx.fillStyle = '#c9b59a'; cx.fillRect(-10, -10, W + 20, H + 20);
   cx.fillStyle = '#bba585'; const tile = 1.2 * s;
@@ -123,8 +125,8 @@ function draw(t) {
   cx.fillRect(SX(-STOP) - 2, SY(nearTop), 4, nearTop * s);
   for (let y = .3; y < X.L - .2; y += 1) { if (X.island && y > X.island[0] - .2 && y < X.island[1]) continue; cx.fillRect(SX(-CW), SY(y + .5), 2 * CW * s, .5 * s) }
   // 車輛方向箭頭
-  cx.fillStyle = 'rgba(255,255,255,.18)'; cx.font = `900 ${Math.max(12, s * 1.6)}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  for (const l of X.lanes) cx.fillText(l.dir > 0 ? '→' : '←', SX(-8), SY(l.c));
+  cx.fillStyle = '#4a5057';
+  for (const l of X.lanes) { const ax = SX(-8), ay = SY(l.c), d = l.dir, u = Math.max(3, s * .35); cx.fillRect(ax - d * u * 2, ay - u * .4, u * 4, u * .8); cx.fillRect(ax + d * u * 1, ay - u * 1.2, u, u * 2.4); cx.fillRect(ax + d * u * 2, ay - u * .6, u, u * 1.2) }
   // 推車阿伯
   const U = G.uncle; if (U) drawUncle(SX(0), SY(U.y), s * 1.3, U.hold > 0 && (t * 6 | 0) % 2);
   // 行人
@@ -134,7 +136,7 @@ function draw(t) {
     const l = X.lanes[o.lane], x = o.u * o.dir, y = l.c + o.off;
     if (o.hold > 0) {
       const blink = (t * 6 | 0) % 2; cx.globalAlpha = blink ? .9 : .4;
-      if (Math.abs(x) > VIEW - 1) { const ex = o.dir > 0 ? 14 : W - 14; cx.fillStyle = '#ff3b3b'; cx.beginPath(); cx.arc(ex, SY(y), 12, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = '900 16px sans-serif'; cx.fillText('!', ex, SY(y) + 1) }
+      if (Math.abs(x) > VIEW - 1) { const ex = o.dir > 0 ? 14 : W - 14; cx.fillStyle = OUT; cx.fillRect(ex - 15, SY(y) - 15, 30, 30); cx.fillStyle = '#ff3b3b'; cx.fillRect(ex - 12, SY(y) - 12, 24, 24); tx('!', ex, SY(y) + 1, '900 16px "Cubic11",sans-serif', '#fff') }
       else drawVeh(o, SX(x), SY(y), s, t);
       cx.globalAlpha = 1; continue;
     }
@@ -142,29 +144,32 @@ function draw(t) {
   }
   // 號誌（對面人行道）
   drawSignal(SX(CW + .9), SY(X.L + 1.2), s, t);
-  if (flash > 0) { flash -= 1 / 60; cx.fillStyle = `rgba(255,40,40,${flash})`; cx.fillRect(0, 0, W, H) }
+  if (flash > 0) { flash -= 1 / 60; cx.fillStyle = `rgba(255,40,40,${Math.min(.5, flash)})`; cx.fillRect(0, 0, W, H) }
   // 危險提示：紅燈還在路上
-  if (G.light === 'R' && !safeAt(X, P.y)) { cx.fillStyle = (t * 4 | 0) % 2 ? '#ff4b4b' : '#fff'; cx.font = '900 22px "Noto Sans TC",sans-serif'; cx.fillText('紅燈了！快走！', W / 2, H - 70) }
+  if (G.light === 'R' && !safeAt(X, P.y)) { tx('紅燈了！快走！', W / 2 + 2, H - 68, '900 22px "Cubic11",sans-serif', OUT); tx('紅燈了！快走！', W / 2, H - 70, '900 22px "Cubic11",sans-serif', (t * 4 | 0) % 2 ? '#ff4b4b' : '#fff') }
+  hx.setTransform(1, 0, 0, 1, 0, 0); hx.imageSmoothingEnabled = false; hx.clearRect(0, 0, cv.width, cv.height);
+  hx.drawImage(lo, 0, 0, lo.width, lo.height, shx * DPR, shy * DPR, lo.width * PS * DPR, lo.height * PS * DPR);
+  hx.setTransform(DPR, 0, 0, DPR, shx, shy); for (const f of post) f(); hx.setTransform(1, 0, 0, 1, 0, 0);
 }
 function drawVeh(o, x, y, s, t) {
   cx.save(); cx.translate(x, y); if (o.dir < 0) cx.scale(-1, 1);
   const L = o.len * s, w = o.w * s;
-  cx.fillStyle = 'rgba(0,0,0,.25)'; rr(-L / 2 + 3, -w / 2 + 4, L, w, w * .3); cx.fill();
+  cx.fillStyle = OUT; rr(-L / 2 - 2, -w / 2 - 2, L + 4, w + 4); cx.fill();
   if (o.kind === 'car' || o.kind === 'turn' || o.kind === 'bus') {
     const col = o.kind === 'bus' ? '#2f9a5a' : o.kind === 'turn' ? '#f2f2f2' : CAR[o.col];
-    cx.fillStyle = col; rr(-L / 2, -w / 2, L, w, w * .28); cx.fill();
-    cx.fillStyle = '#26323d'; rr(L / 2 - L * (o.kind === 'bus' ? .1 : .32), -w * .38, L * .12, w * .76, 3); cx.fill(); rr(-L / 2 + L * .1, -w * .36, L * .1, w * .72, 3); cx.fill();
+    cx.fillStyle = col; rr(-L / 2, -w / 2, L, w); cx.fill();
+    cx.fillStyle = '#26323d'; rr(L / 2 - L * (o.kind === 'bus' ? .1 : .32), -w * .38, L * .12, w * .76); cx.fill(); rr(-L / 2 + L * .1, -w * .36, L * .1, w * .72); cx.fill();
     if (o.kind === 'bus') { cx.fillStyle = '#fff'; cx.fillRect(-L * .4, -w * .1, L * .7, w * .2) }
-    if (o.kind === 'turn' && (t * 4 | 0) % 2) { cx.fillStyle = '#ffae00'; cx.beginPath(); cx.arc(L / 2 - 3, -w / 2 + 3, s * .35, 0, 7); cx.arc(-L / 2 + 3, -w / 2 + 3, s * .35, 0, 7); cx.fill() }
-    if (o.kind === 'turn') { cx.fillStyle = '#ffae00'; cx.font = `900 ${s * .9}px sans-serif`; cx.textAlign = 'center'; cx.fillText('⤴', 0, 0) }
+    if (o.kind === 'turn' && (t * 4 | 0) % 2) { cx.fillStyle = '#ffae00'; cx.fillRect(L / 2 - s * .5, -w / 2, s * .5, s * .5); cx.fillRect(-L / 2, -w / 2, s * .5, s * .5) }
+    if (o.kind === 'turn') { cx.fillStyle = '#ffae00'; cx.fillRect(-s * .5, -s * .1, s, s * .2); cx.fillRect(s * .3, -s * .5, s * .2, s * .6) }
     cx.fillStyle = '#fff6b0'; cx.fillRect(L / 2 - 3, -w / 2 + 2, 3, w * .2); cx.fillRect(L / 2 - 3, w / 2 - 2 - w * .2, 3, w * .2);
   } else {
     const col = o.kind === 'deliv' ? '#2a2a2a' : o.kind === 'yellow' ? '#ffd21f' : MOTO[o.col];
-    cx.fillStyle = '#222'; rr(-L / 2, -w * .18, L, w * .36, 4); cx.fill();
-    cx.fillStyle = col; rr(-L * .3, -w * .45, L * .6, w * .9, 6); cx.fill();
+    cx.fillStyle = OUT; rr(-L / 2 - 2, -w * .18 - 2, L + 4, w * .36 + 4); cx.fill(); cx.fillStyle = '#222'; rr(-L / 2, -w * .18, L, w * .36); cx.fill();
+    cx.fillStyle = OUT; rr(-L * .3 - 2, -w * .45 - 2, L * .6 + 4, w * .9 + 4); cx.fill(); cx.fillStyle = col; rr(-L * .3, -w * .45, L * .6, w * .9); cx.fill();
     if (o.kind === 'deliv') { cx.fillStyle = ['#ff7a1a', '#1fbf8f', '#e8395a'][o.col % 3]; cx.fillRect(-L / 2 - s * .1, -w * .6, s * .9, w * 1.2) }
-    cx.fillStyle = o.kind === 'yellow' ? '#e33' : '#f7f7f7'; cx.beginPath(); cx.arc(L * .05, 0, w * .42, 0, 7); cx.fill();
-    if (o.kind === 'yellow') { cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 2; for (let i = 1; i < 4; i++) { cx.beginPath(); cx.moveTo(-L / 2 - i * 6, -w * .3 + i * 3); cx.lineTo(-L / 2 - i * 6 - 10, -w * .3 + i * 3); cx.stroke() } }
+    cx.fillStyle = OUT; cx.fillRect(L * .05 - w * .46, -w * .46, w * .92, w * .92); cx.fillStyle = o.kind === 'yellow' ? '#e33' : '#f7f7f7'; cx.fillRect(L * .05 - w * .36, -w * .36, w * .72, w * .72);
+    if (o.kind === 'yellow') { cx.fillStyle = '#fff'; for (let i = 1; i < 4; i++) cx.fillRect(-L / 2 - i * 8 - 8, -w * .3 + i * 3 - 1, 8, 3) }
   }
   cx.restore();
 }
@@ -173,46 +178,47 @@ let _av = null, _avAt = 0;
 function myAv() { const n = Date.now(); if (n - _avAt > 5000) { _avAt = n; try { const m = JSON.parse(localStorage.getItem('pg.me') || 'null'); _av = m && m.avatar && window.PG && PG.av ? PG.av(m.avatar) : null } catch (e) { _av = null } } return _av }
 function drawPed(x, y, s, t, stun) {
   const sw = Math.sin(t * 10) * s * .25, r = s * .32;
-  cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(x + 3, y + 4, s * .5, s * .32, 0, 0, 7); cx.fill();
+  cx.fillStyle = OUT; cx.fillRect(x - s * .5 - 2, y - s * .3 - 2, s + 4, s * .6 + 4);
   cx.fillStyle = '#2a3b8f'; cx.fillRect(x - s * .28, y + sw - s * .05, s * .18, s * .35); cx.fillRect(x + s * .1, y - sw - s * .05, s * .18, s * .35);
-  cx.fillStyle = '#ffd23a'; cx.beginPath(); cx.ellipse(x, y, s * .48, s * .3, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#ffd23a'; cx.fillRect(x - s * .48, y - s * .3, s * .96, s * .6);
   cx.fillStyle = '#e8463a'; cx.fillRect(x - s * .2, y - s * .05, s * .4, s * .22);
   const me = myAv();
-  if (me) { cx.font = `${r * 2.3}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(me, x, y - s * .05) }
-  else { cx.fillStyle = '#2b1d14'; cx.beginPath(); cx.arc(x, y - s * .05, r, 0, 7); cx.fill() }
-  if (stun) { cx.font = `${s * .8}px sans-serif`; cx.textAlign = 'center'; cx.fillText('💫', x, y - s * .9) }
+  cx.fillStyle = OUT; cx.fillRect(x - r - 2, y - s * .05 - r - 2, r * 2 + 4, r * 2 + 4);
+  if (me) { cx.fillStyle = '#ffd9b0'; cx.fillRect(x - r, y - s * .05 - r, r * 2, r * 2); tx(me, x, y - s * .05, `${r * 2}px sans-serif`, '#000') }
+  else { cx.fillStyle = '#2b1d14'; cx.fillRect(x - r, y - s * .05 - r, r * 2, r * 2) }
+  if (stun) { cx.fillStyle = '#ffd34a'; const q = s * .22, sy = y - s * .9; cx.fillRect(x - q * 2, sy, q, q); cx.fillRect(x + q, sy - q, q, q); cx.fillRect(x - q * .5, sy - q * 1.6, q, q) }
 }
 function drawUncle(x, y, s, warn) {
-  cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(x - s * .8 + 3, y - s * 1.6 + 4, s * 1.6, s * 1.4);
+  cx.fillStyle = OUT; cx.fillRect(x - s * .8 - 2, y - s * 1.7 - 2, s * 1.6 + 4, s * 1.4 + 4);
   cx.fillStyle = '#8a5a2b'; cx.fillRect(x - s * .8, y - s * 1.7, s * 1.6, s * 1.4);
   cx.fillStyle = '#c9a26b'; cx.fillRect(x - s * .65, y - s * 1.55, s * .6, s * .5); cx.fillRect(x + s * .05, y - s * 1.5, s * .6, s * .55); cx.fillRect(x - s * .4, y - s * .95, s * .7, s * .45);
-  cx.fillStyle = '#556b2f'; cx.beginPath(); cx.ellipse(x, y + s * .25, s * .45, s * .28, 0, 0, 7); cx.fill();
-  cx.fillStyle = '#e9e2d0'; cx.beginPath(); cx.arc(x, y + s * .25, s * .26, 0, 7); cx.fill();
-  if (warn) { cx.fillStyle = '#ff3b3b'; cx.font = `900 ${s}px sans-serif`; cx.textAlign = 'center'; cx.fillText('!', x + s, y - s) }
+  cx.fillStyle = OUT; cx.fillRect(x - s * .45 - 2, y - 2, s * .9 + 4, s * .5 + 4); cx.fillStyle = '#556b2f'; cx.fillRect(x - s * .45, y, s * .9, s * .5);
+  cx.fillStyle = '#e9e2d0'; cx.fillRect(x - s * .26, y + s * .0, s * .52, s * .5);
+  if (warn) { cx.fillStyle = '#ff3b3b'; cx.fillRect(x + s * .9, y - s * 1.6, s * .3, s * .7); cx.fillRect(x + s * .9, y - s * .7, s * .3, s * .3) }
 }
 function drawSignal(x, y, s, t) {
   const g = G.light === 'G', w = Math.max(54, s * 3.2), h = w * 1.25, fl = g && G.lt < 5 && (t * 3 | 0) % 2;
   cx.fillStyle = '#555'; cx.fillRect(x - 3, y, 6, s * 1.2);
-  cx.fillStyle = '#111'; rr(x - w / 2, y - h, w, h, 8); cx.fill();
+  cx.fillStyle = OUT; rr(x - w / 2 - 3, y - h - 3, w + 6, h + 6); cx.fill(); cx.fillStyle = '#111'; rr(x - w / 2, y - h, w, h); cx.fill();
   const cy = y - h * .62, sz = h * .4;
-  if (g && !fl) { // 走路小綠人
-    const k = Math.sin(t * (G.lt < 5 ? 18 : 9)); cx.strokeStyle = '#3ee07a'; cx.fillStyle = '#3ee07a'; cx.lineWidth = sz * .14; cx.lineCap = 'round';
-    cx.beginPath(); cx.arc(x, cy - sz * .42, sz * .12, 0, 7); cx.fill();
-    cx.beginPath(); cx.moveTo(x, cy - sz * .26); cx.lineTo(x, cy + sz * .08); cx.moveTo(x, cy + sz * .08); cx.lineTo(x + k * sz * .22, cy + sz * .45); cx.moveTo(x, cy + sz * .08); cx.lineTo(x - k * sz * .22, cy + sz * .45);
-    cx.moveTo(x, cy - sz * .18); cx.lineTo(x - k * sz * .2, cy + sz * .05); cx.moveTo(x, cy - sz * .18); cx.lineTo(x + k * sz * .2, cy + sz * .05); cx.stroke();
+  const u = sz * .13, col = g ? '#3ee07a' : '#ff4b4b'; cx.fillStyle = col;
+  const px = (a, b, c, d) => cx.fillRect(x + a * u, cy + b * u, c * u, d * u);
+  if (g && !fl) { // 走路小綠人（方塊）
+    const k = Math.sin(t * (G.lt < 5 ? 18 : 9)) > 0 ? 1 : -1;
+    px(-1, -4.2, 2, 2); px(-1.2, -2, 2.4, 3); px(k > 0 ? -2.4 : -1.2, -1.6, 1.2, 1.4); px(k > 0 ? 1.2 : 0, -1.6, 1.2, 1.4);
+    px(k > 0 ? -2 : -.2, 1, 1.4, 3); px(k > 0 ? .6 : -1.2, 1, 1.4, 3);
   } else if (!g) { // 站著的小紅人
-    cx.fillStyle = '#ff4b4b'; cx.beginPath(); cx.arc(x, cy - sz * .42, sz * .12, 0, 7); cx.fill(); cx.fillRect(x - sz * .12, cy - sz * .28, sz * .24, sz * .42); cx.fillRect(x - sz * .1, cy + sz * .12, sz * .08, sz * .34); cx.fillRect(x + sz * .02, cy + sz * .12, sz * .08, sz * .34);
+    px(-1, -4.2, 2, 2); px(-1.2, -2, 2.4, 3.2); px(-2.4, -1.8, 1.2, 2.4); px(1.2, -1.8, 1.2, 2.4); px(-1.2, 1.2, 1, 3); px(.2, 1.2, 1, 3);
   }
-  cx.fillStyle = g ? '#3ee07a' : '#ff4b4b'; cx.font = `900 ${h * .26}px ui-monospace,monospace`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText(String(Math.max(0, Math.ceil(G.lt))).padStart(2, '0'), x, y - h * .16);
+  tx(String(Math.max(0, Math.ceil(G.lt))).padStart(2, '0'), x, y - h * .16, `900 ${h * .26}px "Cubic11",ui-monospace,monospace`, g ? '#3ee07a' : '#ff4b4b');
   if (g && G.lt < 5 && !(PJ && PJ.muted) && AC && t - chirpT > .25) { chirpT = t; tone(2200, .03, 'square', .02) }
   else if (g && !(PJ && PJ.muted) && AC && t - chirpT > .6) { chirpT = t; tone(1800, .04, 'square', .015) }
 }
 
 /* ---------- 排行榜：之後接全站共用的 pg-board.js（pg_scores），這裡只留呼叫位置 ---------- */
-if (window.PGBoard && PGBoard.pics) PGBoard.pics.crossing = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#1d2a24'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 52px sans-serif'; x.fillText('🚦 紅綠燈過馬路', 360, 100);
+if (window.PGBoard && PGBoard.pics) PGBoard.pics.crossing = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#1d2a24'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 52px "Cubic11",sans-serif'; x.fillText('紅綠燈過馬路', 360, 100);
   x.fillStyle = '#3ee07a'; x.font = '900 170px sans-serif'; x.fillText(G ? score(G) : 0, 360, 360); x.fillStyle = '#fff'; x.font = '700 48px sans-serif'; x.fillText('公尺', 360, 430);
-  x.font = '60px sans-serif'; x.fillText(G ? '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(Math.max(0, HEARTS - G.hearts)) : '', 360, 540); x.font = '700 38px sans-serif'; x.fillText(G ? `過了 ${G.crossed} 個路口` : '', 360, 630); return c };
+  if (G) for (let i = 0; i < HEARTS; i++) { x.fillStyle = '#2a2320'; x.fillRect(360 + (i - HEARTS / 2) * 84 + 8, 500, 68, 68); x.fillStyle = i < G.hearts ? '#e2453c' : '#d6dbe0'; x.fillRect(360 + (i - HEARTS / 2) * 84 + 14, 506, 56, 56) } x.font = '700 38px sans-serif'; x.fillText(G ? `過了 ${G.crossed} 個路口` : '', 360, 630); return c };
 // 結算時呼叫 submitScore(row)；pg-board.js 上線後在 index.html 載入它，提供 window.pgBoard.submit(game, row) 與 window.pgBoard.open(game)
 const hasBoard = () => !!window.PGBoard;
 // 無盡模式上主榜 crossing；今日挑戰上小榜 crossing_d
