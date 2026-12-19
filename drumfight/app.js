@@ -94,6 +94,7 @@
   function gen() { while (!b.over && b.cursor < now() + 2.4) { const m = b.gen(); m.idx = b.measures.length; playMeasure(m, t0 + m.start) } }
   const pending = t => { let best = null, bd = 9; for (const n of b.notes) if (!n.done && !n.claimed) { const d = Math.abs(n.t - t); if (d < bd) { bd = d; best = n } } return bd <= DF.GOOD ? best : null };
   const pop = (txt, c, x, y, s = 22) => fx.push({ txt, c, x, y, s, at: performance.now() });
+  const SP = { '👻': 'imp', '🏮': 'lantern', '🧹': 'broom', '🌀': 'mat', '🦁': 'lion', '👺': 'gong', '🐲': 'boss' }, PX = (g2, k, x, y, u, a) => DFPX.draw(g2, k, x, y, u, a), snap = (v, n = 4) => Math.round(v / n) * n;
   const ly0 = () => H * .56, laneY = () => H * .56, hitX = () => W * .2, pxs = () => W * .52;
   function applyHit(n, grade, extra) {
     const d = b.hit(n, grade, extra), ex = hitX(), ey = laneY();
@@ -159,59 +160,59 @@
 
   function draw(t) {
     const pn = performance.now(); g.clearRect(0, 0, W, H);
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3d0f0a'); bg.addColorStop(.6, '#5a1a0e'); bg.addColorStop(1, '#2a0d0a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3d1410'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f0f0b'; for (let y = 0; y < H; y += 32) g.fillRect(0, y, W, 4);
     // 拍子閃
     const m = b.measures.find(mm => t >= mm.start && t < mm.start + mm.dur), beat = m ? (t - m.start) / (60 / m.bpm) : 0, pulse = m ? Math.max(0, 1 - (beat % 1) * 3) : 0;
     const cf = b.foes[Math.min(b.i, b.foes.length - 1)], late = cf.boss && cf.hp < cf.max / 2;
-    if (late) { g.fillStyle = `rgba(255,30,30,${.08 + pulse * .1})`; g.fillRect(0, 0, W, H) }
+    if (late) { g.fillStyle = pulse > .5 ? 'rgba(226,69,60,.18)' : 'rgba(226,69,60,.08)'; g.fillRect(0, 0, W, H) }
     // 廟簷剪影＋燈籠隨拍搖
-    g.fillStyle = '#1e0806'; g.beginPath(); g.moveTo(0, 30); g.quadraticCurveTo(W / 2, 58, W, 30); g.lineTo(W, 0); g.lineTo(0, 0); g.fill();
-    g.fillStyle = '#8a2a12'; g.fillRect(0, H * .44, W, 3);
-    g.strokeStyle = 'rgba(255,207,63,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 46); g.quadraticCurveTo(W / 2, 70, W, 46); g.stroke();
-    for (let i = 0; i < 7; i++) { const x = (i + .5) * W / 7, base = 40 + 14 * (1 - Math.pow((x - W / 2) / (W / 2), 2)), sw = Math.sin(beat * Math.PI + i) * 4 * (.4 + pulse), y = base + 16;
-      g.save(); g.translate(x, base); g.rotate(sw * .03); g.fillStyle = '#ff3a1a'; g.shadowColor = '#ff8a2a'; g.shadowBlur = 8 + pulse * 14; g.beginPath(); g.ellipse(0, 16, 10, 13, 0, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = '#ffcf3f'; g.fillRect(-4, 2, 8, 3); g.fillRect(-4, 28, 8, 3); g.restore() }
+    g.fillStyle = '#2a2320'; g.fillRect(0, 0, W, 44); g.fillStyle = '#9b2a24'; g.fillRect(0, 44, W, 6); g.fillStyle = '#2a2320'; g.fillRect(0, 50, W, 3);
+    g.fillStyle = '#8a2a12'; g.fillRect(0, snap(H * .44), W, 4);
+    for (let i = 0; i < 6; i++) { const x = snap((i + .5) * W / 6), y = 60 + (Math.round(beat * 2 + i) % 2 ? 4 : 0); g.fillStyle = '#2a2320'; g.fillRect(x - 2, 53, 4, y - 53); PX(g, 'lantern', x, y + 22, 2) }
     // 妖怪
     const f = cf, fy = H * .28, sh = pn - shakeT < 150 ? (Math.random() - .5) * 14 : 0, kb = Math.max(0, 1 - (pn - kbT) / 180), fl = Math.max(0, 1 - (pn - flashT) / 120);
     if (lagFoe !== b.i) { lagFoe = b.i; hpLag = 1 } hpLag += (Math.max(0, f.hp) / f.max - hpLag) * .06;
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W / 2, fy + 66, 60 * (1 - kb * .2), 10, 0, 0, 7); g.fill();
+    { const sw = snap(120 * (1 - kb * .2)); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(Math.round(W / 2 - sw / 2), fy + 62, sw, 8) }
     const soon = b.notes.find(n => !n.done && n.type === 'S' && n.t - t < .55 && n.t - t > -.1);
-    g.font = `${Math.min(W * .3, 130) * (1 + pulse * .06) * (soon ? 1.12 : 1)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (soon) { g.shadowColor = '#ff2a2a'; g.shadowBlur = 30 } else if (fl) { g.shadowColor = '#fff'; g.shadowBlur = 40 * fl } else if (late) { g.shadowColor = '#ff2a2a'; g.shadowBlur = 16 }
-    g.globalAlpha = b.i >= b.foes.length ? .3 : 1; g.fillText(f.e, W / 2 + sh + kb * 16, fy - kb * 8 + Math.sin(pn / 400) * 3); g.shadowBlur = 0; g.globalAlpha = 1;
-    if (soon) { g.fillStyle = '#ff5a5a'; g.font = '900 30px "Noto Sans TC"'; g.fillText('要出招了！', W / 2, fy + 82) }
-    g.font = '900 18px "Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(`${f.n}${b.foes.length > 1 ? `（${Math.min(b.i + 1, b.foes.length)}/${b.foes.length}）` : ''}`, W / 2, fy - 92);
-    bar(W * .2, fy - 74, W * .6, 10, hpLag, '#fff3b0'); g.fillStyle = '#ff5a3a'; g.fillRect(W * .2, fy - 74, W * .6 * Math.max(0, f.hp) / f.max, 10);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const fu = Math.max(4, Math.floor(Math.min(W * .3, 130) / 12 * (soon ? 1.12 : 1))), fxp = W / 2 + sh + kb * 16, fyp = fy - kb * 8 + (Math.round(pn / 400) % 2 ? 3 : 0);
+    if (soon) { g.fillStyle = '#e2453c'; g.fillRect(Math.round(fxp - fu * 7), Math.round(fyp - fu * 7), fu * 14, fu * 14) } else if (fl > .3) { g.fillStyle = '#fff'; g.fillRect(Math.round(fxp - fu * 7), Math.round(fyp - fu * 7), fu * 14, fu * 14) }
+    PX(g, SP[f.e] || 'imp', fxp, fyp, fu, b.i >= b.foes.length ? .3 : 1);
+    if (soon) { g.fillStyle = '#ff5a5a'; g.font = '30px Cubic11,"Noto Sans TC"'; g.fillText('要出招了！', W / 2, fy + 82) }
+    g.font = '18px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(`${f.n}${b.foes.length > 1 ? `（${Math.min(b.i + 1, b.foes.length)}/${b.foes.length}）` : ''}`, W / 2, fy - 92);
+    bar(W * .2, fy - 74, W * .6, 12, hpLag, '#fff3b0'); g.fillStyle = '#e2453c'; g.fillRect(Math.round(W * .2 + 3), fy - 74 + 3, Math.round((W * .6 - 6) * Math.max(0, f.hp) / f.max), 6);
     // 譜道
     const ly = laneY(), hx = hitX(), v = pxs();
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, ly - 34, W, 68);
-    for (const mm of b.measures) for (let k = 0; k < 4; k++) { const x = hx + (mm.start + k * 60 / mm.bpm - t) * v; if (x > -10 && x < W + 10) { g.fillStyle = k ? 'rgba(255,255,255,.08)' : 'rgba(255,207,63,.25)'; g.fillRect(x - 1, ly - 34, 2, 68) } }
-    g.strokeStyle = '#fff'; g.lineWidth = 3 + pulse * 3; g.beginPath(); g.arc(hx, ly, 27, 0, 7); g.stroke();
-    const rg = (pn - ringT) / 300; if (rg < 1) { g.strokeStyle = `rgba(255,230,120,${1 - rg})`; g.lineWidth = 4; g.beginPath(); g.arc(hx, ly, 27 + rg * 30, 0, 7); g.stroke() }
+    g.fillStyle = '#2a2320'; g.fillRect(0, ly - 38, W, 76); g.fillStyle = '#4a2a1c'; g.fillRect(0, ly - 34, W, 68);
+    for (const mm of b.measures) for (let k = 0; k < 4; k++) { const x = Math.round(hx + (mm.start + k * 60 / mm.bpm - t) * v); if (x > -10 && x < W + 10) { g.fillStyle = k ? 'rgba(255,255,255,.14)' : '#ffd34a'; g.fillRect(x - 2, ly - 34, k ? 2 : 4, 68) } }
+    // 判定框：方塊，完美時撐大
+    { const hr = 30 + (pulse > .5 ? 3 : 0); g.fillStyle = '#fff'; g.fillRect(hx - hr - 3, ly - hr - 3, hr * 2 + 6, hr * 2 + 6); g.fillStyle = '#4a2a1c'; g.fillRect(hx - hr + 3, ly - hr + 3, hr * 2 - 6, hr * 2 - 6); g.fillStyle = '#ffd34a'; g.fillRect(hx - 2, ly - hr - 8, 4, 8); g.fillRect(hx - 2, ly + hr, 4, 8);
+      const rg = (pn - ringT) / 300; if (rg < 1) { const q = snap(rg * 30, 6); g.strokeStyle = '#ffd34a'; g.lineWidth = 4; g.strokeRect(hx - hr - 3 - q, ly - hr - 3 - q, hr * 2 + 6 + q * 2, hr * 2 + 6 + q * 2) } }
     for (let i = b.notes.length - 1; i >= 0; i--) {
       const n = b.notes[i]; if (n.void) continue; if (n.done && !(n.type === 'H')) continue; if (n.done && n.type === 'H' && !n.holding) continue;
-      const x = hx + (n.t - t) * v; if (x > W + 40) continue;
-      if (n.type === 'H') { const x2 = hx + (n.end - t) * v; if (x2 < -30) continue; g.fillStyle = n.holding ? 'rgba(255,207,63,.9)' : 'rgba(255,207,63,.45)'; g.fillRect(Math.max(n.holding ? hx : x, 0), ly - 10, x2 - Math.max(n.holding ? hx : x, 0), 20); g.beginPath(); g.arc(x2, ly, 12, 0, 7); g.fill() }
+      const x = Math.round(hx + (n.t - t) * v); if (x > W + 40) continue;
+      if (n.type === 'H') { const x2 = Math.round(hx + (n.end - t) * v); if (x2 < -30) continue; const xs = Math.max(n.holding ? hx : x, 0); g.fillStyle = '#2a2320'; g.fillRect(xs, ly - 14, x2 - xs + 3, 28); g.fillStyle = n.holding ? '#ffd34a' : '#b8913a'; g.fillRect(xs, ly - 11, x2 - xs, 22); g.fillStyle = '#2a2320'; g.fillRect(x2 - 12, ly - 16, 28, 32); g.fillStyle = '#ffd34a'; g.fillRect(x2 - 9, ly - 13, 22, 26) }
       if (x < -30) continue;
-      const c = n.type === 'T' ? '#e8402a' : n.type === 'S' ? '#2a8ae8' : '#e8a81a', lab = n.type === 'T' ? '打' : n.type === 'S' ? '閃' : '蓄';
-      if (!(n.type === 'H' && n.holding)) { g.fillStyle = c; g.beginPath(); g.arc(x, ly, 24, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '900 20px "Noto Sans TC"'; g.fillText(lab, x, ly + 1) }
+      const c = n.type === 'T' ? '#e2453c' : n.type === 'S' ? '#4aa3d8' : '#ff9f1c', lab = n.type === 'T' ? '打' : n.type === 'S' ? '閃' : '蓄';
+      if (!(n.type === 'H' && n.holding)) { g.fillStyle = '#2a2320'; g.fillRect(x - 28, ly - 28, 56, 56); g.fillStyle = c; g.fillRect(x - 25, ly - 25, 50, 50); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x - 25, ly - 25, 50, 6); g.fillStyle = '#fff'; g.font = '22px Cubic11,"Noto Sans TC"'; g.fillText(lab, x, ly + 2) }
     }
     // 玩家
     const py = H * .78, hurt = pn - hurtT < 300;
-    g.font = '64px system-ui'; g.globalAlpha = hurt ? .5 : 1; g.fillText('🥁', W * .25 + (hurt ? (Math.random() - .5) * 10 : 0), py); g.globalAlpha = 1;
-    g.textAlign = 'left'; g.font = '700 15px "Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(`❤️ ${run.hp}/${run.maxHp}`, W * .42, py - 14);
-    bar(W * .42, py + 2, W * .48, 10, run.hp / run.maxHp, '#4fd16a');
-    if (b.shield) { g.fillText('🐢×' + b.shield, W * .42, py + 30) }
+    PX(g, 'drum', W * .25 + (hurt ? Math.round((Math.random() - .5) * 3) * 4 : 0), py, 7, hurt ? .5 : 1);
+    g.textAlign = 'left'; g.font = '15px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; PX(g, 'heart', W * .42 + 8, py - 18, 2); g.fillStyle = '#ffe9b0'; g.fillText(`${run.hp}/${run.maxHp}`, W * .42 + 24, py - 16);
+    bar(W * .42, py + 2, W * .48, 12, run.hp / run.maxHp, '#4cc36b');
+    if (b.shield) { PX(g, 'turtle', W * .42 + 10, py + 32, 2); g.fillStyle = '#ffe9b0'; g.fillText('×' + b.shield, W * .42 + 28, py + 32) }
     g.textAlign = 'center';
-    if (b.combo >= 3) { g.font = `900 ${26 + Math.min(20, b.combo / 2)}px "Noto Sans TC"`; g.fillStyle = '#ffcf3f'; g.fillText(`${b.combo} 連擊 ×${DF.comboMul(run, b.combo).toFixed(2)}`, W / 2, ly + 66) }
-    g.font = '13px "Noto Sans TC"'; g.fillStyle = 'rgba(255,233,176,.6)'; g.fillText('點＝打　滑＝閃　按住＝蓄力', W / 2, H - 24 - (parseInt(getComputedStyle(document.body).paddingBottom) || 0));
-    if (m && m.rest && !b.over) { g.font = '900 34px "Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(b.measures.length <= 1 ? '鑼響開打！' : '下一隻！', W / 2, H * .45) }
-    if (b.over) { g.font = '900 40px "Noto Sans TC"'; g.fillStyle = run.dead ? '#ff5a5a' : '#ffcf3f'; g.fillText(run.dead ? '倒下了…' : '勝利！', W / 2, H * .45) }
+    if (b.combo >= 3) { g.font = `${26 + Math.min(20, b.combo / 2)}px Cubic11,"Noto Sans TC"`; g.fillStyle = '#ffcf3f'; g.fillText(`${b.combo} 連擊 ×${DF.comboMul(run, b.combo).toFixed(2)}`, W / 2, ly + 66) }
+    g.font = '13px Cubic11,"Noto Sans TC"'; g.fillStyle = 'rgba(255,233,176,.6)'; g.fillText('點＝打　滑＝閃　按住＝蓄力', W / 2, H - 24 - (parseInt(getComputedStyle(document.body).paddingBottom) || 0));
+    if (m && m.rest && !b.over) { g.font = '34px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(b.measures.length <= 1 ? '鑼響開打！' : '下一隻！', W / 2, H * .45) }
+    if (b.over) { g.font = '40px Cubic11,"Noto Sans TC"'; g.fillStyle = run.dead ? '#ff5a5a' : '#ffcf3f'; g.fillText(run.dead ? '倒下了…' : '勝利！', W / 2, H * .45) }
     parts = parts.filter(p => pn - p.at < 600);
-    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .25; g.globalAlpha = 1 - (pn - p.at) / 600; g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4) } g.globalAlpha = 1;
+    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .25; g.globalAlpha = 1 - (pn - p.at) / 600; g.fillStyle = p.c; g.fillRect(snap(p.x), snap(p.y), 4, 4) } g.globalAlpha = 1;
     fx = fx.filter(p => pn - p.at < 800);
-    for (const p of fx) { const a = (pn - p.at) / 800; g.globalAlpha = 1 - a; g.fillStyle = p.c; g.font = `900 ${p.s}px "Noto Sans TC"`; g.fillText(p.txt, p.x, p.y - a * 40) } g.globalAlpha = 1;
+    for (const p of fx) { const a = (pn - p.at) / 800; g.globalAlpha = 1 - a; g.fillStyle = p.c; g.font = `${p.s}px Cubic11,"Noto Sans TC"`; g.fillText(p.txt, p.x, p.y - a * 40) } g.globalAlpha = 1;
   }
-  function bar(x, y, w, h, k, c) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y, w, h); g.fillStyle = c; g.fillRect(x, y, w * Math.max(0, Math.min(1, k)), h) }
+  function bar(x, y, w, h, k, c) { x = Math.round(x); y = Math.round(y); g.fillStyle = '#2a2320'; g.fillRect(x, y, w, h); g.fillStyle = c; g.fillRect(x + 3, y + 3, Math.round((w - 6) * Math.max(0, Math.min(1, k))), h - 6) }
 
   function finish() {
     playing = false; const s = DF.score(run);
@@ -228,16 +229,17 @@
   }
   function card(s) { // 遶境戰報
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const x = c.getContext('2d');
-    const gr = x.createRadialGradient(540, 300, 50, 540, 540, 800); gr.addColorStop(0, '#7a2414'); gr.addColorStop(1, '#2a0d0a'); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1080);
-    x.fillStyle = '#1e0806'; x.beginPath(); x.moveTo(0, 90); x.quadraticCurveTo(540, 170, 1080, 90); x.lineTo(1080, 0); x.lineTo(0, 0); x.fill();
-    for (let i = 0; i < 9; i++) { const px = (i + .5) * 120, py = 140 + 60 * (1 - Math.pow((px - 540) / 540, 2)); x.fillStyle = '#ff3a1a'; x.shadowColor = '#ff8a2a'; x.shadowBlur = 24; x.beginPath(); x.ellipse(px, py, 26, 34, 0, 0, 7); x.fill() } x.shadowBlur = 0;
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe9b0'; x.font = '900 92px "Noto Sans TC",sans-serif'; x.fillText('鑼鼓打妖', 540, 330);
-    x.font = '700 40px "Noto Sans TC",sans-serif'; x.fillStyle = '#f2c9a8'; x.fillText((mode === 'daily' ? '今日廟會 ' + today : '自由遶境・' + DF.SPEEDS[run.spd].n) + '　' + (run.won ? '收服鼓魔！' : '走到第 ' + Math.min(DF.FLOORS, run.floor + 1) + ' 層'), 540, 410);
-    const tr = run.trail.length ? run.trail : ['…']; const sz = Math.min(110, 900 / tr.length); x.font = sz + 'px system-ui'; tr.forEach((e, i) => x.fillText(e, 540 + (i - (tr.length - 1) / 2) * sz * 1.05, 540));
-    x.font = '700 34px "Noto Sans TC",sans-serif'; x.fillStyle = '#ffcf3f'; x.fillText('收服 ' + run.kills + ' 隻妖・最高 ' + run.bestCombo + ' 連・完美 ' + run.perfect, 540, 660);
-    const ch = Object.keys(run.charms).map(k => DF.CHARMS[k].n).join('　'); if (ch) { x.fillStyle = '#f2c9a8'; x.font = '30px "Noto Sans TC",sans-serif'; x.fillText('🧧 ' + ch, 540, 720) }
-    x.fillStyle = '#ffcf3f'; x.shadowColor = '#ff8a00'; x.shadowBlur = 30; x.font = '900 150px "Noto Sans TC",sans-serif'; x.fillText(s.toLocaleString(), 540, 860); x.shadowBlur = 0;
-    x.fillStyle = '#f2c9a8'; x.font = '700 36px "Noto Sans TC",sans-serif'; x.fillText('分', 540, 960);
+    x.fillStyle = '#3d1410'; x.fillRect(0, 0, 1080, 1080); x.fillStyle = '#2f0f0b'; for (let y = 0; y < 1080; y += 48) x.fillRect(0, y, 1080, 6);
+    x.fillStyle = '#2a2320'; x.fillRect(0, 0, 1080, 90); x.fillStyle = '#9b2a24'; x.fillRect(0, 90, 1080, 12); x.fillStyle = '#2a2320'; x.fillRect(0, 102, 1080, 6);
+    for (let i = 0; i < 6; i++) { const px = (i + .5) * 180; x.fillStyle = '#2a2320'; x.fillRect(px - 3, 108, 6, 30); DFPX.draw(x, 'lantern', px, 190, 6) }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#2a2320'; x.font = '92px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('鑼鼓打妖', 545, 345); x.fillStyle = '#ffe9b0'; x.fillText('鑼鼓打妖', 540, 340);
+    x.font = '40px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#f2c9a8'; x.fillText((mode === 'daily' ? '今日廟會 ' + today : '自由遶境・' + DF.SPEEDS[run.spd].n) + '　' + (run.won ? '收服鼓魔！' : '走到第 ' + Math.min(DF.FLOORS, run.floor + 1) + ' 層'), 540, 420);
+    const tr = run.trail.length ? run.trail : []; const sz = Math.min(110, 900 / Math.max(1, tr.length)), u = Math.max(4, Math.floor(sz / 12)); tr.forEach((e, i) => DFPX.draw(x, SP[e] || 'imp', 540 + (i - (tr.length - 1) / 2) * sz * 1.05, 540, u));
+    x.font = '34px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#ffd34a'; x.fillText('收服 ' + run.kills + ' 隻妖・最高 ' + run.bestCombo + ' 連・完美 ' + run.perfect, 540, 660);
+    const ch = Object.keys(run.charms).map(k => DF.CHARMS[k].n).join('　'); if (ch) { x.fillStyle = '#f2c9a8'; x.font = '30px Cubic11,"Noto Sans TC",sans-serif'; x.fillText(ch, 540, 720) }
+    x.font = '150px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#2a2320'; x.fillText(s.toLocaleString(), 549, 869); x.fillStyle = '#ffd34a'; x.fillText(s.toLocaleString(), 540, 860);
+    x.fillStyle = '#f2c9a8'; x.font = '36px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('分', 540, 960);
+    x.strokeStyle = '#2a2320'; x.lineWidth = 12; x.strokeRect(6, 6, 1068, 1068);
     return c;
   }
   window.__df = { get run() { return run }, get b() { return b }, now: () => ac ? now() : 0 };
