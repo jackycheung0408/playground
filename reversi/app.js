@@ -163,11 +163,11 @@
   let picTitle = '';
   function pic() { // 成品圖：終局棋盤
     const P = 720, c = document.createElement('canvas'); c.width = P; c.height = 860; const g = c.getContext('2d');
-    g.fillStyle = '#0f2a1c'; g.fillRect(0, 0, P, 860);
-    g.fillStyle = '#ffd45e'; g.font = '900 46px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('黑白棋', P / 2, 62);
+    g.fillStyle = '#1d4a31'; g.fillRect(0, 0, P, 860);
+    g.fillStyle = '#ffd34a'; g.font = '900 46px Cubic11,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('黑白棋', P / 2, 62);
     const n = R.count(S.b); g.fillStyle = '#fff'; g.font = '800 30px system-ui,sans-serif';
     const sub = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日殘局';
-    g.fillText(sub + '　⚫ ' + n.b + ' : ' + n.w + ' ⚪', P / 2, 108);
+    g.fillText(sub + '　黑 ' + n.b + ' : ' + n.w + ' 白', P / 2, 108);
     const sW = W, sm = m0, sc = cell, sx = cx; W = 640; m0 = W * .035; cell = (W - 2 * m0) / 8; felt = null;
     const bc = document.createElement('canvas'); bc.width = bc.height = W; const bg = bc.getContext('2d');
     try { bg.drawImage(feltBg(), 0, 0, W, W); cxSwap(bg, () => { for (let s = 0; s < 64; s++) if (S.b[s]) { const [x, y] = XY(s); disc(x, y, S.b[s]) } }) } finally { }
@@ -241,24 +241,21 @@
   function feltBg() { // 絨布底（離屏畫一次）
     if (felt) return felt;
     const c = document.createElement('canvas'); c.width = c.height = Math.round(W * 2); const g = c.getContext('2d'); g.scale(2, 2);
-    const gr = g.createRadialGradient(W * .45, W * .4, W * .1, W / 2, W / 2, W * .75); gr.addColorStop(0, '#2f9a5c'); gr.addColorStop(1, '#1a6b3c');
-    g.fillStyle = '#123f26'; g.fillRect(0, 0, W, W); g.fillStyle = gr; g.fillRect(m0, m0, W - 2 * m0, W - 2 * m0);
-    let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < W * 6; k++) { g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; g.fillRect(m0 + rnd() * (W - 2 * m0), m0 + rnd() * (W - 2 * m0), 1.2, 1.2) }
-    g.strokeStyle = 'rgba(8,40,20,.85)'; g.lineWidth = 1.3;
-    for (let i = 0; i <= 8; i++) { const v = m0 + i * cell; g.beginPath(); g.moveTo(m0, v); g.lineTo(W - m0, v); g.moveTo(v, m0); g.lineTo(v, W - m0); g.stroke() }
-    g.fillStyle = 'rgba(8,40,20,.9)'; for (const [a, b] of [[2, 2], [6, 2], [2, 6], [6, 6]]) { g.beginPath(); g.arc(m0 + a * cell, m0 + b * cell, cell * .07, 0, 7); g.fill() }
+    g.fillStyle = '#2a2320'; g.fillRect(0, 0, W, W); g.fillStyle = '#2d8a4f'; g.fillRect(m0, m0, W - 2 * m0, W - 2 * m0);
+    g.fillStyle = '#287a45'; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) & 1) g.fillRect(m0 + x * cell, m0 + y * cell, cell, cell);
+    g.fillStyle = '#1a5a33'; const t = Math.max(2, Math.round(W / 220));
+    for (let i = 0; i <= 8; i++) { const v = m0 + i * cell; g.fillRect(m0, v - t / 2, W - 2 * m0, t); g.fillRect(v - t / 2, m0, t, W - 2 * m0) }
+    const d = Math.max(4, cell * .14); g.fillStyle = '#1a5a33'; for (const [a, b] of [[2, 2], [6, 2], [2, 6], [6, 6]]) g.fillRect(m0 + a * cell - d / 2, m0 + b * cell - d / 2, d, d);
     return felt = c;
   }
   const XY = s => [m0 + ((s & 7) + .5) * cell, m0 + ((s >> 3) + .5) * cell];
-  function disc(x, y, c, sx, a) {
-    const r = cell * .42; sx = sx == null ? 1 : sx; cx.globalAlpha = a || 1;
-    cx.save(); cx.translate(x, y); cx.scale(Math.max(.04, sx), 1);
-    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.arc(r * .08, r * .14, r, 0, 7); cx.fill();
-    const g = cx.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r);
-    if (c == 1) { g.addColorStop(0, '#6c6c6c'); g.addColorStop(.45, '#1d1d1d'); g.addColorStop(1, '#000') }
-    else { g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#eeeae0'); g.addColorStop(1, '#b9b2a2') }
-    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fill(); cx.restore(); cx.globalAlpha = 1;
+  const DN = 10, DM = []; for (let j = 0; j < DN; j++) for (let i = 0; i < DN; i++) { const dx = i + .5 - DN / 2, dy = j + .5 - DN / 2, d = Math.hypot(dx, dy); if (d <= DN / 2) DM.push([i, j, d <= DN / 2 - 1, dx < -1 && dy < -1 && d > 1.5 && d < 3.6]) }
+  function disc(x, y, c, sx, a) { // 像素圓棋子：方塊拼成，深色描邊＋硬陰影
+    const u = Math.max(2, Math.round(cell * .84 / DN)); sx = sx == null ? 1 : sx; cx.globalAlpha = a || 1;
+    cx.save(); cx.translate(x, y); cx.scale(Math.max(.04, sx), 1); const o = -DN * u / 2;
+    cx.fillStyle = '#123f26'; for (const [i, j] of DM) cx.fillRect(o + i * u + u * .6, o + j * u + u * .6, u, u);
+    for (const [i, j, inner, hi] of DM) { cx.fillStyle = !inner ? '#2a2320' : hi ? (c == 1 ? '#6a6a6a' : '#ffffff') : c == 1 ? '#1b1b1b' : '#e9e4d6'; cx.fillRect(o + i * u, o + j * u, u, u) }
+    cx.restore(); cx.globalAlpha = 1;
   }
   let raf = 0;
   function kick() { if (!raf) raf = requestAnimationFrame(tick) }
@@ -277,12 +274,12 @@
       }
       disc(x, y, v);
     }
-    if (S.last >= 0) { const [x, y] = XY(S.last); cx.fillStyle = '#ff4b3a'; cx.beginPath(); cx.arc(x, y, cell * .08, 0, 7); cx.fill(); if (!A) { cx.strokeStyle = 'rgba(255,75,58,.7)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, cell * .47, 0, 7); cx.stroke() } }
-    if (pv) { const [x, y] = XY(pv.s); disc(x, y, S.c, 1, .45); cx.strokeStyle = '#ffd45e'; cx.lineWidth = 3; for (const f of pv.flips) { const [a, b] = XY(f); cx.beginPath(); cx.arc(a, b, cell * .44, 0, 7); cx.stroke() } cx.fillStyle = '#ffd45e'; cx.font = '900 ' + Math.round(cell * .36) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = S.c == 1 ? '#fff' : '#000'; cx.fillText(pv.flips.length, x, y) }
+    if (S.last >= 0) { const [x, y] = XY(S.last); const q = Math.max(4, Math.round(cell * .14)); cx.fillStyle = '#2a2320'; cx.fillRect(x - q / 2 - 2, y - q / 2 - 2, q + 4, q + 4); cx.fillStyle = '#ff4b3a'; cx.fillRect(x - q / 2, y - q / 2, q, q) }
+    if (pv) { const [x, y] = XY(pv.s); disc(x, y, S.c, 1, .45); cx.strokeStyle = '#ffd34a'; cx.lineWidth = 3; for (const f of pv.flips) { const [a, b] = XY(f); cx.strokeRect(a - cell * .44, b - cell * .44, cell * .88, cell * .88) } cx.font = '900 ' + Math.round(cell * .36) + 'px Cubic11,system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = S.c == 1 ? '#fff' : '#000'; cx.fillText(pv.flips.length, x, y) }
     if (!S.over && !busy && !isAI(S.c)) {
       const ms = R.legal(S.b, S.c);
-      if (cfg.hint) for (const s of ms) { const [x, y] = XY(s); cx.fillStyle = S.c == 1 ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(x, y, cell * .12, 0, 7); cx.fill() }
-      if (hintAns && S.H.length == 0) for (const s of hintAns) { const [x, y] = XY(s); cx.strokeStyle = '#ffd45e'; cx.lineWidth = 3; cx.strokeRect(x - cell * .44, y - cell * .44, cell * .88, cell * .88) }
+      if (cfg.hint) for (const s of ms) { const [x, y] = XY(s); const q = Math.max(4, Math.round(cell * .16)); cx.fillStyle = '#2a2320'; cx.fillRect(x - q / 2 - 2, y - q / 2 - 2, q + 4, q + 4); cx.fillStyle = S.c == 1 ? '#3a3a3a' : '#ffffff'; cx.fillRect(x - q / 2, y - q / 2, q, q) }
+      if (hintAns && S.H.length == 0) for (const s of hintAns) { const [x, y] = XY(s); cx.strokeStyle = '#ffd34a'; cx.lineWidth = 3; cx.strokeRect(x - cell * .44, y - cell * .44, cell * .88, cell * .88) }
     }
   }
   function cellAt(e) {
