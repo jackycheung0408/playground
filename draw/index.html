@@ -107,6 +107,28 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
 .end .rk li{font-size:17px}
 .end .rk li:first-child{font-size:20px;color:var(--accd)}
 .end .btns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+
+/* 像素風：平色、直角、3px 描邊、硬陰影（畫布內容不動） */
+:root{--ln:#2a2320}
+.big,.ghost,.card,.fld input,#codeIn,#plist li,.seg button,#top .x,#clock,#clock::before,.pc,#stage,#ov .ch button,.col,.tb,.dot,#chat,#sayIn,#say button,#banner,#toast,.pgj-mute{border-radius:0!important}
+.big,.ghost,.card,.fld input,#codeIn,.seg button,#ov .ch button,.tb,#sayIn,#say button,#banner,#stage,.col{border:3px solid var(--ln)!important}
+.card{box-shadow:4px 4px 0 var(--ln)!important}
+.big{box-shadow:4px 4px 0 var(--ln)!important}.big:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ln)!important}
+.ghost,.seg button,#ov .ch button,.tb,#say button{box-shadow:3px 3px 0 var(--ln)!important}
+.ghost{border:3px solid var(--ln)!important}
+#stage{box-shadow:4px 4px 0 var(--ln)!important}
+#clock{background:var(--gold)!important;background:conic-gradient(var(--gold) calc(var(--p,1)*360deg),#1b3155 0)!important;border:3px solid var(--ln)}
+#clock::before{inset:4px}
+#clock.hurry{animation:none}
+.col{width:34px;height:34px;box-shadow:2px 2px 0 var(--ln)}.col.on{border-color:#fff!important;transform:none;outline:3px solid var(--ln)}
+.tb.on{background:#fff;color:var(--ink)}
+.pc{border:2px solid var(--ln)}
+#chat{background:#1b3155;border:3px solid var(--ln)}
+#ov{background:var(--paper)}
+#banner{box-shadow:4px 4px 0 var(--ln)!important}
+#toast{background:var(--ink);border:3px solid #fff}
+#plist li.me{outline:3px solid var(--acc)}
+.pgj-mute{background:#1b3155!important;border:3px solid var(--ln)!important}
 </style>
 </head>
 <body>
@@ -167,6 +189,8 @@ h1+p{color:#cfdcf2;text-align:center;margin:0 0 4px;font-size:15px}
 <div id="toast" hidden></div>
 
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script src="words.js"></script>
 <script src="engine.js"></script>
 <script>

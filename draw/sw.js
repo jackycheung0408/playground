@@ -1,5 +1,5 @@
 // 你畫我猜：自己的檔案網路優先（離線用上次的）；字型先用快取；線上連線（Supabase）一律不快取
-const C="draw-v2",SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","engine.js","words.js"];
+const C="draw-v3",SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","engine.js","../pg-juice.js","../pg-pixel-icons.js","../pg-pixel.css","pixel-icons.js","words.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("draw-")&&k!=C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!="GET"||/supabase\.co$/.test(u.hostname))return;
