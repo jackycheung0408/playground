@@ -55,7 +55,7 @@ h3{font-size:17px;margin:18px 0 8px}
 .dexbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 0 14px}.dexbar i{display:block;height:100%;background:var(--acc2)}
 .sp{flex:1}
 .ghost{min-height:44px;padding:0 14px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:500}
-#stage{position:relative;margin:0 max(2vw,12px);border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--m1) 0 38%,var(--m2) 100%);box-shadow:inset 0 0 0 6px var(--tray),inset 0 0 40px rgba(0,0,0,.12);touch-action:none}
+#stage{position:relative;margin:0 max(2vw,12px);border-radius:28px;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .hud{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;flex-wrap:wrap}
 .card{background:color-mix(in srgb,var(--tray) 86%,transparent);backdrop-filter:blur(6px);border-radius:16px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -64,7 +64,7 @@ h3{font-size:17px;margin:18px 0 8px}
 .prog .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut)}
 .prog .big{font-size:28px;font-weight:900;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .25s}
-.warm i{background:linear-gradient(90deg,#ffb36b,#ff6b57)}
+.warm i{background:#ff9a4a}
 #hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;font-size:15px;font-weight:500;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);pointer-events:none;transition:opacity .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fl{position:absolute;pointer-events:none;font-weight:900;font-size:15px;color:var(--acc);text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.8);animation:up 1s ease-out forwards;white-space:nowrap;transform:translate(-50%,-50%)}
 .fl.rare{color:#0b9c7c;font-size:18px}
@@ -98,6 +98,27 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .grid figcaption{font-size:13px;color:var(--mut);margin-top:4px}
 .empty{padding:28px;text-align:center;color:var(--mut);background:var(--chip);border-radius:16px}
 .note{font-size:13px;color:var(--mut);margin-top:12px}
+/* 像素風覆蓋：直角、3px 深描邊、硬陰影、平色 */
+.chip,.chip i,#find,#find svg,.dx,.board li,.board input,.dexbar,.dexbar i,.ghost,#stage,.card,.bar,.bar i,#hint,.tray,.tool,.sheet,.btn,.stats div,.shot,.grid img,.empty{border-radius:0!important}
+.chip,.dx,.ghost,.board li,.stats div,.empty,.btn,.tool,.board input,.dexbar{border:3px solid #2a2320}
+.chip i{border:2px solid #2a2320;box-shadow:none}
+#find{border:3px solid #2a2320;box-shadow:4px 4px 0 #2a2320;transition:transform .35s steps(5)}#find svg{border:3px solid #2a2320}
+.dx.rare,.board li.me{box-shadow:none;border-color:var(--acc)}
+#stage{border:3px solid #2a2320;background:var(--m1);box-shadow:4px 4px 0 #2a2320}
+#cv{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+.card{background:var(--tray);backdrop-filter:none;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
+.bar{border:2px solid #2a2320;height:12px}.bar i{transition:none}
+.warm i{background:#ff9a4a}
+#hint{border:3px solid #2a2320;background:#2a2320;color:#fffaf3}
+.fl{text-shadow:2px 2px 0 #fff;animation-timing-function:steps(8)}
+.tray{border:3px solid #2a2320;box-shadow:4px 4px 0 #2a2320}
+.tool{border-width:3px;border-color:transparent}.tool[aria-pressed=true]{box-shadow:none;border-color:#2a2320}
+.tool svg,.dx svg,#find svg,.chip i{shape-rendering:crispEdges}
+.tool.fin{border-color:#2a2320;box-shadow:3px 3px 0 #2a2320}
+.scrim{background:rgba(0,0,0,.6)}
+.sheet{border:3px solid #2a2320;border-bottom:0;box-shadow:0 -4px 0 #2a2320;transition:transform .2s steps(4)}
+.btn,.ghost{box-shadow:3px 3px 0 #2a2320}.btn:active,.ghost:active{box-shadow:1px 1px 0 #2a2320;transform:translate(2px,2px)}
+.sl input[type=range]{height:32px}
 @media(max-width:600px){h1{font-size:19px}.prog{min-width:150px}.prog .big{font-size:22px}.hud{top:12px;left:12px;right:12px}.tool{min-width:66px}#stage{border-radius:22px}.who{display:none}}
 @media(prefers-reduced-motion:reduce){.fl{animation-duration:.01s}.sheet,.scrim{transition:none}}
 </style>
@@ -257,8 +278,8 @@ const buzz=ms=>PGJuice.buzz(ms);
 
 /* ---------- 3D scene ---------- */
 const R=3,Y=new THREE.Vector3(0,1,0);
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1/3);renderer.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100);
 scene.add(cam,new THREE.HemisphereLight(0xfff6ee,0x8a5a48,.7));
 const keyL=new THREE.DirectionalLight(0xffffff,.95);keyL.position.set(4,5,1.2);cam.add(keyL);
