@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
+  const FONT = '"Cubic11","Noto Sans TC",system-ui';
   const cv = $('#game'), cx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1;
   function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); layout() }
@@ -71,59 +72,59 @@
   // ---------- 繪圖 ----------
   const PIP = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
   function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath() }
-  function drawDie(x, y, z, a, face, s, hl) {
-    const k = 1 + z / 260, S = s * k;
-    cx.save(); cx.translate(x + z * .25, y + z * .5); cx.fillStyle = `rgba(0,0,0,${.35 - Math.min(.2, z / 600)})`; cx.beginPath(); cx.ellipse(S * .08, S * .22, S * .62, S * .5, 0, 0, 7); cx.fill(); cx.restore();
-    cx.save(); cx.translate(x, y - z * .55); cx.rotate(a);
-    rr(-S / 2, -S / 2 + S * .14, S, S, S * .2); cx.fillStyle = '#c9b9a0'; cx.fill(); // 側面
-    rr(-S / 2, -S / 2, S, S, S * .2); const g = cx.createLinearGradient(-S / 2, -S / 2, S / 2, S / 2); g.addColorStop(0, '#fffdf6'); g.addColorStop(1, '#e8dcc6'); cx.fillStyle = g; cx.fill();
-    if (hl) { cx.lineWidth = 3; cx.strokeStyle = '#ffcf3f'; cx.stroke() }
-    const p = S * .26, r = S * (face === 1 ? .13 : .085);
-    cx.fillStyle = face === 1 || face === 4 ? '#d3261a' : '#1a1a1a';
-    for (const [px, py] of PIP[face]) { cx.beginPath(); cx.arc(px * p, py * p, r, 0, 7); cx.fill() }
-    cx.restore();
+  function pcirc(g, x, y, r, col, q) { q = q || 4; g.fillStyle = col; for (let dy = -r; dy < r; dy += q) { const m = dy + q / 2, hw = Math.sqrt(Math.max(0, r * r - m * m)), w = Math.round(hw / q) * q; g.fillRect(Math.round(x - w), Math.round(y + dy), w * 2, q) } }
+  function drawDie(x, y, z, a, face, s, hl, g) {
+    g = g || cx; const k = 1 + z / 260, S = Math.round(s * k), u = Math.max(2, Math.round(S / 12));
+    g.save(); g.translate(Math.round(x + z * .25), Math.round(y + z * .5)); g.fillStyle = 'rgba(42,35,32,.45)'; g.fillRect(-S / 2 + u * 2, -S / 2 + u * 2, S, S); g.restore();
+    g.save(); g.translate(Math.round(x), Math.round(y - z * .55)); g.rotate(a);
+    g.fillStyle = '#2a2320'; g.fillRect(-S / 2 - u, -S / 2 - u, S + u * 2, S + u * 2); // 描邊
+    g.fillStyle = hl ? '#ffd34a' : '#fffaf3'; g.fillRect(-S / 2, -S / 2, S, S);
+    g.fillStyle = hl ? '#e0b030' : '#d9cdb8'; g.fillRect(-S / 2, S / 2 - u, S, u); g.fillRect(S / 2 - u, -S / 2, u, S); // 底、右側暗邊
+    const p = S * .27, r = Math.max(2, Math.round(S * (face === 1 ? .13 : .09)));
+    g.fillStyle = face === 1 || face === 4 ? '#e2453c' : '#2a2320';
+    for (const [px, py] of PIP[face]) g.fillRect(Math.round(px * p - r), Math.round(py * p - r), r * 2, r * 2);
+    g.restore();
   }
-  function bowl(b, depth) {
-    cx.save();
-    const g = cx.createRadialGradient(b.x, b.y - b.r * .2, b.r * .1, b.x, b.y, b.r);
-    g.addColorStop(0, '#f6f1e6'); g.addColorStop(.75, '#d8d0bf'); g.addColorStop(1, '#a99f8c');
-    cx.fillStyle = 'rgba(0,0,0,.4)'; cx.beginPath(); cx.ellipse(b.x + 6, b.y + b.r * .12, b.r * 1.06, b.r * 1.06, 0, 0, 7); cx.fill();
-    cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill();
-    cx.lineWidth = b.r * .07; cx.strokeStyle = '#2d5fa8'; cx.beginPath(); cx.arc(b.x, b.y, b.r * .96, 0, 7); cx.stroke(); // 藍邊大碗公
-    cx.lineWidth = 2; cx.strokeStyle = 'rgba(45,95,168,.45)'; cx.beginPath(); cx.arc(b.x, b.y, b.r * .84, 0, 7); cx.stroke();
+  function bowl(b) {
+    cx.save(); const q = Math.max(3, Math.round(b.r / 22));
+    pcirc(cx, b.x + 6, b.y + 8, b.r + q, 'rgba(42,35,32,.5)', q);
+    pcirc(cx, b.x, b.y, b.r + q, '#2a2320', q);
+    pcirc(cx, b.x, b.y, b.r - q, '#2f6fa8', q); // 藍邊大碗公
+    pcirc(cx, b.x, b.y, b.r * .88, '#fffaf3', q);
+    pcirc(cx, b.x, b.y, b.r * .8, '#e9dfcc', q);
     cx.restore();
   }
   let shown = null; // 玩家這擲的提示
   function draw(t) {
     // 背景：廟口紅磚＋燈籠光
-    const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1a10'); g.addColorStop(1, '#170d08'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    cx.fillStyle = 'rgba(160,60,30,.18)'; for (let y = 0; y < H; y += 22) for (let x = ((y / 22) % 2) * 22; x < W; x += 44) cx.fillRect(x, y, 40, 19);
-    for (let i = 0; i < 3; i++) { const lx = W * (.15 + i * .35), ly = 46 + Math.sin(t / 900 + i) * 3; const lg = cx.createRadialGradient(lx, ly, 2, lx, ly, 70); lg.addColorStop(0, 'rgba(255,120,40,.35)'); lg.addColorStop(1, 'rgba(255,120,40,0)'); cx.fillStyle = lg; cx.fillRect(lx - 70, ly - 70, 140, 140); cx.fillStyle = '#d0261a'; cx.beginPath(); cx.ellipse(lx, ly, 13, 16, 0, 0, 7); cx.fill() }
+    cx.fillStyle = '#2b1710'; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = '#3a2016'; for (let y = 0; y < H; y += 24) for (let x = ((y / 24) % 2) * 24; x < W; x += 48) cx.fillRect(x, y, 44, 20);
+    for (let i = 0; i < 3; i++) { const lx = Math.round(W * (.15 + i * .35)), ly = Math.round(46 + Math.sin(t / 900 + i) * 3); cx.fillStyle = '#2a2320'; cx.fillRect(lx - 17, ly - 19, 34, 38); cx.fillStyle = '#e2453c'; cx.fillRect(lx - 14, ly - 16, 28, 32); cx.fillStyle = '#ffd34a'; cx.fillRect(lx - 14, ly - 20, 28, 4); cx.fillRect(lx - 14, ly + 16, 28, 4); cx.fillStyle = '#ff9f1c'; cx.fillRect(lx - 4, ly - 10, 8, 20) }
     if (!run) return;
     // 攤主
     const N = DC.npc(run) || DC.NPCS[DC.NPCS.length - 1];
-    cx.font = `${Math.round(NB.r * 1.1)}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    const fx = NB.x - NB.r - 56; cx.fillText(N.em, fx, NB.y);
-    cx.font = '700 14px "Noto Sans TC",system-ui'; cx.fillStyle = '#ffe9b0'; cx.fillText(N.name, fx, NB.y + NB.r * .75 + 8);
-    cx.font = '12px "Noto Sans TC",system-ui'; cx.fillStyle = '#e0b890'; cx.fillText('本錢 ' + Math.max(0, run.bank), fx, NB.y + NB.r * .75 + 26);
-    if (bubble) { const bw = Math.min(W - 24, cx.measureText(bubble).width * 1.25 + 30); cx.font = '700 15px "Noto Sans TC",system-ui'; const bw2 = Math.min(W - 24, cx.measureText(bubble).width + 28), bx = Math.max(12, Math.min(W - 12 - bw2, fx - 30)), by = NB.y - NB.r - 44; rr(bx, by, bw2, 32, 12); cx.fillStyle = '#fff6e0'; cx.fill(); cx.fillStyle = '#4a1e00'; cx.textAlign = 'left'; cx.fillText(bubble, bx + 14, by + 17); cx.textAlign = 'center' }
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const fx = NB.x - NB.r - 56; window.DicePix && DicePix.draw(cx, N.em, fx, NB.y, Math.round(NB.r * 1.3));
+    cx.font = '700 14px "Cubic11","Noto Sans TC",system-ui'; cx.fillStyle = '#ffe9b0'; cx.fillText(N.name, fx, NB.y + NB.r * .75 + 8);
+    cx.font = '12px "Cubic11","Noto Sans TC",system-ui'; cx.fillStyle = '#e0b890'; cx.fillText('本錢 ' + Math.max(0, run.bank), fx, NB.y + NB.r * .75 + 26);
+    if (bubble) { const bw = Math.min(W - 24, cx.measureText(bubble).width * 1.25 + 30); cx.font = '700 15px "Cubic11","Noto Sans TC",system-ui'; const bw2 = Math.min(W - 24, cx.measureText(bubble).width + 28), bx = Math.max(12, Math.min(W - 12 - bw2, fx - 30)), by = NB.y - NB.r - 44; cx.fillStyle = '#2a2320'; cx.fillRect(bx - 3 + 3, by - 3 + 3, bw2 + 6, 38); cx.fillRect(bx - 3, by - 3, bw2 + 6, 38); cx.fillStyle = '#fffaf3'; cx.fillRect(bx, by, bw2, 32); cx.fillStyle = '#2a2320'; cx.textAlign = 'left'; cx.fillText(bubble, bx + 14, by + 17); cx.textAlign = 'center' }
     bowl(NB);
     for (const d of npcDice) drawDie(d.x, d.y, 0, d.a, d.face, DS * .62, d.hl);
     if (lid > 0) {
       const sh = lidShake > 0 ? Math.sin(t / 25) * 6 * lidShake : 0, ly = NB.y - (1 - lid) * NB.r * 1.6;
       cx.save(); cx.globalAlpha = Math.min(1, lid * 1.4); cx.translate(NB.x + sh, ly);
-      const lg = cx.createRadialGradient(-NB.r * .3, -NB.r * .4, 4, 0, 0, NB.r * 1.05); lg.addColorStop(0, '#6a8fd0'); lg.addColorStop(1, '#1e3e78');
-      cx.fillStyle = lg; cx.beginPath(); cx.arc(0, 0, NB.r * 1.02, 0, 7); cx.fill(); cx.fillStyle = '#ffcf3f'; cx.font = `900 ${Math.round(NB.r * .55)}px "Noto Sans TC",system-ui`; cx.fillText(peekTxt || '？', 0, 2); cx.restore();
+      const q = Math.max(3, Math.round(NB.r / 22)); pcirc(cx, 0, 0, NB.r * 1.02 + q, '#2a2320', q); pcirc(cx, 0, 0, NB.r * 1.02 - q, '#2f6fa8', q); pcirc(cx, 0, 0, NB.r * .8, '#4a86c8', q);
+      cx.fillStyle = '#ffd34a'; cx.font = `900 ${Math.round(NB.r * .55)}px ${FONT}`; cx.fillText(peekTxt || '？', 0, 2); cx.restore();
     }
     // 玩家碗
     bowl(B);
     const sorted = dice.filter(d => !d.gone).sort((a, b) => a.z - b.z);
     for (const d of sorted) drawDie(d.x, d.y, d.z, d.a, d.face, DS, d.hl);
-    if (shown) { cx.font = '900 26px "Noto Sans TC",system-ui'; cx.fillStyle = shown.c; cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 5; cx.strokeText(shown.t, B.x, B.y - B.r - 16); cx.fillText(shown.t, B.x, B.y - B.r - 16) }
-    if (npcShown) { cx.font = '900 18px "Noto Sans TC",system-ui'; cx.fillStyle = '#ffe9b0'; cx.fillText(npcShown, NB.x, NB.y + NB.r + 16) }
+    if (shown) { cx.font = '900 26px "Cubic11","Noto Sans TC",system-ui'; cx.fillStyle = shown.c; cx.strokeStyle = '#2a2320'; cx.lineWidth = 6; cx.lineJoin = 'round'; cx.strokeText(shown.t, B.x, B.y - B.r - 16); cx.fillText(shown.t, B.x, B.y - B.r - 16) }
+    if (npcShown) { cx.font = '900 18px "Cubic11","Noto Sans TC",system-ui'; cx.fillStyle = '#ffe9b0'; cx.fillText(npcShown, NB.x, NB.y + NB.r + 16) }
     // 滑動軌跡
-    if (drag && drag.pts.length > 1) { cx.strokeStyle = 'rgba(255,207,63,.5)'; cx.lineWidth = 8; cx.lineCap = 'round'; cx.beginPath(); drag.pts.forEach((p, i) => i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y)); cx.stroke() }
-    if (phase === 'throw' && !rolling && !drag) { const a = (t / 600) % 1; cx.globalAlpha = 1 - a; cx.fillStyle = '#ffcf3f'; cx.font = '900 30px system-ui'; cx.fillText('⬆', B.x, B.y + B.r * .55 - a * 50); cx.globalAlpha = 1 }
+    if (drag && drag.pts.length > 1) { cx.fillStyle = '#ffd34a'; drag.pts.forEach((p, i) => { if (i % 2 === 0) cx.fillRect(Math.round(p.x / 6) * 6 - 4, Math.round(p.y / 6) * 6 - 4, 8, 8) }) }
+    if (phase === 'throw' && !rolling && !drag) { const a = (t / 600) % 1; cx.globalAlpha = 1 - a; { const ax = Math.round(B.x), ay = Math.round(B.y + B.r * .55 - a * 50); cx.fillStyle = '#2a2320'; cx.fillRect(ax - 4, ay - 8, 8, 24); cx.fillRect(ax - 16, ay - 8, 32, 6); cx.fillRect(ax - 10, ay - 14, 20, 6); cx.fillStyle = '#ffd34a'; cx.fillRect(ax - 2, ay - 6, 4, 20); cx.fillRect(ax - 12, ay - 6, 24, 2); cx.fillRect(ax - 6, ay - 12, 12, 4) } cx.globalAlpha = 1 }
   }
   let bubble = '', peekTxt = '', npcShown = '';
   let last = 0;
@@ -250,14 +251,14 @@
   let lastRes = null;
   function pic() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = lastRes || { s: 0, title: '', sub: '', mode: '', stall: 0 };
-    const bg = g.createRadialGradient(W / 2, 200, 50, W / 2, 500, 1100); bg.addColorStop(0, '#5a3418'); bg.addColorStop(1, '#1c120c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.textAlign = 'center'; g.fillStyle = '#ffe9b0'; g.font = '900 96px system-ui,sans-serif'; g.fillText('廟口十八仔', W / 2, 150);
-    g.fillStyle = '#f2d3a8'; g.font = '700 44px system-ui,sans-serif'; g.fillText(r.mode, W / 2, 225);
-    g.font = '120px system-ui,sans-serif'; g.fillText('🎲🎲🎲🎲', W / 2, 460);
-    g.font = '90px system-ui,sans-serif'; DC.NPCS.forEach((n, i) => { g.globalAlpha = i <= r.stall ? 1 : .3; g.fillText(n.em, 150 + i * 156, 640) }); g.globalAlpha = 1;
-    g.fillStyle = '#ffcf3f'; g.font = '900 170px system-ui,sans-serif'; g.fillText(r.s.toLocaleString(), W / 2, 920);
-    g.fillStyle = '#ffe9b0'; g.font = '700 48px system-ui,sans-serif'; g.fillText('分', W / 2 + 330, 920); g.fillText(r.title, W / 2, 1020);
-    g.fillStyle = '#f2d3a8'; g.font = '700 38px system-ui,sans-serif'; g.fillText(r.sub, W / 2, 1090);
+    g.fillStyle = '#2b1710'; g.fillRect(0, 0, W, H); g.fillStyle = '#3a2016'; for (let y = 0; y < H; y += 48) for (let x = ((y / 48) % 2) * 48; x < W; x += 96) g.fillRect(x, y, 88, 40);
+    g.textAlign = 'center'; g.fillStyle = '#ffe9b0'; g.font = '900 96px "Cubic11",system-ui,sans-serif'; g.fillText('廟口十八仔', W / 2, 150);
+    g.fillStyle = '#f2d3a8'; g.font = '700 44px "Cubic11",system-ui,sans-serif'; g.fillText(r.mode, W / 2, 225);
+    [3, 6, 6, 1].forEach((f, i) => drawDie(W / 2 + (i - 1.5) * 190, 400, 0, (i - 1.5) * .12, f, 140, false, g));
+    DC.NPCS.forEach((n, i) => { g.globalAlpha = i <= r.stall ? 1 : .3; DicePix.draw(g, n.em, 150 + i * 156, 620, 110) }); g.globalAlpha = 1;
+    g.fillStyle = '#ffcf3f'; g.font = '900 170px "Cubic11",system-ui,sans-serif'; g.fillText(r.s.toLocaleString(), W / 2, 920);
+    g.fillStyle = '#ffe9b0'; g.font = '700 48px "Cubic11",system-ui,sans-serif'; g.fillText('分', W / 2 + 330, 920); g.fillText(r.title, W / 2, 1020);
+    g.fillStyle = '#f2d3a8'; g.font = '700 38px "Cubic11",system-ui,sans-serif'; g.fillText(r.sub, W / 2, 1090);
     return c;
   }
   const setPic = () => { if (window.PGBoard) PGBoard.pics.dice = pic }; setPic(); addEventListener('load', setPic);

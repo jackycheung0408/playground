@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#1c120c">
+<meta name="theme-color" content="#2b1710">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="廟口十八仔">
@@ -17,44 +17,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1c120c;--gold:#ffcf3f;--red:#d83a2a}
+:root{color-scheme:dark;--bg:#2b1710;--gold:#ffd34a;--red:#e2453c;--ink:#2a2320;--paper:#fffaf3}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-button:disabled{opacity:.35}
+button:disabled{opacity:.4}
 [hidden]{display:none!important}
-.btn{display:block;width:100%;padding:12px;border-radius:16px;background:rgba(255,255,255,.13);font-weight:700}
-.btn.main{background:linear-gradient(180deg,#ff6a4a,#c8261a);font-weight:900;box-shadow:0 4px 0 #6e130b}
-.btn:active{transform:translateY(2px)}
-.pane{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(48px,env(safe-area-inset-top)) 18px 24px;text-align:center;background:radial-gradient(circle at 50% 12%,#5a3418,#1c120c 70%);z-index:5}
-h1{margin:0;font-weight:900;font-size:36px;letter-spacing:3px;color:#ffe9b0;text-shadow:0 0 12px #ff8a2a,0 3px 0 #7a3a0a}
-h2{margin:0;font-size:22px;color:#ffe9b0}
+.btn{display:block;width:100%;padding:12px;border-radius:0;background:#5a3a2a;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700}
+.btn.main{background:var(--red);font-weight:900}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pane{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(48px,env(safe-area-inset-top)) 18px 24px;text-align:center;background:var(--bg);z-index:5}
+h1{margin:0;font-weight:900;font-size:36px;letter-spacing:3px;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+h2{margin:0;font-size:22px;color:var(--gold)}
 .sub{color:#f2d3a8;font-size:14px;margin:0}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-#nick{width:100%;min-height:44px;padding:11px 14px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:center}
+#nick{width:100%;min-height:44px;padding:11px 14px;border-radius:0;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;text-align:center}
 .note{color:#c9a582;font-size:14px;margin:0}
-.rules{text-align:left;font-size:14px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;color:#f2e2c8}
+.rules{text-align:left;font-size:14px;background:#3d2418;border:3px solid var(--ink);border-radius:0;padding:10px 14px;color:#f2e2c8}
 .rules b{color:var(--gold)}
 a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2d3a8;font-size:14px;text-decoration:none;z-index:6;min-height:44px;min-width:44px;display:flex;align-items:center;padding:0 6px}
-#mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:6px;z-index:7;border-radius:12px;border:0;box-shadow:none;background:rgba(255,255,255,.14);color:#fff}
+#mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:6px;z-index:7;border-radius:0;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#5a3a2a;color:#fff}
 #game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
-#hud{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 60px 0 56px;align-items:center;min-height:44px;font-size:14px;color:#ffe9b0;pointer-events:none;z-index:2}
+#hud{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 60px 0 56px;align-items:center;min-height:44px;font-size:14px;color:var(--gold);pointer-events:none;z-index:2}
 #panel{position:fixed;left:0;right:0;bottom:0;padding:8px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;align-items:center;z-index:2;pointer-events:none}
 #panel>*{pointer-events:auto;width:100%;max-width:400px}
-#msg{text-align:center;font-weight:700;min-height:24px;color:#ffe9b0;pointer-events:none!important;text-shadow:0 2px 4px #000}
+#msg{text-align:center;font-weight:700;min-height:24px;color:var(--gold);pointer-events:none!important;text-shadow:2px 2px 0 var(--ink)}
 .chips,.acts,.its{display:flex;gap:6px}
-.chips button{flex:1;padding:9px 2px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;font-size:14px}
-.chips button.on{background:var(--gold);color:#3a1e00}
+.chips button{flex:1;padding:9px 2px;min-height:44px;border-radius:0;background:#5a3a2a;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:14px}
+.chips button.on{background:var(--gold);color:var(--ink)}
 .acts .btn{flex:1}
-.its button{flex:1;padding:7px 2px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);font-size:14px;border:1px solid rgba(255,255,255,.15)}
+.its button{flex:1;padding:7px 2px;min-height:44px;border-radius:0;background:#3d2418;font-size:14px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .shop{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-.shop button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.1)}
+.shop button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:0;background:#5a3a2a;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .shop button b{font-size:26px}.shop small{display:block;color:#d9b890}
-.big{font-size:44px;font-weight:900;color:var(--gold)}
+.big{font-size:44px;font-weight:900;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
 .ladder{width:100%;max-width:380px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.ladder div{padding:6px 0;border-radius:10px;background:rgba(255,255,255,.07);font-size:22px}
-.ladder div.done{background:rgba(255,207,63,.3)}.ladder div.cur{outline:2px solid var(--gold)}
+.ladder div{padding:6px 0;border-radius:0;background:#3d2418;border:3px solid var(--ink);font-size:22px}
+.ladder div.done{background:#8a6a1e}.ladder div.cur{outline:3px solid var(--gold)}
 </style>
 </head>
 <body>
@@ -106,11 +106,13 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2d3
   <div class="box" id="rBoard"></div>
 </section>
 
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
-<link rel="stylesheet" href="../pg-pixel-lite.css">
+<link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>
