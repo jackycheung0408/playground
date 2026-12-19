@@ -20,23 +20,23 @@
   function cell(c, X, Y, W, H, col, depth, alpha) {
     const p = PAL[col] || ['#888', ''], r = Math.min(W, H) * .12;
     c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
-    if (depth > 1) { c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(X + 2, Y + 3, W - 1, H - 1, r); c.fill() }
-    c.fillStyle = p[0]; c.beginPath(); c.roundRect(X + .5, Y + .5, W - 1, H - 1, r); c.fill();
+    if (depth > 1) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(X + 2, Y + 3, W - 1, H - 1) }
+    c.fillStyle = '#2a2320'; c.fillRect(X, Y, W, H); const bd = W > 12 ? 2 : 1; c.fillStyle = p[0]; c.fillRect(X + bd, Y + bd, W - 2 * bd, H - 2 * bd);
     const m = p[1], cxm = X + W / 2, cym = Y + H / 2, s = Math.min(W, H) * .2;
     c.fillStyle = c.strokeStyle = col === 'y' || col === 'w' ? 'rgba(80,60,0,.35)' : 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1, s * .3);
     if (W > 6) {
-      if (m === 'dot') { c.beginPath(); c.arc(cxm, cym, s * .55, 0, 7); c.fill() }
+      if (m === 'dot') { c.fillRect(cxm - s * .5, cym - s * .5, s, s) }
       else if (m === 'dia') { c.beginPath(); c.moveTo(cxm, cym - s); c.lineTo(cxm + s * .7, cym); c.lineTo(cxm, cym + s); c.lineTo(cxm - s * .7, cym); c.fill() }
       else if (m === 'line') { c.beginPath(); c.moveTo(cxm - s, cym - s * .4); c.lineTo(cxm + s, cym - s * .4); c.moveTo(cxm - s, cym + s * .4); c.lineTo(cxm + s, cym + s * .4); c.stroke() }
       else if (m === 'tri') { c.beginPath(); c.moveTo(cxm, cym - s * .8); c.lineTo(cxm + s * .85, cym + s * .6); c.lineTo(cxm - s * .85, cym + s * .6); c.fill() }
       else if (m === 'plus') { c.beginPath(); c.moveTo(cxm - s * .8, cym); c.lineTo(cxm + s * .8, cym); c.moveTo(cxm, cym - s * .8); c.lineTo(cxm, cym + s * .8); c.stroke() }
-      else if (m === 'dots') { for (const [a, b] of [[-.6, -.6], [.6, -.6], [0, .5]]) { c.beginPath(); c.arc(cxm + a * s, cym + b * s, s * .25, 0, 7); c.fill() } }
+      else if (m === 'dots') { for (const [a, b] of [[-.6, -.6], [.6, -.6], [0, .5]]) c.fillRect(cxm + a * s - s * .25, cym + b * s - s * .25, s * .5, s * .5) }
       else if (m === 'x') { c.beginPath(); c.moveTo(cxm - s * .6, cym - s * .6); c.lineTo(cxm + s * .6, cym + s * .6); c.moveTo(cxm + s * .6, cym - s * .6); c.lineTo(cxm - s * .6, cym + s * .6); c.stroke() }
     }
     if (depth > 1 && W > 16) { // 層數小標
       c.globalAlpha = (alpha == null ? 1 : alpha) * .85; c.fillStyle = 'rgba(0,0,0,.45)'; const R = Math.min(W, H) * .17;
-      c.beginPath(); c.arc(X + W - R * 1.2, Y + R * 1.2, R, 0, 7); c.fill();
-      c.fillStyle = '#fff'; c.font = '700 ' + Math.round(R * 1.3) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(depth, X + W - R * 1.2, Y + R * 1.25);
+      c.fillRect(X + W - R * 2.2, Y + R * .2, R * 2, R * 2);
+      c.fillStyle = '#fff'; c.font = '700 ' + Math.round(R * 1.3) + 'px Cubic11,system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(depth, X + W - R * 1.2, Y + R * 1.25);
     }
     c.restore();
   }
@@ -245,8 +245,7 @@
     const dir = m.s ? -1 : 1, wob = Math.sin(now / 200) * cs * .08;
     let x, y; if (m.a === 0) { x = ox + (m.s ? (m.k + S.w) / 2 : m.k / 2) * cs + wob * dir; y = oy + S.h * cs / 2 } else { x = ox + S.w * cs / 2; y = oy + (m.s ? (m.k + S.h) / 2 : m.k / 2) * cs + wob * dir }
     cx.save(); cx.translate(x, y); if (m.a === 1) cx.rotate(Math.PI / 2); cx.scale(dir, 1);
-    const r = cs * .45; cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(3, cs * .1); cx.lineCap = 'round';
-    cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 6;
+    const r = cs * .45; cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(3, cs * .1); cx.lineCap = 'butt';
     cx.beginPath(); cx.arc(0, r * .4, r, Math.PI * 1.15, Math.PI * 1.85); cx.stroke();
     const ex = Math.cos(Math.PI * 1.85) * r, ey = r * .4 + Math.sin(Math.PI * 1.85) * r;
     cx.beginPath(); cx.moveTo(ex - r * .35, ey - r * .1); cx.lineTo(ex, ey); cx.lineTo(ex - r * .1, ey + r * .35); cx.stroke();
@@ -311,9 +310,9 @@
     if (t > .2 && t < .9) { shade(ox, oy, S, m, 'rgba(111,224,210,.16)'); lineAt(ox, oy, S, m, 'rgba(111,224,210,.9)', 3, [8, 5]) }
     if (t > .55 && t < .9) ghost(ox, oy, S, m);
     const px = sol.a === 0 ? ox + v * cs : ox + S.w * cs / 2, py = sol.a === 0 ? oy + S.h * cs / 2 : oy + v * cs;
-    cx.save(); cx.globalAlpha = t > .9 ? 0 : .95; cx.font = Math.round(cs * .9) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'top';
-    cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 8; cx.fillText('👆', px, py - cs * .15);
-    if (t > .12 && t < .78) { cx.fillStyle = 'rgba(255,255,255,.35)'; cx.beginPath(); cx.arc(px, py, cs * .28, 0, 7); cx.fill() }
+    cx.save(); cx.globalAlpha = t > .9 ? 0 : .95; 
+    { const A = (window.OG_ART || {})['👆'], u = Math.max(2, Math.round(cs * .09)); if (A) { const PAL = { k: '#2a2320', w: '#fff', y: '#ffd34a', t: '#e9c48a', n: '#8b5a2b', o: '#ff9f1c', s: '#9aa3ad', l: '#d6dbe0' }, x0 = Math.round(px - u * 2), y0 = Math.round(py); cx.globalAlpha *= 1; for (let yy = -1; yy <= A.length; yy++) for (let xx = -1; xx <= A[0].length; xx++) { const on = (x, y) => y >= 0 && y < A.length && x >= 0 && x < A[y].length && A[y][x] !== '.'; if (on(xx, yy)) { cx.fillStyle = PAL[A[yy][xx]] || '#fff'; cx.fillRect(x0 + xx * u, y0 + yy * u, u, u) } else if (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1)) { cx.fillStyle = '#2a2320'; cx.fillRect(x0 + xx * u, y0 + yy * u, u, u) } } } }
+    if (t > .12 && t < .78) { cx.fillStyle = 'rgba(255,255,255,.45)'; cx.fillRect(px - cs * .25, py - cs * .25, cs * .5, cs * .5) }
     cx.restore();
   }
   // 過關紙花
@@ -332,18 +331,18 @@
     const CW = 540, box = (CW - 60) / cols, Ht = 150 + rows * box + 50;
     const make = () => {
       const c = document.createElement('canvas'); c.width = CW; c.height = Ht; const x = c.getContext('2d');
-      const g = x.createLinearGradient(0, 0, 0, Ht); g.addColorStop(0, '#34496b'); g.addColorStop(1, '#1f2a3d'); x.fillStyle = g; x.fillRect(0, 0, CW, Ht);
-      x.fillStyle = '#fff4dc'; x.font = '900 40px system-ui,"PingFang TC",sans-serif'; x.fillText('折紙解謎', 30, 62);
-      x.fillStyle = '#c9d4e4'; x.font = '700 22px system-ui,"PingFang TC",sans-serif'; x.fillText(title, 30, 100);
-      x.textAlign = 'right'; x.fillStyle = '#ffd166'; x.font = '900 36px system-ui,"PingFang TC",sans-serif'; x.fillText(line, CW - 30, 100); x.textAlign = 'left';
+      x.fillStyle = '#26334a'; x.fillRect(0, 0, CW, Ht);
+      x.fillStyle = '#fff4dc'; x.font = '900 40px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText('折紙解謎', 30, 62);
+      x.fillStyle = '#c9d4e4'; x.font = '700 22px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(title, 30, 100);
+      x.textAlign = 'right'; x.fillStyle = '#ffd166'; x.font = '900 36px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(line, CW - 30, 100); x.textAlign = 'left';
       shapes.forEach((T, i) => {
         const bx = 30 + (i % cols) * box, by = 130 + Math.floor(i / cols) * box, s = Math.floor((box - 24) / Math.max(T.w, T.h));
-        x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.roundRect(bx + 4, by + 4, box - 8, box - 8, 14); x.fill();
+        x.fillStyle = '#18202f'; x.fillRect(bx + 4, by + 4, box - 8, box - 8);
         const ox = bx + (box - T.w * s) / 2, oy = by + (box - T.h * s) / 2;
         for (let y = 0; y < T.h; y++) for (let X = 0; X < T.w; X++) { const cc = T.c[y * T.w + X]; if (cc) cell(x, ox + X * s, oy + y * s, s, s, cc, 1) }
       });
-      if (!shapes.length) { x.fillStyle = '#9fb6d0'; x.font = '700 22px system-ui'; x.fillText('下次多解幾題！', 30, 160) }
-      x.fillStyle = '#9fb6d0'; x.font = '600 16px system-ui'; x.fillText('playgroundtw.com/origami', 30, Ht - 18);
+      if (!shapes.length) { x.fillStyle = '#9fb6d0'; x.font = '700 22px Cubic11,system-ui'; x.fillText('下次多解幾題！', 30, 160) }
+      x.fillStyle = '#9fb6d0'; x.font = '600 16px Cubic11,system-ui'; x.fillText('playgroundtw.com/origami', 30, Ht - 18);
       return c;
     };
     if (window.PGBoard && PGBoard.pics) PGBoard.pics.origami = make;

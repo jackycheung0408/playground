@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#1f2a3d">
+<meta name="theme-color" content="#26334a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="折紙解謎">
@@ -15,24 +15,24 @@
 <meta name="description" content="沿著格線把彩色紙折成目標圖形：外形要對，朝上的顏色也要對；翻過去的那半會露出背面。限時連解、36 關最少折數三星、每日一題比折數和用時。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#1f2a3d;--gold:#ffd166;--acc:#6fe0d2}
+:root{color-scheme:dark;--bg:#26334a;--ln:#2a2320;--gold:#ffd166;--acc:#6fe0d2}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 [hidden]{display:none!important}
-.btn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
-.btn.main{background:linear-gradient(180deg,#9af0e4,#2fae9f);color:#08302b;font-weight:900;box-shadow:0 4px 0 #1b6e65}
+.btn{display:block;width:100%;padding:13px;border:3px solid var(--ln);border-radius:0;background:#fffaf3;color:#2a2320;box-shadow:3px 3px 0 var(--ln);font-weight:700;font-size:16px}.btn:active{transform:translate(2px,2px)}
+.btn.main{background:#6fe0d2;color:#2a2320;font-weight:900}
 a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#c9d4e4;font-size:14px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 6px}
 body.play a.home{display:none}
-#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:radial-gradient(circle at 50% 12%,#34496b,#1f2a3d 70%)}
-#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#fff4dc}
+#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(52px,env(safe-area-inset-top)) 20px 24px;text-align:center;background:var(--bg)}
+#title h1{margin:0;font-size:36px;font-weight:900;letter-spacing:3px;color:#fff4dc;text-shadow:3px 3px 0 var(--ln)}
 #title p{margin:0;color:#c9d4e4;font-size:14px}
 .box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;color:#dfe6f0}
+.rule{background:#18202f;border:3px solid var(--ln);padding:10px 12px;text-align:left;font-size:14px;color:#dfe6f0}
 .rule b{color:var(--gold)}
 #lvls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.lv{padding:6px 2px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:900;font-size:16px}
+.lv{padding:6px 2px;min-height:44px;border:3px solid var(--ln);background:#34496b;box-shadow:2px 2px 0 var(--ln);font-weight:900;font-size:16px}
 .lv small{display:block;font-size:10px;font-weight:600;color:var(--gold);letter-spacing:-1px;min-height:13px}
 .lv.done{background:#2b6f68}.lv[disabled]{opacity:.35}
 .sec{font-size:14px;color:#b6c8dc;text-align:left;margin-top:4px}
@@ -41,17 +41,17 @@ body.play a.home{display:none}
 .pgj-mute{font-size:18px;min-width:44px;min-height:44px}
 #hud .n{font-size:15px;color:#dfe6f0}
 #hud .s{color:var(--gold);font-size:15px;white-space:nowrap}
-#tgt{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.22);border-radius:14px;padding:6px 10px}
+#tgt{display:flex;align-items:center;justify-content:center;gap:10px;background:#18202f;border:3px solid var(--ln);padding:6px 10px}
 #tgt .lab{font-size:14px;color:#c9d4e4;text-align:left;line-height:1.35}
 #tgt .lab b{color:var(--acc);font-size:15px}
-#tcv,#bcv{display:block}
-#tgt .bk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b6c8dc;margin-left:6px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12)}
+#tcv,#bcv{display:block;image-rendering:pixelated}
+#tgt .bk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b6c8dc;margin-left:6px;padding-left:10px;border-left:3px solid var(--ln)}
 #tip{font-size:14px;color:#e6eef8;text-align:center;min-height:20px;font-weight:700}
 #wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
 #cv{display:block;touch-action:none}
 #bar{display:flex;gap:6px}
 #bar .btn{padding:12px 2px;flex:1;width:auto;font-size:15px}
-#msg{position:fixed;left:50%;top:50%;max-height:calc(100dvh - 16px);overflow:auto;transform:translate(-50%,-50%);background:rgba(16,22,34,.96);border-radius:20px;padding:18px 20px;width:min(320px,88vw);text-align:center;display:flex;flex-direction:column;gap:9px;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#msg{position:fixed;left:50%;top:50%;max-height:calc(100dvh - 16px);overflow:auto;transform:translate(-50%,-50%);background:#18202f;border:3px solid var(--ln);padding:18px 20px;width:min(320px,88vw);text-align:center;display:flex;flex-direction:column;gap:9px;z-index:5;box-shadow:4px 4px 0 #000}
 #msg h2{margin:0;font-size:26px;color:#fff4dc}
 #msg .st{font-size:34px;letter-spacing:4px;color:var(--gold)}
 #msg p{margin:0;color:#dfe6f0}
@@ -99,6 +99,8 @@ body.play a.home{display:none}
 <script src="levels.js"></script>
 <script src="core.js?v=2"></script>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <script src="../pg-board.js" defer></script>
 <script src="app.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
