@@ -29,9 +29,9 @@
     if (!g) return;
     const W = cv.width; cx.clearRect(0, 0, W, W);
     // 星形底
-    cx.save(); cx.fillStyle = '#e9dcc0';
+    cx.save(); cx.fillStyle = '#e9d6a8';
     for (const tri of [[[4, -8], [4, 4], [-8, 4]], [[-4, 8], [-4, -4], [8, -4]]]) {
-      cx.beginPath(); tri.forEach(([q, r], k) => { const s = 1.25, x = ox + (q + r / 2) * scale * s, y = oy + r * S3 * scale * s; k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.closePath(); cx.fill();
+      cx.beginPath(); tri.forEach(([q, r], k) => { const s = 1.25, x = ox + (q + r / 2) * scale * s, y = oy + r * S3 * scale * s; k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.closePath(); cx.fill(); cx.strokeStyle = '#2a2320'; cx.lineWidth = Math.max(2, scale * 0.12); cx.lineJoin = 'miter'; cx.stroke();
     }
     cx.restore();
     // 營地上色
@@ -39,8 +39,7 @@
       const owner = g.seats.indexOf(k), tgtOf = g.seats.findIndex(s => (s + 3) % 6 === k);
       const c = owner >= 0 ? colOf(owner) : tgtOf >= 0 ? colOf(tgtOf) : null;
       if (!c) continue;
-      cx.fillStyle = c + '33';
-      for (const i of TQ.CAMP[k]) { const [x, y] = px(i); cx.beginPath(); cx.arc(x, y, R * 1.25, 0, 7); cx.fill() }
+      for (const i of TQ.CAMP[k]) { const [x, y] = px(i); disc(x, y, 5, unit(), c + '40') }
     }
     // 格子線（相鄰）
     cx.strokeStyle = 'rgba(90,70,40,.25)'; cx.lineWidth = Math.max(1, scale * 0.04);
@@ -48,27 +47,34 @@
     // 上一手路徑
     if (lastPath && !anim) pathLine(lastPath.path, colOf(lastPath.p) + '99', 0.12);
     // 洞
-    for (let i = 0; i < TQ.N; i++) { const [x, y] = px(i); cx.fillStyle = '#b9a47a'; cx.beginPath(); cx.arc(x, y, R * 0.45, 0, 7); cx.fill() }
+    for (let i = 0; i < TQ.N; i++) { const [x, y] = px(i); disc(x, y, 2, unit(), '#a38d63') }
     // 可走
     if (opts) for (const [d, path] of opts) {
-      const [x, y] = px(d); cx.fillStyle = TQ.isJump(path) ? "rgba(255,209,102,.85)" : 'rgba(255,255,255,.85)';
-      cx.beginPath(); cx.arc(x, y, R * 0.55, 0, 7); cx.fill();
-      if (TQ.isJump(path)) { cx.fillStyle = "#3a2a10"; cx.font = `bold ${R * 0.7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
+      const [x, y] = px(d), jmp = TQ.isJump(path); disc(x, y, 4, unit(), '#2a2320'); disc(x, y, 3, unit(), jmp ? '#ffd34a' : '#ffffff');
+      if (TQ.isJump(path)) { cx.fillStyle = "#3a2a10"; cx.font = `bold ${R * 0.7}px Cubic11,system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
     }
-    if (hover) pathLine(hover, 'rgba(255,209,102,.9)', 0.1);
+    if (hover) pathLine(hover, '#ffd34a', 0.12);
     // 棋子
     for (let i = 0; i < TQ.N; i++) { const p = g.b[i]; if (p < 0 || (anim && anim.to === i)) continue; stone(...px(i), p, i === sel) }
     if (anim) { const t = Math.min(1, (performance.now() - anim.t0) / anim.dur), segs = anim.path.length - 1, f = t * segs, k = Math.min(segs - 1, Math.floor(f)), u = f - k; const a = px(anim.path[k]), b = px(anim.path[k + 1]); const hop = TQ.isJump(anim.path) ? Math.sin(u * Math.PI) * R * 0.9 : 0; pathLine(anim.path, colOf(anim.p) + '88', 0.1); stone(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - hop, anim.p, false) }
   }
   let hover = null;
-  function pathLine(path, c, w) { cx.strokeStyle = c; cx.lineWidth = scale * w; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); path.forEach((i, k) => { const [x, y] = px(i); k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.stroke() }
+  function pathLine(path, c, w) { cx.strokeStyle = c; cx.lineWidth = scale * w; cx.lineCap = 'butt'; cx.lineJoin = 'miter'; cx.beginPath(); path.forEach((i, k) => { const [x, y] = px(i); k ? cx.lineTo(x, y) : cx.moveTo(x, y) }); cx.stroke() }
   function stone(x, y, p, on) {
-    const gr = cx.createRadialGradient(x - R * .35, y - R * .35, R * .1, x, y, R);
-    gr.addColorStop(0, '#fff'); gr.addColorStop(.25, colOf(p)); gr.addColorStop(1, shade(colOf(p)));
-    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.arc(x + R * .1, y + R * .15, R, 0, 7); cx.fill();
-    cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
-    if (on) { cx.strokeStyle = '#fff'; cx.lineWidth = R * .22; cx.beginPath(); cx.arc(x, y, R * 1.15, 0, 7); cx.stroke() }
+    const u = unit(), n = 4, c = colOf(p);
+    if (on) disc(x, y, n + 2, u, '#ffffff');
+    disc(x + u, y + u, n + 1, u, 'rgba(0,0,0,.45)');
+    disc(x, y, n + 1, u, '#2a2320'); disc(x, y, n, u, c);
+    disc(x + u, y + u, n - 2, u, shade(c));
+    disc(x - u, y - u, n - 3, u, c);
+    cx.fillStyle = '#ffffffcc'; const gx = Math.round(x / u) * u, gy = Math.round(y / u) * u; cx.fillRect(gx - 2 * u, gy - 3 * u - u / 2, 2 * u, u); cx.fillRect(gx - 3 * u, gy - 2 * u - u / 2, u, 2 * u);
   }
+  // 方塊像素圓：以 u 為一格（整數像素）畫出圓形
+  function disc(x, y, n, u, col) {
+    const gx = Math.round(x / u) * u, gy = Math.round(y / u) * u; cx.fillStyle = col;
+    for (let j = -n; j <= n; j++) { const w = Math.round(Math.sqrt(n * n + n * 0.7 - j * j)); cx.fillRect(gx - w * u, gy + j * u - u / 2, (2 * w + 1) * u, u) }
+  }
+  const unit = () => Math.max(2, Math.round(R / 4.5));
   function shade(h) { const v = parseInt(h.slice(1), 16); return `rgb(${(v >> 16) * .55 | 0},${(v >> 8 & 255) * .55 | 0},${(v & 255) * .55 | 0})` }
 
   // ---------- 流程 ----------
@@ -132,7 +138,7 @@
     const ranked = win && n === 2 && lv === 'hard' && !undoUsed, mv = g.moves[0];
     if (ranked) { const b = LS.get('best', 0); if (!b || mv < b) LS.set('best', mv) }
     const c = $('#card');
-    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div class="big">你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + `<img id="pic" alt="終局棋盤" style="width:100%;border-radius:12px">` + '<div id="pgSlot"></div>';
+    c.innerHTML = `<h2>${win ? '🎉 你贏了！' : NAME[g.winner] + ' 色先到了'}</h2><div class="big">你走了 <b>${mv}</b> 手${win && undoUsed ? '（悔過棋，不上榜）' : ''}</div>` + (win && !ranked && !undoUsed ? '<div class="small">2 人局打贏「困難」才上排行榜</div>' : '') + `<img id="pic" alt="終局棋盤" style="width:100%">` + '<div id="pgSlot"></div>';
     for (const [t, f, main] of [['再一局', () => { LS.set('save', null); start(null) }, 1], ['回選單', title]]) { const b = document.createElement('button'); b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.onclick = f; c.insertBefore(b, $('#pgSlot')) }
     const pic = makePic(win, mv); $('#pic').src = pic.toDataURL('image/jpeg', .85); if (window.PGBoard && PGBoard.pics) PGBoard.pics.tiaoqi = () => pic;
     $('#ov').hidden = false;
@@ -140,8 +146,8 @@
     if (n === 2 && lv === 'hard' && window.PGBoard) try { PGBoard.submit('tiaoqi', ranked && mv >= 10 && mv <= 300 ? mv : null, $('#pgSlot')) } catch (e) { }
   }
   function makePic(win, mv) {
-    draw(); const W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W; const x = c.getContext('2d'), F = 'system-ui,"PingFang TC","Noto Sans TC",sans-serif';
-    const bg = x.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, '#3a4580'); bg.addColorStop(1, '#1d2340'); x.fillStyle = bg; x.fillRect(0, 0, W, W);
+    draw(); const W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W; const x = c.getContext('2d'), F = 'Cubic11,system-ui,"PingFang TC","Noto Sans TC",sans-serif';
+    x.fillStyle = '#1d2340'; x.fillRect(0, 0, W, W);
     x.drawImage(cv, 150, 190, 780, 780); x.textAlign = 'center';
     x.fillStyle = '#ffd166'; x.font = `900 76px ${F}`; x.fillText(win ? '跳棋・我贏了！' : '跳棋・' + NAME[g.winner] + '色先到', W / 2, 100);
     x.fillStyle = '#fff'; x.font = `800 44px ${F}`; x.fillText(`${n} 人・${lv === 'hard' ? '困難' : '簡單'}　${mv} 手　最長 ${maxJump} 連跳`, W / 2, 168);
