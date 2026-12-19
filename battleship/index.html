@@ -17,6 +17,8 @@
 <script src="core.js"></script>
 <script src="../pg-board.js" defer></script>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pixel-icons.js" defer></script>
+<script src="pixel-icons.js" defer></script>
 <style>
 :root{color-scheme:dark;--bg:#0f2a44;--sea:#17476e;--sea2:#1d5684;--line:rgba(255,255,255,.14);--gold:#ffd166;--hit:#ff5a4a;--ship:#9fb3c8;--txt:#e8f1fa;--dim:#9ab4cc}
 *{box-sizing:border-box;min-width:0}
@@ -114,6 +116,45 @@ input.code{font:800 22px ui-monospace,monospace;letter-spacing:6px;text-transfor
 .log{min-height:20px}
 .log.big{font-weight:800;color:var(--gold)}
 #ov .shot{width:100%;border-radius:10px;display:block}
+
+/* ===== 像素風覆蓋：平色＋直角＋硬陰影，去漸層／柔光／圓角／模糊 ===== */
+body{background:var(--bg)}
+.btn{border:3px solid #2a2320;border-radius:0;background:#2a5f8f;box-shadow:3px 3px 0 #2a2320}
+.btn:active{box-shadow:1px 1px 0 #2a2320}
+.btn.main{background:#ffcf5a;color:#2a2320;box-shadow:3px 3px 0 #2a2320}
+.fire{background:#ff6a4a;color:#fff;border:3px solid #2a2320;border-radius:0;box-shadow:3px 3px 0 #2a2320}
+.card{background:#0c2236;border:3px solid #2a2320;border-radius:0;box-shadow:4px 4px 0 #2a2320}
+input.code{border:3px solid #2a2320;border-radius:0;background:#081a2a}
+.board,.board.small{border:3px solid #2a2320;border-radius:0;background:#0b2036;box-shadow:4px 4px 0 #2a2320}
+.board .c{border-radius:0;background:var(--sea);animation:none;box-shadow:inset 0 -3px 0 #1d5684}
+.board .c.rz{background:var(--sea2);box-shadow:inset 0 -3px 0 #2a6a9c}
+.board .c.aim{background:#2c6a96;outline:3px solid var(--gold)}
+.board .c.ship{background:#9fb3c8;border-radius:0;box-shadow:inset 0 -4px 0 #6f869e,inset 0 3px 0 #c3d1df}
+.board .c.ship.sh.b0,.board .c.sunk.sh.b0{border-radius:0;clip-path:polygon(25% 0,100% 0,100% 100%,25% 100%,25% 75%,0 75%,0 25%,25% 25%)}
+.board .c.ship.sh.b1,.board .c.sunk.sh.b1{border-radius:0;clip-path:polygon(0 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,0 100%)}
+.board .c.ship.sv.b0,.board .c.sunk.sv.b0{border-radius:0;clip-path:polygon(0 25%,25% 25%,25% 0,75% 0,75% 25%,100% 25%,100% 100%,0 100%)}
+.board .c.ship.sv.b1,.board .c.sunk.sv.b1{border-radius:0;clip-path:polygon(0 0,100% 0,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%)}
+.board .c.miss::after{border-radius:0;width:20%;height:20%;background:#e8f1fa}
+.board .c.miss.new::before{border:3px solid #cfeaff;border-radius:0;animation:ring .5s steps(4) forwards}
+.board .c.hit{background:#7a2a24;box-shadow:inset 0 -3px 0 #5a1f1a}
+.board .c.ship.hit{background:#c4503c;box-shadow:inset 0 -4px 0 #8a3024}
+.board .c.sunk{background:#3a1512;box-shadow:inset 0 -3px 0 #240b09}
+.board .c.hit::after,.board .c.sunk::after{content:"";width:72%;height:72%;background:center/contain no-repeat;image-rendering:pixelated;animation:none}
+.board .c.hit::after{background-image:var(--i-fire)}
+.board .c.sunk::after{background-image:var(--i-x)}
+.board .c.last{box-shadow:inset 0 0 0 3px #fff}
+.rdi{display:inline-block;width:.9em;height:.9em;vertical-align:-1px;background:var(--i-radar) center/contain no-repeat;image-rendering:pixelated}
+.board .sweep{border-radius:0;background:#7fe0ff33;border:3px solid #7fe0ff;animation:blink .25s steps(2) 4}
+@keyframes blink{50%{opacity:.35}}
+.board.small.hot{box-shadow:0 0 0 3px var(--hit),4px 4px 0 #2a2320}
+.energy i{border-radius:0;border:2px solid #2a2320;background:#16324a}.energy i.on{background:#7fe0ff;box-shadow:none}
+.fleet button,.tools button{border:3px solid #2a2320;border-radius:0;background:#2a5f8f;box-shadow:3px 3px 0 #2a2320}
+.fleet button.on{background:var(--gold);color:#2a2320}
+.tools button.on{background:#7fe0ff;color:#06283d}
+#ov{background:#050f1cb3}
+#ov .card{background:#123553}
+#ov .shot{border-radius:0;border:3px solid #2a2320}
+#toast{background:#0c2236;border:3px solid #2a2320;border-radius:0}
 </style>
 </head>
 <body>
@@ -263,7 +304,7 @@ function renderBattle(){
   if(G.aim){if(G.tool==='r'){for(let y=G.aim[0]-1;y<=G.aim[0]+1;y++)for(let x=G.aim[1]-1;x<=G.aim[1]+1;x++)if(BS.inB(y,x))aimSet.add(y*N+x)}else (G.tool==='t'?Array.from({length:N},(_,x)=>[G.aim[0],x]):BS.shape(G.tool,G.aim[0],G.aim[1])).forEach(([y,x])=>BS.inB(y,x)&&aimSet.add(y*N+x))}
   const rdAt={};v.radar.forEach(o=>{rdAt[o.r*N+o.c]=o.n;for(let y=o.r-1;y<=o.r+1;y++)for(let x=o.c-1;x<=o.c+1;x++)if(BS.inB(y,x))rz.add(y*N+x)});
   const ep=pieces(G.eSunk);eCells.forEach((d,j)=>{const k=v.k[j];d.className='c'+(k===1?' miss':k===2?' hit':k===3?' sunk'+(ep[j]||''):'')+(!k&&rz.has(j)?' rz':'')+(aimSet.has(j)?' aim':'')+(G.lastE.includes(j)?' last':'');
-    d.innerHTML=rdAt[j]!=null?'<span class="rd">📡'+rdAt[j]+'</span>':''});
+    d.innerHTML=rdAt[j]!=null?'<span class="rd"><i class="rdi"></i>'+rdAt[j]+'</span>':''});
   const own=Array(N*N).fill(false);G.my.ships.forEach(s=>BS.cellsOf(s).forEach(([r,c])=>own[r*N+c]=true));
   const mp=pieces(G.my.ships);mCells.forEach((d,j)=>{const k=G.my.shots[j];d.className='c'+(own[j]?' ship'+mp[j]:'')+(k===1?' miss':k===2?' hit':'')+(G.lastMine.includes(j)?' last':'')});
   $('#eb').classList.toggle('tap',G.myTurn&&!G.over);
@@ -296,7 +337,7 @@ function sweep(r,c){const eb=$('#eb'),a=eCells[Math.max(0,r-1)*N+Math.max(0,c-1)
   const d=document.createElement('div');d.className='sweep';d.style.cssText=`left:${A.left-o.left}px;top:${A.top-o.top}px;width:${B.right-A.left}px;height:${B.bottom-A.top}px`;eb.append(d);setTimeout(()=>d.remove(),1300)}
 function gotRadar(r,c,n){
   G.view.radar=G.view.radar.filter(o=>o.r!==r||o.c!==c);G.view.radar.push({r,c,n});
-  G.busy=false;G.aim=null;G.tool='n';$('#log').textContent='📡 雷達：這 3×3 還有 '+n+' 格船';J.tone(n?880:440,.15,'sine',.1);renderBattle();
+  G.busy=false;G.aim=null;G.tool='n';$('#log').textContent='雷達：這 3×3 還有 '+n+' 格船';J.tone(n?880:440,.15,'sine',.1);renderBattle();
 }
 function gotResults(res,lost){
   BS.applyResults(G.view,res);const gn=BS.gain(res),e0=G.energy;G.energy=Math.min(BS.EMAX,G.energy+gn);G.lastE=res.map(o=>o.r*N+o.c);
@@ -337,16 +378,16 @@ async function aiTurn(){
 // 戰報圖：雙方盤面＋手數、命中率
 function battlePic(win,acc){try{
   const W=720,H=520,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b4a74');g.addColorStop(1,'#0b2036');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.textAlign='center';x.fillStyle='#ffd166';x.font='900 46px system-ui,sans-serif';x.fillText(win?'⚓ 勝利戰報':'艦隊全滅',W/2,64);
+  x.fillStyle='#0f2a44';x.fillRect(0,0,W,H);x.fillStyle='#2a2320';x.fillRect(0,0,W,8);x.fillRect(0,H-8,W,8);
+  x.textAlign='center';x.fillStyle='#ffd166';x.font='900 46px system-ui,sans-serif';x.fillText(win?'勝利戰報':'艦隊全滅',W/2,64);
   x.fillStyle='#e8f1fa';x.font='700 24px system-ui,sans-serif';
   x.fillText((G.mode==='ai'?(G.level==='hard'?'困難 AI':'簡單 AI'):'線上對戰')+'・'+G.moves+' 手・命中率 '+acc+'%・最長連中 '+G.bestCombo,W/2,104);
   const S=36,draw=(ox,shots,ships,title,sunk)=>{x.fillStyle='#9ab4cc';x.font='700 22px system-ui,sans-serif';x.fillText(title,ox+S*4,148);
     const own=new Set();ships.forEach(s=>BS.cellsOf(s).forEach(([r,c])=>own.add(r*N+c)));
     for(let i=0;i<N*N;i++){const r=Math.floor(i/N),c=i%N,X=ox+c*S,Y=164+r*S,k=shots(i);
-      x.fillStyle=k===3?'#4a1d18':k===2?'#b2402f':own.has(i)?'#8fa4ba':(r+c)%2?'#17476e':'#1d5684';x.beginPath();x.roundRect(X+1,Y+1,S-2,S-2,5);x.fill();
-      if(k===1){x.fillStyle='#ffffffaa';x.beginPath();x.arc(X+S/2,Y+S/2,4,0,7);x.fill()}
-      if(k>=2){x.fillStyle=k===3?'#ff7a6a':'#ffd0c0';x.font='900 20px system-ui';x.fillText(k===3?'✕':'✸',X+S/2,Y+S/2+7)}}};
+      x.fillStyle=k===3?'#4a1d18':k===2?'#b2402f':own.has(i)?'#8fa4ba':(r+c)%2?'#17476e':'#1d5684';x.fillRect(X+1,Y+1,S-2,S-2);
+      if(k===1){x.fillStyle='#e8f1fa';x.fillRect(X+S/2-4,Y+S/2-4,8,8)}
+      if(k>=2){x.fillStyle=k===3?'#ff7a6a':'#ffb347';if(k===3){for(let t=-9;t<=9;t+=3){x.fillRect(X+S/2+t-1,Y+S/2+t-1,3,3);x.fillRect(X+S/2+t-1,Y+S/2-t-1,3,3)}}else{x.fillRect(X+S/2-6,Y+S/2-6,12,12);x.fillStyle='#ffe08a';x.fillRect(X+S/2-3,Y+S/2-3,6,6)}}}};
   draw(36,i=>G.view.k[i],G.mode==='ai'&&!win?G.ai.ships:[],'敵方海域');
   draw(W-36-S*8,i=>{const k=G.my.shots[i];if(k!==2)return k;const s=G.my.ships.find(s=>BS.cellsOf(s).some(([r,c])=>r*N+c===i));return s.hits===s.len?3:2},G.my.ships,'我方艦隊');
   x.fillStyle='#9ab4cc';x.font='600 18px system-ui,sans-serif';x.fillText('戰艦對決・playgroundtw.com',W/2,H-14);return cv}catch(e){return null}}
