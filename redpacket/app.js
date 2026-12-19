@@ -1,11 +1,11 @@
 // 搶紅包：畫面、滑動、音效、存檔、排行榜
 const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
-const $ = id => document.getElementById(id), cv = $('game'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id), cv = $('game'), hx = cv.getContext('2d'), lo = document.createElement('canvas'), lx = lo.getContext('2d'), PS = 3; let cx = lx;
 let G = null, S = 1, OX = 0, OY = 0, last = 0, trail = [], prev = null, bits = [], quake = 0;
 const best = () => +ls.get('rp.best') || 0;
 function fit() {
   const d = devicePixelRatio || 1, w = innerWidth, h = innerHeight; cv.width = w * d; cv.height = h * d;
-  S = Math.min(w / W, h / H); OX = (w - W * S) / 2; OY = (h - H * S) / 2; cx.setTransform(d * S, 0, 0, d * S, d * OX, d * OY);
+  S = Math.min(w / W, h / H); OX = (w - W * S) / 2; OY = (h - H * S) / 2; lo.width = Math.ceil(w / PS); lo.height = Math.ceil(h / PS);
 }
 addEventListener('resize', fit); fit();
 const J = window.PGJuice || { sfx() { }, tone() { }, buzz() { } };
@@ -29,62 +29,69 @@ cv.addEventListener('pointermove', e => {
 });
 const up = () => { prev = null }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
+const OUT = '#2a2320', FONT = '"Cubic11","Noto Sans TC",sans-serif';
+let post = [];
+// 文字另層（高解析、保持清晰）：座標是遊戲世界座標，rot 為旋轉
+function tx(str, x, y, font, col, al, rot) { const a = cx.globalAlpha, qx = qk[0], qy = qk[1]; post.push(() => { hx.save(); hx.globalAlpha = a; hx.translate(x + qx, y + qy); if (rot) hx.rotate(rot); hx.font = font; hx.fillStyle = col; hx.textAlign = al || 'center'; hx.textBaseline = 'middle'; hx.fillText(str, 0, 0); hx.restore() }) }
+let qk = [0, 0];
+function box(x, y, w, h, fill, line = OUT, t = 3) { cx.fillStyle = line; cx.fillRect(x - w / 2 - t, y - h / 2 - t, w + t * 2, h + t * 2); cx.fillStyle = fill; cx.fillRect(x - w / 2, y - h / 2, w, h) }
 function packet(o) {
   cx.save(); cx.translate(o.x, o.y); cx.rotate(o.rot || 0);
   const w = o.r * 1.3, h = o.r * 1.8, gold = o.val >= 1200;
-  cx.fillStyle = gold ? '#f4b400' : '#e0262f'; cx.strokeStyle = gold ? '#fff2b0' : '#ffd25a'; cx.lineWidth = 2.5;
-  cx.beginPath(); cx.roundRect(-w / 2, -h / 2, w, h, 6); cx.fill(); cx.stroke();
-  cx.fillStyle = gold ? '#c88a00' : '#b81820'; cx.beginPath(); cx.moveTo(-w / 2, -h / 2 + 2); cx.lineTo(0, -h / 2 + h * .3); cx.lineTo(w / 2, -h / 2 + 2); cx.fill();
-  if (!o.empty) { cx.fillStyle = gold ? '#e0262f' : '#ffd25a'; cx.beginPath(); cx.arc(0, -h / 2 + h * .3, o.r * .3, 0, 7); cx.fill() }
-  cx.fillStyle = gold ? '#7a0f14' : '#ffe9a8'; cx.font = `900 ${o.r * .5}px "Noto Sans TC"`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText(o.empty ? '???' : o.val, 0, h * .22); cx.restore();
+  box(0, 0, w, h, gold ? '#f4b400' : '#e0262f', OUT, 3);
+  cx.fillStyle = gold ? '#fff2b0' : '#ffd25a'; cx.fillRect(-w / 2, -h / 2, w, 3); cx.fillRect(-w / 2, h / 2 - 3, w, 3);
+  cx.fillStyle = gold ? '#c88a00' : '#b81820'; cx.fillRect(-w / 2, -h / 2 + 3, w, h * .26);
+  if (!o.empty) { cx.fillStyle = gold ? '#e0262f' : '#ffd25a'; const q = o.r * .5; cx.fillRect(-q / 2, -h / 2 + h * .3 - q / 2, q, q) }
+  cx.restore();
+  const c = Math.cos(o.rot || 0), sn = Math.sin(o.rot || 0), ly = o.r * 1.8 * .22; tx(o.empty ? '???' : String(o.val), o.x - sn * ly, o.y + c * ly, `900 ${o.r * .5}px ${FONT}`, gold ? '#7a0f14' : '#ffe9a8', 'center', o.rot || 0);
 }
 function god(o) {
-  cx.save(); cx.translate(o.x, o.y); cx.rotate(Math.sin(performance.now() / 150) * .15);
-  const gl = cx.createRadialGradient(0, 0, 4, 0, 0, o.r * 1.5); gl.addColorStop(0, 'rgba(255,240,150,.9)'); gl.addColorStop(1, 'rgba(255,200,40,0)');
-  cx.fillStyle = gl; cx.beginPath(); cx.arc(0, 0, o.r * 1.5, 0, 7); cx.fill();
-  cx.font = `${o.r * 1.4}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('🧧', 0, 2);
-  cx.fillStyle = '#fff2b0'; cx.font = '900 14px "Noto Sans TC"'; cx.fillText('財神爺', 0, o.r + 8); cx.restore();
+  cx.save(); cx.translate(o.x, o.y); const k = Math.sin(performance.now() / 150) > 0 ? 1 : -1;
+  cx.fillStyle = 'rgba(255,226,138,.35)'; cx.fillRect(-o.r * 1.4, -o.r * 1.4, o.r * 2.8, o.r * 2.8); cx.fillStyle = 'rgba(255,226,138,.35)'; cx.fillRect(-o.r * 1.1, -o.r * 1.7, o.r * 2.2, o.r * 3.4);
+  cx.rotate(k * .1); box(0, 0, o.r * 1.5, o.r * 2, '#f4b400', OUT, 3);
+  cx.fillStyle = '#e0262f'; cx.fillRect(-o.r * .75, -o.r, o.r * 1.5, o.r * .5); cx.fillStyle = '#fff2b0'; cx.fillRect(-o.r * .25, -o.r * .15, o.r * .5, o.r * .5); cx.restore();
+  tx('財神爺', o.x, o.y + o.r * 1.7, `900 14px ${FONT}`, '#fff2b0');
 }
 function mom(o) {
-  cx.save(); cx.translate(o.x, o.y);
-  cx.fillStyle = '#fbe3c8'; cx.strokeStyle = '#7a3b1a'; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(0, 0, o.r * 1.4, o.r * .75, 0, 0, 7); cx.fill(); cx.stroke();
-  cx.fillStyle = '#5a2a10'; cx.font = '700 13px "Noto Sans TC"'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText('🫳 媽幫你收著', 0, 0); cx.restore();
+  cx.save(); cx.translate(o.x, o.y); box(0, 0, o.r * 2.8, o.r * 1.5, '#fbe3c8', '#7a3b1a', 3); cx.restore();
+  tx('媽幫你收著', o.x, o.y, `700 13px ${FONT}`, '#5a2a10');
 }
 function bubble(o) {
-  cx.save(); cx.translate(o.x, o.y);
-  cx.fillStyle = '#f4f1ea'; cx.strokeStyle = '#555'; cx.lineWidth = 2;
-  cx.beginPath(); cx.ellipse(0, 0, o.r * 1.6, o.r * .8, 0, 0, 7); cx.fill(); cx.stroke();
-  cx.beginPath(); cx.moveTo(-10, o.r * .7); cx.lineTo(-22, o.r * 1.15); cx.lineTo(4, o.r * .76); cx.fill();
-  cx.fillStyle = '#333'; cx.font = '700 14px "Noto Sans TC"'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.fillText('👵 ' + o.text, 0, 0); cx.restore();
+  cx.save(); cx.translate(o.x, o.y); box(0, 0, o.r * 3.2, o.r * 1.6, '#f4f1ea', '#555', 3);
+  cx.fillStyle = '#555'; cx.fillRect(-22, o.r * .8, 10, 9); cx.fillRect(-18, o.r * .8 + 9, 6, 6); cx.fillStyle = '#f4f1ea'; cx.fillRect(-19, o.r * .8 - 3, 6, 11); cx.restore();
+  tx(o.text, o.x, o.y, `700 14px ${FONT}`, '#333');
 }
 function draw() {
-  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#a3161d'); g.addColorStop(1, '#5e0a0e');
-  cx.fillStyle = '#5e0a0e'; cx.fillRect(-OX / S, -OY / S, innerWidth / S, innerHeight / S); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  cx.fillStyle = 'rgba(255,210,90,.08)'; cx.font = '900 150px "Noto Sans TC"'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('福', W / 2, H / 2);
-  if (!G) return;
-  if (G.rain > 0) { cx.fillStyle = `rgba(255,200,40,${.18 + .08 * Math.sin(performance.now() / 80)})`; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff2b0'; cx.font = '900 34px "Noto Sans TC"'; cx.textAlign = 'center'; cx.fillText('財神爺來了！', W / 2, 140) }
-  cx.save(); if (quake > 0) cx.translate((Math.random() - .5) * 14 * quake / .3, (Math.random() - .5) * 10 * quake / .3);
-  for (const o of G.objs) o.kind === 'q' ? bubble(o) : o.kind === 'god' ? god(o) : o.kind === 'mom' ? mom(o) : packet(o);
-  for (const b of bits) { cx.globalAlpha = Math.max(0, 1 - b.t / .6); cx.fillStyle = b.c; cx.fillRect(b.x - b.s / 2, b.y - b.s / 2, b.s, b.s) }
-  cx.textAlign = 'center';
-  for (const f of G.fx) { cx.globalAlpha = 1 - f.t / .8; const neg = f.val <= 0; cx.fillStyle = neg ? '#ffb3b3' : '#ffd25a'; cx.font = `900 ${neg ? 20 : 22 + Math.min(f.val / 200, 14)}px "Noto Sans TC"`; cx.fillText(f.val < 0 ? '媽收走 ' + (-f.val) : f.val === 0 ? '空的！' : '+' + f.val, f.x, f.y - f.t * 60) } cx.globalAlpha = 1;
-  cx.restore();
-  const now = performance.now(); trail = trail.filter(p => now - p[2] < 160);
-  if (trail.length > 1) { cx.strokeStyle = 'rgba(255,240,190,.85)'; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath(); trail.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.stroke() }
-  // HUD
-  const top = 46;
-  cx.textAlign = 'left'; cx.fillStyle = '#ffd25a'; cx.font = '900 30px "Noto Sans TC"'; cx.fillText('$' + G.money.toLocaleString(), 14, top);
-  cx.textAlign = 'right'; cx.fillStyle = G.left < 10 ? '#fff' : '#ffd9c9'; cx.font = '900 26px "Noto Sans TC"'; cx.fillText(Math.ceil(G.left) + ' 秒', W - 14, top);
-  if (G.combo > 1 && G.t - G.last < 1.2) { cx.textAlign = 'center'; cx.fillStyle = '#fff2b0'; cx.font = '900 20px "Noto Sans TC"'; cx.fillText(G.combo + ' 連搶！×' + (1 + Math.min(G.combo - 1, 10) / 10).toFixed(1), W / 2, top + 34) }
-  cx.fillStyle = 'rgba(255,255,255,.2)'; cx.fillRect(14, top + 14, W - 28, 5); cx.fillStyle = '#ffd25a'; cx.fillRect(14, top + 14, (W - 28) * G.left / TIME, 5);
-  if (G.stun > 0) {
-    cx.fillStyle = `rgba(30,30,40,${.55 * Math.min(1, G.stun * 2)})`; cx.fillRect(0, 0, W, H);
-    cx.save(); cx.translate(W / 2, H / 2); cx.scale(1.4, 1.4); cx.fillStyle = '#f4f1ea'; cx.beginPath(); cx.ellipse(0, 0, 110, 46, 0, 0, 7); cx.fill();
-    cx.fillStyle = '#333'; cx.textAlign = 'center'; cx.font = '700 16px "Noto Sans TC"'; cx.fillText('👵 ' + G.stunText, 0, -6); cx.fillStyle = '#a3161d'; cx.font = '700 12px "Noto Sans TC"'; cx.fillText('（被問住了…）', 0, 18); cx.restore();
+  // 低解析層：背景／物件；文字稍後疊在高解析層
+  const d = devicePixelRatio || 1; post = []; qk = [0, 0];
+  cx.setTransform(S / PS, 0, 0, S / PS, OX / PS, OY / PS); cx.imageSmoothingEnabled = false;
+  cx.fillStyle = '#5e0a0e'; cx.fillRect(-OX / S - 2, -OY / S - 2, innerWidth / S + 4, innerHeight / S + 4);
+  cx.fillStyle = '#8a1218'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#7a0f14'; for (let y = 0; y < H; y += 60) cx.fillRect(0, y, W, 4);
+  tx('福', W / 2, H / 2, `900 150px ${FONT}`, 'rgba(255,210,90,.1)');
+  if (G) {
+    if (G.rain > 0) { cx.fillStyle = `rgba(255,200,40,${(Math.sin(performance.now() / 80) > 0 ? .26 : .16)})`; cx.fillRect(0, 0, W, H); tx('財神爺來了！', W / 2, 140, `900 34px ${FONT}`, '#fff2b0') }
+    cx.save(); if (quake > 0) { qk = [Math.round((Math.random() - .5) * 14 * quake / .3), Math.round((Math.random() - .5) * 10 * quake / .3)]; cx.translate(qk[0], qk[1]) }
+    for (const o of G.objs) o.kind === 'q' ? bubble(o) : o.kind === 'god' ? god(o) : o.kind === 'mom' ? mom(o) : packet(o);
+    for (const b of bits) { cx.globalAlpha = Math.max(0, 1 - b.t / .6); cx.fillStyle = b.c; cx.fillRect(b.x - b.s / 2, b.y - b.s / 2, b.s, b.s) }
+    cx.globalAlpha = 1;
+    for (const f of G.fx) { cx.globalAlpha = 1 - f.t / .8; const neg = f.val <= 0, txt = f.val < 0 ? '媽收走 ' + (-f.val) : f.val === 0 ? '空的！' : '+' + f.val, fs = neg ? 20 : 22 + Math.min(f.val / 200, 14); const fy = f.y - f.t * 60; tx(txt, f.x + 2, fy + 2, `900 ${fs}px ${FONT}`, OUT); tx(txt, f.x, fy, `900 ${fs}px ${FONT}`, neg ? '#ffb3b3' : '#ffd25a') }
+    cx.globalAlpha = 1; cx.restore();
+    const now = performance.now(); trail = trail.filter(p => now - p[2] < 160);
+    if (trail.length > 1) { cx.strokeStyle = '#fff2b0'; cx.lineWidth = 7; cx.lineCap = 'square'; cx.lineJoin = 'miter'; cx.beginPath(); trail.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.stroke() }
+    const top = 46;
+    tx('$' + G.money.toLocaleString(), 16, top + 2, `900 30px ${FONT}`, OUT, 'left'); tx('$' + G.money.toLocaleString(), 14, top, `900 30px ${FONT}`, '#ffd25a', 'left');
+    const tm = Math.ceil(G.left) + ' 秒'; tx(tm, W - 12, top + 2, `900 26px ${FONT}`, OUT, 'right'); tx(tm, W - 14, top, `900 26px ${FONT}`, G.left < 10 ? '#fff' : '#ffd9c9', 'right');
+    if (G.combo > 1 && G.t - G.last < 1.2) { const cs = G.combo + ' 連搶！×' + (1 + Math.min(G.combo - 1, 10) / 10).toFixed(1); tx(cs, W / 2 + 2, top + 36, `900 20px ${FONT}`, OUT); tx(cs, W / 2, top + 34, `900 20px ${FONT}`, '#fff2b0') }
+    cx.fillStyle = OUT; cx.fillRect(11, top + 11, W - 22, 11); cx.fillStyle = '#5e0a0e'; cx.fillRect(14, top + 14, W - 28, 5); cx.fillStyle = '#ffd25a'; cx.fillRect(14, top + 14, (W - 28) * G.left / TIME, 5);
+    if (G.stun > 0) {
+      cx.fillStyle = `rgba(30,30,40,${.55 * Math.min(1, G.stun * 2)})`; cx.fillRect(-OX / S, -OY / S, innerWidth / S, innerHeight / S);
+      box(W / 2, H / 2, 300, 100, '#f4f1ea', OUT, 3);
+      tx(G.stunText, W / 2, H / 2 - 10, `700 22px ${FONT}`, '#333'); tx('（被問住了…）', W / 2, H / 2 + 24, `700 16px ${FONT}`, '#a3161d');
+    }
   }
+  hx.setTransform(1, 0, 0, 1, 0, 0); hx.imageSmoothingEnabled = false; hx.clearRect(0, 0, cv.width, cv.height);
+  hx.drawImage(lo, 0, 0, lo.width, lo.height, 0, 0, lo.width * PS * d, lo.height * PS * d);
+  hx.setTransform(d * S, 0, 0, d * S, d * OX, d * OY); for (const f of post) f(); hx.setTransform(1, 0, 0, 1, 0, 0);
 }
 function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
