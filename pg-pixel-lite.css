@@ -1,0 +1,5 @@
+/* 全站像素風（輕量版）：保留原本字體，只換直角和硬陰影。給本來就有自己像素字或版面吃緊的遊戲用。 */
+ * 棋盤／格子裡的東西不動（圓棋子、球要保持圓的）。 */
+html body :is(button,input:not([type=range],[type=radio],[type=checkbox]),select,textarea,.btn,.card,.box,.panel,.modal,.sheet,.chip,.pill,.tag,.toast,#hud span,img):not([id*=board i] *,[class*=board i] *,[id*=grid i] *,[class*=grid i] *){border-radius:0!important}
+html body :is(button,.btn,.card,.modal,.sheet):not([id*=board i] *,[class*=board i] *,[id*=grid i] *,[class*=grid i] *,[id*=kb i] *){box-shadow:3px 3px 0 #2a2320!important}
+html body :is(button,.btn):not([id*=board i] *,[class*=board i] *,[id*=grid i] *,[class*=grid i] *,[id*=kb i] *):active{box-shadow:1px 1px 0 #2a2320!important}
