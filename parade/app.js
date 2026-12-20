@@ -31,11 +31,11 @@
   // 成品圖：標題＋最後戰況＋分數
   function pic() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    g.fillStyle = '#3a1210'; g.fillRect(0, 0, W, H);
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#7a2010'); bg.addColorStop(1, '#2a0d0d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.fillStyle = '#ffd98a'; g.font = '900 84px system-ui,sans-serif'; g.fillText('陣頭護遶境', W / 2, 130);
     g.fillStyle = '#f0d0b8'; g.font = '700 42px system-ui,sans-serif'; g.fillText($('#endt').textContent, W / 2, 200);
     const sw = cv.width, sh = cv.height, sc = Math.min(960 / sw, 700 / sh), dw = sw * sc, dh = sh * sc;
-    g.imageSmoothingEnabled = false; try { g.drawImage(cv, (W - dw) / 2, 250, dw, dh) } catch (e) { }
+    try { g.drawImage(cv, (W - dw) / 2, 250, dw, dh) } catch (e) { }
     g.fillStyle = '#ffc83c'; g.font = '900 150px system-ui,sans-serif'; g.fillText($('#big').textContent, W / 2, 1100);
     g.fillStyle = '#f3dcc8'; g.font = '700 38px system-ui,sans-serif'; g.fillText($('#ends').textContent.slice(0, 26), W / 2, 1180);
     return c;
@@ -97,68 +97,53 @@
   let lh = '';
   function hud() { const k = G.gold + '|' + G.lives + '|' + PD.between(G); if (k != lh) { lh = k; ui() } }
 
-  // 場景畫在低解析畫布（一格 8 點）再不平滑放大成方塊像素；文字另畫一層保持清晰
-  const P = 8, lo = document.createElement('canvas'), lx = lo.getContext('2d');
-  lo.width = PD.COLS * P; lo.height = PD.ROWS * P;
-  const INK = '#2a2320';
-  const SPR = { // 陣頭 8x8 小圖
-    drum: ['..k..k..', '.kk..kk.', 'wwwwwwww', 'wrrrrrrw', 'wrwrrwrw', 'wrrrrrrw', 'wrwrrwrw', '.wwwwww.'],
-    lion: ['y.yyyy.y', 'yyyyyyyy', 'ywwyywwy', 'ywkyywky', 'yyyrryyy', 'yywwwwyy', '.yyyyyy.', '..y..y..'],
-    fire: ['....ow..', '...oo...', '..ry....', '.rrrr...', '.rwrr...', '.rrrr...', '.rwrr...', '.rrrr...'],
-    flag: ['nbbbb...', 'nbbbbbb.', 'nbwbbbbb', 'nbbbbbb.', 'nbbbb...', 'n.......', 'n.......', 'nnn.....']
-  }, PAL = { k: '#2a2320', w: '#fffaf3', r: '#d8432a', y: '#e8b020', o: '#ff9f1c', b: '#3a8ae0', n: '#8b5a2b' };
-  function spr(m, x, y, s) { for (let j = 0; j < m.length; j++)for (let i = 0; i < m[j].length; i++) { const c = m[j][i]; if (c != '.') { lx.fillStyle = PAL[c]; lx.fillRect(x + i * s, y + j * s, s, s) } } }
   function draw() {
     const W = C * PD.COLS, H = C * PD.ROWS;
-    lx.fillStyle = '#3a5a2a'; lx.fillRect(0, 0, lo.width, lo.height);
+    cx.fillStyle = '#3a5a2a'; cx.fillRect(0, 0, W, H);
     for (let y = 0; y < PD.ROWS; y++) for (let x = 0; x < PD.COLS; x++) {
-      const X = x * P, Y = y * P;
-      if (G.road.has(x + ',' + y)) { lx.fillStyle = '#c8a878'; lx.fillRect(X, Y, P, P); lx.fillStyle = '#b08a5a'; lx.fillRect(X + 1, Y + 1, 1, 1); lx.fillRect(X + 5, Y + 4, 1, 1); lx.fillRect(X + 3, Y + 6, 1, 1) }
-      else { lx.fillStyle = (x + y) % 2 ? '#436633' : '#3a5a2a'; lx.fillRect(X, Y, P, P); lx.fillStyle = '#2f4a22'; lx.fillRect(X + 2, Y + 5, 1, 1); lx.fillRect(X + 6, Y + 2, 1, 1) }
+      if (G.road.has(x + ',' + y)) { cx.fillStyle = '#c8a878'; cx.fillRect(x * C, y * C, C, C); cx.fillStyle = 'rgba(120,80,40,.25)'; cx.fillRect(x * C + 2, y * C + 2, C - 4, C - 4) }
+      else if ((x + y) % 2) { cx.fillStyle = 'rgba(255,255,255,.04)'; cx.fillRect(x * C, y * C, C, C) }
     }
+    // 廟口與起點
     const ends = new Set(), starts = new Set();
     for (const p of G.map.paths) { starts.add(p[0].join()); ends.add(p[p.length - 1].join()) }
-    const mark = (s, bg) => { const [x, y] = s.split(',').map(Number); lx.fillStyle = INK; lx.fillRect(x * P, y * P, P, P); lx.fillStyle = bg; lx.fillRect(x * P + 1, y * P + 1, P - 2, P - 2) };
-    for (const s of ends) mark(s, '#b8281e'); for (const s of starts) mark(s, '#4a3a6a');
+    cx.font = `${C * .7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const mark = (s, bg, t) => { const [x, y] = s.split(',').map(Number); cx.fillStyle = bg; cx.beginPath(); cx.roundRect(x * C + 2, y * C + 2, C - 4, C - 4, 6); cx.fill(); cx.fillStyle = '#ffe9a0'; cx.font = `900 ${C * .5}px system-ui`; cx.fillText(t, (x + .5) * C, (y + .5) * C + 1) };
+    for (const s of ends) mark(s, '#b8281e', '廟'); for (const s of starts) mark(s, '#4a3a6a', '妖');
+    // 路名
+    G.map.paths.forEach((p, i) => { if (G.paths.length < 2) return; const others = new Set(G.map.paths.filter(o => o !== p).flatMap(o => PD.expand(o).map(c => c.join()))), q = PD.expand(p).filter(c => !others.has(c.join())); if (!q.length) return; const [x, y] = q[Math.floor(q.length / 2)]; cx.fillStyle = 'rgba(60,30,10,.6)'; cx.font = `bold ${C * .38}px system-ui`; cx.fillText('甲乙丙'[i], (x + .5) * C, (y + .5) * C) });
+    // 陣頭
     for (const t of G.towers) {
-      const X = t.x * P, Y = t.y * P, cb = PD.combosOf(G, t).length;
-      lx.fillStyle = cb ? '#ffe060' : INK; lx.fillRect(X, Y, P, P); lx.fillStyle = TC[t.k]; lx.fillRect(X + 1, Y + 1, P - 2, P - 2);
-      spr(SPR[t.k], X + 1, Y + 1, 1) ;
-      lx.fillStyle = '#ffe060'; for (let i = 0; i < t.lv; i++) lx.fillRect(X + 1 + i * 2, Y + P - 2, 1, 1);
+      const X = t.x * C, Y = t.y * C;
+      cx.fillStyle = TC[t.k]; cx.beginPath(); cx.roundRect(X + 3, Y + 3, C - 6, C - 6, C * .25); cx.fill();
+      if (PD.combosOf(G, t).length) { cx.strokeStyle = '#ffe060'; cx.lineWidth = 2; cx.stroke() }
+      cx.font = `${C * .55}px system-ui`; cx.fillText(PD.TOWERS[t.k].e, X + C / 2, Y + C / 2 + 1);
+      cx.fillStyle = '#ffe060'; for (let i = 0; i < t.lv; i++) { cx.beginPath(); cx.arc(X + C * .25 + i * C * .25, Y + C - 5, 2.5, 0, 7); cx.fill() }
     }
-    if (sel) {
-      const s = PD.stats(G, sel), cx0 = (sel.x + .5) * P, cy0 = (sel.y + .5) * P, R = s.range * P;
-      lx.fillStyle = 'rgba(255,230,120,.15)'; for (let y = 0; y < lo.height; y++)for (let x = 0; x < lo.width; x++) { const d = Math.hypot(x + .5 - cx0, y + .5 - cy0); if (d <= R && d > R - 1.2) { lx.fillStyle = '#ffe678'; lx.fillRect(x, y, 1, 1) } }
-    }
+    if (sel) { const s = PD.stats(G, sel); cx.strokeStyle = 'rgba(255,230,120,.8)'; cx.lineWidth = 2; cx.beginPath(); cx.arc((sel.x + .5) * C, (sel.y + .5) * C, s.range * C, 0, 7); cx.stroke(); cx.fillStyle = 'rgba(255,230,120,.1)'; cx.fill() }
+    // 妖怪
     for (const f of G.foes) {
-      const E = EN[f.k], r = Math.round((E.boss ? .42 : .26) * P * 1.1), X = Math.round(f.x * P), Y = Math.round(f.y * P);
-      lx.globalAlpha = E.hide && !f.seen ? .3 : 1;
-      lx.fillStyle = INK; lx.fillRect(X - r - 1, Y - r - 1, r * 2 + 2, r * 2 + 2);
-      lx.fillStyle = E.c; lx.fillRect(X - r, Y - r, r * 2, r * 2);
-      lx.fillStyle = INK; lx.fillRect(X - r + 1, Y - 1, 1, 1); lx.fillRect(X + r - 2, Y - 1, 1, 1);
-      if (E.boss) { lx.fillStyle = '#ffd040'; lx.fillRect(X - r, Y - r - 2, r * 2, 1) }
-      if (f.slow > 0) { lx.fillStyle = '#7ac0ff'; lx.fillRect(X - r, Y + r - 1, r * 2, 1) }
-      if (f.burnT > 0) { lx.fillStyle = '#ff7020'; lx.fillRect(X + r - 1, Y - r - 1, 2, 2) }
-      lx.globalAlpha = 1;
-      const bw = Math.max(4, r * 2); lx.fillStyle = '#300'; lx.fillRect(X - bw / 2, Y - r - 4, bw, 1); lx.fillStyle = '#5f5'; lx.fillRect(X - bw / 2, Y - r - 4, Math.round(bw * Math.max(0, f.hp / f.max)), 1);
+      const E = EN[f.k], r = (E.boss ? .42 : .26) * C, X = f.x * C, Y = f.y * C;
+      cx.globalAlpha = E.hide && !f.seen ? .25 : 1;
+      cx.fillStyle = E.c; cx.beginPath(); cx.arc(X, Y, r, 0, 7); cx.fill();
+      cx.fillStyle = '#200'; cx.beginPath(); cx.arc(X - r * .35, Y - r * .1, r * .15, 0, 7); cx.arc(X + r * .35, Y - r * .1, r * .15, 0, 7); cx.fill();
+      if (E.boss) { cx.fillStyle = '#ffd040'; cx.fillRect(X - r * .6, Y - r * 1.1, r * 1.2, r * .3) }
+      if (f.slow > 0) { cx.strokeStyle = '#7ac0ff'; cx.lineWidth = 2; cx.stroke() }
+      if (f.burnT > 0) { cx.fillStyle = '#ff7020'; cx.fillRect(X + r * .5, Y - r, 3, 3) }
+      cx.globalAlpha = 1;
+      cx.fillStyle = '#300'; cx.fillRect(X - r, Y - r - 6, r * 2, 3); cx.fillStyle = '#5f5'; cx.fillRect(X - r, Y - r - 6, r * 2 * Math.max(0, f.hp / f.max), 3);
     }
     for (const e of G.fx) {
-      if (e.k == 'ring') { lx.strokeStyle = '#ff7850'; lx.lineWidth = 1; lx.beginPath(); lx.arc(e.x * P, e.y * P, e.r * P * (1.1 - e.t * 2), 0, 7); lx.stroke() }
-      else if (e.k == 'boom') { lx.fillStyle = '#ffa028'; const rr = Math.round(e.r * P * (e.t > .2 ? 1 : .7)); lx.fillRect(Math.round(e.x * P - rr / 2), Math.round(e.y * P - rr / 2), rr, rr) }
-      else if (e.k == 'shot') { lx.fillStyle = TC[e.c]; const n = 6; for (let i = 0; i <= n; i++) lx.fillRect(Math.round((e.x + (e.x2 - e.x) * i / n) * P), Math.round((e.y + (e.y2 - e.y) * i / n) * P), 1, 1) }
+      if (e.k == 'ring') { cx.strokeStyle = `rgba(255,120,80,${e.t * 2})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(e.x * C, e.y * C, e.r * C * (1.1 - e.t * 2), 0, 7); cx.stroke() }
+      else if (e.k == 'boom') { cx.fillStyle = `rgba(255,160,40,${e.t * 2})`; cx.beginPath(); cx.arc(e.x * C, e.y * C, e.r * C, 0, 7); cx.fill() }
+      else if (e.k == 'shot') { cx.strokeStyle = TC[e.c]; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(e.x * C, e.y * C); cx.lineTo(e.x2 * C, e.y2 * C); cx.stroke() }
+      else if (e.k == 'pop') { cx.fillStyle = `rgba(255,220,80,${e.t * 2.5})`; cx.font = `bold ${C * .35}px system-ui`; cx.fillText('+' + e.g, e.x * C, (e.y - (0.4 - e.t)) * C) }
     }
-    cx.imageSmoothingEnabled = false; cx.drawImage(lo, 0, 0, W, H);
-    // 文字層（清晰）
-    cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    const lab = (s, t, col) => { const [x, y] = s.split(',').map(Number); cx.fillStyle = col; cx.font = `900 ${C * .5}px "Cubic11",system-ui`; cx.fillText(t, (x + .5) * C, (y + .5) * C + 1) };
-    for (const s of ends) lab(s, '廟', '#ffe9a0'); for (const s of starts) lab(s, '妖', '#ffe9a0');
-    G.map.paths.forEach((p, i) => { if (G.paths.length < 2) return; const others = new Set(G.map.paths.filter(o => o !== p).flatMap(o => PD.expand(o).map(c => c.join()))), q = PD.expand(p).filter(c => !others.has(c.join())); if (!q.length) return; const [x, y] = q[Math.floor(q.length / 2)]; cx.fillStyle = '#4a2c10'; cx.font = `bold ${C * .4}px "Cubic11",system-ui`; cx.fillText('甲乙丙'[i], (x + .5) * C, (y + .5) * C) });
-    for (const e of G.fx) if (e.k == 'pop') { cx.fillStyle = '#ffdc50'; cx.font = `bold ${C * .35}px "Cubic11",system-ui`; cx.fillText('+' + e.g, e.x * C, (e.y - (0.4 - e.t)) * C) }
   }
 
   function end() {
     draw(); const sc = G.score, b = +ls.get('pd.best') || 0; if (sc > b) ls.set('pd.best', sc);
-    $('#endt').textContent = G.won ? '遶境平安' : '廟口失守';
+    $('#endt').textContent = G.won ? '遶境平安 🎉' : '廟口失守';
     $('#big').textContent = sc.toLocaleString();
     $('#ends').textContent = `擋到第 ${G.wave} 波・收妖 ${G.kills} 隻・剩 ${G.lives} 盞燈${sc > b ? '・新紀錄！' : ''}`;
     $('#game').hidden = true; $('#end').hidden = false;
