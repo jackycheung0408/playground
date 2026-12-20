@@ -2,8 +2,7 @@
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
-  const cv = $('#cv'), mctx = cv.getContext('2d');
-  const lo = document.createElement('canvas'), ctx = lo.getContext('2d'), P = 4; let LW = 0, LH = 0, labels = [];
+  const cv = $('#cv'), ctx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1;
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
   ['mT', 'mG'].forEach(id => { const b = window.PGJuice.muteButton(); document.getElementById(id).append(b); b.addEventListener('pointerdown', e => e.stopPropagation()) });
@@ -111,7 +110,7 @@
   $('#motion').onclick = () => { if (!S.motion) enableMotion(); else { window.removeEventListener('devicemotion', onMotion); S.motion = false; $('#motion').textContent = '甩手機：關' } };
 
   // ---------- 畫面 ----------
-  function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; LW = Math.ceil(W / P); LH = Math.ceil(H / P); lo.width = LW; lo.height = LH; draw() }
+  function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); draw() }
   addEventListener('resize', resize);
   const ease = t => 1 - Math.pow(1 - t, 3);
   function tick() {
@@ -120,8 +119,8 @@
   }
   function draw() {
     if (!W) return;
-    labels = []; ctx.setTransform(1 / P, 0, 0, 1 / P, 0, 0);
-    ctx.fillStyle = '#4a1410'; ctx.fillRect(0, 0, W, H * .45); ctx.fillStyle = '#5c1812'; ctx.fillRect(0, H * .45, W, H * .3); ctx.fillStyle = '#3a100c'; ctx.fillRect(0, H * .75, W, H * .25);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a0f0f'); g.addColorStop(.55, '#6e1a14'); g.addColorStop(1, '#2a0b08');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     // 供桌
     const ty = H * 0.34;
     ctx.fillStyle = '#4a1d0e'; ctx.fillRect(0, ty, W, 16); ctx.fillStyle = '#8a3a1a'; ctx.fillRect(0, ty - 8, W, 10);
@@ -130,15 +129,15 @@
     ctx.fillStyle = '#a8761a'; ctx.fillRect(cx - 30, ty - 24, 60, 14);
     const t = performance.now() / 1000;
     for (let i = -1; i <= 1; i++) {
-      ctx.strokeStyle = '#a84a22'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx + i * 10, ty - 30); ctx.lineTo(cx + i * 10, ty - 78); ctx.stroke();
+      ctx.strokeStyle = '#7a2a12'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + i * 10, ty - 30); ctx.lineTo(cx + i * 10, ty - 78); ctx.stroke();
       ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.arc(cx + i * 10, ty - 79, 2.5, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#8a5a4a'; ctx.lineWidth = 4; ctx.beginPath();
+      ctx.strokeStyle = 'rgba(230,220,210,.18)'; ctx.lineWidth = 3; ctx.beginPath();
       for (let k = 0; k < 14; k++) { const y = ty - 82 - k * 9, x = cx + i * 10 + Math.sin(t * 1.3 + k * .5 + i) * k * 1.4; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } ctx.stroke();
     }
     // 紅燈籠
-    [W * 0.14, W * 0.86].forEach(x => { ctx.fillStyle = '#e0362a'; ctx.beginPath(); ctx.ellipse(x, H * 0.13, 26, 32, 0, 0, 7); ctx.fill(); labels.push({ t: x < W / 2 ? '月' : '老', x, y: H * 0.13 + 1, f: '900 22px', c: '#ffd27a' }) });
+    [W * 0.14, W * 0.86].forEach(x => { ctx.fillStyle = '#e0362a'; ctx.beginPath(); ctx.ellipse(x, H * 0.13, 26, 32, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.font = '900 22px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(x < W / 2 ? '月' : '老', x, H * 0.13 + 1) });
     // 紅線
-    ctx.strokeStyle = '#d4404a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, H * 0.27); ctx.bezierCurveTo(W * .3, H * .31 + Math.sin(t) * 4, W * .7, H * .23, W, H * .28); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,80,90,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, H * 0.27); ctx.bezierCurveTo(W * .3, H * .31 + Math.sin(t) * 4, W * .7, H * .23, W, H * .28); ctx.stroke();
     // 拜墊（落地處）
     const fy = H * 0.78; ctx.fillStyle = '#3a120c'; ctx.beginPath(); ctx.ellipse(cx, fy + 8, W * 0.42, 46, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#5a1c12'; ctx.beginPath(); ctx.ellipse(cx, fy, W * 0.4, 40, 0, 0, 7); ctx.fill();
@@ -153,21 +152,18 @@
         block(x, y, Math.cos(ph), b.rot * k + (1 - k) * Math.sin(k * 9 + i) * 0.6, i);
       });
     } else { block(cx - 40, fy - 4, 1, -0.3, 0, true); block(cx + 40, fy - 4, -1, 0.3, 1, true) }
-    mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.imageSmoothingEnabled = false; mctx.drawImage(lo, 0, 0, LW, LH, 0, 0, cv.width, cv.height);
-    mctx.setTransform(DPR, 0, 0, DPR, 0, 0); mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
-    labels.forEach(l => { mctx.font = l.f + ' "Cubic11","Noto Sans TC",sans-serif'; mctx.fillStyle = '#2a2320'; mctx.fillText(l.t, l.x + 1.5, l.y + 1.5); mctx.fillStyle = l.c; mctx.fillText(l.t, l.x, l.y) });
   }
   function block(x, y, c, rot, i, idle) {
     // c>0：平面朝上（淺紅、中間一道直線）；c<0：凸面朝上（深紅、亮光）
     const sy = Math.max(0.12, Math.abs(c)), flat = c > 0;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot + (i ? Math.PI : 0)); ctx.scale(1, sy);
-    ctx.fillStyle = '#2a0b08'; ctx.beginPath(); ctx.ellipse(4, 10, 42, 22, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(4, 10, 42, 22, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(0, 26, 46, Math.PI * 1.12, Math.PI * 1.88); ctx.arc(0, 46, 34, Math.PI * 1.85, Math.PI * 1.15, true); ctx.closePath();
-    ctx.fillStyle = flat ? '#e8584a' : '#9a1f16'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#2a2320'; ctx.stroke();
-    if (flat) { ctx.strokeStyle = '#ffd9b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-28, -6); ctx.quadraticCurveTo(0, -14, 28, -6); ctx.stroke() }
-    else { ctx.fillStyle = '#c8483a'; ctx.beginPath(); ctx.ellipse(-8, -12, 16, 4, -.2, 0, 7); ctx.fill() }
+    ctx.fillStyle = flat ? '#e8584a' : '#9a1f16'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#4a0d08'; ctx.stroke();
+    if (flat) { ctx.strokeStyle = 'rgba(255,230,200,.6)'; ctx.beginPath(); ctx.moveTo(-28, -6); ctx.quadraticCurveTo(0, -14, 28, -6); ctx.stroke() }
+    else { ctx.fillStyle = 'rgba(255,190,160,.35)'; ctx.beginPath(); ctx.ellipse(-8, -12, 16, 4, -.2, 0, 7); ctx.fill() }
     ctx.restore();
-    if (!idle && !S.anim && S.blocks) labels.push({ t: flat ? '平' : '凸', x, y: y + 40, f: '700 14px', c: '#ffe9c7' });
+    if (!idle && !S.anim && S.blocks) { ctx.fillStyle = '#ffe9c7'; ctx.font = '700 14px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(flat ? '平' : '凸', x, y + 40) }
   }
   setInterval(() => { if (!$('#game').hidden && !S.anim) draw() }, 60);
 
@@ -180,13 +176,13 @@
   // 成品圖：籤詩卡（分享鈕由 pg-board 共用）
   function pic() {
     const p = S.poem || YL.dailyPoem(S.cat || YL.CATS[0].id, YL.twDate()), c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d');
-    x.fillStyle = '#4a1410'; x.fillRect(0, 0, 720, 720);
-    x.fillStyle = '#2a2320'; x.fillRect(72, 62, 600, 620); x.fillStyle = '#fff6e6'; x.strokeStyle = '#2a2320'; x.lineWidth = 8; x.beginPath(); x.rect(60, 50, 600, 620); x.fill(); x.stroke();
-    x.textAlign = 'center'; x.fillStyle = '#3a1a10'; x.font = '900 50px "Cubic11","Noto Serif TC",serif'; x.fillText(p.name + '　' + p.grade, 360, 130);
-    x.font = '700 30px "Cubic11","Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('拜月老求籤・擲 ' + (S.throws || 3) + ' 次連三聖筊', 360, 180);
-    x.fillStyle = '#3a1a10'; x.font = '900 44px "Cubic11","Noto Serif TC",serif';
+    const g = x.createRadialGradient(360, 200, 40, 360, 200, 560); g.addColorStop(0, '#7a2018'); g.addColorStop(1, '#3a0f0f'); x.fillStyle = g; x.fillRect(0, 0, 720, 720);
+    x.fillStyle = '#fff6e6'; x.strokeStyle = '#c9952a'; x.lineWidth = 8; x.beginPath(); x.roundRect ? x.roundRect(60, 50, 600, 620, 30) : x.rect(60, 50, 600, 620); x.fill(); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = '#3a1a10'; x.font = '900 50px "Noto Serif TC",serif'; x.fillText(p.name + '　' + p.grade, 360, 130);
+    x.font = '700 30px "Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('拜月老求籤・擲 ' + (S.throws || 3) + ' 次連三聖筊', 360, 180);
+    x.fillStyle = '#3a1a10'; x.font = '900 44px "Noto Serif TC",serif';
     p.lines.slice(0, 4).forEach((l, i) => { x.fillText(l, 360, 280 + i * 70) });
-    x.font = '700 28px "Cubic11","Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('同一天問同一件事，是同一支籤', 360, 630);
+    x.font = '700 28px "Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('同一天問同一件事，是同一支籤', 360, 630);
     return c
   }
   window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.yuelao = pic });
