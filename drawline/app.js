@@ -1,7 +1,7 @@
 // 畫線物理：畫面、手指畫線、模擬、進度、排行榜
 (function () {
   'use strict';
-  const $ = s => document.querySelector(s), cv = $('#cv'); let cx = cv.getContext('2d'); const cx0 = cx;
+  const $ = s => document.querySelector(s), cv = $('#cv'), cx = cv.getContext('2d');
   const N = DL.D.levels.length;
   const J = window.PGJuice || { sfx(){}, tone(){}, buzz(){}, pop(){}, shake(){}, float(){} };
   const RUSH_BONUS = 8, FX = []; let still = 0, lastWin = null, prevV = new Map(), drawTick = 0;
@@ -124,49 +124,32 @@
   $('#mretry').onclick = () => { if (mode === 'over') { $('#rushBtn').click(); return } $('#msg').hidden = true; mode = 'draw'; S = null; hud() };
 
   // ---- 畫面 ----
-  // 像素風：靜態場景（禁畫區／籃框／牆／尖刺／釘子）畫在 1/4 解析度畫布再不平滑放大；玩家的線與物理不動
-  const PX = 4; let scene = null, sceneKey = null;
   function paper() {
     cx.fillStyle = '#f5efdf'; cx.fillRect(0, 0, DL.W, DL.H);
-    cx.fillStyle = '#c9d6e4'; for (let y = 20; y < DL.H; y += 20) cx.fillRect(0, y, DL.W, 1);
-    cx.fillStyle = '#e6b8b0'; cx.fillRect(30, 0, 1, DL.H);
+    cx.strokeStyle = 'rgba(90,140,200,.18)'; cx.lineWidth = 1; cx.beginPath();
+    for (let y = 20; y < DL.H; y += 20) { cx.moveTo(0, y); cx.lineTo(DL.W, y) } cx.stroke();
+    cx.strokeStyle = 'rgba(220,90,90,.25)'; cx.beginPath(); cx.moveTo(30, 0); cx.lineTo(30, DL.H); cx.stroke();
   }
-  function buildScene() {
-    const c = document.createElement('canvas'); c.width = Math.ceil(DL.W / PX); c.height = Math.ceil(DL.H / PX);
-    const o = c.getContext('2d'), k = cx; cx = o; o.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
-    for (const r of L.nd || []) {
-      o.save(); o.fillStyle = '#f3c9c4'; o.fillRect(r[0], r[1], r[2], r[3]); o.beginPath(); o.rect(r[0], r[1], r[2], r[3]); o.clip();
-      o.strokeStyle = '#d4505a'; o.lineWidth = 4; o.beginPath();
-      for (let q = -r[3]; q < r[2]; q += 16) { o.moveTo(r[0] + q, r[1] + r[3]); o.lineTo(r[0] + q + r[3], r[1]) } o.stroke(); o.restore();
-      o.strokeStyle = '#a02a34'; o.lineWidth = 4; o.strokeRect(r[0] + 2, r[1] + 2, r[2] - 4, r[3] - 4);
-    }
-    for (const g of L.g) {
-      const [x, y, w, h] = g; o.fillStyle = '#bfe6c9'; o.fillRect(x, y, w, h);
-      o.strokeStyle = '#6fb88a'; o.lineWidth = 4; o.beginPath();
-      for (let q = 12; q < w; q += 16) { o.moveTo(x + q, y); o.lineTo(x + q, y + h) } for (let q = 12; q < h; q += 16) { o.moveTo(x, y + q); o.lineTo(x + w, y + q) } o.stroke();
-      o.strokeStyle = '#1f6a3f'; o.lineWidth = 6; o.strokeRect(x + 3, y + 3, w - 6, h - 6);
-    }
-    for (const s of L.w) { seg(s, '#2a2320', DL.WT * 2 + 4); seg(s, '#7a5a3a', DL.WT * 2 - 2) }
-    for (const s of L.h || []) spikes(s);
-    for (const p of L.p || []) { o.fillStyle = '#2a2320'; o.beginPath(); o.arc(p[0], p[1], p[2] + 2, 0, 7); o.fill(); o.fillStyle = '#e0a830'; o.beginPath(); o.arc(p[0], p[1], p[2] - 1, 0, 7); o.fill() }
-    cx = k;
-    const d = o.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 110 ? 255 : 0; o.putImageData(d, 0, 0);
-    return c;
-  }
-  function seg(s, col, w) { cx.strokeStyle = col; cx.lineWidth = w; cx.lineCap = 'butt'; cx.beginPath(); cx.moveTo(s[0], s[1]); cx.lineTo(s[2], s[3]); cx.stroke() }
+  function seg(s, col, w) { cx.strokeStyle = col; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(s[0], s[1]); cx.lineTo(s[2], s[3]); cx.stroke() }
   function spikes(s) {
-    seg(s, '#2a2320', DL.WT * 2 + 4); seg(s, '#8a1f2a', DL.WT * 2 - 2); const dx = s[2] - s[0], dy = s[3] - s[1], l = Math.hypot(dx, dy), n = Math.max(2, Math.round(l / 12)), ux = dx / l, uy = dy / l;
-    cx.fillStyle = '#e0394b'; cx.strokeStyle = '#2a2320'; cx.lineWidth = 3; cx.beginPath();
+    seg(s, '#8a1f2a', DL.WT * 2); const dx = s[2] - s[0], dy = s[3] - s[1], l = Math.hypot(dx, dy), n = Math.max(2, Math.round(l / 10)), ux = dx / l, uy = dy / l;
+    cx.fillStyle = '#e0394b'; cx.beginPath();
     for (const sg of [1, -1]) for (let i = 0; i < n; i++) { const a = (i + .5) / n * l, x = s[0] + ux * a, y = s[1] + uy * a;
-      cx.moveTo(x - ux * 6, y - uy * 6); cx.lineTo(x - uy * 11 * sg, y + ux * 11 * sg); cx.lineTo(x + ux * 6, y + uy * 6) }
+      cx.moveTo(x - ux * 5, y - uy * 5); cx.lineTo(x - uy * 9 * sg, y + ux * 9 * sg); cx.lineTo(x + ux * 5, y + uy * 5) }
     cx.fill();
   }
-  // 玩家的線：保持平滑，只換成平色＋深色描邊（無柔影、無高光）
   function line(pts, col) {
-    if (pts.length < 2) return; cx.lineCap = cx.lineJoin = 'round';
+    if (pts.length < 2) return; cx.strokeStyle = col; cx.lineWidth = DL.LR * 2; cx.lineCap = cx.lineJoin = 'round';
     const path = () => { cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (const p of pts) cx.lineTo(p[0], p[1]) };
-    cx.strokeStyle = '#2a2320'; cx.lineWidth = DL.LR * 2 + 3; path(); cx.stroke();
-    cx.strokeStyle = col; cx.lineWidth = DL.LR * 2 - 1; path(); cx.stroke();
+    cx.save(); cx.translate(1.5, 2.5); cx.strokeStyle = 'rgba(40,30,20,.18)'; path(); cx.stroke(); cx.restore();
+    cx.strokeStyle = col; path(); cx.stroke();
+    cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = DL.LR * .7; cx.save(); cx.translate(-1, -1.5); path(); cx.stroke(); cx.restore();
+  }
+  function basket(g) {
+    const [x, y, w, h] = g; cx.fillStyle = 'rgba(80,190,120,.16)'; cx.fillRect(x, y, w, h);
+    cx.strokeStyle = 'rgba(47,138,85,.35)'; cx.lineWidth = 1; cx.beginPath();
+    for (let k = 8; k < w; k += 10) { cx.moveTo(x + k, y); cx.lineTo(x + k - 4, y + h) } for (let k = 10; k < h; k += 10) { cx.moveTo(x, y + k); cx.lineTo(x + w, y + k) } cx.stroke();
+    cx.strokeStyle = '#2f8a55'; cx.lineWidth = 3; cx.setLineDash([6, 4]); cx.strokeRect(x, y, w, h); cx.setLineDash([]);
   }
   function confetti() {
     const cols = ['#ff7a2f', '#ffd166', '#4f8ef7', '#2f8a55', '#e0394b'];
@@ -185,21 +168,28 @@
     return c;
   }
   function ball(x, y, a) {
-    const R = DL.BR, u = 3; cx.fillStyle = '#2a2320';
-    const disc = (r, col) => { cx.fillStyle = col; const g0 = Math.floor((x - r) / u), g1 = Math.ceil((x + r) / u), h0 = Math.floor((y - r) / u), h1 = Math.ceil((y + r) / u); for (let gy = h0; gy <= h1; gy++) for (let gx = g0; gx <= g1; gx++) { const px = gx * u + u / 2 - x, py = gy * u + u / 2 - y; if (px * px + py * py <= r * r) cx.fillRect(gx * u, gy * u, u, u) } };
-    disc(R + 3, '#2a2320'); disc(R, '#ff7a2f');
-    const ca = Math.cos(a), sa = Math.sin(a); cx.fillStyle = '#7a2e08';
-    for (let t = -R + 2; t <= R - 2; t += u) { cx.fillRect(Math.round((x + t * ca) / u) * u - 1, Math.round((y + t * sa) / u) * u - 1, 3, 3) }
-    cx.fillStyle = '#ffd9b0'; cx.fillRect(Math.round((x - R * .45) / u) * u - 3, Math.round((y - R * .5) / u) * u - 3, 6, 6);
+    cx.fillStyle = 'rgba(60,40,20,.18)'; cx.beginPath(); cx.ellipse(x + 3, y + 4, DL.BR, DL.BR * .8, 0, 0, 7); cx.fill();
+    cx.save(); cx.translate(x, y); cx.rotate(a);
+    cx.fillStyle = '#ff7a2f'; cx.beginPath(); cx.arc(0, 0, DL.BR, 0, 7); cx.fill();
+    cx.strokeStyle = '#7a2e08'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(0, 0, DL.BR, 0, 7); cx.moveTo(-DL.BR, 0); cx.lineTo(DL.BR, 0); cx.moveTo(0, -DL.BR); cx.lineTo(0, DL.BR); cx.stroke();
+    cx.restore(); cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.arc(x - DL.BR * .35, y - DL.BR * .4, DL.BR * .28, 0, 7); cx.fill();
   }
   function draw() {
     paper();
-    if (sceneKey !== L) { scene = buildScene(); sceneKey = L }
-    cx.imageSmoothingEnabled = false; cx.drawImage(scene, 0, 0, scene.width * PX, scene.height * PX);
-    for (const c of L.c || []) { cx.fillStyle = '#1f6a3f'; cx.font = '900 13px system-ui'; cx.textAlign = 'center'; cx.fillText('籃框', c[0] + c[2] / 2, c[1] + c[3] - 10) }
+    for (const r of L.nd || []) {
+      cx.save(); cx.fillStyle = 'rgba(220,60,70,.10)'; cx.fillRect(r[0], r[1], r[2], r[3]); cx.beginPath(); cx.rect(r[0], r[1], r[2], r[3]); cx.clip();
+      cx.strokeStyle = 'rgba(200,50,60,.45)'; cx.lineWidth = 2; cx.beginPath();
+      for (let k = -r[3]; k < r[2]; k += 12) { cx.moveTo(r[0] + k, r[1] + r[3]); cx.lineTo(r[0] + k + r[3], r[1]) } cx.stroke(); cx.restore();
+      cx.strokeStyle = 'rgba(200,50,60,.6)'; cx.setLineDash([5, 4]); cx.strokeRect(r[0], r[1], r[2], r[3]); cx.setLineDash([]);
+    }
+    for (const g of L.g) basket(g);
+    for (const s of L.w) seg(s, '#5a4632', DL.WT * 2);
+    for (const c of L.c || []) { cx.fillStyle = '#2f8a55'; cx.font = '900 13px system-ui'; cx.textAlign = 'center'; cx.fillText('籃框', c[0] + c[2] / 2, c[1] + c[3] - 10) }
+    for (const s of L.h || []) spikes(s);
+    for (const p of L.p || []) { cx.fillStyle = '#c9952a'; cx.beginPath(); cx.arc(p[0], p[1], p[2], 0, 7); cx.fill(); cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.arc(p[0] - p[2] * .3, p[1] - p[2] * .3, p[2] * .35, 0, 7); cx.fill() }
     if (S) {
       for (const B of S.bodies) {
-        if (B.ball) { if (B.trail) B.trail.forEach((p, i) => { if (i % 3 === 0) { cx.fillStyle = '#ffb27a'; const s = 3 + Math.floor(i / B.trail.length * 6); cx.fillRect(Math.round(p[0] / 3) * 3 - s / 2, Math.round(p[1] / 3) * 3 - s / 2, s, s) } }); ball(B.x, B.y, B.a); continue }
+        if (B.ball) { if (B.trail) B.trail.forEach((p, i) => { cx.fillStyle = `rgba(255,122,47,${i / B.trail.length * .25})`; cx.beginPath(); cx.arc(p[0], p[1], DL.BR * (i / B.trail.length) * .8, 0, 7); cx.fill() }); ball(B.x, B.y, B.a); continue }
         const c = Math.cos(B.a), s = Math.sin(B.a); line(B.cs.map(k => [B.x + k.lx * c - k.ly * s, B.y + k.lx * s + k.ly * c]), '#2f5fc4');
       }
     } else {
