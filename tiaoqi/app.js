@@ -53,7 +53,7 @@
     if (opts) for (const [d, path] of opts) {
       const [x, y] = px(d); cx.fillStyle = TQ.isJump(path) ? "rgba(255,209,102,.85)" : 'rgba(255,255,255,.85)';
       cx.beginPath(); cx.arc(x, y, R * 0.55, 0, 7); cx.fill();
-      if (TQ.isJump(path)) { cx.fillStyle = "#3a2a10"; cx.font = `bold ${R * 0.7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
+      if (TQ.isJump(path)) { cx.fillStyle = "#3a2a10"; cx.font = `bold ${R * 0.7}px Cubic11,system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(path.length - 1, x, y + 1) }
     }
     if (hover) pathLine(hover, 'rgba(255,209,102,.9)', 0.1);
     // 棋子

@@ -28,7 +28,7 @@
     // 評語泡泡
     g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(110, 930, W - 220, 150, 36); g.fill(); g.beginPath(); g.moveTo(220, 1080); g.lineTo(200, 1130); g.lineTo(270, 1080); g.fill();
     g.fillStyle = '#2a1040'; g.font = `900 44px ${F}`; g.fillText('「' + v.say + '」', W / 2, 1005);
-    g.font = '64px sans-serif'; g.textAlign = 'left'; g.fillText('🎤', 140, 1170); g.textAlign = 'center';
+    g.font = '64px Cubic11,sans-serif'; g.textAlign = 'left'; g.fillText('🎤', 140, 1170); g.textAlign = 'center';
     // 數據
     const st = [['完美', d.perfect], ['不錯', d.good], ['漏拍', d.miss], ['最高連擊', d.maxCombo], ['搖鈴', d.bells + '/16']];
     st.forEach(([k, n], i) => { const x = 330 + i * 150; g.fillStyle = '#ffd23f'; g.font = `900 44px ${F}`; g.fillText(n, x, 1165); g.fillStyle = '#cdb6e6'; g.font = `700 24px ${F}`; g.fillText(k, x, 1210) });

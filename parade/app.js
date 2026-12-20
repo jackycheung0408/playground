@@ -32,12 +32,12 @@
   function pic() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#7a2010'); bg.addColorStop(1, '#2a0d0d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.textAlign = 'center'; g.fillStyle = '#ffd98a'; g.font = '900 84px system-ui,sans-serif'; g.fillText('陣頭護遶境', W / 2, 130);
-    g.fillStyle = '#f0d0b8'; g.font = '700 42px system-ui,sans-serif'; g.fillText($('#endt').textContent, W / 2, 200);
+    g.textAlign = 'center'; g.fillStyle = '#ffd98a'; g.font = '900 84px Cubic11,system-ui,sans-serif'; g.fillText('陣頭護遶境', W / 2, 130);
+    g.fillStyle = '#f0d0b8'; g.font = '700 42px Cubic11,system-ui,sans-serif'; g.fillText($('#endt').textContent, W / 2, 200);
     const sw = cv.width, sh = cv.height, sc = Math.min(960 / sw, 700 / sh), dw = sw * sc, dh = sh * sc;
     try { g.drawImage(cv, (W - dw) / 2, 250, dw, dh) } catch (e) { }
-    g.fillStyle = '#ffc83c'; g.font = '900 150px system-ui,sans-serif'; g.fillText($('#big').textContent, W / 2, 1100);
-    g.fillStyle = '#f3dcc8'; g.font = '700 38px system-ui,sans-serif'; g.fillText($('#ends').textContent.slice(0, 26), W / 2, 1180);
+    g.fillStyle = '#ffc83c'; g.font = '900 150px Cubic11,system-ui,sans-serif'; g.fillText($('#big').textContent, W / 2, 1100);
+    g.fillStyle = '#f3dcc8'; g.font = '700 38px Cubic11,system-ui,sans-serif'; g.fillText($('#ends').textContent.slice(0, 26), W / 2, 1180);
     return c;
   }
   const setPic = () => { if (window.PGBoard) PGBoard.pics.parade = pic }; setPic(); addEventListener('load', setPic);
@@ -107,17 +107,17 @@
     // 廟口與起點
     const ends = new Set(), starts = new Set();
     for (const p of G.map.paths) { starts.add(p[0].join()); ends.add(p[p.length - 1].join()) }
-    cx.font = `${C * .7}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    const mark = (s, bg, t) => { const [x, y] = s.split(',').map(Number); cx.fillStyle = bg; cx.beginPath(); cx.roundRect(x * C + 2, y * C + 2, C - 4, C - 4, 6); cx.fill(); cx.fillStyle = '#ffe9a0'; cx.font = `900 ${C * .5}px system-ui`; cx.fillText(t, (x + .5) * C, (y + .5) * C + 1) };
+    cx.font = `${C * .7}px Cubic11,system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const mark = (s, bg, t) => { const [x, y] = s.split(',').map(Number); cx.fillStyle = bg; cx.beginPath(); cx.roundRect(x * C + 2, y * C + 2, C - 4, C - 4, 6); cx.fill(); cx.fillStyle = '#ffe9a0'; cx.font = `900 ${C * .5}px Cubic11,system-ui`; cx.fillText(t, (x + .5) * C, (y + .5) * C + 1) };
     for (const s of ends) mark(s, '#b8281e', '廟'); for (const s of starts) mark(s, '#4a3a6a', '妖');
     // 路名
-    G.map.paths.forEach((p, i) => { if (G.paths.length < 2) return; const others = new Set(G.map.paths.filter(o => o !== p).flatMap(o => PD.expand(o).map(c => c.join()))), q = PD.expand(p).filter(c => !others.has(c.join())); if (!q.length) return; const [x, y] = q[Math.floor(q.length / 2)]; cx.fillStyle = 'rgba(60,30,10,.6)'; cx.font = `bold ${C * .38}px system-ui`; cx.fillText('甲乙丙'[i], (x + .5) * C, (y + .5) * C) });
+    G.map.paths.forEach((p, i) => { if (G.paths.length < 2) return; const others = new Set(G.map.paths.filter(o => o !== p).flatMap(o => PD.expand(o).map(c => c.join()))), q = PD.expand(p).filter(c => !others.has(c.join())); if (!q.length) return; const [x, y] = q[Math.floor(q.length / 2)]; cx.fillStyle = 'rgba(60,30,10,.6)'; cx.font = `bold ${C * .38}px Cubic11,system-ui`; cx.fillText('甲乙丙'[i], (x + .5) * C, (y + .5) * C) });
     // 陣頭
     for (const t of G.towers) {
       const X = t.x * C, Y = t.y * C;
       cx.fillStyle = TC[t.k]; cx.beginPath(); cx.roundRect(X + 3, Y + 3, C - 6, C - 6, C * .25); cx.fill();
       if (PD.combosOf(G, t).length) { cx.strokeStyle = '#ffe060'; cx.lineWidth = 2; cx.stroke() }
-      cx.font = `${C * .55}px system-ui`; cx.fillText(PD.TOWERS[t.k].e, X + C / 2, Y + C / 2 + 1);
+      cx.font = `${C * .55}px Cubic11,system-ui`; cx.fillText(PD.TOWERS[t.k].e, X + C / 2, Y + C / 2 + 1);
       cx.fillStyle = '#ffe060'; for (let i = 0; i < t.lv; i++) { cx.beginPath(); cx.arc(X + C * .25 + i * C * .25, Y + C - 5, 2.5, 0, 7); cx.fill() }
     }
     if (sel) { const s = PD.stats(G, sel); cx.strokeStyle = 'rgba(255,230,120,.8)'; cx.lineWidth = 2; cx.beginPath(); cx.arc((sel.x + .5) * C, (sel.y + .5) * C, s.range * C, 0, 7); cx.stroke(); cx.fillStyle = 'rgba(255,230,120,.1)'; cx.fill() }
@@ -137,7 +137,7 @@
       if (e.k == 'ring') { cx.strokeStyle = `rgba(255,120,80,${e.t * 2})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(e.x * C, e.y * C, e.r * C * (1.1 - e.t * 2), 0, 7); cx.stroke() }
       else if (e.k == 'boom') { cx.fillStyle = `rgba(255,160,40,${e.t * 2})`; cx.beginPath(); cx.arc(e.x * C, e.y * C, e.r * C, 0, 7); cx.fill() }
       else if (e.k == 'shot') { cx.strokeStyle = TC[e.c]; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(e.x * C, e.y * C); cx.lineTo(e.x2 * C, e.y2 * C); cx.stroke() }
-      else if (e.k == 'pop') { cx.fillStyle = `rgba(255,220,80,${e.t * 2.5})`; cx.font = `bold ${C * .35}px system-ui`; cx.fillText('+' + e.g, e.x * C, (e.y - (0.4 - e.t)) * C) }
+      else if (e.k == 'pop') { cx.fillStyle = `rgba(255,220,80,${e.t * 2.5})`; cx.font = `bold ${C * .35}px Cubic11,system-ui`; cx.fillText('+' + e.g, e.x * C, (e.y - (0.4 - e.t)) * C) }
     }
   }
 

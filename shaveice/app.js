@@ -95,7 +95,7 @@
     if (s && st !== 'idle') {
       const r = Math.min(1, s.risk), w = 120, x = W / 2 - w / 2, y = by + 56;
       g.fillStyle = '#0003'; g.fillRect(x, y, w, 8); g.fillStyle = r > .7 ? '#e2453c' : r > .4 ? '#ffb020' : '#3c9'; g.fillRect(x, y, w * r, 8);
-      g.fillStyle = '#123'; g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillText('搖晃度', W / 2, y + 22);
+      g.fillStyle = '#123'; g.font = '700 12px Cubic11,system-ui'; g.textAlign = 'center'; g.fillText('搖晃度', W / 2, y + 22);
       $('h').textContent = (s.H * .5).toFixed(1) + ' cm';
     }
     $('t').textContent = Math.max(0, Math.ceil(t));

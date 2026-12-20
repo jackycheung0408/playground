@@ -101,8 +101,8 @@
   // 成品圖：目前畫面加標題與成績
   const pic = () => { const w = 720, ch = Math.round(w * cv.height / cv.width), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = ch + 130;
     g.fillStyle = '#0d1230'; g.fillRect(0, 0, w, c.height); g.drawImage(cv, 0, 130, w, ch);
-    g.textAlign = 'center'; g.fillStyle = '#ff4fa3'; g.font = '900 46px system-ui,sans-serif'; g.fillText('屋頂跑酷', w / 2, 58);
-    g.fillStyle = '#ffd166'; g.font = '900 40px system-ui,sans-serif'; g.fillText($('#od').textContent, w / 2, 112); return c };
+    g.textAlign = 'center'; g.fillStyle = '#ff4fa3'; g.font = '900 46px Cubic11,system-ui,sans-serif'; g.fillText('屋頂跑酷', w / 2, 58);
+    g.fillStyle = '#ffd166'; g.font = '900 40px Cubic11,system-ui,sans-serif'; g.fillText($('#od').textContent, w / 2, 112); return c };
   const setPic = () => { if (window.PGBoard) PGBoard.pics.parkour = pic }; setPic(); addEventListener('load', setPic);
 
   // ---------- 特效 ----------
@@ -209,7 +209,7 @@
       else {
         const col = { shield: '#4fe3ff', feather: '#ffffff', magnet: '#ff4f6a', slow: '#b07cff' }[it.k], bob = Math.sin(S.t * 4 + it.x) * 4;
         c.fillStyle = 'rgba(0,0,0,.5)'; c.strokeStyle = col; c.lineWidth = 2.5; c.shadowColor = col; c.shadowBlur = 14; c.beginPath(); c.arc(it.x, it.y + bob, 15, 0, 7); c.fill(); c.stroke(); c.shadowBlur = 0;
-        c.font = '17px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(POWN[it.k].split(' ')[0], it.x, it.y + bob + 1);
+        c.font = '17px Cubic11,system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(POWN[it.k].split(' ')[0], it.x, it.y + bob + 1);
       }
     }
     runner(c);
@@ -218,7 +218,7 @@
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (S.sp > 470 && !S.dead) { c.strokeStyle = 'rgba(255,255,255,' + Math.min(0.25, (S.sp - 470) / 600) + ')'; c.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const y = h32(i, S.t * 20 | 0) * H, x = h32(S.t * 20 | 0, i) * W; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 80, y); c.stroke() } }
     if (S.slow > 0) { c.fillStyle = 'rgba(120,80,220,.12)'; c.fillRect(0, 0, W, H) }
-    if (paused) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = '900 28px system-ui'; c.textAlign = 'center'; c.fillText('暫停中', W / 2, H / 2) }
+    if (paused) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = '900 28px Cubic11,system-ui'; c.textAlign = 'center'; c.fillText('暫停中', W / 2, H / 2) }
   }
   function layer(par, col, bw, bh, light, salt) {
     const c = cx, base = H * 0.95, off = camX * SC * par, wdt = bw * SC;

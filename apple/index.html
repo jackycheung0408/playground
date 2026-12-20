@@ -235,10 +235,10 @@ function draw(dt){
   // 張力環
   c.lineWidth=5*S;c.lineCap='round';c.strokeStyle=cue[1];c.beginPath();c.arc(bx,by,15*S,-Math.PI/2,-Math.PI/2+Math.PI*2*G.T);if(G.T>.02)c.stroke();
   const an=Math.atan2(G.b.y,G.b.x);knife(bx,by,an+.45,cue[1]);
-  if(cue[0]){c.font=`900 ${26}px "Noto Sans TC",sans-serif`;c.textAlign='center';c.lineWidth=7;c.strokeStyle='#fffdf3';c.lineJoin='round';const ty=CY+194*S;c.strokeText(cue[0],CX,ty);c.fillStyle=cue[1];c.fillText(cue[0],CX,ty)}
+  if(cue[0]){c.font=`900 ${26}px "Cubic11,Noto Sans TC",sans-serif`;c.textAlign='center';c.lineWidth=7;c.strokeStyle='#fffdf3';c.lineJoin='round';const ty=CY+194*S;c.strokeText(cue[0],CX,ty);c.fillStyle=cue[1];c.fillText(cue[0],CX,ty)}
   // 拇指區
   for(const t of trail){c.globalAlpha=Math.max(0,t.t);c.fillStyle='#fff';c.beginPath();c.arc(t.x,t.y,12*t.t+3,0,7);c.fill()}c.globalAlpha=1;
-  if(!G.started){const ty=CY+340*S,now=performance.now()/1000,r=78*S;c.setLineDash([9,11]);c.lineWidth=4;c.strokeStyle='#1f3a38';c.beginPath();c.arc(CX,ty,r,0,7);c.stroke();c.setLineDash([]);const a=now*2.4-Math.PI/2;c.fillStyle='#d63a2b';c.beginPath();c.arc(CX+Math.cos(a)*r,ty+Math.sin(a)*r,17,0,7);c.fill();c.fillStyle='#1f3a38';c.textAlign='center';c.font='900 20px "Noto Sans TC",sans-serif';c.fillText('從頂端起',CX,ty-4);c.fillText('順時針畫圈',CX,ty+24)}
+  if(!G.started){const ty=CY+340*S,now=performance.now()/1000,r=78*S;c.setLineDash([9,11]);c.lineWidth=4;c.strokeStyle='#1f3a38';c.beginPath();c.arc(CX,ty,r,0,7);c.stroke();c.setLineDash([]);const a=now*2.4-Math.PI/2;c.fillStyle='#d63a2b';c.beginPath();c.arc(CX+Math.cos(a)*r,ty+Math.sin(a)*r,17,0,7);c.fill();c.fillStyle='#1f3a38';c.textAlign='center';c.font='900 20px "Cubic11,Noto Sans TC",sans-serif';c.fillText('從頂端起',CX,ty-4);c.fillText('順時針畫圈',CX,ty+24)}
  }
 }
 // ── 流程 ──
@@ -269,7 +269,7 @@ function menu(){
 function howTo(){dlg(`<h2>玩法</h2><p>1. 手指按住畫面下方，<b>順時針畫圈</b>。</p><p>2. 刀子會跟著動，沿白點線削。</p><p>3. 速度要穩。太快、太慢、偏掉，皮就會繃緊。</p><p>4. 張力滿了，皮就斷。</p><p class="sub">黃點要放慢，黑斑要繞開。<br>分數＝果皮長度 × 完整度</p><button class="btn main" data-a="close">知道了</button>`)}
 function setDlg(){const gs=[[1,'大圈'],[1.25,'中圈'],[1.65,'小圈']];dlg(`<h2>設定</h2><button class="btn" data-a="snd">音效：${PGJuice.muted?'關':'開'}</button><button class="btn" data-a="vib">震動：${set.vib?'開':'關'}</button><button class="btn" data-a="gain">拇指畫：${(gs.find(g=>g[0]==set.gain)||gs[1])[1]}</button><button class="btn main" data-a="close">完成</button>`)}
 let afterHow=null,lastRes=null;
-function pic(){const k=document.createElement('canvas');k.width=k.height=720;const c=k.getContext('2d'),r=lastRes.r,f=lastRes.f;c.fillStyle='#bfe3d8';c.fillRect(0,0,720,720);drawFruit(c,f,360,300,1.1,G);face(c,360,304,1.4,f,r.done?'done':'snap',0,0);c.textAlign='center';c.fillStyle='#1f3a38';c.font='900 40px "Noto Sans TC",sans-serif';c.fillText(r.done?'一刀到底！':'皮斷了',360,540);c.font='900 76px "Noto Sans TC",sans-serif';c.fillText(r.score+' 分',360,625);c.font='700 30px "Noto Sans TC",sans-serif';c.fillText(star(r.stars)+'　'+r.cm+' cm　'+r.q+'%',360,675);return k}
+function pic(){const k=document.createElement('canvas');k.width=k.height=720;const c=k.getContext('2d'),r=lastRes.r,f=lastRes.f;c.fillStyle='#bfe3d8';c.fillRect(0,0,720,720);drawFruit(c,f,360,300,1.1,G);face(c,360,304,1.4,f,r.done?'done':'snap',0,0);c.textAlign='center';c.fillStyle='#1f3a38';c.font='900 40px "Cubic11,Noto Sans TC",sans-serif';c.fillText(r.done?'一刀到底！':'皮斷了',360,540);c.font='900 76px "Cubic11,Noto Sans TC",sans-serif';c.fillText(r.score+' 分',360,625);c.font='700 30px "Cubic11,Noto Sans TC",sans-serif';c.fillText(star(r.stars)+'　'+r.cm+' cm　'+r.q+'%',360,675);return k}
 function setPic(){if(window.PGBoard){PGBoard.pics=PGBoard.pics||{};PGBoard.pics.apple=()=>lastRes?pic():null}}
 setPic();addEventListener('load',setPic);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;audio();

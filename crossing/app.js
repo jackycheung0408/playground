@@ -123,7 +123,7 @@ function draw(t) {
   cx.fillRect(SX(-STOP) - 2, SY(nearTop), 4, nearTop * s);
   for (let y = .3; y < X.L - .2; y += 1) { if (X.island && y > X.island[0] - .2 && y < X.island[1]) continue; cx.fillRect(SX(-CW), SY(y + .5), 2 * CW * s, .5 * s) }
   // 車輛方向箭頭
-  cx.fillStyle = 'rgba(255,255,255,.18)'; cx.font = `900 ${Math.max(12, s * 1.6)}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillStyle = 'rgba(255,255,255,.18)'; cx.font = `900 ${Math.max(12, s * 1.6)}px Cubic11,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   for (const l of X.lanes) cx.fillText(l.dir > 0 ? '→' : '←', SX(-8), SY(l.c));
   // 推車阿伯
   const U = G.uncle; if (U) drawUncle(SX(0), SY(U.y), s * 1.3, U.hold > 0 && (t * 6 | 0) % 2);
@@ -134,7 +134,7 @@ function draw(t) {
     const l = X.lanes[o.lane], x = o.u * o.dir, y = l.c + o.off;
     if (o.hold > 0) {
       const blink = (t * 6 | 0) % 2; cx.globalAlpha = blink ? .9 : .4;
-      if (Math.abs(x) > VIEW - 1) { const ex = o.dir > 0 ? 14 : W - 14; cx.fillStyle = '#ff3b3b'; cx.beginPath(); cx.arc(ex, SY(y), 12, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = '900 16px sans-serif'; cx.fillText('!', ex, SY(y) + 1) }
+      if (Math.abs(x) > VIEW - 1) { const ex = o.dir > 0 ? 14 : W - 14; cx.fillStyle = '#ff3b3b'; cx.beginPath(); cx.arc(ex, SY(y), 12, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = '900 16px Cubic11,sans-serif'; cx.fillText('!', ex, SY(y) + 1) }
       else drawVeh(o, SX(x), SY(y), s, t);
       cx.globalAlpha = 1; continue;
     }
@@ -144,7 +144,7 @@ function draw(t) {
   drawSignal(SX(CW + .9), SY(X.L + 1.2), s, t);
   if (flash > 0) { flash -= 1 / 60; cx.fillStyle = `rgba(255,40,40,${flash})`; cx.fillRect(0, 0, W, H) }
   // 危險提示：紅燈還在路上
-  if (G.light === 'R' && !safeAt(X, P.y)) { cx.fillStyle = (t * 4 | 0) % 2 ? '#ff4b4b' : '#fff'; cx.font = '900 22px "Noto Sans TC",sans-serif'; cx.fillText('紅燈了！快走！', W / 2, H - 70) }
+  if (G.light === 'R' && !safeAt(X, P.y)) { cx.fillStyle = (t * 4 | 0) % 2 ? '#ff4b4b' : '#fff'; cx.font = '900 22px "Cubic11,Noto Sans TC",sans-serif'; cx.fillText('紅燈了！快走！', W / 2, H - 70) }
 }
 function drawVeh(o, x, y, s, t) {
   cx.save(); cx.translate(x, y); if (o.dir < 0) cx.scale(-1, 1);
@@ -156,7 +156,7 @@ function drawVeh(o, x, y, s, t) {
     cx.fillStyle = '#26323d'; rr(L / 2 - L * (o.kind === 'bus' ? .1 : .32), -w * .38, L * .12, w * .76, 3); cx.fill(); rr(-L / 2 + L * .1, -w * .36, L * .1, w * .72, 3); cx.fill();
     if (o.kind === 'bus') { cx.fillStyle = '#fff'; cx.fillRect(-L * .4, -w * .1, L * .7, w * .2) }
     if (o.kind === 'turn' && (t * 4 | 0) % 2) { cx.fillStyle = '#ffae00'; cx.beginPath(); cx.arc(L / 2 - 3, -w / 2 + 3, s * .35, 0, 7); cx.arc(-L / 2 + 3, -w / 2 + 3, s * .35, 0, 7); cx.fill() }
-    if (o.kind === 'turn') { cx.fillStyle = '#ffae00'; cx.font = `900 ${s * .9}px sans-serif`; cx.textAlign = 'center'; cx.fillText('⤴', 0, 0) }
+    if (o.kind === 'turn') { cx.fillStyle = '#ffae00'; cx.font = `900 ${s * .9}px Cubic11,sans-serif`; cx.textAlign = 'center'; cx.fillText('⤴', 0, 0) }
     cx.fillStyle = '#fff6b0'; cx.fillRect(L / 2 - 3, -w / 2 + 2, 3, w * .2); cx.fillRect(L / 2 - 3, w / 2 - 2 - w * .2, 3, w * .2);
   } else {
     const col = o.kind === 'deliv' ? '#2a2a2a' : o.kind === 'yellow' ? '#ffd21f' : MOTO[o.col];
@@ -178,9 +178,9 @@ function drawPed(x, y, s, t, stun) {
   cx.fillStyle = '#ffd23a'; cx.beginPath(); cx.ellipse(x, y, s * .48, s * .3, 0, 0, 7); cx.fill();
   cx.fillStyle = '#e8463a'; cx.fillRect(x - s * .2, y - s * .05, s * .4, s * .22);
   const me = myAv();
-  if (me) { cx.font = `${r * 2.3}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(me, x, y - s * .05) }
+  if (me) { cx.font = `${r * 2.3}px Cubic11,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(me, x, y - s * .05) }
   else { cx.fillStyle = '#2b1d14'; cx.beginPath(); cx.arc(x, y - s * .05, r, 0, 7); cx.fill() }
-  if (stun) { cx.font = `${s * .8}px sans-serif`; cx.textAlign = 'center'; cx.fillText('💫', x, y - s * .9) }
+  if (stun) { cx.font = `${s * .8}px Cubic11,sans-serif`; cx.textAlign = 'center'; cx.fillText('💫', x, y - s * .9) }
 }
 function drawUncle(x, y, s, warn) {
   cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(x - s * .8 + 3, y - s * 1.6 + 4, s * 1.6, s * 1.4);
@@ -188,7 +188,7 @@ function drawUncle(x, y, s, warn) {
   cx.fillStyle = '#c9a26b'; cx.fillRect(x - s * .65, y - s * 1.55, s * .6, s * .5); cx.fillRect(x + s * .05, y - s * 1.5, s * .6, s * .55); cx.fillRect(x - s * .4, y - s * .95, s * .7, s * .45);
   cx.fillStyle = '#556b2f'; cx.beginPath(); cx.ellipse(x, y + s * .25, s * .45, s * .28, 0, 0, 7); cx.fill();
   cx.fillStyle = '#e9e2d0'; cx.beginPath(); cx.arc(x, y + s * .25, s * .26, 0, 7); cx.fill();
-  if (warn) { cx.fillStyle = '#ff3b3b'; cx.font = `900 ${s}px sans-serif`; cx.textAlign = 'center'; cx.fillText('!', x + s, y - s) }
+  if (warn) { cx.fillStyle = '#ff3b3b'; cx.font = `900 ${s}px Cubic11,sans-serif`; cx.textAlign = 'center'; cx.fillText('!', x + s, y - s) }
 }
 function drawSignal(x, y, s, t) {
   const g = G.light === 'G', w = Math.max(54, s * 3.2), h = w * 1.25, fl = g && G.lt < 5 && (t * 3 | 0) % 2;
@@ -210,9 +210,9 @@ function drawSignal(x, y, s, t) {
 }
 
 /* ---------- 排行榜：之後接全站共用的 pg-board.js（pg_scores），這裡只留呼叫位置 ---------- */
-if (window.PGBoard && PGBoard.pics) PGBoard.pics.crossing = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#1d2a24'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 52px sans-serif'; x.fillText('🚦 紅綠燈過馬路', 360, 100);
-  x.fillStyle = '#3ee07a'; x.font = '900 170px sans-serif'; x.fillText(G ? score(G) : 0, 360, 360); x.fillStyle = '#fff'; x.font = '700 48px sans-serif'; x.fillText('公尺', 360, 430);
-  x.font = '60px sans-serif'; x.fillText(G ? '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(Math.max(0, HEARTS - G.hearts)) : '', 360, 540); x.font = '700 38px sans-serif'; x.fillText(G ? `過了 ${G.crossed} 個路口` : '', 360, 630); return c };
+if (window.PGBoard && PGBoard.pics) PGBoard.pics.crossing = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#1d2a24'; x.fillRect(0, 0, 720, 720); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 52px Cubic11,sans-serif'; x.fillText('🚦 紅綠燈過馬路', 360, 100);
+  x.fillStyle = '#3ee07a'; x.font = '900 170px Cubic11,sans-serif'; x.fillText(G ? score(G) : 0, 360, 360); x.fillStyle = '#fff'; x.font = '700 48px Cubic11,sans-serif'; x.fillText('公尺', 360, 430);
+  x.font = '60px Cubic11,sans-serif'; x.fillText(G ? '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(Math.max(0, HEARTS - G.hearts)) : '', 360, 540); x.font = '700 38px Cubic11,sans-serif'; x.fillText(G ? `過了 ${G.crossed} 個路口` : '', 360, 630); return c };
 // 結算時呼叫 submitScore(row)；pg-board.js 上線後在 index.html 載入它，提供 window.pgBoard.submit(game, row) 與 window.pgBoard.open(game)
 const hasBoard = () => !!window.PGBoard;
 // 無盡模式上主榜 crossing；今日挑戰上小榜 crossing_d

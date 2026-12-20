@@ -51,13 +51,13 @@
   function draw() {
     const w = cs * W, h = cs * H;
     // 店面招牌與鐵捲門
-    cx.fillStyle = '#6b4a35'; cx.fillRect(0, 0, w, oy); cx.fillStyle = '#ffd9a8'; cx.font = `bold ${cs * .32}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = '#6b4a35'; cx.fillRect(0, 0, w, oy); cx.fillStyle = '#ffd9a8'; cx.font = `bold ${cs * .32}px Cubic11,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillText('🏪 阿嬤雜貨店　騎樓', w / 2, oy / 2); cx.fillStyle = '#ffcf6b'; cx.fillRect(0, oy - 3, w, 3);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { cx.fillStyle = (x + y) % 2 ? '#d8c4a8' : '#cdb898'; cx.fillRect(ox + x * cs, oy + y * cs, cs, cs) }
     stains.forEach(([sx, sy, sr]) => { cx.fillStyle = 'rgba(70,50,30,.13)'; cx.beginPath(); cx.ellipse(ox + sx * cs, oy + sy * cs, sr * cs, sr * cs * .6, .4, 0, 7); cx.fill() }); // 地上油漬
     // 停車格（目標）
     cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.setLineDash([6, 5]); cx.strokeRect(ox + L.goal * cs + 4, oy + 4, cs - 8, cs * 2 - 8); cx.setLineDash([]);
-    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = `bold ${cs * .45}px sans-serif`; cx.fillText('P', ox + L.goal * cs + cs / 2, oy + cs);
+    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = `bold ${cs * .45}px Cubic11,sans-serif`; cx.fillText('P', ox + L.goal * cs + cs / 2, oy + cs);
     // 下方是馬路
     cx.fillStyle = '#555'; cx.fillRect(0, oy + h - 2, w, 2);
     ps.forEach((p, i) => {
@@ -80,7 +80,7 @@
       cx.fillStyle = '#333'; cx.beginPath(); cx.arc(-R * 1.05, -L2 + cs * .2, R * .14, 0, 7); cx.arc(R * 1.05, -L2 + cs * .2, R * .14, 0, 7); cx.fill(); // 後照鏡
       cx.fillStyle = '#f4f4f4'; cx.fillRect(-R * .3, L2 - cs * .2, R * .6, cs * .08); // 車牌
       if (p.kind == 'truck') { cx.fillStyle = '#c9a36a'; rr(-R * .9, L2 * .1, R * 1.8, L2 * .8, 4); cx.fill() }
-      if (p.kind == 'me') { cx.fillStyle = '#fff'; cx.font = `bold ${cs * .3}px sans-serif`; cx.fillText('我', 0, -L2 * .45) }
+      if (p.kind == 'me') { cx.fillStyle = '#fff'; cx.font = `bold ${cs * .3}px Cubic11,sans-serif`; cx.fillText('我', 0, -L2 * .45) }
       cx.restore();
     });
     if (park) { cx.strokeStyle = `rgba(255,216,74,${1 - park.t})`; cx.lineWidth = 4; cx.beginPath(); cx.arc(ox + L.goal * cs + cs / 2, oy + cs, cs * (.6 + park.t * .9), 0, 7); cx.stroke() }

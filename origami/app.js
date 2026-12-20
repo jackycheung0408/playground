@@ -333,17 +333,17 @@
     const make = () => {
       const c = document.createElement('canvas'); c.width = CW; c.height = Ht; const x = c.getContext('2d');
       const g = x.createLinearGradient(0, 0, 0, Ht); g.addColorStop(0, '#34496b'); g.addColorStop(1, '#1f2a3d'); x.fillStyle = g; x.fillRect(0, 0, CW, Ht);
-      x.fillStyle = '#fff4dc'; x.font = '900 40px system-ui,"PingFang TC",sans-serif'; x.fillText('折紙解謎', 30, 62);
-      x.fillStyle = '#c9d4e4'; x.font = '700 22px system-ui,"PingFang TC",sans-serif'; x.fillText(title, 30, 100);
-      x.textAlign = 'right'; x.fillStyle = '#ffd166'; x.font = '900 36px system-ui,"PingFang TC",sans-serif'; x.fillText(line, CW - 30, 100); x.textAlign = 'left';
+      x.fillStyle = '#fff4dc'; x.font = '900 40px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText('折紙解謎', 30, 62);
+      x.fillStyle = '#c9d4e4'; x.font = '700 22px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(title, 30, 100);
+      x.textAlign = 'right'; x.fillStyle = '#ffd166'; x.font = '900 36px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(line, CW - 30, 100); x.textAlign = 'left';
       shapes.forEach((T, i) => {
         const bx = 30 + (i % cols) * box, by = 130 + Math.floor(i / cols) * box, s = Math.floor((box - 24) / Math.max(T.w, T.h));
         x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.roundRect(bx + 4, by + 4, box - 8, box - 8, 14); x.fill();
         const ox = bx + (box - T.w * s) / 2, oy = by + (box - T.h * s) / 2;
         for (let y = 0; y < T.h; y++) for (let X = 0; X < T.w; X++) { const cc = T.c[y * T.w + X]; if (cc) cell(x, ox + X * s, oy + y * s, s, s, cc, 1) }
       });
-      if (!shapes.length) { x.fillStyle = '#9fb6d0'; x.font = '700 22px system-ui'; x.fillText('下次多解幾題！', 30, 160) }
-      x.fillStyle = '#9fb6d0'; x.font = '600 16px system-ui'; x.fillText('playgroundtw.com/origami', 30, Ht - 18);
+      if (!shapes.length) { x.fillStyle = '#9fb6d0'; x.font = '700 22px Cubic11,system-ui'; x.fillText('下次多解幾題！', 30, 160) }
+      x.fillStyle = '#9fb6d0'; x.font = '600 16px Cubic11,system-ui'; x.fillText('playgroundtw.com/origami', 30, Ht - 18);
       return c;
     };
     if (window.PGBoard && PGBoard.pics) PGBoard.pics.origami = make;

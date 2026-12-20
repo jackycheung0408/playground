@@ -190,7 +190,7 @@ function balloon(x,y,s,a=1){g.save();g.translate(x,y);g.scale(a,a);
   g.fillStyle=s.c;g.beginPath();g.ellipse(0,0,s.rx,s.ry,0,0,7);g.fill();g.beginPath();g.moveTo(-5,s.ry+6);g.lineTo(0,s.ry-2);g.lineTo(5,s.ry+6);g.fill();
   g.strokeStyle='rgba(60,20,20,.35)';g.lineWidth=1.5;g.beginPath();g.ellipse(0,0,s.rx,s.ry,0,0,7);g.stroke();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(-s.rx*.38,-s.ry*.42,s.rx*.2,s.ry*.27,.5,0,7);g.fill();
-  if(s.gold){g.fillStyle='#8a5200';g.font='900 17px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,1)}g.restore()}
+  if(s.gold){g.fillStyle='#8a5200';g.font='900 17px Cubic11,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,1)}g.restore()}
 function draw(gm,now){
   g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);
   g.save();g.translate(ox,oy);g.scale(S,S);const t=gm.t;
@@ -207,7 +207,7 @@ function draw(gm,now){
   fx=fx.filter(f=>now-f.t<f.d);
   for(const f of fx){const p=(now-f.t)/f.d;g.globalAlpha=1-p;
     if(f.k==='bit'){g.fillStyle=f.c;g.save();g.translate(f.x+f.vx*p,f.y+f.vy*p+60*p*p);g.rotate(f.a+p*6);g.fillRect(-5,-3,10,6);g.restore()}
-    else{g.font='900 20px "Noto Sans TC",system-ui';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#fff8e6';g.fillStyle=f.c;g.strokeText(f.s,f.x,f.y-30*p);g.fillText(f.s,f.x,f.y-30*p)}}
+    else{g.font='900 20px "Cubic11,Noto Sans TC",system-ui';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#fff8e6';g.fillStyle=f.c;g.strokeText(f.s,f.x,f.y-30*p);g.fillText(f.s,f.x,f.y-30*p)}}
   g.globalAlpha=1;g.restore();
   // 槍
   const gx=W/2,gy=H-6,tx=ox+aim.x*S,ty=oy+aim.y*S;g.save();g.translate(gx,gy);g.rotate(Math.atan2(tx-gx,gy-ty)*.6);const kick=gm.cool>0?gm.cool/BL.COOL*8:0;g.translate(0,kick);
@@ -237,8 +237,8 @@ PGBoard_pic();
 function PGBoard_pic(){const t=setInterval(()=>{if(!window.PGBoard)return;clearInterval(t);PGBoard.pics.balloon=()=>{const r=lastRes||{pts:0,hits:0,shots:0,mode:'free'};
   const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,1080);gr.addColorStop(0,'#2a3b7a');gr.addColorStop(1,'#101a3c');x.fillStyle=gr;x.fillRect(0,0,1080,1080);
   const cols=['#ff5b7a','#ffd66b','#5bc8ff','#9dff9a','#ff9ad5'];for(let i=0;i<12;i++){x.fillStyle=cols[i%5];x.beginPath();x.ellipse(90+i%6*180+(i>5?90:0),810+(i>5?110:0),62,78,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(70+i%6*180+(i>5?90:0),785+(i>5?110:0),14,22,0,0,7);x.fill()}
-  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 72px system-ui,sans-serif';x.fillText('夜市射氣球',540,130);x.fillStyle='#fff';x.font='900 230px system-ui,sans-serif';
-  const daily=r.mode==='daily';x.fillText(daily?accText(r.hits,r.shots):String(r.pts),540,430);x.font='700 48px system-ui,sans-serif';x.fillStyle='#cfe8ff';x.fillText(daily?`今日挑戰 · ${r.hits}／${r.shots} 發`:`張票 · 命中率 ${accText(r.hits,r.shots)}`,540,520);return c}},200)}
+  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 72px Cubic11,system-ui,sans-serif';x.fillText('夜市射氣球',540,130);x.fillStyle='#fff';x.font='900 230px Cubic11,system-ui,sans-serif';
+  const daily=r.mode==='daily';x.fillText(daily?accText(r.hits,r.shots):String(r.pts),540,430);x.font='700 48px Cubic11,system-ui,sans-serif';x.fillStyle='#cfe8ff';x.fillText(daily?`今日挑戰 · ${r.hits}／${r.shots} 發`:`張票 · 命中率 ${accText(r.hits,r.shots)}`,540,520);return c}},200)}
 function finish(){state='res';$('#hud').hidden=true;const s=game.summary(),own=ls.get('dolls',{}),d=pickDoll(s.pts,own,Math.random);lastRes={...s,mode,day};
   let isNew=false;const note=$('#rNote');note.className='note';
   if(mode==='daily'){const row={...s,day},old=todayBest();isNew=better(row,old);if(isNew)ls.set('daily',row);$('#rT').textContent='今日挑戰 · 時間到';$('#rBig').innerHTML=accText(s.hits,s.shots)+` <small>${s.hits}／${s.shots} 發</small>`;

@@ -180,9 +180,9 @@ let shareTxt='',lastEnd=null;
 (function(){const t=setInterval(()=>{if(!window.PGBoard)return;clearInterval(t);PGBoard.pics.metro=()=>{const r=lastEnd;if(!r)return null;
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle='#2a2320';x.fillRect(0,0,1080,1350);
   const w=1000,h=Math.round(cv.height/cv.width*w);try{x.drawImage(cv,40,260,w,Math.min(h,700))}catch(e){}
-  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 70px system-ui,sans-serif';x.fillText('捷運擠車廂',540,120);
-  x.fillStyle='#fff';x.font='900 130px system-ui,sans-serif';x.fillText(r.score+' 分',540,230);
-  x.font='700 52px system-ui,sans-serif';x.fillStyle='#e8eef6';x.fillText(`${r.n} 人 · 乘載率 ${r.rate}%`+(r.clamped?` · 夾到 ${r.clamped} 人`:''),540,1070);return c}},200)})();
+  x.textAlign='center';x.fillStyle='#ffd66b';x.font='900 70px Cubic11,system-ui,sans-serif';x.fillText('捷運擠車廂',540,120);
+  x.fillStyle='#fff';x.font='900 130px Cubic11,system-ui,sans-serif';x.fillText(r.score+' 分',540,230);
+  x.font='700 52px Cubic11,system-ui,sans-serif';x.fillStyle='#e8eef6';x.fillText(`${r.n} 人 · 乘載率 ${r.rate}%`+(r.clamped?` · 夾到 ${r.clamped} 人`:''),540,1070);return c}},200)})();
 $('bDaily').onclick=()=>start('daily');$('bFree').onclick=()=>start('free');$('bAgain').onclick=()=>start(mode);$('bHome').onclick=$('bQuit').onclick=menu;
 function pause(){if(!playing||paused||g.over)return;paused=true;ptr=null;g.drop();show('pause')}
 $('bPause').onclick=pause;$('bResume').onclick=()=>{paused=false;show('');audio()};
@@ -234,7 +234,7 @@ function drawBody(b,now){const c0=b.c[0],cl=CLO[b.look%7],skin=SKIN[(b.look>>3)%
  const h=r*.72,hy=-r*.12;
  // 彩蛋：大約每 23 位乘客有一位戴著你的全站玩家卡頭像（帳號頁設定，存在 pg.me）
  const me=b.kind!=='big'&&b.look%23===0?myAv():null;
- if(me){X.font=`${h*2.4}px sans-serif`;X.textAlign='center';X.textBaseline='middle';X.fillText(me,0,hy+h*.2);
+ if(me){X.font=`${h*2.4}px Cubic11,sans-serif`;X.textAlign='center';X.textBaseline='middle';X.fillText(me,0,hy+h*.2);
   if(held||hurt){X.beginPath();X.arc(0,0,r+3,0,7);X.strokeStyle=hurt?'#d93a2f':'#fff';X.lineWidth=3;X.stroke()}X.restore();return}
  if(b.kind==='big'){circ(-r*.62,-r*.62,8,'#b98ad6');X.stroke();circ(r*.62,-r*.62,8,'#b98ad6');X.stroke();circ(0,0,r-2,'#b98ad6');circ(0,hy+4,h,'#f3e3fa')}
  else{circ(0,hy,h,hair);X.beginPath();X.arc(0,hy,h,.12,Math.PI-.12);X.quadraticCurveTo(0,hy-h*((b.look>>8)%2?1.0:.5),Math.cos(.12)*h,hy+Math.sin(.12)*h);X.fillStyle=skin;X.fill();circ(0,hy+h*.28,h*.68,skin);
@@ -267,7 +267,7 @@ function draw(now){const d=X.d||1;X.setTransform(d,0,0,d,0,0);X.fillStyle='#2340
  const dw=(M.D1-M.D0)/2;let cw=dw*(1-doorT);if(g.over&&g.b.some(b=>g.where(b)===1))cw=Math.min(cw,dw*.72);
  if(cw>.5){X.lineWidth=2;X.strokeStyle='#1d3347';for(const x of[M.D0,M.D1-cw]){rr(x,M.WT+1,cw,M.WB-M.WT-2,3);X.fillStyle='#f7d9c4';X.fill();X.stroke()}}
  if(g.drag)drawBody(g.drag.b,now);
- X.textAlign='center';X.lineJoin='round';for(const f of fx){X.globalAlpha=Math.min(1,(1.2-f.t)*3);X.font='900 17px "Noto Sans TC",sans-serif';const fx_=Math.max(40,Math.min(320,f.x)),y=f.y-18-f.t*26;X.lineWidth=5;X.strokeStyle='#fff';X.strokeText(f.s,fx_,y);X.fillStyle=f.c;X.fillText(f.s,fx_,y)}X.globalAlpha=1}
+ X.textAlign='center';X.lineJoin='round';for(const f of fx){X.globalAlpha=Math.min(1,(1.2-f.t)*3);X.font='900 17px "Cubic11,Noto Sans TC",sans-serif';const fx_=Math.max(40,Math.min(320,f.x)),y=f.y-18-f.t*26;X.lineWidth=5;X.strokeStyle='#fff';X.strokeText(f.s,fx_,y);X.fillStyle=f.c;X.fillText(f.s,fx_,y)}X.globalAlpha=1}
 size();menu();requestAnimationFrame(tick);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

@@ -175,7 +175,7 @@
     if (lagFoe !== b.i) { lagFoe = b.i; hpLag = 1 } hpLag += (Math.max(0, f.hp) / f.max - hpLag) * .06;
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W / 2, fy + 66, 60 * (1 - kb * .2), 10, 0, 0, 7); g.fill();
     const soon = b.notes.find(n => !n.done && n.type === 'S' && n.t - t < .55 && n.t - t > -.1);
-    g.font = `${Math.min(W * .3, 130) * (1 + pulse * .06) * (soon ? 1.12 : 1)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `${Math.min(W * .3, 130) * (1 + pulse * .06) * (soon ? 1.12 : 1)}px Cubic11,system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (soon) { g.shadowColor = '#ff2a2a'; g.shadowBlur = 30 } else if (fl) { g.shadowColor = '#fff'; g.shadowBlur = 40 * fl } else if (late) { g.shadowColor = '#ff2a2a'; g.shadowBlur = 16 }
     g.globalAlpha = b.i >= b.foes.length ? .3 : 1; g.fillText(f.e, W / 2 + sh + kb * 16, fy - kb * 8 + Math.sin(pn / 400) * 3); g.shadowBlur = 0; g.globalAlpha = 1;
     if (soon) { g.fillStyle = '#ff5a5a'; g.font = '900 30px Cubic11,"Noto Sans TC"'; g.fillText('要出招了！', W / 2, fy + 82) }
@@ -197,7 +197,7 @@
     }
     // 玩家
     const py = H * .78, hurt = pn - hurtT < 300;
-    g.font = '64px system-ui'; g.globalAlpha = hurt ? .5 : 1; g.fillText('🥁', W * .25 + (hurt ? (Math.random() - .5) * 10 : 0), py); g.globalAlpha = 1;
+    g.font = '64px Cubic11,system-ui'; g.globalAlpha = hurt ? .5 : 1; g.fillText('🥁', W * .25 + (hurt ? (Math.random() - .5) * 10 : 0), py); g.globalAlpha = 1;
     g.textAlign = 'left'; g.font = '700 15px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(`❤️ ${run.hp}/${run.maxHp}`, W * .42, py - 14);
     bar(W * .42, py + 2, W * .48, 10, run.hp / run.maxHp, '#4fd16a');
     if (b.shield) { g.fillText('🐢×' + b.shield, W * .42, py + 30) }

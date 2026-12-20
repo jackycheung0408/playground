@@ -164,15 +164,15 @@
   function pic() { // 成品圖：終局棋盤
     const P = 720, c = document.createElement('canvas'); c.width = P; c.height = 860; const g = c.getContext('2d');
     g.fillStyle = '#0f2a1c'; g.fillRect(0, 0, P, 860);
-    g.fillStyle = '#ffd45e'; g.font = '900 46px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('黑白棋', P / 2, 62);
-    const n = R.count(S.b); g.fillStyle = '#fff'; g.font = '800 30px system-ui,sans-serif';
+    g.fillStyle = '#ffd45e'; g.font = '900 46px Cubic11,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('黑白棋', P / 2, 62);
+    const n = R.count(S.b); g.fillStyle = '#fff'; g.font = '800 30px Cubic11,system-ui,sans-serif';
     const sub = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日殘局';
     g.fillText(sub + '　黑 ' + n.b + ' : ' + n.w + ' 白', P / 2, 108);
     const sW = W, sm = m0, sc = cell, sx = cx; W = 640; m0 = W * .035; cell = (W - 2 * m0) / 8; felt = null;
     const bc = document.createElement('canvas'); bc.width = bc.height = W; const bg = bc.getContext('2d');
     try { bg.drawImage(feltBg(), 0, 0, W, W); cxSwap(bg, () => { for (let s = 0; s < 64; s++) if (S.b[s]) { const [x, y] = XY(s); disc(x, y, S.b[s]) } }) } finally { }
     W = sW; m0 = sm; cell = sc; felt = null;
-    g.drawImage(bc, 40, 140); g.fillStyle = '#cfe8d8'; g.font = '800 34px system-ui,sans-serif'; g.fillText(picTitle || '', P / 2, 830);
+    g.drawImage(bc, 40, 140); g.fillStyle = '#cfe8d8'; g.font = '800 34px Cubic11,system-ui,sans-serif'; g.fillText(picTitle || '', P / 2, 830);
     return c;
   }
   function toMenu() { killWorker(); $('#ov').hidden = true; $('#game').hidden = true; $('#title').hidden = false; refreshTitle() }

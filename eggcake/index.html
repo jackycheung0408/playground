@@ -210,8 +210,8 @@ function draw(now){const t=now/1000;
   for(let k=Math.max(0,bag.length-7);k<bag.length;k++){const j=k%7;cake(bx+(j-3)*bw*.12,by-bh/2-4-(j%2)*5-(3-Math.abs(j-3))*3,bw*.11,bag[k],false)}
   cx.fillStyle='#c99a5b';cx.beginPath();cx.moveTo(bx-bw/2,by-bh/2);cx.lineTo(bx+bw/2,by-bh/2);cx.lineTo(bx+bw*.42,by+bh/2);cx.lineTo(bx-bw*.42,by+bh/2);cx.closePath();cx.fill();
   cx.fillStyle='#b0834a';cx.fillRect(bx-bw/2,by-bh/2,bw,8);
-  cx.fillStyle='#6b3d17';cx.font=`900 ${Math.round(bw*.17)}px "Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('雞蛋糕',bx,by+2);
-  cx.font=`700 ${Math.round(bw*.13)}px "Noto Sans TC"`;cx.fillText(`${g.cakes} 顆`,bx,by+bh*.3);
+  cx.fillStyle='#6b3d17';cx.font=`900 ${Math.round(bw*.17)}px "Cubic11,Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('雞蛋糕',bx,by+2);
+  cx.font=`700 ${Math.round(bw*.13)}px "Cubic11,Noto Sans TC"`;cx.fillText(`${g.cakes} 顆`,bx,by+bh*.3);
   // 烤盤（鑄鐵＋油光）
   const G=L.G,s=L.s,r=s*.34;
   cx.fillStyle='#1c1c1f';rr(L.gx-12,L.gy-12,G+24,G+24,20);cx.fill();
@@ -223,8 +223,8 @@ function draw(now){const t=now/1000;
     // 模具
     const mg=cx.createRadialGradient(c.x-r*.3,c.y-r*.3,r*.1,c.x,c.y,r*1.12);mg.addColorStop(0,'#26262a');mg.addColorStop(1,'#09090a');cx.fillStyle=mg;cx.beginPath();cx.arc(c.x,c.y,r*1.12,0,7);cx.fill();
     cx.strokeStyle='rgba(255,255,255,.1)';cx.lineWidth=1.5;cx.beginPath();cx.arc(c.x,c.y,r*1.12,.6*Math.PI,1.1*Math.PI);cx.stroke();
-    cx.fillStyle='rgba(255,255,255,.08)';cx.font=`900 ${Math.round(s*.3)}px "Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';
-    if(m.st==='empty'){cx.fillText(String(i+1),c.x,c.y);cx.fillStyle='rgba(255,255,255,.35)';cx.font=`700 ${Math.round(s*.11)}px "Noto Sans TC"`;cx.fillText('點我倒',c.x,c.y+r*.75)}
+    cx.fillStyle='rgba(255,255,255,.08)';cx.font=`900 ${Math.round(s*.3)}px "Cubic11,Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';
+    if(m.st==='empty'){cx.fillText(String(i+1),c.x,c.y);cx.fillStyle='rgba(255,255,255,.35)';cx.font=`700 ${Math.round(s*.11)}px "Cubic11,Noto Sans TC"`;cx.fillText('點我倒',c.x,c.y+r*.75)}
     // 火候條
     if(m.st==='a'||m.st==='b'){const R=r*1.3,a0=-Math.PI/2,full=Math.PI*2,mx=m.st==='a'?EC.BURN:1;
       cx.lineWidth=Math.max(4,s*.05);cx.lineCap='butt';cx.strokeStyle='rgba(255,255,255,.12)';cx.beginPath();cx.arc(c.x,c.y,R,0,7);cx.stroke();
@@ -234,10 +234,10 @@ function draw(now){const t=now/1000;
       cx.strokeStyle=m.st==='b'?'#8be08a':m.c<EC.OK?'#f5ecd0':inG?'#ffc94a':m.c>1.1?'#ff5a2a':'#f0b060';cx.lineCap='round';cx.beginPath();cx.arc(c.x,c.y,R,a0,a0+full*f);cx.stroke();cx.lineCap='butt'}
     if(m.st==='a'){// 麵糊：上面還是生的，邊緣跟著熟
       const shake=m.c>1.15?Math.sin(t*40+i)*2:0;
-      cx.fillStyle=m.k?chocoCol(m.c):batterCol(m.c);cx.beginPath();cx.arc(c.x+shake,c.y,r,0,7);cx.fill();if(m.k){cx.fillStyle='#ffb0e0';cx.font=`900 ${Math.round(s*.14)}px "Noto Sans TC"`;cx.fillText('×2',c.x+r*.95,c.y-r*.95)}
+      cx.fillStyle=m.k?chocoCol(m.c):batterCol(m.c);cx.beginPath();cx.arc(c.x+shake,c.y,r,0,7);cx.fill();if(m.k){cx.fillStyle='#ffb0e0';cx.font=`900 ${Math.round(s*.14)}px "Cubic11,Noto Sans TC"`;cx.fillText('×2',c.x+r*.95,c.y-r*.95)}
       cx.fillStyle=m.k?`rgba(150,90,50,${Math.max(0,.9-m.c*.6)})`:`rgba(250,240,200,${Math.max(0,.9-m.c*.6)})`;cx.beginPath();cx.arc(c.x+shake,c.y,r*.72,0,7);cx.fill();
       for(let k=0;k<4;k++){const an=k*1.7+i,b=(t*1.5+k*.3)%1;if(m.c>.3){cx.strokeStyle=`rgba(255,255,255,${.4*(1-b)})`;cx.lineWidth=1.2;cx.beginPath();cx.arc(c.x+Math.cos(an)*r*.4,c.y+Math.sin(an)*r*.4,2+b*3,0,7);cx.stroke()}}
-      if(m.c>=EC.GOLD[0]&&m.c<=EC.GOLD[1]){cx.fillStyle='#fff';cx.font=`900 ${Math.round(s*.13)}px "Noto Sans TC"`;cx.fillText('翻！',c.x,c.y-r*1.55)}
+      if(m.c>=EC.GOLD[0]&&m.c<=EC.GOLD[1]){cx.fillStyle='#fff';cx.font=`900 ${Math.round(s*.13)}px "Cubic11,Noto Sans TC"`;cx.fillText('翻！',c.x,c.y-r*1.55)}
       if(m.c>1.1&&Math.random()<.15)parts.push({type:'smoke',x:c.x,y:c.y-r*.5,vy:-40,r:5+Math.random()*5,life:.8})}
     else if(m.st==='b'){const col=m.k?'#6a3a1c':m.q==='gold'?'#e9a33a':'#e8c07a';cake(c.x,c.y+Math.sin(t*12+i)*m.c*2,r,col,false,m.k);
       if(Math.random()<.06)parts.push({type:'steam',x:c.x,y:c.y-r,vy:-30,r:4,life:.8})}
@@ -250,7 +250,7 @@ function draw(now){const t=now/1000;
   flyers=flyers.filter(f=>f.t<.35)}
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function drawParts(dt){for(const p of parts){p.life-=dt;p.y+=p.vy*dt;if(p.type==='spark'){p.x+=p.vx*dt;p.vy+=300*dt;cx.globalAlpha=Math.max(0,p.life*2);cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();continue}
-    if(p.type==='txt'){cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));cx.fillStyle=p.col;cx.font='900 24px "Noto Sans TC"';cx.textAlign='center';cx.textBaseline='middle';cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=4;cx.strokeText(p.text,p.x,p.y);cx.fillText(p.text,p.x,p.y)}
+    if(p.type==='txt'){cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));cx.fillStyle=p.col;cx.font='900 24px "Cubic11,Noto Sans TC"';cx.textAlign='center';cx.textBaseline='middle';cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=4;cx.strokeText(p.text,p.x,p.y);cx.fillText(p.text,p.x,p.y)}
     else{cx.globalAlpha=Math.max(0,p.life*(p.type==='smoke'?.5:.4));cx.fillStyle=p.type==='smoke'?'#333':'#fff';cx.beginPath();cx.arc(p.x,p.y,p.r*(1.6-p.life*.5),0,7);cx.fill()}}
   cx.globalAlpha=1;parts=parts.filter(p=>p.life>0);if(parts.length>150)parts.splice(0,parts.length-150)}
 function ui(){$('#hScore').textContent=g.score.toLocaleString();const left=Math.max(0,Math.ceil(EC.DUR-g.t));$('#hTime').textContent=`${left/60|0}:${String(left%60).padStart(2,'0')}`;$('#hTime').classList.toggle('low',left<=10);$('#hCombo').textContent=g.combo}

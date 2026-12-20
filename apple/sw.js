@@ -1,5 +1,5 @@
 // 一刀削蘋果：自己的檔案網路優先（離線用上次的）；字型先用快取；排行榜（Supabase）一律不快取
-const C="apple-v3",SHELL=["./","index.html","pixel-icons.js","../pg-pixel-icons.js","../pg-pixel.css","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="apple-v4",SHELL=["./","index.html","pixel-icons.js","../pg-pixel-icons.js","../pg-pixel.css","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("apple-")&&k!=C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!="GET"||/supabase\.co$/.test(u.hostname))return;

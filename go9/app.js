@@ -51,7 +51,7 @@
     cx.strokeStyle = '#5a3d14'; cx.lineWidth = 1;
     for (let i = 0; i < N; i++) { cx.beginPath(); cx.moveTo(M, M + i * C); cx.lineTo(M + 8 * C, M + i * C); cx.moveTo(M + i * C, M); cx.lineTo(M + i * C, M + 8 * C); cx.stroke() }
     cx.fillStyle = '#5a3d14'; for (const p of [20, 24, 40, 56, 60]) { const [x, y] = XY(p); cx.beginPath(); cx.arc(x, y, C * 0.09, 0, 7); cx.fill() }
-    cx.font = `${C * 0.28}px system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = `${C * 0.28}px Cubic11,system-ui`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     if (own) for (let p = 0; p < 81; p++) if (own[p] && (!b[p] || (dead && dead.includes(p)))) { const [x, y] = XY(p); cx.fillStyle = own[p] === 1 ? '#111' : '#fff'; cx.fillRect(x - C * .14, y - C * .14, C * .28, C * .28) }
     const stone = (p, c, a, sc) => {
       const [x, y] = XY(p), r = C * 0.47 * sc; cx.globalAlpha = a;
@@ -71,7 +71,7 @@
     if (pz && (mode === 'pz' || tut && tut.pz) && pz.b[pz.t] === 2) for (const p of G9.libsOf(pz.b, pz.t).stones) { const [x, y] = XY(p), r = C * .2; cx.fillStyle = '#d02020'; cx.beginPath(); cx.moveTo(x, y - r); cx.lineTo(x + r, y + r * .8); cx.lineTo(x - r, y + r * .8); cx.fill() }
     const ko = mode === 'play' ? g.ko : -1; if (ko >= 0) { const [x, y] = XY(ko); cx.strokeStyle = '#a02020'; cx.lineWidth = 2; cx.strokeRect(x - C * .2, y - C * .2, C * .4, C * .4) }
     if (dead) for (const p of dead) { const [x, y] = XY(p), r = C * .2; cx.strokeStyle = '#e02020'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x - r, y - r); cx.lineTo(x + r, y + r); cx.moveTo(x + r, y - r); cx.lineTo(x - r, y + r); cx.stroke() }
-    hints.forEach((p, i) => { if (p < 0) return; const [x, y] = XY(p); cx.fillStyle = i ? 'rgba(60,140,255,.55)' : 'rgba(40,200,90,.85)'; cx.beginPath(); cx.arc(x, y, C * .3, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = `bold ${C * .32}px system-ui`; cx.fillText(i + 1, x, y + 1) });
+    hints.forEach((p, i) => { if (p < 0) return; const [x, y] = XY(p); cx.fillStyle = i ? 'rgba(60,140,255,.55)' : 'rgba(40,200,90,.85)'; cx.beginPath(); cx.arc(x, y, C * .3, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.font = `bold ${C * .32}px Cubic11,system-ui`; cx.fillText(i + 1, x, y + 1) });
     if (tut && tut.mark >= 0) { const [x, y] = XY(tut.mark); cx.strokeStyle = '#e0302a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, C * .32, 0, 7); cx.stroke() }
     fx = fx.filter(e => now - e.t0 < 400);
     if (fx.length && !raf) raf = requestAnimationFrame(() => { raf = 0; draw() });

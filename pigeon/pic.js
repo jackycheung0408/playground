@@ -16,7 +16,7 @@ window.PigeonPic = {
         x.fillStyle = '#6a7287'; x.beginPath(); x.arc(px + cs * .18, py - cs * .15, cs * .2, 0, 7); x.fill(); x.fillStyle = '#4fa58a'; x.fillRect(px, py - cs * .02, cs * .25, cs * .07); }
       x.fillStyle = '#5a4d38'; x.font = '800 22px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(it.name, bx + bw / 2, by + bh - 14);
     });
-    if (!list.length) { x.fillStyle = '#5a4d38'; x.font = '800 34px system-ui,sans-serif'; x.fillText('鴿子們還在吃…', W / 2, H / 2); }
+    if (!list.length) { x.fillStyle = '#5a4d38'; x.font = '800 34px Cubic11,system-ui,sans-serif'; x.fillText('鴿子們還在吃…', W / 2, H / 2); }
     x.fillStyle = '#2b2418'; x.font = '800 28px Cubic11,system-ui,"PingFang TC",sans-serif';
     x.fillText((sp.fr ? '省料 ' + sp.fr + ' 次 · ' : '') + 'playgroundtw.com/pigeon', W / 2, H - 40);
     return c;

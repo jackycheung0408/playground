@@ -135,7 +135,7 @@
       for (let k = 0; k < 14; k++) { const y = ty - 82 - k * 9, x = cx + i * 10 + Math.sin(t * 1.3 + k * .5 + i) * k * 1.4; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } ctx.stroke();
     }
     // 紅燈籠
-    [W * 0.14, W * 0.86].forEach(x => { ctx.fillStyle = '#e0362a'; ctx.beginPath(); ctx.ellipse(x, H * 0.13, 26, 32, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.font = '900 22px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(x < W / 2 ? '月' : '老', x, H * 0.13 + 1) });
+    [W * 0.14, W * 0.86].forEach(x => { ctx.fillStyle = '#e0362a'; ctx.beginPath(); ctx.ellipse(x, H * 0.13, 26, 32, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd27a'; ctx.font = '900 22px "Cubic11,Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(x < W / 2 ? '月' : '老', x, H * 0.13 + 1) });
     // 紅線
     ctx.strokeStyle = 'rgba(255,80,90,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, H * 0.27); ctx.bezierCurveTo(W * .3, H * .31 + Math.sin(t) * 4, W * .7, H * .23, W, H * .28); ctx.stroke();
     // 拜墊（落地處）
@@ -163,7 +163,7 @@
     if (flat) { ctx.strokeStyle = 'rgba(255,230,200,.6)'; ctx.beginPath(); ctx.moveTo(-28, -6); ctx.quadraticCurveTo(0, -14, 28, -6); ctx.stroke() }
     else { ctx.fillStyle = 'rgba(255,190,160,.35)'; ctx.beginPath(); ctx.ellipse(-8, -12, 16, 4, -.2, 0, 7); ctx.fill() }
     ctx.restore();
-    if (!idle && !S.anim && S.blocks) { ctx.fillStyle = '#ffe9c7'; ctx.font = '700 14px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(flat ? '平' : '凸', x, y + 40) }
+    if (!idle && !S.anim && S.blocks) { ctx.fillStyle = '#ffe9c7'; ctx.font = '700 14px "Cubic11,Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(flat ? '平' : '凸', x, y + 40) }
   }
   setInterval(() => { if (!$('#game').hidden && !S.anim) draw() }, 60);
 
@@ -179,10 +179,10 @@
     const g = x.createRadialGradient(360, 200, 40, 360, 200, 560); g.addColorStop(0, '#7a2018'); g.addColorStop(1, '#3a0f0f'); x.fillStyle = g; x.fillRect(0, 0, 720, 720);
     x.fillStyle = '#fff6e6'; x.strokeStyle = '#c9952a'; x.lineWidth = 8; x.beginPath(); x.roundRect ? x.roundRect(60, 50, 600, 620, 30) : x.rect(60, 50, 600, 620); x.fill(); x.stroke();
     x.textAlign = 'center'; x.fillStyle = '#3a1a10'; x.font = '900 50px "Noto Serif TC",serif'; x.fillText(p.name + '　' + p.grade, 360, 130);
-    x.font = '700 30px "Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('拜月老求籤・擲 ' + (S.throws || 3) + ' 次連三聖筊', 360, 180);
+    x.font = '700 30px "Cubic11,Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('拜月老求籤・擲 ' + (S.throws || 3) + ' 次連三聖筊', 360, 180);
     x.fillStyle = '#3a1a10'; x.font = '900 44px "Noto Serif TC",serif';
     p.lines.slice(0, 4).forEach((l, i) => { x.fillText(l, 360, 280 + i * 70) });
-    x.font = '700 28px "Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('同一天問同一件事，是同一支籤', 360, 630);
+    x.font = '700 28px "Cubic11,Noto Sans TC",sans-serif'; x.fillStyle = '#8a5a40'; x.fillText('同一天問同一件事，是同一支籤', 360, 630);
     return c
   }
   window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.yuelao = pic });

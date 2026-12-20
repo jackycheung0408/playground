@@ -156,7 +156,7 @@
     for (const z of L.zone) { cx.moveTo(sx(z), V.oy - 18); cx.lineTo(sx(z), cv.height) } cx.stroke();
     // 限高線
     cx.setLineDash([8, 6]); cx.strokeStyle = '#e03a2a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(sx(L.zone[0]), sy(L.hmax)); cx.lineTo(sx(L.zone[1]), sy(L.hmax)); cx.stroke(); cx.setLineDash([]);
-    cx.fillStyle = '#e03a2a'; cx.font = `bold ${Math.max(11, k * 1.6)}px system-ui`; cx.fillText('限高', sx(L.zone[0]) + 3, sy(L.hmax) - 4);
+    cx.fillStyle = '#e03a2a'; cx.font = `bold ${Math.max(11, k * 1.6)}px Cubic11,system-ui`; cx.fillText('限高', sx(L.zone[0]) + 3, sy(L.hmax) - 4);
     // 鄰居
     L.houses.forEach((h, i) => {
       const hit = W.houseHit.has(i), x = sx(h.x), y = sy(h.h), w = h.w * k, bh = h.h * k, rf = bh * 0.3;
@@ -164,7 +164,7 @@
       cx.fillStyle = hit ? '#a02a1a' : '#b8503a'; cx.beginPath(); cx.moveTo(x - 4, y + rf); cx.lineTo(x + w / 2, y); cx.lineTo(x + w + 4, y + rf); cx.fill();
       cx.fillStyle = '#5a7da0'; const ww = w * 0.22; cx.fillRect(x + w * 0.15, y + rf + bh * 0.15, ww, ww); cx.fillRect(x + w * 0.63, y + rf + bh * 0.15, ww, ww);
       cx.fillStyle = '#7a4a2a'; cx.fillRect(x + w * 0.4, V.oy - bh * 0.3, w * 0.2, bh * 0.3);
-      if (hit) { cx.fillStyle = '#fff'; cx.font = `900 ${k * 4}px system-ui`; cx.textAlign = 'center'; cx.fillText('!', x + w / 2, y + rf + bh * 0.5); cx.textAlign = 'left' }
+      if (hit) { cx.fillStyle = '#fff'; cx.font = `900 ${k * 4}px Cubic11,system-ui`; cx.textAlign = 'center'; cx.fillText('!', x + w / 2, y + rf + bh * 0.5); cx.textAlign = 'left' }
     });
     // 方塊
     for (const b of W.B) if (b.alive) {
@@ -190,8 +190,8 @@
   window.addEventListener('load', () => { if (window.PGBoard) PGBoard.pics.demolish = () => {
     const c = document.createElement('canvas'), w = 720, h = Math.round(w * cv.height / cv.width) + 120, g = c.getContext('2d');
     g.fillStyle = '#1d2733'; g.fillRect(0, 0, w, h); g.drawImage(cv, 0, 120, w, h - 120);
-    g.fillStyle = '#ffd98a'; g.font = '900 44px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('物理拆樓', w / 2, 56);
-    g.fillStyle = '#fff'; g.font = '700 30px system-ui,sans-serif';
+    g.fillStyle = '#ffd98a'; g.font = '900 44px Cubic11,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('物理拆樓', w / 2, 56);
+    g.fillStyle = '#fff'; g.font = '700 30px Cubic11,system-ui,sans-serif';
     g.fillText(rush ? '連解 ' + (window.__dmRush || 0) + ' 棟' : (S && S.res && S.res.pass ? S.res.score + ' 分　' + '★'.repeat(S.res.stars) : '拆樓失敗'), w / 2, 100); return c } });
   menu();
 })();
