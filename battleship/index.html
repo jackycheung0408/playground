@@ -126,25 +126,23 @@ body{background:var(--bg)}
 .card{background:#0c2236;border:3px solid #2a2320;border-radius:0;box-shadow:4px 4px 0 #2a2320}
 input.code{border:3px solid #2a2320;border-radius:0;background:#081a2a}
 .board,.board.small{border:3px solid #2a2320;border-radius:0;background:#0b2036;box-shadow:4px 4px 0 #2a2320}
-.board .c{border-radius:0;background:var(--sea);animation:none;box-shadow:inset 0 -3px 0 #1d5684}
+.board .c{border-radius:4px;background:var(--sea);animation:none;box-shadow:inset 0 -3px 0 #1d5684}
 .board .c.rz{background:var(--sea2);box-shadow:inset 0 -3px 0 #2a6a9c}
 .board .c.aim{background:#2c6a96;outline:3px solid var(--gold)}
 .board .c.ship{background:#9fb3c8;border-radius:0;box-shadow:inset 0 -4px 0 #6f869e,inset 0 3px 0 #c3d1df}
-.board .c.ship.sh.b0,.board .c.sunk.sh.b0{border-radius:0;clip-path:polygon(25% 0,100% 0,100% 100%,25% 100%,25% 75%,0 75%,0 25%,25% 25%)}
-.board .c.ship.sh.b1,.board .c.sunk.sh.b1{border-radius:0;clip-path:polygon(0 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,0 100%)}
-.board .c.ship.sv.b0,.board .c.sunk.sv.b0{border-radius:0;clip-path:polygon(0 25%,25% 25%,25% 0,75% 0,75% 25%,100% 25%,100% 100%,0 100%)}
-.board .c.ship.sv.b1,.board .c.sunk.sv.b1{border-radius:0;clip-path:polygon(0 0,100% 0,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%)}
-.board .c.miss::after{border-radius:0;width:20%;height:20%;background:#e8f1fa}
-.board .c.miss.new::before{border:3px solid #cfeaff;border-radius:0;animation:ring .5s steps(4) forwards}
+.board .c.ship.sh.b0,.board .c.sunk.sh.b0{border-radius:50% 4px 4px 50%}.board .c.ship.sh.b1,.board .c.sunk.sh.b1{border-radius:4px 50% 50% 4px}
+.board .c.ship.sv.b0,.board .c.sunk.sv.b0{border-radius:50% 50% 4px 4px}.board .c.ship.sv.b1,.board .c.sunk.sv.b1{border-radius:4px 4px 50% 50%}
+.board .c.miss::after{border-radius:50%;width:22%;height:22%;background:rgba(255,255,255,.75)}
+.board .c.miss.new::before{border:2px solid #cfeaff;border-radius:50%;animation:ring .5s ease-out forwards}
 .board .c.hit{background:#7a2a24;box-shadow:inset 0 -3px 0 #5a1f1a}
 .board .c.ship.hit{background:#c4503c;box-shadow:inset 0 -4px 0 #8a3024}
 .board .c.sunk{background:#3a1512;box-shadow:inset 0 -3px 0 #240b09}
-.board .c.hit::after,.board .c.sunk::after{content:"";width:72%;height:72%;background:center/contain no-repeat;image-rendering:pixelated;animation:none}
+.board .c.hit::after,.board .c.sunk::after{content:"";width:72%;height:72%;background:center/contain no-repeat;animation:none}
 .board .c.hit::after{background-image:var(--i-fire)}
 .board .c.sunk::after{background-image:var(--i-x)}
 .board .c.last{box-shadow:inset 0 0 0 3px #fff}
 .rdi{display:inline-block;width:.9em;height:.9em;vertical-align:-1px;background:var(--i-radar) center/contain no-repeat;image-rendering:pixelated}
-.board .sweep{border-radius:0;background:#7fe0ff33;border:3px solid #7fe0ff;animation:blink .25s steps(2) 4}
+.board .sweep{border-radius:8px;background:conic-gradient(from 0deg,#7fe0ffaa,transparent 35%);animation:spin .6s linear 2}
 @keyframes blink{50%{opacity:.35}}
 .board.small.hot{box-shadow:0 0 0 3px var(--hit),4px 4px 0 #2a2320}
 .energy i{border-radius:0;border:2px solid #2a2320;background:#16324a}.energy i.on{background:#7fe0ff;box-shadow:none}
@@ -385,9 +383,9 @@ function battlePic(win,acc){try{
   const S=36,draw=(ox,shots,ships,title,sunk)=>{x.fillStyle='#9ab4cc';x.font='700 22px system-ui,sans-serif';x.fillText(title,ox+S*4,148);
     const own=new Set();ships.forEach(s=>BS.cellsOf(s).forEach(([r,c])=>own.add(r*N+c)));
     for(let i=0;i<N*N;i++){const r=Math.floor(i/N),c=i%N,X=ox+c*S,Y=164+r*S,k=shots(i);
-      x.fillStyle=k===3?'#4a1d18':k===2?'#b2402f':own.has(i)?'#8fa4ba':(r+c)%2?'#17476e':'#1d5684';x.fillRect(X+1,Y+1,S-2,S-2);
-      if(k===1){x.fillStyle='#e8f1fa';x.fillRect(X+S/2-4,Y+S/2-4,8,8)}
-      if(k>=2){x.fillStyle=k===3?'#ff7a6a':'#ffb347';if(k===3){for(let t=-9;t<=9;t+=3){x.fillRect(X+S/2+t-1,Y+S/2+t-1,3,3);x.fillRect(X+S/2+t-1,Y+S/2-t-1,3,3)}}else{x.fillRect(X+S/2-6,Y+S/2-6,12,12);x.fillStyle='#ffe08a';x.fillRect(X+S/2-3,Y+S/2-3,6,6)}}}};
+      x.fillStyle=k===3?'#4a1d18':k===2?'#b2402f':own.has(i)?'#8fa4ba':(r+c)%2?'#17476e':'#1d5684';x.beginPath();x.roundRect(X+1,Y+1,S-2,S-2,5);x.fill();
+      if(k===1){x.fillStyle='#ffffffaa';x.beginPath();x.arc(X+S/2,Y+S/2,4,0,7);x.fill()}
+      if(k>=2){x.fillStyle=k===3?'#ff7a6a':'#ffd0c0';x.font='900 20px system-ui';x.fillText(k===3?'✕':'✸',X+S/2,Y+S/2+7)}}};
   draw(36,i=>G.view.k[i],G.mode==='ai'&&!win?G.ai.ships:[],'敵方海域');
   draw(W-36-S*8,i=>{const k=G.my.shots[i];if(k!==2)return k;const s=G.my.ships.find(s=>BS.cellsOf(s).some(([r,c])=>r*N+c===i));return s.hits===s.len?3:2},G.my.ships,'我方艦隊');
   x.fillStyle='#9ab4cc';x.font='600 18px system-ui,sans-serif';x.fillText('戰艦對決・playgroundtw.com',W/2,H-14);return cv}catch(e){return null}}
