@@ -144,11 +144,11 @@
   let lastRes = null;
   function pic() {
     const R = lastRes || { sc: 0, served: 0, gold: 0, daily: false }, c = document.createElement('canvas'); c.width = 720; c.height = 720; const x = c.getContext('2d');
-    x.fillStyle = '#4a260c'; x.fillRect(0, 0, 720, 720);
+    const g = x.createRadialGradient(360, 260, 40, 360, 260, 560); g.addColorStop(0, '#6a3810'); g.addColorStop(1, '#2a1608'); x.fillStyle = g; x.fillRect(0, 0, 720, 720);
     x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '900 60px "Cubic11",system-ui,sans-serif'; x.fillText('鹽酥雞炸鍋', 360, 110);
     x.fillStyle = '#ffc23c'; x.font = '900 190px "Cubic11",system-ui,sans-serif'; x.fillText('$' + R.sc, 360, 340);
     x.fillStyle = '#fff'; x.font = '700 44px "Cubic11",system-ui,sans-serif'; x.fillText('出了 ' + R.served + ' 袋・金黃 ' + R.gold + ' 塊', 360, 430);
-    const cols = ['#e8c060', '#d89a2a', '#b8741a', '#e8d090']; cols.forEach((cl, i) => { x.fillStyle = cl; const px = 180 + i * 120; x.fillStyle = '#2a2320'; x.fillRect(px - 52, 506, 104, 72); x.fillStyle = cl; x.fillRect(px - 44, 514, 88, 56); x.fillStyle = '#0003'; x.fillRect(px - 44, 558, 88, 12); x.fillRect(px + 32, 514, 12, 56) });
+    const cols = ['#e8c060', '#d89a2a', '#b8741a', '#e8d090']; cols.forEach((cl, i) => { x.fillStyle = cl; x.beginPath(); x.ellipse(180 + i * 120, 540, 46, 32, i * .3, 0, 7); x.fill() });
     x.fillStyle = '#f0d0a8'; x.font = '36px "Cubic11",system-ui,sans-serif'; x.fillText(R.daily ? '今日客人' : '90 秒營業額', 360, 650); return c
   }
   window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.fryer = pic });

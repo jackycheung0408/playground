@@ -19,7 +19,7 @@
 body{margin:0;background:#d9cbb0;color:#2b2418;font:16px/1.5 "Cubic11",system-ui,"PingFang TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
 [hidden]{display:none!important}
-#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;font-weight:800;pointer-events:none}
 #hud span{background:var(--paper);border:3px solid var(--ln);padding:0 8px;border-radius:0;box-shadow:3px 3px 0 var(--ln)}
 a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
@@ -69,9 +69,9 @@ a.home{pointer-events:auto;color:#2b2418;text-decoration:none}
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="pixel-icons.js" defer></script>
 <script src="core.js?v=3"></script>
-<script src="pic.js?v=2"></script>
+<script src="pic.js?v=3"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <style>/* 手機點擊區至少 44px、小字至少 12px */a.home{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px}button{min-height:44px}</style>
 <link rel="stylesheet" href="../pg-pixel.css">
