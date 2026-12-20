@@ -86,11 +86,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="../pg-juice.js"></script>
 <script src="core.js"></script>
 <script>
-const $=s=>document.querySelector(s),cv=$('#cv'),cM=cv.getContext('2d'),cvL=document.createElement('canvas'),cL=cvL.getContext('2d');let c=cM;const PXS=3;
+const $=s=>document.querySelector(s),cv=$('#cv'),c=cv.getContext('2d');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const set=Object.assign({snd:true,vib:true},ls.get('sc.settings',{}));
 let W=375,H=812,S=85,F=425,hy=200,camH=5.7;const ZD=5;let DPR=1;
-function size(){const r={width:cv.clientWidth,height:cv.clientHeight},d=Math.min(2,devicePixelRatio||1);DPR=d;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cM.setTransform(d,0,0,d,0,0);cvL.width=Math.ceil(W/PXS);cvL.height=Math.ceil(H/PXS);cL.setTransform(1/PXS,0,0,1/PXS,0,0);cL.imageSmoothingEnabled=false;S=W/4.5;F=S*ZD;hy=H*.22;camH=(H*.81-hy)/S}
+function size(){const r={width:cv.clientWidth,height:cv.clientHeight},d=Math.min(2,devicePixelRatio||1);DPR=d;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);c.lineJoin='round';S=W/4.5;F=S*ZD;hy=H*.22;camH=(H*.81-hy)/S}
 addEventListener('resize',size);size();
 
 // ---- 音效 ----
@@ -131,7 +131,7 @@ function lights(x,hw,z,y,b){face(x-hw,x-hw+.1,z,y-.05,y+.05,'#e8453c');face(x+hw
 function holeAt(x,z){const k=K(z+.27),X=PX(x,z),Y=PY(0,z+.27);c.fillStyle='#8d8796';c.beginPath();c.ellipse(X,Y,.31*k,.2*k,0,0,7);c.fill();c.fillStyle='#211a30';c.beginPath();c.ellipse(X,Y+.02*k,.26*k,.15*k,0,0,7);c.fill();c.strokeStyle='#ffc93c';c.lineWidth=Math.max(1,.03*k);c.setLineDash([.12*k,.07*k]);c.beginPath();c.ellipse(X,Y,.36*k,.25*k,0,0,7);c.stroke();c.setLineDash([])}
 function coneAt(x,z){for(const d of [-.2,.2]){const k=K(z),X=PX(x+d,z),Y=PY(0,z);c.fillStyle='#3a3348';c.fillRect(X-.1*k,Y-.03*k,.2*k,.05*k);quad([X-.08*k,Y-.03*k,X-.015*k,Y-.4*k,X+.015*k,Y-.4*k,X+.08*k,Y-.03*k],'#f0602f');quad([X-.06*k,Y-.14*k,X-.04*k,Y-.25*k,X+.04*k,Y-.25*k,X+.06*k,Y-.14*k],'#fff')}
   face(x-.28,x+.28,z,.24,.31,'#ffc93c');for(let i=0;i<4;i++)face(x-.28+i*.15,x-.21+i*.15,z,.24,.31,'#2b2340')}
-function rr(x,y,w,h,r,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function rr(x,y,w,h,r,f){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 // 騎士：西瓜皮安全帽
 function rider(x,lean,crashT){const k=S*1.05,bx=PX(x,0),by=PY(0,0);c.save();c.translate(bx,by);
   c.fillStyle='rgba(43,35,64,.35)';c.beginPath();c.ellipse(0,-.02*k,.2*k,.07*k,0,0,7);c.fill();
@@ -172,8 +172,8 @@ function cross(l,D){const rc=l.z+1.6-D;if(l.st!=='r'||rc<-4||rc>40)return;
   if(!t)for(let n=2;n>=0;n--)if(l.gap<3)car(Rx+n*1.7,Rx+1.55+n*1.7,CAR[(n+3)%6],-1)}
 
 let now=0,shake=0,lean=0,crashT=0,pops=[],puffs=[];
-function draw(g,dt){const D=g.D;cam=2+(g.x-2)*.35;c=cL;c.clearRect(-20,-20,W+40,H+40);c.save();if(shake>0){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
-  const SKY=['#f58f6c','#f79a74','#f9a97f','#fbbb8d','#fdcc9d','#ffe0b0'];for(let i=0;i<6;i++){c.fillStyle=SKY[i];c.fillRect(-20,i?(hy+20)*i/6-(i==0?20:0):-20,W+40,(hy+20)/6+(i?2:22))}
+function draw(g,dt){const D=g.D;cam=2+(g.x-2)*.35;c.save();if(shake>0){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+  let gr=c.createLinearGradient(0,0,0,hy+20);gr.addColorStop(0,'#f58f6c');gr.addColorStop(1,'#ffe0b0');c.fillStyle=gr;c.fillRect(-20,-20,W+40,hy+60);
   c.fillStyle='#fff1c9';c.beginPath();c.arc(W*.5-(cam-2)*8,hy-6,W*.1,0,7);c.fill();
   c.fillStyle='#c98f86';c.beginPath();c.moveTo(0,hy+2);for(let i=0;i<=10;i++)c.lineTo(W*i/10,hy-8-hs(i+3)*26);c.lineTo(W,hy+2);c.fill();
   c.fillStyle='#b8aea6';c.fillRect(-20,hy,W+40,H-hy+20);
@@ -182,14 +182,14 @@ function draw(g,dt){const D=g.D;cam=2+(g.x-2)*.35;c=cL;c.clearRect(-20,-20,W+40,
   const lts=g.road.lights.filter(l=>l.z>D-12&&l.z<D+75);
   for(const l of lts)junction(l,D);
   for(let i=Math.floor((D+63)/7);i*7>D-11;i--){building(i,-1,D,lts);building(i,1,D,lts)}
-  
+  gr=c.createLinearGradient(0,hy-60,0,hy+150);gr.addColorStop(0,'rgba(255,224,176,0)');gr.addColorStop(.3,'rgba(255,224,176,.5)');gr.addColorStop(1,'rgba(255,224,176,0)');c.fillStyle=gr;c.fillRect(-20,hy-60,W+40,210);
   const it=[];for(const o of g.road.obs){const k=KINDS[o.k],r=(o.z-D)*(k.still?1:SC.SLOW);if(r>44)break;if(r+k.len<-3)continue;it.push({z:r,f(){const x=Game.xOf(o,D);if(o.k==='hole')holeAt(x,r);else if(o.k==='cone')coneAt(x,r);else carAt(o.k,x,r,o.c,o.from!==o.x&&o.z-D<40&&o.z-D>9?Math.sign(o.x-o.from):0)}})}
   for(const l of lts){it.push({z:l.z-D+4.3,f(){signal(l,D)}});it.push({z:l.z-D+1.6,f(){cross(l,D)}})}
   it.push({z:0,f(){rider(g.x,lean,crashT)}});it.sort((a,b)=>b.z-a.z);
   // 坑洞貼地先畫
   for(const i of it)i.f();
   for(const p of puffs){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=Math.max(0,1-p.t/p.l);c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*(1+p.t),0,7);c.fill()}c.globalAlpha=1;puffs=puffs.filter(p=>p.t<p.l);
-  c.restore();c=cM;cM.imageSmoothingEnabled=false;cM.drawImage(cvL,0,0,cvL.width,cvL.height,0,0,cvL.width*PXS,cvL.height*PXS);
+  c.restore();
   for(const p of pops){p.t+=dt;c.globalAlpha=Math.min(1,(p.l-p.t)*4);c.font='900 '+p.s+'px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';const y=p.y-p.t*50;c.lineWidth=6;c.strokeStyle='#2b2340';c.strokeText(p.m,p.x,y);c.fillStyle=p.c;c.fillText(p.m,p.x,y)}c.globalAlpha=1;pops=pops.filter(p=>p.t<p.l-.02)}
 function pop(m,col='#fff',s=24,x=PX(game.x,0),y=PY(1.6,0)){const w=s*m.length*.35;pops.push({m,c:col,s,x:Math.max(w,Math.min(W-w,x)),y,t:0,l:.9});if(pops.length>4)pops.shift()}
 function burst(x,y,n,col,sp){for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.3+Math.random());puffs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:3+Math.random()*6,t:0,l:.4+Math.random()*.4,c:col[i%col.length]})}}
