@@ -110,7 +110,7 @@
   function snap() { try { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c } catch (e) { return null } }
   function pic() {
     const W = 720, H = 960, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    g.fillStyle = '#16324a'; g.fillRect(0, 0, W, H); g.fillStyle = '#2a4d68'; g.fillRect(0, 0, W, 8); g.fillRect(0, H - 8, W, 8);
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2f6a92'); gr.addColorStop(1, '#16324a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.fillStyle = '#bfefff'; g.font = '900 56px system-ui,sans-serif'; g.fillText('滑冰撞牆・限時連解', W / 2, 96);
     const R = RUN || { k: 0, perfect: 0, skips: 0 };
     g.fillStyle = '#ffd166'; g.font = '900 150px system-ui,sans-serif'; g.fillText(R.k + ' 題', W / 2, 260);
@@ -120,24 +120,14 @@
     return c;
   }
   window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.iceslide = pic });
-  // 像素圖：8×8 小圖（'.'＝透明）先畫成小畫布，再不平滑放大
-  const SPR = {}, mk = (name, rows, pal) => { const c = document.createElement('canvas'); c.width = c.height = 8; const o = c.getContext('2d'); rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { o.fillStyle = pal[ch]; o.fillRect(x, y, 1, 1) } })); SPR[name] = c };
-  const PP = { k: '#2a2320', w: '#ffffff', o: '#f29a1f', r: '#e8443a', y: '#ffd23a', m: '#8095a8', h: '#a9bccc', d: '#5c6f80', b: '#2a4d68', e: '#1d3b52', g: '#b7cad8', c: '#6aa8c8', v: '#2f6aa8', s: '#e2edf4', t: '#5a3d22' };
-  mk('rock', ['kkkkkkkk', 'khhmmmmk', 'khmmmmmk', 'kmmmmmmk', 'kmmmmmdk', 'kmmmmddk', 'kddddddk', 'kkkkkkkk'], PP);
-  mk('edge', ['bbbbbbbb', 'bbbbbbbb', 'eeeeeeee', 'bbbbbbbb', 'bbbbbbbb', 'bbbbbbbb', 'eeeeeeee', 'bbbbbbbb'], PP);
-  mk('snow', ['........', '.g......', '....g...', '......g.', '..g.....', '.......g', '.g..g...', '........'], PP);
-  mk('crack', ['........', '..c.....', '...c....', '....cc..', '.....c.c', '....c...', '...c....', '........'], PP);
-  mk('water', ['........', '........', '..vv..vv', '.v..vv..', '........', '..vv..vv', '.v..vv..', '........'], PP);
-  mk('flag', ['.kkkk...', '.krrrk..', '.krrrrk.', '.krrrk..', '.kkkk...', '.kt.....', '.kt.....', 'kkkk....'], PP);
-  mk('star', ['...kk...', '..kyyk..', 'kkkyykkk', 'kyyyyyyk', '.kyyyyk.', '.kyyyyk.', 'kyk..kyk', 'kk....kk'], PP);
-  const portal = (n, P, L, D) => { const pal = { k: '#2a2320', p: P, l: L, d: D }; mk(n + '1', ['..kkkk..', '.kppppk.', 'kppllppk', 'kpl..lpk', 'kpl..lpk', 'kppllppk', '.kppppk.', '..kkkk..'], pal); mk(n + '2', ['..kkkk..', '.kppppk.', 'kppddppk', 'kpd..dpk', 'kpd..dpk', 'kppddppk', '.kppppk.', '..kkkk..'], pal) };
-  portal('A', '#a050e0', '#f0c8ff', '#5a1f9a'); portal('B', '#e8892f', '#ffd6a8', '#9a4a0a');
-  mk('peng', ['..kkkk..', '.kkkkkk.', '.kwkkwk.', '.kkookk.', 'krrrrrrk', 'kwwwwwwk', 'kwwwwwwk', '.oo..oo.'], PP);
-  const put = (n, x, y, w) => cx.drawImage(SPR[n], Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(w));
+  function star(x, y, r, col) {
+    cx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) }
+    cx.closePath(); cx.fillStyle = col; cx.fill(); cx.strokeStyle = '#a8700a'; cx.lineWidth = r * .12; cx.stroke();
+  }
   function draw(now) {
     requestAnimationFrame(draw);
     if (!G) return;
-    const L = G.L; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false;
+    const L = G.L; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let st = G.st, pos = null, broken = st.b, got = st.s;
     if (G.anim) { // 動畫中：用滑到哪一格決定星星／薄冰顯示
       const A = G.anim, sp = 22, k = (now - A.t0) / 1000 * sp, cells = A.path.filter(c => c >= 0);
@@ -160,30 +150,47 @@
       const i = y * L.w + x, c = L.g[i], X = x * cs, Y = y * cs;
       if (c === '#') {
         const edge = x === 0 || y === 0 || x === L.w - 1 || y === L.h - 1;
-        cx.fillStyle = edge ? '#2a4d68' : '#5c6f80'; cx.fillRect(X, Y, cs, cs); put(edge ? 'edge' : 'rock', X, Y, cs);
+        cx.fillStyle = edge ? '#2a4d68' : '#5c6f80'; cx.fillRect(X, Y, cs, cs);
+        if (!edge) { cx.fillStyle = '#8095a8'; cx.beginPath(); cx.roundRect(X + cs * .1, Y + cs * .12, cs * .8, cs * .72, cs * .25); cx.fill(); cx.fillStyle = '#a9bccc'; cx.beginPath(); cx.ellipse(X + cs * .38, Y + cs * .33, cs * .16, cs * .09, -.4, 0, 7); cx.fill() }
         continue;
       }
       const water = c === '~' && (broken >> L.tIdx[i]) & 1;
       cx.fillStyle = water ? '#123a6a' : c === '_' ? '#f4f8fb' : c === '~' ? '#bfe6f5' : ((x + y) & 1 ? '#cfeffc' : '#c4eafa');
       cx.fillRect(X, Y, cs, cs);
-      if (water) put('water', X, Y, cs); else if (c === '~') put('crack', X, Y, cs); else if (c === '_') put('snow', X, Y, cs);
-      if (c === 'E') put('flag', X, Y, cs);
-      if (c === 'A' || c === 'B') put(c + ((Math.floor(now / 250) & 1) + 1), X, Y, cs);
-      if (L.sIdx[i] != null && !((got >> L.sIdx[i]) & 1)) put('star', X + cs * .1, Y + cs * .1 + (Math.floor(now / 300 + i) & 1) * (cs / 8), cs * .8);
+      if (water) { cx.strokeStyle = '#2f6aa8'; cx.lineWidth = 2; for (let k = 0; k < 2; k++) { cx.beginPath(); const yy = Y + cs * (.38 + k * .26); cx.moveTo(X + cs * .15, yy); cx.quadraticCurveTo(X + cs * .33, yy - cs * .1, X + cs * .5, yy); cx.quadraticCurveTo(X + cs * .67, yy + cs * .1, X + cs * .85, yy); cx.stroke() } }
+      else if (c === '~') { cx.strokeStyle = '#6aa8c8'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(X + cs * .2, Y + cs * .3); cx.lineTo(X + cs * .45, Y + cs * .5); cx.lineTo(X + cs * .4, Y + cs * .8); cx.moveTo(X + cs * .45, Y + cs * .5); cx.lineTo(X + cs * .8, Y + cs * .4); cx.stroke() }
+      else if (c === '_') { cx.fillStyle = '#dfe9f0'; for (const [a, b] of [[.25, .3], [.65, .25], [.45, .65], [.8, .75], [.2, .78]]) { cx.beginPath(); cx.arc(X + cs * a, Y + cs * b, cs * .08, 0, 7); cx.fill() } }
+      else { cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(X + cs * .2, Y + cs * .25); cx.lineTo(X + cs * .38, Y + cs * .15); cx.stroke() }
+      if (c === 'E') {
+        cx.fillStyle = '#1d4a2a'; cx.beginPath(); cx.ellipse(X + cs / 2, Y + cs * .8, cs * .32, cs * .1, 0, 0, 7); cx.fill();
+        cx.fillStyle = '#5a3d22'; cx.fillRect(X + cs * .3, Y + cs * .12, cs * .07, cs * .7);
+        cx.fillStyle = '#e8443a'; cx.beginPath(); cx.moveTo(X + cs * .37, Y + cs * .12); cx.lineTo(X + cs * .78, Y + cs * .27); cx.lineTo(X + cs * .37, Y + cs * .42); cx.fill();
+      }
+      if (c === 'A' || c === 'B') {
+        const g = cx.createRadialGradient(X + cs / 2, Y + cs / 2, 1, X + cs / 2, Y + cs / 2, cs * .42);
+        g.addColorStop(0, c === 'A' ? '#f0c8ff' : '#ffd6a8'); g.addColorStop(1, c === 'A' ? '#8a3fd1' : '#d1711f');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(X + cs / 2, Y + cs / 2, cs * .38, 0, 7); cx.fill();
+        cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.arc(X + cs / 2, Y + cs / 2, cs * .22, now / 300, now / 300 + 4.5); cx.stroke();
+      }
+      if (L.sIdx[i] != null && !((got >> L.sIdx[i]) & 1)) star(X + cs / 2, Y + cs / 2 + Math.sin(now / 300 + i) * cs * .04, cs * .34, '#ffd23a');
     }
     // 企鵝
     let px, py; if (pos) [px, py] = pos; else { px = (st.p % L.w + .5) * cs; py = (Math.floor(st.p / L.w) + .5) * cs }
     if (G.bump && now - G.bump.t < 150) { const [dx, dy] = IS.DIRS[G.bump.d], a = Math.sin((now - G.bump.t) / 150 * Math.PI) * cs * .12; px += dx * a; py += dy * a }
     parts = parts.filter(q => now - q.t < 450);
-    const pu = Math.max(2, Math.round(cs / 10));
-    for (const q of parts) { const a = (now - q.t) / 1000; cx.fillStyle = q.c; cx.fillRect(Math.round((q.x + q.vx * a) / pu) * pu, Math.round((q.y + q.vy * a + 60 * a * a) / pu) * pu, pu, pu) }
+    for (const q of parts) { const a = (now - q.t) / 1000; cx.globalAlpha = 1 - a / .45; cx.fillStyle = q.c; cx.beginPath(); cx.arc(q.x + q.vx * a, q.y + q.vy * a + 60 * a * a, cs * .06, 0, 7); cx.fill() }
+    cx.globalAlpha = 1;
     let sx = 1, sy = 1;
     if (G.squash && now - G.squash.t < 220) { const k = Math.sin((now - G.squash.t) / 220 * Math.PI) * .25, hz = IS.DIRS[G.squash.d][0] !== 0; sx = hz ? 1 - k : 1 + k; sy = hz ? 1 + k : 1 - k; px += IS.DIRS[G.squash.d][0] * k * cs * .3; py += IS.DIRS[G.squash.d][1] * k * cs * .3 }
     const sink = G.fell != null && !G.anim ? .5 : 1;
-    cx.save(); cx.translate(Math.round(px), Math.round(py)); cx.scale(sink * sx, sink * sy); cx.globalAlpha = sink < 1 ? .5 : 1;
+    cx.save(); cx.translate(px, py); cx.scale(sink * sx, sink * sy); cx.globalAlpha = sink < 1 ? .5 : 1;
     const r = cs * .38;
-    cx.fillStyle = 'rgba(42,35,32,.35)'; cx.fillRect(-r * .8, r * .85, r * 1.6, Math.max(2, cs * .1));
-    cx.drawImage(SPR.peng, Math.round(-cs * .45), Math.round(-cs * .5), Math.ceil(cs * .9), Math.ceil(cs * .9));
+    cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(0, r * .9, r * .8, r * .2, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#1f2a3a'; cx.beginPath(); cx.ellipse(0, 0, r * .85, r, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(0, r * .15, r * .58, r * .75, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#1f2a3a'; for (const s of [-1, 1]) { cx.beginPath(); cx.arc(s * r * .25, -r * .25, r * .1, 0, 7); cx.fill() }
+    cx.fillStyle = '#f29a1f'; cx.beginPath(); cx.moveTo(-r * .15, -r * .05); cx.lineTo(r * .15, -r * .05); cx.lineTo(0, r * .15); cx.fill();
+    cx.fillStyle = '#ff5a5a'; cx.fillRect(-r * .7, r * .38, r * 1.4, r * .14);
     cx.restore();
   }
   requestAnimationFrame(draw);
