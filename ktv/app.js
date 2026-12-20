@@ -84,43 +84,41 @@
     for (const n of chart.notes) { if (n.t > t) break; if (!n.done && t - n.t > KTV.GOOD) { n.done = n.missed = true; sc.missed(); bump(-8); fx.push({ t, txt: '漏拍', c: '#aaa', x: TX(), y: LANE() - 50 }) } }
     draw(t); if (t > chart.total) return finish(); requestAnimationFrame(loop);
   }
-  const PAL = { y: '#ffd23f', o: '#ff8a00', k: '#2a2320' }, BELL = ['....y....', '...yyy...', '..yyyyy..', '..yyyyy..', '.yyyyyyy.', '.yyyyyyy.', 'yyyyyyyyy', '....o....', '...ooo...'];
-  function spr(rows, x, y, s, dim) { const w = rows[0].length, x0 = Math.round(x - w * s / 2), y0 = Math.round(y - rows.length * s / 2);
-    [[-s / 2, 0], [s / 2, 0], [0, -s / 2], [0, s / 2], [0, 0]].forEach(([dx, dy], p) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === '.') return; g.fillStyle = p < 4 ? PAL.k : (dim ? '#8a7aa0' : PAL[c]); g.fillRect(x0 + i * s + dx, y0 + j * s + dy, s, s) }))) }
   function draw(t) {
     const beat = t / (chart.e8 * 2), pulse = Math.max(0, 1 - (beat - Math.floor(beat)) * 2.5), heat = hype / 100;
     g.fillStyle = '#1a0b2e'; g.fillRect(0, 0, W, H);
     // 包廂燈光
-    const BC = heat > .8 ? ['#6a2a6a', '#2a5a7a', '#7a6a2a', '#4a3a8a'] : heat > .5 ? ['#4a2058', '#244a60', '#5a5026', '#3a2e6a'] : ['#2a1442', '#1e2c4a', '#34301f', '#2a2050'];
-    for (let i = 0; i < 4; i++) { const a = t * (.4 + heat * 1.2) + i * 1.6, x = W * (.15 + .7 * i / 3); g.fillStyle = BC[i];
-      for (let y = 0; y < H; y += 16) { const k = y / H, cx = Math.round((x + Math.sin(a) * W * .6 * k) / 16) * 16, hw = 8 + k * 40; g.fillRect(cx - hw, y, hw * 2, 16) } }
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) { const a = t * (.4 + heat * 1.2) + i * 1.6, x = W * (.15 + .7 * i / 3); g.fillStyle = ['#ff4fa3', '#3fd0ff', '#ffd23f', '#9b6bff'][i] + (heat > .8 ? '55' : heat > .5 ? '33' : '18');
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + Math.sin(a) * W * .6 - 40, H); g.lineTo(x + Math.sin(a) * W * .6 + 40, H); g.fill() }
+    g.restore();
     // 電視框
-    const sy = H * .14, sh = H * .38; g.fillStyle = '#0a0414'; g.strokeStyle = song.color; g.lineWidth = pulse > .5 ? 6 : 4;
-    g.fillRect(12, sy, W - 24, sh); g.strokeRect(12, sy, W - 24, sh);
+    const sy = H * .14, sh = H * .38; g.fillStyle = 'rgba(0,0,0,.45)'; g.strokeStyle = song.color; g.lineWidth = 3 + pulse * 3;
+    g.beginPath(); g.roundRect(12, sy, W - 24, sh, 16); g.fill(); g.stroke();
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#d7b8f0'; g.font = '700 14px "Cubic11","Noto Sans TC"'; g.fillText('♪ ' + song.name + (isDaily ? '・今日點播' : ''), W / 2, sy + 20);
     // 歌詞
     const li = chart.lines.findIndex(l => t < l.end), cur = chart.lines[li], bell = chart.sections.find(s => t >= s.start - 1 && t < s.end);
-    if (bell && (!cur || t < cur.start - .5 || li < 0)) { g.font = '900 30px "Cubic11","Noto Sans TC"'; g.fillStyle = '#ffd23f'; g.fillText('搖鈴時間！跟拍點', W / 2, sy + sh * .45); spr(BELL, W / 2 - 112, sy + sh * .45, 3); spr(BELL, W / 2 + 112, sy + sh * .45, 3); const bn = Math.min(8, sc.bells % 9 || (sc.bells ? 8 : 0)); for (let i = 0; i < bn; i++) { g.fillStyle = '#2a2320'; g.fillRect(W / 2 - 80 + i * 20 - 1, sy + sh * .7 - 9, 18, 18); g.fillStyle = '#ff4fa3'; g.fillRect(W / 2 - 80 + i * 20 + 2, sy + sh * .7 - 6, 12, 12) } }
+    if (bell && (!cur || t < cur.start - .5 || li < 0)) { g.font = '900 30px "Cubic11","Noto Sans TC"'; g.fillStyle = '#ffd23f'; g.fillText('🔔 搖鈴時間！跟拍點', W / 2, sy + sh * .45); g.font = '700 15px "Cubic11","Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText('氣氛 ' + '🎉'.repeat(Math.min(8, sc.bells % 9 || (sc.bells ? 8 : 0))), W / 2, sy + sh * .7) }
     else if (cur) { lyric(cur, t, sy + sh * .45, Math.min(34, (W - 48) / [...cur.text].length)); const nx = chart.lines[li + 1]; if (nx) { g.globalAlpha = .5; g.font = '700 18px "Cubic11","Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText(nx.text, W / 2, sy + sh * .78); g.globalAlpha = 1 } }
     if (t < chart.lines[0].start) { const c = Math.ceil((chart.lines[0].start - t) / (chart.e8 * 2)); if (c <= 4) { g.font = '900 30px "Cubic11","Noto Sans TC"'; g.fillStyle = '#ff4fa3'; g.fillText('●'.repeat(c), W / 2, sy + sh * .78) } }
     // 包廂氣氛條（只是畫面回饋，不算分）
-    const mx = 16, my = H * .555, mw = W * .5; g.fillStyle = '#2a2320'; g.fillRect(mx + 50, my - 9, mw + 4, 18);
-    g.fillStyle = heat > .8 ? '#ffd23f' : heat > .4 ? '#ff4fa3' : '#7a5a9a'; { const seg = Math.max(1, Math.round(heat * 10)); for (let i = 0; i < seg; i++) g.fillRect(mx + 54 + i * (mw / 10), my - 6, mw / 10 - 3, 12) }
-    g.textAlign = 'left'; g.font = '700 13px "Cubic11","Noto Sans TC"'; g.fillStyle = '#d7b8f0'; g.fillText(heat > .8 ? '氣氛沸騰' : heat > .4 ? '氣氛熱' : '氣氛冷', mx, my);
-    if (t - flash < .15) { g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(16, sy + 4, W - 32, sh - 8) }
+    const mx = 16, my = H * .555, mw = W * .5; g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(mx + 52, my - 7, mw, 14, 7); g.fill();
+    g.fillStyle = heat > .8 ? '#ffd23f' : heat > .4 ? '#ff4fa3' : '#7a5a9a'; g.beginPath(); g.roundRect(mx + 52, my - 7, Math.max(14, mw * heat), 14, 7); g.fill();
+    g.textAlign = 'left'; g.font = '700 13px "Cubic11","Noto Sans TC"'; g.fillStyle = '#d7b8f0'; g.fillText(heat > .8 ? '🔥氣氛' : heat > .4 ? '🎉氣氛' : '😶氣氛', mx, my);
+    if (t - flash < .15) { g.fillStyle = 'rgba(255,255,255,' + (.12 * (1 - (t - flash) / .15)) + ')'; g.fillRect(12, sy, W - 24, sh) }
     if (shout && t - shout.t < 1.4) { const a = t - shout.t, s2 = 1 + Math.max(0, .3 - a) * 1.5; g.save(); g.translate(W / 2, sy + sh + 4); g.scale(s2, s2); g.globalAlpha = Math.min(1, (1.4 - a) * 3);
       g.textAlign = 'center'; g.font = '900 26px "Cubic11","Noto Sans TC"'; g.lineWidth = 6; g.strokeStyle = '#8a1450'; g.strokeText(shout.txt, 0, 0); g.fillStyle = '#ffd23f'; g.fillText(shout.txt, 0, 0); g.restore(); g.globalAlpha = 1 }
     // HUD
     g.textAlign = 'left'; g.font = '900 22px "Cubic11","Noto Sans TC"'; g.fillStyle = '#fff'; g.fillText(sc.score.toLocaleString(), 16, H * .08 + 8);
     g.textAlign = 'right'; g.fillStyle = sc.combo >= 10 ? '#ffd23f' : '#fff'; g.fillText(sc.combo ? sc.combo + ' 連擊' : '', W - 16, H * .58);
     // 軌道
-    const ly = LANE(), tx = TX(), sp = SPEED(); g.fillStyle = '#2a1648'; g.fillRect(0, ly - 34, W, 68);
-    g.strokeStyle = '#fff'; g.lineWidth = 4; { const r = 28 + Math.round(pulse * 2) * 2; g.strokeRect(tx - r, ly - r, r * 2, r * 2) }
-    for (const r of rings) { const a = t - r.t; if (a < .35) { g.strokeStyle = r.c; g.globalAlpha = 1 - a / .35; g.lineWidth = 4; { const r = Math.round((30 + a * 120) / 4) * 4; g.strokeRect(tx - r, ly - r, r * 2, r * 2) } g.globalAlpha = 1 } }
+    const ly = LANE(), tx = TX(), sp = SPEED(); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, ly - 34, W, 68);
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(tx, ly, 28 + pulse * 4, 0, 7); g.stroke();
+    for (const r of rings) { const a = t - r.t; if (a < .35) { g.strokeStyle = r.c; g.globalAlpha = 1 - a / .35; g.lineWidth = 4; g.beginPath(); g.arc(tx, ly, 30 + a * 120, 0, 7); g.stroke(); g.globalAlpha = 1 } }
     g.textAlign = 'center'; g.font = '900 20px "Cubic11","Noto Sans TC"';
     for (const n of chart.notes) { const x = tx + (n.t - t) * sp; if (x > W + 40) break; if (x < -40 || (n.done && !n.missed)) continue;
-      g.globalAlpha = n.missed ? .3 : 1; const nx = Math.round(x / 4) * 4;
-      if (n.kind === 'bell') spr(BELL, nx, ly, 5, n.missed); else { g.fillStyle = '#2a2320'; g.fillRect(nx - 27, ly - 27, 54, 54); g.fillStyle = song.color; g.fillRect(nx - 23, ly - 23, 46, 46); g.fillStyle = '#fff'; g.fillText(n.ch, nx, ly + 1) } g.globalAlpha = 1 }
+      g.globalAlpha = n.missed ? .3 : 1; g.fillStyle = n.kind === 'bell' ? '#ffd23f' : song.color; g.beginPath(); g.arc(x, ly, 24, 0, 7); g.fill();
+      g.fillStyle = n.kind === 'bell' ? '#5a3a00' : '#fff'; g.fillText(n.kind === 'bell' ? '🔔' : n.ch, x, ly + 1); g.globalAlpha = 1 }
     g.fillStyle = '#b79fd0'; g.font = '14px "Cubic11","Noto Sans TC"'; g.fillText('圓圈到白框時，點畫面任何地方', W / 2, ly + 62);
     // 判定字
     fx = fx.filter(f => t - f.t < .6); for (const f of fx) { g.globalAlpha = 1 - (t - f.t) / .6; g.fillStyle = f.c; g.font = '900 20px "Cubic11","Noto Sans TC"'; g.fillText(f.txt, f.x, f.y - (t - f.t) * 40) } g.globalAlpha = 1;

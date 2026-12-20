@@ -12,21 +12,23 @@
   function verdict(pct, seed) { const v = SAY.find(s => pct >= s[0]); return { title: v[1], say: v[2][seed % v[2].length] } }
   function draw(d) {   // d: { song, color, daily, pct, score, rank, perfect, good, miss, maxCombo, bells, hype }
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), v = verdict(d.pct, d.score);
-    g.fillStyle = '#1a0b2e'; g.fillRect(0, 0, W, H);
-    ['#ff4fa3', '#3fd0ff', '#ffd23f', '#9b6bff'].forEach((col, i) => { const x = 140 + i * 270; g.fillStyle = ['#3a1a5a', '#1e3a52', '#4a4220', '#2e2458'][i]; for (let y = 0; y < H; y += 30) { const k = y / H, cx = Math.round((x + (i % 2 ? 260 : -260) * k) / 30) * 30, hw = 30 + k * 60; g.fillRect(cx - hw, y, hw * 2, 30) } });
+    const bg = g.createRadialGradient(W / 2, 260, 50, W / 2, 600, 1100); bg.addColorStop(0, '#4a1a6e'); bg.addColorStop(1, '#12061f'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    ['#ff4fa3', '#3fd0ff', '#ffd23f', '#9b6bff'].forEach((col, i) => { const x = 140 + i * 270; g.fillStyle = col + '26'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (i % 2 ? 260 : -260) - 70, H); g.lineTo(x + (i % 2 ? 260 : -260) + 70, H); g.fill() });
+    g.globalCompositeOperation = 'source-over';
     // 電視
-    g.fillStyle = '#05020a'; g.strokeStyle = d.color; g.lineWidth = 14; g.fillRect(70, 120, W - 140, 760); g.strokeRect(70, 120, W - 140, 760);
+    g.fillStyle = '#05020a'; g.strokeStyle = d.color; g.lineWidth = 14; g.beginPath(); g.roundRect(70, 120, W - 140, 760, 40); g.fill(); g.stroke();
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#d7b8f0'; g.font = `700 40px ${F}`; g.fillText('♪ ' + d.song + (d.daily ? '・今日點播' : ''), W / 2, 200);
     g.fillStyle = '#ffffff'; g.font = `900 46px ${F}`; g.fillText('本次演唱評分', W / 2, 290);
     g.font = `900 300px ${F}`; g.lineWidth = 16; g.strokeStyle = '#8a1450'; g.strokeText(d.pct, W / 2, 500);
-    g.fillStyle = '#ffd23f'; g.fillText(d.pct, W / 2, 500);
+    const gr = g.createLinearGradient(0, 360, 0, 640); gr.addColorStop(0, '#fff3a0'); gr.addColorStop(1, '#ff8a00'); g.fillStyle = gr; g.fillText(d.pct, W / 2, 500);
     g.font = `900 70px ${F}`; g.fillStyle = '#ff7ac0'; g.fillText(v.title, W / 2, 700);
     g.font = `700 36px ${F}`; g.fillStyle = '#d7b8f0'; g.fillText(d.score.toLocaleString() + ' 分・等級 ' + d.rank, W / 2, 800);
     // 評語泡泡
-    g.fillStyle = '#2a2320'; g.fillRect(122, 942, W - 220, 150); g.fillStyle = '#ffffff'; g.fillRect(110, 930, W - 220, 150); g.strokeStyle = '#2a2320'; g.lineWidth = 6; g.strokeRect(110, 930, W - 220, 150); g.fillStyle = '#ffffff'; g.fillRect(200, 1080, 50, 20); g.fillRect(190, 1100, 30, 20);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(110, 930, W - 220, 150, 36); g.fill(); g.beginPath(); g.moveTo(220, 1080); g.lineTo(200, 1130); g.lineTo(270, 1080); g.fill();
     g.fillStyle = '#2a1040'; g.font = `900 44px ${F}`; g.fillText('「' + v.say + '」', W / 2, 1005);
-    { const MIC = ['..sss..', '.sbbbs.', '.sbbbs.', '.sbbbs.', '..sss..', '...k...', '...k...', '...k...']; const MP = { s: '#9a8ab0', b: '#5a4a70', k: '#d7b8f0' }; MIC.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') { g.fillStyle = MP[c]; g.fillRect(124 + i * 10, 1130 + j * 10, 10, 10) } })) }
+    g.font = '64px sans-serif'; g.textAlign = 'left'; g.fillText('🎤', 140, 1170); g.textAlign = 'center';
     // 數據
     const st = [['完美', d.perfect], ['不錯', d.good], ['漏拍', d.miss], ['最高連擊', d.maxCombo], ['搖鈴', d.bells + '/16']];
     st.forEach(([k, n], i) => { const x = 330 + i * 150; g.fillStyle = '#ffd23f'; g.font = `900 44px ${F}`; g.fillText(n, x, 1165); g.fillStyle = '#cdb6e6'; g.font = `700 24px ${F}`; g.fillText(k, x, 1210) });
