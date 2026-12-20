@@ -3,12 +3,12 @@
   const COL = ['#4a90d9', '#f2c94c', '#5fb36a', '#b57edc', '#f08aa8', '#e8e8e8', '#ff8a3d'];
   function scooter(c, x, y, s, col, perfect) {
     c.save(); c.translate(x, y);
-    c.fillStyle = '#2a2320'; c.fillRect(-s * .27, -s * .45, s * .54, s * .9);
-    c.fillStyle = '#222'; c.beginPath(); c.rect(-s * .1, -s * .5, s * .2, s * .2); c.rect(-s * .1, s * .3, s * .2, s * .2); c.fill();
-    c.fillStyle = col; c.beginPath(); c.rect(-s * .22, -s * .42, s * .44, s * .84); c.fill();
-    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.rect(-s * .13, -s * .05, s * .26, s * .3); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0, s * .05, s * .3, s * .5, 0, 0, 7); c.fill();
+    c.fillStyle = '#222'; c.beginPath(); c.roundRect(-s * .1, -s * .5, s * .2, s * .2, 4); c.roundRect(-s * .1, s * .3, s * .2, s * .2, 4); c.fill();
+    c.fillStyle = col; c.beginPath(); c.roundRect(-s * .22, -s * .42, s * .44, s * .84, s * .18); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(-s * .13, -s * .05, s * .26, s * .3, 6); c.fill();
     c.strokeStyle = '#333'; c.lineWidth = 3; c.beginPath(); c.moveTo(-s * .28, -s * .3); c.lineTo(s * .28, -s * .3); c.stroke();
-    if (perfect) { c.fillStyle = '#ffd84a'; c.font = `${s * .28}px "Cubic11",sans-serif`; c.textAlign = 'center'; c.fillText('★', 0, -s * .55) }
+    if (perfect) { c.fillStyle = '#ffd84a'; c.font = `${s * .28}px sans-serif`; c.textAlign = 'center'; c.fillText('★', 0, -s * .55) }
     c.restore();
   }
   function draw(n, perfect, best, list) {
@@ -16,7 +16,7 @@
     c.fillStyle = '#3a2f28'; c.fillRect(0, 0, S, S);
     // 招牌
     c.fillStyle = '#6b4a35'; c.fillRect(0, 0, S, 120); c.fillStyle = '#ffcf6b'; c.fillRect(0, 112, S, 8);
-    c.fillStyle = '#ffd9a8'; c.font = 'bold 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('阿嬤雜貨店　騎樓', S / 2, 60);
+    c.fillStyle = '#ffd9a8'; c.font = 'bold 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏪 阿嬤雜貨店　騎樓', S / 2, 60);
     // 地磚
     const top = 130, bot = 560, ts = 48; for (let j = 0, y = top; y < bot; y += ts, j++) for (let i = 0, x = 0; x < S; x += ts, i++) { c.fillStyle = (i + j) % 2 ? '#d8c4a8' : '#cdb898'; c.fillRect(x, y, ts, ts) }
     // 停好的車：最多 4 排 × 8 台
