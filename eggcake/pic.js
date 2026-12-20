@@ -1,9 +1,9 @@
 // 跳房子雞蛋糕 成品圖：把這一爐接到的雞蛋糕裝進紙袋，畫成 1080×1350。只讀 lastRun，不影響玩法和分數。
 (() => {
-  const W = 1080, H = 1350, F = '"Cubic11","Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif';
+  const W = 1080, H = 1350, F = '"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif';
   function egg(g, x, y, r, col) {
     g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    const s = {c:null,addColorStop(o,c){if(!this.c)this.c=c},toString(){return this.c}}; s.addColorStop(0, '#0000'); s.addColorStop(1, '#6e320a60'); g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    const s = g.createRadialGradient(x, y, r * .5, x, y, r); s.addColorStop(0, '#0000'); s.addColorStop(1, '#6e320a60'); g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     g.fillStyle = '#ffffff55'; g.beginPath(); g.ellipse(x - r * .35, y - r * .4, r * .3, r * .17, -.5, 0, 7); g.fill();
     if (col === '#6a3a1c') for (let k = 0; k < 5; k++) { const a = k * 1.26 + .4; g.fillStyle = ['#ff8ac8', '#8be0ff', '#fff08a'][k % 3]; g.fillRect(x + Math.cos(a) * r * .55 - 4, y + Math.sin(a) * r * .55 - 2, 9, 4) }
   }
@@ -18,7 +18,7 @@
   function draw() {
     const r = typeof lastRun !== 'undefined' && lastRun; if (!r) return null;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    const bg = {c:null,addColorStop(o,c){if(!this.c)this.c=c},toString(){return this.c}}; bg.addColorStop(0, '#1a0d0a'); bg.addColorStop(1, '#4a2616'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a0d0a'); bg.addColorStop(1, '#4a2616'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 12; i++) { g.fillStyle = `hsla(${30 + i * 30},90%,65%,.75)`; g.beginPath(); g.arc((i + .5) * W / 12, 70 + Math.sin(i * 1.3) * 14, 12, 0, 7); g.fill() }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffc94a'; g.font = `900 76px ${F}`; g.fillText('跳房子雞蛋糕', W / 2, 150);
