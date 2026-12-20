@@ -313,7 +313,7 @@ const BGM_B=[81,0,79,77, 76,0,74,72, 74,0,76,79, 76,0,0,0, 81,0,79,77, 76,74,72,
 const BGM_BASS=[48,55,52,55, 45,52,48,52, 50,57,53,57, 43,50,47,50];
 let bgmT=null,bgmStep=0,bgmNext=0,bgmGain=null;
 function bgmStart(){
-  if(!settings.bgm||!settings.sound||bgmT)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  if(!settings.bgm||!settings.sound||bgmT)return;try{AC=AC||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())}catch(e){return}
   if(AC.state==='suspended')AC.resume();bgmGain=AC.createGain();bgmGain.gain.value=.045;bgmGain.connect(AC.destination);bgmNext=AC.currentTime+.05;
   const beat=60/128/2;
   bgmT=setInterval(()=>{while(bgmNext<AC.currentTime+.25){const i=bgmStep%64,mel=(i<32?BGM_A:BGM_B)[i%32],bs=BGM_BASS[Math.floor(i/4)%16];
@@ -325,7 +325,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();e
 document.addEventListener('pointerdown',()=>{if(S&&$('#title').classList.contains('hidden'))bgmStart()});
 function sfx(k){
   if(!settings.sound)return;
-  if(k==='bad'||k==='fan')PGJuice.buzz([20,40,20,40,20]);else if(k==='click'||k==='pop')PGJuice.buzz(8);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  if(k==='bad'||k==='fan')PGJuice.buzz([20,40,20,40,20]);else if(k==='click'||k==='pop')PGJuice.buzz(8);try{AC=AC||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())}catch(e){return}
   const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
   const env=(a,d,v=.12)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
   if(k==='coin'){o.type='square';o.frequency.setValueAtTime(988,t);o.frequency.setValueAtTime(1319,t+.07);env(.005,.22,.05);o.start(t);o.stop(t+.3)}

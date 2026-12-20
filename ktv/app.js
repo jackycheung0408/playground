@@ -26,7 +26,7 @@
   $('#quit').onclick = () => { stop(); $('#title').hidden = false; renderSongs() };
   // ---------- 聲音 ----------
   function initAudio() {
-    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination);
+    if (!ac) { ac = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)()); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination);
       noiseBuf = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 }
     if (ac.state !== 'running') ac.resume();
   }

@@ -126,7 +126,7 @@ let state='menu',mode='free',day='',game=null,S=1,OX=0,SY=0,H=640,now=0,last=0,f
 demo.head=1;demo.segs[0]=demo.segs[1]=1;
 // ---- 音效與震動 ----
 let AC=null,nbuf=null;
-function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}const n=AC.sampleRate;nbuf=AC.createBuffer(1,n,n);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}const n=AC.sampleRate;nbuf=AC.createBuffer(1,n,n);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
 function noise(f,q,dur,vol,at=0,type='bandpass'){const a=ac();if(!a)return;const t=a.currentTime+at,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(a.destination);s.start(t,Math.random()*.8,dur+.02)}
 function tone(f,f2,dur,vol,type='sine',at=0){PGJuice.tone(f,dur,type,vol,at,f2!==f?f2:undefined)}
 const vib=p=>{if(settings.vib)PGJuice.buzz(p)};

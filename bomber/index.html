@@ -217,7 +217,7 @@ $('#gTools').prepend(PGJuice.muteButton());$('#mT').append(PGJuice.muteButton())
 let AC=null;
 function snd(kind){
   const T=PGJuice.tone;
-  if(kind==='boom'){if(PGJuice.muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+  if(kind==='boom'){if(PGJuice.muted)return;try{AC=AC||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());if(AC.state==='suspended')AC.resume()}catch(e){return}
     const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);const n=AC.sampleRate*.35,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
     const s=AC.createBufferSource(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;s.connect(f);f.connect(g);g.gain.value=.5;s.start(t);return}
   if(kind==='win'){PGJuice.sfx('win');return}

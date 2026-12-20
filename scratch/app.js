@@ -15,7 +15,7 @@ let S = null, token = 0;
 /* ---------- 聲音、震動 ---------- */
 let AC = null, NB = null;
 function ac() {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate; NB = AC.createBuffer(1, n, n); const d = NB.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1 } catch (e) { AC = null } }
+  if (!AC) { try { AC = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)()); const n = AC.sampleRate; NB = AC.createBuffer(1, n, n); const d = NB.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1 } catch (e) { AC = null } }
   if (AC && AC.state === "suspended") AC.resume(); return AC;
 }
 function scrape(speed) {

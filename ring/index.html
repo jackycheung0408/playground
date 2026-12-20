@@ -138,7 +138,7 @@ try{if(set.snd===false&&localStorage.getItem('pg.mute')==null)PGJuice.setMuted(t
 const snd=()=>!PGJuice.muted;
 const post=[];let game=null,mode='daily',day='',paused=true,litter=[],fx=[],fly=[],drag=null,last=null,time=0,won=[];
 /* 聲音 */
-let ac=null;function wake(){if(!snd())return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+let ac=null;function wake(){if(!snd())return;try{ac=ac||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
 function tone(f,t=.1,v=.15,type='sine',f2=f,del=0){if(!ac||!snd())return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+del;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}
 let nbuf;function noise(t,v,fr){if(!ac||!snd())return;if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=nbuf;b.type='bandpass';b.frequency.setValueAtTime(fr,n);b.frequency.exponentialRampToValueAtTime(fr*2.4,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(b).connect(g).connect(ac.destination);s.start();s.stop(n+t)}
 const vib=p=>{if(set.vib&&snd()&&navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))try{navigator.vibrate(p)}catch{}};

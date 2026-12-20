@@ -15,7 +15,7 @@
   let ac, master, noiseBuf;
   function audio() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); master.gain.value = J.muted ? 0 : .6; return }
-    ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = J.muted ? 0 : .6; master.connect(ac.destination);
+    ac = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)()); master = ac.createGain(); master.gain.value = J.muted ? 0 : .6; master.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   function env(t, v, dur, node) { const gn = ac.createGain(); gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur); node.connect(gn); gn.connect(master); return gn }

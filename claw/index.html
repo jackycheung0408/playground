@@ -175,7 +175,7 @@ const fmt=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let mode='shop',W=0,H=0,dpr=1,cells=[],now=0,night=null,U=null;
 // ---- 聲音 ----
-let ac=null;function wake(){if(!set.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+let ac=null;function wake(){if(!set.snd)return;try{ac=ac||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
 function tone(f,t=.1,v=.12,type='sine',f2=f,del=0){if(!ac||!set.snd)return;const o=ac.createOscillator(),gn=ac.createGain(),n=ac.currentTime+del;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+t);gn.gain.setValueAtTime(v,n);gn.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(gn).connect(ac.destination);o.start(n);o.stop(n+t)}
 let lastCoin=0;const sCoin=()=>{if(now-lastCoin<.09)return;lastCoin=now;tone(1500,.07,.05,'square',2000)};
 const sWin=()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.14,.1,'triangle',f,i*.07));if(mode!=='night')PGJuice.buzz([20,40,20,40,20])};

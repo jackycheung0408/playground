@@ -18,7 +18,7 @@
 
   // ---------- 音效 ----------
   let AC = null, lastClk = 0;
-  function audio() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() }
+  function audio() { if (!AC) try { AC = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)()) } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() }
   function clk(v) {
     if (!AC || (window.PGJuice && PGJuice.muted) || AC.currentTime - lastClk < .03) return; lastClk = AC.currentTime;
     const t = AC.currentTime, len = .05, buf = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate), d = buf.getChannelData(0);

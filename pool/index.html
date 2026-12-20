@@ -213,7 +213,7 @@ const COL=['#f8f4e6','#f5c518','#2f6fd6','#e2412f','#7d4bc2','#f08a24','#1f9d55'
 
 // ---- 音效 ----
 let AC=null;
-function snd(kind,vol){if(!setts.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+function snd(kind,vol){if(!setts.snd)return;try{AC=AC||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());if(AC.state==='suspended')AC.resume();
   const t=AC.currentTime,g=AC.createGain(),v=Math.min(1,vol||.5);g.connect(AC.destination);
   if(kind==='b'){const o=AC.createOscillator();o.type='triangle';o.frequency.setValueAtTime(1900+Math.random()*300,t);o.frequency.exponentialRampToValueAtTime(900,t+.04);o.connect(g);g.gain.setValueAtTime(.35*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.start(t);o.stop(t+.07)}
   else if(kind==='r'){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(90,t+.08);o.connect(g);g.gain.setValueAtTime(.4*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.start(t);o.stop(t+.11)}

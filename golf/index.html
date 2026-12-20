@@ -364,7 +364,7 @@ const twNow=()=>new Date(Date.now()+8*3600e3);
 const PAL={green:0xb5f0a8,grass:[0x86d993,0x7acf88],sand:0xf5dca0,wallTop:0xffd6e3,wall:0xff8fb1,block:0xb9a6ff,water:0x5ec8f0,bump:0xffd166,slider:0x4cc9f0,spin:0xf72585,house:0xffe3a3,roof:0xef476f,base:0xfde8f1};
 
 /* ---------- 音效（WebAudio 合成） ---------- */
-let AC=null;function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+let AC=null;function au(){if(!AC){try{AC=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,d,type='sine',v=.2,f2=0,delay=0){if(PGJuice.muted)return;const a=au();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,v=.2,lp=1200){if(PGJuice.muted)return;const a=au();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
 const SFX={hit:p=>{PGJuice.buzz(8+Math.round(p*14));tone(1200,.06,'triangle',.15+.2*p);noise(.04,.15,4000)},wall:i=>tone(260+Math.random()*40,.07,'triangle',Math.min(.25,.04+i*.05)),bump:()=>tone(600,.12,'square',.08,1300),

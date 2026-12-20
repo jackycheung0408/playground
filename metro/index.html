@@ -154,7 +154,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('mt.'+k);return v==null?d:JS
 const dayKey=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const buzz=p=>PGJuice.buzz(p);
 let mute=PGJuice.muted,ac=null;
-function audio(){if(mute)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){ac=null}return ac}
+function audio(){if(mute)return null;try{ac=ac||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());if(ac.state=='suspended')ac.resume()}catch(e){ac=null}return ac}
 function tone(f,d=.1,type='sine',v=.12,at=0,f2){const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const sfx={in:n=>{tone(440*Math.pow(2,[0,2,4,7,9][n%5]/12+Math.min(1,Math.floor(n/5)/5)),.14,'triangle',.16)},out:()=>tone(300,.2,'triangle',.12,0,150),squish:()=>tone(170,.09,'sawtooth',.04,0,110),beep:()=>{tone(1250,.11,'square',.05)},open:()=>{tone(660,.2,'sine',.14);tone(880,.3,'sine',.14,.18)},close:()=>{tone(90,.25,'sawtooth',.2,0,45);tone(220,.08,'square',.1)},ouch:i=>tone(700,.3,'triangle',.16,.1+i*.1,260),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.11))};
 

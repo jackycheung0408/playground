@@ -41,7 +41,7 @@
   };
   function anim(el, frames, ms) { try { el && el.animate && el.animate(frames, { duration: ms, easing: 'cubic-bezier(.3,1.5,.5,1)' }) } catch (e) {} }
   const J = {
-    sfx: n => (S[n] || S.tap)(), tone, buzz,
+    sfx: n => (S[n] || S.tap)(), tone, buzz, ctx,
     get muted() { return muted },
     setMuted(m) { muted = !!m; try { localStorage.setItem(K, muted ? '1' : '0') } catch (e) {} document.querySelectorAll('.pgj-mute').forEach(b => { b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', muted) }) },
     pop: el => anim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 260),

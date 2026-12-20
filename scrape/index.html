@@ -215,7 +215,7 @@ const maskC=mk(GW,GH),mctx=maskC.getContext('2d'),mImg=mctx.createImageData(GW,G
 let floorC,artC,tmpC;
 /* ---------- 聲音 ---------- */
 let AC=null,loop=null;
-function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
 function tone(f0,f1,dur,type='sine',vol=.15,delay=0){PGJuice.tone(f0,dur,type,vol,delay,f1!==f0?Math.max(20,f1):undefined)}
 function getLoop(){const a=ac();if(!a)return null;if(loop)return loop;const n=a.sampleRate*2,b=a.createBuffer(1,n,n/2),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.Q.value=1.2;g.gain.value=0;s.connect(f).connect(g).connect(a.destination);s.start();return loop={f,g}}

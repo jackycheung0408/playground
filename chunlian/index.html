@@ -384,7 +384,7 @@ function chips(el,items,cur,on){el.innerHTML='';items.forEach(it=>{const b=docum
 
 /* ---------- 音效（WebAudio 合成） ---------- */
 let AC=null,snd=!PGJuice.muted;// 靜音全站共用 pg.mute
-function beep(type){if(!snd)return;PGJuice.buzz(type==='bad'?[20,40,20,40,20]:type==='ok'?8:[20,40,20,40,20]);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+function beep(type){if(!snd)return;PGJuice.buzz(type==='bad'?[20,40,20,40,20]:type==='ok'?8:[20,40,20,40,20]);try{AC=AC||(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
   if(type==='ok'){o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(1320,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)}
   else if(type==='bad'){o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(150,t+.15);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)}
   else{o.disconnect();for(let i=0;i<14;i++){const b=AC.createBufferSource(),len=AC.sampleRate*.06|0,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,3);b.buffer=buf;const gg=AC.createGain();gg.gain.value=.18;b.connect(gg);gg.connect(AC.destination);b.start(t+i*.07+Math.random()*.04)}}}catch(e){}}

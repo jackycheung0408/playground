@@ -209,7 +209,7 @@ addEventListener('resize',layout);
 
 /* ---------- 音效（WebAudio 合成） ---------- */
 let AC=null,noiseBuf=null,scrubG=null,snd=!PGJuice.muted;
-function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+function audio(){if(AC||!snd)return;try{AC=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;
   scrubG=AC.createGain();scrubG.gain.value=0;src.connect(f).connect(scrubG).connect(AC.destination);src.start()}catch(e){AC=null}}

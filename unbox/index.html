@@ -164,7 +164,7 @@ const RC=['#766257','#1f7f74','#a8407a','#b86a00'],today=()=>twDay(Date.now()),m
 const vib=p=>{try{if(!mute&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 // ---- 音效 ----
 let A=null,nb=null,master;
-function ac(){if(mute)return;try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();master=A.createGain();master.gain.value=.6;master.connect(A.destination);nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(A.state!=='running')A.resume().catch(()=>{})}catch(e){}}
+function ac(){if(mute)return;try{if(!A){A=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());master=A.createGain();master.gain.value=.6;master.connect(A.destination);nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(A.state!=='running')A.resume().catch(()=>{})}catch(e){}}
 const ok=()=>A&&!mute;
 function tone(f,f2,dur,vol,type='sine',at=0){if(!ok())return;const t=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02)}
 function noise(f,q,dur,vol,at=0){if(!ok())return;const t=A.currentTime+at,s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(b).connect(g).connect(master);s.start(t,Math.random()*.7);s.stop(t+dur+.02)}

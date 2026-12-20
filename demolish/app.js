@@ -16,7 +16,7 @@
   function boom() {
     if (PGJuice.muted) return;
     try {
-      const A = boom.a || (boom.a = new (window.AudioContext || window.webkitAudioContext)()), n = A.sampleRate, buf = A.createBuffer(1, n, n), d = buf.getChannelData(0);
+      const A = boom.a || (boom.a = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())), n = A.sampleRate, buf = A.createBuffer(1, n, n), d = buf.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
       const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = .5;
       s.buffer = buf; s.connect(f).connect(g).connect(A.destination); s.start();

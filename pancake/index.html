@@ -124,7 +124,7 @@ const buzz=p=>{if(set.vib&&snd()&&navigator.userActivation?.hasBeenActive!==fals
 
 /* ── 聲音：每一爐一條滋滋聲，熟度越高越亮越脆，焦了變粗 ── */
 let ac=null,noise=null,siz=[],master=null;
-function wake(){if(!snd())return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);
+function wake(){if(!snd())return;try{if(!ac){ac=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());master=ac.createGain();master.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.55+.45*Math.sin(i/ac.sampleRate*Math.PI*14));
   for(let i=0;i<PANS;i++){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;s.playbackRate.value=.9+i*.07;f.type='bandpass';f.Q.value=.9;g.gain.value=0;s.connect(f);f.connect(g);let o=g;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=i%2?.45:-.45;g.connect(p);o=p}o.connect(master);s.start();siz.push({f,g,pop:0})}}
   if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}

@@ -10,7 +10,7 @@ let G = null, hold = false, paused = false, last = 0, banT = 0, flash = 0, shake
 const cv = $("#cv"), cx = cv.getContext("2d");
 
 /* ---------- 音效 ---------- */
-let AC = null; const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() };
+let AC = null; const ac = () => { if (!AC) try { AC = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)()) } catch (e) { } if (AC && AC.state === 'suspended') AC.resume() };
 function tone(f, d = .08, type = 'square', vol = .06, f2) {
   if ((PJ && PJ.muted) || !AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);

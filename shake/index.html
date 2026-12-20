@@ -192,7 +192,7 @@ function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHei
 addEventListener('resize',size);size();
 // ---- 音效與震動 ----
 let AC=null,nz=null,nGain=null,nFil=null;
-function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;nz=AC.createBufferSource();nz.buffer=b;nz.loop=true;nFil=AC.createBiquadFilter();nFil.type='bandpass';nFil.frequency.value=900;nFil.Q.value=.8;nGain=AC.createGain();nGain.gain.value=0;nz.connect(nFil).connect(nGain).connect(AC.destination);nz.start()}catch(e){AC=null;return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)());const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;nz=AC.createBufferSource();nz.buffer=b;nz.loop=true;nFil=AC.createBiquadFilter();nFil.type='bandpass';nFil.frequency.value=900;nFil.Q.value=.8;nGain=AC.createGain();nGain.gain.value=0;nz.connect(nFil).connect(nGain).connect(AC.destination);nz.start()}catch(e){AC=null;return null}}if(AC.state!=='running')AC.resume().catch(()=>{});return AC}
 function tone(f,d=.12,v=.12,type='sine',f2=f,at=0){if(!ac())return;PGJuice.tone(f,d,type,v,at,f2!==f?f2:undefined)}
 function slosh(m){if(AC&&nGain){nGain.gain.setTargetAtTime(PGJuice.muted?0:Math.min(.22,m*.11),AC.currentTime,.04);nFil.frequency.setTargetAtTime(600+m*900,AC.currentTime,.04)}}
 const vib=p=>PGJuice.buzz(p);

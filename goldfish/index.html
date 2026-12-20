@@ -257,7 +257,7 @@ const bagPos=()=>({x:W/2,y:Math.min(Hs-56,oy+S*GF.H+58)});
 
 /* ---------- 聲音（WebAudio 合成） ---------- */
 let AC=null;
-function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function ac(){if(PGJuice.muted)return null;if(!AC){try{AC=(window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
 function tone(f0,f1,dur,type='sine',vol=.18,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),v=a.createGain();o.type=type;
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,f0,f1,vol=.25,type='lowpass',delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
