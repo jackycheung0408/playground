@@ -62,6 +62,10 @@ body.playing a.home{display:none}
 #pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ln)}
 #pad .dn{background:#e0553f;color:#fff}
 #pad small{display:block;font-size:10px;font-weight:600;margin-top:-3px;opacity:.8}
+#spdRow{display:flex;align-items:center;gap:6px;color:#cfe2e6;font-size:14px}
+#spdRow span{flex:1;text-align:left}
+#spdRow button{min-width:64px;height:44px;border:3px solid var(--ln);background:#1b3d48;color:#cfe2e6;font-weight:800;font-size:15px}
+#spdRow button.on{background:var(--gold);color:#2a2320;box-shadow:3px 3px 0 var(--ln)}
 #msg{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:#102830;border:3px solid var(--ln);padding:18px 20px;width:min(340px,92vw);text-align:center;display:flex;flex-direction:column;gap:9px;z-index:5;box-shadow:4px 4px 0 #000;max-height:92dvh;overflow:auto}
 #msg h2{margin:0;font-size:26px;color:var(--gold)}
 #msg .st{font-size:40px;font-weight:900;color:#fff}
@@ -74,15 +78,20 @@ body.playing a.home{display:none}
 <div id="title">
   <h1>拼字方塊</h1>
   <p>字卡往下掉，拼成詞語就消掉</p>
-  <div class="demo"><i>花</i><i>生</i><i style="background:none;box-shadow:none;color:#cfe2e6;width:20px">｜</i><i class="g">一</i><i class="g">石</i><i class="g">二</i><i class="g">鳥</i></div>
+  <div class="demo"><i>花</i><i>生</i><span style="width:14px"></span><i class="g">一</i><i class="g">石</i><i class="g">二</i><i class="g">鳥</i></div>
   <div class="box">
-    <div class="rule">字卡<b>兩個一組</b>往下掉，可以左右移、旋轉。落地後每個字各自往下掉。<br>相鄰的字<b>從左到右</b>或<b>從上到下</b>連成常見二字詞就消除；消完上面的字掉下來又成詞＝<b>連鎖</b>，分數倍增。<br><b>金色字卡</b>是成語，會分兩組來，四字拼齊 100 分起跳。<br>每消 6 個詞升一級，掉得越來越快。可以「保留」一組換下一組，提示會告訴你最好的落點。</div>
+    <div class="rule"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px">
+      <li>字卡<b>兩個一組</b>往下掉，可左右移、旋轉</li>
+      <li>相鄰的字<b>由左到右</b>或<b>由上到下</b>連成詞就消除</li>
+      <li>消完上面的字掉下來又成詞＝<b>連鎖</b>，分數倍增</li>
+      <li><b>金色字卡</b>是成語，分兩組來，湊齊 100 分起跳</li>
+    </ul></div>
     <button class="btn main" id="bFree">無盡模式（上排行榜）</button>
     <button class="btn" id="bDaily">今日挑戰</button>
     <p id="dinfo" style="font-size:14px"></p>
-    <button class="btn" id="bSpd"></button>
+    <div id="spdRow"><span>落下速度</span><button data-s="0">悠閒</button><button data-s="1">輕鬆</button><button data-s="2">標準</button></div>
     <button class="btn" id="rank">🏆 排行榜</button>
-    <p style="font-size:14px;color:#a8c4ca">今日挑戰大家拿到的字序一樣（擺法會影響之後發的字），排行榜比分數。詞庫約 2900 個常見二字詞、780 個成語。</p>
+    <p style="font-size:14px;color:#a8c4ca">今日挑戰大家拿到的字序一樣，排行榜比分數。每消 6 個詞升一級、越掉越快；「保留」可換下一組，💡提示會指出最佳落點。</p>
   </div>
 </div>
 <div id="game" hidden>

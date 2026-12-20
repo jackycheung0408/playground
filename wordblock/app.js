@@ -115,8 +115,8 @@
   }
   var SPD = [['悠閒', 2], ['輕鬆', 1.4], ['標準', 1]], spd = +localStorage.getItem('wb.spd');
   if (!(spd >= 0 && spd < SPD.length) || localStorage.getItem('wb.spd') === null) spd = 1;
-  function spdUi() { var b = $('#bSpd'); if (b) b.textContent = '落下速度：' + SPD[spd][0] }
-  if ($('#bSpd')) $('#bSpd').onclick = function () { spd = (spd + 1) % SPD.length; localStorage.setItem('wb.spd', spd); spdUi() };
+  function spdUi() { var bs = document.querySelectorAll('#spdRow button'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', +bs[i].dataset.s === spd) }
+  var sb = document.querySelectorAll('#spdRow button'); for (var i = 0; i < sb.length; i++) sb[i].onclick = function () { spd = +this.dataset.s; localStorage.setItem('wb.spd', spd); spdUi() };
   spdUi();
   function loop(now) {
     if (!g || phase == 'over') return;
