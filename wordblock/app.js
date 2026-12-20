@@ -115,7 +115,7 @@
   }
   var SPD = [['悠閒', 2], ['輕鬆', 1.4], ['標準', 1]], spd = +localStorage.getItem('wb.spd');
   if (!(spd >= 0 && spd < SPD.length) || localStorage.getItem('wb.spd') === null) spd = 1;
-  function spdUi() { var b = $('#bSpd'); if (b) b.textContent = '落下速度：' + SPD[spd][0] + (spd == 0 ? '（不計榜）' : '') }
+  function spdUi() { var b = $('#bSpd'); if (b) b.textContent = '落下速度：' + SPD[spd][0] }
   if ($('#bSpd')) $('#bSpd').onclick = function () { spd = (spd + 1) % SPD.length; localStorage.setItem('wb.spd', spd); spdUi() };
   spdUi();
   function loop(now) {
@@ -200,7 +200,7 @@
     var back = document.createElement('button'); back.className = 'btn'; back.textContent = '回主選單';
     back.onclick = function () { m.hidden = true; $('#game').hidden = true; $('#title').hidden = false; document.body.classList.remove('playing'); g = null; dinfo() }; m.appendChild(back);
     m.hidden = false;
-    if (window.PGBoard) try { var sc = WB.validScore(s) && spd > 0 ? s : null; if (g.daily) PGBoard.submitDaily('wordblock', sc, anchor); else PGBoard.submit('wordblock', sc, anchor) } catch (e) { }
+    if (window.PGBoard) try { var sc = WB.validScore(s) ? s : null; if (g.daily) PGBoard.submitDaily('wordblock', sc, anchor); else PGBoard.submit('wordblock', sc, anchor) } catch (e) { }
     beep(160, .5, .06); if (window.PGJuice) PGJuice.buzz([20, 40, 20, 40, 20]);
   }
   function setPause(v) {
