@@ -23,7 +23,7 @@ html,body{height:100%;margin:0}
 body{background:var(--sky);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-#cv{image-rendering:pixelated;position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
 #hud .box{border:3px solid #2a2320;background:#fff;border-radius:0;padding:6px 12px;box-shadow:3px 3px 0 #2a2320}
 #hTitle{font-weight:900;font-size:17px;line-height:1.2}#hTitle small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
@@ -371,12 +371,12 @@ const SFX={hit:p=>{PGJuice.buzz(8+Math.round(p*14));tone(1200,.06,'triangle',.15
  sink:()=>{PGJuice.buzz([20,40,20,40,20]);tone(180,.15,'sine',.3);[660,830,990,1320].forEach((f,i)=>tone(f,.16,'triangle',.14,0,.12+i*.09))},water:()=>{PGJuice.buzz([20,40,20,40,20]);noise(.5,.3,700);tone(300,.3,'sine',.1,90)},portal:()=>tone(300,.35,'sine',.15,1500)};
 
 /* ---------- Three.js 場景 ---------- */
-const cv=$('#cv'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:false});
-rd.setPixelRatio(.4);rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.BasicShadowMap;
+const cv=$('#cv'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe6ff);scene.fog=new THREE.Fog(0xbfe6ff,30,70);
 const cam=new THREE.PerspectiveCamera(50,1,.05,200);
 scene.add(new THREE.HemisphereLight(0xffffff,0xd8c8ff,.6));
-const sun=new THREE.DirectionalLight(0xffffff,.75);sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.bias=-.0008;scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;scene.add(sun,sun.target);
 const base=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:PAL.base}));base.rotation.x=-Math.PI/2;base.position.y=-.36;base.receiveShadow=true;scene.add(base);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(GC.R,20,14),new THREE.MeshLambertMaterial({color:0xffffff}));ball.castShadow=true;scene.add(ball);
 const aimG=new THREE.Group(),dotM=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<36;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),dotM);aimG.add(d)}aimG.visible=false;scene.add(aimG);
@@ -548,7 +548,9 @@ $('#cHome').onclick=goHome;
 
 /* 成品圖：記分卡／今日一洞 */
 function golfPic(big,line,sub){const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');
- x.fillStyle='#bfe6ff';x.fillRect(0,0,720,720);x.fillStyle='#7fd6a0';x.fillRect(60,500,600,160);x.fillStyle='#2a2320';x.fillRect(60,500,600,8);x.fillRect(440,535,24,24);x.fillStyle='#fff';x.fillRect(290,540,36,36);x.strokeStyle='#2a2320';x.lineWidth=6;x.strokeRect(290,540,36,36);
+ const g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#c9f2c7');x.fillStyle=g;x.fillRect(0,0,720,720);
+ x.fillStyle='#7fd6a0';x.beginPath();x.ellipse(360,560,300,110,0,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(450,545,10,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(300,560,22,0,7);x.fill();x.strokeStyle='#0003';x.lineWidth=3;x.stroke();
  x.textAlign='center';x.fillStyle='#ff5c93';x.font='900 40px system-ui,sans-serif';x.fillText('糖果高爾夫',360,90);
  x.fillStyle='#2b2140';x.font='900 200px system-ui,sans-serif';x.fillText(big,360,320);x.font='900 44px system-ui,sans-serif';x.fillText(line,360,400);
  x.font='700 30px system-ui,sans-serif';x.fillStyle='#5b5470';x.fillText(sub,360,450);return c}
