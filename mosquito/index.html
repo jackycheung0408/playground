@@ -105,6 +105,7 @@ const toneOf=m=>640-(Math.max(0,Math.min(RH,m.y))/RH)*260; // 越高的位置音
 // 聲波條：side -1 左、1 右；在高度 y 的長度 0～1（和喇叭同一份資料）
 const levels=(g,side,y)=>g.active.reduce((s,m)=>s+m.v*(1+side*panOf(m))/2*Math.exp(-(((m.y-y)/55)**2)),0);
 </script>
+<script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
 <script>
 "use strict";

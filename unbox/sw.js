@@ -1,5 +1,5 @@
 // 拆快遞箱：自己的檔案網路優先（離線用上次的）；字型先用快取
-const C="unbox-v4",SHELL=["./","index.html","pixel-icons.js","../pg-pixel-icons.js","../pg-pixel.css","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="unbox-v6",SHELL=["./","index.html","pixel-icons.js","../pg-pixel-icons.js","../pg-pixel.css","../pg-font.js?v=1","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("unbox-")&&k!=C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!="GET")return;
