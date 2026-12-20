@@ -90,10 +90,10 @@ class Burn{
 }
 </script>
 <script>
-const cv=document.getElementById('cv');let cx=cv.getContext('2d');const mc=cx,PX=4,lo=document.createElement('canvas'),lx=lo.getContext('2d');const $=id=>document.getElementById(id);
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
 let W,H,DPR,g=null,paused=false,parts=[],msgs=[],last=0,sheetY=0,sheetFly=null,shake=0,au=null;
 const best=()=>+localStorage.getItem('joss.best')||0;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;mc.setTransform(DPR,0,0,DPR,0,0);lo.width=Math.ceil(W/PX);lo.height=Math.ceil(H/PX)}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',resize);resize();
 // 版面：金爐在上半、金紙在下方
 const L=()=>{const s=Math.min(W,H*.62)/400;return{s,fx:W/2,fy:H*.36,sx:W/2,sy:H*.77}};
@@ -126,15 +126,9 @@ function menu(){g=null;$('hud').hidden=true;show(`<a class="back" href="../">←
 <p class="sub">一局 60 秒。最佳：<b>${best()}</b> 分</p>
 <button class="btn main" id="bStart">點火開始</button>`);$('mu').append(PGJuice.muteButton());$('bStart').onclick=start}
 let endR=null;
-function shPic(){if(!endR)return null;const c=document.createElement('canvas');c.width=540;c.height=540;const x=c.getContext('2d'),r=endR;
- const q=document.createElement('canvas');q.width=135;q.height=135;const y=q.getContext('2d');
- ['#1b0d12','#26110f','#3a1c14','#4a2416','#5a2c18'].forEach((k,i)=>{y.fillStyle=k;y.fillRect(0,27*i,135,28)});
- y.fillStyle='#2a2320';y.fillRect(41,79,53,41);y.fillStyle='#7a2a1a';y.fillRect(43,81,49,37);y.fillStyle='#1a0805';y.fillRect(52,87,31,19);
- const fh=r.out?.2:1;for(const [k,wf,hf] of [['#d83c14',1,1],['#ffb030',.7,.72],['#fff3b0',.4,.42]]){y.fillStyle=k;const ww=31*wf*fh,hh=19*hf*fh;y.fillRect(67.5-ww/2,106-hh,ww,hh)}
- x.imageSmoothingEnabled=false;x.drawImage(q,0,0,540,540);
- x.textAlign='center';x.fillStyle='#fff3dc';x.font='900 44px "Cubic11",sans-serif';x.fillText('燒金紙',270,70);x.fillStyle='#f2c14e';x.font='900 110px "Cubic11",sans-serif';x.fillText(r.score,270,190);
- const st=['....y....','....y....','...yyy...','yyyyyyyyy','.yyyyyyy.','..yyyyy..','..yyyyy..','.yyy.yyy.','.yy...yy.'];for(let i=0;i<3;i++){x.fillStyle=i<r.stars?'#ffd34a':'#6b5148';st.forEach((row,j)=>[...row].forEach((ch,k)=>{if(ch!='.')x.fillRect(172+i*68+k*6,214+j*6,6,6)}))}
- x.fillStyle='#e0bfa0';x.font='700 26px "Cubic11",sans-serif';x.fillText('放進 '+r.n+' 張・最長連擊 '+r.best,270,512);return c}
+function shPic(){if(!endR)return null;const c=document.createElement('canvas');c.width=540;c.height=540;const x=c.getContext('2d'),r=endR;const bg=x.createLinearGradient(0,0,0,540);bg.addColorStop(0,'#1b0d12');bg.addColorStop(1,'#5a2c18');x.fillStyle=bg;x.fillRect(0,0,540,540);
+ x.fillStyle='#7a2a1a';x.beginPath();x.roundRect(170,330,200,150,12);x.fill();x.fillStyle='#1a0805';x.beginPath();x.roundRect(210,350,120,70,35);x.fill();const f=x.createRadialGradient(270,415,5,270,400,r.out?20:80);f.addColorStop(0,'#fff3b0');f.addColorStop(.4,'#ffb030');f.addColorStop(1,'rgba(220,60,20,0)');x.fillStyle=f;x.fillRect(150,280,240,200);
+ x.textAlign='center';x.fillStyle='#fff3dc';x.font='900 44px sans-serif';x.fillText('燒金紙',270,70);x.fillStyle='#f2c14e';x.font='900 110px sans-serif';x.fillText(r.score,270,190);x.font='900 52px sans-serif';x.fillText('★'.repeat(r.stars)+'☆'.repeat(3-r.stars),270,258);x.fillStyle='#e0bfa0';x.font='700 26px sans-serif';x.fillText('放進 '+r.n+' 張・最長連擊 '+r.best,270,512);return c}
 const setPic=()=>{if(window.PGBoard)PGBoard.pics.joss=shPic};setPic();addEventListener('load',setPic);
 function end(){const r=g.result(),nb=r.score>best();if(nb)localStorage.setItem('joss.best',r.score);$('hud').hidden=true;
  const word=r.out?'火熄了，重新點一次就好':r.stars==3?'燒得又旺又穩，心意滿滿':r.stars==2?'火顧得不錯，心意到了':r.stars==1?'心意到了，下次放穩一點':'金紙燒完了，心意到了';
@@ -144,55 +138,53 @@ function end(){const r=g.result(),nb=r.score>best();if(nb)localStorage.setItem('
 <button class="btn main" id="bAgain">再燒一爐</button><button class="btn" id="bMenu">回選單</button>`);
  endR=r;PGJuice.pop(document.querySelector('.score'));PGJuice.sfx(r.stars>=2?'win':r.stars==1?'good':'bad');$('bAgain').onclick=start;$('bMenu').onclick=menu;window.PGBoard&&PGBoard.submit('joss',r.score,$('bAgain').previousElementSibling)}
 // 畫面
-function rr(x,y,w,h,r){cx.beginPath();cx.rect(x,y,w,h)}
-function paperChar(x,y,s,p,f){if(f>=p.need)return;const h=140*p.h*s*(1-f/p.need*.5);mc.fillStyle='#fff0c0';mc.font=`900 ${14*s}px "Cubic11","Cubic11","Noto Sans TC"`;mc.textAlign='center';mc.textBaseline='middle';mc.fillText(p.n[0],x,y-h*.03)}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
 function drawPaper(x,y,s,p,f,a=1,rot=0){const k=f>=p.need?.42:1-f/p.need*.5;const w=110*p.w*s*(f>=p.need?.82:1),h=140*p.h*s*k;
- cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.rotate(rot);cx.fillStyle=p.c;cx.strokeStyle='#2a2320';cx.lineWidth=6;rr(-w/2,-h/2,w,h,4*s);cx.fill();cx.stroke();
- if(f>=p.need){cx.fillStyle='#c8941f';cx.fillRect(-w/2,-h/2,w,h*.35)}
+ cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.rotate(rot);cx.fillStyle=p.c;cx.strokeStyle='#a87412';cx.lineWidth=2;rr(-w/2,-h/2,w,h,4*s);cx.fill();cx.stroke();
+ if(f>=p.need){cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.moveTo(-w/2,-h/2);cx.lineTo(0,h/2);cx.lineTo(w/2,-h/2);cx.fill()}
  else{for(let i=1;i<=f;i++){cx.strokeStyle='rgba(120,70,0,.35)';cx.beginPath();cx.moveTo(-w/2,h/2-i*4*s);cx.lineTo(w/2,h/2-i*4*s);cx.stroke()}
   cx.fillStyle='#d8a22a';rr(-w*.28,-h*.28,w*.56,h*.5,3*s);cx.fill();cx.fillStyle='#c0392b';rr(-w*.13,-h*.18,w*.26,h*.3,3*s);cx.fill();
-  }
+  cx.fillStyle='#fff0c0';cx.font=`900 ${14*s}px "Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.n[0],0,-h*.03)}
  cx.restore()}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;const l=L(),s=l.s;
  if(g&&!paused&&!g.over){g.step(dt);if(g.over){setTimeout(end,g.over=='out'?900:300);if(g.over=='out')PGJuice.sfx('bad')}}
  const F=g?g.F:30;
- // 低解析畫布（方塊像素），畫完再放大
- cx=lx;lx.setTransform(1/PX,0,0,1/PX,0,0);lx.clearRect(0,0,W,H);
- // 背景：夜晚廟埕（色帶）
- ['#1b0d12','#26110f','#3a1c14','#4a2416','#5a2c18'].forEach((c,i)=>{cx.fillStyle=c;cx.fillRect(0,H*i/5,W,H/5+1)});
- for(const [r,a] of [[300,.05],[210,.07],[130,.09]]){cx.fillStyle=`rgba(255,140,40,${a+F/700})`;cx.fillRect(l.fx-r*s,l.fy-r*s*.7,r*2*s,r*1.5*s)}
+ // 背景：夜晚廟埕
+ const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1b0d12');bg.addColorStop(.6,'#3a1c14');bg.addColorStop(1,'#5a2c18');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+ const gl=cx.createRadialGradient(l.fx,l.fy,10,l.fx,l.fy,260*s);gl.addColorStop(0,`rgba(255,140,40,${.12+F/280})`);gl.addColorStop(1,'rgba(255,140,40,0)');cx.fillStyle=gl;cx.fillRect(0,0,W,H);
  cx.save();if(shake>0){shake-=dt;cx.translate((Math.random()-.5)*6,(Math.random()-.5)*6)}
  // 金爐
  const fx=l.fx,fy=l.fy;cx.fillStyle='#7a2a1a';rr(fx-120*s,fy-10*s,240*s,150*s,10*s);cx.fill();
  cx.fillStyle='#5e1e12';for(let r=0;r<5;r++)for(let c=0;c<6;c++)cx.fillRect(fx-118*s+c*40*s+(r%2)*20*s,fy-6*s+r*30*s,36*s,2*s);
  cx.fillStyle='#8c3320';cx.beginPath();cx.moveTo(fx-100*s,fy-10*s);cx.lineTo(fx-70*s,fy-110*s);cx.lineTo(fx+70*s,fy-110*s);cx.lineTo(fx+100*s,fy-10*s);cx.fill();
  cx.fillStyle='#a43c22';rr(fx-30*s,fy-200*s,60*s,95*s,6*s);cx.fill();cx.fillStyle='#c9952a';cx.beginPath();cx.moveTo(fx-50*s,fy-200*s);cx.lineTo(fx,fy-235*s);cx.lineTo(fx+50*s,fy-200*s);cx.fill();
- cx.fillStyle='#1a0805';rr(fx-60*s,fy+20*s,120*s,80*s,0);cx.fill();
- // 火（三層方塊）
- const fh=F/100;for(const [c,wf,hf] of [['#d83c14',1,1],['#ffb030',.7,.72],['#fff3b0',.4,.42]]){cx.fillStyle=c;const ww=120*s*wf*(.35+.65*fh),hh=80*s*hf*(.2+.8*fh);cx.fillRect(fx-ww/2,fy+100*s-hh,ww,hh)}
+ cx.fillStyle='#1a0805';rr(fx-60*s,fy+20*s,120*s,80*s,40*s);cx.fill();
+ // 火
+ const fh=F/100;const fl=cx.createRadialGradient(fx,fy+90*s,5,fx,fy+70*s,90*s*(.3+fh));fl.addColorStop(0,'#fff3b0');fl.addColorStop(.35,'#ffb030');fl.addColorStop(1,'rgba(220,60,20,0)');
+ cx.fillStyle=fl;rr(fx-60*s,fy+20*s,120*s,80*s,40*s);cx.fill();
  if(g&&!paused&&Math.random()<fh*1.2)parts.push({x:fx+(Math.random()-.5)*90*s,y:fy+80*s,vx:(Math.random()-.5)*30,vy:-60-Math.random()*90*fh,life:.6+Math.random()*.6,k:'fire',r:(4+Math.random()*7)*s});
  if(g&&!paused&&Math.random()<fh*.5)parts.push({x:fx+(Math.random()-.5)*40*s,y:fy-200*s,vx:(Math.random()-.3)*30,vy:-40-Math.random()*40,life:1.5+Math.random(),k:'ember',r:2*s});
-  // 粒子
+ cx.fillStyle='#c9952a';cx.font=`900 ${20*s}px "Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('金爐',fx,fy-150*s);
+ // 粒子
  for(const p of parts){if(!paused){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k=='ash'){p.vy+=60*dt;p.vx*=.99}}
   const a=Math.max(0,Math.min(1,p.life));if(p.k=='fire'){cx.fillStyle=`rgba(255,${120+Math.random()*100|0},40,${a*.8})`}else if(p.k=='ember'){cx.fillStyle=`rgba(255,200,80,${a})`}else cx.fillStyle=`rgba(190,185,180,${a*.85})`;
-  const rd=p.r*(p.k=='fire'?a:1);cx.fillRect(p.x-rd,p.y-rd,rd*2,rd*2)}
+  cx.beginPath();cx.arc(p.x,p.y,p.r*(p.k=='fire'?a:1),0,7);cx.fill()}
  parts=parts.filter(p=>p.life>0);
  // 飛進去的金紙
  if(sheetFly){sheetFly.t+=dt*3.2;const t=sheetFly.t;if(t>=1){sheetFly=null}else drawPaper(l.sx+(fx-l.sx)*t,l.sy+(fy+60*s-l.sy)*t-Math.sin(t*3.14)*60*s,s*(1-t*.6),sheetFly.s,sheetFly.s.need,1-t*.3,t*4)}
- if(g){for(let i=3;i>0;i--)drawPaper(l.sx+i*3,l.sy+i*4,s,PAPERS[0],0,.5);
-  sheetY*=Math.pow(.001,dt);if(!g.over)drawPaper(l.sx,l.sy+sheetY,s,g.sheet,g.sheet.f)}
  cx.restore();
- cx=mc;mc.imageSmoothingEnabled=false;mc.clearRect(0,0,W,H);mc.drawImage(lo,0,0,lo.width*PX,lo.height*PX);
- cx.fillStyle='#ffd34a';cx.font=`900 ${20*s}px "Cubic11","Cubic11","Noto Sans TC"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('金爐',fx,fy-150*s);
- if(g){if(!g.over)paperChar(l.sx,l.sy+sheetY,s,g.sheet,g.sheet.f);// 火勢條
-  const bx=24,bw=W-48,by=H*.56,bh=14;cx.fillStyle='#2a2320';cx.fillRect(bx-3,by-3,bw+6,bh+6);cx.fillStyle='#5a2c18';cx.fillRect(bx,by,bw,bh);
+ if(g){// 火勢條
+  const bx=24,bw=W-48,by=H*.56,bh=14;cx.fillStyle='rgba(255,255,255,.15)';rr(bx,by,bw,bh,7);cx.fill();
   cx.fillStyle='rgba(242,193,78,.45)';cx.fillRect(bx+bw*BZ.LO/100,by,bw*(BZ.HI-BZ.LO)/100,bh);
-  cx.fillStyle=g.F>BZ.OVER?'#ff5a3a':g.F<BZ.LO?'#8fb4ff':'#ffd34a';cx.fillRect(bx+bw*g.F/100-5,by-8,10,bh+16);cx.strokeStyle='#2a2320';cx.lineWidth=3;cx.strokeRect(bx+bw*g.F/100-5,by-8,10,bh+16);
-  cx.fillStyle='#e0bfa0';cx.font='700 13px "Cubic11","Noto Sans TC"';cx.textAlign='left';cx.fillText('火小',bx,by+bh+14);cx.textAlign='right';cx.fillText('太旺',bx+bw,by+bh+14);cx.textAlign='center';cx.fillText('好火',bx+bw*(BZ.LO+BZ.HI)/200,by+bh+14);
-  cx.fillStyle='#fff3dc';cx.font='700 15px "Cubic11","Noto Sans TC"';cx.textAlign='center';
+  cx.fillStyle=g.F>BZ.OVER?'#ff5a3a':g.F<BZ.LO?'#8fb4ff':'#ffd34a';rr(bx+bw*g.F/100-5,by-5,10,bh+10,4);cx.fill();
+  cx.fillStyle='#e0bfa0';cx.font='700 13px "Noto Sans TC"';cx.textAlign='left';cx.fillText('火小',bx,by+bh+14);cx.textAlign='right';cx.fillText('太旺',bx+bw,by+bh+14);cx.textAlign='center';cx.fillText('好火',bx+bw*(BZ.LO+BZ.HI)/200,by+bh+14);
+  // 手上的金紙與疊
+  for(let i=3;i>0;i--)drawPaper(l.sx+i*3,l.sy+i*4,s,PAPERS[0],0,.5);
+  sheetY*=Math.pow(.001,dt);if(!g.over)drawPaper(l.sx,l.sy+sheetY,s,g.sheet,g.sheet.f);
+  cx.fillStyle='#fff3dc';cx.font='700 15px "Noto Sans TC"';cx.textAlign='center';
   cx.fillText(g.over?'':g.ready()?'↑ 往上滑，放進金爐':`↓ 往下滑折一下（${g.sheet.f}/${g.sheet.need}）`,W/2,Math.min(H-24,l.sy+110*s));
   $('hT').textContent='⏱ '+Math.ceil(BZ.T-g.t);$('hS').textContent=g.score;
-  cx.font='900 24px "Cubic11","Noto Sans TC"';for(const m of msgs){if(!paused)m.life-=dt;cx.globalAlpha=Math.max(0,Math.min(1,m.life));cx.fillStyle=m.c;cx.fillText(m.t,W/2,H*.5-(1.4-m.life)*30)}cx.globalAlpha=1;msgs=msgs.filter(m=>m.life>0)}
+  cx.font='900 24px "Noto Sans TC"';for(const m of msgs){if(!paused)m.life-=dt;cx.globalAlpha=Math.max(0,Math.min(1,m.life));cx.fillStyle=m.c;cx.fillText(m.t,W/2,H*.5-(1.4-m.life)*30)}cx.globalAlpha=1;msgs=msgs.filter(m=>m.life>0)}
 }
 menu();requestAnimationFrame(frame);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
