@@ -105,7 +105,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 #find{border:3px solid #2a2320;box-shadow:4px 4px 0 #2a2320;transition:transform .35s steps(5)}#find svg{border:3px solid #2a2320}
 .dx.rare,.board li.me{box-shadow:none;border-color:var(--acc)}
 #stage{border:3px solid #2a2320;background:var(--m1);box-shadow:4px 4px 0 #2a2320}
-#cv{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .card{background:var(--tray);backdrop-filter:none;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
 .bar{border:2px solid #2a2320;height:12px}.bar i{transition:none}
 .warm i{background:#ff9a4a}
@@ -278,8 +277,8 @@ const buzz=ms=>PGJuice.buzz(ms);
 
 /* ---------- 3D scene ---------- */
 const R=3,Y=new THREE.Vector3(0,1,0);
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(1/3);renderer.outputEncoding=THREE.sRGBEncoding;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100);
 scene.add(cam,new THREE.HemisphereLight(0xfff6ee,0x8a5a48,.7));
 const keyL=new THREE.DirectionalLight(0xffffff,.95);keyL.position.set(4,5,1.2);cam.add(keyL);
