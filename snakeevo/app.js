@@ -96,45 +96,38 @@
   // 成品圖：標題＋最後畫面＋層數分數
   function pic() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    g.fillStyle = '#1a2c40'; g.fillRect(0, 0, W, H);
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#23405a'); bg.addColorStop(1, '#101826'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.fillStyle = '#7cf0a0'; g.font = '900 96px system-ui,sans-serif'; g.fillText('蛇的進化', W / 2, 140);
     const sw = cv.width, sh = cv.height, sc = Math.min(760 / sw, 760 / sh), dw = sw * sc, dh = sh * sc;
-    g.imageSmoothingEnabled = false; try { g.drawImage(cv, (W - dw) / 2, 200, dw, dh) } catch (e) { }
+    try { g.drawImage(cv, (W - dw) / 2, 200, dw, dh) } catch (e) { }
     g.fillStyle = '#7cf0a0'; g.font = '900 120px system-ui,sans-serif'; g.fillText($('#endF').textContent, W / 2, 1100);
     g.fillStyle = '#cde'; g.font = '700 40px system-ui,sans-serif'; g.fillText($('#endS').textContent, W / 2, 1180);
     return c;
   }
   const setPic = () => { if (window.PGBoard) PGBoard.pics.snakeevo = pic }; setPic(); addEventListener('load', setPic);
 
-  // 場景畫在低解析畫布（一格 8 點）再不平滑放大成方塊像素
-  const P = 8, lo = document.createElement('canvas'), lx = lo.getContext('2d');
-  lo.width = SE.W * P; lo.height = SE.H * P;
-  function rr(x, y, w, h) { lx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)) }
-  const SWIRL = ['..wwww..', '.w....w.', 'w..ww..w', 'w.w..w.w', 'w.w.ww.w', 'w..w...w', '.w....w.', '..wwww..'];
+  function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); cx.fill() }
   function draw(t) {
-    const W = SE.W, H = SE.H; lx.clearRect(0, 0, W * P, H * P);
-    lx.fillStyle = '#0b111c'; lx.fillRect(0, 0, W * P, H * P);
-    lx.fillStyle = '#0f1724'; for (let y = 0; y < H; y++) for (let x = (y % 2); x < W; x += 2) lx.fillRect(x * P, y * P, P, P);
-    if (S.muts.wrap) { lx.fillStyle = '#6bb8ff'; for (let i = 0; i < W * P; i += 4) { lx.fillRect(i, 0, 2, 1); lx.fillRect(i, H * P - 1, 2, 1) } for (let i = 0; i < H * P; i += 4) { lx.fillRect(0, i, 1, 2); lx.fillRect(W * P - 1, i, 1, 2) } }
-    for (const k of S.walls) { const X = (k % W) * P, Y = Math.floor(k / W) * P; lx.fillStyle = '#1e2838'; lx.fillRect(X, Y, P, P); lx.fillStyle = '#4a5c78'; lx.fillRect(X, Y, P - 1, P - 1); lx.fillStyle = '#3a4a60'; lx.fillRect(X + 1, Y + 1, P - 3, P - 3) }
-    for (const [k, v] of S.tmp) { const X = (k % W) * P, Y = Math.floor(k / W) * P; lx.fillStyle = v > 5 ? '#ff6b6b' : '#a84a4a'; lx.fillRect(X + 1, Y + 1, P - 2, P - 2); lx.fillStyle = '#5a2020'; lx.fillRect(X + 3, Y + 3, 2, 2) }
-    if (S.exit) { const on = Math.sin(t / 150) > 0, X = S.exit.x * P, Y = S.exit.y * P; lx.fillStyle = '#2a2320'; lx.fillRect(X, Y, P, P); for (let j = 0; j < 8; j++)for (let i = 0; i < 8; i++) if (SWIRL[j][i] == 'w') { lx.fillStyle = on ? '#ffffff' : '#9fe8f0'; lx.fillRect(X + i, Y + j, 1, 1) } }
-    for (const f of S.foods) { const X = f.x * P, Y = f.y * P; lx.fillStyle = '#2a2320'; lx.fillRect(X + 1, Y + 1, 6, 6); lx.fillStyle = CC[f.c]; lx.fillRect(X + 2, Y + 2, 4, 4); lx.fillStyle = '#ffffff'; lx.fillRect(X + 2, Y + 2, 1, 1) }
+    const c = cs, W = SE.W, H = SE.H; cx.clearRect(0, 0, W * c, H * c);
+    cx.fillStyle = '#0f1724'; for (let y = 0; y < H; y++) for (let x = (y % 2); x < W; x += 2) cx.fillRect(x * c, y * c, c, c);
+    if (S.muts.wrap) { cx.strokeStyle = 'rgba(107,184,255,.5)'; cx.setLineDash([4, 4]); cx.strokeRect(1, 1, W * c - 2, H * c - 2); cx.setLineDash([]) }
+    cx.fillStyle = '#3a4a60'; for (const k of S.walls) rr((k % W) * c + 1, Math.floor(k / W) * c + 1, c - 2, c - 2, 3);
+    for (const [k, v] of S.tmp) { cx.fillStyle = `rgba(255,107,107,${.35 + Math.min(v, 10) / 20})`; rr((k % W) * c + 2, Math.floor(k / W) * c + 2, c - 4, c - 4, 3) }
+    if (S.exit) { const p = .5 + .5 * Math.sin(t / 150); cx.fillStyle = `rgba(255,255,255,${.5 + p * .5})`; cx.font = `${c * .9}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('🌀', S.exit.x * c + c / 2, S.exit.y * c + c / 2) }
+    for (const f of S.foods) { cx.fillStyle = CC[f.c]; cx.beginPath(); cx.arc(f.x * c + c / 2, f.y * c + c / 2, c * .32, 0, 7); cx.fill() }
     for (const e of S.enemies) snake(e.body, e.boss ? '#c04ae0' : '#e08a3a', e.dir, e.boss);
-    if (S.ghost) { lx.globalAlpha = .4; snake(S.ghost, '#bbffee', S.dir); lx.globalAlpha = 1 }
+    if (S.ghost) { cx.globalAlpha = .35; snake(S.ghost, '#bfe', S.dir); cx.globalAlpha = 1 }
     snake(S.snake, S.shield ? '#a8ffd0' : '#4fdc84', S.dir, false, true);
-    cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, W * cs, H * cs); cx.drawImage(lo, 0, 0, W * cs, H * cs);
   }
-  function dark(col) { const n = parseInt(col.slice(1, 7), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => ('0' + (v * .6 | 0).toString(16)).slice(-2)).join('') }
   function snake(b, col, dir, boss, me) {
-    const dk = dark(col);
+    const c = cs;
     for (let i = b.length - 1; i >= 0; i--) {
-      const p = b[i], X = p.x * P, Y = p.y * P, ins = i === 0 || boss ? 0 : 1;
-      lx.fillStyle = '#2a2320'; lx.fillRect(X + ins, Y + ins, P - ins * 2, P - ins * 2);
-      lx.fillStyle = i === 0 ? col : (i % 2 ? col : dk); lx.fillRect(X + ins + 1, Y + ins + 1, P - ins * 2 - 2, P - ins * 2 - 2);
+      const p = b[i], s = i === 0 ? .92 : (boss ? .86 : .78) - i / b.length * .2;
+      cx.fillStyle = i === 0 ? col : shade(col, i); rr(p.x * c + c * (1 - s) / 2, p.y * c + c * (1 - s) / 2, c * s, c * s, c * .3);
     }
-    if (me && S.muts.venom) { lx.fillStyle = '#ff6b6b'; for (let i = 2; i < b.length; i += 2) { const p = b[i]; lx.fillRect(p.x * P + 3, p.y * P + 3, 2, 2) } }
-    const h = b[0], [dx, dy] = SE.DIRS[dir]; lx.fillStyle = '#000';
-    for (const s of [-1, 1]) lx.fillRect(Math.round(h.x * P + 3 + dx * 2 - dy * s * 2), Math.round(h.y * P + 3 + dy * 2 + dx * s * 2), 2, 2);
+    if (me && S.muts.venom) { cx.fillStyle = '#ff6b6b'; for (let i = 2; i < b.length; i += 2) { const p = b[i]; cx.fillRect(p.x * c + c * .42, p.y * c + c * .42, c * .16, c * .16) } }
+    const h = b[0], [dx, dy] = SE.DIRS[dir]; cx.fillStyle = '#000';
+    for (const s of [-1, 1]) { cx.beginPath(); cx.arc(h.x * c + c / 2 + dx * c * .18 - dy * s * c * .18, h.y * c + c / 2 + dy * c * .18 + dx * s * c * .18, c * .09, 0, 7); cx.fill() }
   }
+  function shade(col, i) { return i % 2 ? col : col + 'cc' }
 })();
