@@ -30,7 +30,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #pitch{position:relative;flex:1;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;background:#2d7a4b}
 #pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tk{position:absolute;width:70px;margin:-32px 0 0 -35px;padding:0;text-align:center;touch-action:none}
-.tk b{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:0;border:3px solid var(--ink);font-size:15px;font-variant-numeric:tabular-nums;box-shadow:3px 3px 0 var(--ink)}
+.tk b{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:50%;border:3px solid var(--ink);font-size:15px;font-variant-numeric:tabular-nums;box-shadow:3px 3px 0 var(--ink)}
 .tk.e b{background:#2a7247;border-style:dashed;border-color:#fffaf3;color:#fff;font-size:20px;box-shadow:none}
 .tk span{display:block;margin-top:5px;font-size:12px;line-height:16px;background:var(--paper);border:2px solid var(--ink);border-radius:0;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk.drag{z-index:5;opacity:.9}.tk.over b{outline:3px solid #e2453c}
@@ -163,11 +163,11 @@ $("saved").onclick=()=>{const get=()=>LS.get("saved",[]).map(LU.clean).filter(Bo
 // ── 分享 ──
 const link=()=>location.origin+location.pathname+"#l="+LU.encode(S);
 function image(){const W=1080,H=1440,c=document.createElement("canvas"),x=c.getContext("2d");c.width=W;c.height=H;const ff='"Cubic11","PingFang TC","Noto Sans TC",sans-serif';
- x.fillStyle="#2a2320";x.fillRect(0,0,W,H);x.fillStyle="#f3f7ee";x.font="700 58px "+ff;const J=CH()?LU.judge(S.f,S.p.map(withPw)):null;x.fillText(J?"戰力 "+J.score+" · "+GRADE(J.score)[0]:(S.n||teamName(S.t)),48,92,760);x.font="700 46px "+ff;x.textAlign="right";x.fillStyle="#e8f36a";x.fillText(S.f,W-48,92);
+ x.fillStyle="#10251d";x.fillRect(0,0,W,H);x.fillStyle="#f3f7ee";x.font="700 58px "+ff;const J=CH()?LU.judge(S.f,S.p.map(withPw)):null;x.fillText(J?"戰力 "+J.score+" · "+GRADE(J.score)[0]:(S.n||teamName(S.t)),48,92,760);x.font="700 46px "+ff;x.textAlign="right";x.fillStyle="#e8f36a";x.fillText(S.f,W-48,92);
  const X=40,Y=130,w=W-80,h=1220;for(let i=0;i<10;i++){x.fillStyle=i%2?"#2a7247":"#2d7a4b";x.fillRect(X,Y+h*i/10,w,h/10)}
- x.strokeStyle="#e8f5e088";x.lineWidth=4;x.strokeRect(X,Y,w,h);x.beginPath();x.moveTo(X,Y+h/2);x.lineTo(X+w,Y+h/2);x.stroke();x.strokeRect(W/2-100,Y+h/2-100,200,200);x.strokeRect(X+w*.22,Y,w*.56,170);x.strokeRect(X+w*.22,Y+h-170,w*.56,170);
- x.textAlign="center";LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],a=X+w*s.x/100,b=Y+h*s.y/100-14,k=p?kit(p):"1c4a32";x.fillStyle="#2a2320";x.fillRect(a-47,b-47,100,100);x.fillStyle="#"+k;x.fillRect(a-42,b-42,90,90);x.fillStyle=txt(k);x.font="700 42px "+ff;x.fillText(p?(J?pw(p):(p[2]??"–")):"",a,b+15);
-  const n=p?(LU.flag(p[3])+" "+LU.last(p[0])).trim():LU.ZH[s.pos];x.font="600 30px "+ff;const m=Math.min(184,x.measureText(n).width);x.fillStyle="#fffaf3";x.fillRect(a-m/2-10,b+60,m+20,42);x.fillStyle="#2a2320";x.fillText(n,a,b+92,184)});
+ x.strokeStyle="#e8f5e088";x.lineWidth=4;x.strokeRect(X,Y,w,h);x.beginPath();x.moveTo(X,Y+h/2);x.lineTo(X+w,Y+h/2);x.stroke();x.beginPath();x.arc(W/2,Y+h/2,130,0,7);x.stroke();x.strokeRect(X+w*.22,Y,w*.56,170);x.strokeRect(X+w*.22,Y+h-170,w*.56,170);
+ x.textAlign="center";LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],a=X+w*s.x/100,b=Y+h*s.y/100-14,k=p?kit(p):"1c4a32";x.beginPath();x.arc(a,b,50,0,7);x.fillStyle="#"+k;x.fill();x.strokeStyle="#fff";x.lineWidth=5;x.stroke();x.fillStyle=txt(k);x.font="700 42px "+ff;x.fillText(p?(J?pw(p):(p[2]??"–")):"",a,b+15);
+  const n=p?(LU.flag(p[3])+" "+LU.last(p[0])).trim():LU.ZH[s.pos];x.font="600 30px "+ff;const m=Math.min(184,x.measureText(n).width);x.fillStyle="#0b1d15d9";x.fillRect(a-m/2-10,b+60,m+20,42);x.fillStyle="#fff";x.fillText(n,a,b+92,184)});
  x.textAlign="left";x.font="28px "+ff;x.fillStyle="#a5c0b0";x.fillText("playgroundtw.com/lineup · "+DB.season+(J?" · 8000 萬買 11 人":""),48,1404);return c}
 $("share").onclick=()=>{let blob;image().toBlob(b=>blob=b,"image/png");
  sheet("分享陣容",{items:()=>[item("▣","存成圖片","手機可直接傳給朋友","",async()=>{if(!blob)return;const f=new File([blob],"lineup.png",{type:"image/png"});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el("a");a.href=URL.createObjectURL(blob);a.download="lineup.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}close()}catch(e){if(e.name!="AbortError"){close();hint("圖片分享失敗，請再試一次",4000)}}}),

@@ -469,18 +469,21 @@ const PAPERS=[{id:'red',label:'大紅',sw:'#d0161f',c:['#d81c23','#b8121a']},{id
   {id:'deep',label:'萬年紅',sw:'#9a0d16',c:['#a8101b','#7e0a12'],flake:1},{id:'pink',label:'桃紅',sw:'#e4475b',c:['#ea5266','#cc3048']},{id:'gold',label:'金紙',sw:'#e8c25c',c:['#efcd6c','#d2a53c'],flake:.4}];
 const FONTS=[{id:'brush',label:'毛筆'},{id:'kai',label:'楷書'},{id:'f:LXGW WenKai TC',label:'文楷'},{id:'f:Cactus Classical Serif',label:'明體'},{id:'f:Iansui',label:'手寫'},{id:'f:Huninn',label:'圓體'}];
 const inkOf=id=>INKS.find(i=>i.id===id)||INKS[0],paperOf=id=>PAPERS.find(p=>p.id===id)||PAPERS[0];
-function inkFill(ctx,ink,x,y,s){return ink.c==='gold'?'#f2c54d':ink.c}
+function inkFill(ctx,ink,x,y,s){if(ink.c!=='gold')return ink.c;const g=ctx.createLinearGradient(x,y,x+s,y+s);g.addColorStop(0,'#fbe08a');g.addColorStop(.45,'#e3ae35');g.addColorStop(.55,'#f7d66e');g.addColorStop(1,'#b88317');return g}
 
 // 紙：底色漸層＋纖維＋灑金。diamond＝斗方（轉 45 度的正方形）
 function drawPaper(ctx,x,y,w,h,pp,seed,diamond){const R=mulberry(seed);ctx.save();
   if(diamond){ctx.translate(x+w/2,y+h/2);ctx.rotate(Math.PI/4);const s=w/Math.SQRT2;x=-s/2;y=-s/2;w=h=s}
-  {const o=Math.max(3,w*.02);ctx.fillStyle='#2a2320';ctx.fillRect(x+o,y+o,w,h);ctx.fillStyle=pp.c[0];ctx.fillRect(x,y,w,h)}
+  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=Math.max(4,w*.03);ctx.shadowOffsetY=Math.max(2,w*.012);
+  const g=ctx.createLinearGradient(x,y,x+w*.3,y+h);g.addColorStop(0,pp.c[0]);g.addColorStop(1,pp.c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.shadowColor='transparent';
   ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   // 纖維
   const f2=Math.max(1,Math.min(w,h)/400),n=Math.round(w*h/(260*f2*f2));for(let i=0;i<n;i++){const px=x+R()*w,py=y+R()*h,l=(2+R()*7)*f2,a=R()*Math.PI;ctx.strokeStyle=R()<.5?'rgba(255,230,200,.07)':'rgba(60,0,0,.08)';ctx.lineWidth=(.6+R())*f2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);ctx.stroke()}
   // 邊緣暗角
+  const vg=ctx.createRadialGradient(x+w/2,y+h/2,Math.min(w,h)*.3,x+w/2,y+h/2,Math.max(w,h)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(40,0,0,.22)');ctx.fillStyle=vg;ctx.fillRect(x,y,w,h);
   if(pp.flake){const u=Math.max(.6,Math.min(w,h)/220),m=Math.round(w*h/(700*u*u)*pp.flake);for(let i=0;i<m;i++){const px=x+R()*w,py=y+R()*h,r=(1+R()*R()*5)*u,k=3+(R()*3|0);
-    ctx.fillStyle=R()<.5?'#f2c54d':'#e9b947';ctx.globalAlpha=.8;const q=Math.max(2,Math.round(r*.8));ctx.fillRect(Math.round(px),Math.round(py),q,q)}ctx.globalAlpha=1}
+    const gg=ctx.createLinearGradient(px-r,py-r,px+r,py+r);gg.addColorStop(0,'#fff1b0');gg.addColorStop(.5,'#e9b947');gg.addColorStop(1,'#a87412');ctx.fillStyle=gg;ctx.globalAlpha=.65+R()*.35;ctx.beginPath();
+    for(let j=0;j<k;j++){const a=j/k*Math.PI*2+R(),rr=r*(.5+R()*.7);j?ctx.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr):ctx.moveTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}ctx.fill()}ctx.globalAlpha=1}
   ctx.restore()}
 
 // 畫一個字在 (x,y) 大小 s 的方格內。style：brush｜kai｜f:字體名｜{hand:筆畫資料}
@@ -522,32 +525,30 @@ async function makeFu(item,pp,ink,style,U,dao,seed){const D=U*2.3,c=document.cre
   if(item&&item.hand)await drawChar(ctx,'',x,y,s,{hand:item.hand},ink,{rot:dao?Math.PI:0});else if(item)await drawChar(ctx,item,x,y,s,style,ink,{rot:dao?Math.PI:0,seed});return c}
 
 // 門口：磚牆、屋簷、兩扇紅門、燈籠；春聯貼在門框兩側、橫批在門楣、斗方在門上
-function drawDoor(ctx,W,H,P){const R=mulberry(7),u=Math.max(4,Math.round(W/60)),S=v=>Math.round(v/u)*u,K='#2a2320';
-  const box=(x,y,w,h,c)=>{x=S(x);y=S(y);w=Math.max(u,S(w));h=Math.max(u,S(h));ctx.fillStyle=K;ctx.fillRect(x-3,y-3,w+6,h+6);ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
-  ctx.imageSmoothingEnabled=false;
-  // 牆（方磚）
+function drawDoor(ctx,W,H,P){const R=mulberry(7);
+  // 牆
   ctx.fillStyle='#e9dcc6';ctx.fillRect(0,0,W,H);
-  for(let y=0,r=0;y<H;y+=u*4,r++)for(let x=-(r%2)*u*4;x<W;x+=u*8){ctx.fillStyle=R()<.5?'#e2d2b8':'#eadfca';ctx.fillRect(x+2,y+2,u*8-4,u*4-4)}
-  // 屋簷（方塊瓦）
-  const eh=S(H*.1);ctx.fillStyle='#3d2a22';ctx.fillRect(0,0,W,eh);for(let x=0;x<W;x+=u*4){ctx.fillStyle='#55392d';ctx.fillRect(x+2,eh-u,u*4-4,u);ctx.fillStyle='#2a1c16';ctx.fillRect(x,0,3,eh)}
-  ctx.fillStyle=K;ctx.fillRect(0,eh,W,3);
+  for(let y=0,r=0;y<H;y+=34,r++)for(let x=-(r%2)*40;x<W;x+=80){ctx.fillStyle=`rgba(${150+R()*30|0},${70+R()*20|0},${50+R()*15|0},.14)`;ctx.fillRect(x+2,y+2,76,30)}
+  // 屋簷
+  const eh=H*.1;ctx.fillStyle='#3d2a22';ctx.fillRect(0,0,W,eh);for(let x=0;x<W;x+=46){ctx.fillStyle='#55392d';ctx.beginPath();ctx.arc(x+23,eh,23,0,Math.PI);ctx.fill();ctx.fillStyle='#2a1c16';ctx.fillRect(x+21,eh*.15,4,eh*.85)}
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,eh+20,W,14);
   // 門框
-  const dw=S(W*.42),dx=S((W-dw)/2),dy=S(H*.3),dh=S(H*.61),fw=u;
-  ctx.fillStyle=K;ctx.fillRect(dx-fw-3,dy-fw*2-3,dw+fw*2+6,dh+fw*2+3);ctx.fillStyle='#4a2a1c';ctx.fillRect(dx-fw,dy-fw*2,dw+fw*2,dh+fw*2);
+  const dw=W*.42,dx=(W-dw)/2,dy=H*.3,dh=H*.61,fw=W*.03;
+  ctx.fillStyle='#4a2a1c';ctx.fillRect(dx-fw,dy-fw*1.6,dw+fw*2,dh+fw*1.6);
   // 兩扇門
-  for(let k=0;k<2;k++){const x=dx+k*dw/2;ctx.fillStyle=k?'#a3141b':'#b81a20';ctx.fillRect(x+2,dy,dw/2-4,dh);
-    ctx.strokeStyle='#7a0d12';ctx.lineWidth=u/2;ctx.strokeRect(S(x+u*2),S(dy+u*2),S(dw/2-u*4),S(dh-u*4));
-    for(let r=0;r<5;r++)for(let c=0;c<3;c++){const nx=S(x+dw/2*(.28+c*.22)),ny=S(dy+dh*(.16+r*.17));ctx.fillStyle='#e8b84a';ctx.fillRect(nx,ny,u,u);ctx.fillStyle='#b8860b';ctx.fillRect(nx+u/2,ny+u/2,u/2,u/2)}
-    // 門環（方環）
-    const rx=x+(k?dw*.1:dw*.4),ry=dy+dh*.56;box(rx,ry,u*2,u*2,'#c79a2c');ctx.fillStyle=K;ctx.fillRect(S(rx)-3,S(ry+u*2),u*2+6,u*2);ctx.fillStyle='#e8c15a';ctx.fillRect(S(rx),S(ry+u*2),u*2,u)}
+  for(let k=0;k<2;k++){const x=dx+k*dw/2,g=ctx.createLinearGradient(x,0,x+dw/2,0);g.addColorStop(0,k?'#a3141b':'#b81a20');g.addColorStop(1,k?'#b81a20':'#9a1219');ctx.fillStyle=g;ctx.fillRect(x+2,dy,dw/2-4,dh);
+    ctx.strokeStyle='rgba(60,0,0,.35)';ctx.lineWidth=3;ctx.strokeRect(x+14,dy+14,dw/2-28,dh-28);
+    for(let r=0;r<5;r++)for(let c=0;c<3;c++){const nx=x+dw/2*(.28+c*.22),ny=dy+dh*(.16+r*.17),rr=W*.009;const gg=ctx.createRadialGradient(nx-rr*.3,ny-rr*.3,1,nx,ny,rr);gg.addColorStop(0,'#fff0a8');gg.addColorStop(1,'#b8860b');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(nx,ny,rr,0,7);ctx.fill()}
+    // 門環
+    const rx=x+(k?dw*.1:dw*.4),ry=dy+dh*.56;ctx.fillStyle='#c79a2c';ctx.beginPath();ctx.arc(rx,ry,W*.022,0,7);ctx.fill();ctx.strokeStyle='#e8c15a';ctx.lineWidth=W*.006;ctx.beginPath();ctx.arc(rx,ry+W*.03,W*.025,0,7);ctx.stroke()}
   // 台階
-  ctx.fillStyle='#8f8579';ctx.fillRect(dx-fw*3,dy+dh,dw+fw*6,S(H*.04));ctx.fillStyle='#a9a093';ctx.fillRect(dx-fw*5,dy+dh+S(H*.04),dw+fw*10,H-dy-dh-S(H*.04));
-  ctx.fillStyle=K;ctx.fillRect(dx-fw*3,dy+dh,dw+fw*6,3);
-  // 燈籠（方塊）
-  for(const lx of [W*.065,W*.935]){const lw=S(W*.09),ly=eh+S(H*.03),lh=S(lw*1.15),x0=S(lx-lw/2);ctx.fillStyle=K;ctx.fillRect(S(lx)-1,eh,3,ly-eh);
-    box(x0,ly,lw,lh,'#d6281c');ctx.fillStyle='#ff5a3a';ctx.fillRect(x0+u,ly+u,u,lh-u*2);ctx.fillStyle='#a8100f';ctx.fillRect(x0+lw-u*2,ly+u,u,lh-u*2);
-    box(x0+u,ly-u,lw-u*2,u,'#e8b84a');box(x0+u,ly+lh,lw-u*2,u,'#e8b84a');
-    for(let j=0;j<3;j++){ctx.fillStyle='#e8b84a';ctx.fillRect(S(lx)-u+j*u,ly+lh+u,u/2,u*2)}}
+  ctx.fillStyle='#8f8579';ctx.fillRect(dx-fw*3,dy+dh,dw+fw*6,H*.04);ctx.fillStyle='#a9a093';ctx.fillRect(dx-fw*5,dy+dh+H*.04,dw+fw*10,H-dy-dh-H*.04);
+  // 燈籠
+  for(const lx of [W*.065,W*.935]){const ly=eh+H*.03,lw=W*.09,lh=lw*1.15;ctx.strokeStyle='#3d2a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lx,eh);ctx.lineTo(lx,ly);ctx.stroke();
+    const g=ctx.createRadialGradient(lx-lw*.15,ly+lh*.4,4,lx,ly+lh/2,lw*.7);g.addColorStop(0,'#ff5a3a');g.addColorStop(1,'#a8100f');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(lx,ly+lh/2,lw/2,lh/2,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,200,120,.35)';ctx.lineWidth=2;for(let j=-2;j<=2;j++){ctx.beginPath();ctx.ellipse(lx,ly+lh/2,lw/2*Math.abs(j)/2.4+.1,lh/2,0,0,7);ctx.stroke()}
+    ctx.fillStyle='#e8b84a';ctx.fillRect(lx-lw*.22,ly-4,lw*.44,10);ctx.fillRect(lx-lw*.22,ly+lh-6,lw*.44,10);
+    ctx.strokeStyle='#e8b84a';ctx.lineWidth=2;for(let j=-3;j<=3;j++){ctx.beginPath();ctx.moveTo(lx+j*lw*.05,ly+lh+4);ctx.lineTo(lx+j*lw*.05,ly+lh+lh*.35);ctx.stroke()}}
   // 貼上去
   const put=(c,cx,top,maxW,maxH)=>{if(!c)return;const k=Math.min(maxW/c.width,maxH/c.height);ctx.drawImage(c,cx-c.width*k/2,top,c.width*k,c.height*k)};
   const colW=W*.15;

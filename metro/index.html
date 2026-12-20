@@ -214,68 +214,60 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.2);draw(now/1000)}
 
 // ---- 畫面 ----
-
+const rr=(x,y,w,h,r)=>{X.beginPath();X.roundRect?X.roundRect(x,y,w,h,r):X.rect(x,y,w,h)};
 const SKIN=['#f6cfa5','#eab98c','#c98f64','#f9dcbf'],HAIR=['#2b2b33','#5a3a28','#8a5a34','#3d4a5c','#a8a29a'],CLO=['#e4574f','#3f8fd0','#f0a82c','#6a5acd','#2f9e78','#d766a4','#587087'];
-const PX=3;
-// 方塊像素圓：以 3px 格子點陣化，座標 snap 到格子
-function circ(x,y,r,f){X.fillStyle=f;const cx=Math.round(x/PX),cy=Math.round(y/PX),R=Math.max(.6,r/PX);const n=Math.ceil(R);
- for(let j=-n;j<=n;j++){let w=0;while(w+1<=n&&(w+1)*(w+1)+j*j<=R*R+R*.5)w++;if(j*j>R*R+R*.5)continue;X.fillRect((cx-w)*PX,(cy+j)*PX,(2*w+1)*PX,PX)}}
-function disc(x,y,r,f,o='#2a2320'){circ(x,y,r+PX*.7,o);circ(x,y,r,f)}
-function bx(x,y,w,h,f,o='#2a2320'){X.fillStyle=o;X.fillRect(x-2,y-2,w+4,h+4);X.fillStyle=f;X.fillRect(x,y,w,h)}
+function circ(x,y,r,f){X.beginPath();X.arc(x,y,r,0,7);X.fillStyle=f;X.fill()}
 let _av=null,_avAt=0;
 function myAv(){const n=Date.now();if(n-_avAt>5000){_avAt=n;try{const m=JSON.parse(localStorage.getItem('pg.me')||'null');_av=m&&m.avatar&&window.PG&&PG.av?PG.av(m.avatar):null}catch(e){_av=null}}return _av}
 function drawBody(b,now){const c0=b.c[0],cl=CLO[b.look%7],skin=SKIN[(b.look>>3)%4],hair=HAIR[(b.look>>5)%5],w=g.where(b),held=g.drag&&g.drag.b===b,hurt=g.over&&w===1;
- const pop=Math.min(1,(g.t-b.born)*5+(g.t<.1?1:0)),INK='#2a2320';
- X.save();X.translate(Math.round(b.x/PX)*PX,Math.round(b.y/PX)*PX);if(pop<1)X.scale(pop,pop);
- // 硬陰影（方塊）
- for(const c of b.c){const s=Math.sin(b.a),o=Math.cos(b.a);circ(c.ox*o-c.oy*s+3,c.ox*s+c.oy*o+4,c.r,'rgba(42,35,32,.28)')}
- // 行李／配件：轉到物件座標後用直角方塊
- X.save();X.rotate(b.a);
- if(b.kind==='bag'){const p=b.c[1];bx(p.ox-14,p.oy-12,28,24,'#4f8a5b');X.fillStyle='#7fb985';X.fillRect(p.ox-8,p.oy+1,16,8)}
- if(b.kind==='cas'){bx(19,-15,30,30,CLO[(b.look+3)%7]);X.fillStyle=INK;for(const k of[26,33,41])X.fillRect(k,-11,2,22);X.fillRect(10,-2,10,4)}
- if(b.kind==='umb'){bx(18,-6,38,12,CLO[(b.look+2)%7]);X.fillStyle=INK;X.fillRect(18,-1,38,2)}
- if(b.kind==='bik'){for(const s of[-31,31]){bx(s-15,-9,30,18,'#39424c');X.fillStyle='#cfd8de';X.fillRect(s-3,-3,6,6)}X.fillStyle=INK;X.fillRect(-32,-4,66,8);X.fillStyle='#e4574f';X.fillRect(-31,-2,62,4);X.fillStyle=INK;X.fillRect(18,-16,4,32)}
- X.restore();
- const r=c0.r,sq=Math.min(1,b.press/5);
- disc(0,0,r-2,b.kind==='big'?'#b98ad6':cl);
+ const pop=Math.min(1,(g.t-b.born)*5+(g.t<.1?1:0));
+ X.save();X.translate(b.x,b.y);X.scale(pop,pop);X.rotate(b.a);
+ X.save();X.globalAlpha=.16;for(const c of b.c)circ(c.ox+2,c.oy+4,c.r,'#000');X.restore();
+ X.lineWidth=2;X.strokeStyle='#1d3347';
+ if(b.kind==='bag'){const p=b.c[1];rr(p.ox-15,p.oy-13,30,26,9);X.fillStyle='#4f8a5b';X.fill();X.stroke();rr(p.ox-9,p.oy,18,9,4);X.fillStyle='#7fb985';X.fill();X.stroke()}
+ if(b.kind==='cas'){rr(19,-15,30,30,6);X.fillStyle=CLO[(b.look+3)%7];X.fill();X.stroke();X.beginPath();for(const k of[26,33,41]){X.moveTo(k,-11);X.lineTo(k,11)}X.stroke();X.lineWidth=4;X.beginPath();X.moveTo(10,0);X.lineTo(20,0);X.stroke()}
+ if(b.kind==='umb'){X.beginPath();X.moveTo(18,-5);X.lineTo(44,-7);X.lineTo(56,0);X.lineTo(44,7);X.lineTo(18,5);X.closePath();X.fillStyle=CLO[(b.look+2)%7];X.fill();X.stroke();X.beginPath();X.moveTo(18,0);X.lineTo(56,0);X.stroke()}
+ if(b.kind==='bik'){for(const s of[-31,31]){rr(s-15,-9,30,18,9);X.fillStyle='#39424c';X.fill();X.stroke();circ(s,0,3,'#cfd8de')}X.strokeStyle='#e4574f';X.lineWidth=5;X.beginPath();X.moveTo(-31,0);X.lineTo(31,0);X.stroke();X.strokeStyle='#1d3347';X.lineWidth=4;X.beginPath();X.moveTo(20,-15);X.lineTo(20,15);X.stroke()}
+ X.rotate(-b.a);
+ const r=c0.r,sq=Math.min(1,b.press/5),kx=1+sq*.07,ky=1-sq*.07;X.scale(kx,ky);X.lineWidth=2;X.strokeStyle='#1d3347';
+ circ(0,0,r-.5,b.kind==='big'?'#b98ad6':cl);X.stroke();
  const h=r*.72,hy=-r*.12;
+ // 彩蛋：大約每 23 位乘客有一位戴著你的全站玩家卡頭像（帳號頁設定，存在 pg.me）
  const me=b.kind!=='big'&&b.look%23===0?myAv():null;
  if(me){X.font=`${h*2.4}px sans-serif`;X.textAlign='center';X.textBaseline='middle';X.fillText(me,0,hy+h*.2);
-  if(held||hurt)ring(r+3,hurt?'#d93a2f':'#fff');X.restore();return}
- if(b.kind==='big'){disc(-r*.62,-r*.62,7,'#b98ad6');disc(r*.62,-r*.62,7,'#b98ad6');disc(0,0,r-2,'#b98ad6');circ(0,hy+4,h,'#f3e3fa')}
- else{disc(0,hy,h,hair);circ(0,hy+h*.3,h*.78,skin);X.fillStyle=hair;X.fillRect(Math.round(-h*.7/PX)*PX,Math.round((hy-h*.6)/PX)*PX,Math.round(h*1.4/PX)*PX,PX*((b.look>>8)%2?3:2));
-  if(b.kind==='kid'){X.fillStyle='#ffd35c';const hx=Math.round(-h*.8/PX)*PX,hw=Math.round(h*1.6/PX)*PX,hh=Math.round((hy-h*.75)/PX)*PX;X.fillRect(hx,hh-PX,hw,PX*3);X.fillStyle=INK;X.fillRect(hx,hh+PX*2,hw,PX)}}
- // 臉（方塊眼、嘴）
- const ey=Math.round((hy+h*.25)/PX)*PX,ex=Math.round(h*.36/PX)*PX||PX,mad=hurt||sq>.45;X.fillStyle=INK;
- if(mad){for(const s of[-1,1]){X.fillRect(s*ex-2,ey-3,5,3);X.fillRect(s*ex-2,ey+1,5,3)}X.fillStyle='#8d2b2b';X.fillRect(-3,ey+PX*2,6,PX*(hurt?2:1))}
- else{const bl=(now*1.1+b.look%7)%4<.12;for(const s of[-1,1]){if(bl)X.fillRect(s*ex-3,ey,6,2);else X.fillRect(s*ex-2,ey-2,4,5)}if(held)X.fillRect(-2,ey+PX*2,5,5);else X.fillRect(-4,ey+PX*2,8,2)}
- if(held||hurt)ring(r+3,hurt?'#d93a2f':'#fff');
+  if(held||hurt){X.beginPath();X.arc(0,0,r+3,0,7);X.strokeStyle=hurt?'#d93a2f':'#fff';X.lineWidth=3;X.stroke()}X.restore();return}
+ if(b.kind==='big'){circ(-r*.62,-r*.62,8,'#b98ad6');X.stroke();circ(r*.62,-r*.62,8,'#b98ad6');X.stroke();circ(0,0,r-2,'#b98ad6');circ(0,hy+4,h,'#f3e3fa')}
+ else{circ(0,hy,h,hair);X.beginPath();X.arc(0,hy,h,.12,Math.PI-.12);X.quadraticCurveTo(0,hy-h*((b.look>>8)%2?1.0:.5),Math.cos(.12)*h,hy+Math.sin(.12)*h);X.fillStyle=skin;X.fill();circ(0,hy+h*.28,h*.68,skin);
+  if(b.kind==='kid'){circ(0,hy-h*.7,h*.75,'#ffd35c');X.beginPath();X.ellipse(0,hy-h*.25,h*1.05,3,0,0,7);X.fillStyle='#e6a91e';X.fill()}}
+ // 臉：輕鬆／擠／夾到
+ const ey=hy+h*.25,ex=h*.36,mad=hurt||sq>.45;X.strokeStyle=X.fillStyle='#1d3347';X.lineWidth=2;X.lineCap='round';
+ if(mad){X.beginPath();for(const s of[-1,1]){X.moveTo(s*(ex+3),ey-3);X.lineTo(s*(ex-2),ey);X.lineTo(s*(ex+3),ey+3)}X.stroke();circ(-ex-3,ey+6,2.6,'rgba(230,70,60,.6)');circ(ex+3,ey+6,2.6,'rgba(230,70,60,.6)');X.beginPath();X.arc(0,ey+7,hurt?3.5:2.4,0,7);X.fillStyle='#8d2b2b';X.fill()}
+ else{const bl=(now*1.1+b.look%7)%4<.12;for(const s of[-1,1]){if(bl){X.beginPath();X.moveTo(s*ex-2,ey);X.lineTo(s*ex+2,ey);X.stroke()}else circ(s*ex,ey,2,'#1d3347')}X.beginPath();if(held)X.arc(0,ey+6,2.5,0,7);else X.arc(0,ey+3.5,3,.3,2.84);X.lineWidth=1.8;X.stroke()}
+ if(held||hurt){X.beginPath();X.arc(0,0,r+3,0,7);X.strokeStyle=hurt?'#d93a2f':'#fff';X.lineWidth=3;X.stroke()}
  X.restore()}
-// 方塊外框（點陣圓的邊）
-function ring(R,col){X.fillStyle=col;const n=Math.round(R/PX);for(let j=-n;j<=n;j++){const w=Math.round(Math.sqrt(Math.max(0,n*n-j*j)));const w2=Math.round(Math.sqrt(Math.max(0,(n-1)*(n-1)-j*j)));if(Math.abs(j)==n||w2==0){X.fillRect(-w*PX,j*PX,(2*w+1)*PX,PX)}else{X.fillRect(-w*PX,j*PX,(w-w2+1)*PX,PX);X.fillRect(w2*PX,j*PX,(w-w2+1)*PX,PX)}}}
-function draw(now){const d=X.d||1;X.setTransform(d,0,0,d,0,0);X.fillStyle='#2a2320';X.fillRect(0,0,vw,vh);if(!g)return;
- let sh=0;if(g.over&&endT<.3)sh=Math.round(Math.sin(now*90)*4*(1-endT/.3));else if(playing&&g.left<MT.WARN&&Math.floor(g.left*4)%2)sh=1;
+function draw(now){const d=X.d||1;X.setTransform(d,0,0,d,0,0);X.fillStyle='#23405a';X.fillRect(0,0,vw,vh);if(!g)return;
+ let sh=0;if(g.over&&endT<.3)sh=Math.sin(now*90)*4*(1-endT/.3);else if(playing&&g.left<MT.WARN&&Math.floor(g.left*4)%2)sh=.8;
  X.setTransform(d*S,0,0,d*S,d*(OX+sh),d*OY);
- const M=MT,x0=-OX/S-10,x1=(vw-OX)/S+10,yb=(vh-OY)/S+10,INK='#2a2320';
- // 月台：平色磁磚
- X.fillStyle='#cfe8dd';X.fillRect(x0,M.WB,x1-x0,yb-M.WB);X.fillStyle='#b7d8ca';for(let y=M.WB+42;y<yb;y+=52)X.fillRect(x0,y,x1-x0,3);for(let x=24;x<M.W;x+=52)X.fillRect(x,M.WB+42,3,yb-M.WB);
- X.fillStyle=INK;X.fillRect(x0,M.WB+12,x1-x0,22);X.fillStyle='#ffcf4a';X.fillRect(x0,M.WB+15,x1-x0,16);X.fillStyle='#e5b02c';for(let x=0;x<M.W+20;x+=12)X.fillRect(x+3,M.WB+21,6,6);
- X.fillStyle='#a9d1bf';X.fillRect(171,M.WB+42,18,12);X.fillRect(165,M.WB+54,30,12);X.fillRect(177,M.WB+66,6,18);X.fillRect(171,M.WB+66,18,6);
+ const M=MT,x0=-OX/S-10,x1=(vw-OX)/S+10,yb=(vh-OY)/S+10;
+ // 月台
+ X.fillStyle='#cfe8dd';X.fillRect(x0,M.WB,x1-x0,yb-M.WB);X.strokeStyle='#b7d8ca';X.lineWidth=1.5;X.beginPath();for(let y=M.WB+42;y<yb;y+=52){X.moveTo(x0,y);X.lineTo(x1,y)}for(let x=24;x<M.W;x+=52){X.moveTo(x,M.WB+42);X.lineTo(x,yb)}X.stroke();
+ X.fillStyle='#ffcf4a';X.fillRect(x0,M.WB+14,x1-x0,18);X.fillStyle='#e5b02c';for(let x=0;x<M.W;x+=12)for(let y=0;y<2;y++)circ(x+4,M.WB+19+y*8,2.2,'#e5b02c');
+ X.fillStyle='#a9d1bf';X.beginPath();X.moveTo(180,M.WB+42);X.lineTo(204,M.WB+66);X.lineTo(190,M.WB+66);X.lineTo(190,M.WB+86);X.lineTo(170,M.WB+86);X.lineTo(170,M.WB+66);X.lineTo(156,M.WB+66);X.fill();
  // 車廂
- X.fillStyle=INK;X.fillRect(x0,6,x1-x0,M.WB-6);X.fillStyle='#ff7a3d';X.fillRect(x0,9,x1-x0,M.WB-9);X.fillStyle='#fff6e6';X.fillRect(x0,14,x1-x0,6);
- X.fillStyle=INK;X.fillRect(M.X0-9,M.Y0-9,M.X1-M.X0+18,M.WT-M.Y0+18);X.fillStyle='#c94f18';X.fillRect(M.X0-6,M.Y0-6,M.X1-M.X0+12,M.WT-M.Y0+12);
- X.fillStyle='#f4ead6';X.fillRect(M.X0,M.Y0,M.X1-M.X0,M.WT-M.Y0);X.fillStyle='#e2d2b2';for(let x=M.X0+12;x<M.X1-8;x+=24)for(let y=M.Y0+12;y<M.WT;y+=24)X.fillRect(x-1,y-1,3,3);
+ X.fillStyle='#ff7a3d';X.fillRect(x0,8,x1-x0,M.WB-8);X.fillStyle='#fff6e6';X.fillRect(x0,14,x1-x0,5);
+ rr(M.X0-6,M.Y0-6,M.X1-M.X0+12,M.WT-M.Y0+12,16);X.fillStyle='#c94f18';X.fill();
+ rr(M.X0,M.Y0,M.X1-M.X0,M.WT-M.Y0,8);X.fillStyle='#f4ead6';X.fill();X.fillStyle='#e8dabd';for(let x=M.X0+12;x<M.X1-8;x+=24)for(let y=M.Y0+12;y<M.WT;y+=24)circ(x,y,1.8,'#e2d2b2');
  X.fillStyle='#dccba6';X.fillRect(M.D0,M.WT-2,M.D1-M.D0,M.WB-M.WT+4);X.fillStyle='#f0a82c';for(let x=M.D0;x<M.D1;x+=12)X.fillRect(x,M.WT+6,6,4);
- for(const o of g.obs){circ(o[0]+3,o[1]+4,o[2],'rgba(42,35,32,.25)');disc(o[0],o[1],o[2],o[2]>10?'#3f8fd0':'#93a3ae');circ(o[0]-3,o[1]-3,Math.max(2,o[2]*.4),o[2]>10?'#6db1e6':'#dfe7ec')}
+ for(const o of g.obs){circ(o[0]+2,o[1]+3,o[2],'rgba(0,0,0,.18)');circ(o[0],o[1],o[2],o[2]>10?'#3f8fd0':'#93a3ae');circ(o[0]-1.5,o[1]-1.5,o[2]*.5,o[2]>10?'#6db1e6':'#dfe7ec')}
+ // 人（被抓的最上面）
  for(const b of g.b)if(!g.drag||g.drag.b!==b)drawBody(b,now);
  // 門牆
- X.fillStyle=INK;X.fillRect(x0,M.WT-3,M.D0-x0,M.WB-M.WT+6);X.fillRect(M.D1,M.WT-3,x1-M.D1,M.WB-M.WT+6);
- X.fillStyle='#ff7a3d';X.fillRect(x0,M.WT,M.D0-x0-3,M.WB-M.WT);X.fillRect(M.D1+3,M.WT,x1-M.D1-3,M.WB-M.WT);X.fillStyle='#c94f18';X.fillRect(x0,M.WB-6,M.D0-x0-3,6);X.fillRect(M.D1+3,M.WB-6,x1-M.D1-3,6);
- const warn=playing&&g.left<=M.WARN,lit=warn&&Math.floor(now*5)%2;for(const x of[M.D0-15,M.D1+9])bx(x,M.WT+3,6,9,lit?'#ff2b2b':warn?'#7d1a12':'#fff6e6');
- const dw=(M.D1-M.D0)/2;let cw=dw*(1-doorT);if(g.over&&g.b.some(b=>g.where(b)===1))cw=Math.min(cw,dw*.72);cw=Math.round(cw/PX)*PX;
- if(cw>.5){for(const x of[M.D0,M.D1-cw])bx(x,M.WT+1,cw,M.WB-M.WT-2,'#f7d9c4')}
+ X.fillStyle='#ff7a3d';X.fillRect(x0,M.WT,M.D0-x0,M.WB-M.WT);X.fillRect(M.D1,M.WT,x1-M.D1,M.WB-M.WT);X.fillStyle='#c94f18';X.fillRect(x0,M.WB-5,M.D0-x0,5);X.fillRect(M.D1,M.WB-5,x1-M.D1,5);
+ const warn=playing&&g.left<=M.WARN,lit=warn&&Math.floor(now*5)%2;for(const x of[M.D0-14,M.D1+14])circ(x,M.WT+7,5,lit?'#ff2b2b':warn?'#7d1a12':'#fff6e6');
+ const dw=(M.D1-M.D0)/2;let cw=dw*(1-doorT);if(g.over&&g.b.some(b=>g.where(b)===1))cw=Math.min(cw,dw*.72);
+ if(cw>.5){X.lineWidth=2;X.strokeStyle='#1d3347';for(const x of[M.D0,M.D1-cw]){rr(x,M.WT+1,cw,M.WB-M.WT-2,3);X.fillStyle='#f7d9c4';X.fill();X.stroke()}}
  if(g.drag)drawBody(g.drag.b,now);
- X.textAlign='center';X.lineJoin='miter';for(const f of fx){X.globalAlpha=Math.min(1,(1.2-f.t)*3);X.font='900 17px "Cubic11","Noto Sans TC",sans-serif';const fx_=Math.max(40,Math.min(320,f.x)),y=Math.round(f.y-18-f.t*26);X.lineWidth=5;X.strokeStyle='#fff';X.strokeText(f.s,fx_,y);X.fillStyle=f.c;X.fillText(f.s,fx_,y)}X.globalAlpha=1}
+ X.textAlign='center';X.lineJoin='round';for(const f of fx){X.globalAlpha=Math.min(1,(1.2-f.t)*3);X.font='900 17px "Noto Sans TC",sans-serif';const fx_=Math.max(40,Math.min(320,f.x)),y=f.y-18-f.t*26;X.lineWidth=5;X.strokeStyle='#fff';X.strokeText(f.s,fx_,y);X.fillStyle=f.c;X.fillText(f.s,fx_,y)}X.globalAlpha=1}
 size();menu();requestAnimationFrame(tick);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
