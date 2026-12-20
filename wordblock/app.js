@@ -113,13 +113,18 @@
     phase = 'fall'; acc = 0; lockT = 0; lockN = 0; anim = null; hintP = null; paused = false; $('#bPause').textContent = '暫停';
     fit(); hud(); last = performance.now(); requestAnimationFrame(loop);
   }
+  var SPD = [['悠閒', 2], ['輕鬆', 1.4], ['標準', 1]], spd = +localStorage.getItem('wb.spd');
+  if (!(spd >= 0 && spd < SPD.length) || localStorage.getItem('wb.spd') === null) spd = 1;
+  function spdUi() { var b = $('#bSpd'); if (b) b.textContent = '落下速度：' + SPD[spd][0] }
+  if ($('#bSpd')) $('#bSpd').onclick = function () { spd = (spd + 1) % SPD.length; localStorage.setItem('wb.spd', spd); spdUi() };
+  spdUi();
   function loop(now) {
     if (!g || phase == 'over') return;
     var dt = Math.min(100, now - last); last = now;
     if (!paused) {
       if (phase == 'fall' && g.cur) {
         acc += dt;
-        var ms = WB.dropMs(g.level);
+        var ms = Math.round(WB.dropMs(g.level) * SPD[spd][1]);
         if (acc >= ms) {
           acc -= ms;
           if (WB.step(g)) lockT = 0;

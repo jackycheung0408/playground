@@ -7,7 +7,7 @@ let fail = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fail++; console.log('✗', m) } };
 
 // 1. 詞庫
-const raw2 = fs.readFileSync(path.join(DIR, '_dev/words2.txt'), 'utf8').split(/\s+/).filter(Boolean);
+const raw2 = ['words2.txt','words2x.txt'].flatMap(f => fs.readFileSync(path.join(DIR, '_dev/' + f), 'utf8').split(/\s+/).filter(Boolean));
 ok(WB.W2.length > 2500 && WB.W4.length > 600, '詞庫數量 ' + WB.W2.length + '/' + WB.W4.length);
 ok(WB.W2.every(w => /^[一-鿿]{2}$/.test(w)) && WB.W4.every(w => /^[一-鿿]{4}$/.test(w)), '詞都是 2／4 個漢字');
 ok(new Set(WB.W2).size === WB.W2.length && new Set(WB.W4).size === WB.W4.length, '沒有重複');
