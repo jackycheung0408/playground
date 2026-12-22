@@ -109,7 +109,10 @@ h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
 .me:hover,.me:focus-visible{border-color:var(--life);outline:none}
 footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing:0;}
 *{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}#random,.screen{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% 100%,0 100%)}
-.hbtn{display:flex;align-items:center;gap:10px}
+.hbtn{display:flex;align-items:center;gap:10px;min-width:0}
+.me{box-sizing:border-box;min-height:44px;line-height:32px}
+@media (max-width:480px){header{gap:8px}.hbtn{gap:8px}h1{font-size:26px}#random{font-size:14px;padding:10px}.me{padding:4px 8px}}
+@media (max-width:420px){#random span{display:none}}
 </style>
 
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -118,7 +121,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 <div class="wrap">
   <header>
     <h1><span class="px">Playground</span></h1>
-    <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button">隨機來一款</button></div>
+    <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button" aria-label="隨機來一款">隨機<span>來一款</span></button></div>
   </header>
 
   <form class="find" id="search" role="search"><input type="search" id="q" aria-label="搜尋遊戲" placeholder="搜尋遊戲" autocomplete="off" enterkeyhint="search"></form>
