@@ -90,7 +90,7 @@
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
 - 網頁檔放 `<遊戲>/`；不該公開或用不到的東西（SQL、測試、工具、文件、node_modules）放 `<遊戲>/_dev/`。
-- **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；`line` 寫 12 字內的一句玩法；每日一題的加 `daily` 欄位，封面就會標「今日」）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；封面用遊戲畫面 `covers/<id>.webp`（360×360，截實際遊玩中的畫面），在 `games.json` 填 `image`；沒填就退回代表色＋`code` 英文大字（使用者 2026-12-13 定：改用遊戲畫面）；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
+- **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；`line` 寫 12 字內的一句玩法；每日一題的加 `daily` 欄位，封面就會標「今日」；`cat` 是 1–2 個分類的陣列，只能用 `index.html` 的 `PGFind.CATS` 那 16 個；`kw` 選填，放搜尋別名，用空格分開）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；封面用遊戲畫面 `covers/<id>.webp`（360×360，截實際遊玩中的畫面），在 `games.json` 填 `image`；沒填就退回代表色＋`code` 英文大字（使用者 2026-12-13 定：改用遊戲畫面）；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
 - **搜尋與分享預覽自動產生**（2026-12-15）：`_dev/tools/seo.mjs` 在 Cloudflare 建置時由 `games.json` 產生 `robots.txt`、`sitemap.xml`、首頁 JSON-LD，並把遊戲頁缺的 canonical／og／twitter 標籤補進 `_site`（原始檔不動，自己寫好的保留）。新遊戲只要 `games.json` 的 `line`／`desc`／`image` 填齊；pre-push 會跑 `node _dev/tests/seo.test.mjs` 擋漏。宣傳草稿在 `_dev/docs/promo.md`。
 - **結算分享**（2026-12-15 使用者定）：`PGBoard.submit／submitDaily` 自動放一顆「分享」（沒用 submit 的呼叫 `PGBoard.shareRow('<id>', 分數, 元素)`），送出 1080×1350 圖（有 QR、有取暱稱就放）＋玩笑句＋`?vs=分數` 網址（今日題加 `&d=月日`；暱稱不進網址）。朋友點開先看到「朋友 872 分，換你挑戰」，打完顯示輸贏、鈕變「回敬朋友」；過期今日題不比分；網址的分數可被改，只顯示、不進榜。破個人紀錄（`pg.best`）時分享鈕變醒目。圖、小窗、每款玩笑句在 `pg-share.js`（新遊戲要在 `LINES` 加一句、不寫真實品牌，測試會擋漏；改檔要把 `PSV`、首頁與 `sw.js` 的 `?v=` 一起加 1）。遊戲自己的成品圖設 `PGBoard.pics.<id> = () => canvas`，會自動裝框加 QR。畫面已有文字為「分享」或「分享成績」的按鈕就不重複放（約 24 款舊的待換成共用鈕）。越少越好的新榜要把代號加進 `pg-board.js` 的 `LOW`（測試會和 SQL 比對）。
 - **新遊戲做完就上架**（使用者 2026-12-10 定）：新遊戲做好、測試通過後，直接加首頁卡片並推上 main，不用再問。只適用新遊戲上架；套 Supabase SQL、改既有遊戲仍照原規則先問。
@@ -189,3 +189,4 @@
 - 塔防迷宮：`node towermaze/_dev/test.mjs`（約 1 秒，含機器人守波）
 - 廟會自走棋：`node autochess/_dev/test.mjs`（約 3 秒，含機器人打整局）
 - 抽籤機：`node lots/_dev/test.mjs`
+- 首頁分類與搜尋：`node _dev/tests/home.test.mjs`

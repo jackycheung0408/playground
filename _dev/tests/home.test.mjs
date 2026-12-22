@@ -1,0 +1,28 @@
+// 首頁找遊戲測試：抽出 index.html 的 #find（分類表＋搜尋），用真的 games.json 跑。
+import fs from 'fs'; import vm from 'vm'; import assert from 'assert'; import { fileURLToPath } from 'url';
+const read = f => fs.readFileSync(fileURLToPath(new URL('../../' + f, import.meta.url)), 'utf8');
+const src = (read('index.html').match(/<script id="find">([\s\S]*?)<\/script>/) || [])[1]; assert(src, 'index.html 沒有 <script id="find">');
+const ctx = vm.createContext({}); vm.runInContext(src, ctx); const { CATS, find } = ctx.PGFind;
+const games = JSON.parse(read('games.json'));
+const ids = (view, list = games) => [...find(list, view)].sort(), q = s => ids({ q: s });
+const has = (s, ...want) => { const r = q(s); for (const w of want) assert(r.includes(w), `搜尋「${s}」要找到 ${w}，結果：${r}`) };
+// 分類
+for (const g of games) {
+  assert(Array.isArray(g.cat) && g.cat.length >= 1 && g.cat.length <= 2, g.id + ' 要有 1–2 個分類');
+  for (const c of g.cat) assert(CATS.includes(c), `${g.id} 的分類「${c}」不在 CATS`);
+}
+for (const c of CATS) { const r = ids({ cat: c }); assert(r.length >= 2 && r.length <= 25, `分類「${c}」有 ${r.length} 款，要 2–25 款`);
+  assert.deepEqual(r, games.filter(g => g.cat.includes(c)).map(g => g.id).sort()) }
+const all = games.map(g => g.id).sort();
+assert.deepEqual(ids({ cat: '全部' }), all); assert.deepEqual(q(''), all); assert.deepEqual(q(' 　'), all);
+assert.deepEqual(ids({ cat: '今日' }), games.filter(g => g.daily).map(g => g.id).sort());
+// 搜尋
+has('珍奶', 'boba', 'shake'); has('ＫＴＶ', 'ktv'); has('ktv點歌', 'ktv');
+has('下棋', 'gomoku', 'go9', 'tiaoqi', 'xiangqi', 'reversi'); has('棋', ...ids({ cat: '棋類' }));
+has('臺灣', 'onestroke'); assert.deepEqual(q('臺灣'), q('台灣'));
+assert.deepEqual(q('夜市　街機'), q('夜市').filter(x => q('街機').includes(x))); assert(q('夜市 街機').length < q('夜市').length);
+assert.deepEqual(q('沒有這種遊戲xyz'), []);
+// 說明只在其他欄位都沒中時才找
+const mk = (id, name, desc) => ({ id, name, desc, cat: ['動作'] }), two = [mk('a', '釣魚', '在河邊'), mk('b', '划船', '順便釣魚，小心鱷魚')];
+assert.deepEqual(ids({ q: '釣魚' }, two), ['a']); assert.deepEqual(ids({ q: '鱷魚' }, two), ['b']); assert.deepEqual(ids({ q: '划船 鱷魚' }, two), ['b']);
+console.log(`home：${games.length} 款遊戲 ${CATS.length} 個分類＋搜尋 ✅ 全部通過`);

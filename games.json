@@ -5,7 +5,9 @@
   "line": "隨機投胎，活過一生",
   "code": "LIFE",
   "tag": "人生 · 單人",
-  "cat": "模擬",
+  "cat": [
+   "模擬"
+  ],
   "color": "life",
   "href": "life/",
   "cta": "PLAY",
@@ -26,7 +28,10 @@
   "line": "從街頭踢到退休",
   "code": "FB",
   "tag": "足球 · 單人",
-  "cat": "模擬",
+  "cat": [
+   "模擬",
+   "運動"
+  ],
   "color": "fb",
   "href": "football/",
   "cta": "PLAY",
@@ -38,7 +43,8 @@
    "國家隊",
    "世界盃"
   ],
-  "image": "covers/football.webp"
+  "image": "covers/football.webp",
+  "kw": "足球 踢球"
  },
  {
   "id": "town",
@@ -46,7 +52,10 @@
   "line": "和朋友住像素小鎮",
   "code": "PIG",
   "tag": "小鎮 · 和朋友一起",
-  "cat": "模擬",
+  "cat": [
+   "模擬",
+   "多人"
+  ],
   "color": "town",
   "href": "town/",
   "cta": "PLAY",
@@ -66,7 +75,10 @@
   "line": "樂團共用和弦譜",
   "code": "CHORD",
   "tag": "樂團 · 工具",
-  "cat": "音樂",
+  "cat": [
+   "音樂",
+   "工具"
+  ],
   "color": "chord",
   "href": "chordbook/#/",
   "cta": "OPEN",
@@ -78,7 +90,8 @@
    "看指型",
    "一起改譜"
   ],
-  "image": "covers/chordbook.webp"
+  "image": "covers/chordbook.webp",
+  "kw": "吉他 和弦 樂譜"
  },
  {
   "id": "pore",
@@ -86,7 +99,9 @@
   "line": "把鼻頭粉刺清光光",
   "code": "PORE",
   "tag": "療癒 · 單人 · 每日排行",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "pore",
   "href": "pore/",
   "cta": "PLAY",
@@ -107,7 +122,10 @@
   "line": "把配菜塞滿便當盒",
   "code": "BENTO",
   "tag": "益智 · 每日一題 · 每日排行",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎",
+   "美食"
+  ],
   "color": "bento",
   "href": "bento/",
   "cta": "PLAY",
@@ -128,7 +146,9 @@
   "line": "90 秒紙網撈金魚",
   "code": "FISH",
   "tag": "街機 · 單人 · 每日排行",
-  "cat": "小遊戲",
+  "cat": [
+   "街機"
+  ],
   "color": "fish",
   "href": "goldfish/",
   "cta": "PLAY",
@@ -149,7 +169,10 @@
   "line": "開一家手搖飲料店",
   "code": "BOBA",
   "tag": "經營 · 單人 · 一季排行",
-  "cat": "模擬",
+  "cat": [
+   "經營",
+   "美食"
+  ],
   "color": "boba",
   "href": "boba/",
   "cta": "PLAY",
@@ -161,7 +184,8 @@
    "隱藏配方",
    "一季挑戰"
   ],
-  "image": "covers/boba.webp"
+  "image": "covers/boba.webp",
+  "kw": "珍奶 珍珠奶茶 飲料 手搖飲"
  },
  {
   "id": "pool",
@@ -169,7 +193,10 @@
   "line": "拖曳瞄準，拉桿撞球",
   "code": "POOL",
   "tag": "撞球 · 4 種玩法 · 線上 2 人",
-  "cat": "運動",
+  "cat": [
+   "運動",
+   "多人"
+  ],
   "color": "pool",
   "href": "pool/",
   "cta": "PLAY",
@@ -182,7 +209,8 @@
    "14-1",
    "線上對戰"
   ],
-  "image": "covers/pool.webp"
+  "image": "covers/pool.webp",
+  "kw": "撞球 桌球 billiards"
  },
  {
   "id": "chunlian",
@@ -190,7 +218,9 @@
   "line": "手指當毛筆寫春聯",
   "code": "FU",
   "tag": "書法 · 單人 · 每日排行",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "chun",
   "href": "chunlian/",
   "cta": "PLAY",
@@ -211,7 +241,9 @@
   "line": "派殭屍攻破菜園",
   "code": "ZB",
   "tag": "攻城 · 單人 · 無盡排行",
-  "cat": "小遊戲",
+  "cat": [
+   "策略"
+  ],
   "color": "zombie",
   "href": "zombie/",
   "cta": "PLAY",
@@ -231,7 +263,9 @@
   "line": "九洞糖果迷你高爾夫",
   "code": "GOLF",
   "tag": "3D · 單人 · 每日排行",
-  "cat": "運動",
+  "cat": [
+   "運動"
+  ],
   "color": "golf",
   "href": "golf/",
   "cta": "PLAY",
@@ -252,7 +286,9 @@
   "line": "60 秒射破氣球牆",
   "code": "POP",
   "tag": "街機 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "街機"
+  ],
   "color": "balloon",
   "href": "balloon/",
   "cta": "PLAY",
@@ -273,7 +309,9 @@
   "line": "割開膠帶拆驚喜",
   "code": "UNBOX",
   "tag": "紓壓 · 單人",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "unbox",
   "href": "unbox/",
   "cta": "PLAY",
@@ -294,7 +332,9 @@
   "line": "30 秒把人塞進車",
   "code": "METRO",
   "tag": "推擠 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "metro",
   "href": "metro/",
   "cta": "PLAY",
@@ -315,7 +355,10 @@
   "line": "排出你的先發 11 人",
   "code": "XI",
   "tag": "足球 · 工具",
-  "cat": "運動",
+  "cat": [
+   "運動",
+   "工具"
+  ],
   "color": "lineup",
   "href": "lineup/",
   "cta": "OPEN",
@@ -335,7 +378,9 @@
   "line": "把髒地板刮到發亮",
   "code": "GLUE",
   "tag": "療癒 · 單人",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "scrape",
   "href": "scrape/",
   "cta": "PLAY",
@@ -355,7 +400,10 @@
   "line": "60 秒拔頭剝蝦殼",
   "code": "EBI",
   "tag": "手感 · 單人 · 每日一盤",
-  "cat": "小遊戲",
+  "cat": [
+   "動作",
+   "美食"
+  ],
   "color": "shrimp",
   "href": "shrimp/",
   "cta": "PLAY",
@@ -376,7 +424,9 @@
   "line": "鑽車陣別撞到公車",
   "code": "MOTO",
   "tag": "跑酷 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "scooter",
   "href": "scooter/",
   "cta": "PLAY",
@@ -389,7 +439,8 @@
    "每日一段路"
   ],
   "daily": "今天這段路",
-  "image": "covers/scooter.webp"
+  "image": "covers/scooter.webp",
+  "kw": "機車"
  },
  {
   "id": "shake",
@@ -397,7 +448,10 @@
   "line": "搖手機把珍奶搖勻",
   "code": "SHAKE",
   "tag": "體感 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "動作",
+   "美食"
+  ],
   "color": "shake",
   "href": "shake/",
   "cta": "PLAY",
@@ -410,7 +464,8 @@
    "每日挑戰"
   ],
   "daily": "今天這杯訂單",
-  "image": "covers/shake.webp"
+  "image": "covers/shake.webp",
+  "kw": "珍珠奶茶 飲料"
  },
  {
   "id": "apple",
@@ -418,7 +473,10 @@
   "line": "一刀到底皮不能斷",
   "code": "PEEL",
   "tag": "手感 · 單人 · 每日一顆",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒",
+   "美食"
+  ],
   "color": "apple",
   "href": "apple/",
   "cta": "PLAY",
@@ -439,7 +497,9 @@
   "line": "提垃圾狂追垃圾車",
   "code": "TRASH",
   "tag": "跑酷 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "trash",
   "href": "trash/",
   "cta": "PLAY",
@@ -460,7 +520,9 @@
   "line": "水槍沖出地板圖案",
   "code": "WASH",
   "tag": "療癒 · 單人 · 每日一塊",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "wash",
   "href": "wash/",
   "cta": "PLAY",
@@ -481,7 +543,9 @@
   "line": "推光手機膜的氣泡",
   "code": "FILM",
   "tag": "紓壓 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "film",
   "href": "film/",
   "cta": "PLAY",
@@ -502,7 +566,9 @@
   "line": "甩圈圈套走大娃娃",
   "code": "RING",
   "tag": "街機 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "街機"
+  ],
   "color": "ring",
   "href": "ring/",
   "cta": "PLAY",
@@ -523,7 +589,10 @@
   "line": "兩面金黃就送出",
   "code": "ROTI",
   "tag": "街機 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "美食",
+   "動作"
+  ],
   "color": "pancake",
   "href": "pancake/",
   "cta": "PLAY",
@@ -544,7 +613,9 @@
   "line": "撬鬆耳屎輕輕勾出來",
   "code": "EAR",
   "tag": "療癒 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒"
+  ],
   "color": "ear",
   "href": "ear/",
   "cta": "PLAY",
@@ -565,7 +636,9 @@
   "line": "聽聲辨位一掌打死",
   "code": "BZZ",
   "tag": "聽力 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "mosquito",
   "href": "mosquito/",
   "cta": "PLAY",
@@ -578,7 +651,8 @@
    "每日一晚"
   ],
   "daily": "今天這晚",
-  "image": "covers/mosquito.webp"
+  "image": "covers/mosquito.webp",
+  "kw": "蚊子 電蚊拍"
  },
  {
   "id": "price",
@@ -586,7 +660,9 @@
   "line": "滑一滑猜台灣物價",
   "code": "PRICE",
   "tag": "猜謎 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "price",
   "href": "price/",
   "cta": "PLAY",
@@ -599,7 +675,8 @@
    "每日一組"
   ],
   "daily": "今天這 5 題",
-  "image": "covers/price.webp"
+  "image": "covers/price.webp",
+  "kw": "物價 猜價格"
  },
  {
   "id": "wire",
@@ -607,7 +684,9 @@
   "line": "拖插頭解開一團線",
   "code": "WIRE",
   "tag": "解謎 · 單人 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "wire",
   "href": "wire/",
   "cta": "PLAY",
@@ -628,7 +707,10 @@
   "line": "傳手機抓出臥底",
   "code": "SPY",
   "tag": "派對 · 3–12 人 · 一支手機",
-  "cat": "小遊戲",
+  "cat": [
+   "多人",
+   "文字"
+  ],
   "color": "undercover",
   "href": "undercover/",
   "cta": "PLAY",
@@ -640,7 +722,8 @@
    "226 組詞",
    "可加白板"
   ],
-  "image": "covers/undercover.webp"
+  "image": "covers/undercover.webp",
+  "kw": "誰是臥底 狼人殺 聚會"
  },
  {
   "id": "draw",
@@ -648,7 +731,9 @@
   "line": "開房間畫給朋友猜",
   "code": "DRAW",
   "tag": "派對 · 2–8 人連線",
-  "cat": "小遊戲",
+  "cat": [
+   "多人"
+  ],
   "color": "draw",
   "href": "draw/",
   "cta": "PLAY",
@@ -660,7 +745,8 @@
    "80 秒一輪",
    "台灣題庫"
   ],
-  "image": "covers/draw.webp"
+  "image": "covers/draw.webp",
+  "kw": "畫畫 猜畫"
  },
  {
   "id": "claw",
@@ -668,7 +754,10 @@
   "line": "調爪力看客人投幣",
   "code": "CLAW",
   "tag": "經營 · 單人 · 排行榜",
-  "cat": "模擬",
+  "cat": [
+   "經營",
+   "街機"
+  ],
   "color": "claw",
   "href": "claw/",
   "cta": "PLAY",
@@ -680,7 +769,8 @@
    "保夾",
    "線上排行"
   ],
-  "image": "covers/claw.webp"
+  "image": "covers/claw.webp",
+  "kw": "娃娃機"
  },
  {
   "id": "joss",
@@ -688,7 +778,9 @@
   "line": "折好金紙顧好爐火",
   "code": "JOSS",
   "tag": "反應 · 單人",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "joss",
   "href": "joss/",
   "cta": "PLAY",
@@ -707,7 +799,9 @@
   "line": "搓碗沖水疊高別倒",
   "code": "DISH",
   "tag": "小遊戲 · 單人 · 排行榜",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "dishes",
   "href": "dishes/",
   "cta": "PLAY",
@@ -727,7 +821,10 @@
   "line": "幫客人刮彩券開店",
   "code": "LUCKY",
   "tag": "經營 · 療癒 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "運氣",
+   "經營"
+  ],
   "color": "scratch",
   "href": "scratch/",
   "cta": "PLAY",
@@ -748,7 +845,9 @@
   "line": "一筆連完全台景點",
   "code": "LINE",
   "tag": "小遊戲 · 每日 · 排行榜",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "onestroke",
   "href": "onestroke/",
   "cta": "PLAY",
@@ -769,7 +868,10 @@
   "line": "翻面烤黃跳起接住",
   "code": "EGG",
   "tag": "小遊戲 · 單人 · 排行榜",
-  "cat": "小遊戲",
+  "cat": [
+   "動作",
+   "美食"
+  ],
   "color": "eggcake",
   "href": "eggcake/",
   "cta": "PLAY",
@@ -790,7 +892,10 @@
   "line": "折葉放料綁出一串",
   "code": "ZONG",
   "tag": "療癒 · 單人",
-  "cat": "小遊戲",
+  "cat": [
+   "療癒",
+   "美食"
+  ],
   "color": "zongzi",
   "href": "zongzi/",
   "cta": "PLAY",
@@ -809,7 +914,10 @@
   "line": "煎蛋組餐找零錢",
   "code": "BFAST",
   "tag": "經營 · 單人 · 排行榜",
-  "cat": "小遊戲",
+  "cat": [
+   "經營",
+   "美食"
+  ],
   "color": "breakfast",
   "href": "breakfast/",
   "cta": "PLAY",
@@ -830,7 +938,9 @@
   "line": "按住走放開停閃車",
   "code": "WALK",
   "tag": "反應 · 無盡 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "crossing",
   "href": "crossing/",
   "cta": "PLAY",
@@ -850,7 +960,9 @@
   "line": "劃過紅包別碰問話",
   "code": "$$$",
   "tag": "反應 · 60 秒",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "redpacket",
   "href": "redpacket/",
   "cta": "PLAY",
@@ -869,7 +981,10 @@
   "line": "聽點菜記單上對桌",
   "code": "WOK",
   "tag": "記憶 · 經營 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "經營",
+   "美食"
+  ],
   "color": "stirfry",
   "href": "stirfry/",
   "cta": "PLAY",
@@ -881,7 +996,8 @@
    "每日挑戰"
   ],
   "daily": "今天這批客人",
-  "image": "covers/stirfry.webp"
+  "image": "covers/stirfry.webp",
+  "kw": "餐廳 點菜"
  },
  {
   "id": "pachi",
@@ -889,7 +1005,10 @@
   "line": "拉桿彈珠拚高分換獎",
   "code": "PACHI",
   "tag": "手感 · 限時 · 每日挑戰",
-  "cat": "小遊戲",
+  "cat": [
+   "街機",
+   "運氣"
+  ],
   "color": "pachi",
   "href": "pachi/",
   "cta": "PLAY",
@@ -909,7 +1028,9 @@
   "line": "推開旁車倒車入位",
   "code": "PARK",
   "tag": "益智 · 關卡 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "parking",
   "href": "parking/",
   "cta": "PLAY",
@@ -921,7 +1042,8 @@
    "每日一題"
   ],
   "daily": "今天同一排騎樓",
-  "image": "covers/parking.webp"
+  "image": "covers/parking.webp",
+  "kw": "機車 停車"
  },
  {
   "id": "yuelao",
@@ -929,7 +1051,9 @@
   "line": "滑手機擲筊求姻緣",
   "code": "LOVE",
   "tag": "擲筊 · 籤詩 · 每日一籤",
-  "cat": "小遊戲",
+  "cat": [
+   "運氣"
+  ],
   "color": "yuelao",
   "href": "yuelao/",
   "cta": "PLAY",
@@ -941,7 +1065,8 @@
    "每日一籤"
   ],
   "daily": "今天同一支籤",
-  "image": "covers/yuelao.webp"
+  "image": "covers/yuelao.webp",
+  "kw": "擲筊 抽籤 姻緣"
  },
  {
   "id": "restock",
@@ -949,7 +1074,9 @@
   "line": "拖貨上架先進先出",
   "code": "SHOP",
   "tag": "拖曳 · 效期 · 限時",
-  "cat": "小遊戲",
+  "cat": [
+   "經營"
+  ],
   "color": "restock",
   "href": "restock/",
   "cta": "PLAY",
@@ -969,7 +1096,10 @@
   "line": "板書擦掉前抄完",
   "code": "NOTE",
   "tag": "手速 · 點字卡 · 每日一堂",
-  "cat": "小遊戲",
+  "cat": [
+   "文字",
+   "動作"
+  ],
   "color": "notes",
   "href": "notes/",
   "cta": "PLAY",
@@ -989,7 +1119,10 @@
   "line": "滑動刨冰堆成高冰山",
   "code": "ICE",
   "tag": "堆疊 · 平衡 · 今日一碗",
-  "cat": "小遊戲",
+  "cat": [
+   "美食",
+   "動作"
+  ],
   "color": "shaveice",
   "href": "shaveice/",
   "cta": "PLAY",
@@ -1009,7 +1142,9 @@
   "line": "字幕跑到就點下去",
   "code": "KTV",
   "tag": "節奏 · 自創歌 · 每日一首",
-  "cat": "小遊戲",
+  "cat": [
+   "音樂"
+  ],
   "color": "ktv",
   "href": "ktv/",
   "cta": "PLAY",
@@ -1021,7 +1156,8 @@
    "每日一首"
   ],
   "daily": "今天同一首歌",
-  "image": "covers/ktv.webp"
+  "image": "covers/ktv.webp",
+  "kw": "唱歌 卡拉ok 音樂遊戲"
  },
  {
   "id": "fryer",
@@ -1029,7 +1165,10 @@
   "line": "看顏色撈起鹽酥雞",
   "code": "FRY",
   "tag": "炸物 · 接單 · 每日客人",
-  "cat": "小遊戲",
+  "cat": [
+   "經營",
+   "美食"
+  ],
   "color": "fryer",
   "href": "fryer/",
   "cta": "PLAY",
@@ -1041,7 +1180,8 @@
    "每日客人"
   ],
   "daily": "今天同一批客人",
-  "image": "covers/fryer.webp"
+  "image": "covers/fryer.webp",
+  "kw": "炸雞 鹹酥雞"
  },
  {
   "id": "gomoku",
@@ -1049,7 +1189,10 @@
   "line": "15 路連五，鬥電腦",
   "code": "GOMOKU",
   "tag": "五子棋 · 對弈 · 雙人",
-  "cat": "小遊戲",
+  "cat": [
+   "棋類",
+   "多人"
+  ],
   "color": "gomoku",
   "href": "gomoku/",
   "cta": "PLAY",
@@ -1060,7 +1203,8 @@
    "對弈",
    "雙人同機"
   ],
-  "image": "covers/gomoku.webp"
+  "image": "covers/gomoku.webp",
+  "kw": "五目 下棋"
  },
  {
   "id": "go9",
@@ -1068,7 +1212,9 @@
   "line": "9 路跟電腦下圍棋",
   "code": "GO9",
   "tag": "圍棋 · 對弈 · 每日吃子題",
-  "cat": "小遊戲",
+  "cat": [
+   "棋類"
+  ],
   "color": "go9",
   "href": "go9/",
   "cta": "PLAY",
@@ -1080,7 +1226,8 @@
    "每日吃子題"
   ],
   "daily": "今日 3 題吃子題",
-  "image": "covers/go9.webp"
+  "image": "covers/go9.webp",
+  "kw": "下棋"
  },
  {
   "id": "betel",
@@ -1088,7 +1235,9 @@
   "line": "三張單一起包，記熟客暗號",
   "code": "BTL",
   "tag": "排程 · 記憶 · 每日客人",
-  "cat": "小遊戲",
+  "cat": [
+   "經營"
+  ],
   "color": "betel",
   "href": "betel/",
   "cta": "PLAY",
@@ -1108,7 +1257,9 @@
   "line": "丟飼料讓鴿子排圖形",
   "code": "COO",
   "tag": "解謎 · 引導 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "pigeon",
   "href": "pigeon/",
   "cta": "PLAY",
@@ -1128,7 +1279,10 @@
   "line": "轉手機滾珠過機關",
   "code": "TILT",
   "tag": "重力 · 闖關 · 每日一關",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎",
+   "動作"
+  ],
   "color": "tiltmaze",
   "href": "tiltmaze/",
   "cta": "PLAY",
@@ -1148,7 +1302,9 @@
   "line": "路旁佈陣頭擋妖怪",
   "code": "TD",
   "tag": "塔防 · 策略 · 每日關卡",
-  "cat": "小遊戲",
+  "cat": [
+   "策略"
+  ],
   "color": "parade",
   "href": "parade/",
   "cta": "PLAY",
@@ -1160,7 +1316,8 @@
    "每日關卡"
   ],
   "daily": "今天同一張地圖",
-  "image": "covers/parade.webp"
+  "image": "covers/parade.webp",
+  "kw": "塔防 td"
  },
  {
   "id": "drumfight",
@@ -1168,7 +1325,10 @@
   "line": "跟著鑼鼓拍子出招",
   "code": "DRUM",
   "tag": "節奏 · 戰鬥 · 路線選擇",
-  "cat": "小遊戲",
+  "cat": [
+   "音樂",
+   "冒險"
+  ],
   "color": "drumfight",
   "href": "drumfight/",
   "cta": "PLAY",
@@ -1180,7 +1340,8 @@
    "路線"
   ],
   "daily": "今天同一張路線",
-  "image": "covers/drumfight.webp"
+  "image": "covers/drumfight.webp",
+  "kw": "打鼓 音樂遊戲"
  },
  {
   "id": "dice",
@@ -1188,7 +1349,10 @@
   "line": "滑骰子進碗闖六攤",
   "code": "DICE",
   "tag": "擲骰 · 心理戰 · 闖關",
-  "cat": "小遊戲",
+  "cat": [
+   "運氣",
+   "冒險"
+  ],
   "color": "dice",
   "href": "dice/",
   "cta": "PLAY",
@@ -1200,7 +1364,8 @@
    "闖關"
   ],
   "daily": "今天同一組骰運",
-  "image": "covers/dice.webp"
+  "image": "covers/dice.webp",
+  "kw": "骰子 西八"
  },
  {
   "id": "snakeevo",
@@ -1208,7 +1373,10 @@
   "line": "吃顏色長突變爬塔",
   "code": "EVO",
   "tag": "貪吃蛇 · 構築 · 爬塔",
-  "cat": "小遊戲",
+  "cat": [
+   "冒險",
+   "動作"
+  ],
   "color": "snakeevo",
   "href": "snakeevo/",
   "cta": "PLAY",
@@ -1220,7 +1388,8 @@
    "爬塔"
   ],
   "daily": "今天同一座塔",
-  "image": "covers/snakeevo.webp"
+  "image": "covers/snakeevo.webp",
+  "kw": "貪食蛇"
  },
  {
   "id": "sudoku",
@@ -1228,7 +1397,9 @@
   "line": "殺手箭頭數獨每日一題",
   "code": "SDK",
   "tag": "數獨 · 邏輯 · 每日",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "sudoku",
   "href": "sudoku/",
   "cta": "PLAY",
@@ -1248,7 +1419,9 @@
   "line": "放炸藥讓違建倒進框",
   "code": "BOOM",
   "tag": "物理 · 解謎 · 每日一關",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "demolish",
   "href": "demolish/",
   "cta": "PLAY",
@@ -1260,7 +1433,8 @@
    "每日一關"
   ],
   "daily": "今天同一棟",
-  "image": "covers/demolish.webp"
+  "image": "covers/demolish.webp",
+  "kw": "爆破"
  },
  {
   "id": "drawline",
@@ -1268,7 +1442,9 @@
   "line": "畫線變木條送球進框",
   "code": "LINE",
   "tag": "物理 · 解謎 · 每日一關",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "drawline",
   "href": "drawline/",
   "cta": "PLAY",
@@ -1288,7 +1464,9 @@
   "line": "滑到撞牆才停的解謎",
   "code": "ICE",
   "tag": "解謎 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "iceslide",
   "href": "iceslide/",
   "cta": "PLAY",
@@ -1308,7 +1486,10 @@
   "line": "消寶石打怪爬地城",
   "code": "GEM",
   "tag": "3 消 · RPG · 爬塔",
-  "cat": "小遊戲",
+  "cat": [
+   "冒險",
+   "解謎"
+  ],
   "color": "gemrpg",
   "href": "gemrpg/",
   "cta": "PLAY",
@@ -1320,7 +1501,8 @@
    "爬塔",
    "遺物"
   ],
-  "image": "covers/gemrpg.webp"
+  "image": "covers/gemrpg.webp",
+  "kw": "三消 消消樂 轉珠"
  },
  {
   "id": "circuit",
@@ -1328,7 +1510,9 @@
   "line": "轉電線讓燈泡全亮",
   "code": "WIRE",
   "tag": "解謎 · 邏輯 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "circuit",
   "href": "circuit/",
   "cta": "PLAY",
@@ -1348,7 +1532,10 @@
   "line": "布陣砲擊擊沉敵艦",
   "code": "SHIP",
   "tag": "策略 · 對戰 · 線上",
-  "cat": "小遊戲",
+  "cat": [
+   "策略",
+   "多人"
+  ],
   "color": "battleship",
   "href": "battleship/",
   "cta": "PLAY",
@@ -1367,7 +1554,9 @@
   "line": "夜晚屋頂一路往前跑",
   "code": "RUN",
   "tag": "動作 · 跑酷 · 每日地圖",
-  "cat": "小遊戲",
+  "cat": [
+   "動作"
+  ],
   "color": "parkour",
   "href": "parkour/",
   "cta": "PLAY",
@@ -1379,7 +1568,8 @@
    "每日地圖"
   ],
   "daily": "今天同一張地圖",
-  "image": "covers/parkour.webp"
+  "image": "covers/parkour.webp",
+  "kw": "跑步"
  },
  {
   "id": "tiaoqi",
@@ -1387,7 +1577,9 @@
   "line": "六角星盤跳棋對電腦",
   "code": "TQ",
   "tag": "跳棋 · 對弈 · 2／3／6 人",
-  "cat": "小遊戲",
+  "cat": [
+   "棋類"
+  ],
   "color": "tiaoqi",
   "href": "tiaoqi/",
   "cta": "PLAY",
@@ -1398,7 +1590,8 @@
    "對弈",
    "2／3／6 人"
   ],
-  "image": "covers/tiaoqi.webp"
+  "image": "covers/tiaoqi.webp",
+  "kw": "下棋"
  },
  {
   "id": "xiangqi",
@@ -1406,7 +1599,10 @@
   "line": "跟電腦下中國象棋",
   "code": "XQ",
   "tag": "棋類 · 對弈 · 雙人同機",
-  "cat": "小遊戲",
+  "cat": [
+   "棋類",
+   "多人"
+  ],
   "color": "xiangqi",
   "href": "xiangqi/",
   "cta": "PLAY",
@@ -1417,7 +1613,8 @@
    "對弈",
    "雙人同機"
   ],
-  "image": "covers/xiangqi.webp"
+  "image": "covers/xiangqi.webp",
+  "kw": "中國象棋 下棋"
  },
  {
   "id": "wordchain",
@@ -1425,7 +1622,9 @@
   "line": "尾字接首字跟 AI 拚",
   "code": "CHAIN",
   "tag": "文字 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "文字"
+  ],
   "color": "wordchain",
   "href": "wordchain/",
   "cta": "PLAY",
@@ -1445,7 +1644,10 @@
   "line": "字卡落下拼成詞消除",
   "code": "BLOCK",
   "tag": "文字 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "文字",
+   "解謎"
+  ],
   "color": "wordblock",
   "href": "wordblock/",
   "cta": "PLAY",
@@ -1457,7 +1659,8 @@
    "每日一題"
   ],
   "daily": "今天同一串字卡",
-  "image": "covers/wordblock.webp"
+  "image": "covers/wordblock.webp",
+  "kw": "國字 消除"
  },
  {
   "id": "origami",
@@ -1465,7 +1668,9 @@
   "line": "沿格線折出目標圖形",
   "code": "FOLD",
   "tag": "解謎 · 空間推理 · 每日一題",
-  "cat": "小遊戲",
+  "cat": [
+   "解謎"
+  ],
   "color": "origami",
   "href": "origami/",
   "cta": "PLAY",
@@ -1485,7 +1690,10 @@
   "line": "當魔王擺陷阱擋勇者",
   "code": "LORD",
   "tag": "反向塔防 · Roguelike · 經營",
-  "cat": "小遊戲",
+  "cat": [
+   "策略",
+   "經營"
+  ],
   "color": "dungeonlord",
   "href": "dungeonlord/",
   "cta": "PLAY",
@@ -1496,7 +1704,8 @@
    "Roguelike",
    "策略"
   ],
-  "image": "covers/dungeonlord.webp"
+  "image": "covers/dungeonlord.webp",
+  "kw": "rogue"
  },
  {
   "id": "reversi",
@@ -1504,7 +1713,10 @@
   "line": "夾住就翻，搶角落",
   "code": "OTH",
   "tag": "黑白棋 · 對弈 · 每日殘局",
-  "cat": "小遊戲",
+  "cat": [
+   "棋類",
+   "多人"
+  ],
   "color": "reversi",
   "href": "reversi/",
   "cta": "PLAY",
@@ -1516,7 +1728,8 @@
    "每日殘局"
   ],
   "daily": "今天同一題殘局",
-  "image": "covers/reversi.webp"
+  "image": "covers/reversi.webp",
+  "kw": "奧賽羅 翻轉棋 othello 下棋"
  },
  {
   "id": "bomber",
@@ -1524,7 +1737,10 @@
   "line": "放爆米花彈炸飛對手",
   "code": "POP",
   "tag": "動作 · 對戰 · 線上",
-  "cat": "小遊戲",
+  "cat": [
+   "動作",
+   "多人"
+  ],
   "color": "bomber",
   "href": "bomber/",
   "cta": "PLAY",
@@ -1535,7 +1751,8 @@
    "對戰",
    "線上"
   ],
-  "image": "covers/bomber.webp"
+  "image": "covers/bomber.webp",
+  "kw": "炸彈 爆爆"
  },
  {
   "id": "siege",
@@ -1543,7 +1760,9 @@
   "line": "拉彈弓轟垮對面攤位",
   "code": "SIEGE",
   "tag": "物理 · 對戰 · 無盡",
-  "cat": "小遊戲",
+  "cat": [
+   "策略"
+  ],
   "color": "siege",
   "href": "siege/",
   "cta": "PLAY",
@@ -1562,7 +1781,10 @@
   "line": "出牌打怪，爬三幕夜市",
   "code": "CRD",
   "tag": "牌組構築 · Roguelike · 爬塔",
-  "cat": "小遊戲",
+  "cat": [
+   "冒險",
+   "策略"
+  ],
   "color": "cardtower",
   "href": "cardtower/",
   "cta": "PLAY",
@@ -1573,7 +1795,8 @@
    "Roguelike",
    "爬塔"
   ],
-  "image": "covers/cardtower.webp"
+  "image": "covers/cardtower.webp",
+  "kw": "卡牌 rogue"
  },
  {
   "id": "towermaze",
@@ -1581,7 +1804,9 @@
   "line": "擺塔造迷宮擋小鬼",
   "code": "MAZE",
   "tag": "塔防 · 策略 · 無盡",
-  "cat": "小遊戲",
+  "cat": [
+   "策略"
+  ],
   "color": "towermaze",
   "href": "towermaze/",
   "cta": "PLAY",
@@ -1592,7 +1817,8 @@
    "策略",
    "無盡"
   ],
-  "image": "covers/towermaze.webp"
+  "image": "covers/towermaze.webp",
+  "kw": "塔防 td"
  },
  {
   "id": "autochess",
@@ -1600,7 +1826,9 @@
   "line": "買角色湊羈絆自動對戰",
   "code": "ACH",
   "tag": "自走棋 · 策略 · 無盡",
-  "cat": "小遊戲",
+  "cat": [
+   "策略"
+  ],
   "color": "autochess",
   "href": "autochess/",
   "cta": "PLAY",
@@ -1619,7 +1847,10 @@
   "line": "貼上名單，四種抽法",
   "code": "LOTS",
   "tag": "工具 · 聚會 · 一支手機",
-  "cat": "小遊戲",
+  "cat": [
+   "工具",
+   "運氣"
+  ],
   "color": "lots",
   "href": "lots/",
   "cta": "PLAY",
@@ -1631,6 +1862,7 @@
    "扭蛋",
    "抽過不重複"
   ],
-  "image": "covers/lots.webp"
+  "image": "covers/lots.webp",
+  "kw": "抽獎 轉盤 分組 決定"
  }
 ]
