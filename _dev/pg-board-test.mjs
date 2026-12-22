@@ -1,6 +1,6 @@
 // 全站排行榜共用模組測試：語法、每款接上的遊戲都有設定＋SQL 上下限、送分流程（假 fetch＋假 DOM）
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert';
-const root = new URL('../', import.meta.url).pathname;
+const root = decodeURIComponent(new URL('../', import.meta.url).pathname);
 const src = fs.readFileSync(root + 'pg-board.js', 'utf8');
 const sql = fs.readFileSync(root + '_dev/supabase/pg_scores.sql', 'utf8');
 const store = {}, calls = [];

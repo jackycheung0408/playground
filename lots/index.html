@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>抽籤機</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f4a40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="抽籤機">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="線上抽籤機：貼上名單就能抽，籤筒、轉盤、抽紙條、扭蛋四種抽法，抽過不重複。名單只存在你的手機，免下載、免註冊。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{color-scheme:light;--bg:#1f4a40;--bg2:#17382f;--paper:#fffaf3;--ink:#2a2320;--gold:#ffd34a;--red:#d8432f;--mut:#cfe3d6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--paper);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:44px;padding:6px 12px;border:2px solid var(--ink);background:var(--paper);touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:is(button,input,textarea,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.view{max-width:460px;height:100dvh;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.top a{color:var(--mut);text-decoration:none;min-height:44px;display:flex;align-items:center;font-size:15px}
+.top .t{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{background:var(--gold);font-size:22px;min-height:56px;width:100%}
+/* 名單 */
+#edit{height:auto;min-height:100dvh}
+h1{margin:0;font-size:38px;font-weight:400;line-height:1.2;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+#saved{display:flex;flex-wrap:wrap;gap:8px}#saved button{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#saved small{color:#6b5d54;font-size:14px}
+label{display:block;font-size:15px;color:var(--mut)}
+textarea,#name{width:100%;border:2px solid var(--ink);background:var(--paper);padding:10px 12px;font-size:17px}
+textarea{flex:1;min-height:120px;resize:none;line-height:1.6;display:block}
+.fill{flex:1;display:flex;flex-direction:column;gap:4px}
+#name{min-height:44px}
+#count{font-size:15px;color:var(--mut);min-height:23px}#count.bad{color:#ffb9a8}
+.row{display:flex;gap:10px}.row .main{flex:1}
+/* 抽籤 */
+#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modes button{padding:4px}
+#modes [aria-pressed=true]{background:var(--ink);color:var(--gold)}
+#stage{position:relative;flex:1;min-height:180px;background:var(--bg2);border:2px solid var(--ink);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hint{position:absolute;left:8px;right:8px;bottom:6px;text-align:center;font-size:15px;color:var(--mut);pointer-events:none}
+#res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,340px);max-height:92%;overflow:auto;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;text-align:center}
+#res small{display:block;font-size:15px;color:#6b5d54}
+#who{font-size:44px;line-height:1.2;overflow-wrap:anywhere;color:var(--red)}
+.opt{display:flex;align-items:center;gap:8px;font-size:15px}
+.opt label{display:flex;align-items:center;gap:8px;min-height:44px;flex:1;color:var(--paper);cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--gold)}
+#out{display:flex;gap:6px;overflow-x:auto;min-height:30px;align-items:center;font-size:15px;color:var(--mut);white-space:nowrap}
+#out span{background:var(--bg2);padding:2px 8px;flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+#go{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<main class="view" id="edit">
+  <div class="top"><a href="../">← 回 Playground</a><span class="t"></span><span class="mute"></span></div>
+  <h1>抽籤機</h1>
+  <div id="savedBox" hidden><label>點一份直接抽</label><div id="saved"></div></div>
+  <div class="fill"><label for="text">要抽的人或選項，一行一個</label>
+    <textarea id="text" spellcheck="false" autocomplete="off" placeholder="小明&#10;阿華&#10;美美"></textarea></div>
+  <div id="count" role="status"></div>
+  <div><label for="name">名單名稱（可不填）</label><input id="name" maxlength="12" autocomplete="off"></div>
+  <div class="row"><button id="del" type="button" hidden>刪除</button><button class="main" id="start" type="button">開始抽</button></div>
+</main>
+<main class="view" id="game" hidden>
+  <div class="top"><button id="back" type="button">改名單</button><span class="t" id="title"></span><span class="mute"></span></div>
+  <div id="modes" role="group" aria-label="抽法"></div>
+  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="hint"></div>
+    <div id="res" role="status" hidden><small id="nth"></small><div id="who"></div></div></div>
+  <div class="opt"><label><input type="checkbox" id="norep">抽過不重複</label><button id="motion" type="button" hidden></button><button id="reset" type="button">全部放回</button></div>
+  <div id="out"></div>
+  <div class="row"><button id="share" type="button" hidden>分享</button><button class="main" id="go" type="button"></button></div>
+</main>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-share.js?v=3" defer></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

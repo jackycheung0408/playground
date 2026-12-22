@@ -1,7 +1,7 @@
 // 搜尋與分享預覽測試：把首頁、games.json、封面與每款遊戲頁複製到暫存資料夾，跑一次 seo.mjs 再檢查。漏掉會擋推送。
 import fs from 'fs'; import os from 'os'; import path from 'path'; import assert from 'assert';
 import { build, check, inject, meta, home } from '../tools/seo.mjs';
-const root = new URL('../../', import.meta.url).pathname, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pgseo-'));
+const root = decodeURIComponent(new URL('../../', import.meta.url).pathname), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pgseo-'));
 try {
   const games = JSON.parse(fs.readFileSync(root + 'games.json', 'utf8'));
   const cp = f => { if (!fs.existsSync(root + f)) return; fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); fs.copyFileSync(root + f, path.join(tmp, f)) };

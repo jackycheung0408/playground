@@ -85,6 +85,7 @@
 | `cardtower/` | 小吃爬塔 | `cardtower/_dev/`（先讀 `cardtower/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `towermaze/` | 塔防迷宮 | `towermaze/_dev/`（先讀 `towermaze/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `autochess/` | 廟會自走棋 | `autochess/_dev/`（先讀 `autochess/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `lots/` | 抽籤機（工具，無排行榜） | `lots/_dev/`（先讀 `lots/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -187,3 +188,4 @@
 - 小吃爬塔：`node cardtower/_dev/test.mjs`（約 5 秒，含機器人爬塔）
 - 塔防迷宮：`node towermaze/_dev/test.mjs`（約 1 秒，含機器人守波）
 - 廟會自走棋：`node autochess/_dev/test.mjs`（約 3 秒，含機器人打整局）
+- 抽籤機：`node lots/_dev/test.mjs`

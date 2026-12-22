@@ -82,5 +82,6 @@ echo "$changed" | grep -q '^bomber/' && { node bomber/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^siege/' && { node siege/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^cardtower/' && { node cardtower/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^autochess/' && { node autochess/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^lots/' && { node lots/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -qE '^(games\.json|index\.html|covers/|_dev/|[^/]+/index\.html)' && { node _dev/tests/seo.test.mjs || fail=1; }
 exit $fail
