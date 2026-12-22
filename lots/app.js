@@ -54,7 +54,7 @@
     const n = left().length, on = idle();
     document.querySelectorAll('#modes button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.m === mode); b.disabled = !on });
     $('#go').textContent = phase === 'wait' ? '打開紙條' : phase === 'shake' ? '放開就掉籤' : !on ? '…' : !n ? '全部放回，重新抽' : phase === 'done' ? '再抽一次' : MODES[mode][1];
-    $('#hint').textContent = !on || phase === 'done' || mode === 'wheel' ? '' : !n ? '全部抽完了' : norep ? `還有 ${n} 個沒抽` : `${n} 個裡面抽一個`;
+    $('#hint').textContent = !on || phase === 'done' || mode === 'wheel' ? '' : !n ? '全部抽完了' : (mode === 'stick' ? '按住圖搖，' : '點圖就抽，') + (norep ? `還有 ${n} 個` : `共 ${n} 個`);
     $('#share').hidden = phase !== 'done'; $('#reset').disabled = !on || !norep || !cur.drawn.length; $('#norep').disabled = $('#back').disabled = !on;
     $('#motion').hidden = !(mode === 'stick' && window.DeviceMotionEvent && matchMedia('(pointer:coarse)').matches); $('#motion').textContent = '搖手機：' + (motion ? '開' : '關');
     const o = $('#out'); o.replaceChildren();
@@ -81,12 +81,16 @@
     const w = $('#who'), n = [...items[win]].length; w.textContent = items[win]; w.style.fontSize = (n <= 4 ? 52 : n <= 8 ? 36 : n <= 16 ? 26 : 20) + 'px';
     $('#nth').textContent = norep ? `第 ${cur.drawn.length} 個抽中` : '抽中了'; $('#res').hidden = false; J.pop(w); J.sfx('win'); ui();
   }
-  const go = $('#go'); let ptr = false;
-  go.addEventListener('pointerdown', () => { if (mode !== 'stick' || !idle() || !left().length) return; ptr = true; try { J.ctx() } catch (e) {} start(true) });
+  // 按鈕和圖都能抽。圖在剛開獎 0.8 秒內不理（免得連點又抽掉一個），全部抽完也只有按鈕能放回
+  const go = $('#go'), stage = $('#stage'); let ptr = false;
+  const off = el => el === stage && (!left().length && idle() || phase === 'done' && performance.now() - doneAt < 800);
+  [go, stage].forEach(el => {
+    el.addEventListener('pointerdown', () => { if (off(el) || mode !== 'stick' || !idle() || !left().length) return; ptr = true; try { J.ctx() } catch (e) {} start(true) });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    el.onclick = () => { if (ptr || off(el)) return; if (phase === 'wait') { phase = 'open'; t0 = performance.now(); J.sfx('tap'); ui(); return } start(false) };
+  });
   const up = () => { held = false; setTimeout(() => { ptr = false }, 60) };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
-  go.addEventListener('contextmenu', e => e.preventDefault());
-  go.onclick = () => { if (ptr) return; if (phase === 'wait') { phase = 'open'; t0 = performance.now(); J.sfx('tap'); ui(); return } start(false) };
 
   /* 搖手機：iOS 要點按鈕授權；不給就維持按住搖 */
   let motion = false, ax = null;
