@@ -52,6 +52,7 @@ textarea{flex:1;min-height:120px;resize:none;line-height:1.6;display:block}
 #who{font-size:44px;line-height:1.2;overflow-wrap:anywhere;color:var(--red)}
 .opt{display:flex;align-items:center;gap:8px;font-size:15px}
 .opt label{display:flex;align-items:center;gap:8px;min-height:44px;flex:1;color:var(--paper);cursor:pointer}
+.opt label{white-space:nowrap}.opt button{padding:6px 8px;white-space:nowrap}
 .opt input{width:22px;height:22px;accent-color:var(--gold)}
 #out{display:flex;gap:6px;overflow-x:auto;min-height:30px;align-items:center;font-size:15px;color:var(--mut);white-space:nowrap}
 #out span{background:var(--bg2);padding:2px 8px;flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis}
@@ -74,7 +75,7 @@ textarea{flex:1;min-height:120px;resize:none;line-height:1.6;display:block}
   <div id="modes" role="group" aria-label="抽法"></div>
   <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="hint"></div>
     <div id="res" role="status" hidden><small id="nth"></small><div id="who"></div></div></div>
-  <div class="opt"><label><input type="checkbox" id="norep">抽過不重複</label><button id="motion" type="button" hidden></button><button id="reset" type="button">全部放回</button></div>
+  <div class="opt"><label><input type="checkbox" id="norep">不重複</label><button id="motion" type="button" hidden></button><button id="reset" type="button">全部放回</button></div>
   <div id="out"></div>
   <div class="row"><button id="share" type="button" hidden>分享</button><button class="main" id="go" type="button"></button></div>
 </main>
