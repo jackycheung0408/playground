@@ -5,3 +5,4 @@
 - 測試：`node snakeevo/_dev/test.mjs`（BFS 機器人爬塔、穿牆／硬頭／毒鱗／分身／尾牆）。圖示：`python3 snakeevo/_dev/tools/make-icons.py`。
 - 雙榜（2026-12-14）：「自由爬塔」上主榜 `snakeevo`（主按鈕）；「今日之塔」上小榜 `snakeevo_d`。
 - 優化（2026-12-16）：音效／震動／靜音走 `PGJuice`（原本沒靜音，新增全站 pg.mute 鈕固定在右上、暫停鈕左邊）；連擊／擊倒 pop＋飄字、被咬／死亡晃動、王蛇與三選一 win 音；`PGBoard.pics.snakeevo` 成品圖（標題＋最後盤面＋層數分數）；按鈕 ≥44px、小字 ≥14px。
+- 速度（2026-12-23 使用者說太快）：`tickMs` 第 1 層 230ms 一格（原 148），每層快 5ms，「加速」每級快 18ms，下限 90ms。

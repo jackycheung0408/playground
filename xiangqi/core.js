@@ -180,10 +180,11 @@
     TK[h] = pos.key; TL[h] = pos.lock; TM[h] = bm; TS[h] = sv; TD[h] = d; TF[h] = best >= bt ? 1 : best <= a0 ? 2 : 0;
     return best;
   }
+  // slip＝這一步「看漏」的機率：只看自己這步走完好不好，沒想到對方下一手會吃回來，像真人初學者
   const LEVELS = {
-    easy: { name: '新手', depth: 2, time: 800, noise: 160 },
-    mid: { name: '中手', depth: 3, time: 1500, noise: 25 },
-    hard: { name: '高手', depth: 30, time: 1200, noise: 0 },
+    easy: { name: '新手', depth: 1, time: 800, noise: 100, slip: .4 },
+    mid: { name: '中手', depth: 2, time: 800, noise: 60, slip: .15 },
+    hard: { name: '高手', depth: 3, time: 1500, noise: 25 },
     master: { name: '大師', depth: 30, time: 3000, noise: 0 },
   };
   // 回傳 {move, score, depth, nodes}；hist：之前出現過的局面 key（避免 AI 自己走重複）
@@ -192,6 +193,11 @@
     nodes = 0; deadline = Date.now() + (opt.time || 1000); HIST.fill(0);
     const path = new Set(opt.hist || []), killers = [];
     let ms = legal(pos); if (!ms.length) return { move: 0, score: -MATE, depth: 0, nodes: 0 };
+    if (opt.slip && rand() < opt.slip) {
+      let mv = 0, sc = -INF;
+      for (const m of ms) { const q = pos.make(m), v = -ev(pos) + (rand() - .5) * 2 * noise; pos.unmake(m, q); if (v > sc) { sc = v; mv = m } }
+      return { move: mv, score: Math.round(sc), depth: 0, nodes: ms.length };
+    }
     let best = ms[0], bestSc = 0, depth = 0;
     const scores = new Map();
     for (let d = 1; d <= maxD; d++) {

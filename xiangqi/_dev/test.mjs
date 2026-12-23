@@ -57,6 +57,12 @@ function match(red, black, max) {
 }
 const [r1, n1] = match('hard', 'easy', 160); console.log('高手 vs 新手：', r1, n1, '步');
 assert.ok(r1 && r1.win === 1, '高手要贏新手');
+// 難度要一級比一級強（下 10 盤、輪流先手，看子力或勝負）
+for (const [hi, lo] of [['mid', 'easy'], ['hard', 'mid']]) {
+  let s = 0;
+  for (let i = 0; i < 10; i++) { const g = X.newGame(), me = i % 2 ? -1 : 1; let r = null; for (let k = 0; k < 120 && !r; k++) r = X.play(g, X.think(g.b, g.side, Object.assign({}, X.LEVELS[g.side === me ? hi : lo], { hist: g.hist.map(h => h.key) })).move); s += Math.sign(r ? r.win * me : new X.Pos(g.b, 1).sc * me) }
+  assert.ok(s >= 4, `${hi} 要比 ${lo} 強（${s}）`);
+}
 console.log('象棋測試通過');
 // 殘局：每局紅先 n 步內必殺、且沒有更短的殺法
 {

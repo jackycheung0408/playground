@@ -185,7 +185,7 @@
     S.choice = pick.length ? pick : null; if (!S.choice) nextFloor(S);
   }
   function choose(S, m) { if (!S.choice || !S.choice.includes(m)) return false; S.muts[m] = lv(S, m) + 1; S.choice = null; nextFloor(S); return true }
-  function tickMs(S) { return Math.max(70, 150 - 18 * lv(S, 'speed') - 2 * S.floor) }
+  function tickMs(S) { return Math.max(90, 235 - 18 * lv(S, 'speed') - 5 * S.floor) }
   const total = S => S.floor * 100000 + Math.min(99999, S.score);
   const validScore = s => Number.isInteger(s) && s >= 100000 && s <= 9999999;
   const api = { W, H, DIRS, MUTS, COLORS, rng, hashStr, twDate, key, newRun, nextFloor, step, turn, choose, tickMs, total, validScore, spawnFood, occupied, moveEnemy };

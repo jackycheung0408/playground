@@ -61,4 +61,7 @@ const h = S.snake[0]; S.foods = [{ x: W - 1 - h.x, y: h.y - 1, c: 'r' }]; S.dir 
 // 尾巴變牆
 S = SE.newRun('t'); S.walls.clear(); S.enemies = []; S.muts.tailwall = 3; for (let i = 0; i < 10; i++) { S.dir = i % 2 ? 1 : 0; SE.step(S) } assert(S.tmp.size > 0);
 assert.equal(SE.twDate(Date.UTC(2026, 11, 13, 17)), '2026-12-14');
+// 速度：第 1 層夠慢（230 毫秒一格），越高層越快，選「加速」更快，有下限
+const ms = (floor, speed) => SE.tickMs({ floor, muts: { speed } });
+assert.equal(ms(1, 0), 230); assert(ms(5, 0) < ms(1, 0) && ms(5, 2) < ms(5, 0)); assert.equal(ms(99, 3), 90);
 console.log('snakeevo OK');
