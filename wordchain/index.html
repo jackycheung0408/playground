@@ -84,7 +84,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
   <h1>詞語接龍</h1>
   <p>尾字接首字，越接越難</p>
   <div class="box">
-    <details class="rule"><summary>用上一個詞的<b>最後一個字</b>開頭 ▾</summary><p>二字詞、四字成語都行，用過的不能再用；點選項或自己打字，點錯扣 3 秒。</p><p><b>限時連解</b>：3 分鐘接越多越好。接成語 +2 秒、連 5 題不跳過 +3 秒；跳過扣 15 秒。</p><p><b>對戰</b>：跟 AI 輪流接，每回合 15 秒、越接越短；AI 會故意把你逼到難接的字。</p></details>
+    <details class="rule"><summary>用上一個詞的<b>最後一個字</b>開頭 ▾</summary><p>四個選項只有一個是對的，其他都是<b>錯別字</b>，點錯扣 3 秒。也可以自己打二到四個字的詞，用過的不能再用。</p><p><b>限時連解</b>：3 分鐘接越多越好。自己打出三、四字詞 +2 秒、連 5 題不跳過 +3 秒；跳過扣 15 秒。</p><p><b>對戰</b>：跟 AI 輪流接，每回合 15 秒、越接越短；AI 會故意把你逼到難接的字。</p></details>
     <button class="btn main" id="bSprint">限時連解 3 分鐘</button>
     <p id="sinfo" class="info"></p>
     <button class="btn" id="bDaily">今日挑戰</button>
@@ -92,7 +92,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
     <label class="tog">同音字也算（例：是→事）<input type="checkbox" id="homo"></label>
     <button class="btn" id="bFree">自由對戰</button>
     <button class="btn" id="rank">🏆 排行榜</button>
-    <p style="font-size:14px;color:#d8bca4">詞庫約 3800 個常見詞語與成語</p>
+    <p style="font-size:14px;color:#d8bca4">打字認得約 5 萬 7 千個詞</p>
   </div>
 </div>
 <div id="game" hidden>
@@ -105,13 +105,14 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
   <div class="row"><button class="btn sm" id="skip" hidden>跳過（-15 秒）</button><button class="btn sm" id="give">認輸</button></div>
 </div>
 <div id="msg" hidden></div>
-<script src="words.js"></script>
-<script src="core.js?v=3"></script>
+<script src="words.js?v=4"></script>
+<script src="../wordblock/words.js?v=3"></script>
+<script src="core.js?v=4"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="../pg-board.js" defer></script>
 <script src="pic.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>

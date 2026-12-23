@@ -44,8 +44,8 @@
     $('#ch').textContent = S.prev.l;
     $('#nt').innerHTML = '用「<b>' + S.prev.l + '</b>」開頭';
     var box = $('#opts'); box.innerHTML = '';
-    WC.options(S.prev, S.used, false, S.rnd).forEach(function (o) {
-      var b = document.createElement('button'); b.textContent = o.w; b.onclick = function () { play(o.w, b) }; box.appendChild(b);
+    WC.options(S.prev, S.used, false, S.rnd, S.n >= 3).forEach(function (o) {
+      var b = document.createElement('button'); b.textContent = o.w; b.onclick = function () { play(o.w, b, o.src) }; box.appendChild(b);
     });
     $('#tip').textContent = ''; $('#inp').value = '';
   }
@@ -63,8 +63,8 @@
     $('#ch').textContent = S.prev.l;
     $('#nt').innerHTML = '用「<b>' + S.prev.l + '</b>」' + (S.homo ? '（' + S.prev.pl + '）' : '') + '開頭';
     var box = $('#opts'); box.innerHTML = '';
-    WC.options(S.prev, S.used, S.homo, S.rnd).forEach(function (o) {
-      var b = document.createElement('button'); b.textContent = o.w; b.onclick = function () { play(o.w, b) }; box.appendChild(b);
+    WC.options(S.prev, S.used, S.homo, S.rnd, S.n >= 3).forEach(function (o) {
+      var b = document.createElement('button'); b.textContent = o.w; b.onclick = function () { play(o.w, b, o.src) }; box.appendChild(b);
     });
     $('#tip').textContent = ''; $('#inp').value = '';
     cancelAnimationFrame(timer); tick();
@@ -79,11 +79,11 @@
     if (rem <= 0) return end('時間到！');
     timer = requestAnimationFrame(tick);
   }
-  function play(word, btn) {
+  function play(word, btn, src) {
     if (S.over || S.busy) return;
     var r = WC.check(S.prev, word, S.used, S.homo);
     if (!r.ok) {
-      $('#tip').textContent = r.why; J.sfx('bad'); J.shake(btn || $('#inp'));
+      $('#tip').textContent = src ? '錯字！是「' + src + '」' : r.why; J.sfx('bad'); J.shake(btn || $('#inp'));
       if (S.sprint) { S.streak = 0; combo() }
       if (btn) { btn.classList.add('bad'); btn.disabled = true; S.left -= 3000; $('#tip').textContent += '（扣 3 秒）' }
       return;
@@ -92,7 +92,7 @@
     J.sfx('good'); J.pop($('#score')); J.float($('#score'), '+1');
     if (S.sprint) {
       S.streak++; var add = 0;
-      if (r.o.w.length == 4) add += WC.SPRINT_IDIOM;
+      if (r.o.w.length > 2 && !btn) add += WC.SPRINT_IDIOM;
       if (S.streak % WC.SPRINT_STREAK == 0) add += WC.SPRINT_BONUS;
       if (add) { S.left += add * 1000; S.bonus += add; J.sfx('coin'); J.float($('#ch'), '+' + add + ' 秒', '#8aff8a') }
       combo(); say(r.o, 'me'); return nextQ()
@@ -149,6 +149,7 @@
   $('#typ').onsubmit = function (e) { e.preventDefault(); var v = $('#inp').value.trim(); if (v) play(v); $('#inp').value = '' };
   $('#homo').checked = !!load('wc.homo', false);
   $('#homo').onchange = function () { save('wc.homo', $('#homo').checked) };
+  if (window.WB_DICT) WC.extend(WB_DICT);
   dinfo();
   // 切到背景的時間不算（回來時把計時起點往後挪）
   let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (S && !S.over) S.t0 += d });

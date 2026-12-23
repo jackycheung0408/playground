@@ -25,15 +25,19 @@ for (let i = 0; i < 30; i++) {
   ok(a.start.w == b.start.w, '每日固定 ' + d);
   ok(WC.byChar[a.start.l].length >= 8, '起始詞好接 ' + d);
 }
-let totalLen = 0, aiHardDead = 0, aiHardN = 0;
-for (let g = 0; g < 200; g++) {
-  const rnd = WC.rng(g + 1), homo = g % 2 == 1, used = {};
+WC.extend(require('../../wordblock/words.js'));
+ok(WC.check(o('人生'), '生日蛋糕', {}, false).ok || WC.lookup('停車場'), '打字認得大詞庫'); ok(WC.lookup('停車場') && WC.candidates(WC.lookup('停車場'), {}, true).length > 0, '大詞庫的詞接得下去');
+let optN = 0, optFull = 0, totalLen = 0, aiHardDead = 0, aiHardN = 0;
+for (let g = 0; g < 400; g++) {
+  const ornd = WC.rng(g + 9001), rnd = WC.rng(g + 1), homo = g % 2 == 1, used = {};
   let prev = WC.startWord(rnd); used[prev.w] = 1; let t = 0;
   for (; t < 300; t++) {
     const c = WC.candidates(prev, used, homo);
-    const opts = WC.options(prev, used, homo, rnd);
+    const opts = WC.options(prev, used, homo, ornd, t >= 3);
     ok(opts.length == 4 && new Set(opts.map(x => x.w)).size == 4, '選項 4 個不重複');
-    ok(!c.length || opts.some(x => WC.check(prev, x.w, used, homo).ok), '有解時選項含正解');
+    ok(!c.length || opts.filter(x => WC.check(prev, x.w, used, homo).ok).length == 1, '有解時剛好一個正解');
+    if (c.length) { optN++; if (opts.every(x => x.src || x.w[0] == prev.l || homo)) optFull++ }
+    ok(opts.every(x => !x.src || !WC.lookup(x.w)), '錯別字不是真詞');
     ok(opts.every(x => !used[x.w]), '選項不含用過的');
     if (!c.length) break;
     prev = c[Math.floor(rnd() * c.length)]; used[prev.w] = 1;
@@ -46,7 +50,9 @@ for (let g = 0; g < 200; g++) {
   totalLen += t;
 }
 const hard = aiHardDead / Math.max(1, aiHardN);
-console.log('平均回合', (totalLen / 200).toFixed(1), '後期 AI 逼到≤2 解比例', hard.toFixed(2));
+console.log('平均回合', (totalLen / 400).toFixed(1), '後期 AI 逼到≤2 解比例', hard.toFixed(2));
+console.log('三個都是錯別字的題', (optFull / optN).toFixed(3)); ok(optFull / optN > 0.95, '選項幾乎都是同字開頭');
+import fs from 'fs'; { const h = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), wb = fs.readFileSync(new URL('../../wordblock/index.html', import.meta.url), 'utf8'), sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); const v = wb.match(/words\.js\?v=\d+/)[0]; ok(h.includes('../wordblock/' + v) && sw.includes('../wordblock/' + v), '大詞庫版本跟拼字方塊一致'); for (const f of ['words', 'core', 'app']) ok(sw.includes('"' + h.match(new RegExp('"(' + f + '\\.js\\?v=\\d+)'))[1] + '"'), f + ' 版本 index／sw 一致') }
 ok(hard > 0.5, 'AI 後期會故意接難接的字');
 ok(WC.validScore(0) && WC.validScore(999) && !WC.validScore(1000) && !WC.validScore(1.5), '分數範圍');
 console.log(fail ? '失敗 ' + fail : '全部通過'); process.exit(fail ? 1 : 0);
