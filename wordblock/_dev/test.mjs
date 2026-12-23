@@ -21,9 +21,13 @@ const B = WB.H - 1;
 const put = (cells, x, y, c, gold) => { cells[y * WB.W + x] = { c, gold: gold ? 1 : 0 } };
 let c = blank(); put(c, 0, B, '花'); put(c, 1, B, '生');
 let f = WB.findWords(c); ok(f.length === 1 && f[0].w === '花生', '橫向二字詞');
-c = blank(); put(c, 1, B, '花'); put(c, 0, B, '生'); ok(WB.findWords(c).length === 0, '右→左不算');
+c = blank(); put(c, 1, B, '花'); put(c, 0, B, '生'); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '花生', '右→左也算');
 c = blank(); put(c, 3, B - 1, '花'); put(c, 3, B, '生'); f = WB.findWords(c); ok(f.length === 1 && f[0].dir === 1, '直向上→下');
-c = blank(); put(c, 3, B - 1, '生'); put(c, 3, B, '花'); ok(WB.findWords(c).length === 0, '下→上不算');
+c = blank(); put(c, 3, B - 1, '生'); put(c, 3, B, '花'); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '花生', '下→上也算');
+for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c = blank(); put(c, 3, 5, '花'); put(c, 3 + dx, 5 + dy, '生'); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '花生', '斜向 ' + dx + ',' + dy) }
+c = blank(); put(c, 0, B, '故'); put(c, 1, B, '事'); ok(WB.S2.has('故事') && WB.S2.has('事故') && WB.findWords(c).length === 1, '正反都是詞只算一次');
+c = blank(); put(c, 0, 3, '花'); put(c, 2, 3, '生'); put(c, 6, 4, '花'); put(c, 0, 5, '生'); ok(WB.findWords(c).length === 0, '沒相鄰、跨左右邊不算');
+for (const [dx, dy] of [[-1, 0], [0, -1], [1, 1], [-1, -1]]) { c = blank(); '一石二鳥'.split('').forEach((ch, i) => put(c, 3 + dx * i, 5 + dy * i, ch, 1)); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '一石二鳥', '成語方向 ' + dx + ',' + dy) }
 c = blank(); '一石二鳥'.split('').forEach((ch, i) => put(c, i, B, ch, 1)); f = WB.findWords(c);
 ok(f.some(o => o.w === '一石二鳥') && f.every(o => o.w.length === 4 || !['石二'].includes(o.w)), '成語 & 內部二字詞不重算');
 ok(WB.wordScore([{ w: '花生' }], 1, 1) === 10 && WB.wordScore([{ w: '一石二鳥' }], 2, 1) === 200 && WB.wordScore([{ w: '花生' }, { w: '人生' }], 1, 2) === 60, '計分：基本×等級×連鎖×多詞加成');
@@ -35,7 +39,7 @@ put(g.cells, 0, B, '人'); put(g.cells, 1, B, '口'); put(g.cells, 0, B - 1, '�
 let r1 = WB.resolve(g); ok(r1 && r1.words.some(o => o.w === '人口'), '第一輪消人口');
 ok(g.cells[B * WB.W].c === '花' && g.cells[(B - 1) * WB.W].c === '大', '消除後往下掉');
 g = WB.newGame({ seed: 1 }); g.cells = blank(); g.cur = null;
-put(g.cells, 0, B, '人'); put(g.cells, 1, B, '口'); put(g.cells, 1, B - 1, '花'); put(g.cells, 2, B, '生'); put(g.cells, 2, B - 1, '中');
+put(g.cells, 0, B, '人'); put(g.cells, 1, B, '口'); put(g.cells, 1, B - 1, '嗯'); put(g.cells, 1, B - 2, '花'); put(g.cells, 2, B, '生');
 r1 = WB.resolve(g); const r2 = WB.resolve(g);
 ok(r1 && r1.chain === 1 && r2 && r2.chain === 2 && r2.words.some(o => o.w === '花生'), '連鎖：人口消掉，花掉下來跟生成詞（第 2 連鎖）');
 ok(g.chainMax === 2 && g.score === 10 + 20, '連鎖分數 ' + g.score);

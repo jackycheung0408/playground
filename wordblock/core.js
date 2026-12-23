@@ -1,6 +1,6 @@
 // 拼字方塊：規則核心（瀏覽器與 node 共用）
 // 盤面 W×H，cells[y*W+x] = null 或 {c:字, gold:是否成語字}。落下的是兩字一組 cur={a,b,x,y,rot}：a 在 (x,y)，b 在 a 的 右/下/左/上（rot 0..3）。
-// 落地後每格各自受重力掉落；橫向（左→右）或直向（上→下）相鄰連成二字詞／四字成語就消除，掉落後再成詞＝連鎖。
+// 落地後每格各自受重力掉落；任何方向（橫、直、斜，正讀反讀）相鄰連成二字詞／四字成語就消除，掉落後再成詞＝連鎖。
 (function (G) {
   'use strict';
   var D = G.WB_DICT || (typeof require == 'function' ? require('./words.js') : null);
@@ -42,9 +42,7 @@
     var cand = [], h = heights(g);
     for (var x = 0; x < W; x++) {
       var ly = H - 1 - h[x]; if (ly < 0) continue;
-      var t = at(g, x, ly + 1); if (t && SECOND[t.c]) cand.push.apply(cand, SECOND[t.c]);   // p 疊在 t 上面：p+t
-      t = at(g, x - 1, ly); if (t && FIRST[t.c]) cand.push.apply(cand, FIRST[t.c]);         // t 在左：t+p
-      t = at(g, x + 1, ly); if (t && SECOND[t.c]) cand.push.apply(cand, SECOND[t.c]);       // t 在右：p+t
+      DIRS.forEach(function (d) { var t = at(g, x + d[0], ly + d[1]); if (t) cand.push.apply(cand, (FIRST[t.c] || []).concat(SECOND[t.c] || [])) });
     }
     return cand.filter(function (c) { return DEG[c] >= 2 });
   }
@@ -106,23 +104,26 @@
   }
   function hardDrop(g) { if (!g.cur) return null; while (step(g)); return lock(g) }
 
-  // 找詞：橫列左→右、直行上→下；二字詞完全落在同方向成語內的不另計
+  // 找詞：8 個方向都算（橫、直、斜，正讀反讀）。同一組格子只算一次（事故／故事）；二字詞完全落在成語格子內的不另計
+  var HEAD4 = new Set(W4.map(function (w) { return w.slice(0, 2) }));
+  var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
   function findWords(cells) {
-    var out = [];
-    function scan(dir) {
-      var n1 = dir ? H : W, n2 = dir ? W : H;
-      for (var j = 0; j < n2; j++) for (var i = 0; i < n1; i++) {
-        var idx = function (k) { return dir ? (i + k) * W + j : j * W + i + k };
+    var i4 = [], i2 = [], seen = {};
+    function add(list, w, ids, dir) { var k = ids.slice().sort(function (a, b) { return a - b }).join(); if (!seen[k]) { seen[k] = 1; list.push({ w: w, cells: ids, dir: dir }) } }
+    DIRS.forEach(function (d, dir) {
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+        if (!cells[y * W + x]) continue;
         var s = '', ids = [];
-        for (var k = 0; k < 4 && i + k < n1; k++) { var c = cells[idx(k)]; if (!c) break; s += c.c; ids.push(idx(k)) }
-        if (s.length >= 4 && S4.has(s.slice(0, 4))) out.push({ w: s.slice(0, 4), cells: ids.slice(0, 4), dir: dir, at: i, line: j });
-        if (s.length >= 2 && S2.has(s.slice(0, 2))) out.push({ w: s.slice(0, 2), cells: ids.slice(0, 2), dir: dir, at: i, line: j });
+        for (var k = 0; k < 4; k++) {
+          if (k === 2 && !HEAD4.has(s)) break;
+          var cx = x + d[0] * k, cy = y + d[1] * k; if (cx < 0 || cx >= W || cy < 0 || cy >= H) break;
+          var c = cells[cy * W + cx]; if (!c) break; s += c.c; ids.push(cy * W + cx);
+        }
+        if (s.length === 4 && S4.has(s)) add(i4, s, ids, dir);
+        if (s.length >= 2 && S2.has(s.slice(0, 2))) add(i2, s.slice(0, 2), ids.slice(0, 2), dir);
       }
-    }
-    scan(0); scan(1);
-    return out.filter(function (o) {
-      return o.w.length === 4 || !out.some(function (p) { return p.w.length === 4 && p.dir === o.dir && p.line === o.line && o.at >= p.at && o.at + 1 <= p.at + 3 });
     });
+    return i4.concat(i2.filter(function (o) { return !i4.some(function (p) { return o.cells.every(function (i) { return p.cells.indexOf(i) >= 0 }) }) }));
   }
   function wordScore(words, level, chain) {
     var base = 0; words.forEach(function (o) { base += o.w.length === 4 ? 100 : 10 });

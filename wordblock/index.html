@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="拼字方塊">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="字卡兩個一組往下掉，移動、旋轉擺好，讓相鄰的字橫著或直著連成常見詞語就消除，掉下來再成詞就連鎖。金色字卡是成語，四字拼齊分數最高。越來越快；每日固定字序比分數。">
+<meta name="description" content="字卡兩個一組往下掉，移動、旋轉擺好，讓相鄰的字連成常見詞語就消除，橫、直、斜、反著讀都算，掉下來再成詞就連鎖。金色字卡是成語，四字拼齊分數最高。越來越快；每日固定字序比分數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#1b3d48;--ln:#2a2320;--paper:#f4ecd8;--ink:#23180e;--red:#d2412f;--gold:#ffd36a}
@@ -82,7 +82,7 @@ body.playing a.home{display:none}
   <div class="box">
     <div class="rule"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px">
       <li>字卡<b>兩個一組</b>往下掉，可左右移、旋轉</li>
-      <li>相鄰的字<b>由左到右</b>或<b>由上到下</b>連成詞就消除</li>
+      <li>相鄰的字連成詞就消除，<b>橫、直、斜、反著讀都算</b></li>
       <li>消完上面的字掉下來又成詞＝<b>連鎖</b>，分數倍增</li>
       <li><b>金色字卡</b>是成語，分兩組來，湊齊 100 分起跳</li>
     </ul></div>
@@ -123,7 +123,7 @@ body.playing a.home{display:none}
 <script src="../pg-board.js" defer></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
-<style>/* 手機點擊區至少 44px、小字至少 12px */html body a.home:not([hidden]){min-height:44px;display:flex;align-items:center;justify-content:center;}html body #stat{font-size:12px!important;}html body #kHold>small{font-size:12px!important;}html body #kR2>small{font-size:12px!important;}html body #kD>small{font-size:12px!important;}</style>
+<style>/* 手機點擊區至少 44px、小字至少 12px */html body:not(.playing) a.home:not([hidden]){min-height:44px;display:flex;align-items:center;justify-content:center;}html body #stat{font-size:12px!important;}html body #kHold>small{font-size:12px!important;}html body #kR2>small{font-size:12px!important;}html body #kD>small{font-size:12px!important;}</style>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>
