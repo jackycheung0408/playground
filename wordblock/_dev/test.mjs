@@ -7,12 +7,15 @@ let fail = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fail++; console.log('✗', m) } };
 
 // 1. 詞庫
-const raw2 = ['words2.txt','words2x.txt'].flatMap(f => fs.readFileSync(path.join(DIR, '_dev/' + f), 'utf8').split(/\s+/).filter(Boolean));
+const raw2 = ['words2.txt','words2c.txt','words2x.txt'].flatMap(f => fs.readFileSync(path.join(DIR, '_dev/' + f), 'utf8').split(/\s+/).filter(Boolean));
 ok(WB.W2.length > 2500 && WB.W4.length > 600, '詞庫數量 ' + WB.W2.length + '/' + WB.W4.length);
 ok(WB.W2.every(w => /^[一-鿿]{2}$/.test(w)) && WB.W4.every(w => /^[一-鿿]{4}$/.test(w)), '詞都是 2／4 個漢字');
 ok(new Set(WB.W2).size === WB.W2.length && new Set(WB.W4).size === WB.W4.length, '沒有重複');
-ok(WB.W4.every(w => !WB.isWord(w[0], w[1]) && !WB.isWord(w[2], w[3])), '成語半組不是二字詞');
-ok(WB.W2.every(w => raw2.includes(w)), 'words.js 跟 words2.txt 一致（改詞庫要跑 build.mjs）');
+ok(WB.DEAL4.length > 400 && WB.DEAL4.every(w => !WB.isWord(w[0], w[1]) && !WB.isWord(w[2], w[3])), '會發的成語，半組不是二字詞');
+ok(WB.W3.length > 600 && WB.W3.every(w => /^[一-鿿]{3}$/.test(w)), '三字詞 ' + WB.W3.length);
+for (const w of '今天 可以 因為 加油 自由 當然 變化 捷運 颱風'.split(' ')) ok(WB.S2.has(w), '常用詞要收：' + w);
+for (const f of ['words2.txt', 'words2c.txt', 'words2x.txt', 'words3.txt', 'idioms.txt']) { const miss = fs.readFileSync(path.join(DIR, '_dev/' + f), 'utf8').split(/\s+/).filter(w => /^[一-鿿]{2,4}$/.test(w) && w.length === (f[5] === '2' ? 2 : f[5] === '3' ? 3 : 4) && !WB.S2.has(w) && !WB.SL.has(w)); ok(!miss.length, f + ' 正本的詞都要能消：' + miss.slice(0, 5)) }
+const raw2s = new Set(raw2); ok(WB.W2.every(w => raw2s.has(w)), 'words.js 跟 words2.txt 一致（改詞庫要跑 build.mjs）');
 ok(WB.COMMON.length > 300, '常用字 ' + WB.COMMON.length);
 
 // 2. 找詞
@@ -25,12 +28,13 @@ c = blank(); put(c, 1, B, '花'); put(c, 0, B, '生'); f = WB.findWords(c); ok(f
 c = blank(); put(c, 3, B - 1, '花'); put(c, 3, B, '生'); f = WB.findWords(c); ok(f.length === 1 && f[0].dir === 1, '直向上→下');
 c = blank(); put(c, 3, B - 1, '生'); put(c, 3, B, '花'); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '花生', '下→上也算');
 for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c = blank(); put(c, 3, 5, '花'); put(c, 3 + dx, 5 + dy, '生'); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '花生', '斜向 ' + dx + ',' + dy) }
+for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) { c = blank(); '圖書館'.split('').forEach((ch, i) => put(c, 3 + dx * i, 5 + dy * i, ch)); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '圖書館' && f[0].cells.length === 3, '三字詞，裡面的二字詞不重算 ' + dx + ',' + dy) }
 c = blank(); put(c, 0, B, '故'); put(c, 1, B, '事'); ok(WB.S2.has('故事') && WB.S2.has('事故') && WB.findWords(c).length === 1, '正反都是詞只算一次');
 c = blank(); put(c, 0, 3, '花'); put(c, 2, 3, '生'); put(c, 6, 4, '花'); put(c, 0, 5, '生'); ok(WB.findWords(c).length === 0, '沒相鄰、跨左右邊不算');
 for (const [dx, dy] of [[-1, 0], [0, -1], [1, 1], [-1, -1]]) { c = blank(); '一石二鳥'.split('').forEach((ch, i) => put(c, 3 + dx * i, 5 + dy * i, ch, 1)); f = WB.findWords(c); ok(f.length === 1 && f[0].w === '一石二鳥', '成語方向 ' + dx + ',' + dy) }
 c = blank(); '一石二鳥'.split('').forEach((ch, i) => put(c, i, B, ch, 1)); f = WB.findWords(c);
 ok(f.some(o => o.w === '一石二鳥') && f.every(o => o.w.length === 4 || !['石二'].includes(o.w)), '成語 & 內部二字詞不重算');
-ok(WB.wordScore([{ w: '花生' }], 1, 1) === 10 && WB.wordScore([{ w: '一石二鳥' }], 2, 1) === 200 && WB.wordScore([{ w: '花生' }, { w: '人生' }], 1, 2) === 60, '計分：基本×等級×連鎖×多詞加成');
+ok(WB.wordScore([{ w: '花生' }], 1, 1) === 10 && WB.wordScore([{ w: '圖書館' }], 1, 1) === 40 && WB.wordScore([{ w: '一石二鳥' }], 2, 1) === 200 && WB.wordScore([{ w: '花生' }, { w: '人生' }], 1, 2) === 60, '計分：基本×等級×連鎖×多詞加成');
 
 // 3. 連鎖：消掉「人口」後上面的「花」掉到「生」左邊… 造一個兩段連鎖
 let g = WB.newGame({ seed: 1 }); g.cells = blank(); g.cur = null;
@@ -84,6 +88,7 @@ ok(ends >= 25, '會結束 ' + ends + '/30');
 ok(WB.dropMs(1) > WB.dropMs(5) && WB.dropMs(5) > WB.dropMs(10) && WB.dropMs(20) >= 110, '越來越快');
 
 // 8. 頁面接線
+{ const h = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8'); for (const f of ['words', 'core', 'app']) { const m = h.match(new RegExp(f + '\\.js\\?v=\\d+')); ok(m && sw.includes('"' + m[0] + '"'), f + '.js 版號要和 sw.js 一致') } }
 const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8'), app = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8');
 ok(html.includes('../pg-board.js') && app.includes("PGBoard.submit('wordblock'") && app.includes("PGBoard.submitDaily('wordblock'"), '接 pg-board');
 const pg = fs.readFileSync(path.join(DIR, '../pg-board.js'), 'utf8'); ok(/wordblock:\s*\{/.test(pg), 'pg-board GAMES 有 wordblock');

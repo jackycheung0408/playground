@@ -1,11 +1,13 @@
 // 拼字方塊：規則核心（瀏覽器與 node 共用）
 // 盤面 W×H，cells[y*W+x] = null 或 {c:字, gold:是否成語字}。落下的是兩字一組 cur={a,b,x,y,rot}：a 在 (x,y)，b 在 a 的 右/下/左/上（rot 0..3）。
-// 落地後每格各自受重力掉落；任何方向（橫、直、斜，正讀反讀）相鄰連成二字詞／四字成語就消除，掉落後再成詞＝連鎖。
+// 落地後每格各自受重力掉落；任何方向（橫、直、斜，正讀反讀）相鄰連成二、三字詞／四字成語就消除，掉落後再成詞＝連鎖。
 (function (G) {
   'use strict';
   var D = G.WB_DICT || (typeof require == 'function' ? require('./words.js') : null);
-  var W2 = D.W2.split(' '), W4 = D.W4.split(' ');
-  var S2 = new Set(W2), S4 = new Set(W4);
+  var W2 = D.W2.split(' '), W3 = D.W3.split(' '), W4 = D.W4.split(' ');
+  var S2 = new Set(W2), SL = new Set(W3.concat(W4));
+  // 會發的成語：前後半組正反讀都不是二字詞，不然一落地就自己消掉（消除判定仍認全部成語）
+  var DEAL4 = W4.filter(function (w) { return !isWord(w[0], w[1]) && !isWord(w[2], w[3]) });
   var FIRST = {}, SECOND = {}, DEG = {};
   W2.forEach(function (w) {
     (FIRST[w[0]] = FIRST[w[0]] || []).push(w[1]);
@@ -50,7 +52,7 @@
     if (g.idiomQ.length) return g.idiomQ.shift();
     var r = g.r;
     if (g.pieces >= 3 && r() < 0.1) {
-      var w = pick(r, W4);
+      var w = pick(r, DEAL4);
       g.idiomQ.push({ a: { c: w[2], gold: 1 }, b: { c: w[3], gold: 1 }, idiom: w, half: 2 });
       return { a: { c: w[0], gold: 1 }, b: { c: w[1], gold: 1 }, idiom: w, half: 1 };
     }
@@ -104,29 +106,29 @@
   }
   function hardDrop(g) { if (!g.cur) return null; while (step(g)); return lock(g) }
 
-  // 找詞：8 個方向都算（橫、直、斜，正讀反讀）。同一組格子只算一次（事故／故事）；二字詞完全落在成語格子內的不另計
-  var HEAD4 = new Set(W4.map(function (w) { return w.slice(0, 2) }));
+  // 找詞：8 個方向都算（橫、直、斜，正讀反讀）。同一組格子只算一次（事故／故事）；短詞完全落在長詞格子內的不另計
+  var HEAD = new Set(W3.concat(W4).map(function (w) { return w.slice(0, 2) }));
   var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
   function findWords(cells) {
-    var i4 = [], i2 = [], seen = {};
-    function add(list, w, ids, dir) { var k = ids.slice().sort(function (a, b) { return a - b }).join(); if (!seen[k]) { seen[k] = 1; list.push({ w: w, cells: ids, dir: dir }) } }
+    var all = [], seen = {};
+    function add(w, ids, dir) { var k = ids.slice().sort(function (a, b) { return a - b }).join(); if (!seen[k]) { seen[k] = 1; all.push({ w: w, cells: ids, dir: dir }) } }
     DIRS.forEach(function (d, dir) {
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-        if (!cells[y * W + x]) continue;
         var s = '', ids = [];
         for (var k = 0; k < 4; k++) {
-          if (k === 2 && !HEAD4.has(s)) break;
           var cx = x + d[0] * k, cy = y + d[1] * k; if (cx < 0 || cx >= W || cy < 0 || cy >= H) break;
           var c = cells[cy * W + cx]; if (!c) break; s += c.c; ids.push(cy * W + cx);
+          if (k === 1) { if (S2.has(s)) add(s, ids.slice(), dir); if (!HEAD.has(s)) break }
+          else if (k > 1 && SL.has(s)) add(s, ids.slice(), dir);
         }
-        if (s.length === 4 && S4.has(s)) add(i4, s, ids, dir);
-        if (s.length >= 2 && S2.has(s.slice(0, 2))) add(i2, s.slice(0, 2), ids.slice(0, 2), dir);
       }
     });
-    return i4.concat(i2.filter(function (o) { return !i4.some(function (p) { return o.cells.every(function (i) { return p.cells.indexOf(i) >= 0 }) }) }));
+    all.sort(function (a, b) { return b.w.length - a.w.length });
+    return all.filter(function (o, n) { return !all.slice(0, n).some(function (p) { return p.w.length > o.w.length && o.cells.every(function (i) { return p.cells.indexOf(i) >= 0 }) }) });
   }
+  var BASE = { 2: 10, 3: 40, 4: 100 };
   function wordScore(words, level, chain) {
-    var base = 0; words.forEach(function (o) { base += o.w.length === 4 ? 100 : 10 });
+    var base = 0; words.forEach(function (o) { base += BASE[o.w.length] });
     return Math.round(base * level * chain * (1 + 0.5 * (words.length - 1)));
   }
   // 一輪消除：沒詞回傳 null；有詞就消、掉落、加分、算升級
@@ -174,7 +176,7 @@
   function validScore(s) { return Number.isInteger(s) && s >= 0 && s <= 9999999 }
   function twDate(d) { d = d || new Date(); var t = new Date(d.getTime() + 8 * 3600e3); return t.toISOString().slice(0, 10) }
 
-  G.WB = { W: W, H: H, W2: W2, W4: W4, S2: S2, S4: S4, COMMON: COMMON, rng: rng, hashStr: hashStr, isWord: isWord, newGame: newGame, daily: daily,
+  G.WB = { W: W, H: H, W2: W2, W4: W4, W3: W3, S2: S2, SL: SL, DEAL4: DEAL4, COMMON: COMMON, rng: rng, hashStr: hashStr, isWord: isWord, newGame: newGame, daily: daily,
     pos: pos, fits: fits, move: move, rotate: rotate, step: step, ghost: ghost, holdSwap: holdSwap, lock: lock, hardDrop: hardDrop,
     settle: settle, findWords: findWords, wordScore: wordScore, resolve: resolve, spawn: spawn, deal: deal, commit: commit, slots: slots,
     bestMove: bestMove, heights: heights, levelOf: levelOf, dropMs: dropMs, validScore: validScore, twDate: twDate };
