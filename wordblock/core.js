@@ -5,7 +5,9 @@
   'use strict';
   var D = G.WB_DICT || (typeof require == 'function' ? require('./words.js') : null);
   var W2 = D.W2.split(' '), W3 = D.W3.split(' '), W4 = D.W4.split(' ');
-  var S2 = new Set(W2), SL = new Set(W3.concat(W4));
+  // X3／X4：擴充詞，排出來會消，但不拿來發字
+  var LONG = W3.concat(W4, D.X3 ? D.X3.split(' ') : [], D.X4 ? D.X4.split(' ') : []);
+  var S2 = new Set(W2), SL = new Set(LONG);
   // 會發的成語：前後半組正反讀都不是二字詞，不然一落地就自己消掉（消除判定仍認全部成語）
   var DEAL4 = W4.filter(function (w) { return !isWord(w[0], w[1]) && !isWord(w[2], w[3]) });
   var FIRST = {}, SECOND = {}, DEG = {};
@@ -107,7 +109,7 @@
   function hardDrop(g) { if (!g.cur) return null; while (step(g)); return lock(g) }
 
   // 找詞：8 個方向都算（橫、直、斜，正讀反讀）。同一組格子只算一次（事故／故事）；短詞完全落在長詞格子內的不另計
-  var HEAD = new Set(W3.concat(W4).map(function (w) { return w.slice(0, 2) }));
+  var HEAD = new Set(LONG.map(function (w) { return w.slice(0, 2) }));
   var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
   function findWords(cells) {
     var all = [], seen = {};

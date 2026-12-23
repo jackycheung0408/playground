@@ -2,7 +2,7 @@
 網址 https://playgroundtw.com/wordblock/
 
 ## 檔案
-- 詞庫正本（空白分隔）：`_dev/words2.txt`＋`words2c.txt`（二字，手寫；2c＝2026-12-23 補的常用詞）、`words3.txt`（三字，手寫）、`idioms.txt`（四字）、`words2x.txt`（jieba 擴充，見下）。**原則：是詞就收**（使用者 2026-12-23）。
+- 詞庫正本（空白分隔）：`_dev/words2.txt`＋`words2c.txt`（二字，手寫；2c＝2026-12-23 補的常用詞）、`words3.txt`（三字，手寫）、`idioms.txt`（四字）、`words2x.txt`（jieba 擴充，見下）、`words3x.txt`／`words4x.txt`（jieba 擴充三、四字，2026-12-23；由 `tools/jieba-pick.py` 從 `dict.txt.big` 篩出，手挑補詞在 `tools/jieba-extra.txt`；只會消、不發字）。**原則：是詞就收**（使用者 2026-12-23）。
 - `_dev/tools/build.mjs`：詞庫 → `words.js`（只去重，不再剔除）。改詞庫後跑它。`words.js` 別手改。成語會不會「發」由 `core.js` 的 `DEAL4` 決定（半組是二字詞的不發，但排出來照樣消）。
 - 改 `words.js`／`core.js`／`app.js` 要把 `index.html` 和 `sw.js` 的 `?v=` 一起加 1、`C` 加 1（線上 .js 會被手機快取 4 小時）。
 - `core.js`：規則（盤面、兩字一組移動／旋轉／保留、重力、找詞、計分、連鎖、升級速度、發字、最佳落點 `bestMove`、每日 `daily(台灣日期)`）。瀏覽器與 node 共用。

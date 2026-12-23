@@ -12,6 +12,8 @@ ok(WB.W2.length > 2500 && WB.W4.length > 600, '詞庫數量 ' + WB.W2.length + '
 ok(WB.W2.every(w => /^[一-鿿]{2}$/.test(w)) && WB.W4.every(w => /^[一-鿿]{4}$/.test(w)), '詞都是 2／4 個漢字');
 ok(new Set(WB.W2).size === WB.W2.length && new Set(WB.W4).size === WB.W4.length, '沒有重複');
 ok(WB.DEAL4.length > 400 && WB.DEAL4.every(w => !WB.isWord(w[0], w[1]) && !WB.isWord(w[2], w[3])), '會發的成語，半組不是二字詞');
+ok(WB.SL.size > 35000 && ['停車場', '洗衣機', '東張西望', '白雪公主'].every(w => WB.SL.has(w)), '擴充詞庫 ' + WB.SL.size);
+ok(![...WB.SL].some(w => /[黨奸姦妓淫]|法輪|令狐/.test(w)), '擴充詞沒有不宜字眼');
 ok(WB.W3.length > 600 && WB.W3.every(w => /^[一-鿿]{3}$/.test(w)), '三字詞 ' + WB.W3.length);
 for (const w of '今天 可以 因為 加油 自由 當然 變化 捷運 颱風'.split(' ')) ok(WB.S2.has(w), '常用詞要收：' + w);
 for (const f of ['words2.txt', 'words2c.txt', 'words2x.txt', 'words3.txt', 'idioms.txt']) { const miss = fs.readFileSync(path.join(DIR, '_dev/' + f), 'utf8').split(/\s+/).filter(w => /^[一-鿿]{2,4}$/.test(w) && w.length === (f[5] === '2' ? 2 : f[5] === '3' ? 3 : 4) && !WB.S2.has(w) && !WB.SL.has(w)); ok(!miss.length, f + ' 正本的詞都要能消：' + miss.slice(0, 5)) }
