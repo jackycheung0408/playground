@@ -929,9 +929,10 @@ button.pill.like{cursor:pointer;background:transparent;font-family:var(--mono)}b
   <div class="dlgbox" style="max-width:440px;display:grid;gap:12px">
     <div class="pkhead"><b id="nmH" style="font-size:18px">登入和弦室</b><button type="button" class="ghost" id="nmCancel" aria-label="關閉">✕</button></div>
     <form id="lgForm" style="display:grid;gap:10px">
-      <div class="hint">看譜、歌單不用登入，要改譜才需要。輸入 Email，我們會寄一封登入信，點信裡的連結就好，不用密碼。登入後這個瀏覽器會一直保持登入。</div>
+      <div class="hint">看譜、歌單不用登入，要改譜才需要。輸入 Email，我們會寄 6 位數驗證碼，填進來就登入，不用密碼。登入後這個瀏覽器會一直保持登入。</div>
       <input type="email" id="lgEmail" placeholder="you@example.com" required autocomplete="email">
-      <button class="primary" type="submit" id="lgGo">寄登入信</button>
+      <input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="信裡的驗證碼" hidden>
+      <button class="primary" type="submit" id="lgGo">寄驗證碼</button>
       <div class="small" id="lgMsg"></div>
     </form>
     <div id="pfBox" hidden style="display:grid;gap:10px">
@@ -1322,9 +1323,18 @@ async function openAcct(why){if(!sb){toast('還沒連上資料庫');return;}$('n
     if(mine?.length)$('pfMsg').textContent=`你申請認領「${mine[0].old_name}」，等管理員核准中。`;setTimeout(()=>$('pfName').focus(),30);return;}
   $('nmH').textContent='我的帳號';show('acBox');$('acName').textContent=PROFILE.name+(lbOk?`・${scoreOf(PROFILE.name)} 分`:'');$('acMail').textContent=SESSION.user.email||'';
   $('acClaims').innerHTML='';if(PROFILE.is_admin)drawClaims();}
-$('lgForm').onsubmit=async e=>{e.preventDefault();const em=$('lgEmail').value.trim();if(!em)return;$('lgGo').disabled=true;$('lgMsg').textContent='寄信中…';
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$('lgGo').disabled=false;
-  $('lgMsg').textContent=error?(/rate|limit|seconds/i.test(error.message)?'寄太多封了，請等一下再試':'寄信失敗：'+error.message):`已寄到 ${em}，去收信點連結就會登入。請用「這個瀏覽器」開信裡的連結（在 Gmail App 或 LINE 內開會登入到別處）。沒收到的話看一下垃圾信件夾。`;};
+let LGMAIL='';
+$('lgEmail').oninput=()=>{LGMAIL='';$('lgCode').hidden=true;$('lgCode').value='';$('lgGo').textContent='寄驗證碼';};
+$('lgForm').onsubmit=async e=>{e.preventDefault();const em=$('lgEmail').value.trim(),code=$('lgCode').value.replace(/\D/g,'');if(!em)return;$('lgGo').disabled=true;
+  if(LGMAIL===em&&code){$('lgMsg').textContent='登入中…';
+    const {error}=await sb.auth.verifyOtp({email:em,token:code,type:'email'});$('lgGo').disabled=false;
+    if(error){$('lgMsg').textContent='驗證碼不對或過期了。要重寄請改一下信箱欄位。';return;}
+    $('lgEmail').value='';$('lgEmail').oninput();$('lgMsg').textContent='';$('nameDlg').hidden=true;toast('已登入');return;}
+  $('lgMsg').textContent='寄信中…';
+  const {error}=await sb.auth.signInWithOtp({email:em});$('lgGo').disabled=false;
+  if(error){$('lgMsg').textContent=/rate|limit|seconds/i.test(error.message)?'寄太多封了，請等一下再試':'寄信失敗：'+error.message;return;}
+  LGMAIL=em;$('lgCode').hidden=false;$('lgGo').textContent='登入';$('lgCode').focus();
+  $('lgMsg').textContent=`驗證碼已寄到 ${em}（寄件人 Playground，主旨「小豬鎮驗證碼」）。沒收到的話看一下垃圾信件夾。`;};
 $('pfForm').onsubmit=async e=>{e.preventDefault();const n=$('pfName').value.trim();if(!n)return;const {data,error}=await sb.rpc('set_my_name',{p_name:n});
   if(error||data!=='ok'){$('pfMsg').textContent=error?error.message:data;return;}await loadProfile();$('nameDlg').hidden=true;toast(`嗨 ${me}！之後你改的譜都會署這個名字`);};
 $('pfClaim').onclick=async()=>{const o=$('pfOld').value;if(!o)return;const {data,error}=await sb.rpc('claim_name',{p_old:o});
