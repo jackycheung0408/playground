@@ -52,7 +52,9 @@ for (let g = 0; g < 400; g++) {
 const hard = aiHardDead / Math.max(1, aiHardN);
 console.log('平均回合', (totalLen / 400).toFixed(1), '後期 AI 逼到≤2 解比例', hard.toFixed(2));
 console.log('三個都是錯別字的題', (optFull / optN).toFixed(3)); ok(optFull / optN > 0.95, '選項幾乎都是同字開頭');
-import fs from 'fs'; { const h = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), wb = fs.readFileSync(new URL('../../wordblock/index.html', import.meta.url), 'utf8'), sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); const v = wb.match(/words\.js\?v=\d+/)[0]; ok(h.includes('../wordblock/' + v) && sw.includes('../wordblock/' + v), '大詞庫版本跟拼字方塊一致'); for (const f of ['words', 'core', 'app']) ok(sw.includes('"' + h.match(new RegExp('"(' + f + '\\.js\\?v=\\d+)'))[1] + '"'), f + ' 版本 index／sw 一致') }
+import fs from 'fs'; { const h = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), wb = fs.readFileSync(new URL('../../wordblock/index.html', import.meta.url), 'utf8'), sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); const v = wb.match(/words\.js\?v=\d+/)[0]; ok(h.includes('../wordblock/' + v) && sw.includes('../wordblock/' + v), '大詞庫版本跟拼字方塊一致'); for (const f of ['words', 'core', 'app', 'defs']) ok(sw.includes('"' + h.match(new RegExp('"(' + f + '\\.js\\?v=\\d+)'))[1] + '"'), f + ' 版本 index／sw 一致') }
+{ const D = require('../defs.js'), k = Object.keys(D), lic = fs.readFileSync(new URL('../moe-license.txt', import.meta.url), 'utf8'), src = fs.readFileSync(new URL('../defs.js', import.meta.url), 'utf8'), h = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'); const ver = src.match(/版本編號：(\w+)/)[1];
+  ok(k.length > 3200 && k.every(w => WC.info[w] && D[w].length && D[w].every(t => t && !/_x000D_/.test(t))), '詞義 ' + k.length); ok(lic.includes(ver) && lic.includes('不得為任何修改') && h.includes(ver), '教育部出處與使用說明、版本一致') }
 ok(hard > 0.5, 'AI 後期會故意接難接的字');
 ok(WC.validScore(0) && WC.validScore(999) && !WC.validScore(1000) && !WC.validScore(1.5), '分數範圍');
 console.log(fail ? '失敗 ' + fail : '全部通過'); process.exit(fail ? 1 : 0);

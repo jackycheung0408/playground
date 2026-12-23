@@ -47,6 +47,14 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
 .w.me{align-self:flex-end;background:#ffd98a}
 .w .k{color:var(--red)}
 .w small{display:block;font-size:12px;letter-spacing:0;font-weight:700;color:#6e4e36}
+.w .mean{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;font-size:13px;letter-spacing:0;font-weight:500;color:#5a3c26;text-decoration:underline dotted;text-underline-offset:3px}
+.w[role=button]{cursor:pointer}
+#def{position:fixed;inset:0;z-index:8;background:#1a0c06;display:grid;place-items:center;padding:14px}
+#def .in{width:min(360px,100%);max-height:88dvh;display:flex;flex-direction:column;gap:10px;background:var(--paper);color:var(--ink);border:3px solid var(--ln);padding:14px}
+#dw{font-size:28px;font-weight:900;letter-spacing:3px;color:var(--red)}
+#dx{overflow:auto;font-size:16px;line-height:1.6;white-space:pre-line}#dx p{margin:0 0 8px}
+#def .src{font-size:12px;color:#6e4e36}#def .src a{color:inherit}
+#miss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#miss p{width:100%}#miss button{min-height:44px;padding:6px 10px;background:var(--paper);color:var(--ink);border:3px solid var(--ln);font-weight:800}
 .w.idi{background:#ffe9a8;border-color:#c98a00}
 @keyframes pin{from{transform:scale(.6);opacity:0}}
 .sys{align-self:center;font-size:14px;color:#e8d2bc;background:#2e180f;border:3px solid var(--ln);padding:1px 8px}
@@ -84,7 +92,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
   <h1>詞語接龍</h1>
   <p>尾字接首字，越接越難</p>
   <div class="box">
-    <details class="rule"><summary>用上一個詞的<b>最後一個字</b>開頭 ▾</summary><p>四個選項只有一個是對的，其他都是<b>錯別字</b>，點錯扣 3 秒。也可以自己打二到四個字的詞，用過的不能再用。</p><p><b>限時連解</b>：3 分鐘接越多越好。自己打出三、四字詞 +2 秒、連 5 題不跳過 +3 秒；跳過扣 15 秒。</p><p><b>對戰</b>：跟 AI 輪流接，每回合 15 秒、越接越短；AI 會故意把你逼到難接的字。</p></details>
+    <details class="rule"><summary>用上一個詞的<b>最後一個字</b>開頭 ▾</summary><p>四個選項只有一個是對的，其他都是<b>錯別字</b>，點錯扣 3 秒。也可以自己打二到四個字的詞，用過的不能再用。點詞卡看意思，看的時候計時會暫停。</p><p><b>限時連解</b>：3 分鐘接越多越好。自己打出三、四字詞 +2 秒、連 5 題不跳過 +3 秒；跳過扣 15 秒。</p><p><b>對戰</b>：跟 AI 輪流接，每回合 15 秒、越接越短；AI 會故意把你逼到難接的字。</p></details>
     <button class="btn main" id="bSprint">限時連解 3 分鐘</button>
     <p id="sinfo" class="info"></p>
     <button class="btn" id="bDaily">今日挑戰</button>
@@ -92,7 +100,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
     <label class="tog">同音字也算（例：是→事）<input type="checkbox" id="homo"></label>
     <button class="btn" id="bFree">自由對戰</button>
     <button class="btn" id="rank">🏆 排行榜</button>
-    <p style="font-size:14px;color:#d8bca4">打字認得約 5 萬 7 千個詞</p>
+    <p style="font-size:14px;color:#d8bca4">打字認得約 5 萬 7 千個詞・詞義：<a href="moe-license.txt" target="_blank" style="color:inherit">教育部《國語辭典簡編本》</a></p>
   </div>
 </div>
 <div id="game" hidden>
@@ -105,14 +113,16 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
   <div class="row"><button class="btn sm" id="skip" hidden>跳過（-15 秒）</button><button class="btn sm" id="give">認輸</button></div>
 </div>
 <div id="msg" hidden></div>
+<div id="def" hidden><div class="in"><div id="dw"></div><div id="dx"></div><div class="src">釋義：中華民國教育部《國語辭典簡編本》（版本編號：2014_20260929）<a href="http://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">dict.concised.moe.edu.tw</a>・<a href="moe-license.txt" target="_blank">CC BY-ND 3.0 臺灣・使用說明</a></div><button class="btn main" id="dok">繼續（計時暫停中）</button></div></div>
 <script src="words.js?v=4"></script>
 <script src="../wordblock/words.js?v=3"></script>
+<script src="defs.js?v=1"></script>
 <script src="core.js?v=4"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="../pg-board.js" defer></script>
 <script src="pic.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>

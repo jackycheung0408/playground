@@ -18,7 +18,7 @@
     var homo = !daily && $('#homo').checked, seed;
     if (daily) { var D = WC.daily(today()); seed = D.seed } else seed = (Math.random() * 4294967296) >>> 0;
     var rnd = WC.rng(seed);
-    S = { daily: daily, homo: homo, rnd: rnd, used: {}, n: 0, aiTurn: 0, prev: null, over: false, log: [] };
+    S = { daily: daily, homo: homo, rnd: rnd, used: {}, n: 0, aiTurn: 0, prev: null, over: false, log: [], miss: [] };
     $('#combo').textContent = '';
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true; $('#chain').innerHTML = '';
     $('#mode').textContent = daily ? '今日挑戰 ' + today().slice(5) : (homo ? '自由・同音可' : '自由・同字');
@@ -27,7 +27,7 @@
   }
   // 限時連解：每題一個起始詞，接上一個＝1 分，然後換下一題；總時間 3 分鐘
   function sprint() {
-    S = { sprint: true, homo: false, rnd: WC.rng((Math.random() * 4294967296) >>> 0), used: {}, n: 0, prev: null, over: false, log: [], streak: 0, bonus: 0 };
+    S = { sprint: true, homo: false, rnd: WC.rng((Math.random() * 4294967296) >>> 0), used: {}, n: 0, prev: null, over: false, log: [], miss: [], streak: 0, bonus: 0 };
     $('#combo').textContent = '';
     S.limit = WC.SPRINT_TIME; S.left = WC.SPRINT_TIME * 1000; S.t0 = performance.now();
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true; $('#chain').innerHTML = '';
@@ -54,7 +54,17 @@
     S.log.push({ w: o.w, who: who });
     var d = document.createElement('div'); d.className = 'w ' + who + (o.w.length == 4 ? ' idi' : '');
     d.innerHTML = '<span class="k">' + o.f + '</span>' + o.w.slice(1, -1) + '<span class="k">' + o.l + '</span>' + (note ? '<small>' + note + '</small>' : '');
+    var a = defs(o.w);
+    if (a) { var m = document.createElement('span'); m.className = 'mean'; m.textContent = a[0]; d.appendChild(m); d.setAttribute('role', 'button'); d.onclick = function () { look(o.w) } }
     $('#chain').appendChild(d); $('#chain').scrollTop = 1e9;
+  }
+  // 詞義：教育部《國語辭典簡編本》，照原文顯示（CC BY-ND，不可改寫）。卡片上只露一行，點開看全文，看的時候計時暫停
+  function defs(w) { return (window.WC_DEFS && Object.prototype.hasOwnProperty.call(WC_DEFS, w)) ? WC_DEFS[w] : null }
+  function look(w) {
+    var a = defs(w); if (!a) return;
+    $('#dw').textContent = w; var x = $('#dx'); x.innerHTML = '';
+    a.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; x.appendChild(p) });
+    $('#dok').textContent = S && !S.over ? '繼續（計時暫停中）' : '關閉'; $('#def').hidden = false; x.scrollTop = 0;
   }
   function sys(t) { var d = document.createElement('div'); d.className = 'sys'; d.textContent = t; $('#chain').appendChild(d); $('#chain').scrollTop = 1e9 }
   function myTurn() {
@@ -71,7 +81,8 @@
   }
   function tick() {
     if (S.over) return;
-    var rem = S.left - (performance.now() - S.t0);
+    var now = performance.now(); if (!$('#def').hidden && S.tk) S.t0 += now - Math.max(S.tk, S.t0); S.tk = now;
+    var rem = S.left - (now - S.t0);
     $('#tfill').style.width = Math.max(0, Math.min(100, rem / (S.limit * 1000) * 100)) + '%';
     var sec = Math.ceil(rem / 1000), hurry = rem < 3000 && rem > 0;
     $('#need').classList.toggle('hurry', hurry);
@@ -85,6 +96,7 @@
     if (!r.ok) {
       $('#tip').textContent = src ? '錯字！是「' + src + '」' : r.why; J.sfx('bad'); J.shake(btn || $('#inp'));
       if (S.sprint) { S.streak = 0; combo() }
+      if (src && S.miss.indexOf(src) < 0) S.miss.push(src);
       if (btn) { btn.classList.add('bad'); btn.disabled = true; S.left -= 3000; $('#tip').textContent += '（扣 3 秒）' }
       return;
     }
@@ -121,7 +133,7 @@
     var hint = c.length ? '其實可以接：' + c.slice(0, 4).map(function (o) { return o.w }).join('、') : '「' + S.prev.l + '」開頭的詞詞庫裡已經沒有了，AI 把你逼進死路！';
     var m = $('#msg'); m.hidden = false;
     m.innerHTML = '<h2>' + why + '</h2><div class="st">' + S.n + ' 個</div><p>連續接了 ' + S.n + ' 個詞</p>' + '<button class="btn main" id="again">再來一局</button><button class="btn" id="back">回主選單</button>' + '<p style="color:#d8bca4">' + hint + '</p><div id="board"></div>';
-    $('#again').onclick = function () { start(S.daily) }; $('#back').onclick = home;
+    missed(); $('#again').onclick = function () { start(S.daily) }; $('#back').onclick = home;
     if (S.daily) {
       var d = load('wc.daily', {}), t = today();
       if (d.date != t || S.n > d.best) save('wc.daily', { date: t, best: S.n });
@@ -132,9 +144,16 @@
     var c = WC.candidates(S.prev, S.used, false);
     var m = $('#msg'); m.hidden = false;
     m.innerHTML = '<h2>' + why + '</h2><div class="st">' + S.n + ' 個</div><p>限時 3 分鐘接了 ' + S.n + ' 個詞' + (S.bonus ? '・獎勵 +' + S.bonus + ' 秒' : '') + '</p>' + '<button class="btn main" id="again">再來一局</button><button class="btn" id="back">回主選單</button>' + (c.length ? '<p style="color:#d8bca4">「' + S.prev.w + '」其實可以接：' + c.slice(0, 3).map(function (o) { return o.w }).join('、') + '</p>' : '') + '<div id="board"></div>';
-    $('#again').onclick = function () { start('sprint') }; $('#back').onclick = home;
+    missed(); $('#again').onclick = function () { start('sprint') }; $('#back').onclick = home;
     if (S.n > load('wc.sprint', 0)) save('wc.sprint', S.n);
     if (window.PGBoard) try { PGBoard.submit('wordchain', S.n > 0 && WC.validScore(S.n) ? S.n : null, $('#board')) } catch (e) { }
+  }
+  // 結算：點錯的詞列出來，點了看意思
+  function missed() {
+    var a = S.miss.filter(defs).slice(-6); if (!a.length) return;
+    var d = document.createElement('div'); d.id = 'miss'; d.innerHTML = '<p>點錯的詞，點一下看意思</p>';
+    a.forEach(function (w) { var b = document.createElement('button'); b.textContent = w; b.onclick = function () { look(w) }; d.appendChild(b) });
+    $('#msg').insertBefore(d, $('#board'));
   }
   function home() { if (S) { S.over = true; cancelAnimationFrame(timer) } $('#game').hidden = true; $('#msg').hidden = true; $('#title').hidden = false; dinfo() }
   $('#bDaily').onclick = function () { start(true) };
@@ -149,8 +168,9 @@
   $('#typ').onsubmit = function (e) { e.preventDefault(); var v = $('#inp').value.trim(); if (v) play(v); $('#inp').value = '' };
   $('#homo').checked = !!load('wc.homo', false);
   $('#homo').onchange = function () { save('wc.homo', $('#homo').checked) };
+  $('#def').onclick = function (e) { if (e.target.id == 'def' || e.target.id == 'dok') $('#def').hidden = true };
   if (window.WB_DICT) WC.extend(WB_DICT);
   dinfo();
   // 切到背景的時間不算（回來時把計時起點往後挪）
-  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (S && !S.over) S.t0 += d });
+  let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return } if (!awayAt) return; const d = Date.now() - awayAt; awayAt = 0; if (S && !S.over) { S.t0 += d; S.tk = performance.now() } });
 })();

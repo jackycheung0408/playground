@@ -6,6 +6,7 @@
 - `_dev/tools/build.py`：讀上面兩個檔 → `words.js`（去重、只留 2／4 字、`BAN` 黑名單、pypinyin 算首尾無聲調拼音）。改詞庫後跑 `python3 wordchain/_dev/tools/build.py <jieba dict.txt.big>`（取得方式見 wordblock 的 jieba-pick.py）。`words.js` 別手改。
 - `core.js`：規則 `check`、`candidates`（同字／同音）、AI `aiPick`、選項 `options`、限時 `timeLimit`、每日 `daily(台灣日期)`。瀏覽器與 node 共用。
 - `app.js`：畫面、計時、排行榜。`sw.js` 改快取清單才把 `C` 加 1。圖示 `python3 wordchain/_dev/tools/make-icons.py`。
+- `defs.js`：詞義 3,316 個（常見詞庫的 88%），教育部《國語辭典簡編本》，`_dev/tools/defs.py` 產生。**CC BY-ND：釋義不能改寫或刪節**，出處＋`moe-license.txt`（使用說明全文）必須留著。詞卡露一行（CSS 截），點開看全文、計時暫停；結算列出點錯的詞。
 - 測試：`node wordchain/_dev/test.mjs`（詞庫格式、規則、每日可重現、200 局模擬：選項有解時含正解、AI 合法、後期會逼到難接字）。
 
 ## 玩法（使用者 2026-12-14 定）
