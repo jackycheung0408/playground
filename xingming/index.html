@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>姓名學</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1c1a17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="姓名學">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="輸入中文姓名，算出康熙筆劃、天人地外總五格和三才配置，附白話解讀。姓名只留在你的手機，僅供娛樂。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{color-scheme:dark;--bg:#1c1a17;--panel:#28251f;--ink:#f2ead8;--mut:#bfb399;--gold:#d9b56a;--red:#a8382a;--line:#0d0c0a;--edge:#4a4438}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom))}
+a.home{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none;font-size:15px}
+h1{margin:6px 0 2px;text-align:center;font-size:30px;color:var(--gold);font-weight:400;letter-spacing:.2em;text-indent:.2em}
+h2{margin:26px 0 8px;font-size:21px;color:var(--gold);font-weight:400}
+.sub{text-align:center;color:var(--mut);margin:0 0 16px;font-size:14px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:14px;margin-bottom:10px}
+label{display:block;margin:0 0 4px;color:var(--mut);font-size:14px}
+input,button{font:inherit;font-size:16px;min-height:46px;border:2px solid var(--line)}
+input{width:100%;padding:8px 10px;background:#f6efdd;color:#1c1a17;-webkit-appearance:none;appearance:none}
+.names{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-bottom:12px}
+.names input{font-size:22px}
+button{width:100%;padding:10px;background:#453f33;color:var(--ink);cursor:pointer;touch-action:manipulation;margin-top:8px}
+button.main{background:var(--red);color:#fff6e6;font-size:19px}
+:is(button,input,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#chips{display:flex;gap:8px;margin-bottom:6px}
+#chips div{flex:1;max-width:25%;text-align:center}
+#chips b{display:block;font-size:28px;font-weight:400}
+#chips input{text-align:center;padding:4px;min-height:44px}
+#chips input.miss{outline:3px solid #ff9d7a}
+#warn,#err{color:#ffab8f;margin:6px 0 0;font-size:14px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.hero{text-align:center}
+#who{font-size:40px;letter-spacing:.15em;text-indent:.15em;margin:0}
+#whoStrokes{color:var(--mut);font-size:14px;margin:0 0 6px}
+#score{display:block;font-size:66px;line-height:1.2;color:var(--gold)}
+#verdict{margin:0;font-size:19px}
+#verdictText{margin:4px 0 0;color:var(--mut);font-size:15px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.five div{background:var(--panel);border:2px solid var(--line);padding:8px 0}
+.five small{display:block;color:var(--mut);font-size:12px}
+.five b{display:block;font-size:26px;font-weight:400;line-height:1.4}
+.five i{display:block;font-style:normal;font-size:12px}
+.lv0,.lv1{color:var(--gold)}.lv2{color:var(--ink)}.lv3{color:#ff9d7a}
+.item h3{margin:0;font-size:17px;font-weight:400;color:var(--gold)}
+.item h3 span{font-size:14px;margin-left:8px}
+.item .what{font-size:13px;color:var(--mut);margin:0 0 6px}
+.item p{margin:0}
+.san{display:flex;justify-content:center;gap:10px;text-align:center;margin-bottom:10px}
+.san div{border:2px solid var(--edge);padding:6px 16px}
+.san small{display:block;color:var(--mut);font-size:12px}
+.san b{font-size:26px;font-weight:400}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;margin:8px 0 0;cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;margin:0;-webkit-appearance:auto;appearance:auto;flex:none}
+.fun{text-align:center;color:var(--mut);font-size:13px;margin:20px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="../">← 回 Playground</a>
+
+  <section id="start">
+    <h1>姓名學</h1>
+    <p class="sub">康熙筆劃、五格、三才，白話講給你聽・僅供娛樂</p>
+    <div class="panel">
+      <div class="names">
+        <div><label for="sur">姓</label><input id="sur" autocomplete="off" lang="zh-Hant" placeholder="王"></div>
+        <div><label for="given">名</label><input id="given" autocomplete="off" lang="zh-Hant" placeholder="小明"></div>
+      </div>
+      <div id="chips"></div>
+      <p class="note" id="chipNote" hidden>框裡是康熙筆劃，跟你認定的不同可以直接改。</p>
+      <p id="warn" hidden></p>
+      <button class="main" id="go">看姓名分析</button>
+      <p id="err" role="alert" hidden></p>
+      <p class="note">🔒 姓名只存在這支手機，不上傳、也不會放進分享網址。</p>
+    </div>
+    <p class="note">支援單姓、複姓（例如歐陽）、單名、雙名。請用繁體字。</p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="panel hero">
+      <p id="who"></p>
+      <p id="whoStrokes"></p>
+      <span id="score"></span>
+      <p id="verdict"></p>
+      <p id="verdictText"></p>
+    </div>
+    <div class="five" id="five"></div>
+    <button class="main" id="share">分享結果圖</button>
+    <label class="check"><input type="checkbox" id="full">圖上放全名（預設只放姓）</label>
+    <h2>三才配置</h2>
+    <div class="panel"><div class="san" id="san"></div><p id="nature"></p><p id="up"></p><p id="down"></p></div>
+    <h2>五格解讀</h2>
+    <div id="read"></div>
+    <button id="edit">換一個名字</button>
+    <button id="clear">清除我的姓名資料</button>
+    <p class="note">算法：筆劃用康熙部首原形（氵算 4 劃、艹算 6 劃），部首外筆劃取自 Unicode Unihan；一到十照數值算。三才依五行生剋判讀。各家老師的筆劃與吉凶表略有不同。</p>
+    <p class="fun">僅供娛樂。名字是爸媽的心意，日子是你自己過的。</p>
+  </section>
+</main>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-share.js?v=5" defer></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
