@@ -1,4 +1,4 @@
-/* 數獨變體像素圖：相機、黑心、悔棋、鉛筆 */
+/* 數獨像素圖：相機、黑心、悔棋、鉛筆 */
 (function () {
   const ART = {
     '📷': ['..kkkk...', 'ssssssssss', 'sllllllls.', 'slkkkklls.', 'slkwwklls.', 'slkkkklls.', 'sllllllls.', 'ssssssssss'.slice(0, 9)],

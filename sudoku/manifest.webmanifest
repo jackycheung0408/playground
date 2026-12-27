@@ -1,7 +1,7 @@
 {
-  "name": "數獨變體",
-  "short_name": "數獨變體",
-  "description": "一般、殺手、箭頭數獨，每日一題比秒數。",
+  "name": "數獨",
+  "short_name": "數獨",
+  "description": "一般 9×9 數獨，三種難度，每次都是新題目。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

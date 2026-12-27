@@ -60,7 +60,7 @@
 | `dice/` | 擲骰子 | `dice/_dev/`（先讀 `dice/_dev/CLAUDE.md`） |
 | `snakeevo/` | 貪食蛇 | `snakeevo/_dev/`（先讀 `snakeevo/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `go9/` | 迷你圍棋 | `go9/_dev/`（先讀 `go9/_dev/CLAUDE.md`；pg_games SQL 待套用） |
-| `sudoku/` | 數獨變體 | `sudoku/_dev/`（先讀 `sudoku/_dev/CLAUDE.md`） |
+| `sudoku/` | 數獨 | `sudoku/_dev/`（先讀 `sudoku/_dev/CLAUDE.md`） |
 | `drawline/` | 畫線物理 | `drawline/_dev/`（先讀 `drawline/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `iceslide/` | 滑冰撞牆 | `iceslide/_dev/`（先讀 `iceslide/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `gemrpg/` | 寶石地城 | `gemrpg/_dev/`（先讀 `gemrpg/_dev/CLAUDE.md`；pg_games 待套用） |
@@ -162,7 +162,7 @@
 - 擲骰子：`node dice/_dev/test.mjs`
 - 貪食蛇：`node snakeevo/_dev/test.mjs`
 - 迷你圍棋：`node go9/_dev/test.mjs`（約 30 秒，含 AI 對戰）
-- 數獨變體：`node sudoku/_dev/test.mjs`
+- 數獨：`node sudoku/_dev/test.mjs`
 - 畫線物理：`node drawline/_dev/test.mjs`
 - 滑冰撞牆：`node iceslide/_dev/test.mjs`
 - 寶石地城：`node gemrpg/_dev/test.mjs`
