@@ -40,3 +40,14 @@ console.log('tiltmaze OK');
   assert(!/PGBoard\.submit\('tiltmaze', TM\.validScore/.test(app));
   console.log('rush OK');
 }
+// 傾斜與轉向：手機往右歪，不管系統有沒有把網頁轉向，球都要往同一邊滾
+{
+  const near = (a, b, m) => assert(Math.abs(a[0] - b[0]) < .02 && Math.abs(a[1] - b[1]) < .02, m + ' ' + a + ' / ' + b), R = (b, c, b0, c0) => T.relTilt(T.gravity(b, c), T.gravity(b0, c0));
+  near(R(0, 0, 0, 0), [0, 0], '歸零'); near(R(0, 22, 0, 0), [1, 0], '右'); near(R(0, -22, 0, 0), [-1, 0], '左'); near(R(22, 0, 0, 0), [0, 1], '下'); near(R(23, 0, 45, 0), [0, -1], '斜拿往上');
+  for (const b0 of [0, 30, 45, 60, 89]) { assert(R(b0, 15, b0, 0)[0] > (b0 > 80 ? 0 : .2), '拿 ' + b0 + ' 度往右'); assert(R(b0 + 15, 0, b0, 0)[1] > .6 && R(b0 - 15, 0, b0, 0)[1] < -.6, '拿 ' + b0 + ' 度前後') }
+  // 斜到很大也要連續，不能突然跳邊
+  let p = R(40, 0, 40, 0); for (let g = 0; g <= 89; g++) { const q = R(40, g, 40, 0); assert(Math.hypot(q[0] - p[0], q[1] - p[1]) < .12, '跳動 ' + g); p = q }
+  // 拖曳：畫面轉 90 度又反向轉回來時，手指往手機右邊拉＝遊戲往右
+  for (const a of [0, 90, 180, 270]) { const v = T.toFrame(1, 0, a); near(T.toFrame(v[0], v[1], 360 - a), [1, 0], '來回換算 ' + a) }
+  console.log('tilt OK');
+}

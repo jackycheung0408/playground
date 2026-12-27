@@ -35,7 +35,8 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#b8cc
 .lv{padding:8px 2px;min-height:44px;border:3px solid var(--ln);border-radius:0;background:#33506e;box-shadow:3px 3px 0 var(--ln);font-weight:900;font-size:17px}
 .lv small{display:block;font-size:14px;font-weight:600;color:#b8cce0}
 .lv.done{background:#2f6a4c}.lv[disabled]{opacity:.35}
-#game{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;transform-origin:center}#stage>*{pointer-events:auto}#stage>#toast{pointer-events:none}
+#game{position:absolute;inset:0;background:#1a2030 repeating-conic-gradient(#1e2638 0 25%,#1a2030 0 50%) 0 0/24px 24px;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:6px}
 #hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
 #hud .t{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
 #hud .n{font-size:14px;color:#d0e0f0}
@@ -44,13 +45,14 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#b8cc
 #lvn{text-align:center;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hud .pgj-mute,#mute2{flex:none;border-radius:0;border:3px solid var(--ln);box-shadow:3px 3px 0 var(--ln);background:var(--paper);color:var(--ln)}
 #mute2{align-self:center;margin-top:4px}
-#wrap{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none}
-canvas{display:block;border:3px solid var(--ln);box-shadow:4px 4px 0 var(--ln);border-radius:0;touch-action:none;image-rendering:pixelated}
+#wrap{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+canvas{display:block;border:3px solid var(--ln);box-shadow:0 0 0 3px #c98f3c,0 0 0 6px var(--ln),6px 12px 0 6px #0a0e18;will-change:transform;border-radius:0;touch-action:none;image-rendering:pixelated}
 #hint{text-align:center;font-size:14px;color:#b8cce0;min-height:16px}
-#end{position:fixed;inset:0;background:rgba(5,10,20,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:3}
+#stage[data-rot="90"] #game{padding:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom))}#stage[data-rot="270"] #game{padding:max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top))}
+#end{position:absolute;inset:0;background:rgba(5,10,20,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:3}
 #end .card{background:#22344a;border:3px solid var(--ln);box-shadow:4px 4px 0 #000;border-radius:0;padding:20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:9px}
 #endT{font-size:40px;font-weight:900;color:var(--gold)}
-#toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.2s;background:#12212f;border:3px solid var(--ln);padding:7px 14px;border-radius:0;font-weight:900;pointer-events:none;z-index:4}
+#toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.2s;background:#12212f;border:3px solid var(--ln);padding:7px 14px;border-radius:0;font-weight:900;pointer-events:none;z-index:4}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
 </head>
@@ -70,6 +72,7 @@ canvas{display:block;border:3px solid var(--ln);box-shadow:4px 4px 0 var(--ln);b
     <button class="btn" id="mode"></button>
   </div>
 </div>
+<div id="stage">
 <div id="game" hidden>
   <div id="hud"><button class="sm" id="quit">離開</button><span class="t" id="time">0.00</span><button class="sm" id="skip" hidden>跳過-20s</button><button class="sm" id="cal">歸零</button></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
@@ -84,11 +87,13 @@ canvas{display:block;border:3px solid var(--ln);box-shadow:4px 4px 0 var(--ln);b
   <div id="board"></div>
 </div></div>
 <div id="toast"></div>
+</div>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pxart.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="pixel-icons.js" defer></script>
-<script src="core.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="core.js?v=4"></script>
+<script src="app.js?v=6"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <link rel="stylesheet" href="../pg-pixel.css">

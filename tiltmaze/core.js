@@ -228,6 +228,16 @@
   }
   function findAll(L, ch) { const a = []; L.g.forEach((r, y) => r.forEach((c, x) => c === ch && a.push([x, y]))); return a }
   function validScore(ms) { return Number.isInteger(ms) && ms >= 2000 && ms <= 900000 }
-  const API = { LEVELS, DAILY, rng, hashStr, twDate, gen, level, daily, solve, bfsPath, newState, step, platPos, findAll, validScore, BR, RUSH_T, RUSH_SKIP, rushOpt, rush, validRush, autoplay };
+  // ---- 傾斜與螢幕轉向 ----
+  // 手機座標的重力方向（x 右、y 往手機底部、z 穿進螢幕）：和螢幕有沒有轉向無關，大角度也連續
+  function gravity(beta, gamma) { const b = beta * Math.PI / 180, c = gamma * Math.PI / 180; return [Math.cos(b) * Math.sin(c), Math.sin(b), Math.cos(b) * Math.cos(c)] }
+  // 相對「歸零」姿勢 b0 的傾斜量 -1～1（手機座標）；直立拿著歸零也能玩
+  const TILT = Math.sin(22 * Math.PI / 180), clamp1 = v => Math.max(-1, Math.min(1, v));
+  function relTilt(g, b0) { let ex = [1 - b0[0] * b0[0], -b0[0] * b0[1], -b0[0] * b0[2]], n = Math.hypot(...ex); if (n < .05) { ex = [0, 0, -Math.sign(b0[0])]; n = 1 } ex = ex.map(v => v / n);
+    const ey = [b0[1] * ex[2] - b0[2] * ex[1], b0[2] * ex[0] - b0[0] * ex[2], b0[0] * ex[1] - b0[1] * ex[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    return [clamp1(dot(g, ex) / TILT), clamp1(dot(g, ey) / TILT)] }
+  // 把向量從「轉 0 度的畫面」換到「轉 a 度的畫面」（a＝screen.orientation.angle）
+  function toFrame(x, y, a) { a = ((a % 360) + 360) % 360; return a === 90 ? [y, -x] : a === 180 ? [-x, -y] : a === 270 ? [-y, x] : [x, y] }
+  const API = { gravity, relTilt, toFrame, LEVELS, DAILY, rng, hashStr, twDate, gen, level, daily, solve, bfsPath, newState, step, platPos, findAll, validScore, BR, RUSH_T, RUSH_SKIP, rushOpt, rush, validRush, autoplay };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TM = API;
 })(this);
