@@ -79,6 +79,59 @@
     return out.sort((x, y) => x.orb - y.orb);
   }
 
+  /* ---------- 合盤：三項分數＝兩人星座的元素合不合（底分）＋實際相位加減。交換兩人結果相同 ---------- */
+  const HARMONY = [[86, 56, 80, 46], [56, 86, 50, 80], [80, 50, 86, 56], [46, 80, 56, 86]];   // 火土風水
+  const BONUS = { conj: 12, sext: 7, trine: 10, opp: 3, square: -8 };
+  const MATCH = {
+    spark: [['venus', 'mars'], ['venus', 'venus'], ['sun', 'venus'], ['mars', 'mars']],
+    home: [['moon', 'moon'], ['sun', 'moon'], ['moon', 'venus']],
+    talk: [['mercury', 'mercury'], ['sun', 'mercury'], ['mercury', 'moon']],
+    long: [['sun', 'sun'], ['saturn', 'sun'], ['saturn', 'moon'], ['asc', 'sun']]
+  };
+  const pointOf = (c, k) => k === 'asc' ? (c.houses ? c.houses.asc : null) : (k === 'moon' && !c.timeKnown && c.planets.moon.maybe ? null : c.planets[k].lon);
+  function aspectOf(x, y, scale) {
+    const sep = Math.abs(diff(x, y));
+    for (const t of ASPECTS) { const o = Math.abs(sep - t.deg), orb = t.orb * (scale || 1); if (o <= orb) return { type: t.key, orb: o, max: orb } }
+    return null;
+  }
+  function match(a, b) {
+    const scores = {}, hits = [];
+    for (const [cat, pairs] of Object.entries(MATCH)) {
+      let base = 0, n = 0, extra = 0;
+      const seen = new Set();
+      for (const [p, q] of pairs) for (const [i, j] of p === q ? [[p, q]] : [[p, q], [q, p]]) {
+        const x = pointOf(a, i), y = pointOf(b, j);
+        if (x == null || y == null) continue;
+        base += HARMONY[signOf(x) % 4][signOf(y) % 4]; n++;
+        const h = aspectOf(x, y);
+        if (h) { extra += BONUS[h.type] * (1 - h.orb / h.max / 2); const id = [i, j].sort().join(); if (!seen.has(id + h.type)) { seen.add(id + h.type); hits.push({ a: i, b: j, type: h.type, orb: h.orb }) } }
+      }
+      // 不知道時間又剛好月亮換座時，少掉的配對用太陽元素補
+      if (!n) { base = HARMONY[a.planets.sun.sign % 4][b.planets.sun.sign % 4]; n = 1 }
+      scores[cat] = Math.round(Math.max(35, Math.min(98, base / n + extra)));
+    }
+    const total = Math.round((scores.spark + scores.home + scores.talk + scores.long) / 4);
+    return { total, scores, hits: hits.sort((x, y) => x.orb - y.orb) };
+  }
+
+  /* ---------- 今日運勢：當天中午的行星對照本命盤 ---------- */
+  const TRANSIT = ['moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter'], NATAL = ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc'];
+  /** dateStr＝使用者手機上的今天 'YYYY-MM-DD'；tz 同 chart */
+  function daily(natal, dateStr, tz) {
+    const [y, m, d] = dateStr.split('-').map(Number), ms = toUtc(y, m, d, 12, 0, tz).ms;
+    const now = {}; TRANSIT.forEach(k => { now[k] = longitude(k, ms) });
+    // 月亮走到本命太陽起算的第幾個星座（0–11），約兩天半換一次
+    const phase = norm(signOf(now.moon) * 30 - natal.planets.sun.sign * 30) / 30;
+    let hit = null;
+    for (const t of TRANSIT) for (const n of NATAL) {
+      const x = pointOf(natal, n); if (x == null) continue;
+      const h = aspectOf(now[t], x, t === 'moon' ? 1 : .5);
+      if (h && (!hit || h.orb / h.max < hit.score)) hit = { t, n, type: h.type, good: h.type !== 'square' && h.type !== 'opp', score: h.orb / h.max };
+    }
+    const day = Math.round(Date.UTC(y, m - 1, d) / 864e5);
+    return { phase, hit, day, moonSign: signOf(now.moon) };
+  }
+
   /** o = { date:'YYYY-MM-DD', time:'HH:MM' | '' , lat, lon, tz }；time 空＝不知道時間，用當地中午 */
   function chart(o) {
     const [y, m, d] = o.date.split('-').map(Number), known = !!o.time;
@@ -103,5 +156,5 @@
     return { utc: u.ms, offset: u.offset, timeKnown: known, planets, houses: hs, aspects: aspects(planets, keys), elements };
   }
 
-  root.ASTRO = { BODIES, ASPECTS, norm, diff, offsetMin, toUtc, longitude, obliquity, ramcOf, ascMc, houses, houseOf, signOf, aspects, chart };
+  root.ASTRO = { BODIES, ASPECTS, norm, diff, offsetMin, toUtc, longitude, obliquity, ramcOf, ascMc, houses, houseOf, signOf, aspects, chart, match, daily, aspectOf };
 })(typeof window !== 'undefined' ? window : globalThis);

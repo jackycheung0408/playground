@@ -3,18 +3,20 @@
   'use strict';
   const A = window.ASTRO, T = window.ASTRO_TEXT, P = window.ASTRO_PLACES, $ = s => document.querySelector(s);
   const KEY = 'as.birth', URL_ = 'https://playgroundtw.com/astro/';
+  const PKEY = 'as.partner';
   const EL_COLOR = ['#ff8a6a', '#c9d86a', '#8fd4ff', '#b9a0ff'];
   const SYM = '"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols2","Noto Sans Symbols",serif';
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e };
   const count = p => { try { window.goatcounter && goatcounter.count({ path: p, event: true }) } catch (e) {} };
-  let data = null, info = null;
+  let data = null, info = null, pair = null;
 
   /* ---------- 表單 ---------- */
-  const place = $('#place');
-  for (const [label, list] of [['台灣', P.TW], ['其他地方', P.WORLD]]) {
+  const place = $('#place'), pplace = $('#p_place');
+  const findPlace = n => [...P.TW, ...P.WORLD].find(x => x[0] === n) || P.TW[0];
+  for (const sel of [place, pplace]) for (const [label, list] of [['台灣', P.TW], ['其他地方', P.WORLD]]) {
     const g = el('optgroup'); g.label = label;
     for (const p of list) { const o = el('option', p[0]); o.value = p[0]; g.append(o) }
-    place.append(g);
+    sel.append(g);
   }
   { const o = el('option', '自己填經緯度…'); o.value = '*'; place.append(o) }
   const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [...new Set([...P.TW, ...P.WORLD].map(p => p[3]))];
@@ -41,11 +43,30 @@
       if (s.lat === '' || s.lon === '' || !(Math.abs(lat) <= 89) || !(Math.abs(lon) <= 180)) return { error: '緯度填 -89～89、經度填 -180～180' };
       where = { lat, lon, tz: s.tz };
     } else {
-      const p = [...P.TW, ...P.WORLD].find(x => x[0] === s.place) || P.TW[0];
+      const p = findPlace(s.place);
       where = { lat: p[1], lon: p[2], tz: p[3] };
     }
     return { save: s, input: { date: s.date, time: s.noTime ? '' : s.time, ...where } };
   }
+
+  /* ---------- 對方資料（合盤） ---------- */
+  const psync = () => { $('#p_time').disabled = $('#p_noTime').checked };
+  $('#p_noTime').onchange = psync;
+  try {
+    const s = JSON.parse(localStorage.getItem(PKEY));
+    if (s) { for (const k of ['date', 'time', 'place']) if (s[k] != null) $('#p_' + k).value = s[k]; $('#p_noTime').checked = !!s.noTime }
+  } catch (e) {}
+  if (!pplace.value) pplace.value = '台北市';
+  psync();
+  function readPartner() {
+    const s = { date: $('#p_date').value, time: $('#p_time').value, noTime: $('#p_noTime').checked, place: pplace.value };
+    const y = +s.date.slice(0, 4);
+    if (!/^\d{4}-\d\d-\d\d$/.test(s.date) || y < 1900 || y > 2099) return { error: '請填對方的出生日期（1900–2099 年）' };
+    if (!s.noTime && !s.time) return { error: '請填出生時間，或勾「不知道對方的出生時間」' };
+    const p = findPlace(s.place);
+    return { save: s, input: { date: s.date, time: s.noTime ? '' : s.time, lat: p[1], lon: p[2], tz: p[3] } };
+  }
+
   $('#go').onclick = () => {
     const r = read(), err = $('#err');
     err.hidden = !r.error; err.textContent = r.error || '';
@@ -57,9 +78,9 @@
   };
   $('#edit').onclick = () => { $('#result').hidden = true; $('#start').hidden = false; scrollTo(0, 0) };
   $('#clear').onclick = () => {
-    try { localStorage.removeItem(KEY) } catch (e) {}
-    for (const id of ['date', 'time', 'lat', 'lon']) $('#' + id).value = '';
-    $('#noTime').checked = false; place.value = '台北市'; data = info = null; sync(); $('#edit').onclick();
+    try { localStorage.removeItem(KEY); localStorage.removeItem(PKEY) } catch (e) {}
+    for (const id of ['date', 'time', 'lat', 'lon', 'p_date', 'p_time']) $('#' + id).value = '';
+    $('#noTime').checked = $('#p_noTime').checked = false; place.value = pplace.value = '台北市'; data = info = pair = null; sync(); psync(); closeMatch(); $('#edit').onclick();
   };
 
   /* ---------- 結果 ---------- */
@@ -114,7 +135,47 @@
     $('#aspWrap').hidden = !top.length;
     $('#asp').replaceChildren(...top.map(a => el('p', `${T.THEME[a.a]} × ${T.THEME[a.b]}（${T.PLANETS[a.a][0]}${T.ASPECT[a.type][0]}${T.PLANETS[a.b][0]}）：${T.ASPECT[a.type][1]}。`)));
     wheel($('#wheel'), data);
+    today(); closeMatch();
   }
+
+  /* ---------- 今日提醒 ---------- */
+  function today() {
+    const n = new Date(), two = v => String(v).padStart(2, '0'), date = `${n.getFullYear()}-${two(n.getMonth() + 1)}-${two(n.getDate())}`;
+    const d = A.daily(data, date, 'Asia/Taipei'), box = $('#today');
+    const lines = [el('h3', `今日提醒 ${n.getMonth() + 1}/${n.getDate()}`), el('p', T.DAY_PHASE[d.phase])];
+    if (d.hit) lines.push(el('p', (d.hit.good ? T.DAY_GOOD : T.DAY_TENSE)[d.hit.n]));
+    lines.push(el('p', '今日小任務：' + T.DAY_TASK[(d.day + data.planets.sun.sign * 5) % T.DAY_TASK.length], 'task'));
+    box.replaceChildren(...lines);
+  }
+  // 頁面放到隔天再回來看，換成新的一天
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && data) today() });
+
+  /* ---------- 合盤 ---------- */
+  function closeMatch() { $('#match').hidden = $('#matchResult').hidden = true; $('#openMatch').setAttribute('aria-expanded', 'false') }
+  $('#openMatch').onclick = () => { const open = $('#match').hidden; $('#match').hidden = !open; $('#openMatch').setAttribute('aria-expanded', String(open)) };
+  const level = v => v >= 75 ? 0 : v >= 60 ? 1 : 2;
+  const verdict = v => T.VERDICT.find(x => v >= x[0])[1];
+  $('#p_go').onclick = () => {
+    const r = readPartner(), err = $('#p_err');
+    err.hidden = !r.error; err.textContent = r.error || '';
+    if (r.error || !data) return;
+    try { localStorage.setItem(PKEY, JSON.stringify(r.save)) } catch (e) {}
+    const other = A.chart(r.input), m = A.match(data, other);
+    pair = { other, m };
+    $('#m_pair').textContent = `你（太陽${signName(data.planets.sun)}）× 對方（太陽${signName(other.planets.sun)}）`;
+    $('#m_total').textContent = m.total + ' 分';
+    $('#m_verdict').textContent = verdict(m.total);
+    const items = Object.entries(T.MATCH_NAME).map(([k, [name, what]]) => { const d = el('div', null, 'panel item'); d.append(el('h3', `${name} ${m.scores[k]}`), el('p', what, 'what'), el('p', T.MATCH_TEXT[k][level(m.scores[k])])); return d });
+    if (m.hits.length) {
+      const nm = k => k === 'asc' ? '上升' : T.PLANETS[k][0], d = el('div', null, 'panel item');
+      d.append(el('h3', '你們之間最明顯的連線'), ...m.hits.slice(0, 3).map(h => el('p', `你的${nm(h.a)} × 對方的${nm(h.b)}（${T.ASPECT[h.type][0]}）：${T.ASPECT[h.type][1]}。`)));
+      items.push(d);
+    }
+    if (!other.timeKnown || !data.timeKnown) items.push(el('p', '有人沒填出生時間：上升不列入，月亮可能有誤差。', 'note'));
+    $('#m_items').replaceChildren(...items);
+    $('#matchResult').hidden = false; $('#matchResult').scrollIntoView({ block: 'start' });
+    window.PGJuice && PGJuice.sfx('good'); count('astro-match');
+  };
 
   /* ---------- 星盤圖：上升在左邊（不知道時間就把牡羊 0° 放左邊），逆時針走 ---------- */
   function wheel(cv, d) {
@@ -160,43 +221,69 @@
     }
   }
 
-  /* ---------- 分享圖：只放星座，不放生日、時間、地點 ---------- */
-  function picture(withWheel) {
+  /* ---------- 分享圖：只放星座和分數，不放生日、時間、地點 ---------- */
+  function canvas() {
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
-    const x = cv.getContext('2d'); x.fillStyle = '#171a3a'; x.fillRect(0, 0, 1080, 1350);
-    const text = (s, cx, y, size, color, font, align) => { x.fillStyle = color; x.textAlign = align || 'center'; x.textBaseline = 'alphabetic'; do { x.font = `400 ${size}px ${font || PGFont.family}`; size -= 2 } while (x.measureText(s).width > 1000 && size > 22); x.fillText(s, cx, y) };
-    for (let i = 0; i < 70; i++) { x.fillStyle = i % 5 ? '#4a5096' : '#ffd84a'; x.fillRect((i * 397) % 1070, (i * 631) % 1340, 5, 5) }
-    text('我的星座命盤', 540, 110, 72, '#ffd84a');
-    const big = bigThree(), cols = big.length;
-    big.forEach(([k, i, n], j) => {
-      const w = 320, X = 540 - (cols * w + (cols - 1) * 24) / 2 + j * (w + 24), Y = 160, h = withWheel ? 230 : 380;
-      x.fillStyle = '#252a58'; x.fillRect(X, Y, w, h);
-      text(k, X + w / 2, Y + 50, 36, '#bcc0ea');
-      text(i == null ? '？' : T.GLYPH[i], X + w / 2, Y + (withWheel ? 145 : 225), withWheel ? 84 : 150, i == null ? '#bcc0ea' : EL_COLOR[i % 4], SYM);
-      x.font = `400 ${n.length > 4 ? 36 : 48}px ${PGFont.family}`; x.fillStyle = '#f1eefb'; x.fillText(n, X + w / 2, Y + h - 30);
-    });
-    if (withWheel) x.drawImage($('#wheel'), 150, 410, 780, 780);
-    else {
-      const first = s => s.split('。')[0] + '。';
-      text(first(T.SUN[data.planets.sun.sign]), 540, 660, 48, '#f1eefb');
-      text(first(T.MOON[data.planets.moon.sign]), 540, 750, 38, '#bcc0ea');
-      const max = Math.max(...data.elements);
-      data.elements.forEach((n, i) => {
-        const Y = 850 + i * 64; text(T.ELEMENTS[i], 150, Y + 30, 40, EL_COLOR[i]);
-        x.fillStyle = EL_COLOR[i]; x.fillRect(200, Y, 700 * n / max, 36); text(String(n), 940, Y + 30, 36, '#f1eefb');
+    const x = cv.getContext('2d'), bg = x.createLinearGradient(0, 0, 0, 1350);
+    bg.addColorStop(0, '#2b2f6e'); bg.addColorStop(1, '#10122a'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350);
+    for (let i = 0; i < 90; i++) { const z = i % 9 ? 4 : 8; x.fillStyle = i % 7 ? '#6a70c0' : '#ffd84a'; x.fillRect((i * 397) % 1070, (i * 631) % 1340, z, z) }
+    const text = (s, X, y, size, color, o = {}) => { x.fillStyle = color; x.textAlign = o.align || 'center'; x.textBaseline = o.base || 'alphabetic'; do { x.font = `400 ${size}px ${o.font || PGFont.family}`; size -= 2 } while (x.measureText(s).width > (o.w || 1000) && size > 22); x.fillText(s, X, y) };
+    const card = (X, Y, w, h) => { x.fillStyle = '#080a1c'; x.fillRect(X + 10, Y + 10, w, h); x.fillStyle = '#252a58'; x.fillRect(X, Y, w, h); x.strokeStyle = '#6a70c0'; x.lineWidth = 4; x.strokeRect(X, Y, w, h) };
+    const disc = (X, Y, r, i) => { x.beginPath(); x.arc(X, Y, r, 0, 7); x.fillStyle = i == null ? '#6a70c0' : EL_COLOR[i % 4]; x.fill(); text(i == null ? '？' : T.GLYPH[i], X, Y + r * .06, Math.round(r * 1.25), '#171a3a', { font: SYM, base: 'middle' }) };
+    return { cv, x, text, card, disc };
+  }
+  function foot({ x, text }, words) {
+    const q = window.PGShare && PGShare.qr(URL_);
+    if (q) { const s = 4, z = (q.length + 8) * s, X = 1040 - z, Y = 1325 - z; x.fillStyle = '#fff'; x.fillRect(X, Y, z, z); x.fillStyle = '#000'; q.forEach((r, i) => r.forEach((v, j) => { if (v) x.fillRect(X + (j + 4) * s, Y + (i + 4) * s, s, s) })) }
+    text(words, 48, 1244, 44, '#f1eefb', { align: 'left', w: 780 });
+    text('playgroundtw.com/astro・僅供娛樂', 48, 1298, 30, '#bcc0ea', { align: 'left', w: 780 });
+  }
+  const first = s => s.replace('第一印象：', '').split('。')[0] + '。';
+  function picture(withWheel) {
+    const k = canvas(), { cv, x, text, card, disc } = k, big = bigThree();
+    text('我的星座三本命', 540, 110, 76, '#ffd84a');
+    if (withWheel) {
+      big.forEach(([name, i, n], j) => { const X = 48 + j * 336; card(X, 160, 312, 220); text(name, X + 156, 206, 34, '#bcc0ea'); disc(X + 156, 272, 52, i); text(n, X + 156, 362, 42, '#f1eefb', { w: 290 }) });
+      x.drawImage($('#wheel'), 150, 410, 780, 780);
+    } else {
+      const what = { 太陽: '太陽・你的核心', 月亮: '月亮・你的內心', 上升: '上升・第一印象' }, texts = { 太陽: T.SUN, 月亮: T.MOON, 上升: T.ASC };
+      big.forEach(([name, i, n], j) => {
+        const Y = 160 + j * 330; card(60, Y, 950, 298); disc(215, Y + 149, 112, i);
+        const L = { align: 'left', w: 610 };
+        text(what[name], 370, Y + 76, 34, i == null ? '#bcc0ea' : EL_COLOR[i % 4], L);
+        text(n, 370, Y + 182, 92, '#f1eefb', L);
+        text(i == null ? '要出生時間才算得出來' : first(texts[name][i]), 370, Y + 250, 32, '#bcc0ea', L);
       });
     }
-    const q = window.PGShare && PGShare.qr(URL_);
-    if (q) { const s = withWheel ? 4 : 5, z = (q.length + 8) * s, X = 1040 - z, Y = 1325 - z; x.fillStyle = '#fff'; x.fillRect(X, Y, z, z); x.fillStyle = '#000'; q.forEach((r, i) => r.forEach((v, j) => { if (v) x.fillRect(X + (j + 4) * s, Y + (i + 4) * s, s, s) })) }
-    text('換你看看你的', 48, 1240, 44, '#f1eefb', null, 'left');
-    text('playgroundtw.com/astro・僅供娛樂', 48, 1298, 30, '#bcc0ea', null, 'left');
-    return cv;
+    foot(k, '換你看看你的'); return cv;
   }
+  function matchPicture() {
+    const k = canvas(), { cv, x, text, card, disc } = k, m = pair.m;
+    text('我們的星座合盤', 540, 110, 76, '#ffd84a');
+    [['我', data, 290], ['對方', pair.other, 790]].forEach(([who, c, X]) => {
+      card(X - 230, 160, 460, 420); text(who, X, 220, 38, '#bcc0ea'); disc(X, 340, 92, c.planets.sun.sign);
+      text('太陽' + signName(c.planets.sun), X, 490, 44, '#f1eefb', { w: 430 });
+      text('月亮' + signName(c.planets.moon), X, 548, 34, '#bcc0ea', { w: 430 });
+    });
+    text('♥', 540, 390, 70, '#ff8a9a', { font: SYM });
+    text(m.total + ' 分', 540, 760, 170, '#ffd84a');
+    text(verdict(m.total), 540, 840, 44, '#f1eefb');
+    Object.entries(T.MATCH_NAME).forEach(([key, [name]], i) => {
+      const Y = 900 + i * 62; text(name, 150, Y + 32, 40, '#f1eefb');
+      x.fillStyle = '#3a4080'; x.fillRect(220, Y, 700, 36); x.fillStyle = EL_COLOR[i]; x.fillRect(220, Y, 7 * m.scores[key], 36);
+      text(String(m.scores[key]), 975, Y + 32, 36, '#f1eefb');
+    });
+    foot(k, '你跟誰最合？'); return cv;
+  }
+  const send = (cv, words, file) => cv.toBlob(blob => PGShare.send({ text: words, url: URL_, blob, file }), 'image/png');
   $('#share').onclick = () => {
     if (!data || !window.PGShare) return;
     const words = '我是' + bigThree().filter(b => b[1] != null).map(b => b[0] + b[2]).join('、') + '，你呢？';
-    picture($('#withWheel').checked).toBlob(blob => PGShare.send({ text: words, url: URL_, blob, file: '我的星座命盤' }), 'image/png');
-    count('share-astro');
+    send(picture($('#withWheel').checked), words, '我的星座卡'); count('share-astro');
+  };
+  $('#m_share').onclick = () => {
+    if (!pair || !window.PGShare) return;
+    send(matchPicture(), `我們的星座合盤 ${pair.m.total} 分，你跟誰最合？`, '星座合盤'); count('share-astro-match');
   };
 
   if (window.PGJuice) { const m = PGJuice.muteButton(); m.style.cssText = 'float:right;width:44px;margin:0'; $('main').prepend(m) }

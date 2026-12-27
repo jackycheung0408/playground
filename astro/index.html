@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="星座命盤">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="輸入生日、時間、地點，算出你的太陽、月亮、上升星座和宮位，畫出星盤圖，附白話解讀。資料只留在你的手機，僅供娛樂。">
+<meta name="description" content="輸入生日、時間、地點，算出你的太陽、月亮、上升星座和宮位，畫出星盤圖，附白話解讀、每日提醒和合盤配對。資料只留在你的手機，僅供娛樂。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 <style>
@@ -35,7 +35,10 @@ input:disabled{opacity:.4}
 button{width:100%;padding:10px;background:#3a4080;color:var(--ink);cursor:pointer;touch-action:manipulation;margin-top:8px}
 button.main{background:var(--gold);color:#3a2a00;font-size:19px}
 :is(button,input,select,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#err{color:#ff9d9d;margin:8px 0 0}
+#err,.err{color:#ff9d9d;margin:8px 0 0}
+.today{margin-top:10px}.today h3{margin:0 0 4px;font-size:17px;font-weight:400;color:var(--gold)}.today p{margin:0 0 4px}.today .task{color:var(--mut);font-size:15px}
+#match{margin-top:10px}
+.score{text-align:center}.score p{margin:0}.score .num{font-size:64px;line-height:1.2;color:var(--gold)}
 .note{font-size:14px;color:var(--mut);margin:10px 0 0}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .big div{background:var(--panel);border:2px solid var(--line);padding:10px 4px}
@@ -89,9 +92,30 @@ th{color:var(--mut);font-weight:400;font-size:13px}
     <p class="sub" id="when"></p>
     <div class="big" id="big"></div>
     <p class="note" id="noTimeNote" hidden>沒有出生時間：不顯示上升和宮位，行星以當天中午計算。</p>
-    <canvas id="wheel" width="720" height="720" role="img" aria-label="星盤圖，各行星位置見下方表格"></canvas>
-    <button class="main" id="share">分享結果圖</button>
+    <div class="panel today" id="today"></div>
+    <button class="main" id="share">分享我的星座卡</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" id="withWheel">圖上放星盤（內行人看得出你的生日）</label>
+    <button id="openMatch" aria-expanded="false" aria-controls="match">💞 合盤配對：跟另一個人比一比</button>
+    <div id="match" hidden>
+      <div class="panel">
+        <label for="p_date">對方的出生日期（國曆）</label>
+        <input id="p_date" type="date" min="1900-01-01" max="2099-12-31" autocomplete="off">
+        <label for="p_time">對方的出生時間</label>
+        <input id="p_time" type="time" autocomplete="off">
+        <label class="check"><input type="checkbox" id="p_noTime">不知道對方的出生時間</label>
+        <label for="p_place">對方的出生地（選最近的城市）</label>
+        <select id="p_place"></select>
+        <button class="main" id="p_go">看合盤</button>
+        <p class="err" id="p_err" role="alert" hidden></p>
+        <p class="note">🔒 對方的資料一樣只存在這支手機。</p>
+      </div>
+      <div id="matchResult" hidden>
+        <div class="panel score"><p class="pair" id="m_pair"></p><p class="num" id="m_total"></p><p id="m_verdict"></p></div>
+        <div id="m_items"></div>
+        <button class="main" id="m_share">分享合盤結果</button>
+      </div>
+    </div>
+    <canvas id="wheel" width="720" height="720" role="img" aria-label="星盤圖，各行星位置見下方表格"></canvas>
     <h2>白話解讀</h2>
     <div id="read"></div>
     <h2>行星位置</h2>

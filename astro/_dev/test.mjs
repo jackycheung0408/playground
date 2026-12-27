@@ -56,12 +56,32 @@ for (const a of A.ASPECTS) assert(T.ASPECT[a.key]);
 for (const p of [...P.TW, ...P.WORLD]) { assert(Math.abs(p[1]) <= 66 && Math.abs(p[2]) <= 180, p[0]); A.offsetMin(p[3], J) }
 assert.equal(P.TW.length, 22);
 
+// 合盤：分數在範圍內、交換兩人結果相同、不知道時間也算得出來
+const mk = (date, time) => A.chart({ date, time, lat: 25.04, lon: 121.56, tz: 'Asia/Taipei' });
+const people = [c, u, mk('1992-02-03', '08:00'), mk('2000-11-30', ''), mk('1975-07-07', '23:50'), mk('1983-05-15', '12:00')], totals = new Set();
+for (const p of people) for (const q of people) {
+  const m = A.match(p, q), r = A.match(q, p); totals.add(m.total);
+  assert.equal(m.total, r.total); assert.equal(JSON.stringify(m.scores), JSON.stringify(r.scores));
+  for (const v of Object.values(m.scores)) assert(v >= 35 && v <= 98);
+}
+assert(totals.size > 8, '分數要有差別');
+for (const k of Object.keys(T.MATCH_NAME)) assert.equal(T.MATCH_TEXT[k].length, 3, k);
+assert.equal(T.VERDICT.at(-1)[0], 0);
+// 今日提醒：同一天固定、每天都不一樣
+assert.equal(JSON.stringify(A.daily(c, '2026-12-28', 'Asia/Taipei')), JSON.stringify(A.daily(c, '2026-12-28', 'Asia/Taipei')));
+for (const who of people) {
+  const say = i => { const d = A.daily(who, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), 'Asia/Taipei');
+    return T.DAY_PHASE[d.phase] + (d.hit ? (d.hit.good ? T.DAY_GOOD : T.DAY_TENSE)[d.hit.n] : '') + T.DAY_TASK[(d.day + who.planets.sun.sign * 5) % T.DAY_TASK.length] };
+  for (let i = 0; i < 60; i++) assert.notEqual(say(i), say(i + 1), '連兩天一樣');
+}
+assert.equal(T.DAY_PHASE.length, 12); assert.equal(new Set(T.DAY_TASK).size, T.DAY_TASK.length);
+
 // 頁面與隱私
 const h = fs.readFileSync(D + 'index.html', 'utf8'), a = fs.readFileSync(D + 'app.js', 'utf8');
 assert(h.includes('← 回 Playground')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h), '不用 form，避免生日被帶進網址');
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|innerHTML|location\.(search|hash)\s*=|pushState|replaceState/.test(a), '出生資料只留在裝置');
 assert(/const KEY = 'as\.birth', URL_ = 'https:\/\/playgroundtw\.com\/astro\/'/.test(a) && !/URL_\s*\+/.test(a), '分享網址不能帶資料');
-for (const m of a.matchAll(/\$\('#([\w-]+)/g)) assert(h.includes(`id="${m[1]}"`), '缺 #' + m[1]);
+for (const m of a.matchAll(/\$\('#([\w-]+)'\)/g)) assert(h.includes(`id="${m[1]}"`), '缺 #' + m[1]);
 for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png']) assert(fs.existsSync(D + f), f);
 const v = f => fs.readFileSync(D + f, 'utf8').match(/pg-share\.js\?v=(\d+)/)[1]; assert.equal(v('index.html'), v('../index.html'), 'pg-share.js 版號和首頁不同'); assert.equal(v('sw.js'), v('../index.html'));
 console.log('星座命盤：星曆對答案、時區、上升／宮位、隱私 ✅ 全部通過');
