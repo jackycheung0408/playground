@@ -15,7 +15,7 @@ ok(win.PGTime.twDate(Date.UTC(2026, 11, 19, 16, 0)) === '2026-12-20', '台灣 00
 ok(win.PGTime.twDate(Date.UTC(2026, 11, 19, 15, 59)) === '2026-12-19', '台灣 23:59 還是前一天');
 ok(win.PGTime.twDay(Date.UTC(2026, 11, 19, 16)) - win.PGTime.twDay(Date.UTC(2026, 11, 19, 15)) === 1, 'twDay 跨日差 1');
 // 30 款都有引用、sw 快取清單有放
-const G = 'apple balloon chunlian claw dishes drumfight ear eggcake film go9 gomoku joss ktv lineup metro mosquito origami parade parking parkour restock reversi scrape shrimp siege stirfry tiaoqi trash unbox wash wire xiangqi yuelao'.split(' ');
+const G = 'apple balloon chunlian claw dishes drumfight ear eggcake film go9 gomoku joss ktv lineup metro mosquito origami parade parking parkour restock reversi scrape shrimp siege stirfry tiaoqi trash unbox wash wire xiangqi'.split(' ');
 const miss = G.filter(g => !fs.readFileSync(g + '/index.html', 'utf8').includes('../pg-font.js'));
-ok(!miss.length, '30 款都引用 pg-font.js' + (miss.length ? '，缺：' + miss : ''));
+ok(!miss.length, '29 款都引用 pg-font.js' + (miss.length ? '，缺：' + miss : ''));
 console.log(bad ? `✗ ${bad} 項失敗` : '共用字體：全過'); process.exit(bad ? 1 : 0);

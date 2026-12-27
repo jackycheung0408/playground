@@ -1,10 +1,10 @@
-// node yuelao/_dev/test.mjs
+// 求籤規則測試：node joss/_dev/qian.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const YL = createRequire(import.meta.url)('../core.js');
+const YL = createRequire(import.meta.url)('../qian.js');
 let ok = 0;
 // 籤詩：20 首、每首 4 句 × 7 字、不重複、每類 4 首、都有白話解
-assert.equal(YL.POEMS.length, 20);
+assert.equal(YL.POEMS.length, 32);
 const seen = new Set();
 for (const p of YL.POEMS) {
   assert.equal(p.lines.length, 4, p.name);
@@ -37,4 +37,8 @@ const avg = q => { let t = 0; for (let i = 0; i < 4000; i++) t += play(q); retur
 const g = avg('good'), b = avg('bad');
 assert(g > 5 && g < 12, 'good avg ' + g); assert(b > g * 2, 'bad avg ' + b); ok++;
 assert(YL.validScore(3) && YL.validScore(99) && !YL.validScore(2) && !YL.validScore(100)); ok++;
-console.log(`yuelao OK ${ok}（好好擲平均 ${g.toFixed(1)} 次、亂擲 ${b.toFixed(1)} 次）`);
+// 原本月老的 1～20 號不能變；每個神明都有人問
+assert.deepEqual(YL.POEMS.slice(0, 20).map(p => p.cat), ['single', 'crush', 'dating', 'family', 'past'].flatMap(c => [c, c, c, c])); assert.equal(YL.POEMS[0].lines[0], '紅線早繫在腳邊'); assert.equal(YL.POEMS[19].no, 20);
+assert.deepEqual(YL.POEMS.map(p => p.no), YL.POEMS.map((_, i) => i + 1)); assert(YL.POEMS.every(p => !p.name.includes('undefined'))); assert.equal(new Set(YL.CATS.map(c => c.who)).size, 4);
+for (const k of ['holy', 'laugh', 'yin']) assert.equal(YL.YES[k].length, 2); ok++;
+console.log(`求籤 OK ${ok}（好好擲平均 ${g.toFixed(1)} 次、亂擲 ${b.toFixed(1)} 次）`);

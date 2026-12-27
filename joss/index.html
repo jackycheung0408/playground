@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>線上拜拜</title>
+<title>拜拜求籤</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3a1c14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="線上拜拜">
-<meta name="description" content="手機就能拜拜：選土地公、媽祖、天公或祖先，寫下心願，點香拜三下，再把金紙一張張送進金爐。">
+<meta name="apple-mobile-web-app-title" content="拜拜求籤">
+<meta name="description" content="手機就能拜拜求籤：選土地公、媽祖、文昌帝君、月老、天公或祖先，點香許願、燒金紙；想問事就擲筊、搖籤筒，財運、平安、考試、感情都有籤詩和白話解。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -59,6 +59,9 @@ ol{padding-left:22px;margin:8px 0}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:8px}.who .btn small,.btn.main small{display:block;font-size:14px;font-weight:400}
 .wish{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.wish .btn{margin:0;min-height:44px;padding:4px}.wish .on{background:var(--gold)}
 #wIn{width:100%;min-height:46px;padding:8px 12px;font:inherit;border:3px solid var(--ln);background:#fff;color:#3a1c14;border-radius:0}
+.lines{display:flex;flex-direction:row-reverse;justify-content:center;gap:10px;margin:12px 0;font-size:21px;font-weight:900;line-height:1.25}.lines span{writing-mode:vertical-rl;letter-spacing:4px;background:#fdecc8;padding:10px 5px;border:2px solid var(--ln)}
+.grade{display:inline-block;margin-left:8px;padding:0 10px;font-size:16px;vertical-align:middle;color:#fff;border:2px solid var(--ln)}.gup{background:#c8342a}.gmid{background:#a8641a}.glow{background:#5c5c70}
+.plain{background:#fff;border:2px solid var(--ln);padding:8px 12px;margin:0 0 8px}.on2{background:var(--gold)!important}
 #endPic{display:block;width:auto;max-width:100%;max-height:44vh;margin-left:auto;margin-right:auto;border:3px solid var(--ln);margin-top:10px}
 </style>
 </head>
@@ -72,6 +75,7 @@ ol{padding-left:22px;margin:8px 0}
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-pxart.js"></script>
+<script src="qian.js?v=1"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="pixel-icons.js" defer></script>
 <script id="core">
@@ -124,6 +128,8 @@ const WHO={
  tudi:{n:'土地公',t:'福德正神',s:'求財、生意順利',in:3,papers:['fu','siu','fu','kai','fu','siu']},
  mazu:{n:'媽祖',t:'天上聖母',s:'求平安、出入順利',in:3,papers:['siu','kai','siu','fu','siu','kai']},
  tian:{n:'天公',t:'玉皇上帝',s:'感謝、祈福',in:3,papers:['siu','siu','kai','siu','fu','siu']},
+ wen:{n:'文昌帝君',t:'文昌帝君',s:'求考試、學業',in:3,papers:['fu','siu','fu','kai','siu','fu']},
+ yue:{n:'月老',t:'月下老人',s:'求姻緣、感情',in:3,papers:['fu','siu','fu','fu','siu','kai']},
  zu:{n:'祖先',t:'歷代祖先',s:'思念、報平安',in:1,papers:['yin','kai','yin','yin','kai','yin']}};
 const PAPER={...Object.fromEntries(PAPERS.map(p=>[p.id,p])),yin:{id:'yin',n:'銀紙',need:2,w:.68,h:.86}};
 const WISH=['平安','健康','財運','工作','學業','感情'];
@@ -157,7 +163,7 @@ function burner(x,y){// 香爐
 // 一把香：x,y＝手握的位置
 const spread=(n,i)=>(i-(n-1)/2)*5;
 function incense(x,y,n,lit,len=58){for(let i=0;i<n;i++){const o=spread(n,i),X=x+o;box(X-1,y-len,3,len+16,'#2a1410');box(X,y-len+1,1,len-14,'#c08a50');box(X,y-14,1,28,'#d8392c');if(lit){box(X-1,y-len-1,3,3,Math.sin(T*6+i)>0?'#ff6a30':'#ffb050');if(Math.random()<.12)parts.push({k:'smoke',x:X,y:y-len-3,vx:(Math.random()-.5)*3,vy:-13-Math.random()*8,r:1+Math.random(),life:2.6})}else box(X,y-len,1,2,'#6a4a30')}}
-function drawAltar(){const a=A(),c=a.c,ty=a.ty,who=WHO[pr?pr.who:'tudi'];P.g.drawImage(bg.altar||(bg.altar=buildAltar()),0,0);
+function drawAltar(){const a=A(),c=a.c,ty=a.ty,who=WHO[(pr||qs||{who:'tudi'}).who];P.g.drawImage(bg.altar||(bg.altar=buildAltar()),0,0);
  const nt=Math.round(h*.235),tb=ty-20,th=Math.min(86,tb-nt-32),tt=tb-th;
  // 光、神位
  P.g.globalAlpha=.1+.03*Math.sin(T*2);disc(c,tt+th/2,34,'#ffc060');P.g.globalAlpha=1;obox(c-17,tt,34,th,'#e6ae38','#ffe08a');box(c-14,tt+3,28,th-6,'#2a1410');box(c-13,tt+4,26,th-8,'#a81e1a');box(c-13,tt+4,26,2,'#d8392c');obox(c-10,tt-5,20,5,'#e6ae38','#ffe08a');disc(c,tt-6,3,'#ffe08a');obox(c-22,tb,44,5,'#b87a1c','#ffe08a');
@@ -217,18 +223,18 @@ function wish(k){let pickd='平安';show(`<a class="back" id="bk" role="button">
 <input id="wIn" maxlength="20" placeholder="想說的話（可以不寫）" autocomplete="off"><p class="sub">只顯示在這個畫面，不會存、也不會傳出去。</p><button class="btn main" id="bGo2">開始上香</button>`);
  $('bk').onclick=choose;document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pickd=b.dataset.x;document.querySelectorAll('[data-x]').forEach(q=>q.classList.toggle('on',q===b))});
  $('bGo2').onclick=()=>{const say=$('wIn').value.trim();$('wIn').blur();pray(k,pickd,say)}}
-function pray(who,wi,say){g=null;pr={who,wi,say,st:'light',x:w/2,y:h*.86,near:0,bows:0,bt:0,t:0,i:0,F:22};parts=[];msgs=[];sheetFly=null;scene='altar';paused=false;$('dlg').hidden=true;$('act').hidden=true;step(1);PGJuice.sfx('tap')}
+function pray(who,wi,say){g=null;qs=null;pr={who,wi,say,st:'light',x:w/2,y:h*.86,near:0,bows:0,bt:0,t:0,i:0,F:22};parts=[];msgs=[];sheetFly=null;scene='altar';paused=false;$('dlg').hidden=true;$('act').hidden=true;step(1);PGJuice.sfx('tap')}
 function act(html){$('act').innerHTML=html;$('act').hidden=false}
 function toBurn(){$('act').hidden=true;scene='burn';parts=[];pr.st='burn';pr.t=0;pr.i=0;pr.list=WHO[pr.who].papers.map(k=>PAPER[k]);sheetY=50;step(2)}
 function putPaper(){if(pr.i>=pr.list.length||sheetFly)return;const p=pr.list[pr.i++];sheetFly={s:p,t:0,f:0};sheetY=50;pr.F=Math.min(88,pr.F+13);PGJuice.sfx('coin');vib(12);if(pr.i>=pr.list.length)pr.t=0}
 function finish(){step(3);$('tip').textContent='';scene='done';const v=WHO[pr.who];show(`<h2>心意送到了</h2><p class="sub">${pr.who==='zu'?'他們會知道你有想到他們。':`${v.n}聽到了，願你${pr.wi==='感情'?'感情順利':pr.wi==='學業'?'學業進步':pr.wi==='工作'?'工作順利':pr.wi==='財運'?'財源廣進':pr.wi==='健康'?'身體健康':'平安順心'}。`}</p><img id="endPic" alt="${v.n}的供桌，香已插上">
 <p class="sub">長按圖片可以存起來，圖上不會有你寫的話。</p><button class="btn main" id="bAg">再拜一位</button><button class="btn" id="bMn">回選單</button>`);$('endPic').src=prayPic().toDataURL('image/png');bell(392);$('bAg').onclick=()=>{step(-1);choose()};$('bMn').onclick=menu}
 function prayPic(){const c=document.createElement('canvas');c.width=540;c.height=680;const x=c.getContext('2d'),a=drawAltarFull(),sy=Math.max(0,a.nt-28),sz=Math.min(w,(h-sy)*540/680,190);x.imageSmoothingEnabled=false;x.drawImage(buf,(w-sz)/2,sy,sz,sz*680/540,0,0,540,680);
- const k=540/sz,X=q=>(q-(w-sz)/2)*k,Y=q=>(q-sy)*k,v=WHO[pr.who];cx2(x,()=>{vtext(v.t,X(w/2),Y(a.tt+a.th/2),Math.min(20,(a.th-12)/4.6)*k,'#ffe08a');otext(v.n,X(w/2),Y(a.nt-10.5),11*k,'#ffe08a');otext('心意送到了',270,610,44,'#ffe08a');otext('線上拜拜',270,654,22)});return c}
+ const k=540/sz,X=q=>(q-(w-sz)/2)*k,Y=q=>(q-sy)*k,v=WHO[pr.who];cx2(x,()=>{vtext(v.t,X(w/2),Y(a.tt+a.th/2),Math.min(20,(a.th-12)/4.6)*k,'#ffe08a');otext(v.n,X(w/2),Y(a.nt-10.5),11*k,'#ffe08a');otext('心意送到了',270,610,44,'#ffe08a');otext('拜拜求籤',270,654,22)});return c}
 function cx2(x,f){PEN=x;try{f()}finally{PEN=cx}}
 function drawAltarFull(){const a=drawAltar(),A1=A();plantIncense(A1);return a}
-function plantIncense(a){incense(a.c,a.ty-24,WHO[pr.who].in,true,26);burner(a.c,a.ty+1)}
-function altarFrame(dt){const a=drawAltar(),A1=A(),v=WHO[pr?pr.who:'tudi'];let say=0;
+function plantIncense(a){incense(a.c,a.ty-24,WHO[(pr||qs).who].in,true,26);burner(a.c,a.ty+1)}
+function altarFrame(dt){const a=drawAltar(),A1=A(),v=WHO[(pr||qs||{who:'tudi'}).who];let say=0;
  if(pr){pr.t+=dt;const n=v.in,len=58;
   if(pr.st==='light'){$t('把香拖到燭火上點燃');const near=[-1,1].some(s=>Math.hypot(pr.x-(A1.c+s*A1.cd),pr.y-len-A1.fl)<17||(pt&&Math.hypot(pt.x/PX-(A1.c+s*A1.cd),pt.y/PX-A1.fl)<17));pr.near=near?pr.near+dt:0;if(!pt){pr.x+=(w/2-pr.x)*Math.min(1,dt*5);pr.y+=(h*.86-pr.y)*Math.min(1,dt*5)}
    incense(pr.x,pr.y,n,pr.near>.1);if(!pt&&pr.t>1){const q=(T*.6)%1,ex=A1.c+A1.cd,ey=A1.fl;P.g.globalAlpha=1-q;disc(w/2+(ex-w/2)*q,h*.86-len+(ey-h*.86+len)*q,3,'#fff3dc');P.g.globalAlpha=1}
@@ -254,15 +260,66 @@ function blit(){cx.imageSmoothingEnabled=false;cx.drawImage(buf,shake>0?(Math.ra
 
 /* ---------- 操作 ---------- */
 let p0=null,pt=null;
-cv.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY};pt={x:e.clientX,y:e.clientY}});
-addEventListener('pointermove',e=>{if(!pt)return;pt={x:e.clientX,y:e.clientY};if(scene==='altar'&&pr&&pr.st==='light'){pr.x=pt.x/PX;pr.y=pt.y/PX+42}});
+cv.addEventListener('pointerdown',e=>{trail=[{x:e.clientX,y:e.clientY,t:performance.now()}];p0={x:e.clientX,y:e.clientY};pt={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!pt)return;const ox=pt.x,oy=pt.y;pt={x:e.clientX,y:e.clientY};if(scene==='ask'){trail.push({...pt,t:performance.now()});if(trail.length>30)trail.shift();askShake(Math.hypot(pt.x-ox,pt.y-oy))}if(scene==='altar'&&pr&&pr.st==='light'){pr.x=pt.x/PX;pr.y=pt.y/PX+42}});
 addEventListener('pointercancel',()=>{p0=pt=null});
-addEventListener('pointerup',e=>{pt=null;if(!p0||paused)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;p0=null;const ver=Math.abs(dy)>Math.abs(dx),up=dy<-30&&ver,down=dy>30&&ver,tap=Math.hypot(dx,dy)<12;
+addEventListener('pointerup',e=>{if(scene==='ask'&&p0&&pt)askThrow(e);pt=null;if(!p0||paused)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;p0=null;const ver=Math.abs(dy)>Math.abs(dx),up=dy<-30&&ver,down=dy>30&&ver,tap=Math.hypot(dx,dy)<12;
  if(scene==='altar'&&pr){if(pr.st==='bow'&&pr.bows<3&&pr.bt<=0&&pr.t>.25&&(up||tap||down)){pr.bows++;pr.bt=.8;bell(220+pr.bows*40);vib(15)}else if(pr.st==='put'&&pr.t>.2){pr.st='fly';pr.t=0}return}
  if(scene==='burn'){if(up||tap)putPaper();return}
  if(scene!=='game'||!g||g.over)return;
  if(down){if(g.fold())folded();else bump('折好了，往上滑放進去')}else if(up)doToss();else if(tap){if(g.ready())doToss();else if(g.fold())folded()}});
 $('bX').onclick=menu;
+
+/* ---------- 求籤、擲筊問事（規則和籤詩在 qian.js） ----------
+ * qs：{who, cat（null＝擲筊問事）, st:'hold'|'fly'|'shake'|'out'|'card', n 擲幾次, streak 連續聖筊, b 兩片筊} */
+let qs=null,trail=[],motion=false,mPeak=0,mX=0,mLast=0;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const god=()=>WHO[qs.who].n,FLOOR=()=>Math.round(h*.86);
+function onMotion(e){const a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x==null||scene!=='ask')return;const m=Math.abs(Math.hypot(a.x,a.y,a.z)-9.8);if(qs.st==='shake'){if(m>5)askShake(m*3);return}
+ if(m>12){if(m>mPeak){mPeak=m;mX=a.x}}else if(mPeak&&m<4){const n=performance.now();if(n-mLast>1400){mLast=n;toss1((mPeak-8)/16,Math.max(-60,Math.min(60,mX*2.5)))}mPeak=0}}
+function motionOff(){removeEventListener('devicemotion',onMotion);motion=false}
+async function motionTap(b){if(motion){motionOff();b.textContent='用甩的：關';b.classList.remove('on2');return}
+ try{const M=window.DeviceMotionEvent;if(!M)throw 0;if(M.requestPermission&&await M.requestPermission()!=='granted')throw 0;addEventListener('devicemotion',onMotion);motion=true;b.textContent='用甩的：開';b.classList.add('on2')}catch(e){b.textContent='這台不能用甩的，用手指滑'}}
+function wireMotion(){const b=$('bMo');b.className='btn'+(motion?' on2':'');b.textContent='用甩的：'+(motion?'開':'關');b.onclick=()=>motionTap(b)}
+function askTopic(){const seen=new Set(),t=YL.CATS.filter(c=>!seen.has(c.g)&&seen.add(c.g)),bt=store.get('yl.best',{});
+ show(`<a class="back" id="bk" role="button">← 返回</a><h2>想問什麼？</h2><div class="who">${t.map(c=>`<button class="btn" data-g="${c.g}">${c.g}<small>問${WHO[c.who].n}</small></button>`).join('')}</div><button class="btn" id="bMo"></button><button class="btn" id="bRk">排行榜</button>
+<p class="sub">連續三個聖筊，才能抽籤。${bt.d===YL.twDate()?`今天最少 ${bt.n} 擲。`:''}已收集 ${store.get('yl.got',[]).length}／${YL.POEMS.length} 支籤。</p>`);
+ $('bk').onclick=menu;wireMotion();$('bRk').onclick=()=>window.PGBoard&&PGBoard.open('yuelao');document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const l=YL.CATS.filter(c=>c.g===b.dataset.g);l.length===1?ask(l[0].who,l[0].id):askLove(l)})}
+function askLove(l){show(`<a class="back" id="bk" role="button">← 返回</a><h2>跟月老說說看</h2>${l.map(c=>`<button class="btn" data-c="${c.id}">${c.n}<br><small>${c.d}</small></button>`).join('')}`);$('bk').onclick=askTopic;document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>ask('yue',b.dataset.c))}
+function askWho(){show(`<a class="back" id="bk" role="button">← 返回</a><h2>想問誰？</h2><p class="sub">心裡想一件可以回答「可以、不可以」的事。</p><div class="who">${Object.entries(WHO).map(([k,v])=>`<button class="btn" data-w="${k}">${v.n}</button>`).join('')}</div><button class="btn" id="bMo"></button>`);$('bk').onclick=menu;wireMotion();document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>ask(b.dataset.w,null))}
+function ask(who,cat){g=null;pr=null;qs={who,cat,st:'hold',t:0,n:0,streak:0,b:null,res:null,sh:0,msg:cat?`${WHO[who].n}在上，想問${YL.CATS.find(c=>c.id===cat).n}`:'把問題在心裡說一遍'};parts=[];msgs=[];scene='ask';paused=false;$('dlg').hidden=true;$('act').hidden=true;document.querySelector('#steps ol').hidden=true;step(9);PGJuice.sfx('tap')}
+function askThrow(e){const n=performance.now();trail.push({x:e.clientX,y:e.clientY,t:n});const r=trail.filter(q=>n-q.t<110),a=r[0],b=r[r.length-1],d=Math.max(16,b.t-a.t),vx=(b.x-a.x)/d,vy=(b.y-a.y)/d;if(qs.st!=='hold')return;if(b.y-a.y>-25){qs.msg='手指往上滑出去，筊才會拋起來';return}toss1(-vy*760/Math.max(500,H)/2.1,Math.atan2(vx,-vy)*180/Math.PI)}
+function toss1(pw,dev){if(!qs||qs.st!=='hold'||scene!=='ask')return;const j=YL.judge(pw,dev);if(!j.valid){qs.msg=j.msg;vib(40);return}
+ const res=YL.roll(j.quality),f=YL.faces(res),p=Math.min(pw,1.3);qs.n++;qs.st='fly';qs.t=0;qs.res=res;qs.dur=.95+p*.35;qs.msg='';qs.b=[0,1].map(i=>({up:f[i],ex:(i?1:-1)*(20+Math.random()*13)+Math.max(-14,Math.min(14,dev*.4)),pk:h*(.2+.3*p),fl:2*Math.round(2+p*3+Math.random()*1.5),ey:(Math.random()-.5)*8}));tone(560,.12,.08,'triangle')}
+function landed(){const r=qs.res,R=a=>a[Math.random()*a.length|0].replace('{神}',god());qs.t=0;tone(620,.1,.2,'triangle');setTimeout(()=>tone(480,.1,.12,'triangle'),70);
+ if(!qs.cat){qs.st='hold';qs.ans=YL.YES[r];qs.msg='';PGJuice.sfx(r==='holy'?'good':'tap');return}
+ if(r==='holy'){qs.streak++;PGJuice.sfx('good');if(qs.streak>=3){qs.st='wait';qs.msg='連三聖筊，可以抽籤了';bell(523);return}qs.msg=R(YL.MSG.holy)}else{const had=qs.streak;qs.streak=0;PGJuice.sfx('bad');qs.msg=had?`${r==='laugh'?'笑筊':'陰筊'}，聖筊斷了，從頭再來`:R(YL.MSG[r])}
+ qs.st='hold'}
+function askShake(d){if(!qs||qs.st!=='shake')return;const o=qs.sh;qs.sh=Math.min(1,o+d/1500);qs.jig=.15;if((o*14|0)!==(qs.sh*14|0)){tone(900+Math.random()*500,.04,.07,'square');vib(6)}if(qs.sh>=1){qs.st='out';qs.t=0;PGJuice.sfx('coin')}}
+function lotCard(){const c=qs.cat,p=YL.dailyPoem(c,YL.twDate()),n=qs.n,d=YL.twDate(),got=store.get('yl.got',[]),bt=store.get('yl.best',{}),nb=bt.d!==d||n<bt.n;qs.st='card';qs.poem=p;if(!got.includes(p.no)){got.push(p.no);store.set('yl.got',got)}if(nb)store.set('yl.best',{d,n});
+ show(`<p class="sub">${god()}・${YL.CATS.find(x=>x.id===c).n}</p><h2>${p.name}<span class="grade g${p.grade[0]==='上'?'up':p.grade[0]==='中'?'mid':'low'}">${p.grade}</span></h2><div class="lines">${p.lines.map(l=>`<span>${l}</span>`).join('')}</div><p class="plain">${p.plain}</p><p class="sub" id="lotN">擲了 ${n} 次求到${nb?'（今天最少）':''}。同一天問同一件事，是同一支籤。</p>
+<button class="btn main" id="bA1">問別的事</button><button class="btn" id="bA2">回選單</button>`);$('bA1').onclick=()=>{step(-1);askTopic()};$('bA2').onclick=menu;PGJuice.sfx('win');window.PGBoard&&PGBoard.submit('yuelao',YL.validScore(n)?n:null,$('lotN'))}
+// 筊：半月形。平面朝上＝淺色、凸面朝上＝深紅；翻轉時壓扁
+const MOON={};const moon=(flat,l)=>MOON[flat+'|'+l]||(MOON[flat+'|'+l]=spr(41,25,(x,y)=>{const X=l?x:40-x,in1=(a,b)=>{const u=(a-20)/19,v=(b-20)/19;return u*u+v*v<1&&((a-20)/22)**2+((b-31)/17)**2>1&&b<24};if(!in1(X,y))return in1(X-1,y)||in1(X+1,y)||in1(X,y-1)||in1(X,y+1)?'#2a0c08':null;const lit=.8-(X+y)/80;return flat?pick(['#c87858','#eca880','#ffd4a8'],lit+(Math.abs(Math.hypot(X-20,y-24)-19)<1?-.4:0),x,y):pick(['#5a0c0a','#941814','#cc3426','#ff7a5c'],lit+(y<8?.15:0),x,y)}));
+function drawMoon(x,y,c,l){const s=Math.max(.14,Math.abs(c)),im=moon(c>0,l),H2=Math.max(3,Math.round(25*s));P.g.drawImage(im,Math.round(x-20),Math.round(y-H2/2),41,H2)}
+function cushion(){const y=FLOOR(),c=Math.round(w/2);P.g.drawImage(bg.cush||(bg.cush=spr(132,40,(x,y)=>{const u=(x-65.5)/65,v=(y-17)/17,q=u*u+v*v,q2=u*u+((y-22)/17)**2;if(q>1)return q2<1?(q2>.93?'#1c0808':'#6a1410'):null;if(q>.95)return'#1c0808';if(q>.8)return pick(['#7a4a10','#c98f28','#ffe08a'],.7-u*.3,x,y);const p=Math.hypot(u*3.8,v*2.2);return Math.abs(p-1.2)<.13||p<.35?'#e6ae38':pick(['#7a1414','#a81e1a','#d8392c'],.6-u*.25-v*.2,x,y)})),c-66,y-17)}
+function tube(x,y,pull){// 籤筒＋籤；pull 0~1＝那支籤浮上來
+ for(let i=0;i<9;i++){const X=x-16+i*4,hh=34+hash(i,3)*9;obox(X-1,y-26-hh+8,3,hh,'#e8c078','#ffe8b0');box(X-1,y-26-hh+8,3,4,'#d8392c')}if(pull>0){const u=pull*44;obox(x-3,y-60-u,7,62,'#ffe0a0','#fff8d8');box(x-3,y-60-u,7,9,'#d8392c');box(x-1,y-46-u,3,12,'#6a2a14')}
+ P.g.drawImage(bg.tube||(bg.tube=spr(50,58,(X,Y)=>{const dx=Math.abs(X-24.5);if(dx>23.5||Y<1||Y>56)return null;if(dx>22.5||Y<2||Y>55)return'#2a1410';if(Y<7||Y>50)return pick(['#7a4a10','#c98f28','#ffe08a'],.85-X/60,X,Y);if(Y===7||Y===50)return'#2a1410';if(dx<9&&Y>14&&Y<44)return dx>7.5||Y<16||Y>42?'#e6ae38':'#a81e1a';return pick(['#4a1c0c','#84421f','#c07838','#e8a860'],.85-X/55+Math.sin(Y*.7+X*.2)*.08,X,Y)})),Math.round(x-25),Math.round(y-34))}
+function askFrame(dt){const a=drawAltar(),A1=A(),v=WHO[qs.who],q=qs;q.t+=dt;q.jig=Math.max(0,(q.jig||0)-dt);plantIncense(A1);const c=Math.round(w/2),fy=FLOOR();
+ const tb=q.st==='wait'||q.st==='shake'||q.st==='out'||q.st==='card';
+ if(!tb){cushion();if(q.st==='fly'){const k=Math.min(1,q.t/q.dur),e=1-Math.pow(1-k,3);for(let i=0;i<2;i++){const b=q.b[i];P.g.globalAlpha=.3;disc(c+(i?21:-21)*(1-e)+b.ex*e,fy+4,8+k*4,'#1c0808');P.g.globalAlpha=1;drawMoon(c+(i?21:-21)*(1-e)+b.ex*e,fy+b.ey*e-Math.sin(Math.PI*k)*(fy-b.pk),Math.cos((b.up?0:Math.PI)+(1-e)*b.fl*Math.PI),i)}if(k>=1)landed()}
+  else for(let i=0;i<2;i++){const b=q.b&&q.b[i];drawMoon(c+(b?b.ex:i?22:-22),fy+(b?b.ey:0),b?(b.up?1:-1):i?1:-1,i)}
+  if(q.st==='hold'&&!q.b){const k=T*.8%1;P.g.globalAlpha=1-k;for(let i=0;i<4;i++)box(c-i,fy-24-k*40+i,i*2+1,1,'#fff3dc');box(c-1,fy-20-k*40,3,8,'#fff3dc');P.g.globalAlpha=1}}
+ else{const j=q.st==='shake'&&q.jig>0;tube(c+(j?Math.sin(T*60)*4:0),fy-6-(j?Math.abs(Math.sin(T*42))*6:0),q.st==='out'?Math.min(1,q.t/.7):q.st==='card'?1:0);if(q.st==='shake'){obox(c-45,fy+30,90,6,'#2a1410');box(c-45,fy+30,90*q.sh,6,'#ffd34a')}if(q.st==='wait'&&q.t>1.1){q.st='shake';q.t=0;q.msg=''}if(q.st==='out'&&q.t>1.3)lotCard()}
+ $t(q.st==='shake'?(motion?'搖手機，把籤搖出來':'手指左右來回滑，搖籤筒'):q.st==='out'?'出來了！':q.st==='wait'?'':q.st==='hold'?(motion?'手機往上甩，擲筊':'手指往上滑，擲筊'):'');
+ drawParts(dt);blit();vtext(v.t,A1.c*PX,(a.tt+a.th/2)*PX,Math.min(38,(a.th-12)/4.6*PX),'#ffe08a');otext(v.n,A1.c*PX,(a.nt-10.5)*PX,20,'#ffe08a');
+ const my=Math.min((A1.ty+34)*PX,(fy-52)*PX);if(q.cat&&!tb)for(let i=0;i<3;i++){const X=W/2+(i-1)*34;cx.fillStyle='#2a1410';cx.fillRect(X-12,my-40,24,24);cx.fillStyle=i<q.streak?'#ffd34a':'#5a2c18';cx.fillRect(X-9,my-37,18,18)}
+ if(q.msg)otext(q.msg,W/2,my+8,Math.min(24,(W-24)/[...q.msg].length),'#ffe08a');if(q.st==='hold'&&q.b){for(let i=0;i<2;i++)otext(q.b[i].up?'平':'凸',(c+q.b[i].ex)*PX,(fy+22)*PX,16)}
+ if(q.cat&&!tb)otext(`連續聖筊 ${q.streak}/3・擲了 ${q.n} 次`,W/2,my+38,16);else if(!q.cat&&!q.msg&&q.st==='hold'&&q.ans){otext(q.ans[0],W/2,my-26,40,'#ffe08a');otext(q.ans[1],W/2,my+14,Math.min(22,(W-24)/[...q.ans[1]].length))}}
+// 分享圖：籤詩
+function lotPic(){if(!qs||!qs.poem)return null;const p=qs.poem,c=document.createElement('canvas');c.width=540;c.height=680;const x=c.getContext('2d');x.fillStyle='#8f1a18';x.fillRect(0,0,540,680);x.fillStyle='#e6ae38';x.fillRect(18,18,504,644);x.fillStyle='#fff6e4';x.fillRect(26,26,488,628);
+ cx2(x,()=>{otext(god()+'・'+p.name,270,84,40,'#ffe08a');otext(p.grade,270,138,34);x.font=`900 40px ${FONT}`;p.lines.forEach((l,i)=>vtext(l,420-i*100,350,42,'#3a1c14'));otext('拜拜求籤',270,610,28,'#ffe08a')});return c}
 
 /* ---------- 限時挑戰（規則在 core） ---------- */
 const folded=()=>{tone(520+g.sheet.f*120,.08,.06,'triangle');vib(8)};
@@ -275,15 +332,14 @@ function start(){g=new Burn((Math.random()*1e9)|0);pr=null;scene='game';parts=[]
 $('bPause').onclick=()=>{if(!g||g.over)return;paused=true;show(`<h2>暫停</h2><p class="sub">火會等你，慢慢來。</p><button class="btn main" id="bGo">繼續</button><button class="btn" id="bQuit">回選單</button><div id="mu"></div>`);$('mu').append(PGJuice.muteButton());
  $('bGo').onclick=()=>{paused=false;$('dlg').hidden=true;last=performance.now()};$('bQuit').onclick=menu};
 function show(t){$('card').innerHTML=t;$('card').scrollTop=0;$('dlg').hidden=false}
-function menu(){g=null;pr=null;scene='menu';paused=false;parts=[];step(-1);$('act').hidden=true;$('hud').hidden=true;show(`<a class="back" href="../">← 回 Playground</a><span id="mu" style="float:right"></span><h1>線上拜拜</h1>
-<p class="sub">選好對象，點香、許願、燒金紙。慢慢來，不計分。</p>
-<button class="btn main" id="bPray">開始拜拜</button><button class="btn" id="bStart">限時挑戰</button>
-<p class="sub">限時挑戰：60 秒顧爐火比分數${best()?`，你的最佳 <b>${best()}</b> 分`:''}</p><p class="sub">各地習俗不同，心意最重要。</p>`);$('mu').append(PGJuice.muteButton());$('bPray').onclick=choose;$('bStart').onclick=rules}
+function menu(){g=null;pr=null;qs=null;motionOff();document.querySelector('#steps ol').hidden=false;scene='menu';paused=false;parts=[];step(-1);$('act').hidden=true;$('hud').hidden=true;show(`<a class="back" href="../">← 回 Playground</a><span id="mu" style="float:right"></span><h1>拜拜求籤</h1>
+<button class="btn main" id="bPray">拜拜<small>點香、許願、燒金紙</small></button><button class="btn main" id="bLot">求籤<small>擲筊、搖籤筒，看籤詩</small></button><button class="btn main" id="bYes">擲筊問事<small>心裡想一件事，問可不可以</small></button><button class="btn" id="bStart">金爐限時挑戰</button>
+<p class="sub">60 秒顧爐火比分數${best()?`，最佳 <b>${best()}</b> 分`:''}</p><p class="sub">各地習俗不同，心意最重要。籤詩是自己寫的，參考就好。</p>`);$('mu').append(PGJuice.muteButton());$('bPray').onclick=choose;$('bLot').onclick=askTopic;$('bYes').onclick=askWho;$('bStart').onclick=rules}
 function rules(){if(localStorage.getItem('joss.rule'))return start();show(`<h2>限時挑戰</h2><ol><li><b>往下滑</b>：把金紙折好</li><li><b>往上滑</b>：放進金爐</li><li>火勢在<b>金色區</b>時放，才有分</li></ol><p class="sub">放太快會飛紙灰，太慢火會熄。</p><button class="btn main" id="bS2">開始</button>`);$('bS2').onclick=()=>{localStorage.setItem('joss.rule','1');start()}}
 let endR=null;
 function shPic(){if(!endR)return null;const c=document.createElement('canvas');c.width=c.height=540;const x=c.getContext('2d'),r=endR,sz=Math.min(w,190),{by}=B2();parts=[];drawYard(r.out?0:75,.2);x.imageSmoothingEnabled=false;x.drawImage(buf,(w-sz)/2,Math.max(0,by-sz*.72),sz,sz,0,0,540,540);
- cx2(x,()=>{otext(r.score+' 分',270,70,84,'#ffd34a');otext('★'.repeat(r.stars)+'☆'.repeat(3-r.stars),270,140,44,'#ffd34a');otext('放進 '+r.n+' 張・最長連擊 '+r.best,270,470,28);otext('線上拜拜',270,512,24)});return c}
-const setPic=()=>{if(window.PGBoard)PGBoard.pics.joss=shPic};setPic();addEventListener('load',setPic);
+ cx2(x,()=>{otext(r.score+' 分',270,70,84,'#ffd34a');otext('★'.repeat(r.stars)+'☆'.repeat(3-r.stars),270,140,44,'#ffd34a');otext('放進 '+r.n+' 張・最長連擊 '+r.best,270,470,28);otext('拜拜求籤',270,512,24)});return c}
+const setPic=()=>{if(window.PGBoard){PGBoard.pics.joss=shPic;PGBoard.pics.yuelao=lotPic}};setPic();addEventListener('load',setPic);
 function end(){if(!g)return;const r=g.result(),nb=r.score>best();if(nb)localStorage.setItem('joss.best',r.score);$('hud').hidden=true;
  const word=r.out?'火熄了，重新點一次就好':r.stars==3?'燒得又旺又穩，心意滿滿':r.stars==2?'火顧得不錯，心意到了':r.stars==1?'心意到了，下次放穩一點':'金紙燒完了，心意到了';
  show(`<h2>${r.out?'火熄了':'燒完了'}</h2><p class="sub">${word}</p><div class="score">${r.score}<small> 分</small></div>
@@ -301,8 +357,8 @@ function gameFrame(dt){if(!paused&&!g.over){g.step(dt);if(g.over){const cur=g;se
  $('hT').textContent='⏱ '+Math.ceil(BZ.T-g.t);$('hS').textContent=g.score;
  for(const m of msgs){if(!paused)m.life-=dt;if(m.life<=0)continue;cx.globalAlpha=Math.min(1,m.life);otext(m.t,W/2,h*.27*PX-(1.4-m.life)*30,26,m.c)}cx.globalAlpha=1;msgs=msgs.filter(m=>m.life>0)}
 function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;if(!paused)T+=dt;if(shake>0)shake-=dt;
- if(scene==='game'&&g)gameFrame(dt);else if(scene==='burn')burnFrame(dt);else altarFrame(dt)}
-menu();requestAnimationFrame(frame);
+ if(scene==='game'&&g)gameFrame(dt);else if(scene==='burn')burnFrame(dt);else if(scene==='ask')askFrame(dt);else altarFrame(dt)}
+menu();if(/[?&]qian=1/.test(location.search))askTopic();requestAnimationFrame(frame);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script src="../pg-board.js" defer></script>

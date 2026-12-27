@@ -33,7 +33,7 @@
     mosquito: { n: '半夜打蚊子', f: pts, what: '今日這晚' },
     price: { n: '猜多少錢', f: pts, what: '今日 5 題（只算第一次）' },
     wire: { n: '解耳機線', f: s => s + ' 步', what: '今日的線（步數越少越好）' },
-    joss: { n: '線上拜拜', f: pts, what: '限時挑戰' },
+    joss: { n: '拜拜求籤', f: pts, what: '限時挑戰' },
     // 原本有自己榜的遊戲：畫面沿用各自的榜，靠下面 legacy() 轉接到 pg_scores
     pore: { n: '毛孔小診所', f: pts, what: '今日病人' }, bento: { n: '今日便當', f: pts, what: '今日便當' },
     goldfish: { n: '夜市撈撈樂', f: pts, what: '今日挑戰' }, boba: { n: '手搖大亨', f: s => '$' + s.toLocaleString(), what: '一季資產' },
@@ -45,7 +45,7 @@
     breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
     ktv: { n: '節奏舞王', f: pts, what: '今日挑戰' },
-    yuelao: { n: '拜月老求籤', f: s => s + ' 擲', what: '擲越少越好' },
+    yuelao: { n: '拜拜求籤', f: s => s + ' 擲', what: '求籤：擲越少次越好' },
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },

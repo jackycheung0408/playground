@@ -38,14 +38,14 @@
 | `undercover/` | 臥底是誰 | `undercover/_dev/`（先讀 `undercover/_dev/CLAUDE.md`） |
 | `draw/` | 你畫我猜（線上） | `draw/_dev/`（先讀 `draw/_dev/CLAUDE.md`；Realtime 不用 SQL） |
 | `claw/` | 夾娃娃機台主 | `claw/_dev/`（先讀 `claw/_dev/CLAUDE.md`） |
-| `joss/` | 線上拜拜（燒金紙） | `joss/_dev/`（先讀 `joss/_dev/CLAUDE.md`） |
+| `joss/` | 拜拜求籤（拜拜、燒金紙、求籤、擲筊） | `joss/_dev/`（先讀 `joss/_dev/CLAUDE.md`） |
 | `dishes/` | 洗碗槽大作戰 | `dishes/_dev/`（先讀 `dishes/_dev/CLAUDE.md`） |
 | `scratch/` | 刮刮樂老闆 | `scratch/_dev/`（先讀 `scratch/_dev/CLAUDE.md`） |
 | `onestroke/` | 一筆畫台灣 | `onestroke/_dev/`（先讀 `onestroke/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `eggcake/` | 跳房子雞蛋糕 | `eggcake/_dev/`（先讀 `eggcake/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
 | `zongzi/` | 綁粽子 | `zongzi/_dev/`（先讀 `zongzi/_dev/CLAUDE.md`） |
 | `breakfast/` | 早餐店老闆娘 | `breakfast/_dev/`（先讀 `breakfast/_dev/CLAUDE.md`；排行榜 bf_daily 已套用，pg-board 上線後改接） |
-| `yuelao/` | 拜月老求籤 | `yuelao/_dev/`（先讀 `yuelao/_dev/CLAUDE.md`） |
+| `yuelao/` | 拜月老求籤 | 已併進 `joss/`，只剩轉址頁 |
 | `redpacket/` | 搶紅包 | `redpacket/_dev/`（先讀 `redpacket/_dev/CLAUDE.md`） |
 | `stirfry/` | 熱炒店喊菜 | `stirfry/_dev/`（先讀 `stirfry/_dev/CLAUDE.md`；pg_games 待套用） |
 | `pachi/` | 夜市彈珠台 | `pachi/_dev/`（先讀 `pachi/_dev/CLAUDE.md`） |
@@ -92,7 +92,7 @@
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
 - 網頁檔放 `<遊戲>/`；不該公開或用不到的東西（SQL、測試、工具、文件、node_modules）放 `<遊戲>/_dev/`。
 - **新增遊戲**：開新資料夾 `<遊戲>/`（同樣規則），在根目錄 `games.json` 加一筆（名稱、代號、說明、分類、網址、新增日期；`line` 寫 12 字內的一句玩法；每日一題的加 `daily` 欄位，封面就會標「今日」；`cat` 是 1–2 個分類的陣列，只能用 `index.html` 的 `PGFind.CATS` 那 16 個；`kw` 選填，放搜尋別名，用空格分開）。首頁卡片、分類標籤、NEW 標記、機台數、隨機選都自動從它生成；封面用遊戲畫面 `covers/<id>.webp`（360×360，截實際遊玩中的畫面），在 `games.json` 填 `image`；沒填就退回代表色＋`code` 英文大字（使用者 2026-12-13 定：改用遊戲畫面）；另改 `manifest.webmanifest` 與 `index.html` 的 meta 描述。
-- **併進別款**（2026-12-28）：`games.json` 標 `"in":"<主遊戲id>"` 的遊戲首頁不單獨列，資料夾、網址、存檔都留著；主遊戲的 `kw` 要含它的名字。食物類新遊戲一律併進 `stall/`，不用再問。
+- **併進別款**（2026-12-28）：`games.json` 標 `"in":"<主遊戲id>"` 的遊戲首頁不單獨列，資料夾、網址、存檔都留著；主遊戲的 `kw` 要含它的名字。食物類新遊戲一律併進 `stall/`、廟宇求籤類併進 `joss/`，不用再問。
 - **搜尋與分享預覽自動產生**（2026-12-15）：`_dev/tools/seo.mjs` 在 Cloudflare 建置時由 `games.json` 產生 `robots.txt`、`sitemap.xml`、首頁 JSON-LD，並把遊戲頁缺的 canonical／og／twitter 標籤補進 `_site`（原始檔不動，自己寫好的保留）。新遊戲只要 `games.json` 的 `line`／`desc`／`image` 填齊；pre-push 會跑 `node _dev/tests/seo.test.mjs` 擋漏。宣傳草稿在 `_dev/docs/promo.md`。
 - **結算分享**（2026-12-15 使用者定）：`PGBoard.submit／submitDaily` 自動放一顆「分享」（沒用 submit 的呼叫 `PGBoard.shareRow('<id>', 分數, 元素)`），送出 1080×1350 圖（有 QR、有取暱稱就放）＋玩笑句＋`?vs=分數` 網址（今日題加 `&d=月日`；暱稱不進網址）。朋友點開先看到「朋友 872 分，換你挑戰」，打完顯示輸贏、鈕變「回敬朋友」；過期今日題不比分；網址的分數可被改，只顯示、不進榜。破個人紀錄（`pg.best`）時分享鈕變醒目。圖、小窗、每款玩笑句在 `pg-share.js`（新遊戲要在 `LINES` 加一句、不寫真實品牌，測試會擋漏；改檔要把 `PSV`、首頁與 `sw.js` 的 `?v=` 一起加 1）。遊戲自己的成品圖設 `PGBoard.pics.<id> = () => canvas`，會自動裝框加 QR。畫面已有文字為「分享」或「分享成績」的按鈕就不重複放（約 24 款舊的待換成共用鈕）。越少越好的新榜要把代號加進 `pg-board.js` 的 `LOW`（測試會和 SQL 比對）。
 - **新遊戲做完就上架**（使用者 2026-12-10 定）：新遊戲做好、測試通過後，直接加首頁卡片並推上 main，不用再問。只適用新遊戲上架；套 Supabase SQL、改既有遊戲仍照原規則先問。
@@ -143,13 +143,12 @@
 - 你畫我猜：`node draw/_dev/test.mjs`
 - 夾娃娃機台主：`node claw/_dev/test.mjs`
 - 洗碗槽大作戰：`node dishes/_dev/test.mjs`
-- 線上拜拜：`node joss/_dev/test.mjs`
+- 拜拜求籤：`node joss/_dev/test.mjs`（含求籤規則）
 - 刮刮樂老闆：`node scratch/_dev/test.mjs`
 - 跳房子雞蛋糕：`node eggcake/_dev/test.mjs`
 - 一筆畫台灣：`node onestroke/_dev/test.mjs`
 - 綁粽子：`node zongzi/_dev/test.mjs`
 - 早餐店老闆娘：`node breakfast/_dev/test.mjs`
-- 拜月老求籤：`node yuelao/_dev/test.mjs`
 - 搶紅包：`node redpacket/_dev/test.mjs`
 - 熱炒店喊菜：`node stirfry/_dev/test.mjs`
 - 夜市彈珠台：`node pachi/_dev/test.mjs`

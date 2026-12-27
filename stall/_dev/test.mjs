@@ -35,6 +35,6 @@ assert(rows[0].pass >= 1 && rows[0].pass < rows[1].pass && rows[1].pass < rows[2
 // 併進來的遊戲：資料夾還在、首頁不再單獨列、可以從這款進去
 const games = JSON.parse(fs.readFileSync(root + 'games.json', 'utf8')), me = games.find(g => g.id === 'stall'); assert(me && !me.in);
 const olds = [...T.ORDER.map(k => T.FOODS[k].old).filter(Boolean), ...T.OLD.map(x => x[0])]; for (const o of olds) { assert(fs.existsSync(root + o + '/index.html'), o); assert.equal(games.find(g => g.id === o).in, 'stall', o + ' 要標 in:stall'); assert((me.kw + me.desc).includes(games.find(g => g.id === o).name), '搜尋找不到 ' + o) }
-assert.deepEqual(games.filter(g => g.in).map(g => g.id).sort(), olds.sort()); assert(!games.some(g => !g.in && g.cat.includes('美食')));
+assert.deepEqual(games.filter(g => g.in === 'stall').map(g => g.id).sort(), olds.sort()); assert(!games.some(g => !g.in && g.cat.includes('美食')));
 const app = fs.readFileSync(root + 'stall/app.js', 'utf8'); for (const s of [".submit('stall'", ".submitDaily('stall'"]) assert(app.includes(s), s);
 console.log('夜市攤販：✅ 全部通過');

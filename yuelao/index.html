@@ -2,111 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>拜月老求籤</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拜月老求籤｜拜拜求籤</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#3a0f0f">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="拜月老">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="往上滑或甩手機擲筊，連三個聖筊月老才讓你抽籤。20 首自創感情籤詩附白話解，每天同一個問題同一支籤。">
-<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#3a0f0f;--paper:#fff6e6;--ink:#3a1a10;--gold:#ffc93c;--red:#c8342a}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-[hidden]{display:none!important}
-.btn{display:block;width:100%;padding:13px;border:3px solid #2a2320;background:#6a2a22;font-weight:700;font-size:16px}
-.btn.main{background:#ffc93c;color:#4a1a00;font-weight:900}
-#title{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(56px,calc(env(safe-area-inset-top) + 50px)) 20px 24px;text-align:center;background:#4a1410}
-#title h1{margin:0;font:900 38px "Noto Serif TC",serif;letter-spacing:4px;color:#ffe2a8}
-#title .sub{color:#f0c8b8;font-size:14px;margin:0}
-.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
-#nick{width:100%;padding:11px 14px;border:3px solid #2a2320;background:#6a2a22;color:#fff;font:inherit;text-align:center}
-#nick::placeholder{color:#d9b0a0}
-.cat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:11px 16px;background:#8a2018;border:3px solid #2a2320}
-.cat b{font-size:18px;color:#ffe2a8}.cat small{color:#f3cbbd;font-size:14px}
-.cat:active{transform:translateY(2px)}
-.note{color:#d9a898;font-size:14px;margin:4px 0 0}
-a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f0c8b8;font-size:15px;text-decoration:none;z-index:2;min-height:44px;display:flex;align-items:center;padding:0 8px}
-.mutew{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;z-index:3}
-#game .mutew{position:absolute;left:50%;right:auto;transform:translateX(-50%);top:max(2px,env(safe-area-inset-top))}
-#game{position:fixed;inset:0;touch-action:none}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:900;text-shadow:2px 2px 0 #2a2320}
-#hud .r{text-align:right;font-size:14px;color:#f3d8c8}
-#dots{font-size:22px;color:var(--gold);letter-spacing:2px}
-#hud button{pointer-events:auto;font-size:14px;background:#2a2320;padding:4px 10px;margin-top:4px;min-height:44px;font-weight:700}
-#talk{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none;padding:0 16px}
-#msg{font:900 21px "Noto Serif TC",serif;color:#ffe9c7;text-shadow:2px 2px 0 #2a2320}
-#sub{font-size:14px;color:#f0c8b8;margin-top:4px;text-shadow:2px 2px 0 #2a2320}
-#meter{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-size:14px;color:#e9b9a6;pointer-events:none}
-.modal{position:fixed;inset:0;background:#1c0604;display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
-.card{background:var(--paper);color:var(--ink);padding:18px;width:100%;max-width:400px;max-height:90dvh;overflow:auto;border:3px solid #2a2320}
-.lot{text-align:center}
-.lot .top{display:flex;justify-content:center;align-items:center;gap:10px;font:900 22px "Noto Serif TC",serif}
-.grade{font-size:15px;padding:2px 10px;color:#fff}.gup{background:#c8342a}.gmid{background:#c47a1a}.glow{background:#6a6a7a}
-#lotCat{font-size:14px;color:#8a5a40}
-#lotLines{display:flex;flex-direction:row-reverse;justify-content:center;gap:12px;margin:14px 0;font:900 21px/1.25 "Noto Serif TC",serif}
-#lotLines span{writing-mode:vertical-rl;letter-spacing:4px;background:#fdecc8;padding:10px 4px;border:2px solid #2a2320}
-#lotPlain{text-align:left;background:#fff;padding:10px 12px;font-size:15px;margin:0 0 8px}
-#lotPlain::before{content:"白話解｜";font-weight:900;color:var(--red)}
-#lotStat{font-size:14px;color:#8a5a40;margin:0 0 10px}
-.row{display:flex;gap:8px;margin-top:8px}.row .btn{background:#f0dcc0;color:var(--ink)}
-.row .btn.main{background:#ffc93c}
-.disc{font-size:14px;color:#9a7a6a;margin:10px 0 0}
-</style>
+<meta name="description" content="拜月老求籤併進「拜拜求籤」了：擲筊、搖籤筒，感情、財運、平安、考試都有籤詩和白話解。">
+<script>
+// 併進 ../joss/：朋友挑戰的分數（?vs=）先記到 pg-board.js 用的 pg.vs，再轉過去
+(function(){var m=/[?&]vs=(\d{1,3})(?:&|$)/.exec(location.search);if(m)try{sessionStorage.setItem('pg.vs',JSON.stringify({g:'yuelao',s:+m[1],d:'',old:false}))}catch(e){}
+location.replace('../joss/?qian=1')})();
+</script>
 </head>
-<body>
-<a class="home" href="../">← 回 Playground</a>
-<span class="mutew" id="mT"></span>
-<section id="title">
-  <div style="font-size:54px;line-height:1">🏮</div>
-  <h1>拜月老求籤</h1>
-  <p class="sub">往上滑（或甩手機）擲筊，連三聖筊才能抽籤</p>
-  <div class="box">
-    <input id="nick" maxlength="12" placeholder="稟報月老：你的名字（可不填）" autocomplete="off">
-    <div id="cats" class="box"></div>
-    <button class="btn" id="rank">排行榜</button>
-    <div id="best" class="sub"></div>
-    <div id="got" class="note"></div>
-    <p class="note">籤詩為本遊戲自創，博君一笑；真有心事，還是到廟裡誠心參拜。</p>
-  </div>
-</section>
-<section id="game" hidden>
-  <canvas id="cv"></canvas>
-  <span class="mutew" id="mG"></span>
-  <div id="hud"><div><div>擲 <span id="cnt">0</span> 次</div><button id="back">‹ 換問題</button></div><div class="r"><div id="dots">○ ○ ○</div>聖筊連續<br><button id="motion">甩手機：關</button></div></div>
-  <div id="talk"><div id="msg"></div><div id="sub"></div></div>
-  <div id="meter">👆 手指往上滑出去＝拋筊，力道適中、直直往上最好</div>
-</section>
-<div class="modal" id="result" hidden>
-  <div class="card lot">
-    <div id="lotCat"></div>
-    <div class="top"><span id="lotNo"></span><span id="lotGrade" class="grade"></span></div>
-    <div id="lotLines"></div>
-    <p id="lotPlain"></p>
-    <p id="lotStat"></p>
-    <div class="row"><button class="btn main" id="again">再求一次</button><button class="btn" id="other">換個問題</button></div>
-    <div id="board"></div>
-    <p class="disc">同一天問同一件事，月老給的是同一支籤。</p>
-  </div>
-</div>
-<script src="../pg-pixel-icons.js" defer></script>
-<script src="pixel-icons.js" defer></script>
-<script src="../pg-font.js?v=1"></script>
-<script src="../pg-juice.js"></script>
-<script src="core.js"></script>
-<script src="app.js"></script>
-<script src="../pg-board.js" defer></script>
-<link rel="stylesheet" href="../pg-pixel.css">
-</body>
+<body><p><a href="../joss/?qian=1">拜月老求籤搬到「拜拜求籤」了，點這裡過去</a></p></body>
 </html>

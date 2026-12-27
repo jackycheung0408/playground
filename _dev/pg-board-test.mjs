@@ -13,7 +13,8 @@ const B = ctx.PGBoard; let ok = 0, dual = 0;
 // 1. 每款有 GAMES 設定的遊戲：SQL pg_games 有一筆、遊戲 index.html 有載入並呼叫 submit
 for (const g of Object.keys(B.GAMES)) {
   assert.match(sql, new RegExp(`\\('${g}',\\s*-?\\d+,\\s*\\d+,\\s*(true|false)`), `SQL 少了 ${g}`);
-  const html = fs.readFileSync(root + g + '/index.html', 'utf8'), js = html + (fs.existsSync(root + g + '/app.js') ? fs.readFileSync(root + g + '/app.js', 'utf8') : '');
+  const at = { yuelao: 'joss' }[g] || g;   // 併進別款的遊戲：榜代號不變，送分在主遊戲裡
+  const html = fs.readFileSync(root + at + '/index.html', 'utf8'), js = html + (fs.existsSync(root + at + '/app.js') ? fs.readFileSync(root + at + '/app.js', 'utf8') : '');
   assert(html.includes('src="../pg-board.js"'), g + ' 沒載入 pg-board.js');
   assert(js.includes(`.submit('${g}'`) || js.includes('PGBoard.legacy(fn,body)'), g + ' 沒接上排行榜');
   assert.equal(typeof B.GAMES[g].f(1234), 'string');
