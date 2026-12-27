@@ -56,7 +56,6 @@
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
     pigeon: { n: '鴿子餵食廣場', f: s => s + ' 題', what: '限時連解 5 分鐘（隨機題，解出幾題）',
       daily: { f: s => s + ' 份飼料', what: '今日一題（飼料越少越好）' } },
-    fryer: { n: '鹽酥雞炸鍋', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     iceslide: { n: '滑冰撞牆', f: s => s + ' 題', what: '限時連解 4 分鐘（隨機題，過關幾題）',
       daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
     battleship: { n: '戰艦對決', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好）' },
@@ -140,7 +139,6 @@
   Object.assign(GAMES.eggcake, { what: '自由烤 60 秒', x: r => r.cakes != null ? `接 ${r.cakes} 顆 · 連續 ${r.best}` : '' }, D('今日挑戰（同一爐）'));
   Object.assign(GAMES.dishes, { what: '自由洗 90 秒', x: r => r.dishes != null ? `收 ${r.dishes} 個 · 最高 ${r.best} 疊` : '' }, D('今日一槽（同一批碗盤）'));
   Object.assign(GAMES.breakfast, { what: '自由營業', x: r => r.served != null ? `客人 ${r.served} 位` + (r.lost ? ` · 走掉 ${r.lost}` : '') : '' }, D('今日客人（同一批）'));
-  Object.assign(GAMES.fryer, { what: '隨機客人 90 秒' }, D('今日客人'));
   Object.assign(GAMES.onestroke, { what: '自由挑戰（隨機 3 關總秒數）' }, D('今日三關（大家同一組）'));
   Object.assign(GAMES.betel, { what: '隨機客人一晚' }, D('今晚客人'));
   const DS = '_d';
@@ -386,7 +384,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 4; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 5; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {
