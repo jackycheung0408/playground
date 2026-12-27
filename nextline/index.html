@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>百萬大歌星</title>
+<meta name="description" content="匯入自己的歌詞、貼上 YouTube 連結，挑戰接唱下一句。">
+<meta name="theme-color" content="#10243a">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#10243a;color:#fff;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:10px}
+[hidden]{display:none!important}
+h1{margin:4px 0;font-size:34px;text-align:center;color:#ffd23f}
+h2{margin:8px 0 0;font-size:18px}
+a{color:#9fd0ff}
+button,input,textarea,.file{font:inherit;color:#fff;background:#1c3b5e;border:3px solid #0a1524;padding:10px 12px;min-height:44px}
+button,.file{cursor:pointer;font-weight:700}
+.main{background:#e0457b}
+input,textarea{width:100%}input[type=checkbox]{width:auto;min-height:0}
+select{font:inherit;color:#fff;background:#1c3b5e;border:3px solid #0a1524;padding:8px;min-height:44px}
+.song.locked>button:first-child{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.note{font-size:12px;color:#a9c3dd;margin:0}
+.song{display:flex;gap:6px}.song>button:first-child{flex:1;text-align:left}
+#video{aspect-ratio:16/9;width:100%;background:#000}#video iframe{width:100%;height:100%;border:0}
+#lyrics{list-style:none;margin:0;padding:8px;height:36dvh;overflow:auto;position:relative;background:#0c1c30;border:3px solid #0a1524;text-align:center}
+#lyrics li{padding:4px;color:#8fa9c4}
+#lyrics li.now{color:#ffd23f;font-weight:900;font-size:20px}
+#lyrics li.hide{color:#ff8fb4;letter-spacing:3px}
+#msg{text-align:center;margin:0;min-height:1.6em;font-weight:700}
+</style>
+</head>
+<body>
+<main id="home">
+  <a href="../">← 回 Playground</a>
+  <h1>百萬大歌星</h1>
+  <input id="nick" maxlength="12" placeholder="暱稱（排行榜用）">
+  <div class="row"><select id="level" aria-label="難度"><option value="easy">簡單：填幾個字</option><option value="normal" selected>普通：接整句</option><option value="hard">困難：連兩句</option></select>
+    <select id="players" aria-label="人數"><option value="1">單人</option><option value="2">雙人對唱</option></select></div>
+  <div class="row"><select id="group" aria-label="歌單顯示方式"><option value="">全部歌曲</option><option value="artist">歌手闖關</option><option value="year">年代闖關</option></select>
+    <button id="guess">前奏猜歌</button></div>
+  <div id="songs"></div>
+  <h2>自建歌單分享</h2>
+  <div class="row"><button id="export">匯出歌單</button><label class="file">匯入歌單<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+  <label class="note"><input id="withLyrics" type="checkbox"> 連歌詞一起匯出（只分享你有權分享的歌詞）</label>
+  <h2>匯入歌詞</h2>
+  <label class="file">選擇歌詞檔（.lrc／.txt，可多選）<input id="files" type="file" accept=".lrc,.txt,text/plain" multiple hidden></label>
+  <p class="note">或直接貼上：</p>
+  <div class="row"><input id="title" placeholder="歌名"><input id="artist" placeholder="歌手"><input id="year" inputmode="numeric" maxlength="4" placeholder="年份"></div>
+  <input id="yt" placeholder="YouTube 連結（選填）">
+  <textarea id="text" rows="5" placeholder="一行一句；要跟影片同步就用 LRC：[00:12.50]這一句"></textarea>
+  <button id="add" class="main">加入歌單</button>
+  <p id="note" class="note" role="status"></p>
+  <p class="note">歌詞只存在這台裝置的瀏覽器，不會上傳。請匯入你有權使用的歌詞。</p>
+</main>
+<main id="intro" hidden>
+  <button id="introBack">← 回歌單</button>
+  <h2>前奏猜歌：聽 5 秒，是哪一首？</h2>
+  <div id="introVideo" style="visibility:hidden;aspect-ratio:16/9"></div>
+  <button id="replay" class="main">▶ 播放前奏</button>
+  <div id="choices" style="display:flex;flex-direction:column;gap:6px"></div>
+  <p id="introMsg" role="status"></p>
+</main>
+<main id="play" hidden>
+  <div class="row"><button id="back">← 換歌</button><button id="earlier">歌詞早一點</button><button id="later">歌詞晚一點</button></div>
+  <h2 id="name"></h2>
+  <div id="video"></div>
+  <ol id="lyrics"></ol>
+  <p id="msg" role="status"></p>
+  <div id="start" class="row"><button id="quiz" class="main">接唱挑戰</button><button id="practice">練歌</button><button id="follow">整段歌詞跟唱</button></div>
+  <form id="ans" hidden><div class="row"><input id="answer" placeholder="下一句是…" autocomplete="off"><button class="main">送出</button></div></form>
+  <div class="row"><button id="mic" hidden>🎤 用唱的</button><button id="tune" hidden>🎵 測音準（4 秒）</button></div>
+  <button id="next" class="main" hidden>下一句</button>
+  <div id="board"></div>
+</main>
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

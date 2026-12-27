@@ -1,0 +1,24 @@
+// node nextline/_dev/test.mjs
+import assert from 'assert';
+import { createRequire } from 'module';
+const NL = createRequire(import.meta.url)('../core.js');
+const p = NL.parse('[ti:測試]\n[yt:https://youtu.be/abcdefghijk]\n[00:05.50]第二句\n[00:01.00][00:09.00]第一句\n');
+assert.equal(p.title, '測試'); assert.equal(NL.ytId(p.yt), 'abcdefghijk');
+assert.deepEqual(p.lines.map(l => [l.t, l.text]), [[1, '第一句'], [5.5, '第二句'], [9, '第一句']]);
+assert.deepEqual(NL.parse('甲\r\n\r\n乙').lines, [{ t: null, text: '甲' }, { t: null, text: '乙' }]);
+assert.equal(NL.ytId('https://www.youtube.com/watch?v=abcdefghijk&t=3'), 'abcdefghijk'); assert.equal(NL.ytId('亂打'), '');
+assert.equal(NL.score(NL.similar('晚風，吹過！', '晚風吹過')), 100); assert.equal(NL.score(NL.similar('', '晚風')), 0); assert.equal(NL.score(NL.similar('晚風吹', '晚風吹過')), 75);
+const t = NL.pickTargets(NL.DEMO.lines, 5); assert(t.length && !t.includes(0)); t.forEach((x, i) => assert(!i || x - t[i - 1] > 1));
+const L = NL.DEMO.lines;
+assert.equal(NL.blank(L, 1, 'normal').answer, L[1].text); assert.equal(NL.blank(L, 1, 'hard').answer, L[1].text + ' ' + L[2].text); assert.equal(NL.blank(L, L.length - 1, 'hard').span, 1);
+const e = NL.blank(L, 1, 'easy', () => 0); assert.equal(e.shown.replace(/＿+/, e.answer), L[1].text);
+assert.deepEqual(NL.practiceTargets(L, { 1: 1, 2: 5, 6: 2 }, 5), [2, 6]); assert.deepEqual(NL.practiceTargets(L, undefined, 5), []);
+const S = [{ title: 'b', artist: '甲', year: '2004' }, { title: 'a', artist: '甲', year: '1999' }, { title: 'c', artist: '', year: '' }];
+assert.deepEqual(NL.stages(S, 'artist').map(([k, v]) => [k, v.map(x => x.title)]), [['甲', ['a', 'b']]]); assert.deepEqual(NL.stages(S, 'year').map(x => x[0]), ['1990 年代', '2000 年代']);
+const wave = f => Float32Array.from({ length: 2048 }, (_, i) => Math.sin(2 * Math.PI * f * i / 48000));
+for (const f of [110, 220, 440]) assert(Math.abs(NL.pitch(wave(f), 48000) - f) < f * 0.01, 'pitch ' + f);
+assert.equal(NL.pitch(new Float32Array(2048), 48000), 0);
+assert.equal(NL.steadiness(Array(20).fill(220)), 100); assert(NL.steadiness(Array.from({ length: 20 }, (_, i) => i % 2 ? 220 : 262)) < 20); assert.equal(NL.steadiness([0, 0]), null);
+const song = { title: '歌', artist: '人', year: '2001', yt: 'abcdefghijk', lines: [{ t: 1, text: '自編' }] };
+assert.deepEqual(NL.unpack(NL.pack([song], false))[0].lines, []); assert.deepEqual(NL.unpack(NL.pack([song], true))[0], song); assert.deepEqual(NL.unpack('壞掉'), []);
+console.log('百萬大歌星：全過');

@@ -55,6 +55,7 @@
 | `notes/` | 補習班抄筆記 | `notes/_dev/`（先讀 `notes/_dev/CLAUDE.md`；pg_games 待套用） |
 | `shaveice/` | 剉冰堆山 | `shaveice/_dev/`（先讀 `shaveice/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `ktv/` | KTV 點歌王 | `ktv/_dev/`（先讀 `ktv/_dev/CLAUDE.md`；pg_games 待套用） |
+| `nextline/` | 百萬大歌星 | `nextline/_dev/`（先讀 `nextline/_dev/CLAUDE.md`） |
 | `fryer/` | 鹽酥雞炸鍋 | `fryer/_dev/`（先讀 `fryer/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `pigeon/` | 鴿子餵食廣場 | `pigeon/_dev/`（先讀 `pigeon/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `tiltmaze/` | 重力迷宮 | `tiltmaze/_dev/`（先讀 `tiltmaze/_dev/CLAUDE.md`；pg_games SQL 待套用） |
@@ -156,6 +157,7 @@
 - 便利商店補貨：`node restock/_dev/test.mjs`
 - 補習班抄筆記：`node notes/_dev/test.mjs`
 - KTV 點歌王：`node ktv/_dev/test.mjs`
+- 百萬大歌星：`node nextline/_dev/test.mjs`
 - 鹽酥雞炸鍋：`node fryer/_dev/test.mjs`
 - 鴿子餵食廣場：`node pigeon/_dev/test.mjs`
 - 重力迷宮：`node tiltmaze/_dev/test.mjs`

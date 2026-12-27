@@ -1864,5 +1864,28 @@
   ],
   "image": "covers/lots.webp",
   "kw": "抽獎 轉盤 分組 決定"
+ },
+ {
+  "id": "nextline",
+  "name": "百萬大歌星",
+  "line": "歌詞停住你來接",
+  "code": "SING",
+  "tag": "接唱 · 匯入歌詞 · 雙人",
+  "cat": [
+   "音樂",
+   "多人"
+  ],
+  "color": "nextline",
+  "href": "nextline/",
+  "cta": "PLAY",
+  "added": "2026-12-27",
+  "desc": "匯入自己的歌詞、貼上 YouTube 連結，歌詞停住換你接下一句。有雙人對唱、三種難度、練歌、闖關和前奏猜歌。",
+  "chips": [
+   "接唱",
+   "雙人對唱",
+   "猜前奏",
+   "練歌"
+  ],
+  "image": "covers/nextline.webp"
  }
 ]
