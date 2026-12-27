@@ -185,7 +185,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('restock',   0,     5000, false, 10),  -- 60 秒補貨分數
   ('ktv',       0,    20000, false, 10)   -- 今日點播分數（滿分約 1.1 萬）
   ,('lineup',   1,     1100, false, 10)   -- 挑戰模式陣容戰力（11 人 × 最高 99）
-  ,('pigeon',    1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 pigeon_d）
   ,('tiltmaze', 1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 tiltmaze_d）
   ,('parade',    0,   100000, false, 10)   -- 塔防 15 波，過關約 6 萬
   ,('drumfight', 0,    30000, false, 10)   -- 一局遶境，全中約 1.5 萬
@@ -217,7 +216,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('iceslide_d', 1,      200, true,  10) -- 小榜： 每日一題步數，越少越好
   ,('origami_d', 1000,  30999, true,  10) -- 小榜： 每日一題：折數×1000＋秒數（≤999），越少越好
   ,('parking_d', 1,      500, true,  10) -- 小榜： 步數，越少越好
-  ,('pigeon_d', 1,       60, true,  10) -- 小榜： 每日一題用幾份飼料，越少越好
   ,('sudoku_d', 30, 36000, true, 10) -- 小榜： 秒數，越少越好
   ,('tiltmaze_d', 2000,  900000, true,  10) -- 小榜： 每日一關毫秒，越少越好（機器人約 2 萬）
   ,('wordchain_d', 0,    999, false, 10) -- 小榜： 今日起始詞連續接幾個，越多越好

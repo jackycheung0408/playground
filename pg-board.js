@@ -54,8 +54,6 @@
     parking: { n: '騎樓停機車', f: s => s + ' 台', what: '限時連解 4 分鐘（隨機題，停好幾台）',
       daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
-    pigeon: { n: '鴿子餵食廣場', f: s => s + ' 題', what: '限時連解 5 分鐘（隨機題，解出幾題）',
-      daily: { f: s => s + ' 份飼料', what: '今日一題（飼料越少越好）' } },
     iceslide: { n: '滑冰撞牆', f: s => s + ' 題', what: '限時連解 4 分鐘（隨機題，過關幾題）',
       daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
     battleship: { n: '戰艦對決', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好）' },
@@ -371,7 +369,7 @@
 
   /* ---------- 分享成績 ---------- */
   const SITE = 'https://playgroundtw.com/';
-  const LOW = new Set('golf onestroke onestroke_d yuelao go9 battleship tiaoqi xiangqi gomoku circuit_d drawline_d iceslide_d origami_d parking_d pigeon_d sudoku_d tiltmaze_d golf_d siege_d wire_d go9_d'.split(' '));   // 越少越好的榜，要和 SQL pg_games 的 lower 一致（測試會擋）
+  const LOW = new Set('golf onestroke onestroke_d yuelao go9 battleship tiaoqi xiangqi gomoku circuit_d drawline_d iceslide_d origami_d parking_d sudoku_d tiltmaze_d golf_d siege_d wire_d go9_d'.split(' '));   // 越少越好的榜，要和 SQL pg_games 的 lower 一致（測試會擋）
   const twDay = t => new Date((t || Date.now()) + 8 * 3600e3).toISOString().slice(5, 10).replace('-', '/');   // 每日題以台灣午夜換題
   function shareInfo(game, score, t) {
     const g = conf(game); if (!g) return null;
@@ -384,7 +382,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 5; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 6; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {
