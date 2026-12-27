@@ -1,7 +1,7 @@
 {
   "name": "16 型人格",
   "short_name": "16型人格",
-  "description": "28 題趣味測驗，看你是哪一隻角色，跟朋友比合拍度。僅供娛樂。",
+  "description": "35 題趣味測驗，看你是哪一隻角色，跟朋友比合拍度。僅供娛樂。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
