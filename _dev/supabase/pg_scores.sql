@@ -176,7 +176,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('eggcake',   0,    60000, false, 10),
   ('breakfast', 0,    12000, false, 10),  -- 沿用 bf_daily 上限
   ('zongzi',    0,     1000, false, 10),  -- 一串 10 顆 × 100
-  ('crossing',  0,   100000, false, 10),  -- 公尺，先抓寬
   ('redpacket', 0,   400000, false, 10),  -- 60 秒搶到的遊戲幣
   ('stirfry',   0,    30000, false, 10),   -- 一晚營收（記對機器人約 9500）
   ('pachi',     0,    20000, false, 10),  -- 60 秒彈珠，好手約 7000
@@ -252,7 +251,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('unbox_d',     0,   3000, false, 10)   -- 拆快遞箱今日包裹（主榜改隨機開箱）
   ,('wash_d',      0,  39999, false, 10)   -- 高壓洗騎樓今日騎樓（星數×10000＋9999−秒數×10）
   ,('wire_d',      1,    500, true,  10)   -- 解耳機線今日的線：步數，越少越好
-  ,('crossing_d',  0, 100000, false, 10)   -- 紅綠燈過馬路今日挑戰（主榜改無盡）
   ,('stirfry_d',   0,  30000, false, 10)   -- 熱炒店喊菜今日這晚（主榜改自由開一晚）
   ,('restock_d',   0,   5000, false, 10)   -- 便利商店補貨今日這批貨（主榜改隨機）
   ,('ktv_d',       0,  20000, false, 10)   -- KTV 今日點播（主榜改自由點歌）
