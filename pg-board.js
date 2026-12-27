@@ -81,8 +81,6 @@
     snakeevo: { n: '蛇的進化', f: s => '第 ' + Math.floor(s / 1e5) + ' 層 · ' + (s % 1e5) + ' 分', what: '今日之塔' },
     sudoku: { n: '數獨變體', f: s => s + ' 題', what: '限時連解 10 分鐘（隨機題，解出幾題）',
       daily: { f: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), what: '今日一題（秒數越少越好）' } },
-    demolish: { n: '物理拆樓', f: s => s + ' 棟', what: '限時連解 4 分鐘（隨機題，拆成功幾棟）',
-      daily: { f: pts, what: '今日一關' } },
     gemrpg: { n: '寶石地城', f: pts, what: '最佳一局（越高越好）' },
     circuit: { n: '電路連線', f: s => s + ' 題', what: '限時連解 5 分鐘（隨機題，點亮幾題）',
       daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
@@ -382,7 +380,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 6; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 7; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {

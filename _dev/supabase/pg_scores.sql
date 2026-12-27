@@ -193,7 +193,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('dice',      0,     5000, false, 10)   -- 今日廟口：剩餘錢＋過關攤數×150，通關約 2500
   ,('snakeevo', 100000, 9999999, false, 10)   -- 層數×10萬＋分數
   ,('sudoku', 1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 sudoku_d）
-  ,('demolish',  1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 demolish_d）
   ,('gemrpg',    0,    30000, false, 10)   -- 一局：通過層×1000＋通關 3000＋剩血×20
   ,('drawline', 1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 drawline_d）
   ,('iceslide',  1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 iceslide_d）
@@ -211,7 +210,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('cardtower',   1,   3000, false, 60)   -- 小吃爬塔一局分數，越高越好
   ,('cardtower_d', 1,   3000, false, 60)   -- 小吃爬塔今日固定種子一局分數
   ,('circuit_d', 1,      999, true,  10) -- 小榜： 每日一題旋轉步數，越少越好
-  ,('demolish_d', 0,     3000, false, 10) -- 小榜： 今日一關拆樓分數，上限約 2600
   ,('drawline_d', 10000, 99999, true,  10) -- 小榜： 每日一關：筆數×10000＋墨水，越少越好
   ,('iceslide_d', 1,      200, true,  10) -- 小榜： 每日一題步數，越少越好
   ,('origami_d', 1000,  30999, true,  10) -- 小榜： 每日一題：折數×1000＋秒數（≤999），越少越好
