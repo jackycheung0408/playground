@@ -1,19 +1,10 @@
 # 夜市彈珠台（pachi）
-網址 https://playgroundtw.com/pachi/
+網址 https://playgroundtw.com/pachi/ ；測試：`node pachi/_dev/test.mjs`（約 2 秒）
 
-## 檔案
-- `core.js`：物理（釘子碰撞、圓弧頂、發射道）、計分、獎品表、每日種子。純邏輯，測試直接跑。
-- `index.html`：畫面＋操作（按住拉桿、放開發射），結算呼叫 `PGBoard.submit('pachi', 今日挑戰分數或 null, #oSub)`。
-- `sw.js` 改快取清單才把 `C` 加 1。圖示：`python3 pachi/_dev/tools/make-icons.py`。
-- 測試：`node pachi/_dev/test.mjs`。
-
-## 玩法（使用者 2026-12-13 定：無限珠＋限時）
-- 60 秒無限珠，發射冷卻 0.7 秒。力道太小掉回發射道不得分；甜蜜點約 75–85%（力道條變綠）。
-- 收珠口：中間 300、兩側 100；底部 10/50/20/100/20/50/10。
-- 獎品（自創）：500 彈珠汽水…6500 鎮店大獎，見 `PRIZES`。
-- 今日挑戰種子 `pachi-台灣日期`（釘子配置一樣），隨便玩不上榜。
-- localStorage：`pc.best`、`pc.dbest`；暱稱／裝置用 pg-board 共用。
-
-## 排行榜（2026-12-14 雙榜）
-自由玩→主榜 pachi；今日這台→pachi_d。主入口是自由模式，今日題是第二顆按鈕。
-- 2026-12-16 優化：接 pg-juice（音效／震動／全站靜音鈕、得分 pop／float、力道不夠 shake、結算 win）、成品圖 `PGBoard.pics.pachi`、返回鈕 44px。
+- 2026-12-28 整款重做（使用者：要跟一般彈珠台一樣好玩，原本看不懂想表達什麼）：釘子台改成**左右撥桿的彈珠台**，三顆珠子，唯一目標「點亮兩邊 6 個燈籠 → 三珠齊發、分數 ×2」。玩法說明只留三條，不要再加規則。
+- `core.js`：純邏輯，世界 360×660，每秒 240 步。`makeBoard(seed)` 固定牆面＋四種包子排法、可左右翻、釘子隨機；`press` 撥桿、`launch` 發射（再輕也上得去）、`step` 推進。計分在 `PT`。
+- 防挫折：發射後 10 秒內掉了免費再來（`save`）、兩邊的溝每顆珠子各救一次（`kick`）、珠子卡住會自動輕推。同時最多 3 顆珠子（不封頂機器人會打不完）。
+- 分數上限 20000 要和 `pg_scores.sql` 的 pachi／pachi_d 一致；熟手機器人平均約 4000。
+- `app.js`：像素畫（`../pg-pxart.js`，畫在一半大小的 `buf`）、多指操作（左半邊＝左桿、右半邊＝右桿）、鍵盤 ←→／Z／空白鍵、分享圖 `PGBoard.pics.pachi`。
+- localStorage：`pc.best3`、`pc.dbest3`（玩法不同，不沿用舊的 `pc.best`）、`pc.how`。排行榜代號沿用 `pachi`（自由模式）、`pachi_d`（今日挑戰，種子 `pachi-台灣日期`）。
+- 改 core.js／app.js 要把 index.html 和 sw.js 的 `?v=` 一起加 1。

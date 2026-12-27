@@ -1,7 +1,7 @@
 {
   "name": "夜市彈珠台",
   "short_name": "彈珠台",
-  "description": "夜市直立彈珠台，60 秒無限珠拚高分換獎品。",
+  "description": "真的彈珠台！左右撥桿打珠子，撞包子、點亮六個燈籠，就會三顆珠子一起來。三顆珠子拚高分換獎品。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

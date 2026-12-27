@@ -47,7 +47,7 @@
     ktv: { n: '節奏舞王', f: pts, what: '今日挑戰' },
     yuelao: { n: '拜拜求籤', f: s => s + ' 擲', what: '求籤：擲越少次越好' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
-    pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
+    pachi: { n: '夜市彈珠台', f: pts, what: '三顆珠子最高分' },
     lineup: { n: '五大聯賽排陣容', f: s => s + ' 戰力', what: '8000 萬買 11 人，比戰力' },
     parking: { n: '騎樓停機車', f: s => s + ' 台', what: '限時連解',
       daily: { f: s => s + ' 步', what: '今日挑戰・步數越少越好' } },
