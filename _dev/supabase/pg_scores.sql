@@ -176,7 +176,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('eggcake',   0,    60000, false, 10),
   ('breakfast', 0,    12000, false, 10),  -- 沿用 bf_daily 上限
   ('zongzi',    0,     1000, false, 10),  -- 一串 10 顆 × 100
-  ('redpacket', 0,   400000, false, 10),  -- 60 秒搶到的遊戲幣
   ('stirfry',   0,    30000, false, 10),   -- 一晚營收（記對機器人約 9500）
   ('pachi',     0,    20000, false, 10),  -- 60 秒彈珠，好手約 7000
   ('parking',   1,      200, false, 10),   -- 限時連解題數，越多越好（今日題見 parking_d）

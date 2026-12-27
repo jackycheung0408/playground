@@ -43,7 +43,6 @@
     eggcake: '雞蛋糕會飛，你接得住嗎',
     zongzi: '南部粽還是北部粽，先吵再說',
     breakfast: '帥哥美女，今天一樣嗎',
-    redpacket: '紅包先給媽媽保管，然後就沒有然後了',
     stirfry: '老闆，我們這桌的菜呢',
     pachi: '再一顆就好，這次一定中',
     parking: '機車停成這樣，誰的車出不來',
@@ -145,7 +144,7 @@
     foot(x, o.url, who, addr); return blob(c);
   }
   async function promo(games) {
-    const ids = ['mosquito', 'goldfish', 'claw', 'life', 'ktv', 'pancake', 'trash', 'redpacket'], t1 = '手機打開就能玩', t2 = `${games || 80} 款台灣味小遊戲，免下載`;
+    const ids = ['mosquito', 'goldfish', 'claw', 'life', 'ktv', 'pancake', 'trash', 'joss'], t1 = '手機打開就能玩', t2 = `${games || 80} 款台灣味小遊戲，免下載`;
     await font('Playground掃描進來玩' + t1 + t2 + 'playgroundtw.com');
     const ims = await Promise.all(ids.map(i => img(BASE + 'covers/' + i + '.webp'))), [c, x] = canvas();
     text(x, 'Playground', W / 2, 112, 92, 980, HOT); text(x, t1, W / 2, 190, 54, 980, INK);

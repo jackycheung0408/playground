@@ -46,7 +46,6 @@
     zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
     ktv: { n: '節奏舞王', f: pts, what: '今日挑戰' },
     yuelao: { n: '拜拜求籤', f: s => s + ' 擲', what: '求籤：擲越少次越好' },
-    redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
     lineup: { n: '五大聯賽排陣容', f: s => s + ' 戰力', what: '8000 萬買 11 人，比戰力' },
