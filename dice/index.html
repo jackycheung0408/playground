@@ -2,117 +2,57 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>廟口十八仔</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>擲骰子</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2b1710">
+<meta name="theme-color" content="#1c120c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="廟口十八仔">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="滑一下把四顆骰子丟進碗，跟廟口六位攤主比十八仔。看穿加碼是真是假，用道具翻盤，把每攤本錢贏光。純遊戲幣。">
+<meta name="apple-mobile-web-app-title" content="擲骰子">
+<meta name="description" content="手機擲骰子工具：1 到 6 顆，一按就擲。4 顆自動算十八仔點數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#2b1710;--gold:#ffd34a;--red:#e2453c;--ink:#2a2320;--paper:#fffaf3}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-button:disabled{opacity:.4}
-[hidden]{display:none!important}
-.btn{display:block;width:100%;padding:12px;border-radius:0;background:#5a3a2a;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700}
-.btn.main{background:var(--red);font-weight:900}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.pane{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(48px,env(safe-area-inset-top)) 18px 24px;text-align:center;background:var(--bg);z-index:5}
-h1{margin:0;font-weight:900;font-size:36px;letter-spacing:3px;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
-h2{margin:0;font-size:22px;color:var(--gold)}
-.sub{color:#f2d3a8;font-size:14px;margin:0}
-.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-#nick{width:100%;min-height:44px;padding:11px 14px;border-radius:0;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;text-align:center}
-.note{color:#c9a582;font-size:14px;margin:0}
-.rules{text-align:left;font-size:14px;background:#3d2418;border:3px solid var(--ink);border-radius:0;padding:10px 14px;color:#f2e2c8}
-.rules b{color:var(--gold)}
-a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2d3a8;font-size:14px;text-decoration:none;z-index:6;min-height:44px;min-width:44px;display:flex;align-items:center;padding:0 6px}
-#mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:6px;z-index:7;border-radius:0;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#5a3a2a;color:#fff}
-#game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
-#hud{position:fixed;left:0;right:0;top:max(8px,env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 60px 0 56px;align-items:center;min-height:44px;font-size:14px;color:var(--gold);pointer-events:none;z-index:2}
-#panel{position:fixed;left:0;right:0;bottom:0;padding:8px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;align-items:center;z-index:2;pointer-events:none}
-#panel>*{pointer-events:auto;width:100%;max-width:400px}
-#msg{text-align:center;font-weight:700;min-height:24px;color:var(--gold);pointer-events:none!important;text-shadow:2px 2px 0 var(--ink)}
-.chips,.acts,.its{display:flex;gap:6px}
-.chips button{flex:1;padding:9px 2px;min-height:44px;border-radius:0;background:#5a3a2a;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:14px}
-.chips button.on{background:var(--gold);color:var(--ink)}
-.acts .btn{flex:1}
-.its button{flex:1;padding:7px 2px;min-height:44px;border-radius:0;background:#3d2418;font-size:14px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.shop{width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
-.shop button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:0;background:#5a3a2a;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.shop button b{font-size:26px}.shop small{display:block;color:#d9b890}
-.big{font-size:44px;font-weight:900;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
-.ladder{width:100%;max-width:380px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.ladder div{padding:6px 0;border-radius:0;background:#3d2418;border:3px solid var(--ink);font-size:22px}
-.ladder div.done{background:#8a6a1e}.ladder div.cur{outline:3px solid var(--gold)}
+:root{color-scheme:dark;--gold:#ffd34a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#1c120c;color:#fffaf3;font:16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(52px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:3px solid #000;background:#5a3a2a}
+a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f2d3a8;font-size:14px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+#mute{position:fixed;top:max(4px,env(safe-area-inset-top));right:8px;min-width:44px;min-height:44px}
+h1{margin:0;font-size:32px;color:var(--gold)}
+#count{display:flex;gap:6px;width:100%;max-width:360px}
+#count button{flex:1;min-height:44px}
+#count button[aria-pressed=true]{background:var(--gold);color:#2a2320}
+#dice{width:100%;max-width:360px;min-height:220px;display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center;background:#2d5fa8;border:3px solid #000;padding:18px;cursor:pointer}
+#dice.four{padding-inline:60px}
+.die{width:84px;height:84px;background:#fffdf6;border:3px solid #2a2320;box-shadow:0 5px 0 #c9b9a0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px}
+.die i.on{background:#1a1a1a;width:14px;height:14px;place-self:center}
+.die.red i.on{background:#d3261a}
+.rolling .die{animation:shake .16s linear infinite}
+@keyframes shake{50%{transform:translateY(-6px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.rolling .die{animation:none}}
+#res{margin:0;font-size:40px;font-weight:900;color:var(--gold);min-height:60px}
+#sub{margin:-12px 0 0;min-height:24px;color:#d9b890;font-size:14px}
+#go{width:100%;max-width:360px;min-height:64px;font-size:22px;font-weight:900;background:#e2453c}
+#go:disabled{opacity:.6}
+#log{list-style:none;margin:0;padding:0;text-align:center;color:#c9a582;font-size:14px}
 </style>
 </head>
 <body>
 <a class="home" href="../">← 回 Playground</a>
-
-<section class="pane" id="home">
-  <h1>廟口十八仔</h1>
-  <p class="sub">滑一下把骰子丟進碗，闖過廟口六個攤</p>
-  <div class="box">
-    <input id="nick" maxlength="12" placeholder="暱稱（上榜用）">
-    <button class="btn main" id="bFree">自由闖攤（上榜）</button>
-    <button class="btn" id="bDaily">今日廟口（今日題小榜）</button>
-    <p class="note" id="best"></p>
-  </div>
-  <div class="box rules">
-    <div><b>判點</b>：4 顆骰要有<b>一對</b>，另外兩顆相加就是點數（12 點叫「十八」最大，3 點「逼機」最小）。兩對算大的那對。四顆一樣叫<b>一色</b>，通殺。三條或全不同＝無點，重擲，3 次都無點就爆。</div>
-    <div><b>流程</b>：下注 → 攤主先擲、蓋碗 → 他可能<b>加碼</b>（是真是唬？）→ 你跟或棄 → 你往上滑擲骰 → 開碗比大。同點算你贏（廟公那攤算和局）。</div>
-    <div><b>過關</b>：把攤上本錢贏光換下一攤，還有紅包 150。錢輸到不夠 10 元就收攤。</div>
-    <div class="note">純遊戲幣，不能儲值、不能換錢。</div>
-  </div>
-  <div class="box"><button class="btn" id="bRank">🏆 今日排行榜</button></div>
-</section>
-
-<canvas id="game" hidden></canvas>
-<div id="hud" hidden><span id="hCoins"></span><span id="hStall"></span></div>
-<div id="panel" hidden>
-  <div id="msg"></div>
-  <div class="chips" id="chips"></div>
-  <div class="its" id="its"></div>
-  <div class="acts" id="acts"></div>
-</div>
-
-<section class="pane" id="shop" hidden>
-  <h2 id="sTitle"></h2>
-  <p class="sub" id="sSub"></p>
-  <div class="ladder" id="ladder"></div>
-  <p class="sub">你有 <b id="sCoins"></b> 元，買點道具？（每樣最多 3 個）</p>
-  <div class="shop" id="shopList"></div>
-  <div class="box"><div class="rules" id="nextTip"></div><button class="btn main" id="bNext">去下一攤</button></div>
-</section>
-
-<section class="pane" id="result" hidden>
-  <h2 id="rTitle"></h2>
-  <p class="sub" id="rMode"></p>
-  <div class="big" id="rScore"></div>
-  <p class="sub" id="rSub"></p>
-  <div class="ladder" id="rLadder"></div>
-  <div class="box"><button class="btn main" id="bAgain">再闖一次</button><button class="btn" id="bHome">回標題</button></div>
-  <div class="box" id="rBoard"></div>
-</section>
-
-<script src="../pg-pixel-icons.js" defer></script>
-<script src="pixel-icons.js" defer></script>
+<h1>擲骰子</h1>
+<div id="count" role="group" aria-label="幾顆骰子"></div>
+<div id="dice"></div>
+<p id="res" role="status"></p>
+<p id="sub"></p>
+<button id="go" type="button">擲！</button>
+<ul id="log" aria-label="前幾次結果"></ul>
 <script src="../pg-juice.js"></script>
-<script src="core.js"></script>
-<script src="app.js"></script>
-<script src="../pg-board.js" defer></script>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script src="core.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+<script src="../pwa.js" defer></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>

@@ -57,7 +57,7 @@
 | `parade/` | 陣頭護遶境 | `parade/_dev/`（先讀 `parade/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `drumfight/` | 鑼鼓打妖 | `drumfight/_dev/`（先讀 `drumfight/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `betel/` | 檳榔攤包葉 | `betel/_dev/`（先讀 `betel/_dev/CLAUDE.md`；pg_games SQL 待套用） |
-| `dice/` | 廟口十八仔 | `dice/_dev/`（先讀 `dice/_dev/CLAUDE.md`；pg_games SQL 待套用） |
+| `dice/` | 擲骰子 | `dice/_dev/`（先讀 `dice/_dev/CLAUDE.md`） |
 | `snakeevo/` | 貪食蛇 | `snakeevo/_dev/`（先讀 `snakeevo/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `go9/` | 迷你圍棋 | `go9/_dev/`（先讀 `go9/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `sudoku/` | 數獨變體 | `sudoku/_dev/`（先讀 `sudoku/_dev/CLAUDE.md`） |
@@ -157,7 +157,7 @@
 - 陣頭護遶境：`node parade/_dev/test.mjs`
 - 鑼鼓打妖：`node drumfight/_dev/test.mjs`
 - 檳榔攤包葉：`node betel/_dev/test.mjs`
-- 廟口十八仔：`node dice/_dev/test.mjs`
+- 擲骰子：`node dice/_dev/test.mjs`
 - 貪食蛇：`node snakeevo/_dev/test.mjs`
 - 迷你圍棋：`node go9/_dev/test.mjs`（約 30 秒，含 AI 對戰）
 - 數獨變體：`node sudoku/_dev/test.mjs`

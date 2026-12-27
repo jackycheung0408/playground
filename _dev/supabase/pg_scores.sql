@@ -189,7 +189,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('drumfight', 0,    30000, false, 10)   -- 一局遶境，全中約 1.5 萬
   ,('go9',       50,   36000, true,  10)   -- 今日 3 題總秒數×10（含罰秒），越少越好
   ,('betel',     0,    30000, false, 10)   -- 一晚營收，記住暗號的機器人約 4700
-  ,('dice',      0,     5000, false, 10)   -- 今日廟口：剩餘錢＋過關攤數×150，通關約 2500
   ,('snakeevo', 100000, 9999999, false, 10)   -- 層數×10萬＋分數
   ,('sudoku', 1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 sudoku_d）
   ,('gemrpg',    0,    30000, false, 10)   -- 一局：通過層×1000＋通關 3000＋剩血×20
@@ -255,7 +254,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('restock_d',   0,   5000, false, 10)   -- 便利商店補貨今日這批貨（主榜改隨機）
   ,('ktv_d',       0,  20000, false, 10)   -- KTV 今日點播（主榜改自由點歌）
   ,('drumfight_d', 0,  30000, false, 10)   -- 鑼鼓打妖今日廟會（主榜改自由遶境）
-  ,('dice_d',      0,   5000, false, 10)   -- 廟口十八仔今日廟口（主榜改自由闖攤）
   ,('snakeevo_d', 100000, 9999999, false, 10) -- 蛇的進化今日之塔（主榜改自由爬塔）
   ,('parkour_d',  10, 200000, false, 10)   -- 屋頂跑酷今日地圖（主榜改自由跑）
   ,('parade_d',    0, 100000, false, 10)   -- 陣頭護遶境今日關卡（主榜改自由出陣）
