@@ -4,6 +4,7 @@
 ## 檔案
 - `core.js`：純邏輯——題目（快速版 35＝5 向度×7；完整版 65＝5×13）、16 型文字、算分、合拍度、分享參數、型別圖騰（`MARKS` 幾何線條）。不碰 DOM。
 - `app.js`：畫面（首頁→作答→結果）、分享圖、朋友比對。
+- 改 `app.js`／`core.js` 要把 `index.html`、`sw.js` 的 `?v=` 一起加 1（瀏覽器快取 4 小時，不加會新頁面配舊程式）。
 - 測試 `node type16/_dev/test.mjs`；圖示 `node type16/_dev/tools/make-icons.mjs`（用 INTJ 圖騰）；改了 `sw.js` 快取清單才把 `C` 加 1。
 
 ## 規則
