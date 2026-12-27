@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>蛇的進化</title>
+<title>貪食蛇</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#101826">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="蛇的進化">
+<meta name="apple-mobile-web-app-title" content="貪食蛇">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="貪吃蛇＋突變構築：吃不同顏色長出穿牆、分身、磁吸、尾巴變牆，一層層往上爬。">
+<meta name="description" content="貪食蛇：吃飽鑽出口過關，每過一關選一個能力。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#101826;--acc:#7cf0a0;--ink:#2a2320;--card:#1c2a3e;--btn:#2c4058}
@@ -60,13 +60,13 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#bcd;
 <body>
 <a class="home" href="../">← 回 Playground</a>
 <section id="title">
-  <h1>蛇的進化</h1>
-  <p>吃什麼顏色，就長成什麼樣子</p>
+  <h1>貪食蛇</h1>
+  <p>吃飽了鑽出口，一關一關往上</p>
   <div class="box">
-    <div class="rule"><b>滑一下</b>轉向（哪裡滑都行）。吃夠食物，<b>出口</b>就會打開，鑽進去上樓。<br>每過一層<b>三選一突變</b>：穿牆、分身、磁吸、尾巴變牆、毒鱗……可以疊、會互相加成。<br>吃<b>哪個顏色多</b>，那色的突變就越常出現：<span style="color:#ff6b6b">紅</span>攻擊、<span style="color:#7cf0a0">綠</span>收集、<span style="color:#6bb8ff">藍</span>移動、<span style="color:#ffd84a">黃</span>速度防禦。<br>同色連吃有連擊。敵蛇會搶食，<b>咬牠尾巴</b>可以把牠咬短；第 5、10 層有<b>王蛇</b>，打倒才開門。</div>
-    <button class="btn main" id="free">自由爬塔（排行榜）</button>
-    <button class="btn" id="daily">今日之塔（今日題小榜）</button>
-    <button class="btn" id="rank">今日排行榜</button>
+    <div class="rule"><b>1.</b> 手指往哪滑，蛇就往哪走，別撞牆和自己。<br><b>2.</b> 吃食物，吃夠了<b>出口</b>打開，鑽進去到下一關。<br><b>3.</b> 每過一關<b>選一個能力</b>，蛇越來越強。</div>
+    <button class="btn main" id="free">開始</button>
+    <button class="btn" id="daily">今日挑戰</button>
+    <button class="btn" id="rank">排行榜</button>
     <p id="best" style="color:#bcd"></p>
   </div>
 </section>
@@ -79,7 +79,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#bcd;
   <button id="pause">⏸</button>
 </section>
 <div id="toast"></div>
-<div class="modal" id="pick" hidden><div class="card"><h2 id="pickT">選一個突變</h2><div id="opts"></div></div></div>
+<div class="modal" id="pick" hidden><div class="card"><h2 id="pickT">選一個能力</h2><div id="opts"></div></div></div>
 <div class="modal" id="pz" hidden><div class="card"><h2>暫停</h2><button class="btn main" id="resume">繼續</button><button class="btn" id="quit">放棄這局</button></div></div>
 <div class="modal" id="end" hidden><div class="card">
   <h2>蛇倒下了</h2>
@@ -92,7 +92,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#bcd;
 <script src="../pg-juice.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="core.js?v=2"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <link rel="stylesheet" href="../pg-pixel.css">

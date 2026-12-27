@@ -1,6 +1,6 @@
 {
-  "name": "蛇的進化",
-  "short_name": "蛇的進化",
+  "name": "貪食蛇",
+  "short_name": "貪食蛇",
   "description": "貪吃蛇＋突變構築，一層層往上爬。",
   "start_url": "./",
   "scope": "./",

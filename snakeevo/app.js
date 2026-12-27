@@ -1,4 +1,4 @@
-// 蛇的進化：畫面與操作
+// 貪食蛇：畫面與操作
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -78,7 +78,7 @@
   }
   function showPick() {
     if (!$('#pick').hidden) return;
-    $('#pickT').textContent = '第 ' + S.floor + ' 層通過！選一個突變';
+    $('#pickT').textContent = '第 ' + S.floor + ' 層通過！選一個能力';
     $('#opts').innerHTML = S.choice.map(m => { const M = SE.MUTS[m], l = S.muts[m] || 0; return `<button class="opt" data-m="${m}"><b><span class="dot" style="background:${CC[M.c]}"></span>${M.n}${l ? ' → ' + (l + 1) + ' 級' : ''}</b><small>${M.d[l]}</small></button>` }).join('');
     $('#pick').hidden = false; sfx('win');
   }
@@ -97,7 +97,7 @@
   function pic() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#23405a'); bg.addColorStop(1, '#101826'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.textAlign = 'center'; g.fillStyle = '#7cf0a0'; g.font = '900 96px system-ui,sans-serif'; g.fillText('蛇的進化', W / 2, 140);
+    g.textAlign = 'center'; g.fillStyle = '#7cf0a0'; g.font = '900 96px system-ui,sans-serif'; g.fillText('貪食蛇', W / 2, 140);
     const sw = cv.width, sh = cv.height, sc = Math.min(760 / sw, 760 / sh), dw = sw * sc, dh = sh * sc;
     try { g.drawImage(cv, (W - dw) / 2, 200, dw, dh) } catch (e) { }
     g.fillStyle = '#7cf0a0'; g.font = '900 120px system-ui,sans-serif'; g.fillText($('#endF').textContent, W / 2, 1100);

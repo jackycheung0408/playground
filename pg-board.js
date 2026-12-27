@@ -77,7 +77,7 @@
     go9: { n: '迷你圍棋', f: s => (s / 10).toFixed(1) + ' 秒', what: '今日 3 題吃子題（越快越好）' },
     betel: { n: '檳榔攤包葉', f: s => '$' + s.toLocaleString(), what: '今晚客人' },
     dice: { n: '廟口十八仔', f: pts, what: '今日廟口' },
-    snakeevo: { n: '蛇的進化', f: s => '第 ' + Math.floor(s / 1e5) + ' 層 · ' + (s % 1e5) + ' 分', what: '今日之塔' },
+    snakeevo: { n: '貪食蛇', f: s => '第 ' + Math.floor(s / 1e5) + ' 層 · ' + (s % 1e5) + ' 分', what: '今日之塔' },
     sudoku: { n: '數獨變體', f: s => s + ' 題', what: '限時連解 10 分鐘（隨機題，解出幾題）',
       daily: { f: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), what: '今日一題（秒數越少越好）' } },
     gemrpg: { n: '寶石地城', f: pts, what: '最佳一局（越高越好）' },
