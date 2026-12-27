@@ -7,61 +7,67 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2a2150">
+<meta name="theme-color" content="#f6f5f2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="16型人格">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="16 型人格趣味測驗：35 題、約 3 分鐘，測出你是哪一隻角色，看最合的類型，分享給朋友比對合拍度。作答只留在手機，僅供娛樂。">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="16 型人格趣味測驗：快速版 35 題或完整版 65 題，看你是 32 種類型裡的哪一種，看最合的類型，分享給朋友比對合拍度。作答只留在手機，僅供娛樂。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="../pg-pixel.css">
 <style>
-:root{color-scheme:dark;--bg:#2a2150;--paper:#fffaf3;--ink:#2a2320;--gold:#ffd34a;--mut:#c9c0ee}
+:root{color-scheme:light;--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#dddbd4;--acc:#34476b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--paper);font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:var(--ink);cursor:pointer;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--paper);touch-action:manipulation}
-:is(button,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.view{max-width:460px;min-height:100dvh;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:var(--ink);cursor:pointer;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);touch-action:manipulation}
+button:active{background:#eceae4}
+:is(button,a):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.view{max-width:460px;min-height:100dvh;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
-.top a,.top .lnk{color:var(--mut);text-decoration:none;min-height:44px;display:flex;align-items:center;font-size:15px;background:none;border:0;box-shadow:none!important;padding:0 4px}
-h1{margin:0;text-align:center;font-size:36px;color:var(--gold);line-height:1.3}
-p{margin:0}.c{text-align:center}.mut{color:var(--mut);font-size:14px}
-canvas{image-rendering:pixelated;display:block}
-.main{background:var(--gold);font-size:19px;min-height:56px}
-.push{margin-top:auto}
-#crew{display:flex;justify-content:center;gap:8px}#crew canvas{flex:1;max-width:80px;height:auto}
-html body .top .lnk{box-shadow:none!important}
-.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:14px}
-#bar{height:14px;background:#17122f;border:2px solid var(--ink)}#bar i{display:block;height:100%;background:var(--gold);width:0}
-#quiz .q{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:23px;min-height:120px}
-.opt{width:100%;min-height:84px;font-size:18px;line-height:1.45}
-.hero{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.hero canvas{width:200px;height:200px;border:3px solid var(--ink);margin-bottom:6px}
-.hero h2{margin:0;font-size:30px;line-height:1.3}.code{letter-spacing:4px;font-size:18px}
-.dim{margin:8px 0}.dim .l{display:flex;justify-content:space-between;font-size:14px;color:#8a80a0}.dim .l .on{color:var(--ink)}
-.dim .m{height:12px;background:#e6ddf5;display:flex}.dim .m i{background:#6a4fc0}.dim .m.r{justify-content:flex-end}
-.pair{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.pair canvas{width:64px;height:64px;flex:none}
-.pair small{display:block;font-size:13px;color:#6a5a80}
-.vs{display:flex;justify-content:center;align-items:center;gap:10px;text-align:center}.vs canvas{width:96px;height:96px;margin:0 auto}
-.vs b.s{font-size:40px;color:#c2307e}
-.card ul{margin:8px 0 0;padding-left:18px;font-size:15px}
-h3{margin:4px 0 0;font-size:18px;text-align:center}
+.top a,.top .lnk{color:var(--mut);text-decoration:none;min-height:44px;display:flex;align-items:center;font-size:14px;background:none;border:0;padding:0}
+h1{margin:24px 0 0;text-align:center;font-size:32px;font-weight:600;letter-spacing:4px;line-height:1.4}
+p{margin:0}.c{text-align:center}.mut{color:var(--mut);font-size:13px}
+canvas{display:block}
+.main{background:var(--ink);border-color:var(--ink);color:#fff}.main:active{background:#333}
+.push{margin-top:auto}.vers{display:flex;flex-direction:column;gap:10px}.vers button{line-height:1.5;min-height:60px}.vers b{font-weight:600}.vers small{display:block;font-size:13px;opacity:.7}
+#crew{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:24px;padding:0 8px}#crew canvas{width:100%;height:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+#bar{height:3px;background:var(--line)}#bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+#quiz .q{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:500;min-height:120px}
+.opt{width:100%;min-height:80px;font-size:17px;line-height:1.5}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.hero canvas{width:180px;height:180px;margin:4px 0 8px}
+.hero h2{margin:0;font-size:30px;font-weight:600;letter-spacing:3px;line-height:1.4}.code{letter-spacing:3px;font-size:16px;font-weight:500;color:var(--acc)}
+.kicker{font-size:13px;color:var(--mut);letter-spacing:2px}.say{font-weight:400;color:var(--mut)}
+.hero p{text-align:left;width:100%}.kv{font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+.ver{font-size:13px;color:var(--mut)}.hero p.ver{text-align:center}
+.dim{margin:12px 0}.dim .l{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.dim .l .on{color:var(--ink);font-weight:600}
+.dim .m{height:4px;background:var(--line);display:flex;margin-top:4px}.dim .m i{background:var(--ink)}.dim .m.r{justify-content:flex-end}
+.pair{display:flex;align-items:center;gap:14px;width:100%;text-align:left;line-height:1.5}.pair canvas{width:56px;height:56px;flex:none}
+.pair b{font-weight:600}.pair small{display:block;font-size:13px;color:var(--mut)}
+.vs{display:flex;justify-content:center;align-items:center;gap:14px;text-align:center;font-size:14px}.vs canvas{width:88px;height:88px;margin:8px auto}
+.vs b.s{font-size:38px;font-weight:300}
+.card ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+h3{margin:10px 0 0;font-size:14px;font-weight:600;letter-spacing:2px;text-align:center}
 #all{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#all button{padding:4px 2px;font-size:12px;line-height:1.3;display:flex;flex-direction:column;align-items:center}
-#all canvas{width:100%;height:auto}
-dialog{border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:16px;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 24px)}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-dialog .hero canvas{width:140px;height:140px}
+#all button{padding:8px 2px;line-height:1.4;display:flex;flex-direction:column;align-items:center}
+#all canvas{width:70%;height:auto;margin-bottom:4px}#all b{font-size:13px;font-weight:600}#all span{font-size:11px;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .hero canvas{width:120px;height:120px}
 </style>
 </head>
 <body>
 <main class="view" id="home">
   <div class="top"><a href="../">← 回 Playground</a></div>
   <h1>16 型人格</h1>
-  <p class="c">35 題、大約 3 分鐘，看你是哪一隻</p>
+  <p class="c">選一個版本，看你是哪一型</p>
   <div id="friend" class="card pair" hidden></div>
   <div id="crew"></div>
-  <button class="main push" id="start" type="button">開始測</button>
+  <div class="push vers">
+    <button class="main" id="resume" type="button" hidden></button>
+    <button class="main" id="qStart" type="button"></button>
+    <button id="fStart" type="button"></button>
+  </div>
   <button id="mine" type="button" hidden>看我上次的結果</button>
   <p class="c mut">僅供娛樂，不是心理診斷。作答只留在你的手機。</p>
 </main>
@@ -86,7 +92,6 @@ dialog .hero canvas{width:140px;height:140px}
   <p class="c mut">僅供娛樂，不是心理診斷。作答只留在你的手機；分享網址只帶型別和百分比。</p>
 </main>
 <dialog id="dlg"><div id="dbody"></div><button id="dclose" type="button" style="width:100%;margin-top:10px">關閉</button></dialog>
-<script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-share.js?v=9" defer></script>
 <script src="../pwa.js" defer></script>
