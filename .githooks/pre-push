@@ -80,6 +80,7 @@ echo "$changed" | grep -q '^siege/' && { node siege/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^cardtower/' && { node cardtower/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^autochess/' && { node autochess/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^astro/' && { node astro/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^palm/' && { node palm/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^type16/' && { node type16/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^lots/' && { node lots/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -qE '^(games\.json|index\.html|covers/|_dev/|[^/]+/index\.html)' && { node _dev/tests/seo.test.mjs || fail=1; }

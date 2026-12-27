@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手相描線館</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#152321">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="手相">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="拍下手掌，在自己的照片上描出生命線、智慧線、感情線，看原創白話解讀。照片只在手機裡，不上傳，僅供娛樂。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{color-scheme:dark;--bg:#152321;--panel:#203431;--ink:#f3ecdf;--mut:#a9bdb6;--gold:#c9a86a;--line:#0b1413}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom))}
+a.home{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none;font-size:15px}
+h1{margin:6px 0 2px;text-align:center;font-size:30px;color:var(--gold);font-weight:400}
+h2{margin:0;font-size:22px;font-weight:400}
+.sub{text-align:center;color:var(--mut);margin:0 0 16px;font-size:14px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:14px;margin-bottom:10px}
+button{font:inherit;font-size:16px;min-height:46px;width:100%;padding:10px;border:2px solid var(--line);background:#2f4a45;color:var(--ink);cursor:pointer;touch-action:manipulation;margin-top:8px}
+button.main{background:var(--gold);color:#241b08;font-size:19px}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:#152321}
+:is(button,input,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+#err{color:#ff9d9d;margin:8px 0 0}
+ol{margin:0;padding-left:22px}
+.head{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center}
+#guide{width:92px;height:auto}
+#where{margin:4px 0 0;font-size:14px;color:var(--mut)}
+#pad{display:block;margin:8px auto 0;max-width:100%;max-height:60vh;max-height:60dvh;width:auto;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#msg{min-height:26px;margin:6px 0 0;font-size:14px;text-align:center}
+#mine{display:block;margin:0 auto;max-width:100%;max-height:60vh;width:auto;height:auto}
+#tags{text-align:center;font-size:21px;color:var(--gold);margin:12px 0}
+.item h3{margin:0;font-size:19px;font-weight:400}
+.item p{margin:6px 0 0}
+.item .what{font-size:13px;color:var(--mut)}
+.item b{font-weight:400;color:var(--gold)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:6px;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;flex:none}
+.fun{text-align:center;color:var(--mut);font-size:14px;margin:20px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="../">← 回 Playground</a>
+
+  <section id="start">
+    <h1>手相描線館</h1>
+    <p class="sub">拍自己的手，描出掌紋，看白話解讀・僅供娛樂</p>
+    <div class="panel">
+      <ol>
+        <li>拍一張手掌（手指朝上、光線從側面來，紋路最清楚）</li>
+        <li>用手指在照片上描線</li>
+        <li>看解讀、分享結果圖</li>
+      </ol>
+    </div>
+    <p class="note" style="margin:0">要看哪隻手？</p>
+    <div class="two">
+      <button data-hand="left" aria-pressed="true">左手</button>
+      <button data-hand="right" aria-pressed="false">右手</button>
+    </div>
+    <button class="main" id="takeBtn">拍手掌照片</button>
+    <button id="pickBtn">從相簿選照片</button>
+    <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="album" accept="image/*" hidden>
+    <p id="err" role="alert" hidden></p>
+    <p class="note">🔒 照片只在這支手機的瀏覽器裡處理，不上傳、不儲存，關掉頁面就沒了。</p>
+    <p class="note">這裡沒有自動辨識：解讀只依照你自己描的線。</p>
+  </section>
+
+  <section id="edit" hidden>
+    <div class="head">
+      <div>
+        <div class="note" id="stepNo" style="margin:0"></div>
+        <h2 id="stepName"></h2>
+        <p id="where"></p>
+      </div>
+      <canvas id="guide" width="240" height="270" role="img" aria-label="這條線大概位置的示意圖"></canvas>
+    </div>
+    <canvas id="pad" role="img" aria-label="你的手掌照片，用手指描線"></canvas>
+    <p id="msg" role="status"></p>
+    <div class="two">
+      <button id="redo">重畫</button>
+      <button id="demo">放示意線再拖</button>
+    </div>
+    <button class="main" id="next">下一步</button>
+    <div class="two">
+      <button id="prev">上一步</button>
+      <button id="rotate">照片轉 90°</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h1>你的手相</h1>
+    <p class="sub">依你自己描的線解讀・僅供娛樂</p>
+    <canvas id="mine" role="img" aria-label="你的手掌照片和描好的線"></canvas>
+    <p id="tags"></p>
+    <div id="read"></div>
+    <p class="note" id="skipped"></p>
+    <button class="main" id="share">分享結果圖</button>
+    <label class="check"><input type="checkbox" id="withPhoto">圖上放我的手掌照片（掌紋是個人特徵，想清楚再勾）</label>
+    <button id="back">回去改線</button>
+    <button id="again">換一張照片</button>
+    <p class="fun">僅供娛樂。手上的線不會替你做決定，你會。</p>
+  </section>
+</main>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-share.js?v=5" defer></script>
+<script src="core.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
