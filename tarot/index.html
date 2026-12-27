@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>塔羅抽牌</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#100e1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="塔羅抽牌">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="線上塔羅抽牌：想一個問題、洗牌、自己點牌。今日一張或過去／現在／未來三張，含正逆位與白話解讀，完整 78 張原創牌面。問題只留在手機，僅供娛樂。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+@font-face{font-family:"Cubic11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#100e1c;--panel:#1a1730;--ink:#f3ecdc;--gold:#d9bd7c;--mut:#a29cbc;--line:#4a4266}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#231e42,var(--bg) 70%) var(--bg);min-height:100dvh;color:var(--ink);font:16px/1.7 Cubic11,"PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);touch-action:manipulation}
+:is(button,a,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.view{max-width:420px;min-height:100dvh;margin:0 auto;padding:max(6px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.top a,.top .lnk{color:var(--mut);text-decoration:none;min-height:44px;display:flex;align-items:center;font-size:15px;background:none;border:0;padding:0 4px}
+h1{margin:4px 0 0;text-align:center;font-size:34px;font-weight:400;letter-spacing:6px;color:var(--gold)}
+h2{margin:0;font-size:21px;font-weight:400;color:var(--gold)}
+p{margin:0}.c{text-align:center}.mut{color:var(--mut);font-size:13px}
+textarea{width:100%;min-height:80px;resize:none;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0c0a16}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:72px;line-height:1.5}.seg small{display:block;color:var(--mut);font-size:13px}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:#2a2442;box-shadow:inset 0 0 0 1px var(--gold)}
+.main{background:var(--gold);border-color:var(--gold);color:#1a1424;font-size:19px;min-height:54px}
+.push{margin-top:auto}
+canvas{display:block;max-width:100%}
+#hint{text-align:center;font-size:18px}
+#slots{display:flex;justify-content:center;gap:14px;min-height:126px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px}.slot small{color:var(--mut);font-size:13px}
+.hole{width:60px;height:100px;border:1px dashed var(--line);border-radius:5px}
+.hole.in{border:0}.hole canvas{width:60px;height:100px;border-radius:5px;animation:drop .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes drop{from{transform:translateY(60px) scale(.7);opacity:0}}
+.pile{position:relative;height:320px}
+.pile canvas{position:absolute;left:50%;top:60px;width:110px;margin-left:-55px;border-radius:8px;box-shadow:0 3px 12px #0009;animation:mix .5s ease-in-out 2 alternate}
+@keyframes mix{to{transform:translateX(var(--x)) rotate(var(--r))}}
+.fan{display:flex;flex-direction:column;gap:4px}
+.fan .row{display:flex;padding-right:18px}
+.fan button{flex:1;height:68px;min-height:0;padding:0;border:0;background:none;position:relative;transition:transform .15s}
+.fan button::before{content:"";position:absolute;left:0;top:0;width:41px;height:68px;background:var(--back) 0 0/100% 100%;border-radius:4px;box-shadow:-2px 0 5px #000a}
+.fan button:hover:not(:disabled),.fan button:focus-visible{transform:translateY(-6px)}
+.fan button:disabled{visibility:hidden}
+#table{display:flex;justify-content:center;gap:10px;perspective:900px}
+#table .slot small{font-size:15px;color:var(--gold)}
+.flip{width:108px;height:180px;padding:0;border:0;background:none;min-height:0}
+#table.one .flip{width:200px;height:333px}
+.inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.35,1.35,.5,1)}
+.inner canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 18px #000a}
+.inner .f{transform:rotateY(180deg)}.flip.on .inner{transform:rotateY(180deg)}
+.note,#sum{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;animation:drop .4s ease-out}
+#texts{display:flex;flex-direction:column;gap:12px}
+.note small{color:var(--mut);font-size:13px}.note h2{display:flex;align-items:center;gap:10px}
+.note em{font-style:normal;font-size:13px;border:1px solid var(--gold);border-radius:4px;padding:0 6px;line-height:1.6}
+.note em.rv{border-color:#d9829a;color:#eba6b8}
+.note b{font-weight:400;color:var(--gold);display:block;margin:2px 0 6px}
+#sum p{margin-top:6px}
+#after{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="view" id="home">
+  <div class="top"><a href="../">← 回 Playground</a></div>
+  <h1>塔羅抽牌</h1>
+  <p class="c mut">78 張・含正逆位・白話解讀</p>
+  <label for="q">想問什麼？（可以不打字，心裡想就好）</label>
+  <textarea id="q" maxlength="80" placeholder="例如：換工作這件事，我該注意什麼？"></textarea>
+  <div class="seg" role="group" aria-label="牌陣">
+    <button type="button" data-s="one">今日一張<small>給今天一個提醒</small></button>
+    <button type="button" data-s="three">三張牌陣<small>過去・現在・未來</small></button>
+  </div>
+  <button class="main push" id="start" type="button">洗牌</button>
+  <button id="last" type="button" hidden></button>
+  <p class="c mut">僅供娛樂，重要決定請靠自己判斷。<br>問題只留在你的手機。</p>
+</main>
+<main class="view" id="draw" hidden>
+  <div class="top"><a href="../">← 回 Playground</a><button class="lnk" id="redo" type="button">重新洗牌</button></div>
+  <p id="hint" aria-live="polite"></p>
+  <div id="slots"></div>
+  <div id="deck"></div>
+</main>
+<main class="view" id="read" hidden>
+  <div class="top"><a href="../">← 回 Playground</a><button class="lnk" id="back" type="button">回首頁</button></div>
+  <p class="c mut" id="myq"></p>
+  <div id="table"></div>
+  <p class="c mut" id="tap">點牌翻開</p>
+  <div id="texts" aria-live="polite"></div>
+  <div id="after">
+    <div id="sum"></div>
+    <button class="main" id="share" type="button">分享結果圖</button>
+    <button id="again" type="button">問下一題</button>
+    <p class="c mut">僅供娛樂。分享圖和網址都不含你的問題。</p>
+  </div>
+</main>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-share.js?v=9" defer></script>
+<script src="../pwa.js" defer></script>
+<script src="core.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

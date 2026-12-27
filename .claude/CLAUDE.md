@@ -85,6 +85,7 @@
 | `astro/` | 星座命盤占卜（占卜，無排行榜） | `astro/_dev/`（先讀 `astro/_dev/CLAUDE.md`） |
 | `palm/` | 手相描線館（占卜，無排行榜） | `palm/_dev/`（先讀 `palm/_dev/CLAUDE.md`） |
 | `type16/` | 16 型人格（趣味測驗） | `type16/_dev/`（先讀 `type16/_dev/CLAUDE.md`；無排行榜） |
+| `tarot/` | 塔羅抽牌（占卜，無排行榜） | `tarot/_dev/`（先讀 `tarot/_dev/CLAUDE.md`） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -187,4 +188,5 @@
 - 星座命盤占卜：`node astro/_dev/test.mjs`
 - 姓名學：`node xingming/_dev/test.mjs`
 - 手相描線館：`node palm/_dev/test.mjs`
+- 塔羅抽牌：`node tarot/_dev/test.mjs`
 - 首頁分類與搜尋：`node _dev/tests/home.test.mjs`
