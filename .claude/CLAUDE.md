@@ -88,6 +88,7 @@
 | `autochess/` | 廟會自走棋 | `autochess/_dev/`（先讀 `autochess/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `lots/` | 抽籤機（工具，無排行榜） | `lots/_dev/`（先讀 `lots/_dev/CLAUDE.md`） |
 | `astro/` | 星座命盤占卜（占卜，無排行榜） | `astro/_dev/`（先讀 `astro/_dev/CLAUDE.md`） |
+| `type16/` | 16 型人格（趣味測驗） | `type16/_dev/`（先讀 `type16/_dev/CLAUDE.md`；無排行榜） |
 | `chordbook/` | 和弦室 | 正本仍在 `~/Documents/chordbook`（有 Suno 同步排程，暫不搬） |
 
 - 改哪款遊戲之前，先讀那款的 `_dev/CLAUDE.md`。
@@ -184,6 +185,7 @@
 - 折紙解謎：`node origami/_dev/test.mjs`
 - 魔王城經營：`node dungeonlord/_dev/test.mjs`（約 7 秒，含機器人守城）
 - 黑白棋：`node reversi/_dev/test.mjs`（約 40 秒，含 AI 對戰）
+- 16 型人格：`node type16/_dev/test.mjs`
 - 全站帳號（pg.js、帳號頁、條款隱私）：`node _dev/tests/pg.test.mjs`
 - 共用手感：`node _dev/tests/juice.test.mjs`
 - 爆米花大亂鬥：`node bomber/_dev/test.mjs`（約 15 秒，含 AI 對戰）
