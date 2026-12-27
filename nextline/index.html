@@ -7,53 +7,72 @@
 <meta name="description" content="匯入自己的歌詞、貼上 YouTube 連結，挑戰接唱下一句。">
 <meta name="theme-color" content="#10243a">
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;--ink:#2a2320;--gold:#ffd23f;--pink:#ff4fa3;--cyan:#4fe3ff;--card:#3a1d66;--mute:#c9b2ee}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#10243a;color:#fff;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
-main{max-width:520px;margin:0 auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:10px}
+body{margin:0;min-height:100dvh;color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;background:radial-gradient(60% 38% at 50% 0,#8a3fd0 0,transparent 70%),radial-gradient(40% 30% at 0 12%,#ff4fa355,transparent 70%),radial-gradient(40% 30% at 100% 12%,#4fe3ff44,transparent 70%),#1a0b2e;background-repeat:no-repeat;background-color:#1a0b2e}
+main{max-width:480px;margin:0 auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:12px}
 [hidden]{display:none!important}
-h1{margin:4px 0;font-size:34px;text-align:center;color:#ffd23f}
-h2{margin:8px 0 0;font-size:18px}
-a{color:#9fd0ff}
-button,input,textarea,.file{font:inherit;color:#fff;background:#1c3b5e;border:3px solid #0a1524;padding:10px 12px;min-height:44px}
-button,.file{cursor:pointer;font-weight:700}
-.main{background:#e0457b}
-input,textarea{width:100%}input[type=checkbox]{width:auto;min-height:0}
-select{font:inherit;color:#fff;background:#1c3b5e;border:3px solid #0a1524;padding:8px;min-height:44px}
-.song.locked>button:first-child{opacity:.45}
+a{color:var(--mute);text-decoration:none;font-size:14px;min-height:32px}
+.marquee{height:10px;background:radial-gradient(circle,var(--gold) 3px,transparent 4px) 0 0/22px 10px repeat-x;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background-position:11px 0}}
+@media (prefers-reduced-motion:reduce){.marquee{animation:none}}
+.hero{text-align:center;padding:8px 0;background:#2a1248;border:4px solid var(--gold);box-shadow:0 0 0 4px var(--ink),0 0 28px #ffd23f66}
+h1{margin:6px 0 2px;font-size:44px;line-height:1.15;letter-spacing:3px;color:var(--gold);text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ink)}
+.hero p{margin:4px 0 6px;color:var(--mute);font-size:14px}
+h2{margin:6px 0 0;font-size:17px;color:var(--cyan)}
+button,input,textarea,select,.file{font:inherit;color:#fff;background:var(--card);border:3px solid var(--ink);padding:10px 12px;min-height:46px}
+button,.file{cursor:pointer;font-weight:700;text-align:center}
+.main{background:var(--pink)}
+.gold{background:var(--gold);color:var(--ink)}
+input,textarea{width:100%;background:#24103f}
+input[type=checkbox]{width:auto;min-height:0}
 .row{display:flex;gap:8px}.row>*{flex:1}
-.note{font-size:12px;color:#a9c3dd;margin:0}
-.song{display:flex;gap:6px}.song>button:first-child{flex:1;text-align:left}
-#video{aspect-ratio:16/9;width:100%;background:#000}#video iframe{width:100%;height:100%;border:0}
-#lyrics{list-style:none;margin:0;padding:8px;height:36dvh;overflow:auto;position:relative;background:#0c1c30;border:3px solid #0a1524;text-align:center}
-#lyrics li{padding:4px;color:#8fa9c4}
-#lyrics li.now{color:#ffd23f;font-weight:900;font-size:20px}
-#lyrics li.hide{color:#ff8fb4;letter-spacing:3px}
-#msg{text-align:center;margin:0;min-height:1.6em;font-weight:700}
+.note{font-size:12px;color:var(--mute);margin:0}
+.note:empty{display:none}
+#songs,#choices,details>div{display:flex;flex-direction:column;gap:8px}
+.song{display:flex;gap:6px}
+.song>button:first-child{flex:1;text-align:left;font-size:18px;padding:14px;border-left:10px solid var(--c,var(--pink))}
+.song:nth-child(3n+2){--c:var(--cyan)}.song:nth-child(3n){--c:var(--gold)}
+.song>button:not(:first-child){padding:6px 8px;font-size:12px;color:var(--mute)}
+.song.locked>button:first-child{opacity:.45}
+details{background:#2a1248;border:3px solid var(--ink)}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--cyan)}
+details>div{padding:0 12px 12px}
+#video{aspect-ratio:16/9;width:100%;background:#000;border:4px solid var(--gold)}#video iframe{width:100%;height:100%;border:0}
+#name{text-align:center;color:var(--gold);font-size:22px}
+#lyrics{list-style:none;margin:0;padding:14px 8px;height:40dvh;overflow:auto;position:relative;text-align:center;background:linear-gradient(#0d0620,#24103f);border:4px solid var(--cyan);box-shadow:0 0 18px #4fe3ff55}
+#lyrics li{padding:6px;color:#8d79b5}
+#lyrics li.now{color:var(--gold);font-size:22px;text-shadow:2px 2px 0 var(--pink)}
+#lyrics li.hide{color:var(--pink);letter-spacing:4px}
+#msg{text-align:center;margin:0;min-height:1.6em;font-size:18px;color:var(--gold)}
+#board ol{margin:6px 0;padding-left:24px}
 </style>
 </head>
 <body>
 <main id="home">
   <a href="../">← 回 Playground</a>
-  <h1>百萬大歌星</h1>
-  <input id="nick" maxlength="12" placeholder="暱稱（排行榜用）">
+  <header class="hero"><div class="marquee"></div><h1>百萬大歌星</h1><p>歌詞停住，換你接！</p><div class="marquee"></div></header>
   <div class="row"><select id="level" aria-label="難度"><option value="easy">簡單：填幾個字</option><option value="normal" selected>普通：接整句</option><option value="hard">困難：連兩句</option></select>
     <select id="players" aria-label="人數"><option value="1">單人</option><option value="2">雙人對唱</option></select></div>
   <div class="row"><select id="group" aria-label="歌單顯示方式"><option value="">全部歌曲</option><option value="artist">歌手闖關</option><option value="year">年代闖關</option></select>
-    <button id="guess">前奏猜歌</button></div>
+    <button id="guess" class="gold">前奏猜歌</button></div>
+  <h2>♪ 點一首開唱</h2>
   <div id="songs"></div>
-  <h2>自建歌單分享</h2>
-  <div class="row"><button id="export">匯出歌單</button><label class="file">匯入歌單<input id="import" type="file" accept=".json,application/json" hidden></label></div>
-  <label class="note"><input id="withLyrics" type="checkbox"> 連歌詞一起匯出（只分享你有權分享的歌詞）</label>
-  <h2>匯入歌詞</h2>
-  <label class="file">選擇歌詞檔（.lrc／.txt，可多選）<input id="files" type="file" accept=".lrc,.txt,text/plain" multiple hidden></label>
-  <p class="note">或直接貼上：</p>
-  <div class="row"><input id="title" placeholder="歌名"><input id="artist" placeholder="歌手"><input id="year" inputmode="numeric" maxlength="4" placeholder="年份"></div>
-  <input id="yt" placeholder="YouTube 連結（選填）">
-  <textarea id="text" rows="5" placeholder="一行一句；要跟影片同步就用 LRC：[00:12.50]這一句"></textarea>
-  <button id="add" class="main">加入歌單</button>
   <p id="note" class="note" role="status"></p>
-  <p class="note">歌詞只存在這台裝置的瀏覽器，不會上傳。請匯入你有權使用的歌詞。</p>
+  <details id="importBox"><summary>＋ 匯入歌詞</summary><div>
+    <label class="file">選擇歌詞檔（.lrc／.txt）<input id="files" type="file" accept=".lrc,.txt,text/plain" multiple hidden></label>
+    <p class="note">或直接貼上：</p>
+    <div class="row"><input id="title" placeholder="歌名"><input id="artist" placeholder="歌手"><input id="year" inputmode="numeric" maxlength="4" placeholder="年份"></div>
+    <input id="yt" placeholder="YouTube 連結（選填）">
+    <textarea id="text" rows="5" placeholder="一行一句；要跟影片同步就用 LRC：[00:12.50]這一句"></textarea>
+    <button id="add" class="main">加入歌單</button>
+    <p class="note">歌詞只存在這台裝置的瀏覽器，不會上傳。請匯入你有權使用的歌詞。</p>
+  </div></details>
+  <details><summary>⇄ 分享歌單與暱稱</summary><div>
+    <input id="nick" maxlength="12" placeholder="暱稱（排行榜用）">
+    <div class="row"><button id="export">匯出歌單</button><label class="file">匯入歌單<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+    <label class="note"><input id="withLyrics" type="checkbox"> 連歌詞一起匯出（只分享你有權分享的歌詞）</label>
+  </div></details>
 </main>
 <main id="intro" hidden>
   <button id="introBack">← 回歌單</button>
@@ -64,19 +83,21 @@ select{font:inherit;color:#fff;background:#1c3b5e;border:3px solid #0a1524;paddi
   <p id="introMsg" role="status"></p>
 </main>
 <main id="play" hidden>
-  <div class="row"><button id="back">← 換歌</button><button id="earlier">歌詞早一點</button><button id="later">歌詞晚一點</button></div>
+  <div class="row"><button id="back">← 換歌</button><button id="earlier">詞快一點</button><button id="later">詞慢一點</button></div>
   <h2 id="name"></h2>
   <div id="video"></div>
   <ol id="lyrics"></ol>
   <p id="msg" role="status"></p>
   <div id="start" class="row"><button id="quiz" class="main">接唱挑戰</button><button id="practice">練歌</button><button id="follow">整段歌詞跟唱</button></div>
   <form id="ans" hidden><div class="row"><input id="answer" placeholder="下一句是…" autocomplete="off"><button class="main">送出</button></div></form>
-  <div class="row"><button id="mic" hidden>🎤 用唱的</button><button id="tune" hidden>🎵 測音準（4 秒）</button></div>
+  <div class="row"><button id="mic" hidden>🎤 用唱的</button><button id="tune" hidden>🎵 測音準</button></div>
   <button id="next" class="main" hidden>下一句</button>
   <div id="board"></div>
 </main>
+<script src="../pg-font.js?v=1"></script>
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>

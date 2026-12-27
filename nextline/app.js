@@ -17,7 +17,7 @@
     const go = el('button', (locked ? '🔒 ' : passed(s) ? '✅ ' : '') + s.title + (s.artist ? '・' + s.artist : '') + (s.yt ? ' ▶' : '') + (s.lines.length ? '' : '（缺歌詞）'));
     go.onclick = () => {
       if (locked) { $('#note').textContent = '先在上一關拿到六成分數。'; return }
-      if (!s.lines.length) { $('#title').value = s.title; $('#artist').value = s.artist; $('#year').value = s.year || ''; $('#yt').value = s.yt ? 'https://youtu.be/' + s.yt : ''; $('#text').focus(); $('#note').textContent = '貼上這首的歌詞，再按「加入歌單」。'; return }
+      if (!s.lines.length) { $('#title').value = s.title; $('#artist').value = s.artist; $('#year').value = s.year || ''; $('#yt').value = s.yt ? 'https://youtu.be/' + s.yt : ''; $('#importBox').open = true; $('#text').focus(); $('#note').textContent = '貼上這首的歌詞，再按「加入歌單」。'; return }
       open(s);
     };
     row.append(go);
