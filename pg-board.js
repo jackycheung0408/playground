@@ -33,7 +33,7 @@
     mosquito: { n: '半夜打蚊子', f: pts, what: '今日這晚' },
     price: { n: '猜多少錢', f: pts, what: '今日 5 題（只算第一次）' },
     wire: { n: '解耳機線', f: s => s + ' 步', what: '今日的線（步數越少越好）' },
-    joss: { n: '燒金紙', f: pts, what: '燒一爐' },
+    joss: { n: '線上拜拜', f: pts, what: '限時挑戰' },
     // 原本有自己榜的遊戲：畫面沿用各自的榜，靠下面 legacy() 轉接到 pg_scores
     pore: { n: '毛孔小診所', f: pts, what: '今日病人' }, bento: { n: '今日便當', f: pts, what: '今日便當' },
     goldfish: { n: '夜市撈撈樂', f: pts, what: '今日挑戰' }, boba: { n: '手搖大亨', f: s => '$' + s.toLocaleString(), what: '一季資產' },

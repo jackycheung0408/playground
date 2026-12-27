@@ -6,6 +6,8 @@ for(const m of html.matchAll(/<script(?: id="core")?>([\s\S]*?)<\/script>/g))try
 check(!/supabase|debugger/i.test(html),"不該有 Supabase 或除錯碼");
 for(const i of JSON.parse(fs.readFileSync(dir+"manifest.webmanifest")).icons){const b=fs.readFileSync(dir+i.src);check(b.readUInt32BE(16)+"x"+b.readUInt32BE(20)===i.sizes,"圖示尺寸不對 "+i.src)}
 for(const m of fs.readFileSync(dir+"sw.js","utf8").match(/SHELL=\[(.*?)\]/)[1].matchAll(/"([^"]+)"/g))check(fs.existsSync(dir+m[1]),"sw 快取的檔案不存在 "+m[1]);
+for(const m of html.matchAll(/papers:\[(.*?)\]/g))for(const k of m[1].match(/\w+/g))check(k==='yin'||new RegExp("id:'"+k+"'").test(html),"拜拜用到不存在的金紙 "+k);
+check(!/setItem\([^)]*say/.test(html),"心願不能存起來");
 const x={Math};vm.createContext(x);vm.runInContext(html.match(/<script id="core">([\s\S]*?)<\/script>/)[1]+";Object.assign(globalThis,{BZ,PAPERS,Burn})",x);
 const{BZ,Burn}=x;
 // 機器人：每 gap 秒折好丟一張；smart＝只在好火時丟

@@ -38,7 +38,7 @@
 | `undercover/` | 臥底是誰 | `undercover/_dev/`（先讀 `undercover/_dev/CLAUDE.md`） |
 | `draw/` | 你畫我猜（線上） | `draw/_dev/`（先讀 `draw/_dev/CLAUDE.md`；Realtime 不用 SQL） |
 | `claw/` | 夾娃娃機台主 | `claw/_dev/`（先讀 `claw/_dev/CLAUDE.md`） |
-| `joss/` | 燒金紙 | `joss/_dev/`（先讀 `joss/_dev/CLAUDE.md`） |
+| `joss/` | 線上拜拜（燒金紙） | `joss/_dev/`（先讀 `joss/_dev/CLAUDE.md`） |
 | `dishes/` | 洗碗槽大作戰 | `dishes/_dev/`（先讀 `dishes/_dev/CLAUDE.md`） |
 | `scratch/` | 刮刮樂老闆 | `scratch/_dev/`（先讀 `scratch/_dev/CLAUDE.md`） |
 | `onestroke/` | 一筆畫台灣 | `onestroke/_dev/`（先讀 `onestroke/_dev/CLAUDE.md`；排行榜 SQL 待套用） |
@@ -141,7 +141,7 @@
 - 你畫我猜：`node draw/_dev/test.mjs`
 - 夾娃娃機台主：`node claw/_dev/test.mjs`
 - 洗碗槽大作戰：`node dishes/_dev/test.mjs`
-- 燒金紙：`node joss/_dev/test.mjs`
+- 線上拜拜：`node joss/_dev/test.mjs`
 - 刮刮樂老闆：`node scratch/_dev/test.mjs`
 - 跳房子雞蛋糕：`node eggcake/_dev/test.mjs`
 - 一筆畫台灣：`node onestroke/_dev/test.mjs`

@@ -1,6 +1,6 @@
 {
-  "name": "燒金紙",
-  "short_name": "燒金紙",
+  "name": "線上拜拜",
+  "short_name": "線上拜拜",
   "description": "初一十五拜拜完，把金紙折好放進金爐，顧好火勢別熄別飛灰。",
   "start_url": "./",
   "scope": "./",
