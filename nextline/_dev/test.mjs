@@ -21,4 +21,7 @@ assert.equal(NL.pitch(new Float32Array(2048), 48000), 0);
 assert.equal(NL.steadiness(Array(20).fill(220)), 100); assert(NL.steadiness(Array.from({ length: 20 }, (_, i) => i % 2 ? 220 : 262)) < 20); assert.equal(NL.steadiness([0, 0]), null);
 const song = { title: '歌', artist: '人', year: '2001', yt: 'abcdefghijk', lines: [{ t: 1, text: '自編' }] };
 assert.deepEqual(NL.unpack(NL.pack([song], false))[0].lines, []); assert.deepEqual(NL.unpack(NL.pack([song], true))[0], song); assert.deepEqual(NL.unpack('壞掉'), []);
+assert.equal(NL.PRIZES.length, 10); assert.deepEqual([0, 4, 5, 7, 8, 9].map(NL.safePrize), [0, 0, 30000, 30000, 250000, 250000]);
+assert.equal(NL.pickLine([{ text: '第一句話' }, { text: '短' }], new Set()), -1); assert.equal(NL.pickLine(L, new Set([1, 2, 3, 4, 5, 6])), 7); assert(NL.pickLine(L, new Set([1, 2, 3, 4, 5, 6, 7])) > 0);
+const c = NL.choices('正解句子', ['正解句子', '另一句', '第三句', '另一句']); assert.equal(c.length, 3); assert(c.includes('正解句子')); assert.equal(new Set(c).size, 3);
 console.log('百萬大歌星：全過');

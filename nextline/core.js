@@ -106,6 +106,26 @@
   }
   // 示範歌：歌詞為本遊戲自創
   const DEMO = { id: 'demo', title: '示範：巷口的晚風', artist: '遊戲自創', yt: '', lines: ['巷口的燈剛剛點亮', '晚風把衣角吹得發燙', '你說今天不用太忙', '我們慢慢走到老地方', '一碗冰放在桌中央', '笑聲比蟬叫還要響', '明天的事明天再想', '此刻只要你在身旁'].map((text, i) => ({ t: 2 + i * 3.5, text })) };
-  const api = { ytId, parse, norm, similar, score, pickTargets, blank, practiceTargets, stages, PASS, pitch, steadiness, pack, unpack, DEMO };
+  // 闖關：10 關獎金，第 5、8 關保底；答錯只拿已過的保底
+  const PRIZES = [1000, 2000, 5000, 10000, 30000, 60000, 100000, 250000, 500000, 1000000], SAFE = [4, 7];
+  const safePrize = cleared => SAFE.filter(i => i < cleared).map(i => PRIZES[i]).pop() || 0;
+  const CLEAR = 0.8; // 相似度達八成算過關（語音辨識常差一兩字）
+  // 出一題：略過第一句與太短的句子，出過的先不重複
+  function pickLine(lines, used, rnd = Math.random) {
+    const all = lines.map((l, i) => i).filter(i => i > 0 && norm(lines[i].text).length >= 3);
+    const fresh = all.filter(i => !used.has(i)), pool = fresh.length ? fresh : all;
+    return pool.length ? pool[Math.floor(rnd() * pool.length)] : -1;
+  }
+  // 三選一：正解加兩個別的句子
+  function choices(answer, others, rnd = Math.random) {
+    const pool = [...new Set(others)].filter(t => norm(t) && norm(t) !== norm(answer)), out = [answer];
+    while (pool.length && out.length < 3) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return out.sort(() => rnd() - 0.5);
+  }
+  const demo = (id, title, texts) => ({ id, title, artist: '遊戲自創', yt: '', lines: texts.map((text, i) => ({ t: 2 + i * 3, text })) });
+  const DEMOS = [DEMO,
+    demo('demo2', '示範：雨後的公車站', ['雨停在傍晚六點半', '站牌下面積了一灘', '你把雨傘甩了兩甩', '水花濺到我的鞋面', '公車總是慢了一班', '我們索性走路回家', '路燈一盞接著一盞', '影子拉得又長又軟']),
+    demo('demo3', '示範：週末的菜市場', ['週末早起逛菜市場', '阿姨喊著青菜便宜', '你挑番茄挑得仔細', '我提袋子跟在後頭', '轉角豆漿還是熱的', '兩個燒餅分著來吃', '回家路上太陽正好', '今天什麼都不用趕'])];
+  const api = { PRIZES, SAFE, safePrize, CLEAR, pickLine, choices, DEMOS, ytId, parse, norm, similar, score, pickTargets, blank, practiceTargets, stages, PASS, pitch, steadiness, pack, unpack, DEMO };
   if (typeof module !== 'undefined') module.exports = api; else root.NL = api;
 })(this);

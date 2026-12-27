@@ -21,7 +21,7 @@
       open(s);
     };
     row.append(go);
-    if (s !== NL.DEMO) {
+    if (!NL.DEMOS.includes(s)) {
       const link = el('button', '連結'); link.onclick = () => { const v = prompt('這首歌的 YouTube 連結', s.yt ? 'https://youtu.be/' + s.yt : ''); if (v == null) return; s.yt = NL.ytId(v); save() };
       const del = el('button', '刪'); del.onclick = () => { if (confirm('刪除「' + s.title + '」？')) { songs = songs.filter(x => x !== s); save() } };
       row.append(link, del);
@@ -30,7 +30,7 @@
   }
   function renderSongs() {
     const box = $('#songs'), by = $('#group').value; box.textContent = '';
-    if (!by) { for (const s of [...songs, NL.DEMO]) box.append(songRow(s)); return }
+    if (!by) { for (const s of [...songs, ...NL.DEMOS]) box.append(songRow(s)); return }
     const groups = NL.stages(songs, by);
     if (!groups.length) box.append(el('p', '匯入歌曲並填上' + (by === 'year' ? '年份' : '歌手') + '，才有關卡。', 'note'));
     for (const [name, list] of groups) {
@@ -124,6 +124,7 @@
     $('#start').hidden = false; $('#ans').hidden = $('#next').hidden = $('#mic').hidden = $('#tune').hidden = true;
     $('#earlier').hidden = $('#later').hidden = !synced();
     draw(-1); board();
+    $('#quiz').textContent = $('#players').value === '2' ? '雙人對唱' : '闖關';
     $('#video').hidden = !s.yt;
     if (!s.yt) return;
     const id = run, host = el('div'); $('#video').append(host);
@@ -156,7 +157,7 @@
     clearInterval(timer);
     if (synced()) timer = setInterval(tick, 100); else { $('#next').hidden = false; step() }
   }
-  $('#quiz').onclick = () => start('quiz');
+  $('#quiz').onclick = () => { if ($('#players').value === '2') return start('quiz'); const s = song; stop(); $('#play').hidden = true; startLadder([s]) };
   $('#follow').onclick = () => start('follow');
   function tick() {
     if (asking) return;
@@ -190,29 +191,31 @@
     play();
   };
   // 音準：麥克風收 4 秒，只算穩定度（沒有原唱旋律可比）。聲音不上傳。
-  $('#tune').onclick = async () => {
+  async function tune(btn, msg) {
     let stream, ctx;
-    $('#tune').disabled = true;
+    btn.disabled = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
       const an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an);
-      const buf = new Float32Array(an.fftSize), hz = []; $('#msg').textContent = '唱！';
+      const buf = new Float32Array(an.fftSize), hz = []; msg.textContent = '唱！';
       for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 100)); an.getFloatTimeDomainData(buf); hz.push(NL.pitch(buf, ctx.sampleRate)) }
-      const v = NL.steadiness(hz); $('#msg').textContent = v == null ? '聲音太小，再唱一次。' : '音準穩定度 ' + v + ' 分';
-    } catch (e) { $('#msg').textContent = '沒辦法用麥克風。' }
+      const v = NL.steadiness(hz); msg.textContent = v == null ? '聲音太小，再唱一次。' : '音準穩定度 ' + v + ' 分';
+    } catch (e) { msg.textContent = '沒辦法用麥克風。' }
     if (stream) stream.getTracks().forEach(t => t.stop());
     if (ctx) ctx.close();
-    $('#tune').disabled = false;
-  };
+    btn.disabled = false;
+  }
+  $('#tune').onclick = () => tune($('#tune'), $('#msg'));
   // 語音作答（瀏覽器內建辨識，聲音會交給瀏覽器廠商處理）
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  $('#mic').onclick = () => {
+  function sing(input, msg) {
     const r = new SR(); r.lang = 'zh-TW';
-    r.onresult = e => { $('#answer').value = e.results[0][0].transcript };
-    r.onerror = () => { $('#msg').textContent = '聽不到，改用打字。' };
-    r.start(); $('#msg').textContent = '請唱…';
-  };
+    r.onresult = e => { input.value = e.results[0][0].transcript };
+    r.onerror = () => { msg.textContent = '聽不到，改用打字。' };
+    r.start(); msg.textContent = '請唱…';
+  }
+  $('#mic').onclick = () => sing($('#answer'), $('#msg'));
   function finish() {
     clearInterval(timer); pause(); asking = false;
     $('#next').hidden = $('#ans').hidden = $('#mic').hidden = $('#tune').hidden = true; $('#start').hidden = false;
@@ -232,5 +235,109 @@
     const ol = el('ol'); for (const r of list) ol.append(el('li', r.n + '　' + r.s + ' 分'));
     box.append(el('h2', '本機排行榜'), ol);
   }
+  // ---------- 10 關闖關 ----------
+  let L = null, lPlayer = null, lTimer, lRun = 0;
+  const money = n => n.toLocaleString();
+  function lStop() { lRun++; clearInterval(lTimer); if (lPlayer && lPlayer.destroy) lPlayer.destroy(); lPlayer = null; $('#lVideo').textContent = '' }
+  function lControls(asking) {
+    $('#lAns').hidden = !asking; $('#lMic').hidden = !asking || !SR; $('#lTune').hidden = !asking || !navigator.mediaDevices;
+    $('#hHint').disabled = !asking || L.used.hint; $('#hThree').disabled = !asking || L.used.three; $('#hReplay').disabled = !asking || L.used.replay;
+    if (!asking) $('#opts').textContent = '';
+  }
+  function header() {
+    $('#lStage').textContent = '第 ' + (L.n + 1) + '／10 關'; $('#lPrize').textContent = money(NL.PRIZES[L.n]); $('#lHave').textContent = '保底 ' + money(NL.safePrize(L.n));
+    const box = $('#rungs'); box.textContent = '';
+    NL.PRIZES.forEach((p, i) => box.append(el('i', null, i < L.n ? 'done' : i === L.n ? 'on' : NL.SAFE.includes(i) ? 'safe' : '')));
+  }
+  function startLadder(pool) {
+    pool = pool.filter(s => NL.pickLine(s.lines, new Set()) >= 0);
+    if (!pool.length) { $('#note').textContent = '歌詞太短，出不了題。'; return }
+    L = { pool, n: 0, used: {}, seen: new Map(), level: $('#level').value };
+    $('#home').hidden = true; $('#ladder').hidden = false; chooseDisc();
+  }
+  function chooseDisc() {
+    lStop(); header(); lControls(false);
+    $('#lVideo').hidden = $('#screen').hidden = $('#lGo').hidden = true; $('#lBoard').textContent = '';
+    $('#lMsg').textContent = '選一張唱片';
+    const box = $('#discs'); box.textContent = '';
+    [...L.pool].sort(() => Math.random() - 0.5).slice(0, 3).forEach(s => {
+      const b = el('button'); b.append(el('span'), el('b', s.title.replace(/^示範：/, '')), el('small', s.artist || ''));
+      b.onclick = () => question(s); box.append(b);
+    });
+  }
+  async function question(s) {
+    const used = L.seen.get(s.id) || new Set(), i = NL.pickLine(s.lines, used); used.add(i); L.seen.set(s.id, used);
+    L.song = s; L.i = i; L.blank = NL.blank(s.lines, i, L.level); L.asking = false;
+    $('#discs').textContent = ''; $('#screen').hidden = false; $('#prev').textContent = ''; $('#curline').textContent = '♪'; $('#lMsg').textContent = '仔細聽…';
+    $('#lVideo').hidden = !s.yt; $('#lVideo').style.visibility = 'visible';
+    if (s.yt) {
+      const id = lRun, host = el('div'); $('#lVideo').append(host);
+      try { await ytReady() } catch (e) { $('#lVideo').hidden = true }
+      if (id !== lRun) return;
+      if (window.YT && YT.Player) {
+        await new Promise(res => { lPlayer = new YT.Player(host, { videoId: s.yt, playerVars: { playsinline: 1, rel: 0 }, events: { onReady: res, onError: () => { $('#lVideo').hidden = true; if (lPlayer.destroy) lPlayer.destroy(); lPlayer = null; res() } } }) });
+        if (id !== lRun) return;
+      }
+    }
+    listen();
+  }
+  // 從前三句播起，播到題目那句停住
+  function listen() {
+    const s = L.song, i = L.i, from = Math.max(0, i - 3);
+    clearInterval(lTimer); $('#lVideo').style.visibility = 'visible';
+    if (s.lines[0].t == null) return askQ();
+    const t0 = Math.max(0, s.lines[from].t - 1), began = performance.now();
+    if (lPlayer && lPlayer.seekTo) { lPlayer.seekTo(t0, true); lPlayer.playVideo() }
+    lTimer = setInterval(() => {
+      const t = lPlayer && lPlayer.getCurrentTime ? lPlayer.getCurrentTime() : t0 + (performance.now() - began) / 1000;
+      if (t >= s.lines[i].t) return askQ();
+      let c = -1; while (c + 1 < i && s.lines[c + 1].t <= t) c++;
+      $('#prev').textContent = c > 0 ? s.lines[c - 1].text : ''; $('#curline').textContent = c >= 0 ? s.lines[c].text : '♪';
+    }, 100);
+  }
+  function askQ() {
+    clearInterval(lTimer); if (lPlayer && lPlayer.pauseVideo) lPlayer.pauseVideo();
+    $('#lVideo').style.visibility = 'hidden'; // 作答時不露出畫面裡的字幕
+    $('#prev').textContent = L.song.lines[L.i - 1].text; $('#curline').textContent = L.blank.shown;
+    const again = L.asking; L.asking = true; lControls(true);
+    if (!again) { $('#lInput').value = ''; $('#lMsg').textContent = L.level === 'easy' ? '填空格裡的字！' : L.level === 'hard' ? '接下面兩句！' : '接下一句！' }
+  }
+  function judge(said) {
+    if (!L || !L.asking) return;
+    const b = L.blank, line = L.song.lines[L.i].text;
+    const ok = L.level === 'easy' ? NL.norm(said).includes(NL.norm(b.answer)) && NL.norm(said).length <= NL.norm(line).length : NL.similar(said, b.answer) >= NL.CLEAR;
+    L.asking = false; clearInterval(lTimer); lControls(false);
+    const all = LS.get('nl.miss', {}), miss = all[L.song.id] || {};
+    if (ok) delete miss[L.i]; else miss[L.i] = (miss[L.i] || 0) + 1;
+    all[L.song.id] = miss; LS.set('nl.miss', all);
+    $('#curline').textContent = b.answer;
+    if (ok) { const p = LS.get('nl.pass', {}); p[L.song.id] = 1; LS.set('nl.pass', p); L.n++ }
+    if (ok && L.n < 10) {
+      $('#lMsg').textContent = '答對！拿下 ' + money(NL.PRIZES[L.n - 1]);
+      $('#lGo').textContent = '下一關 ▶'; $('#lGo').onclick = chooseDisc;
+    } else {
+      const won = ok ? NL.PRIZES[9] : NL.safePrize(L.n);
+      $('#lMsg').textContent = ok ? '100 萬大歌星！' : '答錯了，帶走 ' + money(won);
+      const key = 'ladder.' + L.level, all2 = LS.get('nl.board', {});
+      all2[key] = [...(all2[key] || []), { n: nick() || '玩家', s: won }].sort((a, c) => c.s - a.s).slice(0, 5); LS.set('nl.board', all2);
+      const ol = el('ol'); for (const r of all2[key]) ol.append(el('li', r.n + '　' + money(r.s)));
+      $('#lBoard').append(el('h2', '本機排行榜'), ol);
+      $('#lGo').textContent = '再挑戰一次'; $('#lGo').onclick = () => startLadder(L.pool);
+    }
+    $('#lGo').hidden = false;
+  }
+  $('#ladderStart').onclick = () => startLadder([...songs.filter(s => s.lines.length), ...(songs.some(s => s.lines.length) ? [] : NL.DEMOS)]);
+  $('#lAns').onsubmit = e => { e.preventDefault(); if ($('#lInput').value.trim()) judge($('#lInput').value) };
+  $('#lQuit').onclick = () => { lStop(); L = null; $('#ladder').hidden = true; $('#home').hidden = false; renderSongs() };
+  $('#hHint').onclick = () => { L.used.hint = true; $('#hHint').disabled = true; $('#lMsg').textContent = '開頭是「' + [...L.blank.answer].slice(0, L.level === 'easy' ? 1 : 2).join('') + '…」' };
+  $('#hThree').onclick = () => {
+    L.used.three = true; $('#hThree').disabled = true;
+    const others = [...L.pool, ...NL.DEMOS].flatMap(s => s.lines.map((l, i) => NL.blank(s.lines, i, L.level).answer));
+    const box = $('#opts'); box.textContent = '';
+    for (const t of NL.choices(L.blank.answer, others)) { const b = el('button', t); b.onclick = () => judge(t); box.append(b) }
+  };
+  $('#hReplay').onclick = () => { L.used.replay = true; lControls(false); $('#lMsg').textContent = '再聽一次…'; listen() };
+  $('#lMic').onclick = () => sing($('#lInput'), $('#lMsg'));
+  $('#lTune').onclick = () => tune($('#lTune'), $('#lMsg'));
   renderSongs();
 })();

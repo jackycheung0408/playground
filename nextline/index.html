@@ -45,18 +45,36 @@ details>div{padding:0 12px 12px}
 #lyrics li.now{color:var(--gold);font-size:22px;text-shadow:2px 2px 0 var(--pink)}
 #lyrics li.hide{color:var(--pink);letter-spacing:4px}
 #msg{text-align:center;margin:0;min-height:1.6em;font-size:18px;color:var(--gold)}
-#board ol{margin:6px 0;padding-left:24px}
+#board ol,#lBoard ol{margin:6px 0;padding-left:24px}
+.big{font-size:20px;padding:16px}
+.top{align-items:stretch}.top>button{flex:0 0 auto}
+.prize{display:flex;align-items:center;justify-content:space-around;background:#2a1248;border:3px solid var(--gold);padding:4px}
+.prize b{font-size:26px;color:var(--gold)}.prize small{font-size:12px;color:var(--mute)}
+#rungs{display:flex;gap:3px}#rungs i{flex:1;height:10px;background:#3a1d66;border:2px solid var(--ink)}
+#rungs i.safe{background:#7a5b1a}#rungs i.done{background:var(--gold)}#rungs i.on{background:var(--pink)}
+#discs{display:flex;gap:8px}#discs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;font-size:15px}
+#discs span{width:68px;height:68px;border-radius:50%!important;background:radial-gradient(circle,#1a0b2e 9px,#fff 10px 13px,transparent 14px),conic-gradient(var(--pink),var(--gold),var(--cyan),var(--pink))}
+#discs:empty,#opts:empty{display:none}
+#lVideo{aspect-ratio:16/9;width:100%;border:4px solid var(--gold);background:#000}#lVideo iframe{width:100%;height:100%;border:0}
+#screen{min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:16px 8px;background:linear-gradient(#0d0620,#24103f);border:4px solid var(--cyan);box-shadow:0 0 18px #4fe3ff55}
+#screen p{margin:0;font-size:27px;line-height:1.35;font-weight:900}
+#prev{color:#fff}#curline{color:var(--gold);text-shadow:2px 2px 0 var(--pink)}
+#lMsg{text-align:center;margin:0;min-height:1.6em;font-size:18px;color:var(--gold)}
+#opts{display:flex;flex-direction:column;gap:8px}
+#helps button{font-size:14px;padding:8px 4px}button:disabled{opacity:.35}
 </style>
 </head>
 <body>
 <main id="home">
   <a href="../">← 回 Playground</a>
-  <header class="hero"><div class="marquee"></div><h1>百萬大歌星</h1><p>歌詞停住，換你接！</p><div class="marquee"></div></header>
+  <header class="hero"><div class="marquee"></div>
+    <svg viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"><path d="M20 0 4 70h36zM100 0 80 70h36z" fill="#ffd23f" opacity=".18"/><rect x="44" y="4" width="32" height="38" rx="16" fill="#4fe3ff" stroke="#2a2320" stroke-width="4"/><path d="M46 18h28M46 28h28M60 6v34" stroke="#2a2320" stroke-width="2"/><path d="M36 26c0 32 48 32 48 0M60 50v12M44 66h32" fill="none" stroke="#ff4fa3" stroke-width="5"/></svg><h1>百萬大歌星</h1><p>歌詞停住，換你接！</p><div class="marquee"></div></header>
   <div class="row"><select id="level" aria-label="難度"><option value="easy">簡單：填幾個字</option><option value="normal" selected>普通：接整句</option><option value="hard">困難：連兩句</option></select>
     <select id="players" aria-label="人數"><option value="1">單人</option><option value="2">雙人對唱</option></select></div>
   <div class="row"><select id="group" aria-label="歌單顯示方式"><option value="">全部歌曲</option><option value="artist">歌手闖關</option><option value="year">年代闖關</option></select>
     <button id="guess" class="gold">前奏猜歌</button></div>
-  <h2>♪ 點一首開唱</h2>
+  <button id="ladderStart" class="main big">▶ 開始闖關　挑戰 100 萬</button>
+  <h2>♪ 或點一首來練</h2>
   <div id="songs"></div>
   <p id="note" class="note" role="status"></p>
   <details id="importBox"><summary>＋ 匯入歌詞</summary><div>
@@ -82,13 +100,27 @@ details>div{padding:0 12px 12px}
   <div id="choices" style="display:flex;flex-direction:column;gap:6px"></div>
   <p id="introMsg" role="status"></p>
 </main>
+<main id="ladder" hidden>
+  <div class="row top"><button id="lQuit">✕ 離開</button><div class="prize"><small id="lStage"></small><b id="lPrize"></b><small id="lHave"></small></div></div>
+  <div id="rungs" aria-hidden="true"></div>
+  <div id="discs"></div>
+  <div id="lVideo"></div>
+  <div id="screen"><p id="prev"></p><p id="curline"></p></div>
+  <p id="lMsg" role="status"></p>
+  <div id="opts"></div>
+  <form id="lAns" hidden><div class="row"><input id="lInput" placeholder="下一句是…" autocomplete="off"><button class="main">確定</button></div></form>
+  <div class="row"><button id="lMic" hidden>🎤 用唱的</button><button id="lTune" hidden>🎵 測音準</button></div>
+  <div class="row" id="helps"><button id="hHint">💡 提示</button><button id="hThree">③ 三選一</button><button id="hReplay">↻ 再聽一次</button></div>
+  <button id="lGo" class="gold big" hidden></button>
+  <div id="lBoard"></div>
+</main>
 <main id="play" hidden>
   <div class="row"><button id="back">← 換歌</button><button id="earlier">詞快一點</button><button id="later">詞慢一點</button></div>
   <h2 id="name"></h2>
   <div id="video"></div>
   <ol id="lyrics"></ol>
   <p id="msg" role="status"></p>
-  <div id="start" class="row"><button id="quiz" class="main">接唱挑戰</button><button id="practice">練歌</button><button id="follow">整段歌詞跟唱</button></div>
+  <div id="start" class="row"><button id="quiz" class="main">闖關</button><button id="practice">練歌</button><button id="follow">整段歌詞跟唱</button></div>
   <form id="ans" hidden><div class="row"><input id="answer" placeholder="下一句是…" autocomplete="off"><button class="main">送出</button></div></form>
   <div class="row"><button id="mic" hidden>🎤 用唱的</button><button id="tune" hidden>🎵 測音準</button></div>
   <button id="next" class="main" hidden>下一句</button>
