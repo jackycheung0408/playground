@@ -156,6 +156,13 @@
     $('#msg').insertBefore(d, $('#board'));
   }
   function home() { if (S) { S.over = true; cancelAnimationFrame(timer) } $('#game').hidden = true; $('#msg').hidden = true; $('#title').hidden = false; dinfo() }
+  // 提示：把對的那個選項框起來，扣 5 秒
+  $('#hintb').onclick = function () {
+    if (!S || S.over || S.busy) return;
+    var b = Array.prototype.filter.call($('#opts').children, function (x) { return !x.disabled && WC.check(S.prev, x.textContent, S.used, S.homo).ok })[0];
+    if (!b || b.classList.contains('hint')) return;
+    b.classList.add('hint'); S.left -= 5000; S.streak = 0; if (S.sprint) combo(); $('#tip').textContent = '框起來的就是答案（扣 5 秒）';
+  };
   $('#bDaily').onclick = function () { start(true) };
   $('#bSprint').onclick = function () { start('sprint') };
   $('#skip').onclick = function () {

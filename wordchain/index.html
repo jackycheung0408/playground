@@ -71,6 +71,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
 #opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #opts button{min-height:50px;padding:10px 4px;border:3px solid var(--ln);background:var(--paper);color:var(--ink);font-size:20px;font-weight:900;letter-spacing:1px;box-shadow:3px 3px 0 var(--ln)}
 #opts button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ln)}
+#opts button.hint{outline:4px solid #4fdc84;outline-offset:-2px;background:#dff7e6}
 #opts button.bad{background:#7a3a30;color:#fff;animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #typ{display:flex;gap:7px}
@@ -110,19 +111,19 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#f0e0
   <div id="opts"></div>
   <form id="typ" autocomplete="off"><input id="inp" placeholder="自己打一個詞" maxlength="4" enterkeyhint="send"><button class="btn main" type="submit">接</button></form>
   <div id="tip"></div>
-  <div class="row"><button class="btn sm" id="skip" hidden>跳過（-15 秒）</button><button class="btn sm" id="give">認輸</button></div>
+  <div class="row"><button class="btn sm" id="hintb">提示</button><button class="btn sm" id="skip" hidden>跳過</button><button class="btn sm" id="give">認輸</button></div>
 </div>
 <div id="msg" hidden></div>
 <div id="def" hidden><div class="in"><div id="dw"></div><div id="dx"></div><div class="src">釋義：中華民國教育部《國語辭典簡編本》（版本編號：2014_20260929）<a href="http://dict.concised.moe.edu.tw/" target="_blank" rel="noopener">dict.concised.moe.edu.tw</a>・<a href="moe-license.txt" target="_blank">CC BY-ND 3.0 臺灣・使用說明</a></div><button class="btn main" id="dok">繼續（計時暫停中）</button></div></div>
 <script src="words.js?v=4"></script>
 <script src="../wordblock/words.js?v=3"></script>
 <script src="defs.js?v=1"></script>
-<script src="core.js?v=4"></script>
+<script src="core.js?v=5"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="../pg-board.js" defer></script>
 <script src="pic.js?v=1"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>

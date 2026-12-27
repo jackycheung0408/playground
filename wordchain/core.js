@@ -36,8 +36,9 @@
     var c = candidates(prev, used, homo); if (!c.length) return null;
     var u2 = Object.assign({}, used);
     var sc = c.map(function (o) { u2[o.w] = 1; var n = candidates(o, u2, homo).length; delete u2[o.w]; return { o: o, n: n } });
-    var floor = turn < 3 ? 4 : turn < 7 ? 2 : turn < 12 ? 1 : 0;
-    var ok = sc.filter(function (x) { return x.n >= floor }); if (!ok.length) ok = sc;
+    var floor = turn < 3 ? 4 : turn < 7 ? 2 : 1;
+    // 絕不把玩家接進死路：沒有任何能讓玩家接下去的詞時，AI 認輸換新詞
+    var ok = sc.filter(function (x) { return x.n >= floor }); if (!ok.length) ok = sc.filter(function (x) { return x.n >= 1 }); if (!ok.length) return null;
     var mercy = turn < 3 ? 0.9 : turn < 7 ? 0.55 : turn < 12 ? 0.3 : 0.12; // 隨便選的機率
     if (rnd() < mercy) return ok[Math.floor(rnd() * ok.length)].o;
     ok.sort(function (a, b) { return a.n - b.n || a.o.i - b.o.i });
