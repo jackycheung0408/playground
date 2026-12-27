@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>KTV 點歌王</title>
+<title>節奏舞王</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1a0b2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KTV點歌王">
+<meta name="apple-mobile-web-app-title" content="節奏舞王">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="包廂字幕跑到哪就點到哪，5 首自創 KTV 歌，間奏搖鈴炒氣氛。自由點歌上全球榜，每天一首今日點播另有小榜。">
+<meta name="description" content="照順序按箭頭，跟著節拍按下去，讓舞者跳起來。5 首原創舞曲，每天一首今日挑戰。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -43,22 +43,27 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#d7
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:360px;font-size:13px}
 .stats div{background:#3a2060;border:3px solid #2a2320;padding:6px 2px}.stats b{display:block;font-size:18px}
 #quit{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:3;color:#d7b8f0;font-size:14px;padding:4px 8px}
+#pad{position:fixed;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px max(14px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto;touch-action:none}
+#pad button{min-height:68px;font-size:30px;font-weight:900;background:#4a2a6e;border:3px solid #000}
+#pad button:active{background:var(--pink)}
+#pad #hit{grid-column:1/-1;background:#e2453c;font-size:26px}
 </style>
 </head>
 <body>
-<a class="home" href="../">← 遊戲廳</a>
+<a class="home" href="../">← 回 Playground</a>
 <section id="title" class="pane">
-  <h1>KTV 點歌王</h1>
-  <p class="sub">字幕跑到哪就點到哪・間奏跟拍搖鈴炒氣氛</p>
+  <h1>節奏舞王</h1>
+  <p class="sub">先按箭頭，再跟節拍按「拍」</p>
   <div class="box">
-    <input id="nick" maxlength="12" placeholder="包廂暱稱（上榜用）">
+    <input id="nick" maxlength="12" placeholder="暱稱（上榜用）">
     <div id="songs" class="box"></div>
     <button class="btn" id="rank">🏆 排行榜</button>
-    <p class="note">點畫面任何地方都算；亂點會「走音」扣分斷連擊。<br>其他歌上「自由點歌」主榜，「今日點播」那首上今日題小榜。記得開聲音。</p>
+    <p class="note">連續成功箭頭會變多、分數更高。記得開聲音。</p>
   </div>
 </section>
 <canvas id="game" hidden></canvas>
-<button id="quit" hidden>✕ 切歌</button>
+<button id="quit" hidden>✕ 離開</button>
+<div id="pad" hidden><button data-d="L" aria-label="左">←</button><button data-d="D" aria-label="下">↓</button><button data-d="U" aria-label="上">↑</button><button data-d="R" aria-label="右">→</button><button id="hit">拍！</button></div>
 <section id="res" class="pane" hidden>
   <p class="sub" id="rSong"></p>
   <div class="big" id="rRank"></div>
@@ -67,14 +72,14 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#d7
   <img id="pic" hidden alt="" style="width:100%;max-width:360px;border:3px solid #2a2320">
   <div class="stats" id="rStats"></div>
   <div class="box" id="board"></div>
-  <div class="box"><button class="btn main" id="again">再唱一次</button><button class="btn" id="back">換一首</button></div>
+  <div class="box"><button class="btn main" id="again">再跳一次</button><button class="btn" id="back">換一首歌</button></div>
 </section>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
-<script src="core.js"></script>
-<script src="pic.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=2"></script>
+<script src="pic.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
 <script>if(window.PGJuice){const b=PGJuice.muteButton();b.style.cssText="position:fixed;top:max(6px,env(safe-area-inset-top));right:12px;z-index:3;font-size:20px";document.getElementById("title").append(b)}</script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>

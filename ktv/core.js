@@ -1,4 +1,4 @@
-// KTV 點歌王：純邏輯（歌曲、譜面、判定、計分）。歌名歌詞旋律全部自創。
+// 節奏舞王（資料夾 ktv）：純邏輯（歌曲、譜面、判定、計分）。歌名歌詞旋律全部自創。
 (function (root) {
   'use strict';
   // 每句：t 歌詞、r 每字幾個八分音符、m 每字音階（1~7，8=高音 do，9=高音 re）
@@ -32,7 +32,6 @@
   const SCALE = [0, 2, 4, 5, 7, 9, 11];
   const midiOf = (key, d) => key + SCALE[(d - 1) % 7] + 12 * Math.floor((d - 1) / 7);
   const chordOf = (key, d) => [0, 2, 4].map(k => midiOf(key, d + k) - 12);
-  const PERFECT = 0.07, GOOD = 0.14;
   // 段落（以小節計，一小節 8 個八分音符）：前奏 2、主歌 1~4 句、間奏 2（搖鈴）、5~8 句、尾奏 2（搖鈴）
   function buildChart(song) {
     const e8 = 60 / song.bpm / 2, notes = [], lines = [], sections = [];
@@ -46,22 +45,27 @@
     addLines(0); addBells(); addLines(4); addBells();
     return { song, e8, notes, lines, sections, bars: bar, total: bar * 8 * e8 + 1 };
   }
-  function judge(dt) { const a = Math.abs(dt); return a <= PERFECT ? 'perfect' : a <= GOOD ? 'good' : null }
-  const BASE = { lyric: { perfect: 100, good: 50 }, bell: { perfect: 60, good: 30 } };
+  // 跳舞玩法：前奏 2 小節後，每 2 小節一個回合；先照順序按箭頭，再在節拍點按「拍」
+  const DIRS = ['L', 'D', 'U', 'R'], PERFECT = 0.07, GREAT = 0.13, GOOD = 0.2, HIT_AT = 0.75, MIN_LV = 3, MAX_LV = 8;
+  function buildTurns(chart) {
+    const bar = chart.e8 * 8, n = Math.floor((chart.bars - 2) / 2);
+    return Array.from({ length: n }, (_, i) => { const start = (2 + 2 * i) * bar; return { start, hit: start + 2 * bar * HIT_AT, end: start + 2 * bar } });
+  }
+  const arrows = (lv, rnd = Math.random) => Array.from({ length: lv }, () => DIRS[Math.floor(rnd() * 4)]);
+  function judge(dt) { const a = Math.abs(dt); return a <= PERFECT ? 'perfect' : a <= GREAT ? 'great' : a <= GOOD ? 'good' : null }
+  const BASE = { perfect: 100, great: 70, good: 40 };
   function scorer() {
-    const s = { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, stray: 0, bells: 0,
-      hit(kind, g) { const add = Math.round(BASE[kind][g] * (1 + Math.min(s.combo, 40) / 40)); s.score += add; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo); s[g]++; if (kind === 'bell') s.bells++; return add },
-      missed() { s.combo = 0; s.miss++ },
-      strayTap() { s.combo = 0; s.stray++; s.score = Math.max(0, s.score - 20) } };
+    const s = { lv: MIN_LV, score: 0, combo: 0, maxCombo: 0, perfect: 0, great: 0, good: 0, miss: 0,
+      // 成功：得分並升一級；失敗：斷連擊、降一級
+      hit(g) { const add = Math.round(s.lv * BASE[g] * (1 + Math.min(s.combo, 10) / 10)); s.score += add; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo); s[g]++; s.lv = Math.min(MAX_LV, s.lv + 1); return add },
+      missed() { s.combo = 0; s.miss++; s.lv = Math.max(MIN_LV, s.lv - 1) } };
     return s;
   }
-  // 點擊：找時間最近、還沒打過的音符
-  function nearest(notes, t) { let best = null, bd = 1e9; for (const n of notes) { if (n.done) continue; const d = Math.abs(n.t - t); if (d < bd) { bd = d; best = n } if (n.t > t + 1) break } return best }
-  function maxScore(chart) { const s = scorer(); for (const n of chart.notes.slice().sort((a, b) => a.t - b.t)) s.hit(n.kind, 'perfect'); return s.score }
+  function maxScore(chart) { const s = scorer(); buildTurns(chart).forEach(() => s.hit('perfect')); return s.score }
   function rank(score, max) { const p = score / max; return p >= .9 ? 'S' : p >= .75 ? 'A' : p >= .55 ? 'B' : p >= .3 ? 'C' : 'D' }
   const twDate = (ms = Date.now()) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
   function dailySong(date) { let h = 7; for (const c of date) h = (h * 31 + c.charCodeAt(0)) >>> 0; return SONGS[h % SONGS.length] }
   const validScore = s => Number.isInteger(s) && s >= 0 && s <= 20000;
-  const api = { SONGS, midiOf, chordOf, buildChart, judge, scorer, nearest, maxScore, rank, twDate, dailySong, validScore, PERFECT, GOOD };
+  const api = { SONGS, DIRS, midiOf, chordOf, buildChart, buildTurns, arrows, judge, scorer, maxScore, rank, twDate, dailySong, validScore, PERFECT, GREAT, GOOD, MIN_LV, MAX_LV };
   if (typeof module !== 'undefined') module.exports = api; else root.KTV = api;
 })(this);

@@ -44,7 +44,7 @@
     eggcake: { n: '跳房子雞蛋糕', f: pts, what: '今日挑戰' },
     breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
-    ktv: { n: 'KTV 點歌王', f: pts, what: '今日點播' },
+    ktv: { n: '節奏舞王', f: pts, what: '今日挑戰' },
     yuelao: { n: '拜月老求籤', f: s => s + ' 擲', what: '今日連三聖筊（擲越少越好）' },
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
@@ -115,7 +115,7 @@
   Object.assign(GAMES.wire, { f: s => '★ ' + s, what: '連解 3 分鐘（星星總數）' }); GAMES.wire.daily = { what: '今日的線（步數越少越好）', f: s => s + ' 步' };
   dual('stirfry', '自由開一晚', { what: '今日這晚（全站同一批客人）' });
   dual('restock', '隨機一批貨 60 秒', { what: '今日這批貨（全站同一批）' });
-  dual('ktv', '自由點歌（今日點播以外的歌）', { what: '今日點播' });
+  dual('ktv', '一般舞曲', { what: '今日挑戰' });
   dual('drumfight', '自由遶境（隨機路線）', { what: '今日廟會（全站同一張地圖）' });
   dual('snakeevo', '自由爬塔', { what: '今日之塔（全站同一座塔）' });
   dual('parkour', '自由跑（隨機地圖，跑越遠越好）', { what: '今日地圖（全站同一張）' });
@@ -376,7 +376,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 9; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 10; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {

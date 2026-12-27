@@ -1,7 +1,7 @@
 {
-  "name": "KTV 點歌王",
-  "short_name": "KTV點歌王",
-  "description": "字幕跑到哪就點到哪的自創 KTV 節奏遊戲。",
+  "name": "節奏舞王",
+  "short_name": "節奏舞王",
+  "description": "按箭頭、跟節拍，讓舞者跳起來。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

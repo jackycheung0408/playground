@@ -51,7 +51,7 @@
 | `pachi/` | 夜市彈珠台 | `pachi/_dev/`（先讀 `pachi/_dev/CLAUDE.md`） |
 | `parking/` | 騎樓停機車 | `parking/_dev/`（先讀 `parking/_dev/CLAUDE.md`；排行榜 pg_games SQL 待套用） |
 | `restock/` | 便利商店補貨 | `restock/_dev/`（先讀 `restock/_dev/CLAUDE.md`；pg_games SQL 待套用） |
-| `ktv/` | KTV 點歌王 | `ktv/_dev/`（先讀 `ktv/_dev/CLAUDE.md`；pg_games 待套用） |
+| `ktv/` | 節奏舞王 | `ktv/_dev/`（先讀 `ktv/_dev/CLAUDE.md`；pg_games 待套用） |
 | `nextline/` | 百萬大歌星 | `nextline/_dev/`（先讀 `nextline/_dev/CLAUDE.md`） |
 | `tiltmaze/` | 重力迷宮 | `tiltmaze/_dev/`（先讀 `tiltmaze/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `parade/` | 陣頭護遶境 | `parade/_dev/`（先讀 `parade/_dev/CLAUDE.md`；pg_games SQL 待套用） |
@@ -152,7 +152,7 @@
 - 夜市彈珠台：`node pachi/_dev/test.mjs`
 - 騎樓停機車：`node parking/_dev/test.mjs`
 - 便利商店補貨：`node restock/_dev/test.mjs`
-- KTV 點歌王：`node ktv/_dev/test.mjs`
+- 節奏舞王：`node ktv/_dev/test.mjs`
 - 百萬大歌星：`node nextline/_dev/test.mjs`
 - 重力迷宮：`node tiltmaze/_dev/test.mjs`
 - 陣頭護遶境：`node parade/_dev/test.mjs`
