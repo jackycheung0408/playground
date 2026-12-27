@@ -236,6 +236,8 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('eggcake_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('dishes_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('stall',         0,  200000, false, 10)   -- 夜市攤販：自由模式總營收
+  ,('relax',         0,    6000, false, 10)   -- 療癒小舖：六位客人總分
+  ,('relax_d',       0,    6000, false, 10)   -- 今日挑戰
   ,('stall_d',       0,   10000, false, 10)   -- 今日挑戰
   ,('breakfast_d',      0,   12000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('betel_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）

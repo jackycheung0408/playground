@@ -114,7 +114,8 @@
    "粉刺貼"
   ],
   "daily": "今天這張臉",
-  "image": "covers/pore.webp"
+  "image": "covers/pore.webp",
+  "in": "relax"
  },
  {
   "id": "bento",
@@ -326,7 +327,8 @@
    "每日包裹"
   ],
   "daily": "今天這個包裹",
-  "image": "covers/unbox.webp"
+  "image": "covers/unbox.webp",
+  "in": "relax"
  },
  {
   "id": "metro",
@@ -394,7 +396,8 @@
    "每日挑戰"
   ],
   "daily": "今天這塊地板",
-  "image": "covers/scrape.webp"
+  "image": "covers/scrape.webp",
+  "in": "relax"
  },
  {
   "id": "shrimp",
@@ -540,7 +543,8 @@
    "今日挑戰"
   ],
   "daily": "今天這塊騎樓",
-  "image": "covers/wash.webp"
+  "image": "covers/wash.webp",
+  "in": "relax"
  },
  {
   "id": "film",
@@ -563,7 +567,8 @@
    "每日挑戰"
   ],
   "daily": "今天這支手機",
-  "image": "covers/film.webp"
+  "image": "covers/film.webp",
+  "in": "relax"
  },
  {
   "id": "ring",
@@ -634,7 +639,8 @@
    "今日挑戰"
   ],
   "daily": "今天這位客人",
-  "image": "covers/ear.webp"
+  "image": "covers/ear.webp",
+  "in": "relax"
  },
  {
   "id": "mosquito",
@@ -1855,6 +1861,29 @@
   ],
   "image": "covers/tarot.webp",
   "kw": "塔羅牌 占卜 算命 每日運勢"
+ },
+ {
+  "id": "relax",
+  "name": "療癒小舖",
+  "line": "掏耳貼膜慢慢做",
+  "code": "RELAX",
+  "tag": "療癒 · 紓壓 · 今日挑戰",
+  "cat": [
+   "療癒"
+  ],
+  "color": "pore",
+  "href": "relax/",
+  "cta": "PLAY",
+  "added": "2026-12-28",
+  "desc": "掏耳朵、清粉刺、貼保護膜、刮口香糖、沖騎樓、拆包裹，六種紓壓服務全在一間店。客人一位一位來，用手指擦、刮、拉、推，慢慢做就好，不會失敗。",
+  "chips": [
+   "紓壓",
+   "六種服務",
+   "今日挑戰"
+  ],
+  "kw": "紓壓 療癒 美容 粉刺 耳屎 包膜 清潔 開箱 毛孔小診所 拆快遞箱 黏地板除膠 高壓洗騎樓 貼膜師傅 掏耳朵小舖",
+  "daily": "同樣六位客人",
+  "image": "covers/relax.webp"
  },
  {
   "id": "stall",

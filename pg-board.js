@@ -39,7 +39,7 @@
     goldfish: { n: '夜市撈撈樂', f: pts, what: '今日挑戰' }, boba: { n: '手搖大亨', f: s => '$' + s.toLocaleString(), what: '一季資產' },
     chunlian: { n: '春聯小舖', f: pts, what: '今日春聯' }, zombie: { n: '跳跳殭屍攻菜園', f: pts, what: '無盡模式' },
     golf: { n: '糖果高爾夫', f: s => Math.floor(s / 10000) + ' 桿 ' + (s % 10000) + ' 秒', what: '今日球洞' },
-    claw: { n: '夾娃娃機台主', f: s => '$' + s.toLocaleString(), what: '總資產' }, stall: { n: '夜市攤販', f: s => '$' + s.toLocaleString(), what: '自由模式', x: r => r.night != null ? `撐到第 ${r.night} 晚` : r.served != null ? `服務 ${r.served} 位` : '', daily: { what: '今日挑戰' } }, dishes: { n: '洗碗槽大作戰', f: pts, what: '今日挑戰' },
+    claw: { n: '夾娃娃機台主', f: s => '$' + s.toLocaleString(), what: '總資產' }, relax: { n: '療癒小舖', f: pts, what: '自由模式', daily: { what: '今日挑戰' } }, stall: { n: '夜市攤販', f: s => '$' + s.toLocaleString(), what: '自由模式', x: r => r.night != null ? `撐到第 ${r.night} 晚` : r.served != null ? `服務 ${r.served} 位` : '', daily: { what: '今日挑戰' } }, dishes: { n: '洗碗槽大作戰', f: pts, what: '今日挑戰' },
     scratch: { n: '刮刮樂老闆', f: pts, what: '今日挑戰' }, onestroke: { n: '一筆畫台灣', f: s => (s / 1000).toFixed(1) + ' 秒', what: '今日一筆畫' },
     eggcake: { n: '跳房子雞蛋糕', f: pts, what: '今日挑戰' },
     breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
@@ -444,7 +444,7 @@
   }
   /* ---------- 換一款玩 ---------- */
   // 好上手、一局短的優先；已經玩過的往後排。名字用 GAMES 的 n，封面 covers/<id>.webp（測試會擋漏檔）
-  const PICKS = 'goldfish stall mosquito ring towermaze autochess trash siege price cardtower parking bomber claw balloon metro'.split(' ');
+  const PICKS = 'goldfish stall relax mosquito ring towermaze autochess trash siege price cardtower parking bomber claw balloon metro'.split(' ');
   const played = () => { try { const a = JSON.parse(ls.get('pg.recent') || '[]'); return Array.isArray(a) ? a : [] } catch (e) { return [] } };
   let lastPlay = 0;
   function markPlay(id) {   // 記一局（同一次結算重複呼叫只算一次）；pg.recent 和首頁「最近玩過」共用
