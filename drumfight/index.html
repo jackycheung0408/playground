@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="鑼鼓打妖">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="跟著廟會鑼鼓的拍子出招：點＝打、滑＝閃、按住＝蓄力。一路選路線、撿符咒，打到萬年鼓魔。">
+<meta name="description" content="跟著音樂打鼓收妖：紅色打咚、藍色打鏘。茉莉花、歡樂頌、土耳其進行曲、山大王的宮殿等六首歌，三種難度。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 /* 像素風：Cubic11 字、直角、3px 深色框、硬陰影（和小豬鎮同一套） */
@@ -31,83 +31,72 @@ h1{margin:0;font-weight:400;font-size:38px;letter-spacing:3px;color:#ffe9b0;text
 h2{margin:0;font-weight:400;font-size:22px;color:#ffe9b0;text-shadow:2px 2px 0 var(--ink)}
 .sub{color:#f2c9a8;font-size:14px;margin:0}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}
-#nick{width:100%;padding:11px 14px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;text-align:center}
 .note{color:#d9aa8a;font-size:14px;margin:0;line-height:1.5}
-.spd{display:flex;gap:8px}.spd button{flex:1;min-height:44px;font-size:14px}.spd button.on{background:var(--gold);font-weight:700}
-#mute{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-index:3;width:44px;height:44px;font-size:20px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:380px}
+#diffs{display:flex;gap:8px;width:100%;max-width:380px}#diffs button{flex:1;min-height:44px}#diffs .on{background:var(--gold)}
+.song{display:flex;align-items:center;gap:12px;width:100%;padding:6px 12px;text-align:left;min-height:84px}.song canvas,#loadM{image-rendering:pixelated}.song canvas{width:72px;height:72px;flex:none}.song b{display:block;font-size:20px;font-weight:400}.song small{display:block;font-size:14px;color:#7a4a38;line-height:1.5}
+#loadM{width:168px;height:168px;animation:bob .5s steps(2) infinite alternate}@keyframes bob{to{transform:translateY(-10px)}}
+.off{display:flex;align-items:center;gap:8px;justify-content:center}.off button{min-width:64px;min-height:44px}.off b{min-width:60px;font-weight:400}
+#pause{background:rgba(26,8,10,.86);justify-content:center}
+#mute{position:fixed;top:max(6px,env(safe-area-inset-top));right:10px;z-index:3}
+.how{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:380px}
 .how div{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 2px;font-size:14px}.how b{display:block;font-size:22px;font-weight:400}
 a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:6px;color:#f2c9a8;font-size:14px;text-decoration:none;z-index:3;min-height:44px;display:flex;align-items:center;padding:0 8px}
 #game{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
-.bar{width:100%;max-width:380px;display:flex;justify-content:space-between;font-size:14px;color:#ffe9b0}
-.charms{width:100%;max-width:380px;font-size:14px;color:#f2c9a8;min-height:18px}
-.floors{width:100%;max-width:380px;display:flex;flex-direction:column-reverse;gap:8px}
-.row{display:flex;gap:8px;justify-content:center;align-items:center}
-.row .lv{width:34px;font-size:14px;color:#a8775c}
-.nd{flex:1;min-height:44px;padding:8px 4px;font-size:14px;background:#6a4a3c;color:#c9a898;box-shadow:3px 3px 0 var(--ink)}
-.row.cur .nd{background:var(--red);color:#fff;animation:pulse 1.2s steps(2) infinite}
-.row.done .nd{opacity:.4}
-.nd.chosen{opacity:1!important;background:var(--gold);color:var(--ink)}
-@keyframes pulse{50%{background:#ff6a5a}}
-.card{text-align:left;padding:14px 16px;border-left:8px solid var(--gold);width:100%}
-.card b{font-size:18px;font-weight:400;color:var(--ink)}.card small{display:block;color:#6a5a50}
-#res .big{font-size:52px;line-height:1.2;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+#res .big{font-size:34px;line-height:1.2;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
 #res .sc{font-size:30px;text-shadow:2px 2px 0 var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:380px;font-size:14px}
 .stats div{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 2px}.stats b{display:block;font-size:18px;font-weight:400}
 #quit{position:fixed;top:max(6px,env(safe-area-inset-top));right:8px;z-index:3;font-size:14px;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:4px}
-@media (max-height:600px){.pane{padding-top:44px;gap:8px}h1{font-size:32px}.btn{padding:10px}#res .big{font-size:42px}}
+@media (max-height:600px){.pane{padding-top:44px;gap:8px}h1{font-size:32px}.btn{padding:10px}#res .big{font-size:28px}}
 </style>
 </head>
 <body>
-<a class="home" href="../">← 回 Playground</a>
 <section id="title" class="pane">
+  <a class="home" href="../">← 回 Playground</a><span id="mute"></span>
   <h1>鑼鼓打妖</h1>
-  <p class="sub">跟著廟會鑼鼓的拍子出招，一路打到萬年鼓魔</p>
-  <div class="how"><div><b>👆</b>點＝打</div><div><b>👉</b>滑＝閃</div><div><b>✊</b>按住＝蓄力</div></div>
+  <p class="sub">跟著音樂打鼓，把妖怪收服</p>
+  <div class="how"><div><b style="color:#d8362a">咚</b>紅色來了，打中間的鼓</div><div><b style="color:#2a78d8">鏘</b>藍色來了，打兩邊的鈸</div></div>
   <div class="box">
-    <input id="nick" maxlength="12" placeholder="暱稱（上榜用）">
-    <div class="spd" id="spd"><button data-s="slow">慢 ×0.8分</button><button data-s="std">標準</button><button data-s="fast">快 ×1.25分</button></div>
     <button class="btn main" id="free">自由模式</button>
     <button class="btn" id="daily">今日挑戰</button>
     <button class="btn" id="rank">🏆 排行榜</button>
-    <p class="note">圓圈滑到白圈時出招・7 層路線自選・打贏挑符咒</p>
-    <p class="note" id="best"></p>
+    <p class="note">有音樂，請打開聲音（iPhone 要關掉側邊的靜音鍵）</p>
   </div>
 </section>
-<section id="map" class="pane" hidden>
-  <h2 id="mTitle">遶境路線</h2>
-  <div class="bar"><span id="mHp"></span><span id="mFloor"></span></div>
-  <div class="charms" id="mCharms"></div>
-  <p class="sub" id="mMsg"></p>
-  <div class="floors" id="floors"></div>
-  <button class="btn" id="giveup" style="max-width:380px">放棄這局</button>
+<section id="songs" class="pane" hidden>
+  <h2>選一首歌</h2>
+  <div id="diffs"></div>
+  <div class="box" id="list"></div>
+  <div class="box"><button class="btn" id="sBack">返回</button></div>
 </section>
-<section id="pick" class="pane" hidden>
-  <h2 id="pTitle">挑一張符咒</h2>
-  <p class="sub" id="pSub"></p>
-  <div class="box" id="cards"></div>
+<section id="load" class="pane" hidden style="justify-content:center"><canvas id="loadM" width="84" height="84"></canvas><h2 id="loadT"></h2><p class="sub">樂隊準備中…</p></section>
+<canvas id="game" hidden aria-label="中間打咚，兩邊打鏘"></canvas>
+<button id="quit" aria-label="暫停" hidden>Ⅱ</button>
+<section id="pause" class="pane" hidden>
+  <h2>暫停</h2>
+  <div class="box"><button class="btn main" id="go">繼續</button><button class="btn" id="redo">重來</button><button class="btn" id="leave">離開</button></div>
+  <p class="sub">音符跟音樂沒對齊？用這裡調</p>
+  <div class="off"><button id="offA">早一點</button><b id="offV">0</b><button id="offB">晚一點</button></div><span id="mute2"></span>
 </section>
-<canvas id="game" hidden></canvas>
-<button id="quit" hidden>✕ 放棄</button>
 <section id="res" class="pane" hidden>
   <p class="sub" id="rMode"></p>
   <div class="big" id="rTitle"></div>
   <div class="sc" id="rScore"></div>
   <p class="sub" id="rBest"></p>
-  <div class="box"><button class="btn main" id="again">再打一局</button></div>
+  <div class="box"><button class="btn main" id="again">再打一次</button><button class="btn" id="other">選別首歌</button></div>
   <div class="stats" id="rStats"></div>
   <div class="box" id="board"></div>
   <div class="box"><button class="btn" id="back">回標題</button></div>
 </section>
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
+<script src="../pg-pxart.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
-<script src="core.js"></script>
-<script src="pixel-icons.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=7"></script>
+<script src="synth.js?v=7"></script>
+<script src="app.js?v=7"></script>
 <script src="../pg-board.js" defer></script>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>

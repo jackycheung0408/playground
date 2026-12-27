@@ -2,7 +2,7 @@
  * PXA.spr(w,h,(x,y)=>色碼或 null)＝逐點產生小圖；PXA.pick(色階,亮度0~1,x,y)＝用網點過渡挑色；PXA.on(ctx)＝這張畫布的畫筆 */
 (function(root){
   'use strict';
-  const RGB={},rgb=h=>RGB[h]||(RGB[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+  const RGB={},rgb=h=>RGB[h]||(RGB[h]=h.length===4?[1,2,3].map(i=>parseInt(h[i]+h[i],16)):[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
   const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],dith=(x,y)=>(BAY[(y&3)*4+(x&3)]+.5)/16;
   const hash=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
   const pick=(pal,v,x,y)=>{const q=Math.max(0,Math.min(.9999,v))*(pal.length-1),i=Math.floor(q);return pal[q-i>dith(x,y)?i+1:i]};

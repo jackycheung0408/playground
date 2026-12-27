@@ -1,16 +1,20 @@
 # 鑼鼓打妖（drumfight）
-網址 https://playgroundtw.com/drumfight/
+網址 https://playgroundtw.com/drumfight/ 。測試：`node drumfight/_dev/test.mjs`（約 15 秒，含配樂音準檢查）。
+
+**2026-12-28 整款重做**（使用者：看起來該是打鼓跟歌的遊戲，沒有一般音樂體驗會很差）。舊的路線圖、符咒、點／滑／長按全部拿掉。
+
+## 玩法
+- 音符由右往左跑到圈圈：紅＝咚（中間的鼓）、藍＝鏘（兩邊的鈸）、黃條＝連打。鍵盤 F／J／空白＝咚，D／K＝鏘，Esc 暫停。
+- 完美 ±55ms、不錯 ±120ms；打錯種類算漏掉。收服條過 65% 就收服妖怪，中途不會失敗。
+- 滿分 簡單 1 萬／普通 1.5 萬／困難 2 萬，連打每下 +40（每條最多 12 下），一定低於 SQL 上限 3 萬（測試會擋）。
+- 「自由模式」送主榜 `drumfight`；「今日挑戰」依日期輪一首、固定普通，送 `drumfight_d`。
 
 ## 檔案
-- `core.js`：純邏輯——譜面（8 格一小節：T 打／S 閃／H 蓄兩拍）、7 層路線圖 `makeMap(seed)`、妖怪、9 種符咒、`Battle`（逐小節產譜、扣血、連擊）、計分、每日種子。
-- `app.js`：canvas 戰鬥、Web Audio 自製鑼鼓（大鼓／小鼓／鑼／鈸／木魚，原創節奏）、觸控（點／滑 26px／按住）、路線與符咒畫面。
-- `sw.js` 改了快取清單才把 `C` 加 1。圖示：`python3 drumfight/_dev/tools/make-icons.py`。測試：`node drumfight/_dev/test.mjs`。
+- `core.js`：歌（旋律＋和弦的文字譜，寫法見檔頭）、`build` 時間軸、`chart` 由旋律自動排譜、`Play` 判定計分。
+- `synth.js`：把時間軸算成一整段立體聲（純運算）；`render-worker.js` 在背景算，不行就在主執行緒算。只快取最近一首。
+- `app.js`：畫面（`PXA` 像素畫）、音訊時鐘同步、流程。暫停頁可調對拍（`drumfight.off` 毫秒）。
+- localStorage：`drumfight.songs`（每首每難度最佳）、`drumfight.diff`、`drumfight.off`。
 
-## 玩法（使用者 2026-12-13 定：路線圖選關＋撿符咒；點、滑、長按三種）
-- 判定：完美 ±60ms、不錯 ±120ms，蓄力放開 ±160ms。打 10、蓄 26 傷害，連擊加成最多 ×1.5（連綿符再提高）。
-- 沒閃掉扣妖怪攻擊力；沒打到 -3；亂打斷連擊。
-- 7 層：第 1 層小妖、中間自選（小妖／精英／歇腳補 35%／求符）、第 7 層萬年鼓魔（半血後加速）。戰後三選一符咒。
-- 「今日廟會」每日同一張地圖上榜（pg-board `drumfight`，越高越好，全中約 1.5 萬，上限 3 萬）；「自由遶境」隨機不上榜。
-- localStorage：`drumfight.best`（今日最佳）、暱稱用全站 `pg.nick`。
-- 雙榜（2026-12-14）：「自由遶境」隨機路線上主榜 pg-board `drumfight`（主按鈕）；「今日廟會」上小榜 `drumfight_d`。
-- 難度（2026-12-15）：自由遶境可選 慢／標準／快（bpm ×0.85／1／1.15，分數 ×0.8／1／1.25，存 `drumfight.spd`）；今日廟會固定標準。成品圖 `PGBoard.pics.drumfight`＝遶境戰報（收服妖怪、符咒、分數）。
+## 加歌
+- 只能用傳統民謠、作者過世超過 70 年的曲子或原創，編曲自製；在 `P` 寫樂句、`SONGS` 加一筆、`app.js` 的 `MON` 加一隻妖怪。
+- 改 core／synth／app 要同時改 index.html 和 sw.js 的 `?v=`，並把 `C` 加 1。

@@ -1,244 +1,128 @@
-// 鑼鼓打妖：畫面、Web Audio 鑼鼓、觸控判定
 (function () {
   'use strict';
-  const $ = s => document.querySelector(s);
-  const panes = ['#title', '#map', '#pick', '#res'];
-  const show = id => { for (const p of panes) $(p).hidden = p !== id; cv.hidden = id !== 'game'; $('#quit').hidden = id !== 'game'; document.querySelector('a.home').hidden = id === 'game'; muteB.hidden = id === 'game' };
-  const J = window.PGJuice || { buzz() { }, sfx() { }, muted: false, muteButton: () => document.createElement('button') };
-  const muteB = J.muteButton(); muteB.id = 'mute'; muteB.addEventListener('click', () => { if (master) master.gain.value = J.muted ? 0 : .6 }); document.body.append(muteB);
-  const cv = $('#game'), g = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1;
-  function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  const D = window.DrumCore, $ = id => document.getElementById(id), J = window.PGJuice, { spr, pick, hash } = PXA, PX = 2, FONT = '"Cubic11","PingFang TC",sans-serif';
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
+  const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const cv = $('game'), cx = cv.getContext('2d'), buf = document.createElement('canvas'); let P, box, obox, disc, W, H, w, h, bg = null, spC = {};
+  let diff = ls.get('drumfight.diff', 0), off = ls.get('drumfight.off', 0), g = null, last = 0, T = 0, job = 0;
+  function resize() { const r = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); w = buf.width = Math.ceil(W / PX); h = buf.height = Math.ceil(H / PX); P = PXA.on(buf.getContext('2d')); ({ box, obox, disc } = P); bg = null }
   addEventListener('resize', resize); resize();
+  function otext(t, x, y, size, c = '#fff', al = 'center', lw = 5) { cx.font = `900 ${size}px ${FONT}`; cx.textAlign = al; cx.textBaseline = 'middle'; cx.lineJoin = 'round'; cx.lineWidth = lw; cx.strokeStyle = '#2a1410'; cx.strokeText(t, x, y); cx.fillStyle = c; cx.fillText(t, x, y) }
 
-  // ── 聲音：自製大鼓、小鼓、鑼、鈸、木魚 ──
-  let ac, master, noiseBuf;
-  function audio() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); master.gain.value = J.muted ? 0 : .6; return }
-    ac = (window.PGJuice&&PGJuice.ctx&&PGJuice.ctx()||new (window.AudioContext||window.webkitAudioContext)()); master = ac.createGain(); master.gain.value = J.muted ? 0 : .6; master.connect(ac.destination);
-    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  function env(t, v, dur, node) { const gn = ac.createGain(); gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + dur); node.connect(gn); gn.connect(master); return gn }
-  function drum(t, f, v, dur) { const o = ac.createOscillator(); o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + .06); env(t, v, dur, o); o.start(t); o.stop(t + dur) }
-  function noise(t, v, dur, hp) { const s = ac.createBufferSource(); s.buffer = noiseBuf; const fl = ac.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = hp; s.connect(fl); env(t, v, dur, fl); s.start(t); s.stop(t + dur) }
-  function gong(t, v = .25) { for (const [f, k] of [[180, 1], [267, .6], [411, .45], [598, .3]]) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.02, t); o.frequency.linearRampToValueAtTime(f, t + .4); env(t, v * k, 1.6, o); o.start(t); o.stop(t + 1.6) } noise(t, v * .4, .3, 2500) }
-  function wood(t, v = .12) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = 820; env(t, v, .06, o); o.start(t); o.stop(t + .07) }
-  const big = (t, v = .9) => drum(t, 62, v, .45), small = (t, v = .35) => { drum(t, 150, v, .14); noise(t, v * .3, .05, 3000) }, cym = (t, v = .14) => noise(t, v, .35, 6000);
-  function playMeasure(m, at) { // 原創「三點鼓」：咚、哐、咚咚哐，每小節換一點變化
-    const bt = 60 / m.bpm, k = (m.idx || 0) % 4;
-    big(at); cym(at, .1); small(at + bt); big(at + bt * 2, .6); small(at + bt * 2.5, .25); small(at + bt * 3);
-    if (k === 1 || k === 3) small(at + bt * 3.5, .25); if (k === 3) cym(at + bt * 3, .12);
-    for (let i = 0; i < 8; i++) wood(at + i * bt / 2, i % 2 ? .05 : .08);
-    if (m.rest) { gong(at, .22); }
-  }
+  /* ---------- 聲音 ---------- */
+  const cache = {}, waits = {}; let worker = null, hitB = {};
+  function song(id) { if (cache[id]) return Promise.resolve(cache[id]); if (waits[id]) return waits[id];
+    return waits[id] = new Promise((res, rej) => { const done = a => { delete waits[id]; Object.keys(cache).forEach(k => delete cache[k]); cache[id] = a; res(a) };
+      const local = () => setTimeout(() => { try { done(DrumSynth.render(D.build(D.SONGS.find(s => s.id === id)), 32000)) } catch (e) { delete waits[id]; rej(e) } }, 60);
+      try { const wk = new Worker('render-worker.js'); wk.onmessage = e => { wk.terminate(); done(e.data) }; wk.onerror = () => { wk.terminate(); local() }; wk.postMessage({ id, sr: 32000 }) } catch (e) { local() } }) }
+  const toBuf = (ac, a) => { if (a.buf) return a.buf; const b = ac.createBuffer(2, a.L.length, a.sr); b.getChannelData(0).set(a.L); b.getChannelData(1).set(a.R); return a.buf = b };
+  function hitSnd(k) { if (J.muted) return; const ac = J.ctx(); if (!ac) return; if (!hitB[k]) { const a = DrumSynth.hitSound(k), b = ac.createBuffer(1, a.length, 44100); b.getChannelData(0).set(a); hitB[k] = b } const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = hitB[k]; v.gain.value = .55; s.connect(v).connect(ac.destination); s.start() }
+  // 歌曲時鐘：以音訊時間為準，畫面用平滑後的時間；扣掉喇叭延遲和玩家自己調的對拍
+  function playAt(pos, lead) { const ac = J.ctx(); stopSrc(); if (ac && g.audio) { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = toBuf(ac, g.audio); v.gain.value = J.muted ? 0 : .8; s.connect(v).connect(ac.destination); const at = ac.currentTime + lead; s.start(at, Math.max(0, pos)); g.src = s; g.vol = v; g.t0 = at - pos; g.ac = ac } else { g.ac = null; g.t0 = performance.now() / 1000 + lead - pos } g.now = pos - lead }
+  function stopSrc() { if (g && g.src) { try { g.src.stop() } catch (e) {} g.src = null } }
+  const rawT = () => g.ac ? g.ac.currentTime - g.t0 - Math.min(.3, g.ac.outputLatency || g.ac.baseLatency || 0) - off / 1000 : performance.now() / 1000 - g.t0;
 
-  // ── 狀態 ──
-  let spd = localStorage['drumfight.spd'] || 'std', parts = [], flashT = -9, kbT = -9, hpLag = 1, lagFoe = -1;
-  let run = null, mode = 'daily', b = null, node = null, t0 = 0, playing = false, ptr = null, fx = [], endAt = 0, shakeT = -9, hurtT = -9, lastKill = 0;
-  const now = () => ac.currentTime - t0 - (ac.outputLatency || ac.baseLatency || 0);
-  const nick = $('#nick'); nick.value = localStorage['pg.nick'] || ''; nick.onchange = () => { localStorage['pg.nick'] = nick.value.trim().slice(0, 12) };
-  const today = DF.twDate(), bestKey = 'drumfight.best';
-  function best() { try { const o = JSON.parse(localStorage[bestKey] || '{}'); return o.d === today ? o.s : 0 } catch (e) { return 0 } }
-  function showBest() { const s = best(); $('#best').textContent = s ? `今日最佳 ${s.toLocaleString()} 分` : '' }
-  showBest();
+  /* ---------- 像素圖 ---------- */
+  const MON = { mo: { p: ['#4a1030', '#a02c5c', '#e8608c', '#ffb0c4'], horn: 2, eye: 2, b: '#ffe0a0' }, joy: { p: ['#5a3408', '#b0741a', '#eab038', '#ffe88c'], horn: 0, eye: 1, b: '#fff4c8' }, ny: { p: ['#5a0e10', '#b42420', '#ec4a34', '#ff9a6c'], horn: 4, eye: 2, b: '#ffd34a' }, can: { p: ['#2a1450', '#6434a4', '#9c60dc', '#d8a8ff'], horn: 2, eye: 3, b: '#ffc8e8' }, tk: { p: ['#0c3434', '#1c7468', '#38b490', '#a0f0c0'], horn: 1, eye: 2, b: '#e8ffd8' }, mt: { p: ['#141830', '#30386c', '#5460a8', '#98a8ec'], horn: 3, eye: 3, b: '#ff7a4a' } };
+  function monster(id, mood) { const k = 'm' + id + mood; if (spC[k]) return spC[k]; const m = MON[id], S = 84, c = 42, O = '#1a0c10';
+    const body = (x, y) => Math.hypot((x - c) / 30, (y - 50) / (y > 50 ? 25 : 28)), arm = (x, y) => Math.hypot(Math.abs(x - c) - 33, (y - (mood === 2 ? 34 : 54)) * .9), foot = (x, y) => Math.hypot((Math.abs(x - c) - 14) * .8, (y - 76) * 1.3);
+    const horn = (x, y) => { const d = Math.abs(x - c); if (m.horn === 0) { const t = (28 - y) / 20; return t > 0 && t < 1 && Math.abs(d - 13 - t * 9) < 5 * (1 - t) + 1 } if (m.horn === 1) { const t = (26 - y) / 22; return t > 0 && t < 1 && d < 7 * (1 - t) + .6 } if (m.horn === 2) return Math.hypot(d - 19, y - 22) < 8 || Math.hypot(d - 19, y - 22) < 10 && (x + y) % 3 < 2; if (m.horn === 3) return y > 6 && y < 27 && d < 22 && y > 14 - 8 * Math.abs(Math.cos(d * .29)); return d < 3 && y > 6 && y < 26 || Math.hypot(d, y - 7) < 5 };
+    const E = m.eye === 1 ? [[0, 44, 12]] : m.eye === 2 ? [[-11, 44, 8], [11, 44, 8]] : [[-14, 46, 6.5], [14, 46, 6.5], [0, 35, 6.5]];
+    const inside = (x, y) => body(x, y) < 1 || arm(x, y) < 8 || foot(x, y) < 9 || horn(x, y);
+    return spC[k] = spr(S, S, (x, y) => { if (!inside(x, y)) return inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1) ? O : null;
+      for (const [ex, ey, r] of E) { const dx = x - c - ex, dy = y - ey, q = Math.hypot(dx, dy); if (q < r + 1.2) { if (q > r) return O; if (mood === 1) return Math.abs(Math.abs(dx) - Math.abs(dy)) < 1.6 ? O : '#ffffff'; if (mood === 2) return Math.abs(dy) < 1.4 ? O : m.p[2]; if (Math.hypot(dx + 1, dy + 1.5) < r * .22) return '#ffffff'; if (q < r * .55) return O; return dy < -r * .55 ? m.p[1] : '#fffaf0' } if (mood === 0 && dy < -r && dy > -r - 4 && Math.abs(dx) < r + 1 && Math.abs(dy + r + 3 - (ex > 0 ? -dx : dx) * .25 * (ex ? 1 : 0)) < 1.4) return O }
+      const mx = Math.abs(x - c), my = y - 61; if (mood === 0 ? mx < 13 && my > -2 && my < 6 - mx * mx * .035 : mood === 1 ? Math.hypot(mx, my - 1) < 6 : mx < 9 && Math.abs(my - Math.round(mx * mx * .04)) < 1.2) { if (mood === 0 && my < 2 && (Math.abs(mx - 8) < 1.8)) return '#fffaf0'; return mood === 0 && my > 2 ? '#c03040' : '#3a0c14' }
+      if (horn(x, y) && body(x, y) >= 1) return pick(['#8a5a18', '#e0a83a', '#fff0b0'], .75 - (x - c) / 60, x, y);
+      if (body(x, y) < 1) { if (Math.hypot(x - c, (y - 72) * 1.5) < 14) return pick([m.p[2], m.b], .8 - (y - 64) / 30, x, y); if (Math.hypot(mx - 22, y - 56) < 3.6) return '#ff8a8a'; if (id === 'mt' && y > 66 && y < 70) return '#e0a83a' }
+      return pick(m.p, .78 - Math.hypot((x - 30) / 52, (y - 30) / 56) * .8, x, y) }) }
+  function noteSpr(k, big) { const q = 'n' + k + big; if (spC[q]) return spC[q]; const r = big, S = r * 2 + 8, c = S / 2, p = k === 'D' ? ['#7a1410', '#d8362a', '#ff6a4a', '#ffb89a'] : ['#103a78', '#2a78d8', '#58aaff', '#c0e4ff'];
+    const horn = (x, y) => { const d = Math.abs(x - c); return k === 'D' ? y < c - r * .5 && y > c - r - 4 && Math.abs(d - r * .62) < 2.4 - (c - r * .5 - y) * .2 : d < 2.6 - (c - r - y) * .4 && y < c - r + 2 && y > c - r - 4 }, ins = (x, y) => Math.hypot(x - c, y - c) < r || horn(x, y);
+    return spC[q] = spr(S, S, (x, y) => { if (!ins(x, y)) return ins(x - 1, y) || ins(x + 1, y) || ins(x, y - 1) || ins(x, y + 1) ? '#1a0c10' : null; const dx = Math.abs(x - c), dy = y - c; if (Math.hypot(x - c, dy) >= r) return '#ffe08a'; if (Math.hypot(x - c, dy) > r - 1.6) return '#fff4e0'; if (Math.hypot(dx - r * .36, dy + 1) < r * .24) return Math.hypot(dx - r * .3, dy) < r * .12 ? '#1a0c10' : '#fff'; if (dx < r * .34 && dy > r * .3 && dy < r * .3 + 2.2) return '#1a0c10'; return pick(p, .72 - Math.hypot(x - c + r * .3, dy + r * .4) / (r * 2.4), x, y) }) }
+  const Lay = () => { const ly = Math.round(h * .455), dz = ly + 24, dh = h - dz, dr = Math.round(Math.min(dh * .4, w * .285, 78)), dy = Math.round(dz + dh * .52), sp = Math.min(w * .5, 190); return { ly, dz, dh, dr, dx: Math.round(w / 2), dy, tx: Math.round(Math.max(26, w / 2 - sp * .74)), cr: Math.round(Math.min(dr * .46, w * .125)), cl: Math.round(w / 2 - Math.min(w * .385, dr * 1.75)), cc: Math.round(w / 2 + Math.min(w * .385, dr * 1.75)), nr: h < 260 ? 9 : 11 } };
+  function build() { const l = Lay(), gy = l.ly - 24, SKY = ['#0e0c2c', '#241848', '#50245c', '#943a58', '#d86a48'], c = w / 2;
+    return spr(w, h, (x, y) => { const dx = Math.abs(x - c);
+      if (y >= l.dz - 2) { if (y < l.dz) return '#1a0c10'; const j = y - l.dz; if (j < 3) return '#e0a83a'; if (j === 3) return '#1a0c10'; const k = Math.floor(x / 26 + 100), e = (x + 2600) % 26 === 0; return e ? '#2c120c' : pick(['#3c1a10', '#6a3018', '#8e4622'], .55 - j / l.dh * .4 + (hash(k, 3) - .5) * .25 + (hash(k, y >> 2) - .5) * .12, x, y) }
+      if (y > l.ly - 19 && y < l.ly + 19) { const j = Math.abs(y - l.ly); return j > 17 ? '#1a0c10' : j > 15 ? '#e0a83a' : j === 15 ? '#7a4a10' : pick(['#241426', '#38203a', '#4c2c4c'], .45 + (Math.abs(x - l.tx) < 40 ? .3 * (1 - Math.abs(x - l.tx) / 40) : 0), x, y) }
+      if (y >= gy) return pick(['#2a1420', '#4c2430', '#7a3c3c'], .7 - dx / w, x, y);
+      // 戲台：紅柱、屋簷、幕
+      const sw = Math.min(w * .46, 130), top = Math.round(h * .115), rf = top + 15; if (y >= top - 14 && y < rf) { const r = sw + 12 - (rf - y) * .9 + (y > rf - 5 ? 4 : 0); if (dx < r) return y > rf - 4 ? pick(['#a86a14', '#ffd864'], .7, x, y) : dx > r - 2 ? '#1a0c10' : x % 6 === 0 ? '#0e3c38' : pick(['#145048', '#208070', '#40b494'], .7 - (rf - y) / 40, x, y) }
+      if (y >= rf && dx < sw) { if (dx > sw - 9) return dx > sw - 1 || dx < sw - 8 ? '#1a0c10' : (y - rf) % 40 < 4 ? '#ffd864' : pick(['#7a1410', '#c4382a', '#ee6a4a'], .5 + .4 * Math.sin((dx - sw) * .8), x, y); if (y < rf + 9) return y > rf + 6 && (x % 4 < 2) ? '#a86a14' : y < rf + 5 ? pick(['#a81e1a', '#e2453c'], .5 + .5 * Math.sin(x * .4), x, y) : '#ffd864';
+        return pick(['#3a0c1c', '#641828', '#8e2834', '#c04840'], .35 + .22 * Math.sin((x - c) * .22) + .4 * Math.max(0, 1 - Math.hypot(dx / 70, (y - gy + 36) / 60)), x, y) }
+      if (hash(x, y) > .996 && y < h * .3) return '#fff'; return pick(SKY, Math.pow(y / gy, 1.5), x, y) }) }
 
-  function paintSpd() { for (const x of document.querySelectorAll('#spd button')) x.classList.toggle('on', x.dataset.s === spd) }
-  for (const x of document.querySelectorAll('#spd button')) x.onclick = () => { spd = x.dataset.s; localStorage['drumfight.spd'] = spd; paintSpd(); J.sfx('tap') }; paintSpd();
-  function start(m) { audio(); mode = m; run = DF.newRun(m === 'daily' ? DF.dailySeed(today) : Math.floor(Math.random() * 1e9), m === 'daily' ? 'std' : spd); run.trail = []; renderMap(''); show('#map') }
-  $('#daily').onclick = () => start('daily'); $('#free').onclick = () => start('free');
-  $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('drumfight') };
-  $('#again').onclick = () => start(mode); $('#back').onclick = () => { showBest(); show('#title') };
-  $('#giveup').onclick = () => { if (confirm('放棄這局？')) finish() };
-  $('#quit').onclick = () => { if (confirm('放棄這局？')) { playing = false; finish() } };
-
-  const charmText = () => Object.entries(run.charms).map(([k, n]) => DF.CHARMS[k].n + (n > 1 ? '×' + n : '')).join('、') || '還沒有符咒';
-  function renderMap(msg) {
-    $('#mHp').textContent = `❤️ ${run.hp}/${run.maxHp}`; $('#mFloor').textContent = `第 ${run.floor + 1}/${DF.FLOORS} 層`;
-    $('#mCharms').textContent = '🧧 ' + charmText(); $('#mMsg').textContent = msg || '選下一站';
-    $('#mTitle').textContent = mode === 'daily' ? `今日挑戰 ${today.slice(5)}` : `自由模式・${DF.SPEEDS[run.spd].n}`;
-    const fl = $('#floors'); fl.textContent = '';
-    run.map.forEach((row, f) => {
-      const r = document.createElement('div'); r.className = 'row' + (f === run.floor ? ' cur' : f < run.floor ? ' done' : '');
-      const lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = f === DF.FLOORS - 1 ? '魔' : f + 1; r.append(lv);
-      for (const nd of row) {
-        const bt = document.createElement('button'); bt.className = 'nd' + (nd.chosen ? ' chosen' : '');
-        bt.textContent = nd.type === 'boss' ? '🐲 萬年鼓魔' : DF.NODE[nd.type] + (nd.foes && nd.type !== 'elite' ? '×' + nd.foes.length : '');
-        if (f === run.floor) bt.onclick = () => enter(nd); else bt.disabled = true;
-        r.append(bt);
-      }
-      fl.append(r);
-    });
-  }
-  function enter(nd) {
-    nd.chosen = true;
-    if (nd.type === 'rest') { const h = run.hp; DF.rest(run); run.floor++; renderMap(`喝杯青草茶，補了 ${run.hp - h} 血`); return }
-    if (nd.type === 'shrine') { pickCharm('廟裡求到符', '三選一'); return }
-    node = nd; battle();
-  }
-  function pickCharm(title, sub) {
-    $('#pTitle').textContent = title; $('#pSub').textContent = sub; const box = $('#cards'); box.textContent = '';
-    for (const k of DF.charmOffer(run)) {
-      const c = document.createElement('button'); c.className = 'card'; const bb = document.createElement('b'); bb.textContent = '🧧 ' + DF.CHARMS[k].n + (run.charms[k] ? `（已有 ${run.charms[k]}）` : '');
-      const sm = document.createElement('small'); sm.textContent = DF.CHARMS[k].d; c.append(bb, sm);
-      c.onclick = () => { DF.addCharm(run, k); run.floor++; renderMap('得到 ' + DF.CHARMS[k].n); show('#map') };
-      box.append(c);
-    }
-    show('#pick');
-  }
-
-  // ── 戰鬥 ──
-  function battle() {
-    audio(); b = DF.Battle(run, node); fx = []; parts = []; hpLag = 1; lagFoe = 0; ptr = null; endAt = 0; lastKill = 0;
-    t0 = ac.currentTime + .6; playing = true; show('game'); requestAnimationFrame(loop);
-  }
-  function gen() { while (!b.over && b.cursor < now() + 2.4) { const m = b.gen(); m.idx = b.measures.length; playMeasure(m, t0 + m.start) } }
-  const pending = t => { let best = null, bd = 9; for (const n of b.notes) if (!n.done && !n.claimed) { const d = Math.abs(n.t - t); if (d < bd) { bd = d; best = n } } return bd <= DF.GOOD ? best : null };
-  const pop = (txt, c, x, y, s = 22) => fx.push({ txt, c, x, y, s, at: performance.now() });
-  const ly0 = () => H * .56, laneY = () => H * .56, hitX = () => W * .2, pxs = () => W * .52;
-  function applyHit(n, grade, extra) {
-    const d = b.hit(n, grade, extra), ex = hitX(), ey = laneY();
-    if (grade === 'perfect') ringT = performance.now();
-    if (n.type === 'S') { J.buzz(8); burst(ex, ey, 8, '#7fd0ff'); pop(grade === 'perfect' ? '漂亮閃過！' : '閃過', '#7fd0ff', ex + 40, ey - 50); noise(ac.currentTime, .15, .15, 1500) }
-    else { flashT = kbT = performance.now(); burst(ex, ey, grade === 'perfect' ? 18 : 10, n.type === 'H' ? '#ffcf3f' : '#ff8a4a'); J.buzz(n.type === 'H' ? 35 : grade === 'perfect' ? 18 : 10); pop((grade === 'perfect' ? '完美 ' : '') + d, n.type === 'H' ? '#ffcf3f' : '#ff8a6a', W / 2 + (Math.random() - .5) * 80, H * .2, n.type === 'H' ? 34 : 24); shakeT = performance.now(); n.type === 'H' ? (big(ac.currentTime, 1), gong(ac.currentTime, .15)) : small(ac.currentTime, .5) }
-    afterHit();
-  }
-  let ringT = -9;
-  function burst(x, y, k, c) { for (let i = 0; i < k; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 5; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, c, at: performance.now() }) } }
-  function applyMiss(n) { const d = b.miss(n); if (d) { hurtT = performance.now(); if (n.type === 'S') J.sfx('bad'); else J.buzz(12); pop(n.type === 'S' ? `被打 -${d}` : `-${d}`, '#ff5a5a', W * .25, H * .72) } else if (n.type === 'S') pop('龜甲擋下', '#9fe08a', W * .25, H * .72); afterHit() }
-  function afterHit() { if (b.combo && b.combo % 10 === 0 && b.combo !== afterHit.c) { afterHit.c = b.combo; cym(ac.currentTime, .2); J.buzz([15, 30, 15]); pop(b.combo + ' 連！', '#fff3b0', W / 2, ly0() + 110, 30) } if (!b.combo) afterHit.c = 0;
-    if (b.log.length > lastKill) { const f = b.foes[lastKill]; lastKill = b.log.length; run.trail.push(f.e); burst(W / 2, H * .28, 30, '#ffcf3f'); J.buzz([20, 60, 40]); gong(ac.currentTime, .3); pop('收服！', '#ffcf3f', W / 2, H * .3, 40) } if (b.over && !endAt) endAt = performance.now() + 1400 }
-
-  function xy(e) { return [e.clientX, e.clientY] }
-  cv.addEventListener('pointerdown', e => {
-    if (!playing || !b || b.over) return; audio(); const t = now(); if (ptr) return;
-    const n = pending(t); ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, t, n, moved: false, grade: n && DF.judge(t - n.t, run) };
-    if (n) n.claimed = true;
-    if (n && n.type === 'H') { n.holding = true; pop('蓄力…', '#ffcf3f', hitX() + 30, laneY() - 46, 18) }
-    try { cv.setPointerCapture(e.pointerId) } catch (er) { }
-  });
-  cv.addEventListener('pointermove', e => {
-    if (!ptr || ptr.id !== e.pointerId || ptr.moved) return; const [x, y] = xy(e);
-    if (Math.hypot(x - ptr.x, y - ptr.y) < 26) return; ptr.moved = true; const n = ptr.n;
-    if (n && n.type === 'S') applyHit(n, ptr.grade);
-    else if (n && n.type === 'H') { n.holding = false; releaseHold(n, now()) }
-    else { if (n) n.claimed = false; b.stray(); pop('亂揮', '#ccc', x, y - 30, 16) }
-  });
-  function up(e) {
-    if (!ptr || ptr.id !== e.pointerId) return; const p = ptr; ptr = null; if (p.moved || !b || b.over) return; const n = p.n;
-    if (n && n.type === 'T') applyHit(n, p.grade);
-    else if (n && n.type === 'H' && n.holding) { n.holding = false; releaseHold(n, now()) }
-    else { if (n) n.claimed = false; b.stray(); pop(n ? '要滑！' : '亂打', '#ccc', e.clientX, e.clientY - 30, 16) }
-  }
-  function releaseHold(n, t) { const dt = t - n.end; const ex = Math.abs(dt) <= DF.HOLD_REL ? (Math.abs(dt) <= .08 ? 'perfect' : 'good') : 'early'; if (ex === 'early') pop('放太早', '#ccc', hitX() + 40, laneY() - 46, 16); applyHit(n, n.grade0 || ptrGrade(n), ex) }
-  const ptrGrade = n => n.g0 || 'good';
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  // 記下蓄力開頭的判定
-  cv.addEventListener('pointerdown', () => { if (ptr && ptr.n && ptr.n.type === 'H') ptr.n.g0 = ptr.grade });
-
-  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (playing) ac.resume() });
-
-  function loop() {
-    if (!playing) return;
-    const t = now(); gen();
-    for (const n of b.notes) {
-      if (b.over) break; if (n.done) continue;
-      if (n.holding && t > n.end + DF.HOLD_REL) { n.holding = false; if (ptr && ptr.n === n) ptr = null; applyHit(n, n.g0 || 'good', 'good'); continue }
-      if (!n.claimed && t > n.t + DF.GOOD) applyMiss(n);
-    }
-    draw(t);
-    if (endAt && performance.now() > endAt) { playing = false; return done() }
-    requestAnimationFrame(loop);
-  }
-  function done() {
-    if (run.dead) return finish();
-    if (run.won) return finish();
-    const elite = node.type === 'elite';
-    if (elite) { run.hp = Math.min(run.maxHp, run.hp + 15) }
-    pickCharm(elite ? '精英收服！補 15 血' : '妖怪收服！', '挑一張符咒');
-  }
-
-  function draw(t) {
-    const pn = performance.now(); g.clearRect(0, 0, W, H);
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3d0f0a'); bg.addColorStop(.6, '#5a1a0e'); bg.addColorStop(1, '#2a0d0a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    // 拍子閃
-    const m = b.measures.find(mm => t >= mm.start && t < mm.start + mm.dur), beat = m ? (t - m.start) / (60 / m.bpm) : 0, pulse = m ? Math.max(0, 1 - (beat % 1) * 3) : 0;
-    const cf = b.foes[Math.min(b.i, b.foes.length - 1)], late = cf.boss && cf.hp < cf.max / 2;
-    if (late) { g.fillStyle = `rgba(255,30,30,${.08 + pulse * .1})`; g.fillRect(0, 0, W, H) }
-    // 廟簷剪影＋燈籠隨拍搖
-    g.fillStyle = '#1e0806'; g.beginPath(); g.moveTo(0, 30); g.quadraticCurveTo(W / 2, 58, W, 30); g.lineTo(W, 0); g.lineTo(0, 0); g.fill();
-    g.fillStyle = '#8a2a12'; g.fillRect(0, H * .44, W, 3);
-    g.strokeStyle = 'rgba(255,207,63,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 46); g.quadraticCurveTo(W / 2, 70, W, 46); g.stroke();
-    for (let i = 0; i < 7; i++) { const x = (i + .5) * W / 7, base = 40 + 14 * (1 - Math.pow((x - W / 2) / (W / 2), 2)), sw = Math.sin(beat * Math.PI + i) * 4 * (.4 + pulse), y = base + 16;
-      g.save(); g.translate(x, base); g.rotate(sw * .03); g.fillStyle = '#ff3a1a'; g.shadowColor = '#ff8a2a'; g.shadowBlur = 8 + pulse * 14; g.beginPath(); g.ellipse(0, 16, 10, 13, 0, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = '#ffcf3f'; g.fillRect(-4, 2, 8, 3); g.fillRect(-4, 28, 8, 3); g.restore() }
+  /* ---------- 畫面 ---------- */
+  function lantern(x, y, s, lit) { P.g.globalAlpha = .1 + lit * .22; disc(x, y, 15 * s, '#ff9040'); P.g.globalAlpha = 1; disc(x, y, 7 * s, '#1a0c10'); disc(x, y, 6 * s, '#d8362a'); disc(x - 1, y - 1, 4 * s, lit > .4 ? '#ffb060' : '#f06a40'); obox(x - 3, y - 7 * s - 2, 6, 2, '#e0a83a'); obox(x - 3, y + 7 * s, 6, 2, '#e0a83a'); box(x - 1, y + 7 * s + 3, 2, 4, '#e0a83a') }
+  function drawDrum(l) { const a = g.pD, b = [g.pL, g.pR], r = l.dr - Math.round(a * 3), G = P.g; P.g.globalAlpha = .35; disc(l.dx, l.dy + 8, l.dr + 7, '#000'); G.globalAlpha = 1;
+    disc(l.dx, l.dy, l.dr + 6, '#1a0c10'); disc(l.dx, l.dy, l.dr + 5, '#8e1c16'); disc(l.dx, l.dy - 1, l.dr + 4, '#c8322a'); disc(l.dx, l.dy, l.dr, '#1a0c10'); for (let i = 0; i < 20; i++) { const q = i / 20 * Math.PI * 2; disc(l.dx + Math.cos(q) * (l.dr + 3), l.dy + Math.sin(q) * (l.dr + 3), 1.5, '#ffd864') }
+    const key = 'd' + r + (a > .05); if (!spC[key]) { const S = r * 2 + 2; spC[key] = spr(S, S, (x, y) => { const X = x - S / 2, Y = y - S / 2, q = Math.hypot(X, Y); if (q > r - 1) return null; const an = Math.atan2(Y, X); if (Math.abs(q - r * .82) < 1) return '#c08a50'; const pt = r * (.36 + .1 * Math.cos(an * 8)), sw = q < pt && q > pt - r * .09 || Math.abs(q - r * .2) < 1.2; if (Math.abs(q - r * .48) < 1.3 || sw) return pick(['#8e1c16', '#d8362a'], .7, x, y); return pick(a > .05 ? ['#e8b070', '#ffe0a0', '#fffbe8'] : ['#c89058', '#eac890', '#fff0cc'], .85 - Math.hypot(X + r * .3, Y + r * .4) / (r * 2.3), x, y) }) } G.drawImage(spC[key], l.dx - Math.round(spC[key].width / 2), l.dy - Math.round(spC[key].height / 2));
+    if (a > .05) { G.globalAlpha = a * .5; G.strokeStyle = '#fff'; G.lineWidth = 2; G.beginPath(); G.arc(l.dx, l.dy, l.dr + (1 - a) * 22, 0, 7); G.stroke(); G.globalAlpha = 1 }
+    [l.cl, l.cc].forEach((x, i) => { const q = b[i], cr = l.cr, ky = 'c' + cr + (q > .05); if (!spC[ky]) spC[ky] = spr(cr * 2 + 4, cr * 2 + 4, (px, py) => { const X = px - cr - 2, Y = py - cr - 2, z = Math.hypot(X, Y); if (z > cr + 1) return null; if (z > cr) return '#1a0c10'; if (z < cr * .1) return '#1a0c10'; if (z < cr * .34) return pick(['#2a78d8', '#9cd0ff'], .8 - (X + Y) / cr, px, py); return pick(q > .05 ? ['#e0a83a', '#fff0a0', '#ffffff'] : ['#8a5a14', '#d89c2c', '#ffe48a'], .5 + .35 * Math.cos(Math.atan2(Y, X) * 2 + 1.6) + (z | 0) % 4 * .05, px, py) });
+      const jx = Math.round(q * Math.sin(T * 70) * 3); P.g.globalAlpha = .35; disc(x, l.dy + 6, cr, '#000'); P.g.globalAlpha = 1; P.g.drawImage(spC[ky], x - cr - 2 + jx, l.dy - cr - 2) }) }
+  function beatInfo(t) { const B = g.tl.beats; let i = g.bi || 0; while (i < B.length - 1 && B[i + 1] <= t) i++; while (i > 0 && B[i] > t) i--; g.bi = i; const len = (B[i + 1] || B[i] + .5) - B[i]; return { i, f: Math.max(0, Math.min(1, (t - B[i]) / len)) } }
+  function render(dt) { const l = Lay(), t = g.now, G = P.g, bt = beatInfo(t), pulse = Math.max(0, 1 - bt.f * 2.2); G.drawImage(bg || (bg = build()), 0, 0);
+    const sw = Math.min(w * .46, 130); for (let i = 0; i < 5; i++) lantern(l.dx + (i - 2) * sw * .42, Math.round(h * .115) + 32 + (i % 2 ? 0 : 5), .85, i % 2 === bt.i % 2 ? pulse : 0);
     // 妖怪
-    const f = cf, fy = H * .28, sh = pn - shakeT < 150 ? (Math.random() - .5) * 14 : 0, kb = Math.max(0, 1 - (pn - kbT) / 180), fl = Math.max(0, 1 - (pn - flashT) / 120);
-    if (lagFoe !== b.i) { lagFoe = b.i; hpLag = 1 } hpLag += (Math.max(0, f.hp) / f.max - hpLag) * .06;
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W / 2, fy + 66, 60 * (1 - kb * .2), 10, 0, 0, 7); g.fill();
-    const soon = b.notes.find(n => !n.done && n.type === 'S' && n.t - t < .55 && n.t - t > -.1);
-    g.font = `${Math.min(W * .3, 130) * (1 + pulse * .06) * (soon ? 1.12 : 1)}px Cubic11,system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (soon) { g.shadowColor = '#ff2a2a'; g.shadowBlur = 30 } else if (fl) { g.shadowColor = '#fff'; g.shadowBlur = 40 * fl } else if (late) { g.shadowColor = '#ff2a2a'; g.shadowBlur = 16 }
-    g.globalAlpha = b.i >= b.foes.length ? .3 : 1; g.fillText(f.e, W / 2 + sh + kb * 16, fy - kb * 8 + Math.sin(pn / 400) * 3); g.shadowBlur = 0; g.globalAlpha = 1;
-    if (soon) { g.fillStyle = '#ff5a5a'; g.font = '900 30px Cubic11,"Noto Sans TC"'; g.fillText('要出招了！', W / 2, fy + 82) }
-    g.font = '900 18px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(`${f.n}${b.foes.length > 1 ? `（${Math.min(b.i + 1, b.foes.length)}/${b.foes.length}）` : ''}`, W / 2, fy - 92);
-    bar(W * .2, fy - 74, W * .6, 10, hpLag, '#fff3b0'); g.fillStyle = '#ff5a3a'; g.fillRect(W * .2, fy - 74, W * .6 * Math.max(0, f.hp) / f.max, 10);
-    // 譜道
-    const ly = laneY(), hx = hitX(), v = pxs();
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, ly - 34, W, 68);
-    for (const mm of b.measures) for (let k = 0; k < 4; k++) { const x = hx + (mm.start + k * 60 / mm.bpm - t) * v; if (x > -10 && x < W + 10) { g.fillStyle = k ? 'rgba(255,255,255,.08)' : 'rgba(255,207,63,.25)'; g.fillRect(x - 1, ly - 34, 2, 68) } }
-    g.strokeStyle = '#fff'; g.lineWidth = 3 + pulse * 3; g.beginPath(); g.arc(hx, ly, 27, 0, 7); g.stroke();
-    const rg = (pn - ringT) / 300; if (rg < 1) { g.strokeStyle = `rgba(255,230,120,${1 - rg})`; g.lineWidth = 4; g.beginPath(); g.arc(hx, ly, 27 + rg * 30, 0, 7); g.stroke() }
-    for (let i = b.notes.length - 1; i >= 0; i--) {
-      const n = b.notes[i]; if (n.void) continue; if (n.done && !(n.type === 'H')) continue; if (n.done && n.type === 'H' && !n.holding) continue;
-      const x = hx + (n.t - t) * v; if (x > W + 40) continue;
-      if (n.type === 'H') { const x2 = hx + (n.end - t) * v; if (x2 < -30) continue; g.fillStyle = n.holding ? 'rgba(255,207,63,.9)' : 'rgba(255,207,63,.45)'; g.fillRect(Math.max(n.holding ? hx : x, 0), ly - 10, x2 - Math.max(n.holding ? hx : x, 0), 20); g.beginPath(); g.arc(x2, ly, 12, 0, 7); g.fill() }
-      if (x < -30) continue;
-      const c = n.type === 'T' ? '#e8402a' : n.type === 'S' ? '#2a8ae8' : '#e8a81a', lab = n.type === 'T' ? '打' : n.type === 'S' ? '閃' : '蓄';
-      if (!(n.type === 'H' && n.holding)) { g.fillStyle = c; g.beginPath(); g.arc(x, ly, 24, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '900 20px Cubic11,"Noto Sans TC"'; g.fillText(lab, x, ly + 1) }
-    }
-    // 玩家
-    const py = H * .78, hurt = pn - hurtT < 300;
-    g.font = '64px Cubic11,system-ui'; g.globalAlpha = hurt ? .5 : 1; g.fillText('🥁', W * .25 + (hurt ? (Math.random() - .5) * 10 : 0), py); g.globalAlpha = 1;
-    g.textAlign = 'left'; g.font = '700 15px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(`❤️ ${run.hp}/${run.maxHp}`, W * .42, py - 14);
-    bar(W * .42, py + 2, W * .48, 10, run.hp / run.maxHp, '#4fd16a');
-    if (b.shield) { g.fillText('🐢×' + b.shield, W * .42, py + 30) }
-    g.textAlign = 'center';
-    if (b.combo >= 3) { g.font = `900 ${26 + Math.min(20, b.combo / 2)}px Cubic11,"Noto Sans TC"`; g.fillStyle = '#ffcf3f'; g.fillText(`${b.combo} 連擊 ×${DF.comboMul(run, b.combo).toFixed(2)}`, W / 2, ly + 66) }
-    g.font = '13px Cubic11,"Noto Sans TC"'; g.fillStyle = 'rgba(255,233,176,.6)'; g.fillText('點＝打　滑＝閃　按住＝蓄力', W / 2, H - 24 - (parseInt(getComputedStyle(document.body).paddingBottom) || 0));
-    if (m && m.rest && !b.over) { g.font = '900 34px Cubic11,"Noto Sans TC"'; g.fillStyle = '#ffe9b0'; g.fillText(b.measures.length <= 1 ? '鑼響開打！' : '下一隻！', W / 2, H * .45) }
-    if (b.over) { g.font = '900 40px Cubic11,"Noto Sans TC"'; g.fillStyle = run.dead ? '#ff5a5a' : '#ffcf3f'; g.fillText(run.dead ? '倒下了…' : '勝利！', W / 2, H * .45) }
-    parts = parts.filter(p => pn - p.at < 600);
-    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .25; g.globalAlpha = 1 - (pn - p.at) / 600; g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4) } g.globalAlpha = 1;
-    fx = fx.filter(p => pn - p.at < 800);
-    for (const p of fx) { const a = (pn - p.at) / 800; g.globalAlpha = 1 - a; g.fillStyle = p.c; g.font = `900 ${p.s}px Cubic11,"Noto Sans TC"`; g.fillText(p.txt, p.x, p.y - a * 40) } g.globalAlpha = 1;
-  }
-  function bar(x, y, w, h, k, c) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y, w, h); g.fillStyle = c; g.fillRect(x, y, w * Math.max(0, Math.min(1, k)), h) }
+    const gy = l.ly - 24, S = 84, sc = Math.min(1.25, (gy - h * .115 - 30) / S), out = g.over && g.play.won, mood = out ? 1 : g.hurt > .02 ? 1 : 0, im = monster(g.tl.id, mood), sq = 1 + pulse * .05 + g.hurt * .12, mw = S * sc * sq, mh = S * sc * (2 - sq), sx = Math.round(Math.sin(bt.i * Math.PI) * 0 + (bt.i % 2 ? 1 : -1) * 3 * (1 - pulse) + (g.hurt > .02 ? Math.sin(T * 60) * 3 : 0)); G.globalAlpha = .4; G.fillStyle = '#000'; G.beginPath(); G.ellipse(l.dx, gy + 2, mw * .36, 4, 0, 0, 7); G.fill(); G.globalAlpha = 1; G.imageSmoothingEnabled = false;
+    if (g.poof > 0) { G.globalAlpha = Math.max(0, 1 - g.poof) } G.drawImage(im, Math.round(l.dx - mw / 2 + sx), Math.round(gy + 4 - mh + g.poof * 10), Math.round(mw), Math.round(mh)); G.globalAlpha = 1;
+    // 收服條
+    const gw = Math.min(w - 24, 220), gx = Math.round(l.dx - gw / 2), gyy = 29, v = g.play.gauge; obox(gx, gyy, gw, 6, '#2a1828'); box(gx, gyy, gw * Math.min(1, v), 6, v >= D.CLEAR ? '#5ee07a' : '#ffb038'); box(gx, gyy, gw * Math.min(1, v), 2, v >= D.CLEAR ? '#c0ffc8' : '#ffe08a'); box(gx + gw * D.CLEAR - 1, gyy - 2, 2, 10, '#fff');
+    // 音符
+    const vx = (Math.min(w, 280) - l.tx) / D.DIFF[g.d].ap, X = q => Math.round(l.tx + (q - t) * vx);
+    disc(l.tx, l.ly, l.nr + 4, '#1a0c10'); disc(l.tx, l.ly, l.nr + 3, pulse > .5 ? '#ffe08a' : '#c08a50'); disc(l.tx, l.ly, l.nr + 1, '#2c1830'); disc(l.tx, l.ly, 3, '#6a4468');
+    g.tl.beats.forEach((q, i) => { if (i % 4 === 0) { const x = X(q); if (x > l.tx + 16 && x < w) box(x, l.ly - 14, 1, 28, '#6a4468') } });
+    for (let i = g.play.notes.length - 1; i >= g.play.i; i--) { const n = g.play.notes[i], x = X(n.t); if (x > w + 20 || (n.st && n.k !== 'R')) continue;
+      if (n.k === 'R') { const x2 = X(n.end), a = Math.max(x, l.tx); if (x2 < l.tx) continue; box(a - 1, l.ly - l.nr, x2 - a + 2, l.nr * 2 + 1, '#1a0c10'); box(a, l.ly - l.nr + 1, x2 - a, l.nr * 2 - 1, '#f0b030'); box(a, l.ly - l.nr + 1, x2 - a, 4, '#ffe890'); if (x > l.tx) { disc(x, l.ly, l.nr + 1, '#1a0c10'); disc(x, l.ly, l.nr, '#ffcf50') } continue }
+      const im2 = noteSpr(n.k, l.nr); G.drawImage(im2, x - im2.width / 2 | 0, l.ly - im2.height / 2 | 0) }
+    for (const p of g.fx) { p.life -= dt; if (p.life <= 0) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.gr || 0) * dt; if (p.im) { G.drawImage(p.im, p.x - p.im.width / 2 | 0, p.y - p.im.height / 2 | 0) } else box(p.x, p.y, p.r, p.r, p.c) } g.fx = g.fx.filter(p => p.life > 0);
+    drawDrum(l);
+    cx.imageSmoothingEnabled = false; cx.drawImage(buf, 0, 0, w * PX, h * PX);
+    // 文字
+    otext(g.play.score.toLocaleString(), 14, 28, 26, '#ffe08a', 'left'); otext(g.tl.song.n, W / 2, 28, 15, '#fff');
+    const ds = l.dr * 2 * .27; otext('咚', l.dx * PX, l.dy * PX, Math.max(28, ds * 1.5), '#fff'); [l.cl, l.cc].forEach(x => otext('鏘', x * PX, (l.dy + l.cr + 11) * PX, 20, '#9cd0ff'));
+    if (g.play.combo >= 5) { otext(g.play.combo, W / 2, (l.dz + 15) * PX, 26 + g.pop * 8, '#ffe08a'); otext('連擊', W / 2 + 14 + String(g.play.combo).length * 10, (l.dz + 16) * PX, 13, '#fff', 'left', 4) }
+    for (let i = g.play.i; i < g.play.notes.length; i++) { const n = g.play.notes[i]; if (n.k !== 'R') continue; const x = X(n.t); if (x > w) break; if (X(n.end) > l.tx) otext(n.hits ? '連打 ' + n.hits : '連打！', Math.max(x, l.tx) * PX + 40, l.ly * PX, 16, '#fff') }
+    if (g.msg.life > 0) { g.msg.life -= dt; otext(g.msg.t, l.tx * PX, (l.ly - 27) * PX - (.5 - g.msg.life) * 12, 22, g.msg.c) }
+    const first = g.play.notes[0].t; if (t < first && !g.paused) { otext('紅色打「咚」　藍色打「鏘」', W / 2, (l.dz + 15) * PX, 18, '#fff') }
+    if (t < 0) otext('準備', W / 2, H * .25, 40, '#ffe08a'); if (g.over) otext(g.play.won ? '收服！' : '妖怪溜走了', W / 2, H * .25, 44, g.play.won ? '#ffe08a' : '#fff') }
 
-  function finish() {
-    playing = false; const s = DF.score(run);
-    $('#rMode').textContent = mode === 'daily' ? `今日挑戰 ${today}` : '自由模式';
-    $('#rTitle').textContent = run.won ? '收服鼓魔！' : run.dead ? '倒在第 ' + (run.floor + 1) + ' 層' : '收工';
-    $('#rScore').textContent = s.toLocaleString() + ' 分';
-    if (mode === 'daily' && s > best()) localStorage[bestKey] = JSON.stringify({ d: today, s });
-    $('#rBest').textContent = mode === 'daily' ? `今日最佳 ${best().toLocaleString()} 分` : '';
-    const st = $('#rStats'); st.textContent = '';
-    for (const [k, v] of [['完美', run.perfect], ['不錯', run.good], ['失誤', run.miss], ['最高連擊', run.bestCombo]]) { const d = document.createElement('div'); const bb = document.createElement('b'); bb.textContent = v; d.append(bb, k); st.append(d) }
-    $('#board').textContent = ''; show('#res'); J.sfx(run.won ? 'win' : 'tap');
-    if (window.PGBoard) PGBoard.pics = Object.assign(PGBoard.pics || {}, { drumfight: () => card(s) });
-    if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('drumfight', DF.validScore(s) ? s : null, $('#board')) : PGBoard.submit('drumfight', DF.validScore(s) ? s : null, $('#board')) } catch (e) { }
-  }
-  function card(s) { // 遶境戰報
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const x = c.getContext('2d');
-    const gr = x.createRadialGradient(540, 300, 50, 540, 540, 800); gr.addColorStop(0, '#7a2414'); gr.addColorStop(1, '#2a0d0a'); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1080);
-    x.fillStyle = '#1e0806'; x.beginPath(); x.moveTo(0, 90); x.quadraticCurveTo(540, 170, 1080, 90); x.lineTo(1080, 0); x.lineTo(0, 0); x.fill();
-    for (let i = 0; i < 9; i++) { const px = (i + .5) * 120, py = 140 + 60 * (1 - Math.pow((px - 540) / 540, 2)); x.fillStyle = '#ff3a1a'; x.shadowColor = '#ff8a2a'; x.shadowBlur = 24; x.beginPath(); x.ellipse(px, py, 26, 34, 0, 0, 7); x.fill() } x.shadowBlur = 0;
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe9b0'; x.font = '900 92px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('鑼鼓打妖', 540, 330);
-    x.font = '700 40px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#f2c9a8'; x.fillText((mode === 'daily' ? '今日挑戰 ' + today : '自由模式・' + DF.SPEEDS[run.spd].n) + '　' + (run.won ? '收服鼓魔！' : '走到第 ' + Math.min(DF.FLOORS, run.floor + 1) + ' 層'), 540, 410);
-    const tr = run.trail.length ? run.trail : ['…']; const sz = Math.min(110, 900 / tr.length); x.font = sz + 'px system-ui'; tr.forEach((e, i) => x.fillText(e, 540 + (i - (tr.length - 1) / 2) * sz * 1.05, 540));
-    x.font = '700 34px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#ffcf3f'; x.fillText('收服 ' + run.kills + ' 隻妖・最高 ' + run.bestCombo + ' 連・完美 ' + run.perfect, 540, 660);
-    const ch = Object.keys(run.charms).map(k => DF.CHARMS[k].n).join('　'); if (ch) { x.fillStyle = '#f2c9a8'; x.font = '30px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('🧧 ' + ch, 540, 720) }
-    x.fillStyle = '#ffcf3f'; x.shadowColor = '#ff8a00'; x.shadowBlur = 30; x.font = '900 150px Cubic11,"Noto Sans TC",sans-serif'; x.fillText(s.toLocaleString(), 540, 860); x.shadowBlur = 0;
-    x.fillStyle = '#f2c9a8'; x.font = '700 36px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('分', 540, 960);
-    return c;
-  }
-  window.__df = { get run() { return run }, get b() { return b }, now: () => ac ? now() : 0 };
+  /* ---------- 操作 ---------- */
+  function strike(k, side) { if (!g || g.paused || g.over) return; hitSnd(k); if (k === 'D') g.pD = 1; else if (side < 0) g.pL = 1; else g.pR = 1; J.buzz(8);
+    const l = Lay(), r = g.play.hit(k, g.now); if (!r) return; const good = r.r !== 'wrong';
+    if (r.r === 'roll') { g.hurt = .4; g.msg = { t: '+' + 40, c: '#ffe08a', life: .3 }; spark(l, '#ffd34a', 5); return }
+    g.msg = { perfect: { t: '完美', c: '#ffe08a' }, good: { t: '不錯', c: '#a8ffb0' }, wrong: { t: k === 'D' ? '要打鏘' : '要打咚', c: '#ff9a8a' } }[r.r]; g.msg.life = .5;
+    if (good) { g.pop = 1; g.hurt = 1; spark(l, r.n.k === 'D' ? '#ff8a5a' : '#8ac8ff', r.r === 'perfect' ? 12 : 6); const T1 = .42, tx = l.dx, ty = l.ly - 62; g.fx.push({ im: noteSpr(r.n.k, l.nr), x: l.tx, y: l.ly, vx: (tx - l.tx) / T1, vy: (ty - l.ly) / T1 - 90, gr: 430, life: T1 }) } }
+  function spark(l, c, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = 40 + Math.random() * 90; g.fx.push({ x: l.tx, y: l.ly, vx: Math.cos(a) * s, vy: Math.sin(a) * s, gr: 120, r: 1 + Math.random() * 3 | 0, c: Math.random() < .3 ? '#fff' : c, life: .25 + Math.random() * .3 }) } }
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (!g) return; const l = Lay(), x = e.clientX / PX, y = e.clientY / PX; if (y < l.ly - 20) return; strike(Math.hypot(x - l.dx, y - l.dy) <= l.dr + 7 ? 'D' : 'K', x - l.dx) });
+  cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  addEventListener('keydown', e => { if (!g || e.repeat) return; const k = e.key.toLowerCase(); if (k === 'escape') return pause(); if (k === ' ' || k === 'f' || k === 'j') { e.preventDefault(); strike('D') } else if (k === 'd' || k === 'k') strike('K', k === 'd' ? -1 : 1) });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over) pause() });
+
+  /* ---------- 流程 ---------- */
+  const pane = id => { ['title', 'songs', 'load', 'pause', 'res'].forEach(x => $(x).hidden = x !== id); cv.hidden = !(id === null || id === 'pause'); $('quit').hidden = id !== null };
+  function title() { stopSrc(); g = null; job++; pane('title') }
+  const key = (id, d) => id + d, recs = () => ls.get('drumfight.songs', {});
+  function songs() { stopSrc(); g = null; job++; pane('songs'); const r = recs(); $('diffs').innerHTML = ''; D.DIFF.forEach((x, i) => { const b = document.createElement('button'); b.textContent = x.n; b.className = i === diff ? 'on' : ''; b.onclick = () => { diff = i; ls.set('drumfight.diff', i); songs() }; $('diffs').append(b) });
+    $('list').innerHTML = ''; D.SONGS.forEach(s => { const b = document.createElement('button'), q = r[key(s.id, diff)]; b.className = 'song'; const c = document.createElement('canvas'); c.width = c.height = 84; c.getContext('2d').drawImage(monster(s.id, q && q.w ? 1 : 0), 0, 0); const d = document.createElement('div'); d.innerHTML = `<b>${s.n}</b><small>${s.by}　${'★'.repeat(s.lvl)}</small><small>${q ? (q.w ? '已收服　' : '') + '最佳 ' + q.s.toLocaleString() + ' 分' : s.mon}</small>`; b.append(c, d); b.onclick = () => play(s.id, diff); $('list').append(b) }) }
+  async function play(id, d, daily) { const me = ++job; J.ctx(); stopSrc(); g = null; const s = D.SONGS.find(x => x.id === id); $('loadT').textContent = s.n; const c = $('loadM').getContext('2d'); c.clearRect(0, 0, 84, 84); c.drawImage(monster(id, 0), 0, 0); pane('load'); let audio = null; const t = performance.now(); try { audio = await song(id) } catch (e) {} const rest = 700 - (performance.now() - t); if (rest > 0) await new Promise(r => setTimeout(r, rest)); if (me !== job) return;
+    const tl = D.build(s); g = { tl, d, daily: daily || null, audio, play: new D.Play(D.chart(tl, d), d), fx: [], msg: { life: 0 }, pD: 0, pL: 0, pR: 0, hurt: 0, pop: 0, poof: 0, now: -1 }; playAt(0, 1); last = performance.now(); pane(null) }
+  function pause() { if (!g || g.over || g.paused) return; g.paused = true; g.pos = Math.max(0, g.now); stopSrc(); $('offV').textContent = (off > 0 ? '+' : '') + off; pane('pause') }
+  $('quit').onclick = pause; $('go').onclick = () => { g.paused = false; pane(null); J.ctx(); playAt(g.pos, 1.2); last = performance.now() }; $('redo').onclick = () => play(g.tl.id, g.d, g.daily); $('leave').onclick = () => g.daily ? title() : songs();
+  const adj = x => { off = Math.max(-200, Math.min(200, off + x)); ls.set('drumfight.off', off); $('offV').textContent = (off > 0 ? '+' : '') + off }; $('offA').onclick = () => adj(-20); $('offB').onclick = () => adj(20);
+  function finish() { const r = g.play.result(), id = g.tl.id, d = g.d, all = recs(), o = all[key(id, d)] || { s: 0, w: false }, nb = r.score > o.s; all[key(id, d)] = { s: Math.max(o.s, r.score), w: o.w || r.won }; ls.set('drumfight.songs', all);
+    lastR = { ...r, song: g.tl.song, d, daily: g.daily }; setPic(); pane('res'); $('rMode').textContent = (g.daily ? '今日挑戰 · ' : '') + g.tl.song.n + ' · ' + D.DIFF[d].n; $('rTitle').textContent = r.won ? '收服' + g.tl.song.mon + '！' : g.tl.song.mon + '溜走了'; $('rScore').textContent = r.score.toLocaleString() + ' 分'; $('rBest').textContent = nb ? '新紀錄！' : '最佳 ' + o.s.toLocaleString() + ' 分';
+    $('rStats').innerHTML = [['完美', r.perfect], ['不錯', r.good], ['漏掉', r.miss], ['最長連擊', r.maxCombo]].map(x => `<div><b>${x[1]}</b>${x[0]}</div>`).join(''); J.sfx(r.won ? 'win' : 'bad'); $('board').innerHTML = ''; const daily = g.daily, again = () => play(id, d, daily); $('again').onclick = again; $('other').onclick = songs; stopSrc(); g = null;
+    if (window.PGBoard) daily ? PGBoard.submitDaily('drumfight', daily === today() ? r.score : null, $('board')) : PGBoard.submit('drumfight', r.score, $('board')) }
+  let lastR = null; function shPic() { if (!lastR) return null; const c = document.createElement('canvas'); c.width = c.height = 540; const x = c.getContext('2d'), keep = cx, r = lastR; x.imageSmoothingEnabled = false; const b = spr(135, 135, (i, j) => pick(['#3a0c1c', '#641828', '#8e2834', '#d06048'], .35 + .2 * Math.sin(i * .3) + .5 * Math.max(0, 1 - Math.hypot(i - 67, j - 76) / 70), i, j)); x.drawImage(b, 0, 0, 540, 540); x.drawImage(monster(r.song.id, r.won ? 1 : 0), 120, 130, 300, 300);
+    const q = (t, y, s, col) => { x.font = `900 ${s}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = '#2a1410'; x.strokeText(t, 270, y); x.fillStyle = col; x.fillText(t, 270, y) }; q(r.won ? '收服' + r.song.mon : r.song.mon + '溜走了', 48, 40, '#fff'); q(r.score.toLocaleString() + ' 分', 108, 60, '#ffe08a'); q('《' + r.song.n + '》' + D.DIFF[r.d].n, 456, 32, '#fff'); q('最長連擊 ' + r.maxCombo, 502, 28, '#ffe08a'); return c }
+  const setPic = () => { if (window.PGBoard) PGBoard.pics.drumfight = shPic }; addEventListener('load', setPic);
+  $('free').onclick = songs; $('daily').onclick = () => play(D.dailySong(today()).id, 1, today()); $('back').onclick = title; $('sBack').onclick = title; $('rank').onclick = () => window.PGBoard && PGBoard.open('drumfight'); $('mute').append(J.muteButton()); $('mute2').append(J.muteButton());
+
+  function step(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000 || 0)); last = now; T += dt; if (!g || g.paused) return;
+    const est = rawT(); g.now += dt; if (Math.abs(est - g.now) > .12) g.now = est; else g.now += (est - g.now) * .12;
+    for (const k of ['pD', 'pL', 'pR']) g[k] = Math.max(0, g[k] - dt * 7); g.hurt = Math.max(0, g.hurt - dt * 6); g.pop = Math.max(0, g.pop - dt * 6);
+    if (!g.over) { const m = g.play.tick(g.now); if (m.length) g.msg = { t: '漏掉', c: '#c8b8c8', life: .4 }; if (g.now > g.tl.end + .6) { g.over = true; g.endT = 0 } } else { g.endT += dt; if (g.play.won) { g.poof = Math.min(1, g.endT / 1.2); if (Math.random() < .5) { const l = Lay(); g.fx.push({ x: l.dx + (Math.random() - .5) * 60, y: l.ly - 60 + (Math.random() - .5) * 40, vx: (Math.random() - .5) * 60, vy: -50, gr: 60, r: 3, c: ['#ffd34a', '#ff8a5a', '#8ac8ff'][Math.random() * 3 | 0], life: .7 }) } } if (g.endT > 1.8) return finish() }
+    render(dt) }
+  (function loop(now) { requestAnimationFrame(loop); step(now || performance.now()) })();
+  window.__drum = { get g() { return g }, step, strike, play, finish, title, songs, render };
+  title();
 })();

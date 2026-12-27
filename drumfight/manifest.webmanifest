@@ -1,7 +1,7 @@
 {
   "name": "鑼鼓打妖",
   "short_name": "鑼鼓打妖",
-  "description": "跟著廟會鑼鼓節拍出招的打妖節奏戰鬥。",
+  "description": "跟著音樂打鼓收妖，六首歌、三種難度。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
