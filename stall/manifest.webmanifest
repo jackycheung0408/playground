@@ -1,0 +1,39 @@
+{
+  "name": "夜市攤販",
+  "short_name": "夜市攤販",
+  "description": "夜市小吃大集合：雞蛋糕、手搖飲、蔥抓餅、鹽酥雞、蛋餅、剝蝦、熱炒、便當、粽子。客人排隊點單，用手指翻、倒、搖、撥做好送出去，每晚多開一個新攤位。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1020",
+  "theme_color": "#1a1020",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}

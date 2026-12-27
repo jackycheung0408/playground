@@ -3,7 +3,8 @@ import fs from 'fs'; import vm from 'vm'; import assert from 'assert'; import { 
 const read = f => fs.readFileSync(fileURLToPath(new URL('../../' + f, import.meta.url)), 'utf8');
 const src = (read('index.html').match(/<script id="find">([\s\S]*?)<\/script>/) || [])[1]; assert(src, 'index.html 沒有 <script id="find">');
 const ctx = vm.createContext({}); vm.runInContext(src, ctx); const { CATS, find } = ctx.PGFind;
-const games = JSON.parse(read('games.json'));
+const games = JSON.parse(read('games.json')).filter(g => !g.in);   // 併進別款的不在首頁
+const merged = JSON.parse(read('games.json')).filter(g => g.in); for (const g of merged) assert(games.some(x => x.id === g.in), g.id + ' 併進的遊戲不在首頁');
 const ids = (view, list = games) => [...find(list, view)].sort(), q = s => ids({ q: s });
 const has = (s, ...want) => { const r = q(s); for (const w of want) assert(r.includes(w), `搜尋「${s}」要找到 ${w}，結果：${r}`) };
 // 分類
@@ -17,7 +18,7 @@ const all = games.map(g => g.id).sort();
 assert.deepEqual(ids({ cat: '全部' }), all); assert.deepEqual(q(''), all); assert.deepEqual(q(' 　'), all);
 assert.deepEqual(ids({ cat: '今日' }), games.filter(g => g.daily).map(g => g.id).sort());
 // 搜尋
-has('珍奶', 'boba', 'shake'); has('ＫＴＶ', 'ktv'); has('ktv點歌', 'ktv');
+for (const g of merged) has(g.name, g.in); has('珍奶', 'stall'); has('美食', 'stall'); has('ＫＴＶ', 'ktv'); has('ktv點歌', 'ktv');
 has('下棋', 'gomoku', 'go9', 'tiaoqi', 'xiangqi', 'reversi'); has('棋', ...ids({ cat: '棋類' }));
 has('臺灣', 'onestroke'); assert.deepEqual(q('臺灣'), q('台灣'));
 assert.deepEqual(q('夜市　街機'), q('夜市').filter(x => q('街機').includes(x))); assert(q('夜市 街機').length < q('夜市').length);

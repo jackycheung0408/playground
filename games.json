@@ -138,7 +138,8 @@
    "練習模式"
   ],
   "daily": "今天這盒便當",
-  "image": "covers/bento.webp"
+  "image": "covers/bento.webp",
+  "in": "stall"
  },
  {
   "id": "goldfish",
@@ -185,7 +186,8 @@
    "一季挑戰"
   ],
   "image": "covers/boba.webp",
-  "kw": "珍奶 珍珠奶茶 飲料 手搖飲"
+  "kw": "珍奶 珍珠奶茶 飲料 手搖飲",
+  "in": "stall"
  },
  {
   "id": "pool",
@@ -416,7 +418,8 @@
    "今日挑戰"
   ],
   "daily": "今天這盤蝦",
-  "image": "covers/shrimp.webp"
+  "image": "covers/shrimp.webp",
+  "in": "stall"
  },
  {
   "id": "scooter",
@@ -465,7 +468,8 @@
   ],
   "daily": "今天這杯訂單",
   "image": "covers/shake.webp",
-  "kw": "珍珠奶茶 飲料"
+  "kw": "珍珠奶茶 飲料",
+  "in": "stall"
  },
  {
   "id": "apple",
@@ -489,7 +493,8 @@
    "今日挑戰"
   ],
   "daily": "今天這顆水果",
-  "image": "covers/apple.webp"
+  "image": "covers/apple.webp",
+  "in": "stall"
  },
  {
   "id": "trash",
@@ -605,7 +610,8 @@
    "每日客人"
   ],
   "daily": "今天這批客人",
-  "image": "covers/pancake.webp"
+  "image": "covers/pancake.webp",
+  "in": "stall"
  },
  {
   "id": "ear",
@@ -885,7 +891,8 @@
    "每日挑戰"
   ],
   "daily": "今天這一爐",
-  "image": "covers/eggcake.webp"
+  "image": "covers/eggcake.webp",
+  "in": "stall"
  },
  {
   "id": "zongzi",
@@ -907,7 +914,8 @@
    "7 步手感",
    "一串 10 顆"
   ],
-  "image": "covers/zongzi.webp"
+  "image": "covers/zongzi.webp",
+  "in": "stall"
  },
  {
   "id": "breakfast",
@@ -931,7 +939,8 @@
    "每日客人"
   ],
   "daily": "今天這批客人",
-  "image": "covers/breakfast.webp"
+  "image": "covers/breakfast.webp",
+  "in": "stall"
  },
  {
   "id": "redpacket",
@@ -976,7 +985,8 @@
   ],
   "daily": "今天這批客人",
   "image": "covers/stirfry.webp",
-  "kw": "餐廳 點菜"
+  "kw": "餐廳 點菜",
+  "in": "stall"
  },
  {
   "id": "pachi",
@@ -1158,7 +1168,8 @@
    "每日客人"
   ],
   "daily": "今晚同一批客人",
-  "image": "covers/betel.webp"
+  "image": "covers/betel.webp",
+  "in": "stall"
  },
  {
   "id": "tiltmaze",
@@ -1841,27 +1852,51 @@
   "image": "covers/xingming.webp",
   "kw": "姓名學 算命 名字 筆畫 筆劃 占卜"
  },
-  {
-    "id": "tarot",
-    "name": "塔羅抽牌",
-    "line": "洗牌點牌看指引",
-    "code": "TAROT",
-    "tag": "占卜 · 塔羅 · 僅供娛樂",
-    "cat": [
-      "運氣"
-    ],
-    "color": "tarot",
-    "href": "tarot/",
-    "cta": "PLAY",
-    "added": "2026-12-28",
-    "desc": "想一個問題、洗牌、自己點牌。今日一張，或過去／現在／未來三張牌陣，含正逆位和白話解讀，完整 78 張原創牌面。問題只留在你的手機，僅供娛樂。",
-    "chips": [
-      "今日一張",
-      "三張牌陣",
-      "正逆位",
-      "分享圖"
-    ],
-    "image": "covers/tarot.webp",
-    "kw": "塔羅牌 占卜 算命 每日運勢"
-  }
+ {
+  "id": "tarot",
+  "name": "塔羅抽牌",
+  "line": "洗牌點牌看指引",
+  "code": "TAROT",
+  "tag": "占卜 · 塔羅 · 僅供娛樂",
+  "cat": [
+   "運氣"
+  ],
+  "color": "tarot",
+  "href": "tarot/",
+  "cta": "PLAY",
+  "added": "2026-12-28",
+  "desc": "想一個問題、洗牌、自己點牌。今日一張，或過去／現在／未來三張牌陣，含正逆位和白話解讀，完整 78 張原創牌面。問題只留在你的手機，僅供娛樂。",
+  "chips": [
+   "今日一張",
+   "三張牌陣",
+   "正逆位",
+   "分享圖"
+  ],
+  "image": "covers/tarot.webp",
+  "kw": "塔羅牌 占卜 算命 每日運勢"
+ },
+ {
+  "id": "stall",
+  "name": "夜市攤販",
+  "line": "十一種小吃一攤做",
+  "code": "STALL",
+  "tag": "美食 · 經營 · 今日挑戰",
+  "cat": [
+   "經營",
+   "動作"
+  ],
+  "color": "pancake",
+  "href": "stall/",
+  "cta": "PLAY",
+  "added": "2026-12-28",
+  "desc": "雞蛋糕、手搖飲、蔥抓餅、鹽酥雞、蛋餅、剝蝦、熱炒、便當、粽子，全部開在一個夜市攤。客人排隊點單，用手指翻、倒、搖、撥做好送出去，每晚多開一個新攤位。",
+  "chips": [
+   "夜市",
+   "小吃",
+   "今日挑戰"
+  ],
+  "kw": "美食 食物 做菜 珍奶 飲料 今日便當 手搖大亨 剝蝦達人 珍奶搖搖杯 一刀削蘋果 蔥抓餅快手 跳房子雞蛋糕 綁粽子 早餐店老闆娘 熱炒店喊菜 檳榔攤包葉",
+  "daily": "全攤位一晚",
+  "image": "covers/stall.webp"
+ }
 ]

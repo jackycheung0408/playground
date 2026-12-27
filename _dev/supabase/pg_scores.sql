@@ -236,6 +236,8 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('scratch_d',      0,  300000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('eggcake_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('dishes_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('stall',         0,  200000, false, 10)   -- 夜市攤販：自由模式總營收
+  ,('stall_d',       0,   10000, false, 10)   -- 今日挑戰
   ,('breakfast_d',      0,   12000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('betel_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('towermaze',   1,    999, false, 60)   -- 塔防迷宮無盡模式撐過幾波（每波至少一分鐘），越多越好
