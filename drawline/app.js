@@ -44,7 +44,7 @@
     $('#skip').hidden = !rush;
     strokes = []; S = null; mode = 'draw'; FX.length = 0; failed = false; $('#msg').hidden = true;
     $('#title').hidden = true; $('#game').hidden = false;
-    $('#lname').textContent = which === 'r' ? `連解第 ${rush.n + 1} 題` : which === 'd' ? '今日一關 ' + DL.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
+    $('#lname').textContent = which === 'r' ? `連解第 ${rush.n + 1} 題` : which === 'd' ? '今日挑戰 ' + DL.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
     fit(); hud();
     tip(which === 0 ? '在紙上畫線，再按 ▶ 放球' : which === 'd' ? '筆數越少排名越前面' : '');
   }
@@ -110,7 +110,7 @@
     if (cur === 'd') {
       const day = DL.twDate(), sc = DL.score(n, ink);
       if (dd.day !== day || sc < DL.score(dd.n, dd.ink)) dd = { day, n, ink }; save('dl.daily', dd);
-      $('#mt').textContent = '今日一關過了！'; $('#mp').textContent = `${n} 筆・墨水 ${ink}（今日最佳 ${dd.n} 筆）`;
+      $('#mt').textContent = '今日挑戰過了！'; $('#mp').textContent = `${n} 筆・墨水 ${ink}（今日最佳 ${dd.n} 筆）`;
       $('#mnext').textContent = '回選單';
       if (window.PGBoard) try { PGBoard.submitDaily('drawline', DL.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
     } else {

@@ -301,7 +301,7 @@ const today=()=>dayKeyAt(Date.now());
 const HOW='<div class="how"><b>點一下</b><span>下餅；熟了再點就送出</span><b>↑ 上滑</b><span>翻面</span><b>←→ 快撥</b><span>抓鬆</span><b>拖配料</b><span>照客人的單加</span><b>↓ 下滑</b><span>丟掉</span></div>';
 function reset(s){game=new Game(s);fx=[];anim=Array.from({length:PANS},()=>({}));seatA=Array.from({length:SEATS},()=>({}));nagT=0;hudS='';ptrs.clear()}
 function home(){mode='daily';day=today();reset(dailySeed(day));const d=ls.get('pc.daily',{})[day],b=ls.get('pc.best',0);
-  card(`<h1>蔥抓餅快手</h1><p>90 秒，兩面煎到金黃。</p>${HOW}<button class="btn main" id="b">自由開攤<small>${b?'最高 '+b+' 分':'每次都不同客人'}</small></button><button class="btn" id="a">今日客人<small>${d!=null?'今天最高 '+d+' 分':'全站同一批客人'}</small></button><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
+  card(`<h1>蔥抓餅快手</h1><p>90 秒，兩面煎到金黃。</p>${HOW}<button class="btn main" id="b">自由模式<small>${b?'最高 '+b+' 分':'每次都不同客人'}</small></button><button class="btn" id="a">今日挑戰<small>${d!=null?'今天最高 '+d+' 分':'全站同一批客人'}</small></button><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
   on('#a',()=>start('daily'));on('#b',()=>start('free'));on('#s',()=>settings(home))}
 function start(m){mode=m;day=today();reset(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);ov.hidden=true;paused=false}
 function pause(){if(paused||game.over)return;card(`<h2>暫停</h2>${HOW}<button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div><button class="btn" id="s">設定</button>`);

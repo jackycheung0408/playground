@@ -185,7 +185,7 @@ let lastCash = null;
 function hud() {
   if (lastCash != null && S.cash > lastCash && !$("#game").hidden) { PGJuice.pop($("#hCash")); PGJuice.float($("#hCash"), "+" + fmt(S.cash - lastCash), "#5fe0b5") } lastCash = S.cash;
   $("#hCash").textContent = fmt(S.cash); $("#hPop").textContent = S.pop;
-  $("#hDay").textContent = S.mode !== "free" ? `第 ${Math.min(S.day, DAYS)}/${DAYS} 天` : `第 ${S.day} 天`; $("#hMode").textContent = S.mode === "daily" ? "今日挑戰" : S.mode === "run" ? "自由挑戰" : "經營";
+  $("#hDay").textContent = S.mode !== "free" ? `第 ${Math.min(S.day, DAYS)}/${DAYS} 天` : `第 ${S.day} 天`; $("#hMode").textContent = S.mode === "daily" ? "今日挑戰" : S.mode === "run" ? "自由模式" : "經營";
   $("#lvTag").textContent = lvlOf(S) + " 級店"; $("#sign").className = "sign" + (S.up.light ? " neon" + S.up.light : "");
   $("#extras").textContent = (S.up.cat ? "🐱" : "") + (S.up.board ? "📜" : ""); $("#ac").textContent = S.up.ac ? "❄️" : "";
   const sh = $("#shelf"); sh.innerHTML = "";
@@ -270,9 +270,9 @@ function showSum(sum) {
     const score = assets(S), daily = S.mode === "daily", ok = !daily || S.dayKey === today(), extra = { sold: S.stats.sold, wins: S.stats.wins, best: S.stats.best };
     if (daily) { const best = ls.get('sc.dbest', null); if (ok && (!best || best.key !== S.dayKey || score > best.score)) ls.set('sc.dbest', { key: S.dayKey, score }) }
     else if (score > ls.get('sc.rbest', 0)) ls.set('sc.rbest', score);
-    c.innerHTML = `<h2>${daily ? "今日挑戰" : "自由挑戰"}完成！</h2><p style="text-align:center">7 天後總資產</p><div class="big">${fmt(score)}</div>${grid}<div id="sRank"></div>${ok ? "" : '<p style="text-align:center;font-size:13px;color:#7a6280">已經過了午夜，這局不計入排行榜。</p>'}<button class="btn main" id="sNext">${daily ? "再挑戰一次" : "再來一局"}</button><button class="btn" id="sMenu">回選單</button>`;
+    c.innerHTML = `<h2>${daily ? "今日挑戰" : "自由模式"}完成！</h2><p style="text-align:center">7 天後總資產</p><div class="big">${fmt(score)}</div>${grid}<div id="sRank"></div>${ok ? "" : '<p style="text-align:center;font-size:13px;color:#7a6280">已經過了午夜，這局不計入排行榜。</p>'}<button class="btn main" id="sNext">${daily ? "再挑戰一次" : "再來一局"}</button><button class="btn" id="sMenu">回選單</button>`;
     RES = { score, daily }; PGJuice.pop(c.querySelector('.big')); PGJuice.sfx(score >= 6000 ? 'win' : 'good');
-    // 全站榜（../pg-board.js）：自由挑戰上主榜 scratch，今日挑戰上小榜 scratch_d
+    // 全站榜（../pg-board.js）：自由模式上主榜 scratch，今日挑戰上小榜 scratch_d
     if (!daily) PGBoard.submit('scratch', score, $("#sRank"), extra); else if (ok) PGBoard.submitDaily('scratch', score, $("#sRank"), extra);
     $("#sNext").onclick = () => { m.hidden = true; (daily ? $("#tDaily") : $("#tRun")).onclick() };
     $("#sMenu").onclick = () => { m.hidden = true; toTitle() };
@@ -286,8 +286,8 @@ function showSum(sum) {
 function toTitle() {
   token++; SC = null; $("#scr").hidden = true; $("#game").hidden = true; $("#title").hidden = false;
   const f = ls.get('sc.save', null), d = ls.get('sc.daily', null), best = ls.get('sc.dbest', null), r = ls.get('sc.run', null), rb = ls.get('sc.rbest', 0);
-  $("#tFree").innerHTML = f ? `🏪 繼續經營<small>第 ${f.day} 天 · 資產 ${fmt(assets(f))}（不上榜）</small>` : "🏪 開一間店<small>無限經營、自動存檔（不上榜）</small>"; $("#tReset").hidden = !f;
-  $("#tRun").innerHTML = "▶ 自由挑戰" + (r && !r.done ? `（第 ${r.day}/${DAYS} 天）` : "") + `<small>${rb ? "你的最佳 " + fmt(rb) + " · " : ""}隨機一批客人，7 天賺最多上主榜</small>`;
+  $("#tFree").innerHTML = f ? `🏪 繼續經營<small>第 ${f.day} 天 · 資產 ${fmt(assets(f))}（不上榜）</small>` : "🏪 開一間店<small>無限經營、自動存檔</small>"; $("#tReset").hidden = !f;
+  $("#tRun").innerHTML = "▶ 自由模式" + (r && !r.done ? `（第 ${r.day}/${DAYS} 天）` : "") + `<small>${rb ? "你的最佳 " + fmt(rb) + " · " : ""}隨機一批客人，比 7 天賺多少</small>`;
   const dOk = d && d.dayKey === today(), bOk = best && best.key === today();
   $("#tDaily").innerHTML = "⭐ 今日挑戰" + (dOk && !d.done ? `（第 ${d.day}/${DAYS} 天）` : "") + `<small>${bOk ? "今天最佳 " + fmt(best.score) + " · 可以再挑戰" : "7 天賺最多，全台同一批客人"}</small>`;
   $("#tSnd").textContent = PGJuice.muted ? "🔇 聲音關" : "🔊 聲音開"; $("#tVib").textContent = set.vib ? "📳 震動開" : "📴 震動關";
@@ -312,7 +312,7 @@ $("#tabUp").onclick = () => { tab = "up"; renderPrep() };
 $("#bOpen").onclick = () => { if (!usedSlots(S) && !confirm("貨架是空的，客人會全部走掉。照樣開門？")) return; ac(); openDay(S); save(); $("#log").innerHTML = ""; runDay() };
 document.addEventListener("visibilitychange", () => { if (document.hidden) save() });
 
-/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由挑戰 scratch，今日挑戰小榜＝scratch_d） ---------- */
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由模式 scratch，今日挑戰小榜＝scratch_d） ---------- */
 // 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
 if (!localStorage.getItem('pg.nick') && ls.get('sc.nick', '')) ls.set('pg.nick', ls.get('sc.nick', ''));
 if (!localStorage.getItem('pg.dev') && localStorage.getItem('sc.dev')) localStorage.setItem('pg.dev', ls.get('sc.dev', ''));

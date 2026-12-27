@@ -39,7 +39,7 @@
     $('#title').hidden = true; $('.home').hidden = true; $('#end').hidden = true; $('#game').hidden = false;
     fit(); hud(); acc = 0; lastT = performance.now(); paused = false;
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-    toast(dl ? '今日之塔 ' + day : '自由爬塔');
+    toast(dl ? '今日挑戰 ' + day : '自由模式');
   }
   function fit() { const r = $('#wrap').getBoundingClientRect(), dpr = devicePixelRatio || 1; cs = Math.floor(Math.min(r.width / SE.W, r.height / SE.H)); const w = cs * SE.W, h = cs * SE.H; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0) }
   addEventListener('resize', () => { if (S) fit() });

@@ -87,13 +87,13 @@ h1{margin:4px 0 0;text-align:center;font-size:34px;font-weight:900;letter-spacin
     <p>一關接一關，連勝越多，對面的攤位越堅固、電腦越準。砲彈庫存會帶到下一關，每過一關挑一項補給。</p>
     <div class="stat"><span>目前連勝 <b id="mCur">0</b></span><span>最佳 <b id="mBest">0</b></span></div>
     <button class="btn main" id="bEndless">開始</button>
-    <button class="btn sm" id="bBoard">🏆 全球連勝榜</button>
+    <button class="btn sm" id="bBoard">🏆 排行榜</button>
   </div>
   <div class="card">
-    <h3>今日關卡</h3>
+    <h3>今日挑戰</h3>
     <p>每天一座固定的城、固定的風，大家打同一關。看你幾回合拿下。</p>
     <div class="stat"><span>今日最佳 <b id="mDay">—</b></span></div>
-    <div class="row"><button class="btn" id="bDaily">挑戰今日關卡</button><button class="btn sm" id="bDayBoard" style="flex:.5">🏆 今日榜</button></div>
+    <div class="row"><button class="btn" id="bDaily">開始</button><button class="btn sm" id="bDayBoard" style="flex:.5">🏆 排行榜</button></div>
   </div>
   <div class="card">
     <h3>練習</h3>
@@ -166,7 +166,7 @@ function startMatch(m,opt={}){
   aiRand=daily?SG.rng(daily.seed^0x5eed):Math.random;
   sel='egg';parts=[];shake=0;combo=0;bestCombo=0;totBreak=0;view=0;cam.x=camTarget();
   $('#menu').hidden=true;$('#game').hidden=false;$('a.home').hidden=true;$('#over').hidden=true;
-  $('#lv').textContent=m==='endless'?'第 '+(run.lvl+1)+' 關':m==='daily'?'今日關卡':['簡單','','','普通','','','','困難'][aiLvl]+'練習';
+  $('#lv').textContent=m==='endless'?'第 '+(run.lvl+1)+' 關':m==='daily'?'今日挑戰':['簡單','','','普通','','','','困難'][aiLvl]+'練習';
   resize();buildBar();hud();beginTurn();
 }
 let aiRand=Math.random;
@@ -397,7 +397,7 @@ function endMatch(){
     }
   }else if(mode==='daily'){
     if(win){const d=LS.get('sg.day',{});if(d.d!==today()||S.round<d.r)LS.set('sg.day',{d:today(),r:S.round})}
-    h.textContent=win?'🎉 今日關卡攻下！':'💥 今日關卡失敗';p.textContent=(win?'用了 '+S.round+' 回合':'再試一次？')+how;
+    h.textContent=win?'🎉 今日挑戰攻下！':'💥 今日挑戰失敗';p.textContent=(win?'用了 '+S.round+' 回合':'再試一次？')+how;
     add('再挑戰','main',()=>startMatch('daily'));const pg=document.createElement('div');box.append(pg);if(window.PGBoard&&PGBoard.submitDaily)PGBoard.submitDaily('siege',win?S.round:null,pg);add('回選單','',toMenu);
   }else{
     h.textContent=win?'🎉 你贏了':'💥 你輸了';p.textContent='練習'+how;
@@ -418,7 +418,7 @@ function makePic(win){
     const cc=MC[b.m];x.fillStyle=cc[0];x.fillRect(X,Yy,w,h);x.strokeStyle=cc[1];x.lineWidth=2;x.strokeRect(X,Yy,w,h)}
   x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,720,64);
   x.fillStyle='#ffcf4a';x.font='900 34px Cubic11,system-ui';x.textAlign='center';
-  const tt=mode==='endless'?(win?'攻下第 '+run.lvl+' 關':'連勝 '+run.streak):mode==='daily'?(win?'今日關卡 '+S.round+' 回合攻下':'今日關卡'):(win?'練習勝利':'練習');
+  const tt=mode==='endless'?(win?'攻下第 '+run.lvl+' 關':'連勝 '+run.streak):mode==='daily'?(win?'今日挑戰 '+S.round+' 回合攻下':'今日挑戰'):(win?'練習勝利':'練習');
   x.fillText('夜市攻城戰 · '+tt,360,44);
   x.fillStyle='#fff';x.font='bold 24px Cubic11,system-ui';x.fillText((win?'對面攤位垮了！':'我的攤位撐不住了')+'  拆 '+totBreak+' 塊 · 連中 '+bestCombo,360,520);
   return c;

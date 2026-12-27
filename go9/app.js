@@ -187,7 +187,7 @@
   function dots() { const d = $('#dots'); d.hidden = false; d.innerHTML = [0, 1, 2].map(i => `<i class="${i < daily.i ? 'ok' : i === daily.i ? 'now' : ''}"></i>`).join('') }
   function startDaily(free) {
     mode = 'pz'; show(); daily = { free: !!free, qs: G9.daily(free ? 'free' + Math.random() : G9.taipeiDate(), G9_PUZZLES), i: 0, pen: 0, t0: Date.now(), ends: [] }; streak = 0; dots();
-    loadPz(daily.qs[0]); pzIntro(); $('#hl').textContent = free ? '隨機 3 題' : '今日 3 題';
+    loadPz(daily.qs[0]); pzIntro(); $('#hl').textContent = free ? '自由模式' : '今日挑戰';
     const my = ++token; const tk = () => { if (my !== token || !daily) return; $('#hr').textContent = ((Date.now() - daily.t0) / 1000 + daily.pen).toFixed(1) + ' 秒'; setTimeout(tk, 100) }; tk();
     bar([['提示 +30秒', pzHint], ['放棄', title]]);
   }

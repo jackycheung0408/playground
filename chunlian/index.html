@@ -150,7 +150,7 @@ details[open] summary{margin-bottom:8px}
   <div class="modes">
     <button class="mode" data-go="m1"><div class="fu"><span>寫</span></div><div><b>手寫春聯</b><small>手指當毛筆，在紅紙上一字一字寫，自動有毛筆的頓筆和出鋒。寫完貼到門口，或下載實際尺寸去印。</small></div></button>
     <button class="mode" data-go="m2"><div class="fu"><span>選</span></div><div><b>選字生成</b><small>挑吉祥話、字體、灑金紙，一鍵生成整副春聯圖。也能自己打字。</small></div></button>
-    <button class="mode" data-go="m3"><div class="fu"><span>描</span></div><div><b>寫字評分</b><small>照字帖描字，依筆順和準確度打分。<em id="homeDaily">今日字帖</em>，和大家比分數。</small></div></button>
+    <button class="mode" data-go="m3"><div class="fu"><span>描</span></div><div><b>寫字評分</b><small>照字帖描字，依筆順和準確度打分。<em id="homeDaily">今日挑戰</em>，和大家比分數。</small></div></button>
   </div>
   <div class="foot"><a href="../" style="color:inherit">← 回 Playground</a><button id="aboutBtn">字體與資料授權</button><button id="sndBtn">音效：開</button></div>
 </section>
@@ -227,10 +227,10 @@ details[open] summary{margin-bottom:8px}
 <!-- 寫字評分：選單 -->
 <section class="scr" id="m3">
   <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>寫字評分</h2><button class="back" id="m3Board" aria-label="排行榜">🏆</button></div>
-  <div class="today"><small id="m3Date">今日字帖</small><div class="ph" id="m3Phrase">吉祥如意</div><small>每天台灣時間午夜換一組，大家寫同樣四個字</small></div>
+  <div class="today"><small id="m3Date">今日挑戰</small><div class="ph" id="m3Phrase">吉祥如意</div><small>每天台灣時間午夜換一組，大家寫同樣四個字</small></div>
   <div class="stats" id="m3Stats"></div>
-  <button class="btn main" id="m3Free">自由寫：隨機一組字帖（上主榜）</button>
-  <button class="btn" id="m3Go">寫今日字帖（今日題小榜）</button>
+  <button class="btn main" id="m3Free">自由模式</button>
+  <button class="btn" id="m3Go">今日挑戰</button>
   <p class="lbl">練習（自己挑字，不上排行榜）</p>
   <div class="phlist" id="m3Phr"></div>
   <p class="lbl">單字練習</p>
@@ -240,7 +240,7 @@ details[open] summary{margin-bottom:8px}
 
 <!-- 寫字評分：描字 -->
 <section class="scr" id="trace">
-  <div class="top"><button class="back" id="trBack" aria-label="離開">‹</button><h2 id="trTitle">今日字帖</h2><span class="tsp"></span></div>
+  <div class="top"><button class="back" id="trBack" aria-label="離開">‹</button><h2 id="trTitle">今日挑戰</h2><span class="tsp"></span></div>
   <div class="hud"><div><small>第幾字</small><b id="trK">1/4</b></div><div class="c"><small>這個字第幾筆</small><b id="trS">1/9</b></div><div class="r"><small>時間</small><b id="trT">0:00</b></div></div>
   <div class="cvwrap"><canvas id="trCv"></canvas></div>
   <div class="row"><button class="btn" id="trHint">看這一筆（扣 10 分）</button><button class="btn" id="trRedo">這字重來</button></div>
@@ -737,21 +737,21 @@ $('#genPrint').onclick=()=>{const t=genTexts(),P=[];const top=[...t.top];
 const twNow=()=>new Date(Date.now()+8*3600e3);
 let TR=null;// {chars, idx, tracers, hands, daily, free, t0, sec}
 function myBest(){const b=ls.get('cl.daily',null);return b&&b.day===dayKey(Date.now())?b:null}
-SCREENS.m3=()=>{const ph=dailyPhrase(Date.now()),d=twNow();$('#m3Date').textContent=`${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 · 今日字帖`;$('#m3Phrase').textContent=ph;
-  const mb=myBest();$('#m3Stats').innerHTML=`<div><b>${mb?mb.score:'—'}</b><span>今天最高分／400</span></div><div><b>${ls.get('cl.best',0)||'—'}</b><span>自由寫最高分</span></div><div><b>${ls.get('cl.streak',{n:0}).n||0}</b><span>連續天數</span></div>`;
+SCREENS.m3=()=>{const ph=dailyPhrase(Date.now()),d=twNow();$('#m3Date').textContent=`${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 · 今日挑戰`;$('#m3Phrase').textContent=ph;
+  const mb=myBest();$('#m3Stats').innerHTML=`<div><b>${mb?mb.score:'—'}</b><span>今天最高分／400</span></div><div><b>${ls.get('cl.best',0)||'—'}</b><span>自由模式最高分</span></div><div><b>${ls.get('cl.streak',{n:0}).n||0}</b><span>連續天數</span></div>`;
   const pl=$('#m3Phr');pl.innerHTML='';PHRASES.forEach(p=>{const b=document.createElement('button');b.textContent=p;b.onclick=()=>trStart([...p],false);pl.append(b)});
   const cg=$('#m3Chars');cg.innerHTML='';[...new Set(POOL)].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>trStart([c],false);cg.append(b)})};
 $('#m3Go').onclick=()=>trStart([...dailyPhrase(Date.now())],true);
-// 自由寫：從每日字帖池隨機抽一組 4 字（上主榜 chunlian）
+// 自由模式：從每日字帖池隨機抽一組 4 字（上主榜 chunlian）
 const freePhrase=()=>PHRASES[Math.floor(Math.random()*PHRASES.length)];
 $('#m3Free').onclick=()=>trStart([...freePhrase()],false,true);
 $('#m3Board').onclick=()=>PGBoard.open('chunlian');
-$('#homeDaily').textContent='今日字帖「'+dailyPhrase(Date.now())+'」';
+$('#homeDaily').textContent='今日挑戰「'+dailyPhrase(Date.now())+'」';
 
 const tr={cv:$('#trCv'),cur:null,timer:0};
 async function trStart(chars,daily,free){await hzReady;const ds=await Promise.all(chars.map(glyph));if(ds.some(d=>!d)){toast('字帖載入失敗，檢查網路','bad');return}
   TR={chars,daily,free:!!free,idx:0,tracers:chars.map((c,i)=>new Tracer(c,ds[i])),data:ds,hands:chars.map(()=>[]),t0:performance.now(),day:dayKey(Date.now())};
-  $('#trTitle').textContent=daily?'今日字帖':free?'自由寫':'練習';show('trace');trLayout();trOpen();clearInterval(tr.timer);tr.timer=setInterval(trTick,250)}
+  $('#trTitle').textContent=daily?'今日挑戰':free?'自由模式':'練習';show('trace');trLayout();trOpen();clearInterval(tr.timer);tr.timer=setInterval(trTick,250)}
 function trTick(){if(!TR)return;const s=(performance.now()-TR.t0)/1000;$('#trT').textContent=`${s/60|0}:${String(s%60|0).padStart(2,'0')}`}
 function trLayout(){const w=Math.min($('#trace').clientWidth-32,window.innerHeight-300,560),px=Math.max(240,Math.round(w));tr.px=px;tr.cv.width=px*DPR;tr.cv.height=px*DPR;tr.cv.style.width=px+'px';tr.cv.style.height=px+'px'}
 function trT(){return TR.tracers[TR.idx]}
@@ -788,18 +788,18 @@ $('#trBack').onclick=()=>{if(TR&&!confirm('離開這次練習？'))return;clearI
 function trCharDone(){trBusy=true;const sc=trT().score();PGJuice.float($('#trCv'),'+'+sc.total,sc.total>=80?'#ffd84a':'#fff');PGJuice.pop($('#trCv'));toast(`${TR.chars[TR.idx]}：${sc.total} 分 · ${grade(sc.total)}`,'good');
   setTimeout(()=>{trBusy=false;if(TR.idx<TR.chars.length-1){TR.idx++;trOpen()}else trFinish()},1100)}
 async function trFinish(){clearInterval(tr.timer);TR.sec=Math.max(1,Math.round((performance.now()-TR.t0)/1000));const {score,miss}=sumScore(TR.tracers),n=TR.chars.length;
-  beep('fire');$('#tresTitle').textContent=TR.daily?'今日字帖成績':TR.free?'自由寫成績':'練習成績';show('tres');
+  beep('fire');$('#tresTitle').textContent=TR.daily?'今日挑戰成績':TR.free?'自由模式成績':'練習成績';show('tres');
   $('#tresChars').innerHTML=TR.tracers.map(t=>{const s=t.score();return `<div><b>${s.total}</b><span>${t.ch} · ${grade(s.total)}<br>筆順 ${s.order}／40<br>準確 ${s.acc}／60</span></div>`}).join('');
   $('#tresChars').style.gridTemplateColumns=`repeat(${Math.min(4,n)},1fr)`;
   await tresDraw(score,n);PGJuice.pop($('#tresCv'));$('#tresShare').hidden=!!(TR.free||TR.daily);
-  // 全站榜（../pg-board.js）：自由寫上主榜 chunlian，今日字帖上小榜 chunlian_d；自己挑字的練習不上榜
+  // 全站榜（../pg-board.js）：自由模式上主榜 chunlian，今日挑戰上小榜 chunlian_d；自己挑字的練習不上榜
   const extra={sec:TR.sec,miss},at=$('#tresRank');at.innerHTML='';
   if(TR.daily){if(TR.day===dayKey(Date.now())){const mb=myBest();if(!mb||score>mb.score)ls.set('cl.daily',{day:TR.day,score,...extra});
       const st=ls.get('cl.streak',{n:0,last:null});if(st.last!==TR.day){st.n=st.last===dayKey(Date.now()-86400e3)?st.n+1:1;st.last=TR.day;ls.set('cl.streak',st)}
       PGBoard.submitDaily('chunlian',score,at,extra)}else{at.innerHTML='<p class="note">已經過了午夜，這組字帖不能上今天的榜。</p>'}}
   else if(TR.free){if(score>ls.get('cl.best',0))ls.set('cl.best',score);PGBoard.submit('chunlian',score,at,extra)}}
 async function tresDraw(score,n){const cv=$('#tresCv'),W=1080,H=1080;fitCanvas(cv,W,H);const x=cv.getContext('2d');drawPaper(x,0,0,W,H,paperOf('flake'),77);
-  x.fillStyle='#ffe7a8';x.textAlign='center';x.font='700 54px "LXGW WenKai TC"';const d=twNow();x.fillText(TR.daily?`春聯小舖 · ${d.getUTCMonth()+1}/${d.getUTCDate()} 今日字帖`:'春聯小舖 · 寫字練習',W/2,96);
+  x.fillStyle='#ffe7a8';x.textAlign='center';x.font='700 54px "LXGW WenKai TC"';const d=twNow();x.fillText(TR.daily?`春聯小舖 · ${d.getUTCMonth()+1}/${d.getUTCDate()} 今日挑戰`:'春聯小舖 · 寫字練習',W/2,96);
   const cols=Math.min(4,n),cs=n===1?360:220,gx=(W-(cols*(cs+20)-20))/2,gy=160;
   for(let i=0;i<n;i++){const cx=gx+(i%cols)*(cs+20),cy=gy;x.fillStyle='#fbf3e2';x.fillRect(cx,cy,cs,cs);x.strokeStyle='rgba(200,22,29,.35)';x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();x.moveTo(cx+cs/2,cy);x.lineTo(cx+cs/2,cy+cs);x.moveTo(cx,cy+cs/2);x.lineTo(cx+cs,cy+cs/2);x.stroke();x.setLineDash([]);
     const t=TR.tracers[i],g=TR.data[i];x.save();const k=cs/1024*.92;x.translate(cx+cs*.04,cy+cs*.04+900*k);x.scale(k,-k);t.auto.forEach((a,j)=>{if(a){x.fillStyle='rgba(90,80,70,.5)';x.fill(strokePath(t.ch,g,j))}});x.restore();
@@ -814,9 +814,9 @@ async function tresDraw(score,n){const cv=$('#tresCv'),W=1080,H=1080;fitCanvas(c
   x.font='30px "LXGW WenKai TC"';x.fillStyle='rgba(255,231,168,.75)';x.fillText('playgroundtw.com/chunlian',W/2,H-60)}
 $('#tresAgain').onclick=()=>{if(!TR)return show('m3');trStart(TR.free?[...freePhrase()]:TR.chars,TR.daily,TR.free)};
 $('#tresSave').onclick=()=>saveCanvas($('#tresCv'),'寫字成績');
-$('#tresShare').onclick=()=>{const s=sumScore(TR.tracers).score;shareCanvas($('#tresCv'),'寫字成績',`春聯小舖${TR.daily?'今日字帖「'+TR.chars.join('')+'」':''}：我拿了 ${s} 分！`)};
+$('#tresShare').onclick=()=>{const s=sumScore(TR.tracers).score;shareCanvas($('#tresCv'),'寫字成績',`春聯小舖${TR.daily?'今日挑戰「'+TR.chars.join('')+'」':''}：我拿了 ${s} 分！`)};
 
-/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由寫 chunlian，今日字帖小榜＝chunlian_d） ---------- */
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由模式 chunlian，今日挑戰小榜＝chunlian_d） ---------- */
 // 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
 if(!localStorage.getItem('pg.nick')&&ls.get('cl.nick',''))ls.set('pg.nick',ls.get('cl.nick',''));
 if(!localStorage.getItem('pg.dev')&&localStorage.getItem('cl.dev'))localStorage.setItem('pg.dev',ls.get('cl.dev',''));

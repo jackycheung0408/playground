@@ -22,7 +22,7 @@
     for (let i = 0; i < 12; i++) { g.fillStyle = `hsla(${30 + i * 30},90%,65%,.75)`; g.beginPath(); g.arc((i + .5) * W / 12, 70 + Math.sin(i * 1.3) * 14, 12, 0, 7); g.fill() }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffc94a'; g.font = `900 76px ${F}`; g.fillText('跳房子雞蛋糕', W / 2, 150);
-    g.fillStyle = '#d6bba6'; g.font = `700 38px ${F}`; g.fillText(r.mode === 'daily' ? `今日挑戰 ${r.day}` : '自由烤 60 秒', W / 2, 215);
+    g.fillStyle = '#d6bba6'; g.font = `700 38px ${F}`; g.fillText(r.mode === 'daily' ? `今日挑戰 ${r.day}` : '自由模式 60 秒', W / 2, 215);
     // 一袋雞蛋糕：從袋口往上堆
     const bx = W / 2, by = 880, bw = 560, bh = 380, cr = 42, list = r.bag.slice(-40);
     let row = 0, k = 0;

@@ -90,7 +90,7 @@ h3{margin:18px 0 8px;font-size:17px}
   <div class="card">
     <h1>夜市撈撈樂</h1>
     <p class="sub">按住放下紙網，放開撈起。90 秒，看你能撈幾隻。</p>
-    <button class="btn main" id="bFree">自由玩<small>每局隨機一池魚 · 上全球榜</small></button>
+    <button class="btn main" id="bFree">自由模式<small>每局都是不同的魚</small></button>
     <button class="btn" id="bDaily">今日挑戰<small id="dLabel"></small></button>
     <div class="row"><button class="btn" id="bBoard">排行榜</button><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd">音效 開</button></div>
     <div class="foot"><a href="../">← Playground</a><span id="mBest"></span></div>
@@ -462,11 +462,11 @@ const myBest=()=>{const b=ls.get('gf.daily',{});return b.day===dayKey()?b:null};
 let lastSum=null;
 function finish(){state='end';ptr=null;SFX.end();vib([40,60,40]);banner('時間到！',1100);const s=game.summary();lastSum=s;
   setTimeout(()=>{if(state!=='end')return;hideBanner();$('#hud').hidden=true;
-    $('#rTitle').textContent=mode==='daily'?'今日挑戰 · 時間到！':'自由玩 · 時間到！';$('#rScore').textContent=s.score.toLocaleString();
+    $('#rTitle').textContent=mode==='daily'?'今日挑戰 · 時間到！':'自由模式 · 時間到！';$('#rScore').textContent=s.score.toLocaleString();
     const ul=$('#rFish');ul.innerHTML='';for(const k of ['red','calico','black','gold']){const li=document.createElement('li');li.append(fishIcon(k));const sp=document.createElement('span');sp.textContent=KINDS[k].name;const b=document.createElement('b');b.textContent='× '+s.caught[k];li.append(sp,b);ul.append(li)}
     $('#rStats').innerHTML=`<div><b>${s.fish}</b><span>撈到幾隻</span></div><div><b>${s.combo}</b><span>最高連擊</span></div><div><b>${s.big}</b><span>最多一網</span></div>`;
     let isNew=false;const extra={fish:s.fish,gold:s.gold,big:s.big,combo:s.combo};show('res');
-    // 全站榜（../pg-board.js）：自由玩上主榜 goldfish，今日挑戰上小榜 goldfish_d
+    // 全站榜（../pg-board.js）：自由模式上主榜 goldfish，今日挑戰上小榜 goldfish_d
     if(mode==='daily'){const mb=myBest();isNew=!mb||s.score>mb.score;if(isNew)ls.set('gf.daily',{day:dayKey(),score:s.score,...extra});PGBoard.submitDaily('goldfish',s.score,$('#rBoardAt'),extra)}
     else{const pb=ls.get('gf.best',0);isNew=s.score>pb;if(isNew)ls.set('gf.best',s.score);PGBoard.submit('goldfish',s.score,$('#rBoardAt'),extra)}
     $('#rNew').hidden=!isNew||s.score===0},1300)}
@@ -474,7 +474,7 @@ function menuInfo(){const d=twNow(),mb=myBest(),pb=ls.get('gf.best',0);$('#dLabe
   $('#mBest').textContent=[mb?`今天最高 ${mb.score.toLocaleString()}`:'',pb?`自由最高 ${pb.toLocaleString()}`:''].filter(Boolean).join(' · ')}
 menuInfo();
 
-/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由玩，今日題小榜＝goldfish_d） ---------- */
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由模式，今日挑戰小榜＝goldfish_d） ---------- */
 // 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
 if(!localStorage.getItem('pg.nick')&&ls.get('gf.nick',''))ls.set('pg.nick',ls.get('gf.nick',''));
 if(!localStorage.getItem('pg.dev')&&localStorage.getItem('gf.dev'))localStorage.setItem('pg.dev',ls.get('gf.dev',''));

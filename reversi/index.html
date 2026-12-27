@@ -74,7 +74,7 @@ canvas{width:min(100%,480px,calc(100dvh - 240px));aspect-ratio:1;touch-action:no
   <h1>黑白棋</h1>
   <p>8×8・把對手夾住就翻成你的顏色</p>
   <div class="box">
-    <button class="btn daily" id="goDaily">📅 今日殘局</button>
+    <button class="btn daily" id="goDaily">📅 今日挑戰</button>
     <div class="small" id="dailyNote"></div>
     <div class="lab">對手</div>
     <div class="row" id="opMode"><button class="op" data-v="ai">跟電腦</button><button class="op" data-v="pvp">兩人同機</button></div>
@@ -86,7 +86,7 @@ canvas{width:min(100%,480px,calc(100dvh - 240px));aspect-ratio:1;touch-action:no
     </div>
     <button class="btn main" id="goPlay">開始對局</button>
     <button class="btn" id="goResume" hidden>繼續上一盤</button>
-    <button class="btn" id="rank">🏆 排行榜（打贏大師的子數差）</button>
+    <button class="btn" id="rank">🏆 排行榜</button>
     <p class="small" id="best"></p>
     <details class="small" style="text-align:left"><summary>規則</summary>
       <p>下一顆子，要能和自己的另一顆子把對手的子「夾住」（直、橫、斜都算），夾住的全部翻成你的顏色。沒有地方可以下就跳過；兩邊都不能下時結束，子多的贏（空格算贏家的）。</p>

@@ -83,8 +83,8 @@ h2{margin:0 0 4px;font-size:24px;font-weight:900}
 
 <div class="ov" id="oMenu"><div class="card">
   <h1>黏地板除膠</h1><p class="sub">刮掉黏黏的，露出亮亮的。</p>
-  <button class="btn main" id="bFree">隨機地板<small id="fInfo"></small></button>
-  <button class="btn" id="bDaily">今日地板<small id="dInfo"></small></button>
+  <button class="btn main" id="bFree">自由模式<small id="fInfo"></small></button>
+  <button class="btn" id="bDaily">今日挑戰<small id="dInfo"></small></button>
   <div id="lvls"></div>
   <div class="row"><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd"></button><button class="btn" id="bVib"></button></div>
   <a class="foot" href="../" style="color:inherit;min-height:44px;line-height:44px">← 回 Playground</a>
@@ -130,8 +130,8 @@ function dayKeyAt(ms){return new Date(ms+8*3600e3).toISOString().slice(0,10)} //
 function dailySeed(day){return hashStr('scrape-'+day)}
 function genLevel(seed,name){const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
   return {name,floor:FLOORS[ri(0,4)],gum:ri(4,7),stk:ri(2,4),tape:ri(2,3),dust:ri(2,4),goal:94}}
-function dailyLevel(day){return genLevel(dailySeed(day)^0x5bd1e995,'今日地板')}
-function freeLevel(seed){return genLevel(seed^0x5bd1e995,'隨機地板')}
+function dailyLevel(day){return genLevel(dailySeed(day)^0x5bd1e995,'今日挑戰')}
+function freeLevel(seed){return genLevel(seed^0x5bd1e995,'自由模式')}
 // 物件形狀：k 為放大倍率（k 大一點＝外框）
 function inObj(o,x,y,k){const dx=x-o.x,dy=y-o.y;
   if(o.kind===GUM){const t=Math.atan2(dy,dx);return Math.hypot(dx,dy)<o.r*k*gumR(o,t)}
@@ -270,9 +270,9 @@ function tip(id,s,hint){const n=performance.now();if(tipAt[id]&&n-tipAt[id]<7000
 function show(id){for(const o of document.querySelectorAll('.ov'))o.hidden=o.id!==id;const play=state==='play'||state==='end';$('#toast').classList.remove('on');$('#hud').hidden=!play;$('#tools').hidden=!play;if(!play)$('#bDone').hidden=true}
 function load(m,i){mode=m;lvIdx=i;const day=dayKey();const fs=(Math.random()*4294967296)>>>0;game=m==='daily'?new Game(dailyLevel(day),dailySeed(day)):m==='free'?new Game(freeLevel(fs),fs):new Game(LEVELS[i],hashStr('scrape-lv-'+i));game.day=day;scars=[];parts=[];floats=[];cleared=0;tipAt={};idle=0;ptr=null}
 function start(m,i){ac();load(m,i);state='play';show(null);resize();pick(0);$('#bDone').hidden=true;$('#hMark').style.left=game.lv.goal+'%';$('#hGoal').textContent=game.lv.name+'・目標 '+game.lv.goal+'%';
-  toast(m==='daily'?'今天全站刮同一塊':m==='free'?'隨機一塊地板，上主榜':['用刮刀，慢慢推','貼紙：先噴除膠劑，再刮','膠帶：先用熱風槍，再刮'][i]||game.lv.name,3000);if(m==='lv'&&(i===1||i===2)){const b=$('#tools').children[i];b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),4000)}}
+  toast(m==='daily'?'今天全站刮同一塊':m==='free'?'每次一塊不同的地板':['用刮刀，慢慢推','貼紙：先噴除膠劑，再刮','膠帶：先用熱風槍，再刮'][i]||game.lv.name,3000);if(m==='lv'&&(i===1||i===2)){const b=$('#tools').children[i];b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),4000)}}
 function menu(){state='menu';setLoop(0);const b=ls.get('sg.best',{}),un=ls.get('sg.open',0),d=ls.get('sg.daily',null);
-  $('#dInfo').textContent=d&&d.day===dayKey()?`今天最佳 ${d.score} 分`:'每天一塊新地板・今日題';const fb=ls.get('sg.free',0);$('#fInfo').textContent=fb?`最佳 ${fb} 分`:'每次都不一樣・上主榜';const L=$('#lvls');L.textContent='';
+  $('#dInfo').textContent=d&&d.day===dayKey()?`今天最佳 ${d.score} 分`:'每天一塊新地板';const fb=ls.get('sg.free',0);$('#fInfo').textContent=fb?`最佳 ${fb} 分`:'每次都不一樣';const L=$('#lvls');L.textContent='';
   LEVELS.forEach((l,i)=>{const e=document.createElement('button'),s=b[i]?b[i].stars:0;e.innerHTML=`${i+1}<small>${s?'★'.repeat(s):'&nbsp;'}</small>`;e.disabled=i>un;e.setAttribute('aria-label',`第 ${i+1} 關 ${l.name}`);if(i===un)e.classList.add('cur');e.onclick=()=>start('lv',i);L.append(e)});
   $('#bSnd').textContent='音效 '+(PGJuice.muted?'關':'開');$('#bVib').textContent='震動 '+(settings.vib?'開':'關');if(!game||game.over||mode!=='daily'){load('daily',0);resize()}show('oMenu')}
 function results(){const r=game.result;let best,isNew;if(mode==='daily'){const d=ls.get('sg.daily',null);best=d&&d.day===game.day?d.score:0;isNew=r.total>best;if(isNew)ls.set('sg.daily',{day:game.day,score:r.total,stars:r.stars})}

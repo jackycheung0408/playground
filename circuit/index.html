@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="電路連線">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="旋轉電線格把電送到每顆燈泡。紅藍雙色不能短路、跨線橋、NOT／AND／OR 邏輯閘，32 關三星＋每日一題比最少步數。">
+<meta name="description" content="旋轉電線格把電送到每顆燈泡。紅藍雙色不能短路、跨線橋、NOT／AND／OR 邏輯閘，32 關三星＋今日挑戰比最少步數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#1b1f2c;--gold:#ffd166}
@@ -63,9 +63,9 @@ canvas{display:block;touch-action:none;outline:3px solid #0c0e16;box-shadow:6px 
   <h1>電路連線</h1>
   <p>轉一轉電線，讓每顆燈都亮起來</p>
   <div class="box">
-    <button class="btn main" id="runBtn">限時連解 5 分鐘</button>
+    <button class="btn main" id="runBtn">限時連解</button>
     <p id="rbest">時間內點亮幾題＝分數，越來越難；跳過扣 20 秒</p>
-    <button class="btn" id="dailyBtn">今日一題</button>
+    <button class="btn" id="dailyBtn">今日挑戰</button>
     <p id="dbest"></p>
     <div id="lvls"></div>
     <button class="btn" id="rank">排行榜</button>
@@ -73,7 +73,7 @@ canvas{display:block;touch-action:none;outline:3px solid #0c0e16;box-shadow:6px 
       <b>玩法</b>：點格子把電線轉 90°，讓<b>電池</b>的電流到<b>同色燈泡</b>，全部燈亮就過關。<br>
       <b>紅電＋藍電</b>接在一起會<b>短路</b>；<b>跨線橋</b>讓兩條線交叉不相碰。<br>
       <b>邏輯閘</b>：NOT 輸入沒電才輸出、AND 兩邊都有電、OR 任一邊有電，輸出的顏色看閘的邊框。<br>
-      步數越少星越多；<b>限時連解</b>比 5 分鐘解出幾題，今日一題比<b>最少步數</b>。
+      步數越少星越多；<b>限時連解</b>比 5 分鐘解出幾題，今日挑戰比<b>最少步數</b>。
     </div>
   </div>
 </div>
@@ -96,7 +96,7 @@ canvas{display:block;touch-action:none;outline:3px solid #0c0e16;box-shadow:6px 
 <script src="core.js?v=2"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>

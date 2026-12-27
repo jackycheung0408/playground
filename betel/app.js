@@ -95,7 +95,7 @@
     x.fillStyle = '#2a2320'; x.font = '900 180px Cubic11,system-ui,sans-serif'; x.fillText('$' + R.sc, 366, 336); x.fillStyle = '#ffd84a'; x.fillText('$' + R.sc, 360, 330);
     x.fillStyle = '#fff'; x.font = '700 42px Cubic11,system-ui,sans-serif'; x.fillText('出了 ' + R.served + ' 盒（' + R.pieces + ' 顆）', 360, 420); x.fillText('熟客暗號對 ' + R.codes + ' 次', 360, 480);
     for (let i = 0; i < 5; i++) { const px = 172 + i * 80; x.fillStyle = '#2a2320'; x.fillRect(px - 4, 522, 64, 80); x.fillStyle = '#3f8a3a'; x.fillRect(px, 526, 56, 72); x.fillStyle = '#5aa84f'; x.fillRect(px, 526, 12, 72); x.fillStyle = '#14241a'; for (const [dx, dy] of [[0, 0], [48, 0], [0, 64], [48, 64]]) x.fillRect(px + dx + (dx ? 0 : 0), 526 + dy, 8, 8) }
-    x.fillStyle = '#9ab09a'; x.font = '30px Cubic11,system-ui,sans-serif'; x.fillText((R.daily ? '今晚客人' : '3 分鐘營業額') + '・只包不吃', 360, 665); return c
+    x.fillStyle = '#9ab09a'; x.font = '30px Cubic11,system-ui,sans-serif'; x.fillText((R.daily ? '今日挑戰' : '3 分鐘營業額') + '・只包不吃', 360, 665); return c
   }
   window.addEventListener('load', () => { if (window.PGBoard && PGBoard.pics) PGBoard.pics.betel = pic });
   function showBest() {

@@ -55,7 +55,7 @@
   function renderMap(msg) {
     $('#mHp').textContent = `❤️ ${run.hp}/${run.maxHp}`; $('#mFloor').textContent = `第 ${run.floor + 1}/${DF.FLOORS} 層`;
     $('#mCharms').textContent = '🧧 ' + charmText(); $('#mMsg').textContent = msg || '選下一站';
-    $('#mTitle').textContent = mode === 'daily' ? `今日廟會 ${today.slice(5)}` : `自由遶境・${DF.SPEEDS[run.spd].n}`;
+    $('#mTitle').textContent = mode === 'daily' ? `今日挑戰 ${today.slice(5)}` : `自由模式・${DF.SPEEDS[run.spd].n}`;
     const fl = $('#floors'); fl.textContent = '';
     run.map.forEach((row, f) => {
       const r = document.createElement('div'); r.className = 'row' + (f === run.floor ? ' cur' : f < run.floor ? ' done' : '');
@@ -215,7 +215,7 @@
 
   function finish() {
     playing = false; const s = DF.score(run);
-    $('#rMode').textContent = mode === 'daily' ? `今日廟會 ${today}` : '自由遶境';
+    $('#rMode').textContent = mode === 'daily' ? `今日挑戰 ${today}` : '自由模式';
     $('#rTitle').textContent = run.won ? '收服鼓魔！' : run.dead ? '倒在第 ' + (run.floor + 1) + ' 層' : '收工';
     $('#rScore').textContent = s.toLocaleString() + ' 分';
     if (mode === 'daily' && s > best()) localStorage[bestKey] = JSON.stringify({ d: today, s });
@@ -232,7 +232,7 @@
     x.fillStyle = '#1e0806'; x.beginPath(); x.moveTo(0, 90); x.quadraticCurveTo(540, 170, 1080, 90); x.lineTo(1080, 0); x.lineTo(0, 0); x.fill();
     for (let i = 0; i < 9; i++) { const px = (i + .5) * 120, py = 140 + 60 * (1 - Math.pow((px - 540) / 540, 2)); x.fillStyle = '#ff3a1a'; x.shadowColor = '#ff8a2a'; x.shadowBlur = 24; x.beginPath(); x.ellipse(px, py, 26, 34, 0, 0, 7); x.fill() } x.shadowBlur = 0;
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe9b0'; x.font = '900 92px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('鑼鼓打妖', 540, 330);
-    x.font = '700 40px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#f2c9a8'; x.fillText((mode === 'daily' ? '今日廟會 ' + today : '自由遶境・' + DF.SPEEDS[run.spd].n) + '　' + (run.won ? '收服鼓魔！' : '走到第 ' + Math.min(DF.FLOORS, run.floor + 1) + ' 層'), 540, 410);
+    x.font = '700 40px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#f2c9a8'; x.fillText((mode === 'daily' ? '今日挑戰 ' + today : '自由模式・' + DF.SPEEDS[run.spd].n) + '　' + (run.won ? '收服鼓魔！' : '走到第 ' + Math.min(DF.FLOORS, run.floor + 1) + ' 層'), 540, 410);
     const tr = run.trail.length ? run.trail : ['…']; const sz = Math.min(110, 900 / tr.length); x.font = sz + 'px system-ui'; tr.forEach((e, i) => x.fillText(e, 540 + (i - (tr.length - 1) / 2) * sz * 1.05, 540));
     x.font = '700 34px Cubic11,"Noto Sans TC",sans-serif'; x.fillStyle = '#ffcf3f'; x.fillText('收服 ' + run.kills + ' 隻妖・最高 ' + run.bestCombo + ' 連・完美 ' + run.perfect, 540, 660);
     const ch = Object.keys(run.charms).map(k => DF.CHARMS[k].n).join('　'); if (ch) { x.fillStyle = '#f2c9a8'; x.font = '30px Cubic11,"Noto Sans TC",sans-serif'; x.fillText('🧧 ' + ch, 540, 720) }

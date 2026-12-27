@@ -103,7 +103,7 @@
     }
     return true;
   }
-  // 每日一題：用台灣日期當種子
+  // 今日挑戰：用台灣日期當種子
   const DAILY_KINDS = [
     { w: 10, h: 12, mode: 'exit', rock: 16, snow: 3, portal: 1, min: 9, max: 16, need: 'A' },
     { w: 10, h: 12, mode: 'stars', rock: 14, stars: 5, snow: 2, min: 9, max: 16 },

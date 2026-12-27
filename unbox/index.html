@@ -81,11 +81,11 @@ html body .upx{image-rendering:pixelated;width:100%!important;height:100%!import
 <canvas id="cv" aria-label="紙箱：用手指劃開膠帶"></canvas>
 <div id="top"><a class="ic" href="../" aria-label="回遊戲站">‹ Playground</a><div class="mid"><b id="tName">拆快遞箱</b><span id="tSub"></span></div><button class="ic" id="bSnd">音效開</button></div>
 <div id="tip" aria-live="polite"></div>
-<div id="bar"><button class="bt" id="bDaily">今日包裹<small id="dSub"></small></button><button class="bt" id="bBook">圖鑑<small id="kSub"></small></button></div>
+<div id="bar"><button class="bt" id="bDaily">今日挑戰<small id="dSub"></small></button><button class="bt" id="bBook">圖鑑<small id="kSub"></small></button></div>
 <button class="bt" id="bRip" hidden>直接撕開</button>
 <section id="rev" hidden><div class="ray"></div>
  <div class="main"><div class="art" id="rArt"></div><div><span class="tag" id="rTag"></span><span class="tag new" id="rNew">新收藏</span></div><h2 id="rName"></h2><p id="rDesc"></p><p id="rScore"></p><p id="rStat"></p></div>
- <div class="act"><button class="bt go" id="bAgain">再開一箱</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bt sub" id="bRevD">今日包裹</button><button class="bt sub" id="bRevB">圖鑑</button></div></div>
+ <div class="act"><button class="bt go" id="bAgain">再開一箱</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bt sub" id="bRevD">今日挑戰</button><button class="bt sub" id="bRevB">圖鑑</button></div></div>
 </section>
 <section id="book" hidden><header><div><b>圖鑑</b> <span id="bCnt"></span></div><button class="ic" id="bClose">關閉</button></header><div id="bList"></div><div id="det" hidden><button class="ic" id="detX" aria-label="關閉">×</button><div class="a"></div><div class="t"></div></div></section>
 <script src="../pg-font.js?v=1"></script>
@@ -189,8 +189,8 @@ function newBox(daily){gen++;$('#rev').hidden=true;$('#book').hidden=true;dailyD
   go('tape');setTimeout(()=>{if(me===gen)snd.drop()},150);hud()}
 function go(s){stage=s;stT=now();tip();$('#bar').hidden=s!=='tape';$('#bRip').hidden=true}
 function tip(){const t=$('#tip');t.innerHTML='';if(stage==='tape'){t.textContent='劃開膠帶';const s=document.createElement('small');s.textContent='提示：'+box.item.hint;t.append(s)}else if(stage==='flap')t.textContent='掀開箱蓋';else if(stage==='wrap')t.textContent=wrap.pop.size?'':'捏破泡泡紙'}
-function hud(){$('#tName').textContent=box.daily?'今日包裹':'拆快遞箱';$('#tSub').textContent=box.daily?dailyDay.slice(5).replace('-','／')+' 全站同一箱':`已開 ${st.opened} 箱`;
-  const d=myDaily();$('#bDaily').firstChild.textContent=box.daily?'換一般箱':'今日包裹';$('#dSub').textContent=box.daily?'回到隨機開箱':d?`最佳 ${d.score.toLocaleString()} 分`:'今天還沒開';$('#kSub').textContent=`${have()}／${ITEMS.length} 種`;$('#bSnd').textContent=mute?'音效關':'音效開'}
+function hud(){$('#tName').textContent=box.daily?'今日挑戰':'拆快遞箱';$('#tSub').textContent=box.daily?dailyDay.slice(5).replace('-','／')+' 全站同一箱':`已開 ${st.opened} 箱`;
+  const d=myDaily();$('#bDaily').firstChild.textContent=box.daily?'換一般箱':'今日挑戰';$('#dSub').textContent=box.daily?'回到隨機開箱':d?`最佳 ${d.score.toLocaleString()} 分`:'今天還沒開';$('#kSub').textContent=`${have()}／${ITEMS.length} 種`;$('#bSnd').textContent=mute?'音效關':'音效開'}
 // ---- 手勢 ----
 let ptr=null;
 const tapeTop=()=>by-bh/2,binOf=y=>Math.floor((y-tapeTop())/bh*BINS);
@@ -233,7 +233,7 @@ function reveal(t){if(stage!=='wrap')return;const full=wrap.done,score=wrap.scor
   const me=gen;setTimeout(()=>{if(me!==gen)return;const v=$('#rev');v.style.setProperty('--rc',RC[it.r]);v.dataset.r=it.r;$('#rArt').innerHTML=svgOf(it);$('#rTag').textContent=RAR[it.r];$('#rNew').hidden=!res.isNew;$('#rName').textContent=it.name;$('#rDesc').textContent=it.desc;
     $('#rScore').hidden=false;if(dd)$('#rScore').textContent=`${score.toLocaleString()} 分`+(nb?'　今日新紀錄':`　今日最佳 ${dd.score.toLocaleString()}`);else{const fb=Math.max(score,st.fbest||0),fn=score>(st.fbest||0);if(fn){st.fbest=score;save()}$('#rScore').textContent=`${score.toLocaleString()} 分`+(fn?'　新紀錄':`　最佳 ${fb.toLocaleString()}`)}
     $('#rStat').textContent=(fresh?(res.n>1?`第 ${res.n} 個 · `:''):'今天已收過這個 · ')+(full?'全破 · ':'')+`最長連捏 ${wrap.best}`+(rec?'（新紀錄）':'')+` · 圖鑑 ${have()}／${ITEMS.length}`;
-    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日包裹';v.hidden=false;if(window.PGBoard){if(box.daily)PGBoard.submitDaily('unbox',score,$('#rScore'));else PGBoard.submit('unbox',score,$('#rScore'))}snd.win(it.r);PGJuice.pop($('#rArt'));if(it.r>=2)PGJuice.pop($('#rTag'))},calm?60:210)}
+    $('#bRevD').textContent=box.daily?'再挑戰今日':'今日挑戰';v.hidden=false;if(window.PGBoard){if(box.daily)PGBoard.submitDaily('unbox',score,$('#rScore'));else PGBoard.submit('unbox',score,$('#rScore'))}snd.win(it.r);PGJuice.pop($('#rArt'));if(it.r>=2)PGJuice.pop($('#rTag'))},calm?60:210)}
 $('#bRip').onclick=()=>{ac();reveal(now())};
 $('#bAgain').onclick=()=>{ac();newBox(false)};$('#bRevD').onclick=()=>{ac();newBox(true)};
 $('#bDaily').onclick=()=>{ac();newBox(!box.daily)};

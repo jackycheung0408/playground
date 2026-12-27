@@ -97,7 +97,7 @@ const parOf=l=>({t:34+l.hard*1.6+(l.cat?4:0)|0,w:28+l.hard*1|0});
 // pat 圖案、dirt 髒污種類、hard 黑垢塊數、cat 有沒有貓
 const LEVELS=[[0,0,2,0],[1,0,4,0],[2,1,5,0],[3,2,6,1],[4,3,6,0],[5,0,7,1],[6,1,8,0],[7,2,8,1],[8,3,9,0],[9,1,9,1],[10,2,10,0],[11,0,11,1]].map(([pat,dirt,hard,cat])=>({pat,dirt,hard,cat:!!cat}));
 const dailyLevel=d=>{const r=rng(hashStr("wash-lv-"+d)),pick=r()<.5?12+(r()*4|0):r()*NPAT|0;return{pat:pick,dirt:r()*4|0,hard:5+(r()*5|0),cat:r()<.5}};
-// 隨機騎樓（主榜）：只用關卡圖案 0–11，每日限定圖案留給今日題
+// 自由模式（主榜）：只用關卡圖案 0–11，每日限定圖案留給今日挑戰
 const freeLevel=s=>{const r=rng(s^0x9e3779b9);return{pat:r()*12|0,dirt:r()*4|0,hard:5+(r()*5|0),cat:r()<.5}};
 const scoreOf=r=>r.stars*10000+Math.max(0,9999-Math.round(r.t*10));
 const starsOf=(t,w,par)=>1+(t<=par.t?1:0)+(w<=par.w?1:0);
@@ -212,8 +212,8 @@ addEventListener('resize',size);
 const toast=(m,ms=1400)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
 const today=()=>dayKeyAt(Date.now());
 function play(o){audio();cur=o;const seed=o.day?dailySeed(o.day):o.free?o.free:hashStr('wash-lv-'+o.i),lv=o.day?dailyLevel(o.day):o.free?freeLevel(o.free):LEVELS[o.i];game=new Game(lv,seed);view=new View(game,seed);parts=[];fin=0;hintT=0;mode='play';
- for(const s of['home','gal','pop'])$(s).hidden=true;$('hud').hidden=$('tools').hidden=false;size();$('hName').textContent=o.day?'每日騎樓':o.free?'隨機騎樓':'第 '+(o.i+1)+' 塊';$('hGoal').style.left=GOAL*100+'%';setNoz(0);hud();
- toast(lv.cat?'小心別噴到貓（+3 秒）':o.day?'今天全站同一塊地':o.free?'隨機一塊，上主榜':o.i==0?'按住拖曳，由上往下沖':o.i==1?'黑垢要換窄噴頭':'開沖！',2200)}
+ for(const s of['home','gal','pop'])$(s).hidden=true;$('hud').hidden=$('tools').hidden=false;size();$('hName').textContent=o.day?'今日挑戰':o.free?'自由模式':'第 '+(o.i+1)+' 塊';$('hGoal').style.left=GOAL*100+'%';setNoz(0);hud();
+ toast(lv.cat?'小心別噴到貓（+3 秒）':o.day?'今天全站同一塊地':o.free?'每次一塊不同的地':o.i==0?'按住拖曳，由上往下沖':o.i==1?'黑垢要換窄噴頭':'開沖！',2200)}
 function setNoz(n){if(game)game.noz=n;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n))}
 document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>{setNoz(+b.dataset.n);tone(500+300*b.dataset.n,0,.07)});
 function hud(){const p=game.pct;$('hPct').textContent=Math.floor(p*100)+'%';$('hBar').style.transform=`scaleX(${p})`;const a=$('hT'),b=$('hW');a.textContent=`時間 ${Math.floor(game.t)}/${game.par.t}s`;a.className=game.t>game.par.t?'over':'';b.textContent=`水 ${Math.floor(game.water)}/${game.par.w}L`;b.className=game.water>game.par.w?'over':''}
@@ -267,7 +267,7 @@ function thumb(i,locked){const c=mk(120,200),x=c.getContext('2d');x.drawImage(lo
 let thumbs={};const th=(i,l)=>{const k=i+(l?'x':''),s=thumbs[k]||=thumb(i,l),c=mk(120,200);c.getContext('2d').drawImage(s,0,0);return c};
 function home(){mode='home';game=null;up();for(const s of['hud','tools','pop','gal'])$(s).hidden=true;$('home').hidden=false;
  const d=ls.get('ws.daily',{}),best=ls.get('ws.best',{}),open=ls.get('ws.open',0),got=ls.get('ws.got',[]),td=today();
- const f=ls.get('ws.free',null);$('bFree').innerHTML=`隨機騎樓<small>${f?`最佳 ${'★'.repeat(f.s)} ${f.t} 秒`:'每次一塊新的・上主榜'}</small>`;$('bDaily').innerHTML=`今天的騎樓<small>${d.day==td?`最佳 ${'★'.repeat(d.s)} ${d.t} 秒`:'全站同一塊，洗洗看是什麼圖案・今日題'}</small>`;$('bGal').textContent=`圖鑑 ${got.length}/${NPAT}`;$('bSnd').textContent=PGJuice.muted?'聲音：關':'聲音：開';
+ const f=ls.get('ws.free',null);$('bFree').innerHTML=`自由模式<small>${f?`最佳 ${'★'.repeat(f.s)} ${f.t} 秒`:'每次一塊新的'}</small>`;$('bDaily').innerHTML=`今日挑戰<small>${d.day==td?`最佳 ${'★'.repeat(d.s)} ${d.t} 秒`:'全站同一塊，洗洗看是什麼圖案'}</small>`;$('bGal').textContent=`圖鑑 ${got.length}/${NPAT}`;$('bSnd').textContent=PGJuice.muted?'聲音：關':'聲音：開';
  $('lvs').replaceChildren(...LEVELS.map((l,i)=>{const b=document.createElement('button'),o=best[i];b.className='it';b.disabled=i>open;b.append(th(l.pat,!got.includes(l.pat)));const s=document.createElement('div');s.innerHTML=`第 ${i+1} 塊<div class="st">${o?'★'.repeat(o.s)+'☆'.repeat(3-o.s):i>open?'未解鎖':'☆☆☆'}</div>`;b.append(s);b.onclick=()=>play({i});return b}))}
 function showGal(){mode='home';game=null;for(const s of['hud','tools','pop','home'])$(s).hidden=true;$('gal').hidden=false;const got=ls.get('ws.got',[]);$('galH').textContent=`圖鑑 ${got.length}/${NPAT}`;
  $('gals').replaceChildren(...PAT.map((p,i)=>{const b=document.createElement('button'),h=got.includes(i);b.className='it';b.append(th(i,!h));const s=document.createElement('div');s.textContent=h?p[0]:i>11?'每日限定':'第 '+(i+1)+' 塊';b.append(s);b.onclick=()=>{if(!h)return;pop(`<canvas id="big" width="480" height="800" style="height:min(60dvh,460px)"></canvas><div style="font-weight:900;font-size:20px">${p[0]}</div><button class="btn" id="r1">關閉</button>`);$('big').getContext('2d').drawImage(ground(i),0,0);$('r1').onclick=()=>$('pop').hidden=true};return b}))}

@@ -74,7 +74,7 @@
   function start(i) {
     let lv, name; $('#mretry').textContent = '再玩一次'; $('#hint').textContent = i === 'rush' ? '跳過 −' + OG.SKIP_SEC + '秒' : '💡 提示';
     if (i === 'rush') { lv = OG.rush(RU.seed, RU.k, RU.k - RU.skip); name = '限時連解・第 ' + (RU.k - RU.skip + 1) + ' 題' }
-    else if (i === 'daily') { lv = OG.daily(OG.twDate()); name = '今日一題 ' + OG.twDate().slice(5) }
+    else if (i === 'daily') { lv = OG.daily(OG.twDate()); name = '今日挑戰 ' + OG.twDate().slice(5) }
     else { lv = LV[i]; name = '第 ' + (i + 1) + ' 關・' + lv.t }
     const P = OG.parse(lv), T = OG.target(lv);
     G = { P, lv, T, tk: OG.vkey(T), par: lv.par, name, daily: i === 'daily', rush: i === 'rush', idx: i, S: P.start, hist: [], anim: null, over: false, sel: null, drag: null, hintUsed: false, hint: null, t0: performance.now(), off: null };
@@ -172,8 +172,8 @@
       const sec = (G.end - G.t0) / 1000, sc = OG.score(n, sec), today = OG.twDate();
       if (dl.date !== today) dl = { date: today };
       if (!G.hintUsed && (!dl.best || sc < dl.best)) dl.best = sc; sv('og.daily', dl);
-      setPic('今日一題 ' + today.slice(5), n + ' 折・' + Math.round(sec) + ' 秒', [G.T]);
-      show('今日一題完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 折・' + Math.round(sec) + ' 秒（最少 ' + G.par + ' 折）' + (G.hintUsed ? '\n用了提示，這次不上榜' : ''), '回選單', menu);
+      setPic('今日挑戰 ' + today.slice(5), n + ' 折・' + Math.round(sec) + ' 秒', [G.T]);
+      show('今日挑戰完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 折・' + Math.round(sec) + ' 秒（最少 ' + G.par + ' 折）' + (G.hintUsed ? '\n用了提示，這次不上榜' : ''), '回選單', menu);
       if (window.PGBoard) try { PGBoard.submitDaily('origami', !G.hintUsed && OG.validScore(sc) ? sc : null, $('#board')) } catch (e) { }
     } else {
       const i = G.idx, old = prog.best[i];

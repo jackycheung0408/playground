@@ -1,4 +1,4 @@
-// 詞語接龍對戰：規則、AI、每日一題。瀏覽器與 node 共用。
+// 詞語接龍對戰：規則、AI、今日挑戰。瀏覽器與 node 共用。
 (function (G) {
   var WORDS = (typeof WC_WORDS != 'undefined') ? WC_WORDS : require('./words.js');
   var byChar = {}, byPy = {}, info = {};

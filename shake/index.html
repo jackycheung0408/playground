@@ -72,8 +72,8 @@ ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}
 
 <div class="ov" id="menu"><div class="card">
   <h1>珍奶搖搖杯</h1><p class="sub">搖勻它，別灑出來。</p>
-  <button class="btn main" id="bShop">連做 3 杯<small id="sLabel"></small></button>
-  <button class="btn" id="bDaily">今日訂單<small id="dLabel"></small></button>
+  <button class="btn main" id="bShop">自由模式<small id="sLabel"></small></button>
+  <button class="btn" id="bDaily">今日挑戰<small id="dLabel"></small></button>
   <div class="row"><button class="btn" id="bCtl"></button><button class="btn" id="bSens"></button><button class="btn" id="bSnd"></button><button class="btn" id="bHelp">怎麼玩</button></div>
   <a class="back" href="../">← 回 Playground</a>
 </div></div>
@@ -222,7 +222,7 @@ async function begin(m){ // 由點擊觸發：先要動作權限
 }
 let shopSeed=0;
 function load(){cup=new Cup(mode==='daily'?dailyOrder(day):makeOrder((shopSeed+idx*7919)>>>0,idx));drops=[];for(const i of['menu','end','pause'])$(i).hidden=true;$('hud').hidden=$('foot').hidden=false;
-  $('hWho').textContent=(mode==='daily'?'今日訂單':`第 ${idx+1}/3 杯`)+' · '+cup.o.who;$('hDrink').textContent=cup.o.name;state='ready';left3=2.4;lastN=0;waitMotion=0;hint();hud()}
+  $('hWho').textContent=(mode==='daily'?'今日挑戰':`第 ${idx+1}/3 杯`)+' · '+cup.o.who;$('hDrink').textContent=cup.o.name;state='ready';left3=2.4;lastN=0;waitMotion=0;hint();hud()}
 let lastN=0;
 function frame(dt){
   const now=performance.now();let v=swipeVec(acc.x,acc.y,dt);off.x+=acc.x*.35;off.y+=acc.y*.35;acc.x=acc.y=0;
@@ -253,7 +253,7 @@ function showEnd(r){$('hud').hidden=$('foot').hidden=true;$('end').hidden=false;
   const last=mode==='daily'||idx>=2;let nb=false;
   if(mode==='daily'){const o=ls.get('daily',null),ob=o&&o.day===day?o.score:0;if(r.score>ob){nb=true;ls.set('daily',{day,score:r.score})}}
   else if(last&&sum()>ls.get('best',0)){nb=true;ls.set('best',sum())}
-  $('eTitle').textContent=mode==='daily'?'今日訂單完成':last?'3 杯做完了':`第 ${idx+1} 杯完成`;
+  $('eTitle').textContent=mode==='daily'?'今日挑戰完成':last?'3 杯做完了':`第 ${idx+1} 杯完成`;
   $('eSay').textContent=cup.o.who+'：「'+(r.why==='empty'?'杯子是空的……':r.stars===3?'完美，這杯要收錢嗎？':r.stars===2?'好喝，下次還來。':r.stars===1?'嗯……可以喝啦。':'這層次感……是沒搖吧？')+'」';
   $('eScore').textContent=mode==='shop'&&last?sum():r.score;$('eNew').hidden=!nb;PGJuice.pop($('eScore'));PGJuice.pop($('eStars'));PGJuice.float($('eScore'),'+'+r.score,'#ffc93c');window.shRes={r,tot:mode==='shop'&&last?sum():r.score};$('eStars').textContent='★'.repeat(r.stars)+'☆'.repeat(3-r.stars);
   const rows=[['均勻度',r.mixPts],['力道剛好',r.rhythmPts],['速度',r.timePts],['溢出',r.spillPts?'−'+r.spillPts:0]];if(mode==='shop')rows.push(['三杯分數',results.map(x=>x.score).join(' + ')]);

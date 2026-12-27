@@ -15,7 +15,7 @@
   const SB = 'https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
   const pts = s => s.toLocaleString() + ' 分';
   const GAMES = {
-    pool: { n: '撞球間', f: s => s + ' 勝分', what: '今天打贏電腦的累計分（入門每勝 2 分…職業 6 分）' },
+    pool: { n: '撞球間', f: s => s + ' 勝分', what: '打贏電腦累計的分數' },
     balloon: { n: '夜市射氣球', f: s => (s / 100).toFixed(1) + '%', what: '今日挑戰命中率' },
     unbox: { n: '拆快遞箱', f: pts, what: '今日包裹' },
     metro: { n: '捷運擠車廂', f: pts, what: '今日班車' },
@@ -45,94 +45,94 @@
     breakfast: { n: '早餐店老闆娘', f: s => '$' + s.toLocaleString(), what: '今日客人' },
     zongzi: { n: '綁粽子', f: pts, what: '最佳一串' },
     ktv: { n: '節奏舞王', f: pts, what: '今日挑戰' },
-    yuelao: { n: '拜月老求籤', f: s => s + ' 擲', what: '今日連三聖筊（擲越少越好）' },
+    yuelao: { n: '拜月老求籤', f: s => s + ' 擲', what: '擲越少越好' },
     redpacket: { n: '搶紅包', f: s => '$' + s.toLocaleString(), what: '60 秒最佳' },
     stirfry: { n: '熱炒店喊菜', f: s => '$' + s.toLocaleString(), what: '今日這晚' },
     pachi: { n: '夜市彈珠台', f: pts, what: '今日這台' },
-    lineup: { n: '五大聯賽排陣容', f: s => s + ' 戰力', what: '挑戰模式：8000 萬買 11 人的陣容戰力' },
-    parking: { n: '騎樓停機車', f: s => s + ' 台', what: '限時連解 4 分鐘（隨機題，停好幾台）',
-      daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
+    lineup: { n: '五大聯賽排陣容', f: s => s + ' 戰力', what: '8000 萬買 11 人，比戰力' },
+    parking: { n: '騎樓停機車', f: s => s + ' 台', what: '限時連解',
+      daily: { f: s => s + ' 步', what: '今日挑戰・步數越少越好' } },
     restock: { n: '便利商店補貨', f: pts, what: '今日這批貨' },
-    iceslide: { n: '滑冰撞牆', f: s => s + ' 題', what: '限時連解 4 分鐘（隨機題，過關幾題）',
-      daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
+    iceslide: { n: '滑冰撞牆', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => s + ' 步', what: '今日挑戰・步數越少越好' } },
     battleship: { n: '戰艦對決', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好）' },
-    drawline: { n: '畫線物理', f: s => s + ' 題', what: '限時連解 5 分鐘（隨機題，過關幾題）',
-      daily: { f: s => Math.floor(s / 10000) + ' 筆・墨水 ' + (s % 10000), what: '今日一關（筆數越少越好）' } },
-    tiltmaze: { n: '重力迷宮', f: s => s + ' 題', what: '限時連解 4 分鐘（隨機題，滾到終點幾題）',
-      daily: { f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日一關（越快越好）' } },
+    drawline: { n: '畫線物理', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => Math.floor(s / 10000) + ' 筆・墨水 ' + (s % 10000), what: '今日挑戰・筆數越少越好' } },
+    tiltmaze: { n: '重力迷宮', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => (s / 1000).toFixed(2) + ' 秒', what: '今日挑戰・越快越好' } },
     parade: { n: '陣頭護遶境', f: pts, what: '今日關卡' },
     drumfight: { n: '鑼鼓打妖', f: pts, what: '今日廟會' },
-    reversi: { n: '黑白棋', f: s => '+' + s + ' 子', what: '打贏大師 AI 的子數差（越多越好，不能悔棋）' },
-    gomoku: { n: '五子棋', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好，不能悔棋）' },
-    wordchain: { n: '詞語接龍', f: s => s + ' 題', what: '限時連解 3 分鐘（隨機題，接上幾題）',
-      daily: { f: s => s + ' 個', what: '今日起始詞（連續接越多越好）' } },
-    cardtower: { n: '小吃爬塔', f: s => s + ' 分', what: '一般爬塔一局的分數（房間×10＋擊倒×3＋菁英×25＋魔王×100＋破關獎勵），越高越好',
-      daily: { what: '今日固定種子（大家同一張地圖）一局的分數' } },
+    reversi: { n: '黑白棋', f: s => '+' + s + ' 子', what: '打贏大師 AI 的子數差（越多越好）' },
+    gomoku: { n: '五子棋', f: s => s + ' 手', what: '打贏困難 AI 用的手數（越少越好）' },
+    wordchain: { n: '詞語接龍', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => s + ' 個', what: '今日挑戰' } },
+    cardtower: { n: '小吃爬塔', f: s => s + ' 分', what: '自由模式',
+      daily: { what: '今日挑戰' } },
     towermaze: { n: '塔防迷宮', f: s => s + ' 波', what: '無盡模式撐過幾波（越多越好）' },
-    autochess: { n: '廟會自走棋', f: s => Math.floor(s / 100) + ' 回合・' + (s % 100) + ' 勝', what: '自由模式一局撐過幾回合（同回合比勝場），越多越好',
-      daily: { what: '今日挑戰（全站同一組商店與對手）撐過幾回合' } },
+    autochess: { n: '廟會自走棋', f: s => Math.floor(s / 100) + ' 回合・' + (s % 100) + ' 勝', what: '自由模式・撐越多回合越好',
+      daily: { what: '今日挑戰' } },
     bomber: { n: '爆米花大亂鬥', f: s => s + ' 連勝', what: '打 3 個電腦混戰（三戰兩勝）的連勝場數' },
-    siege: { n: '夜市攻城戰', f: s => s + ' 連勝', what: '無盡模式連續攻下幾座攤位',
-      daily: { what: '今日關卡：幾回合攻下（越少越好）', f: s => s + ' 回合' } },
+    siege: { n: '夜市攻城戰', f: s => s + ' 連勝', what: '無盡模式・連勝越多越好',
+      daily: { what: '今日挑戰・回合越少越好', f: s => s + ' 回合' } },
     go9: { n: '迷你圍棋', f: s => (s / 10).toFixed(1) + ' 秒', what: '今日 3 題吃子題（越快越好）' },
     betel: { n: '檳榔攤包葉', f: s => '$' + s.toLocaleString(), what: '今晚客人' },
     snakeevo: { n: '貪食蛇', f: s => '第 ' + Math.floor(s / 1e5) + ' 層 · ' + (s % 1e5) + ' 分', what: '今日之塔' },
-    sudoku: { n: '數獨變體', f: s => s + ' 題', what: '限時連解 10 分鐘（隨機題，解出幾題）',
-      daily: { f: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), what: '今日一題（秒數越少越好）' } },
+    sudoku: { n: '數獨變體', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), what: '今日挑戰・越快越好' } },
     gemrpg: { n: '寶石地城', f: pts, what: '最佳一局（越高越好）' },
-    circuit: { n: '電路連線', f: s => s + ' 題', what: '限時連解 5 分鐘（隨機題，點亮幾題）',
-      daily: { f: s => s + ' 步', what: '今日一題（步數越少越好）' } },
-    xiangqi: { n: '象棋', f: s => s + ' 手', what: '打贏大師 AI 用的手數（越少越好，不用悔棋提示）' },
+    circuit: { n: '電路連線', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => s + ' 步', what: '今日挑戰・步數越少越好' } },
+    xiangqi: { n: '象棋', f: s => s + ' 手', what: '打贏大師 AI 用的手數（越少越好）' },
     parkour: { n: '屋頂跑酷', f: s => s.toLocaleString() + ' 公尺', what: '今日地圖（跑越遠越好）' },
     tiaoqi: { n: '跳棋', f: s => s + ' 手', what: '2 人局打贏困難 AI 的手數（越少越好）' },
-    origami: { n: '折紙解謎', f: s => s + ' 題', what: '限時連解 5 分鐘（隨機題，解出幾題）',
-      daily: { f: s => Math.floor(s / 1000) + ' 折・' + (s % 1000) + ' 秒', what: '今日一題（折數越少越好，同折數比秒數）' } },
-    wordblock: { n: '拼字方塊', f: pts, what: '無盡模式得分',
-      daily: { what: '今日字序（得分越高越好）' } },
+    origami: { n: '折紙解謎', f: s => s + ' 題', what: '限時連解',
+      daily: { f: s => Math.floor(s / 1000) + ' 折・' + (s % 1000) + ' 秒', what: '今日挑戰・折數越少越好' } },
+    wordblock: { n: '拼字方塊', f: pts, what: '自由模式',
+      daily: { what: '今日挑戰' } },
     dungeonlord: { n: '魔王城經營', f: pts, what: '最佳一局（越高越好）' }
   };
   // 雙榜：主榜改自由模式的遊戲。what 改成主榜說明，daily 是今日題小榜（f 預設跟主榜同，x＝名字下面的小字，r 有 extra 欄位）
-  Object.assign(GAMES.goldfish, { what: '自由玩 90 秒（每局隨機一池魚）', x: r => r.fish != null ? `撈 ${r.fish} 隻` + (r.gold ? ` · 金鱗 ${r.gold}` : '') : '',
-    daily: { what: '今日挑戰（大家同一池魚）' } });
+  Object.assign(GAMES.goldfish, { what: '自由模式', x: r => r.fish != null ? `撈 ${r.fish} 隻` + (r.gold ? ` · 金鱗 ${r.gold}` : '') : '',
+    daily: { what: '今日挑戰' } });
   const dual = (id, what, daily) => Object.assign(GAMES[id], { what, daily });
-  dual('apple', '自由削（每次一顆隨機水果）', { what: '今日水果（全站同一顆）' });
-  dual('balloon', '自由玩 60 秒換到的票數', { f: s => (s / 100).toFixed(1) + '%', what: '今日挑戰命中率（同一面牆）' });
+  dual('apple', '自由模式', { what: '今日挑戰' });
+  dual('balloon', '自由模式', { f: s => (s / 100).toFixed(1) + '%', what: '今日挑戰' });
   GAMES.balloon.f = s => s + ' 張'; GAMES.balloon.x = r => r.acc != null ? `命中率 ${r.acc}%` : '';
-  dual('ear', '開店營業累計分數（客人一直來）', { what: '今日客人（全站同一位）' });
-  dual('film', '連續接單累計分數（貼到被嫌為止）', { what: '今日手機（全站同一支）' });
-  dual('metro', '隨機班車', { what: '今日班車（全站同一班）' });
-  dual('mosquito', '連續守夜累計分數', { what: '今天這晚（全站同一晚）' });
-  dual('pachi', '自由玩一局', { what: '今日這台（同一台釘子配置）' });
-  dual('pancake', '自由開攤 90 秒', { what: '今日客人（全站同一批）' });
-  dual('ring', '自由攤', { what: '今日攤位（全站同一攤）' });
-  dual('scooter', '無盡騎', { what: '今日挑戰（全站同一條路）' });
-  dual('scrape', '隨機地板（每次一塊新的）', { what: '今日地板（全站同一塊）' });
-  dual('shake', '連做 3 杯總分', { what: '今日訂單（全站同一杯）' });
-  dual('shrimp', '隨便剝 60 秒（隨機一盤）', { what: '今日這盤蝦（全站同一盤）' });
-  dual('trash', '隨便追（每次不同巷子）', { what: '今日巷子（全站同一條）' });
-  dual('unbox', '隨機開箱（捏泡泡分數）', { what: '今日包裹（全站同一箱）' });
-  dual('wash', '隨機騎樓（星數優先，再比秒數）', { what: '今日騎樓（星數優先，再比秒數）' });
-  Object.assign(GAMES.wire, { f: s => '★ ' + s, what: '連解 3 分鐘（星星總數）' }); GAMES.wire.daily = { what: '今日的線（步數越少越好）', f: s => s + ' 步' };
-  dual('stirfry', '自由開一晚', { what: '今日這晚（全站同一批客人）' });
-  dual('restock', '隨機一批貨 60 秒', { what: '今日這批貨（全站同一批）' });
-  dual('ktv', '一般舞曲', { what: '今日挑戰' });
-  dual('drumfight', '自由遶境（隨機路線）', { what: '今日廟會（全站同一張地圖）' });
-  dual('snakeevo', '自由爬塔', { what: '今日之塔（全站同一座塔）' });
-  dual('parkour', '自由跑（隨機地圖，跑越遠越好）', { what: '今日地圖（全站同一張）' });
-  dual('parade', '自由出陣（隨機地圖與妖怪）', { what: '今日關卡（全站同一關）' });
-  dual('go9', '隨機 3 題吃子題（越快越好）', { what: '今日 3 題吃子題（越快越好）' });
-  dual('price', '無限練習 5 題（隨機題）', { what: '今日 5 題（只算第一次）' });
+  dual('ear', '自由模式', { what: '今日挑戰' });
+  dual('film', '自由模式', { what: '今日挑戰' });
+  dual('metro', '自由模式', { what: '今日挑戰' });
+  dual('mosquito', '自由模式', { what: '今日挑戰' });
+  dual('pachi', '自由模式', { what: '今日挑戰' });
+  dual('pancake', '自由模式', { what: '今日挑戰' });
+  dual('ring', '自由模式', { what: '今日挑戰' });
+  dual('scooter', '自由模式', { what: '今日挑戰' });
+  dual('scrape', '自由模式', { what: '今日挑戰' });
+  dual('shake', '自由模式', { what: '今日挑戰' });
+  dual('shrimp', '自由模式', { what: '今日挑戰' });
+  dual('trash', '自由模式', { what: '今日挑戰' });
+  dual('unbox', '自由模式', { what: '今日挑戰' });
+  dual('wash', '自由模式・星星越多越好，同星比秒數', { what: '今日挑戰・星星越多越好，同星比秒數' });
+  Object.assign(GAMES.wire, { f: s => '★ ' + s, what: '限時連解' }); GAMES.wire.daily = { what: '今日挑戰・步數越少越好', f: s => s + ' 步' };
+  dual('stirfry', '自由模式', { what: '今日挑戰' });
+  dual('restock', '自由模式', { what: '今日挑戰' });
+  dual('ktv', '自由模式', { what: '今日挑戰' });
+  dual('drumfight', '自由模式', { what: '今日挑戰' });
+  dual('snakeevo', '自由模式', { what: '今日挑戰' });
+  dual('parkour', '自由模式', { what: '今日挑戰' });
+  dual('parade', '自由模式', { what: '今日挑戰' });
+  dual('go9', '自由模式・越快越好', { what: '今日挑戰・越快越好' });
+  dual('price', '自由模式', { what: '今日挑戰' });
   const D = what => ({ daily: { what } });
-  Object.assign(GAMES.pore, { what: '看診一位客人', x: r => r.pct != null ? `清除 ${r.pct}% · 稀有 ${r.rare}` : '' }, D('今日挑戰（同一張臉）'));
-  Object.assign(GAMES.bento, { what: '隨機一盒（困難）', x: r => r.sec != null ? `${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')} · 提示 ${r.hints}` : '' }, D('今日便當'));
-  Object.assign(GAMES.chunlian, { what: '自由寫（隨機 4 字字帖）', x: r => r.miss != null ? `錯 ${r.miss} 次 · ${r.sec} 秒` : '' }, D('今日字帖'));
-  Object.assign(GAMES.golf, { what: '九洞主線（普通，總桿＋總秒數）' }, D('今日一洞'));
-  Object.assign(GAMES.scratch, { what: '自由挑戰（隨機 7 天總資產）' }, D('今日挑戰'));
-  Object.assign(GAMES.eggcake, { what: '自由烤 60 秒', x: r => r.cakes != null ? `接 ${r.cakes} 顆 · 連續 ${r.best}` : '' }, D('今日挑戰（同一爐）'));
-  Object.assign(GAMES.dishes, { what: '自由洗 90 秒', x: r => r.dishes != null ? `收 ${r.dishes} 個 · 最高 ${r.best} 疊` : '' }, D('今日一槽（同一批碗盤）'));
-  Object.assign(GAMES.breakfast, { what: '自由營業', x: r => r.served != null ? `客人 ${r.served} 位` + (r.lost ? ` · 走掉 ${r.lost}` : '') : '' }, D('今日客人（同一批）'));
-  Object.assign(GAMES.onestroke, { what: '自由挑戰（隨機 3 關總秒數）' }, D('今日三關（大家同一組）'));
-  Object.assign(GAMES.betel, { what: '隨機客人一晚' }, D('今晚客人'));
+  Object.assign(GAMES.pore, { what: '自由模式', x: r => r.pct != null ? `清除 ${r.pct}% · 稀有 ${r.rare}` : '' }, D('今日挑戰'));
+  Object.assign(GAMES.bento, { what: '自由模式', x: r => r.sec != null ? `${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')} · 提示 ${r.hints}` : '' }, D('今日挑戰'));
+  Object.assign(GAMES.chunlian, { what: '自由模式', x: r => r.miss != null ? `錯 ${r.miss} 次 · ${r.sec} 秒` : '' }, D('今日挑戰'));
+  Object.assign(GAMES.golf, { what: '九洞主線・桿數越少越好' }, D('今日挑戰'));
+  Object.assign(GAMES.scratch, { what: '自由模式' }, D('今日挑戰'));
+  Object.assign(GAMES.eggcake, { what: '自由模式', x: r => r.cakes != null ? `接 ${r.cakes} 顆 · 連續 ${r.best}` : '' }, D('今日挑戰'));
+  Object.assign(GAMES.dishes, { what: '自由模式', x: r => r.dishes != null ? `收 ${r.dishes} 個 · 最高 ${r.best} 疊` : '' }, D('今日挑戰'));
+  Object.assign(GAMES.breakfast, { what: '自由模式', x: r => r.served != null ? `客人 ${r.served} 位` + (r.lost ? ` · 走掉 ${r.lost}` : '') : '' }, D('今日挑戰'));
+  Object.assign(GAMES.onestroke, { what: '自由模式' }, D('今日挑戰'));
+  Object.assign(GAMES.betel, { what: '自由模式' }, D('今日挑戰'));
   const DS = '_d';
   // 代號 → 設定；'xx_d' 是 xx 的今日題小榜
   function conf(game) {
@@ -338,7 +338,7 @@
     const inp = el('input', 'pgb-in'); inp.maxLength = 12; inp.placeholder = '暱稱（12 字內）'; inp.value = myNick();
     const ok = el('button', 'pgb-btn', again ? '確定' : '上傳'); ok.type = 'button';
     const skip = el('button', 'pgb-btn pgb-l', '不用'); skip.type = 'button';
-    const st = el('div', 'pgb-st', again ? '換一個暱稱' : '取個暱稱，上全球排行榜');
+    const st = el('div', 'pgb-st', again ? '換一個暱稱' : '取個暱稱，上排行榜');
     const go = () => { const n = inp.value.trim(); if (badNick(n)) { st.textContent = n ? '暱稱有不雅字或太長，換一個' : '先打個暱稱'; return } setNick(n); p.box.replaceChildren(el('div', 'pgb-st', '全球榜：上傳中…')); send(game) };
     ok.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go() };
     skip.onclick = () => status(game, '這次不上傳');
@@ -351,7 +351,7 @@
       const body = { p_game: game, p_device: devId(), p_name: myNick(), p_score: p.score }; if (p.extra) body.p_extra = p.extra;
       const r = await api.rpc('pg_submit', body);
       let rank = '';
-      try { const b = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: 'day' }); if (b && b.mine) rank = `${conf(game).base ? '今日題' : '今天'}第 ${b.mine.rk} 名／${b.total} 人` } catch (e) {}
+      try { const b = await api.rpc('pg_board', { p_game: game, p_device: devId(), p_scope: 'day' }); if (b && b.mine) rank = `${conf(game).base ? '今日挑戰' : '今天'}第 ${b.mine.rk} 名／${b.total} 人` } catch (e) {}
       status(game, (r && r.res === 'best' ? '已上傳！' : '已上傳（今天最佳沒變）') + (rank ? ' ' + rank : ''), true);
     } catch (e) {
       if (e.message === 'too fast' && !retry) { status(game, '等幾秒再上傳…'); setTimeout(() => send(game, true), 11000); return }
@@ -368,7 +368,7 @@
   function shareInfo(game, score, t) {
     const g = conf(game); if (!g) return null;
     const val = g.f(score).trim(), low = LOW.has(game), verb = low ? '只用了' : /^-?\$/.test(val) ? '賺到' : /^[^第]*分$/.test(val) ? '拿到' : '達到';
-    const day = g.base ? `今日題 ${twDay(t)} ` : '', url = SITE + (g.base || game) + '/';
+    const day = g.base ? `今日挑戰 ${twDay(t)} ` : '', url = SITE + (g.base || game) + '/';
     return { name: g.n, val, day, url, text: `我在《${g.n}》${day}${verb} ${val}，你能${low ? '贏我' : '超過'}嗎？` };
   }
   const shown = b => b.getClientRects().length > 0 && !b.closest('.pgb-box,.pgb-own,.pgs');
@@ -404,7 +404,7 @@
     const id = (location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/) || [])[1], v = id && parseVs(id, location.search); if (!v) return;
     VS = v.old ? null : v; SS.set(VS); count('vs-open-' + id);
     try { const u = new URL(location.href); u.searchParams.delete('vs'); u.searchParams.delete('d'); history.replaceState(history.state, '', u) } catch (e) {}
-    const S = await loadShare(); if (!S) return; const g = conf(v.g), what = `要比的是：${g.base ? '今日題' : '主榜'}・${g.what}`;
+    const S = await loadShare(); if (!S) return; const g = conf(v.g), what = `要比的是：${g.what}`;
     if (v.old) S.box('題目已經換了', `朋友玩的是 ${v.d.slice(0, 2)}/${v.d.slice(2)} 的題目，跟今天的不一樣，所以不比分。\n來玩今天這題吧！`, '', [['玩今天的', (b, c) => c(), true]]);
     else S.box(`朋友 ${g.f(v.s).trim()}，換你挑戰`, `《${g.n}》\n${what}`, '', [['接受挑戰', (b, c) => c(), true]]);
   }
@@ -488,14 +488,14 @@
     const card = el('div', 'pgb-card'), list = el('ol');
     const tabs = el('div', 'pgb-tabs'), tD = el('button', 'pgb-btn' + (scope === 'day' ? ' on' : ''), '今日'), tA = el('button', 'pgb-btn' + (scope === 'all' ? ' on' : ''), '歷史最佳');
     tD.onclick = () => open(game, 'day'); tA.onclick = () => open(game, 'all'); tabs.append(tD, tA);
-    const kind = el('div', 'pgb-tabs pgb-kind'), kM = el('button', 'pgb-btn' + (g.base ? '' : ' on'), '主榜'), kD = el('button', 'pgb-btn' + (g.base ? ' on' : ''), '今日題');
+    const kind = el('div', 'pgb-tabs pgb-kind'), kM = el('button', 'pgb-btn' + (g.base ? '' : ' on'), GAMES[base].what.split('・')[0]), kD = el('button', 'pgb-btn' + (g.base ? ' on' : ''), '今日挑戰');
     kM.type = kD.type = 'button'; kM.onclick = () => open(base); kD.onclick = () => open(base + DS); kind.append(kM, kD);
     const foot = el('div', 'pgb-foot'), who = el('span', '', myNick() ? '你的暱稱：' + myNick() : '還沒取暱稱'), x = el('button', 'pgb-btn', '關閉');
     x.onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove() };
     foot.append(who, x);
     card.append(el('h3', '', '🏆 ' + g.n + ' 全球榜'));
     if (dual) card.append(kind);
-    card.append(el('div', 'pgb-sub', g.what));
+    const sub = dual ? g.what.split('・').slice(1).join('・') : g.what; if (sub) card.append(el('div', 'pgb-sub', sub));
     if (!g.base) card.append(tabs);
     card.append(list, foot);
     ov.append(card); document.body.append(ov);
@@ -517,7 +517,7 @@
       return li;
     };
     if (g.base && d.yesterday) { const y = row(Object.assign({}, d.yesterday, { rk: '👑' })); y.className = 'pgb-yd'; y.querySelector('.pgb-nm').firstChild.textContent = '昨日冠軍 · ' + d.yesterday.name; list.append(y) }
-    if (!d.top.length) list.append(el('li', 'pgb-msg', g.base ? '今天這題還沒有人上榜，搶頭香！' : scope === 'day' ? '今天還沒有人上榜，搶頭香！' : '還沒有人上榜'));
+    if (!d.top.length) list.append(el('li', 'pgb-msg', g.base ? '今天還沒有人上榜，搶頭香！' : scope === 'day' ? '今天還沒有人上榜，搶頭香！' : '還沒有人上榜'));
     d.top.forEach(r => list.append(row(r)));
     if (d.mine && d.mine.rk > 30) { list.append(el('li', 'pgb-msg', '⋯')); list.append(row(d.mine)) }
     list.append(el('li', 'pgb-msg', `共 ${d.total} 人`));

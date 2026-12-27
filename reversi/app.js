@@ -47,7 +47,7 @@
     const sv = load('reversi.save', null); $('#goResume').hidden = !(sv && sv.b && sv.H && sv.H.length && !sv.over);
     $('#best').textContent = '戰績（贏／輸）　' + LVN.map((n, i) => n + ' ' + stats.w[i] + '/' + stats.l[i]).join('　') + (stats.best ? '　・打贏大師最多 +' + stats.best : '');
     const d = dailyRec();
-    $('#goDaily').textContent = '📅 今日殘局' + (d.done ? '　' + (d.stars ? '★'.repeat(d.stars) + '☆'.repeat(3 - d.stars) : '✓ 解開') : '');
+    $('#goDaily').textContent = '📅 今日挑戰' + (d.done ? '　' + (d.stars ? '★'.repeat(d.stars) + '☆'.repeat(3 - d.stars) : '✓ 解開') : '');
     $('#dailyNote').textContent = d.done ? '今天的題目解開了，明天換新題。' : '每天一題，所有人同一題：輪流出「N 手內贏棋」和「贏最多子」。';
   }
   $('#goPlay').onclick = () => start(fresh(cfg.mode, cfg.lv, cfg.side));
@@ -73,7 +73,7 @@
     const who = c => S.mode == 'pvp' ? '' : c == S.side ? '你' : S.mode == 'daily' ? '對手' : '電腦';
     $('#tB').textContent = who(1); $('#tW').textContent = who(2);
     $('#pB').classList.toggle('on', !S.over && S.c == 1); $('#pW').classList.toggle('on', !S.over && S.c == 2);
-    $('#hl').textContent = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日殘局';
+    $('#hl').textContent = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日挑戰';
     $('#bHint').textContent = cfg.hint ? '可下位置 ✓' : '可下位置';
     $('#bUndo').disabled = !S.H.length || (S.mode != 'pvp' && !S.H.some(h => h.c == S.side));
     $('#bUndo').textContent = S.mode == 'daily' ? '↶ 退一手' : '↶ 悔棋';
@@ -166,7 +166,7 @@
     g.fillStyle = '#0f2a1c'; g.fillRect(0, 0, P, 860);
     g.fillStyle = '#ffd45e'; g.font = '900 46px Cubic11,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('黑白棋', P / 2, 62);
     const n = R.count(S.b); g.fillStyle = '#fff'; g.font = '800 30px Cubic11,system-ui,sans-serif';
-    const sub = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日殘局';
+    const sub = S.mode == 'ai' ? '對電腦・' + LVN[S.lv] : S.mode == 'pvp' ? '兩人同機' : '今日挑戰';
     g.fillText(sub + '　黑 ' + n.b + ' : ' + n.w + ' 白', P / 2, 108);
     const sW = W, sm = m0, sc = cell, sx = cx; W = 640; m0 = W * .035; cell = (W - 2 * m0) / 8; felt = null;
     const bc = document.createElement('canvas'); bc.width = bc.height = W; const bg = bc.getContext('2d');

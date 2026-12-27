@@ -126,11 +126,11 @@ h2{font-size:16px;margin:22px 0 8px;text-align:left;color:var(--mut);font-weight
   <div class="hero">
     <div class="logo" aria-hidden="true">🍱</div>
     <h1>今日便當</h1>
-    <p class="sub">把菜塞滿就完成：隨機一盒上主榜，每天一盒比今日題</p>
+    <p class="sub">把菜塞滿就完成：自由模式隨時玩，今日挑戰每天一盒</p>
     <div class="today">
       <div class="row"><b id="tDate">—</b><span class="dots" id="tDots"></span></div>
-      <button class="big" id="bFree">🎲 隨機一盒（上榜）</button>
-      <button class="big" id="bDaily">開始今天的便當</button>
+      <button class="big" id="bFree">自由模式</button>
+      <button class="big" id="bDaily">今日挑戰</button>
       <button class="ghost" id="bBoard">🏆 排行榜</button>
     </div>
     <h2>練習（不計分）</h2>
@@ -143,7 +143,7 @@ h2{font-size:16px;margin:22px 0 8px;text-align:left;color:var(--mut);font-weight
       <li><span>🔄</span>點一下配菜轉 90°（不能翻面）</li>
       <li><span>🔴</span>梅子不能動，其他格子全部塞滿就完成</li>
       <li><span>⏱</span>越快分數越高；卡住可以用提示，一次扣 300 分</li>
-      <li><span>📅</span>台灣時間午夜換題，星期一最簡單、星期日最難；每日題只算第一次</li>
+      <li><span>📅</span>台灣時間午夜換題，星期一最簡單、星期日最難；今日挑戰只算第一次</li>
     </ul>
     <div class="links"><a class="ghost" style="display:inline-grid;place-items:center;text-decoration:none" href="../">← 回 Playground</a><button class="ghost" id="bSnd">🔈 音效：開</button></div>
   </div>
@@ -275,9 +275,9 @@ function checkWin(){if(G.done)return;const n=G.w*G.h-G.obs.size;if(occ(null).siz
   setTimeout(()=>showResult(true),1400)}
 let streak=0;
 function showResult(fresh){const r=G.done,d=G.mode==='daily',f=G.mode==='free',sc=d||f,lv=G.lv,el=$('#sheetIn');
-  el.innerHTML=`<div class="res"><div class="em">🍱✨</div><h3>${d?'今天的便當完成了！':f&&streak>1?`連續第 ${streak} 盒 🔥`:'這盒完成了！'}</h3>
+  el.innerHTML=`<div class="res"><div class="em">🍱✨</div><h3>${d?'今日挑戰完成了！':f&&streak>1?`連續第 ${streak} 盒 🔥`:'這盒完成了！'}</h3>
   ${sc?`<div class="score">${r.score.toLocaleString('en-US')}</div><div style="color:var(--mut);font-size:14px">分</div>`:''}
-  <div class="btns">${d?'<button class="big" id="rAgain">🎲 隨機一盒</button>':'<button class="big" id="rAgain">再來一盒</button>'}<button class="ghost" id="rHome">回首頁</button></div>
+  <div class="btns">${d?'<button class="big" id="rAgain">🎲 自由模式</button>':'<button class="big" id="rAgain">再來一盒</button>'}<button class="ghost" id="rHome">回首頁</button></div>
   <div class="stats"><span>⏱ <b>${B.fmtSec(r.sec)}</b></span><span>💡 <b>${r.hints}</b></span><span>🥢 <b>${G.pcs.length}</b> 道菜</span>${d?'':`<span>難度 <b>${lv.d}/7</b></span>`}</div>
   <div class="seq" aria-label="放菜順序">${r.order.join('')}</div>
 </div>
@@ -294,7 +294,7 @@ const PXI={};function pxi(e){if(PXI[e])return PXI[e];const d=document.createElem
 function bentoPic(){// 成品圖：像素漆盒＋塞滿的菜（方塊、硬描邊）
   const c=60,pad=34,top=70,cv=document.createElement('canvas'),W=G.w*c+pad*2,H=G.h*c+pad*2+top;cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
   x.fillStyle='#fffaf3';x.fillRect(0,0,W,H);x.fillStyle='#2a2320';x.font='900 30px "Cubic11","Noto Sans TC",sans-serif';x.textAlign='center';
-  x.fillText(G.mode==='daily'?`今日便當 #${B.dayNo(G.key)}`:'隨機一盒',W/2,46);
+  x.fillText(G.mode==='daily'?`今日便當 #${B.dayNo(G.key)}`:'自由模式',W/2,46);
   x.fillStyle='#2a2320';x.fillRect(pad-10,top+pad-10,G.w*c+20,G.h*c+20);x.fillStyle='#5a2c22';x.fillRect(pad-7,top+pad-7,G.w*c+14,G.h*c+14);
   x.fillStyle='#f7eedb';x.fillRect(pad,top+pad,G.w*c,G.h*c);
   G.obs.forEach(i=>{const X=pad+(i%G.w)*c,Y=top+pad+Math.floor(i/G.w)*c;x.fillStyle='#2a2320';x.fillRect(X+14,Y+14,32,32);x.fillStyle='#c62a40';x.fillRect(X+18,Y+18,24,24)});
@@ -307,7 +307,7 @@ function openSheet(){$('#sheet').classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on')}
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
 
-/* ---------- 排行榜：全站 pg-board（主榜 bento＝隨機一盒、小榜 bento_d＝今日便當） ---------- */
+/* ---------- 排行榜：全站 pg-board（主榜 bento＝自由模式、小榜 bento_d＝今日便當） ---------- */
 {const d=ls.get('pg.dev',null)||ls.get('bt.dev',null);if(d&&!ls.get('pg.dev',null))ls.set('pg.dev',d);if(ls.get('pg.nick',null)===null){const o=ls.get('bt.nick','');if(o)ls.set('pg.nick',o)}}// 舊 bt.dev／bt.nick 搬到全站
 
 /* ---------- 首頁／開局 ---------- */
@@ -316,14 +316,14 @@ function goHome(){if(G)runClock(false);streak=0;document.body.dataset.v='home';c
   $('#tDate').textContent=`#${B.dayNo(key)} · ${m} 月 ${d} 日（${B.WD[B.weekday(key)]}）`;$('#tDots').innerHTML=`${dots(lv.d)}<small>難度 ${lv.d}/7</small>`;
   const res=ls.get('bt.res',null),s=ls.get('bt.d',null),b=$('#bDaily');
   if(res&&res.key===key){b.textContent=`✓ 完成 · ${B.fmtSec(res.sec)} · ${res.score.toLocaleString('en-US')} 分`;b.classList.add('done')}
-  else{b.classList.remove('done');b.textContent=s&&s.key===key?`繼續今天的便當（${B.fmtSec(Math.floor((s.acc||0)/1000))}）`:'開始今天的便當'}}
+  else{b.classList.remove('done');b.textContent=s&&s.key===key?`繼續今日挑戰（${B.fmtSec(Math.floor((s.acc||0)/1000))}）`:'今日挑戰'}}
 function enterPlay(title,sub){document.body.dataset.v='play';$('#pTitle').innerHTML='';$('#pTitle').append(title);const sm=document.createElement('small');sm.textContent=sub;$('#pTitle').append(sm);
   layout();renderBoard();$('#clock').textContent=B.fmtSec(Math.floor((G.done?G.done.sec*1000:G.acc)/1000));if(!G.done)runClock(true);else setTimeout(()=>showResult(false),300)}
 function startDaily(){const key=B.dayKey(),lv=B.levelOf(key),[,m,d]=key.split('-').map(Number);
   if(!G||G.mode!=='daily'||G.key!==key)newGame('daily',lv,B.dailySeed(key),key);
   enterPlay(`今日便當 #${B.dayNo(key)}`,`${m}/${d}（${B.WD[B.weekday(key)]}）· 難度 ${lv.d}/7 · 計時中`)}
 function startFree(){const lv=B.PRACTICE.hard;newGame('free',lv,(Math.random()*4294967296)>>>0,null);
-  enterPlay('隨機一盒',`難度 ${lv.d}/7 · 計時中 · 上主榜`)}
+  enterPlay('自由模式',`難度 ${lv.d}/7 · 計時中`)}
 function startPractice(k){const lv=B.PRACTICE[k];newGame('practice',lv,(Math.random()*4294967296)>>>0,null);G.prac=k;
   enterPlay('練習',`${{easy:'簡單',normal:'普通',hard:'困難'}[k]} · 不計分`)}
 $('#bDaily').onclick=startDaily;$('#bFree').onclick=startFree;

@@ -41,7 +41,7 @@
   function start(i) {
     let rows, par, name;
     if (i === 'run') { const d = IS.runLevel(RUN.k, RUN.seed + 's' + RUN.skips); rows = d.rows; par = d.par; name = '連解第 ' + (RUN.k + 1) + ' 題' }
-    else if (i === 'daily') { const d = IS.daily(IS.twDate()); rows = d.rows; par = d.par; name = '今日一題 ' + IS.twDate().slice(5) }
+    else if (i === 'daily') { const d = IS.daily(IS.twDate()); rows = d.rows; par = d.par; name = '今日挑戰 ' + IS.twDate().slice(5) }
     else { rows = LV[i].rows; par = LV[i].par; name = '第 ' + (i + 1) + ' 關・' + LV[i].t }
     const L = IS.parse(rows);
     G = { L, par, name, daily: i === 'daily', run: i === 'run', idx: i, st: IS.init(L), hist: [], steps: 0, anim: null, over: false, fell: null };
@@ -79,7 +79,7 @@
     if (G.daily) {
       const today = IS.twDate(); if (dl.date !== today) dl = { date: today };
       if (!dl.best || n < dl.best) dl.best = n; sv('is.daily', dl);
-      show('今日一題完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 步（最少 ' + G.par + ' 步）', '回選單', menu);
+      show('今日挑戰完成', '★'.repeat(s) + '☆'.repeat(3 - s), n + ' 步（最少 ' + G.par + ' 步）', '回選單', menu);
       if (window.PGBoard) try { PGBoard.submitDaily('iceslide', IS.validScore(n) ? n : null, $('#board')) } catch (e) { }
     } else {
       const i = G.idx; if (prog.best[i] == null || n < prog.best[i]) prog.best[i] = n; sv('is.prog', prog);

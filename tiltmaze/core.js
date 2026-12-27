@@ -20,7 +20,7 @@
     { n: '雙門', cw: 6, ch: 9, braid: .35, holes: 10, magnets: 4, doors: 2, plats: 1 },
     { n: '終極', cw: 6, ch: 10, braid: .35, holes: 13, magnets: 5, springs: 3, doors: 2, plats: 2 },
   ];
-  const DAILY = { n: '每日一關', cw: 6, ch: 9, braid: .3, holes: 9, magnets: 3, springs: 2, doors: 1, plats: 1 };
+  const DAILY = { n: '今日挑戰', cw: 6, ch: 9, braid: .3, holes: 9, magnets: 3, springs: 2, doors: 1, plats: 1 };
 
   const SOLID = c => c === '#' || c === 'J';
   function neighbors(x, y) { return [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] }

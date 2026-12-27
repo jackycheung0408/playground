@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="畫線物理">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="手指畫線，線會掉下來變成真的木條，讓球滾進籃框。避開尖刺與禁畫區，限時 5 分鐘連解比題數，20 關三星＋每日一關比最少筆數。">
+<meta name="description" content="手指畫線，線會掉下來變成真的木條，讓球滾進籃框。避開尖刺與禁畫區，限時 5 分鐘連解比題數，20 關三星＋今日挑戰比最少筆數。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#2b2f3a;--gold:#ffd166}
@@ -60,16 +60,16 @@ canvas{display:block;touch-action:none;outline:3px solid #15181f;box-shadow:6px 
   <h1>畫線物理</h1>
   <p>畫一條線，它就會掉下來變成木條</p>
   <div class="box">
-    <button class="btn main" id="rushBtn">限時連解（5 分鐘解幾題）</button>
+    <button class="btn main" id="rushBtn">限時連解</button>
     <p id="rbest"></p>
-    <button class="btn" id="dailyBtn">今日一關</button>
+    <button class="btn" id="dailyBtn">今日挑戰</button>
     <p id="dbest"></p>
     <div id="lvls"></div>
     <button class="btn" id="rank">排行榜</button>
     <div class="rule">
       <b>玩法</b>：手指在紙上畫線，按 <b>▶ 放球</b>，線跟球一起受重力掉落。讓<b>每顆球</b>都滾進籃框。<br>
       <b>紅色尖刺</b>碰到就失敗；<b>斜線區</b>不能畫；墨水有限。<br>
-      筆數越少星越多。<b>限時連解</b>：5 分鐘內過幾關算幾分，越後面越難，每過一題 +8 秒，跳過扣 20 秒；球停住 2 秒算失敗。今日一關比<b>最少筆數</b>（同筆數比墨水）。
+      筆數越少星越多。<b>限時連解</b>：5 分鐘內過幾關算幾分，越後面越難，每過一題 +8 秒，跳過扣 20 秒；球停住 2 秒算失敗。今日挑戰比<b>最少筆數</b>（同筆數比墨水）。
     </div>
   </div>
 </div>
@@ -95,7 +95,7 @@ canvas{display:block;touch-action:none;outline:3px solid #15181f;box-shadow:6px 
 <script src="core.js?v=3"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>

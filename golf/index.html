@@ -115,10 +115,10 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
  <div class="card">
   <h1>糖果高爾夫</h1>
   <p class="sub">3D 迷你高爾夫。按住畫面往後拉、放開擊球，用最少桿進洞。</p>
-  <button class="btn main" id="goMain">九洞主線（普通難度上主榜）<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
+  <button class="btn main" id="goMain">九洞主線<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
   <div class="seg" id="diffSel" role="group" aria-label="難度"><button data-d="easy">簡單<small>無風、看得到落點</small></button><button data-d="normal">普通<small>有風、看得到弧線</small></button><button data-d="hard">困難<small>風大、只看方向</small></button></div>
   <button class="btn" id="goRestart" hidden>從第 1 洞重新開始</button>
-  <button class="btn alt" id="goDaily">每日一洞<small id="dailyInfo">每天台灣午夜換一洞，今日題小榜比桿數</small></button>
+  <button class="btn alt" id="goDaily">今日挑戰<small id="dailyInfo">每天台灣午夜換一洞，比桿數</small></button>
   <button class="btn" id="goBoard">🏆 排行榜</button>
   <h3>選角色</h3>
   <div class="seg chars" id="charSel" role="group" aria-label="角色"><button data-k="bear">🐻<small>小熊阿圓</small></button><button data-k="girl">👧<small>小桃</small></button><button data-k="robot">🤖<small>糖糖機器人</small></button></div>
@@ -129,7 +129,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
    <li>球在空中會被<b>風</b>吹（左上角看風向）；地上的白箭頭是<b>坡度</b>，球會往箭頭方向跑。</li>
    <li>果嶺（淺綠圓）有快慢之分；出界或落水罰 1 桿。</li>
    <li>右下角 ↺ ↻ 轉鏡頭，⤢ 看全場；兩指可以轉和縮放。</li>
-   <li>一洞最多 10 桿。九洞主線用普通難度打完才上主榜（總桿數，同桿比總秒數）；每日一洞固定普通難度，上今日題小榜。</li>
+   <li>一洞最多 10 桿。九洞主線用普通難度打完才上排行榜（總桿數，同桿比總秒數）；今日挑戰固定普通難度。</li>
   </ul>
   <div class="foot"><a href="../">← 回 Playground</a><span id="bestInfo"></span></div>
  </div>
@@ -148,7 +148,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
 
 <div class="ov" id="dres" hidden>
  <div class="card">
-  <h2 id="dTitle">每日一洞</h2>
+  <h2 id="dTitle">今日挑戰</h2>
   <div><span class="big" id="dBig">0</span> 桿<span class="tag" id="dNew" hidden>今日最佳</span></div>
   <div class="stats" id="dStats"></div>
   <div id="dRank"></div>
@@ -191,7 +191,7 @@ const HOLES=[
   {type:'slider',c:[9.5,15.5],ax:'x',amp:.75,w:1.2,d:.4,period:2.6}],sand:[[8,16.75,9,17.75]],tilts:[[9.5,18.6,1.4,.1,0]],wind:[300,3.5],gs:'fast'},
 ];
 
-/* ---------- 每日一洞：用種子拼出一洞 ---------- */
+/* ---------- 今日挑戰：用種子拼出一洞 ---------- */
 function genDaily(seed){
  const r=rng(seed),rr=(a,b)=>a+(b-a)*r(),pick=a=>a[Math.floor(r()*a.length)],snap=v=>Math.round(v*2)/2;
  const shape=pick(['I','L','L','Z','Z','U']),W=pick([2.5,3,3,3.5]),side=r()<.5?1:-1;
@@ -515,7 +515,7 @@ let mode='',holeIx=0,L=null,S=null,F=null,strokes=0,state='idle',shotFrom=null,r
 function loadHole(H){L=GC.build(H,mode==='daily'?'normal':diff);S=GC.newSim(L);F=GC.distField(L);strokes=0;state='aim';shotFrom=null;tStart=0;buildCourse(L);
  setClub('putt');swing=null;phi=phiT=0;if(!hero)makeHero(charKind);camYaw=bestYaw();camYawT=camYaw;placeHero(camYaw);windHud();calcOvYaw();overview=true;introT=1.8;$('#cAll').setAttribute('aria-pressed','false');camD=5;snapCam=true;
  $('#hud').hidden=$('#cam').hidden=$('#clubs').hidden=$('#hWind').hidden=false;$('#hint').hidden=false;$('#hint').style.opacity=1;hud();ball.scale.setScalar(1);ball.visible=true}
-function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`每日一洞 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='main'?` · ${({easy:'簡單',normal:'普通',hard:'困難'})[L.diff]}`:'')+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
+function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`今日挑戰 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='main'?` · ${({easy:'簡單',normal:'普通',hard:'困難'})[L.diff]}`:'')+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
 const sumTo=n=>{let a=0,p=0;for(let i=0;i<n;i++){if(run.scores[i]==null)continue;a+=run.scores[i];p+=GC.HOLES[i].par}return a-p};
 const fmtDiff=d=>d===0?'平標準桿':d>0?'+'+d:''+d;
 const nameOf=(n,par)=>n===1?'一桿進洞！':n-par<=-3?'信天翁！':n-par===-2?'老鷹！':n-par===-1?'小鳥！':n===par?'平標準桿':n-par===1?'柏忌':n-par===2?'雙柏忌':'加油！';
@@ -546,7 +546,7 @@ $('#cRetry').onclick=()=>{if(run.done){run.done=false}holeIx=Math.min(8,run.h-1)
 $('#cHome').onclick=goHome;
 {const mb=PGJuice.muteButton();mb.style.cssText='pointer-events:auto;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320;background:#fff';$('#bMenu').after(mb)}
 
-/* 成品圖：記分卡／今日一洞 */
+/* 成品圖：記分卡／今日挑戰 */
 function golfPic(big,line,sub){const c=document.createElement('canvas');c.width=720;c.height=720;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#c9f2c7');x.fillStyle=g;x.fillRect(0,0,720,720);
  x.fillStyle='#7fd6a0';x.beginPath();x.ellipse(360,560,300,110,0,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(450,545,10,0,7);x.fill();
@@ -554,16 +554,16 @@ function golfPic(big,line,sub){const c=document.createElement('canvas');c.width=
  x.textAlign='center';x.fillStyle='#ff5c93';x.font='900 40px system-ui,sans-serif';x.fillText('糖果高爾夫',360,90);
  x.fillStyle='#2b2140';x.font='900 200px system-ui,sans-serif';x.fillText(big,360,320);x.font='900 44px system-ui,sans-serif';x.fillText(line,360,400);
  x.font='700 30px system-ui,sans-serif';x.fillStyle='#5b5470';x.fillText(sub,360,450);return c}
-PGBoard.pics=PGBoard.pics||{};PGBoard.pics.golf=()=>{const d=!$('#dres').hidden;if(d){const b=myBest()||{};return golfPic(b.strokes+' 桿','今日一洞（標準桿 '+b.par+'）',b.sec+' 秒')}
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.golf=()=>{const d=!$('#dres').hidden;if(d){const b=myBest()||{};return golfPic(b.strokes+' 桿','今日挑戰（標準桿 '+b.par+'）',b.sec+' 秒')}
  const t=run.scores.reduce((a,b)=>a+(b||0),0),tp=run.scores.reduce((a,b,i)=>a+GC.HOLES[i].par,0);return golfPic(t+' 桿','九洞 '+fmtDiff(t-tp),'標準桿 '+tp)};
-/* ---------- 每日一洞結算 ---------- */
+/* ---------- 今日挑戰結算 ---------- */
 const myBest=()=>{const b=ls.get('golf.daily',null);return b&&b.day===GC.dayKey()?b:null};
 const better=(a,b)=>!b||a.strokes<b.strokes||(a.strokes===b.strokes&&a.sec<b.sec);
 function showDaily(n,par,picked){const sec=holeSec(n),row={day:GC.dayKey(),strokes:n,sec,par},mb=myBest(),isNew=better(row,mb);
  $('#dTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#dBig').textContent=n;$('#dNew').hidden=!isNew;
  const b=isNew?row:mb;$('#dStats').innerHTML=`<div><b>${par}</b><span>標準桿</span></div><div><b>${sec}s</b><span>這次花的時間</span></div><div><b>${b.strokes} 桿</b><span>今天最佳</span></div>`;
  $('#dres').hidden=false;if(isNew)ls.set('golf.daily',row);
- // 今日題小榜 golf_d：桿數×10000＋秒數（越低越好）
+ // 今日挑戰小榜 golf_d：桿數×10000＋秒數（越低越好）
  PGBoard.submitDaily('golf',n*10000+Math.min(9999,sec),$('#dRank'),{strokes:n,sec,par})}
 $('#dAgain').onclick=startDaily;$('#dHome').onclick=goHome;
 
@@ -661,7 +661,7 @@ L=GC.build(GC.HOLES[0],'normal');S=GC.newSim(L);F=GC.distField(L);buildCourse(L)
 (function idle(){const[gp,gl]=camGoal();cam.position.copy(gp);cam.lookAt(gl)})();
 homeInfo();
 
-/* ---------- 排行榜：全站共用 pg-board.js（主榜＝九洞主線普通 golf，今日題小榜＝golf_d） ---------- */
+/* ---------- 排行榜：全站共用 pg-board.js（主榜＝九洞主線普通 golf，今日挑戰小榜＝golf_d） ---------- */
 // 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
 if(!localStorage.getItem('pg.nick')&&ls.get('golf.nick',''))ls.set('pg.nick',ls.get('golf.nick',''));
 if(!localStorage.getItem('pg.dev')&&localStorage.getItem('golf.dev'))localStorage.setItem('pg.dev',ls.get('golf.dev',''));

@@ -56,8 +56,8 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2cd
   <span class="mutew" id="mT"></span>
   <div class="best" id="tBest"></div>
   <div class="menu">
-    <button class="btn main" id="bFree">自由玩（上榜）</button>
-    <button class="btn" id="bDaily">今日挑戰（大家同一台）</button>
+    <button class="btn main" id="bFree">自由模式</button>
+    <button class="btn" id="bDaily">今日挑戰</button>
     <button class="btn" id="bBoard">排行榜</button>
   </div>
 </section>
@@ -123,7 +123,7 @@ function end(){const s=g.score,pz=P.prize(s);J.sfx('win');$('#oS').textContent=s
  $('#oN').textContent=pz.next?'再 '+(pz.next[0]-s)+' 分換「'+pz.next[1]+'」':'全部獎品都拿到了！';
  if(s>(ls.get('pc.best')||0))ls.set('pc.best',s);
  if(mode=='daily'){const d=ls.get('pc.dbest');if(!d||d.d!=P.twDate()||s>d.s)ls.set('pc.dbest',{d:P.twDate(),s})}
- $('#oB').textContent=mode=='daily'?'今日挑戰：每個人同一台釘子配置':'自由玩：上全球主榜';$('#oSub').innerHTML='';
+ $('#oB').textContent=mode=='daily'?'今日挑戰：每個人同一台釘子配置':'自由模式';$('#oSub').innerHTML='';
  $('#over').hidden=false;try{window.PGBoard&&(mode=='daily'?PGBoard.submitDaily('pachi',s,$('#oSub')):PGBoard.submit('pachi',s,$('#oSub')))}catch(e){}}
 function pic(){const W=720,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const bg=x.createRadialGradient(W/2,260,40,W/2,260,560);bg.addColorStop(0,'#5a1f5e');bg.addColorStop(1,'#2a0f2e');x.fillStyle=bg;x.fillRect(0,0,W,H);
@@ -132,7 +132,7 @@ function pic(){const W=720,H=720,c=document.createElement('canvas');c.width=W;c.
  x.fillStyle='#ffc93c';x.font='900 190px system-ui,sans-serif';x.fillText(g?g.score:0,W/2,360);
  x.fillStyle='#fff';x.font='900 52px system-ui,sans-serif';x.fillText('分',W/2,430);
  x.fillStyle='#ff9ad0';x.font='900 48px system-ui,sans-serif';x.fillText('🎁 '+(g?P.prize(g.score).name:''),W/2,540);
- x.fillStyle='#f2cde8';x.font='36px system-ui,sans-serif';x.fillText(mode=='daily'?'今日挑戰':'60 秒自由玩',W/2,620);return c}
+ x.fillStyle='#f2cde8';x.font='36px system-ui,sans-serif';x.fillText(mode=='daily'?'今日挑戰':'60 秒自由模式',W/2,620);return c}
 window.addEventListener('load',()=>{if(window.PGBoard&&PGBoard.pics)PGBoard.pics.pachi=pic});
 showBest();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

@@ -1,4 +1,4 @@
-// 電路連線：畫面、點格旋轉、進度、每日一題、排行榜
+// 電路連線：畫面、點格旋轉、進度、今日挑戰、排行榜
 (function () {
   'use strict';
   const $ = s => document.querySelector(s), cv = $('#cv'), cx = cv.getContext('2d');
@@ -33,7 +33,7 @@
     const k = RUN.k, rb = load('cc.runBest', 0), nb = k > rb; if (nb) save('cc.runBest', k);
     $('#mst').textContent = k + ' 題'; $('#board').innerHTML = ''; $('#mt').textContent = '時間到！'; J.sfx(k ? 'win' : 'bad');
     $('#mp').textContent = `${nb ? '新紀錄！' : '最佳 ' + rb + ' 題'}・跳過 ${RUN.skips} 題・完美連擊 ${RUN.maxC || 0}`;
-    if (window.PGBoard) PGBoard.pics.circuit = lastPic ? () => card(lastPic, k + ' 題', '限時連解 5 分鐘') : undefined; $('#mnext').textContent = '回首頁'; $('#mretry').textContent = '再來一局';
+    if (window.PGBoard) PGBoard.pics.circuit = lastPic ? () => card(lastPic, k + ' 題', '限時連解') : undefined; $('#mnext').textContent = '回首頁'; $('#mretry').textContent = '再來一局';
     $('#msg').hidden = false;
     if (window.PGBoard) try { PGBoard.submit('circuit', k > 0 ? k : null, $('#board')) } catch (e) { } }
   $('#runBtn').onclick = startRun; $('#skip').onclick = skip;
@@ -50,7 +50,7 @@
     n = 0; done = false; anim = {}; $('#msg').hidden = true; $('#title').hidden = true; $('#game').hidden = false; $('a.home').hidden = true;
     $('#skip').hidden = which !== 'r'; $('#back').textContent = which === 'r' ? '結束' : '選關';
     $('#mretry').textContent = '再玩一次';
-    $('#lname').textContent = which === 'r' ? '連解第 ' + (RUN.k + 1) + ' 題' : which === 'd' ? '今日一題 ' + CC.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
+    $('#lname').textContent = which === 'r' ? '連解第 ' + (RUN.k + 1) + ' 題' : which === 'd' ? '今日挑戰 ' + CC.twDate().slice(5) : '第 ' + (which + 1) + ' 關';
     E = CC.evaluate(L); fit(); hud();
     if (which === 'r') return tip(RUN.k ? '' : '時間內點亮越多題越好');
     tip(which === 'd' ? '步數越少排名越前面' : CC.tip(which));
@@ -89,8 +89,8 @@
       $('#board').innerHTML = '';
       if (cur === 'd') {
         const day = CC.twDate(); if (dd.day !== day || n < dd.n) { dd = { day, n }; save('cc.daily', dd) }
-        $('#mt').textContent = '全部點亮！'; $('#mp').textContent = `今日一題 ${n} 步（標準 ${L.par}）`; $('#mnext').textContent = '回首頁';
-        if (window.PGBoard) PGBoard.pics.circuit = () => card(lastPic, n + ' 步', '今日一題 ' + CC.twDate().slice(5));
+        $('#mt').textContent = '全部點亮！'; $('#mp').textContent = `今日挑戰 ${n} 步（標準 ${L.par}）`; $('#mnext').textContent = '回首頁';
+        if (window.PGBoard) PGBoard.pics.circuit = () => card(lastPic, n + ' 步', '今日挑戰 ' + CC.twDate().slice(5));
         if (window.PGBoard) try { PGBoard.submitDaily('circuit', CC.validScore(n) ? n : null, $('#board')) } catch (e) { }
       } else {
         const b = prog.best[cur]; if (!b || st > b.st || (st === b.st && n < b.n)) prog.best[cur] = { st, n };

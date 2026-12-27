@@ -65,10 +65,10 @@ await assert.rejects(B.legacy('nope_submit', {}));
 for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*(-?\d+),\s*\d+,\s*(true|false)/gm)) {
   const i = B.shareInfo(m[1], Math.max(+m[2], 30)), id = m[1].replace(/_d$/, '');
   assert.equal(i.url, `https://playgroundtw.com/${id}/`); assert.equal(i.text.includes('贏我'), m[3] === 'true', m[1] + ' 的越少越好和 SQL 不一致（改 pg-board.js 的 LOW）');
-  assert.equal(i.text.includes('今日題'), m[1].endsWith('_d'));
+  assert.equal(i.text.includes('今日挑戰'), m[1].endsWith('_d'));
 }
 assert.equal(B.shareInfo('goldfish', 1234).text, '我在《夜市撈撈樂》拿到 1,234 分，你能超過嗎？');
-assert.equal(B.shareInfo('goldfish_d', 900, Date.UTC(2026, 11, 14, 16, 1)).text, '我在《夜市撈撈樂》今日題 12/15 拿到 900 分，你能超過嗎？');   // 台灣午夜換日
+assert.equal(B.shareInfo('goldfish_d', 900, Date.UTC(2026, 11, 14, 16, 1)).text, '我在《夜市撈撈樂》今日挑戰 12/15 拿到 900 分，你能超過嗎？');   // 台灣午夜換日
 assert.equal(B.shareInfo('nope', 1), null); B.shareRow('zombie', 5, null);
 // 8b. 離線補傳：存最好的一筆、連上網補送後清掉；今日題過期就丟；伺服器拒收的不重送、斷線的留著
 { const good = ctx.fetch, q = () => JSON.parse(store['pg.queue'] || '{}'), w = ms => new Promise(r => setTimeout(r, ms)); calls.length = 0;

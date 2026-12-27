@@ -72,7 +72,7 @@
     const nb = d > save.best; if (nb) { save.best = d; ls.set('pk.best', d) }
     let txt = S.why + '・撿到 ' + S.coins + ' 金幣';
     if (mode === 'daily') { const di = dayInfo(); di.tries++; if (d > di.best) di.best = d; ls.set('pk.daily', di); txt += '｜今日最佳 ' + di.best.toLocaleString() + 'm' }
-    $('#ot').textContent = nb ? '新紀錄！' : mode === 'daily' ? '今日地圖' : '自由跑';
+    $('#ot').textContent = nb ? '新紀錄！' : mode === 'daily' ? '今日挑戰' : '自由模式';
     $('#od').textContent = d.toLocaleString() + ' m'; $('#op').textContent = txt;
     const bd = $('#board'); bd.textContent = '';
     if (window.PGBoard) try { mode === 'daily' ? PGBoard.submitDaily('parkour', PK.validScore(d) ? d : null, bd) : PGBoard.submit('parkour', PK.validScore(d) ? d : null, bd) } catch (e) { }

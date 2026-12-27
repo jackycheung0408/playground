@@ -79,7 +79,7 @@
   }
   function load(L) {
     S = TM.newState(L); shrink = 0;
-    $('#lvn').textContent = cur === 'r' ? `已解 ${rush.n} 題・${L.name}` : cur === 'd' ? '每日一關 ' + TM.twDate().slice(5) : `第 ${cur + 1} 關・${L.name}`;
+    $('#lvn').textContent = cur === 'r' ? `已解 ${rush.n} 題・${L.name}` : cur === 'd' ? '今日挑戰 ' + TM.twDate().slice(5) : `第 ${cur + 1} 關・${L.name}`;
     fit();
   }
   function rushEnd() {
@@ -128,7 +128,7 @@
     $('#endT').textContent = fmt(ms) + ' 秒'; $('#endS').textContent = `掉洞 ${S.falls} 次`;
     $('#board').innerHTML = '';
     if (cur === 'd') {
-      $('#endN').textContent = '每日一關完成！'; $('#next').hidden = true;
+      $('#endN').textContent = '今日挑戰完成！'; $('#next').hidden = true;
       let d = {}; try { d = JSON.parse(ls.get('tm.daily') || '{}') } catch (e) { }
       if (d.day !== S.day || ms < d.ms) ls.set('tm.daily', JSON.stringify({ day: S.day, ms }));
       if (window.PGBoard) try { PGBoard.submitDaily('tiltmaze', TM.validScore(ms) ? ms : null, $('#board')) } catch (e) { }

@@ -12,7 +12,7 @@
     const W = 540, H = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     x.fillStyle = '#2b2118'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#ffcf5a'; x.font = '900 34px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText('迷你圍棋・吃子題', 24, 52);
-    x.fillStyle = '#e8d6b8'; x.font = '600 18px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(day ? '今日 3 題 ' + day : '隨機 3 題', 24, 84);
+    x.fillStyle = '#e8d6b8'; x.font = '600 18px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText(day ? '今日挑戰 ' + day : '自由模式', 24, 84);
     const s = 156; ends.slice(0, 3).forEach((b, i) => { const ox = 24 + i * (s + 15); mini(x, b, ox, 112, s); x.fillStyle = '#7fe08a'; x.font = '800 18px Cubic11,system-ui,"PingFang TC",sans-serif'; x.textAlign = 'center'; x.fillText('✓ ' + (LVN[qs[i] && qs[i].lv] || ''), ox + s / 2, 112 + s + 26); x.textAlign = 'left' });
     x.fillStyle = '#fff'; x.font = '900 52px Cubic11,system-ui'; x.fillText(sec.toFixed(1) + ' 秒', 24, 356);
     x.fillStyle = '#e8d6b8'; x.font = '600 18px Cubic11,system-ui,"PingFang TC",sans-serif'; x.fillText((pen ? '含罰秒 ' + pen : '零失誤') + (best ? '・個人最佳' : ''), 300, 340);

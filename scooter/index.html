@@ -69,7 +69,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <h1><span>騎車鑽車陣</span></h1>
   <div class="card">
     <ul class="how"><li><b>左右滑</b><span>閃車、閃坑洞，貼著車過有加分</span></li><li><b>黃燈</b><span>不管它就是衝，往下滑就煞車</span></li><li><b>連擊</b><span>越高分數倍率越大，煞停會減半</span></li></ul>
-    <button class="btn" id="bEndless">無盡騎<small id="mBest"></small></button>
+    <button class="btn" id="bEndless">自由模式<small id="mBest"></small></button>
     <button class="btn b2" id="bDaily">今日挑戰<small id="mDaily"></small></button>
     <div class="row"><button class="btn b3" id="bSnd"></button><button class="btn b3" id="bVib"></button></div>
     <div style="text-align:center;margin-top:10px"><a href="../" style="color:inherit">← 回 Playground</a></div>
@@ -208,7 +208,7 @@ function pause(){if(state!=='play'&&state!=='count')return;state='pause';show('p
 function finish(){state='end';$('#hud').hidden=true;$('#lamp').hidden=true;const s=game.summary(),key=mode==='daily',prev=key?(()=>{const b=ls.get('sc.daily',null);return b&&b.day===playDay?b.score:0})():ls.get('sc.best',0),nw=s.score>prev;
   if(nw)key?ls.set('sc.daily',{day:playDay,score:s.score}):ls.set('sc.best',s.score);
   $('#rWhy').textContent={car:'撞上汽車了',taxi:'撞上計程車了',truck:'撞上菜車了',bus:'追撞公車了',hole:'摔進坑洞了',cone:'衝進施工區了',cross:'闖紅燈被橫向來車撞了'}[s.by]||'出車禍了';
-  $('#rScore').textContent=s.score.toLocaleString();$('#rNew').hidden=!nw;$('#rBest').textContent=(key?'今日挑戰':'無盡騎')+' 最佳 '+Math.max(prev,s.score).toLocaleString();
+  $('#rScore').textContent=s.score.toLocaleString();$('#rNew').hidden=!nw;$('#rBest').textContent=(key?'今日挑戰':'自由模式')+' 最佳 '+Math.max(prev,s.score).toLocaleString();
   $('#rDist').textContent=s.dist+'m';$('#rNear').textContent=s.near;$('#rRush').textContent=s.rush;$('#rCombo').textContent=s.combo;show('res');window.scRes=s;PGJuice.pop($('#rScore'));PGJuice.float($('#rScore'),'+'+s.score.toLocaleString(),'#ffc93c');window.PGBoard&&(key?PGBoard.submitDaily('scooter',s.score,$('#rBest')):PGBoard.submit('scooter',s.score,$('#rBest')))}
 function lamp(cls,t,s,l=9){const e=$('#lamp');e.className=cls;e.hidden=false;$('#lampT').textContent=t;$('#lampS').textContent=s;lampT=l}
 function events(){for(const e of game.ev)switch(e.t){

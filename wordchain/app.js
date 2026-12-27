@@ -31,7 +31,7 @@
     $('#combo').textContent = '';
     S.limit = WC.SPRINT_TIME; S.left = WC.SPRINT_TIME * 1000; S.t0 = performance.now();
     $('#title').hidden = true; $('#game').hidden = false; $('#msg').hidden = true; $('#chain').innerHTML = '';
-    $('#mode').textContent = '限時連解 3 分鐘'; $('#score').textContent = '接了 0 個';
+    $('#mode').textContent = '限時連解'; $('#score').textContent = '接了 0 個';
     $('#skip').hidden = false; $('#give').textContent = '結束';
     nextQ(); cancelAnimationFrame(timer); tick();
   }
