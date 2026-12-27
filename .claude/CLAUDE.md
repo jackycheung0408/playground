@@ -52,8 +52,6 @@
 | `pachi/` | 夜市彈珠台 | `pachi/_dev/`（先讀 `pachi/_dev/CLAUDE.md`） |
 | `parking/` | 騎樓停機車 | `parking/_dev/`（先讀 `parking/_dev/CLAUDE.md`；排行榜 pg_games SQL 待套用） |
 | `restock/` | 便利商店補貨 | `restock/_dev/`（先讀 `restock/_dev/CLAUDE.md`；pg_games SQL 待套用） |
-| `notes/` | 補習班抄筆記 | `notes/_dev/`（先讀 `notes/_dev/CLAUDE.md`；pg_games 待套用） |
-| `shaveice/` | 剉冰堆山 | `shaveice/_dev/`（先讀 `shaveice/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `ktv/` | KTV 點歌王 | `ktv/_dev/`（先讀 `ktv/_dev/CLAUDE.md`；pg_games 待套用） |
 | `nextline/` | 百萬大歌星 | `nextline/_dev/`（先讀 `nextline/_dev/CLAUDE.md`） |
 | `fryer/` | 鹽酥雞炸鍋 | `fryer/_dev/`（先讀 `fryer/_dev/CLAUDE.md`；pg_games SQL 待套用） |
@@ -155,9 +153,7 @@
 - 熱炒店喊菜：`node stirfry/_dev/test.mjs`
 - 夜市彈珠台：`node pachi/_dev/test.mjs`
 - 騎樓停機車：`node parking/_dev/test.mjs`
-- 剉冰堆山：`node shaveice/_dev/test.mjs`
 - 便利商店補貨：`node restock/_dev/test.mjs`
-- 補習班抄筆記：`node notes/_dev/test.mjs`
 - KTV 點歌王：`node ktv/_dev/test.mjs`
 - 百萬大歌星：`node nextline/_dev/test.mjs`
 - 鹽酥雞炸鍋：`node fryer/_dev/test.mjs`

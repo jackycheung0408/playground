@@ -183,9 +183,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ('parking',   1,      200, false, 10),   -- 限時連解題數，越多越好（今日題見 parking_d）
   ('yuelao',    3,       99, true,  10),  -- 擲幾次連三聖筊，越少越好
   ('restock',   0,     5000, false, 10),  -- 60 秒補貨分數
-  ('notes',     0,     5000, false, 10),  -- 60 秒抄筆記，好手約 1300
   ('ktv',       0,    20000, false, 10)   -- 今日點播分數（滿分約 1.1 萬）
-  ,('shaveice', 0,     2000, false, 10)   -- 一碗剉冰，滿分約 1400
   ,('lineup',   1,     1100, false, 10)   -- 挑戰模式陣容戰力（11 人 × 最高 99）
   ,('fryer',     0,    30000, false, 10)   -- 90 秒營收，完美機器人約 5300
   ,('pigeon',    1,      200, false, 10)   -- 限時連解題數，越多越好（今日題見 pigeon_d）
@@ -246,7 +244,6 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('eggcake_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('dishes_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('breakfast_d',      0,   12000, false, 10)   -- 今日題小榜（主榜改自由模式）
-  ,('notes_d',      0,    5000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('fryer_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('betel_d',      0,   30000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('towermaze',   1,    999, false, 60)   -- 塔防迷宮無盡模式撐過幾波（每波至少一分鐘），越多越好

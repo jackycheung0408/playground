@@ -1091,52 +1091,6 @@
   "image": "covers/restock.webp"
  },
  {
-  "id": "notes",
-  "name": "補習班抄筆記",
-  "line": "板書擦掉前抄完",
-  "code": "NOTE",
-  "tag": "手速 · 點字卡 · 每日一堂",
-  "cat": [
-   "文字",
-   "動作"
-  ],
-  "color": "notes",
-  "href": "notes/",
-  "cta": "PLAY",
-  "added": "2026-12-13",
-  "desc": "補習班老師寫完就擦！照板書順序點字卡抄進筆記，點錯扣分、漏抄就沒了，越後面擦越快。一堂課 60 秒，每天同一堂比分數。",
-  "chips": [
-   "手速",
-   "點字卡",
-   "每日一堂"
-  ],
-  "daily": "今天同一堂課",
-  "image": "covers/notes.webp"
- },
- {
-  "id": "shaveice",
-  "name": "剉冰堆山",
-  "line": "滑動刨冰堆成高冰山",
-  "code": "ICE",
-  "tag": "堆疊 · 平衡 · 今日一碗",
-  "cat": [
-   "美食",
-   "動作"
-  ],
-  "color": "shaveice",
-  "href": "shaveice/",
-  "cta": "PLAY",
-  "added": "2026-12-13",
-  "desc": "左右滑控制刨冰機落點，把冰堆得又高又正，越高越不能歪，歪了會塌！最後淋煉乳、放芒果紅豆粉圓芋圓加分。",
-  "chips": [
-   "堆疊",
-   "平衡",
-   "今日一碗"
-  ],
-  "daily": "今天最高一碗",
-  "image": "covers/shaveice.webp"
- },
- {
   "id": "ktv",
   "name": "KTV 點歌王",
   "line": "字幕跑到就點下去",

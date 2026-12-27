@@ -49,8 +49,6 @@
     parking: '機車停成這樣，誰的車出不來',
     yuelao: '月老說我的緣分還在塞車',
     restock: '店員說牛奶要拿後面的，被我聽到了',
-    notes: '老師寫字這麼快，是在趕車嗎',
-    shaveice: '這碗剉冰端出去會不會被客訴',
     ktv: '這首誰點的，麥克風給我',
     fryer: '鹽酥雞要加九層塔，不接受反駁',
     gomoku: '公園阿伯等級的五子棋',
@@ -151,7 +149,7 @@
     foot(x, o.url, who, addr); return blob(c);
   }
   async function promo(games) {
-    const ids = ['shaveice', 'mosquito', 'goldfish', 'claw', 'life', 'ktv', 'pancake', 'trash', 'redpacket'], t1 = '手機打開就能玩', t2 = `${games || 80} 款台灣味小遊戲，免下載`;
+    const ids = ['mosquito', 'goldfish', 'claw', 'life', 'ktv', 'pancake', 'trash', 'redpacket'], t1 = '手機打開就能玩', t2 = `${games || 80} 款台灣味小遊戲，免下載`;
     await font('Playground掃描進來玩' + t1 + t2 + 'playgroundtw.com');
     const ims = await Promise.all(ids.map(i => img(BASE + 'covers/' + i + '.webp'))), [c, x] = canvas();
     text(x, 'Playground', W / 2, 112, 92, 980, HOT); text(x, t1, W / 2, 190, 54, 980, INK);
