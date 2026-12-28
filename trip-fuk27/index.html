@@ -20,10 +20,10 @@
 <meta name="apple-mobile-web-app-title" content="福岡旅帖">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{color-scheme:light;--washi:#f3ecdc;--paper:#fbf7ec;--ai:#1f3a5f;--ink:#2b2620;--sub:#7a6f5d;--line:#d8ccb0;--shu:#b7392a;--usu:#f7e3da;
+:root{color-scheme:light;--washi:#f3ecdc;--paper:#fbf7ec;--ai:#1f3a5f;--ink:#2b2620;--sub:#655b4a;--r:10px;--sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--line:#d8ccb0;--shu:#b7392a;--usu:#f7e3da;
 --min:"Hiragino Mincho ProN","Songti TC","Noto Serif TC","Noto Serif CJK TC",PMingLiU,serif}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:15px/1.6 var(--min);background:var(--washi);
+body{margin:0;color:var(--ink);font:15px/1.6 var(--sans);background:var(--washi);
 background-image:radial-gradient(#8a7a5a1c 1px,transparent 1px),radial-gradient(#8a7a5a12 1px,transparent 1px);background-size:7px 7px,13px 13px;background-position:0 0,3px 5px}
 header{background:var(--ai);color:#f6efdd;position:relative;padding:calc(16px + env(safe-area-inset-top)) 16px 22px;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' fill='none' stroke='%23ffffff' stroke-opacity='.11'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3Ccircle cx='30' cy='30' r='12'/%3E%3Ccircle cx='0' cy='15' r='28' fill='%231f3a5f'/%3E%3Ccircle cx='0' cy='15' r='20'/%3E%3Ccircle cx='0' cy='15' r='12'/%3E%3Ccircle cx='60' cy='15' r='28' fill='%231f3a5f'/%3E%3Ccircle cx='60' cy='15' r='20'/%3E%3Ccircle cx='60' cy='15' r='12'/%3E%3C/svg%3E")}
@@ -33,11 +33,11 @@ h1{margin:0;font-size:28px;letter-spacing:.2em;font-weight:700;line-height:1.3}
 header p{margin:2px 0 0;font-size:13px;letter-spacing:.08em;opacity:.9}
 .stamp{flex:none;display:grid;place-content:center;width:58px;height:58px;border-radius:50%;background:var(--shu);color:#fff;font-size:16px;font-weight:700;line-height:1.15;text-align:center;transform:rotate(-8deg);box-shadow:inset 0 0 0 3px var(--shu),inset 0 0 0 4px #fff9}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 12px}
-button{font:inherit;color:var(--ai);background:var(--paper);border:1px solid var(--ai);border-radius:3px;padding:5px 14px;min-height:36px;cursor:pointer;white-space:nowrap}
+button{font:inherit;color:var(--ai);background:var(--paper);border:1px solid #1f3a5f66;border-radius:var(--r);padding:5px 14px;min-height:36px;cursor:pointer;white-space:nowrap}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #msg{font-size:13px;color:var(--sub)}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px;margin-top:14px;align-items:start}
-.day{background:var(--paper);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:3px;box-shadow:0 6px 16px #5b4a2a1a}
+.day{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 8px #5b4a2a1a}
 .day h2{margin:0;background:var(--ai);color:#f6efdd;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:18px;letter-spacing:.2em}
 .day h2 small{font-size:13px;letter-spacing:.05em;font-weight:400}
 .slot{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:8px 10px 8px 6px}
@@ -83,11 +83,11 @@ input:checked+span{text-decoration:line-through;color:var(--sub)}
 .btn{display:block;text-align:center;text-decoration:none;border:1px solid var(--ai);border-radius:8px;padding:9px;margin-top:8px}
 .btn.red{background:var(--shu);border-color:var(--shu);color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-dialog{width:min(560px,100%);max-width:100%;max-height:88vh;margin:auto auto 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);font-family:var(--min)}
+dialog{width:min(560px,100%);max-width:100%;max-height:88vh;margin:auto auto 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
 dialog::backdrop{background:#14213866}
 dialog h3{margin:0 0 8px;font-size:17px;white-space:pre-line}
 dialog .field{display:block;background:none;border:0;padding:0;margin:8px 0;font-size:13px;color:var(--sub)}
-dialog input,dialog select,dialog textarea{display:block;width:100%;height:auto;margin-top:3px;font:16px var(--min);padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+dialog input,dialog select,dialog textarea{display:block;width:100%;height:auto;margin-top:3px;font:16px var(--sans);padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 dialog iframe{display:block;width:100%;height:42vh;border:1px solid var(--line);border-radius:10px;background:var(--washi)}
 dialog#form iframe{height:28vh}
 dialog .bar{margin-top:10px;justify-content:flex-end}
@@ -153,11 +153,11 @@ body[data-fs=l] .chip .pin,body[data-fs=xl] .chip .pin{width:48px}
 body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 .fx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fx label{display:block;font-size:inherit;padding:8px 10px}
-.fx input,.fxr input{width:100%;height:auto;border:0;border-bottom:2px solid var(--shu);background:transparent;color:var(--ai);font:700 24px var(--min);padding:2px 0;border-radius:0}
+.fx input,.fxr input{width:100%;height:auto;border:0;border-bottom:2px solid var(--shu);background:transparent;color:var(--ai);font:700 24px var(--sans);padding:2px 0;border-radius:0}
 .fxr{margin:8px 0;padding:6px 10px}
 .fxr input{width:90px;flex:none;font-size:16px;text-align:center}
 #fxMsg,.fxn{font-size:12px;color:var(--sub)}
-.tr textarea{width:100%;font:16px/1.5 var(--min);padding:9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);margin:8px 0}
+.tr textarea{width:100%;font:16px/1.5 var(--sans);padding:9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);margin:8px 0}
 .tr button.main{background:var(--ai);color:#f6efdd}
 button:disabled{opacity:.5}
 #trMsg,#shotMsg{color:var(--sub);margin:6px 0}
@@ -189,12 +189,10 @@ dialog .vert input{width:19px;height:19px;margin:0}
 .quick section.block h2{margin:0;font-size:16px;letter-spacing:.08em;gap:6px;flex-wrap:wrap}
 .quick section.block h2::after{display:none}
 .quick details[open]>summary{margin-bottom:10px}
-html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;scroll-padding-top:52px}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;scroll-padding-top:64px}
 body{-webkit-tap-highlight-color:transparent}
 button,summary,a,.chip{touch-action:manipulation}
-.live{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:8px -4px 0;padding:calc(4px + env(safe-area-inset-top)) 4px 4px;background:var(--washi)}
-.live button{min-height:36px;font-size:13px;padding:2px 12px}
-#newVer{flex:1 0 100%;min-height:44px;background:var(--shu);border-color:var(--shu);color:#fff}
+#newVer{position:sticky;top:0;z-index:12;display:block;width:100%;border-radius:0;min-height:44px;background:var(--shu);border-color:var(--shu);color:#fff}
 #shotBuy{width:100%;min-height:48px;margin-top:10px;font-size:17px}
 .dock #snap{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
 .by{color:var(--sub);margin-left:auto;font-size:12px}
@@ -227,33 +225,88 @@ html{overflow:hidden}
 body>*{visibility:hidden!important}
 body::after{content:"請把手機轉直";position:fixed;inset:0;display:grid;place-items:center;background:var(--ai);color:#f6efdd;font-size:26px;letter-spacing:.2em}
 }
+h1,h2,h3,.stamp{font-family:var(--min)}
+header{padding:calc(10px + env(safe-area-inset-top)) 14px 16px}
+.head{justify-content:flex-start}
+.ttl{flex:1;min-width:0}
+.ttl h1{letter-spacing:.14em}
+header .ttl p{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:0;opacity:1}
+header #msg{color:#f6efdd;font-size:12px}
+header button{background:transparent;color:#f6efdd;border-color:#f6efdd66}
+#fresh{border:0;min-height:32px;padding:2px 6px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#setBtn{min-height:40px;font-size:14px}
+.wrap{padding-top:14px}
+/* 第一層：拍照 */
+.hero #camGo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:112px;padding:16px;white-space:normal;background:var(--shu);border:0;border-radius:16px;color:#fff;box-shadow:0 6px 16px #b7392a40}
+.hero #camGo:active{transform:scale(.985)}
+.hero b{font:700 24px/1.3 var(--min);letter-spacing:.06em}
+.hero span{font-size:14px;line-height:1.45}
+.hero>div{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.hero p{margin:0;font-size:12px;color:var(--sub)}
+#albumGo{border:0;background:transparent;min-height:40px;padding:2px 6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+/* 第二層：工具 */
+.quick{margin-top:6px}
+.quick section.block{border-color:var(--line);border-radius:var(--r);padding:0 10px}
+.quick details>summary{display:flex;align-items:center;min-height:60px}
+.quick details[open]>summary{margin-bottom:0;min-height:52px}
+.quick details[open]{padding-bottom:12px}
+.quick section.block h2{font-size:17px;letter-spacing:.06em;gap:0 6px;width:100%}
+.quick details:not([open])>summary h2{flex-direction:column;align-items:center}
+.quick details:not([open])>summary h2::before{display:none}
+.quick summary small{font:12px var(--sans);white-space:nowrap}
+/* 第三層：日期列＋行程 */
+.jump{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px -4px 0;padding:calc(6px + env(safe-area-inset-top)) 4px 6px;background:var(--washi)}
+.jump button{min-height:44px;padding:2px 0;line-height:1.2;border-color:var(--line)}
+.jump b,.jump small{display:block}.jump b{font-size:15px}.jump small{font-size:11px;color:var(--sub)}
+.jump .now{background:var(--shu);border-color:var(--shu);color:#fff}.jump .now small{color:#fff}.jump .past{opacity:.5}
+.day h2{letter-spacing:.1em}
+.chip{border-radius:6px}
+.chip .pin{border-radius:0}
+.picked button{margin-bottom:30px}
+section.block{margin-top:24px}
+section.block h2{font-size:19px;letter-spacing:.1em}
+.card>h3{letter-spacing:.1em}
+.card,dialog input,dialog select,dialog textarea,label,.tr textarea{border-radius:var(--r)}
+/* 底部列 */
+.dock .top{align-items:end}
+.dock .top button{border-color:transparent;font-size:13px}
+.dock #snap{position:relative;min-height:44px;padding-top:24px;background:transparent;border-color:transparent}
+#snap i{position:absolute;left:50%;top:-24px;width:52px;height:52px;margin-left:-26px;border-radius:50%;display:grid;place-items:center;background:var(--shu);border:3px solid var(--ai);font-style:normal;font-size:23px}
+/* 設定 */
+.lbl{margin:8px 0 4px;font-size:13px;color:var(--sub)}
+#set .fs button{flex:1;min-height:44px;border-radius:0}
+#set .fs button:first-child{border-radius:var(--r) 0 0 var(--r)}#set .fs button:last-child{border-radius:0 var(--r) var(--r) 0}
+.rows{display:grid;gap:8px;margin-top:14px}.rows button{min-height:48px;text-align:left}
+#reset{color:var(--shu);border-color:#b7392a66}
+@media(max-width:600px){.day{border-radius:var(--r)}.wrap{padding:12px 12px}}
 </style>
 </head>
 <body>
 <header><div class="head">
-<div><h1>福岡旅帖</h1><p>2027.1.5（二）— 1.10（日）</p><p>六人・六日五夜</p></div>
 <div class="stamp">博多<br>之旅</div>
+<div class="ttl"><h1>福岡旅帖</h1><p><span id="msg" role="status">連線中…</span><button id="fresh" aria-label="重新整理">↻ 更新</button></p></div>
+<button id="setBtn">設定</button>
 </div></header>
+<button id="newVer" hidden>頁面有新版，點這裡更新</button>
 <div class="wrap">
-<div class="bar"><button id="inst">＋ 加到桌面</button><button id="fsBtn" aria-expanded="false" aria-controls="fs"></button><div class="fs" id="fs" role="group" aria-label="字體大小" hidden></div><button id="meBtn"></button><button id="share">複製網址</button></div>
-<div class="live"><span id="msg" role="status">連線中…</span><button id="fresh">↻ 重新整理</button><button id="newVer" hidden>頁面有新版，點這裡更新</button></div>
+<section class="hero"><button id="camGo"><b>📷 拍一下，看懂日文</b><span>菜單、招牌、商品，約 3 秒出中文和台幣</span></button>
+<div><p>照片會傳給 Google AI，別拍證件或信用卡</p><button id="albumGo">選照片</button></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></section>
 <div class="quick">
-<section class="block"><details><summary><h2>匯率<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
+<section class="block"><details><summary><h2>匯率<small id="fxNow">日圓・台幣</small></h2></summary>
 <div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
 <label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
 <div class="bar"><button id="fxAuto">用今天的匯率</button><span id="fxMsg" role="status"></span></div>
 <p class="fxn">刷卡或換鈔的匯率會不同，可以直接改上面的匯率。資料：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p></details></section>
-<section class="block"><details><summary><h2>翻譯<small>語音・拍照</small></h2></summary>
+<section class="block"><details><summary><h2>翻譯<small>用說的</small></h2></summary>
 <div class="tr"><div class="mics"><button id="micZh">🎤 我說中文</button><button id="micJa">🎤 對方說日文</button></div>
 <p id="trMsg" role="status"></p><div id="trOut" hidden><p id="trRes"></p><div class="bar"><button id="trBig">放大給店員看</button><button id="trSay">🔊 播放</button></div></div>
 <textarea id="trText" rows="2" maxlength="150"></textarea>
-<div class="bar"><button id="trGo">翻譯文字</button><button id="camGo" class="main">📷 拍照分析</button><button id="albumGo">選照片</button></div>
-<p class="fxn">語音由手機系統辨識；照片會傳給 Google AI，別拍證件或信用卡。拍照大家合計每天 100 張。</p>
-<input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></div>
+<div class="bar"><button id="trGo" class="main">翻譯文字</button></div></div>
 <h3 class="ph">常用句（點了放大給店員看）</h3>
 <div id="phrases"></div>
 </details></section>
-<section class="block"><details id="buyBox"><summary><h2>我買的<small id="buySum">拍照記錄</small></h2></summary>
+<section class="block"><details id="buyBox"><summary><h2>我買的<small id="buySum">記帳・退稅</small></h2></summary>
 <div class="bar"><button id="buyCam" class="main">📷 拍照記錄</button><button id="buyAlbum">選照片</button><button id="buyWant">＋ 想買的</button></div>
 <p id="buyMsg" class="fxn" role="status"></p>
 <div id="buyList"></div>
@@ -265,6 +318,7 @@ body::after{content:"請把手機轉直";position:fixed;inset:0;display:grid;pla
 <p class="fxn">資料：<a href="https://www.fukuoka-airport.jp/taxrefund.html" target="_blank" rel="noopener">福岡機場</a>・<a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html" target="_blank" rel="noopener">日本觀光廳</a>（2026/12/28 查）</p></details>
 </details></section>
 </div>
+<nav class="jump" id="jump" aria-label="跳到哪一天"></nav>
 <main class="days" id="days"></main>
 <section class="block"><details><summary><h2>待辦清單<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
 <section class="block"><details><summary><h2>電車搭法</h2></summary><div class="info" id="trains"></div></details></section>
@@ -277,7 +331,6 @@ body::after{content:"請把手機轉直";position:fixed;inset:0;display:grid;pla
 <article class="card"><h3>交通<small>機場 → 飯店</small></h3><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場；要退稅 17:30 前到。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></article>
 <article class="card"><h3>緊急聯絡<small>點了直接撥</small></h3><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></article>
 </div><p><a href="https://www.vjw.digital.go.jp/" rel="noopener" target="_blank">Visit Japan Web</a> ・ <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener" target="_blank">JR 九州訂票</a></p></section>
-<div class="bar" style="margin-top:36px;justify-content:center"><button id="reset">回到原本行程</button></div>
 <footer></footer>
 </div>
 <dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapDir" target="_blank" rel="noopener">從飯店怎麼去</a><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
@@ -293,6 +346,10 @@ body::after{content:"請把手機轉直";position:fixed;inset:0;display:grid;pla
 <button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
+<dialog id="set"><h3>設定</h3>
+<p class="lbl">字體大小</p><div class="fs" id="fs" role="group" aria-label="字體大小"></div>
+<div class="rows"><button id="meBtn"></button><button id="inst">把福岡旅帖加到手機桌面</button><button id="share">複製網址給旅伴</button><button id="reset">行程回到原本排法</button></div>
+<div class="bar"><button id="setClose" class="main">完成</button></div></dialog>
 <dialog id="who"><form method="dialog"><h3>你是誰？</h3><p>之後你改的行程和待辦，大家會看到是誰改的。打暱稱就好，這支手機會記住。</p>
 <label class="field">名字<input id="whoName" maxlength="12" autocomplete="nickname" required></label><div class="bar"><button class="main">開始用</button></div></form></dialog>
 <dialog id="buy"><h3>購買紀錄</h3><img id="buyImg" alt="商品照片" hidden>
@@ -310,7 +367,7 @@ body::after{content:"請把手機轉直";position:fixed;inset:0;display:grid;pla
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="picked"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button></div>
-<div class="top"><button id="toggle"></button><button data-go="trText">翻譯</button><button id="snap">📷 拍照</button><button data-go="buyCam">我買的</button><button id="add">＋新增</button></div>
+<div class="top"><button id="toggle"></button><button data-go="trText">翻譯</button><button id="snap"><i>📷</i>拍照</button><button data-go="buyCam">我買的</button><button id="add">＋新增</button></div>
 <div id="pool" data-z="0"></div>
 </div>
 <script>
@@ -507,7 +564,7 @@ async function openShot(file){
     $('shotMsg').textContent='AI 看圖中，約 3 秒…';
     if(toBuy)await record();   // 先存照片，AI 沒回應也不會丟
     scan();   // 拍完直接分析，不用再按
-  }catch(e){$('trMsg').textContent='這張照片打不開，換一張試試'}
+  }catch(e){alert('這張照片打不開，換一張試試')}
   URL.revokeObjectURL(url);
 }
 // AI 看圖：縮小後傳到自己的後台；沒設定、超過上限或斷線就改用手機上的逐行翻譯
@@ -610,7 +667,7 @@ function fxCalc(){
 }
 function fxShow(){
   const r=fxRate();if(document.activeElement!==$('fxR'))$('fxR').value=r?r.toFixed(4):'';
-  $('fxNow').textContent=r?'¥1000 ≈ NT$'+Math.round(r*1000):'日圓 ⇄ 台幣';
+  $('fxNow').textContent=r?'¥1000≈$'+Math.round(r*1000):'日圓・台幣';
   $('fxMsg').textContent=fx.mine?'使用你自己填的匯率':fx.auto?fx.day+' 的市場匯率':'抓不到匯率，請自己填';
   fxCalc();
 }
@@ -744,9 +801,9 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   setTimeout(()=>box.scrollIntoView({block:'start'}),60);
 });
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
-$('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？'))act('reset')};
-$('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);say('網址已複製')}catch(e){prompt('長按複製',u)}};
-const meShow=()=>$('meBtn').textContent=me?'我是：'+me:'填名字';
+$('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？')){$('set').close();act('reset')}};
+$('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);$('share').textContent='✓ 網址已複製';setTimeout(()=>{$('share').textContent='複製網址給旅伴'},2500)}catch(e){prompt('長按複製',u)}};
+const meShow=()=>$('meBtn').textContent=me?'我是 '+me+'（點這裡改名字）':'填我的名字';
 const askMe=()=>{$('whoName').value=me;$('who').showModal()};
 $('meBtn').onclick=askMe;
 $('who').querySelector('form').onsubmit=e=>{
@@ -765,7 +822,7 @@ async function buyPut(x){try{await db('readwrite',s=>s.put(x));await buyLoad();r
 const nt=n=>fxRate()?'・NT$'+Math.round(n*fxRate()).toLocaleString():'';
 function buyShow(){
   const got=buys.filter(x=>x.done),sum=got.reduce((n,x)=>n+(x.yen||0),0),tax=got.filter(x=>x.tax).length;
-  $('buySum').textContent=got.length?got.length+' 件 ¥'+sum.toLocaleString():'拍照記錄';
+  $('buySum').textContent=got.length?got.length+' 件 ¥'+sum.toLocaleString():'記帳・退稅';
   $('buyList').replaceChildren(...(got.length?[el('p','buytot','合計 ¥'+sum.toLocaleString()+nt(sum)+(tax?'｜退稅品 '+tax+' 件，回程帶到機場':''))]:[]),
     ...buys.map(x=>{const b=el('button','buyrow');
       if(x.img){const i=el('img');i.src=x.img;i.alt='';b.append(i)}else b.append(el('i','',x.done?'🛍':'♡'));
@@ -812,15 +869,16 @@ $('instClose').onclick=()=>$('instHow').close();
 const SIZES=[['s','小'],['','中'],['l','大'],['xl','特大']];
 function setSize(v){
   if(v)document.body.dataset.fs=v;else delete document.body.dataset.fs;
-  $('fsBtn').textContent='字體：'+SIZES.find(x=>x[0]===v)[1];
   [...$('fs').children].forEach((b,i)=>b.setAttribute('aria-pressed',SIZES[i][0]===v));
 }
-const openFs=on=>{$('fs').hidden=!on;$('fsBtn').setAttribute('aria-expanded',on)};
-$('fsBtn').onclick=()=>openFs($('fs').hidden);
-$('fs').append(...SIZES.map(([v,n])=>{const b=el('button','',n);b.onclick=()=>{setSize(v);openFs(false);try{localStorage.setItem(KEY+'-fs',v)}catch(e){}};return b}));
+$('setBtn').onclick=()=>$('set').showModal();
+$('setClose').onclick=()=>$('set').close();
+$('fs').append(...SIZES.map(([v,n])=>{const b=el('button','',n);b.onclick=()=>{setSize(v);try{localStorage.setItem(KEY+'-fs',v)}catch(e){}};return b}));
 let fs0='';try{fs0=localStorage.getItem(KEY+'-fs')??(localStorage.getItem(KEY+'-big')?'l':'')}catch(e){}
 setSize(SIZES.some(x=>x[0]===fs0)?fs0:'');
 render();sync();weather();
+// 日期列：點了跳到那天，今天標紅，過完的變淡
+$('jump').append(...DAYS.map(([,date],d)=>{const iso='2027-01-'+String(5+d).padStart(2,'0'),[md,wk]=date.split(' '),b=el('button',iso===today()?'now':iso<today()?'past':'');b.append(el('b','',md),el('small','',wk));b.setAttribute('aria-label',date+' 的行程');b.onclick=()=>$('days').children[d].scrollIntoView({block:'start'});return b}));
 document.querySelector('.day.now')?.scrollIntoView();
 setInterval(weather,3600000);
 setInterval(()=>{if(!document.hidden&&!dragging)sync()},5000);
@@ -833,10 +891,10 @@ async function isOld(){
 const checkVer=async()=>{const old=await isOld();if(old)$('newVer').hidden=false;return old};
 $('newVer').onclick=()=>{keep();location.reload()};
 $('fresh').onclick=async()=>{
-  $('fresh').disabled=true;$('fresh').textContent='更新中…';
+  $('fresh').disabled=true;$('fresh').textContent='更新中';
   const [,old]=await Promise.all([sync(),checkVer(),weather(),fxLoad()]);
   if(old){keep();location.reload();return}
-  $('fresh').disabled=false;$('fresh').textContent='↻ 重新整理';
+  $('fresh').disabled=false;$('fresh').textContent='↻ 更新';
 };
 addEventListener('visibilitychange',()=>{if(!document.hidden){sync();checkVer()}});
 addEventListener('pageshow',e=>{if(e.persisted){sync();checkVer()}});
