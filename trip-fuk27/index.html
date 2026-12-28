@@ -15,17 +15,17 @@ h1{font-size:24px;margin:0}h2{font-size:18px;margin:28px 0 8px}
 p{color:var(--sub);margin:4px 0;font-size:14px}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.day{border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px}
-.day.over{border-color:var(--acc);border-style:dashed}
-.day h3{font-size:14px;margin:0}
-.list{display:flex;flex-direction:column;gap:8px;min-height:24px}
-.card{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.grip{touch-action:none;cursor:grab;width:34px;flex:none;display:grid;place-items:center;color:var(--sub);border-right:1px solid var(--line);user-select:none;-webkit-user-select:none}
-.txt{flex:1;text-align:left;border:0;border-radius:0;background:none;padding:8px;font-size:15px;overflow-wrap:anywhere}
+.days{display:grid;gap:14px}
+.day h3{font-size:15px;margin:0 0 6px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+@media(min-width:800px){.list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:112px}
+.card.over{border:2px dashed var(--acc)}
+.grip{touch-action:none;cursor:grab;display:flex;justify-content:space-between;padding:8px 10px;font-size:13px;font-weight:700;color:var(--acc);border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none}
+.txt{flex:1;text-align:left;border:0;border-radius:0;background:none;padding:8px 10px;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.txt.empty{color:var(--sub)}
 .ghost{position:fixed;pointer-events:none;z-index:9;box-shadow:0 8px 24px #0005;opacity:.95}
 .dragging{opacity:.3}
-.add{border-style:dashed;color:var(--sub);font-size:14px;background:none}
 ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 li{display:flex;gap:6px;align-items:stretch}
 label{flex:1;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -43,7 +43,7 @@ a{color:var(--acc)}
 <p id="msg" role="status">改動只存在這支手機。要給別人看你的版本，按「複製分享連結」。</p>
 
 <h2>行程</h2>
-<p>按住 ⠿ 拖到別天。點文字可修改，清空就是刪除。</p>
+<p>按住方塊上方的時段列，拖到另一格就會對調內容。點內容可修改。</p>
 <div class="days" id="days"></div>
 
 <h2>待辦清單</h2>
@@ -54,19 +54,19 @@ a{color:var(--acc)}
 </main>
 <script>
 const KEY='trip-fuk27';
-const DAYS=['1/5 二','1/6 三','1/7 四','1/8 五','1/9 六','1/10 日','備案'];
+const DAYS=['DAY 1｜1/5（二）','DAY 2｜1/6（三）','DAY 3｜1/7（四）','DAY 4｜1/8（五）','DAY 5｜1/9（六）','DAY 6｜1/10（日）'];
+const SLOTS=['早','午餐','中','晚餐'];
 const DEF={d:[
-['10:00 抵達，接駁車到國內線搭地鐵','寄行李','天神、大名閒逛'],
-['由布院一日遊'],
-['太宰府（半天）','晚上：鬼すべ火祭（想看再留）'],
-['完全自由'],
-['百道濱＋福岡塔'],
-['寄行李','博多站買伴手禮','18:00 前到機場'],
-['糸島看海（包車）','門司港','中洲屋台（拆 3＋3）','十日惠比須祭（1/8～11）']],
-t:[[1,'訂房'],[0,'訂由布院之森 6 席（1/6），沒位子改高速巴士'],[0,'訂去桃園機場的 9 人座（1/5 約 03:30～04:00）'],[0,'訂 1/5、1/9 晚餐（牛腸鍋／水炊鍋）'],[0,'旅平險'],[0,'eSIM'],[0,'填 Visit Japan Web，截圖 QR code'],[0,'1/4 線上報到，一起選位'],[0,'確認護照效期'],[0,'帶保暖外套']]};
+['抵達福岡','麵屋兼虎','天神逛街','牛腸鍋一藤'],
+['太宰府天滿宮','太宰府一蘭拉麵','表參道・天神大丸・鈴懸','爐端燒 Ito Okashi\n→ 21:30 Bar Oscar'],
+['ULUU 農園採草莓','蒸籠鰻魚飯\n元祖本吉屋 本店','柳川遊船','Yakitori MAKO'],
+['櫛田神社・川端商店街','','信州蕎麥麵 Murata・博多運河城','肉屋肉一 博多店'],
+['大濠公園・&LOCALS','','稚加榮・大名逛街','一鶴中洲店\n→ CITADEL'],
+['天神最後採買','','','福岡機場・返台']],
+t:[[1,'訂房'],[0,'訂位：牛腸鍋一藤（1/5）'],[0,'訂位：Ito Okashi、Bar Oscar（1/6）'],[0,'預約 ULUU 農園採草莓（1/7）'],[0,'訂位：本吉屋本店、Yakitori MAKO（1/7）'],[0,'訂位：肉屋肉一 博多店（1/8）'],[0,'訂位：一鶴中洲店、CITADEL（1/9）'],[0,'訂去桃園機場的 9 人座（1/5 約 03:30～04:00）'],[0,'旅平險'],[0,'eSIM'],[0,'填 Visit Japan Web，截圖 QR code'],[0,'1/4 線上報到，一起選位'],[0,'確認護照效期'],[0,'帶保暖外套']]};
 const $=id=>document.getElementById(id);
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
-const valid=s=>s&&Array.isArray(s.d)&&s.d.length===DAYS.length&&s.d.every(a=>Array.isArray(a)&&a.every(x=>typeof x==='string'))&&Array.isArray(s.t)&&s.t.every(x=>Array.isArray(x)&&typeof x[1]==='string');
+const valid=s=>s&&Array.isArray(s.d)&&s.d.length===DAYS.length&&s.d.every(a=>Array.isArray(a)&&a.length===SLOTS.length&&a.every(x=>typeof x==='string'))&&Array.isArray(s.t)&&s.t.every(x=>Array.isArray(x)&&typeof x[1]==='string');
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s))));
 const dec=h=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h),c=>c.charCodeAt(0))));
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -83,14 +83,14 @@ function fromLink(){
 }
 function render(){
   $('days').replaceChildren(...DAYS.map((name,i)=>{
-    const box=el('section','day'),list=el('div','list');box.dataset.i=i;box.append(el('h3','',name),list);
+    const box=el('section','day'),list=el('div','list');box.append(el('h3','',name),list);
     S.d[i].forEach((text,j)=>{
-      const c=el('div','card'),g=el('div','grip','⠿'),b=el('button','txt',text);
+      const c=el('div','card'),g=el('div','grip'),b=el('button',text?'txt':'txt empty',text||'自由安排');
+      c.dataset.i=i;c.dataset.j=j;g.append(el('span','',SLOTS[j]),el('span','','⠿'));
       g.onpointerdown=e=>drag(e,c,i,j);
-      b.onclick=()=>{const v=prompt('修改（清空＝刪除）',text);if(v===null)return;v.trim()?S.d[i][j]=v.trim():S.d[i].splice(j,1);save();render()};
+      b.onclick=()=>{const v=prompt(name+' '+SLOTS[j],text.replace(/\n/g,' '));if(v===null)return;S.d[i][j]=v.trim();save();render()};
       c.append(g,b);list.append(c)});
-    const a=el('button','add','＋ 新增');a.onclick=()=>{const v=prompt(name+' 要加什麼？');if(v&&v.trim()){S.d[i].push(v.trim());save();render()}};
-    box.append(a);return box}));
+    return box}));
   $('todo').replaceChildren(...S.t.map(([done,text],k)=>{
     const li=el('li'),l=el('label'),x=el('input'),m=el('button','','✎');x.type='checkbox';x.checked=!!done;
     x.onchange=()=>{S.t[k][0]=x.checked?1:0;save()};
@@ -103,19 +103,17 @@ function drag(e,card,i,j){
   const r=card.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,g=card.cloneNode(true);
   g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g);card.classList.add('dragging');
   let x=e.clientX,y=e.clientY,raf;
-  const day=()=>document.elementFromPoint(x,y)?.closest('.day');
+  const cell=()=>document.elementFromPoint(x,y)?.closest('.card');
   const tick=()=>{
     g.style.left=x-dx+'px';g.style.top=y-dy+'px';
     if(y<70)scrollBy(0,-10);else if(y>innerHeight-70)scrollBy(0,10);
-    const d=day();document.querySelectorAll('.day').forEach(n=>n.classList.toggle('over',n===d));
+    const d=cell();document.querySelectorAll('.card').forEach(n=>n.classList.toggle('over',n===d));
     raf=requestAnimationFrame(tick)};
   const move=ev=>{x=ev.clientX;y=ev.clientY};
   const end=ev=>{
     cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
-    const d=ev.type==='pointerup'&&day();g.remove();
-    if(d){const to=+d.dataset.i,cards=[...d.querySelectorAll('.card')].filter(c=>c!==card);
-      let at=cards.findIndex(c=>{const b=c.getBoundingClientRect();return y<b.top+b.height/2});if(at<0)at=cards.length;
-      const [t]=S.d[i].splice(j,1);S.d[to].splice(at,0,t);save()}
+    x=ev.clientX;y=ev.clientY;const d=ev.type==='pointerup'&&cell();g.remove();
+    if(d){const a=+d.dataset.i,b=+d.dataset.j;[S.d[a][b],S.d[i][j]]=[S.d[i][j],S.d[a][b]];save()}
     render()};
   addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);tick();
 }
