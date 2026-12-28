@@ -123,6 +123,23 @@ header p+p{display:none}
 #pool .cat{flex:0 0 100%;font-size:13px;letter-spacing:.2em;border-bottom:1px solid #f6efdd44}
 #pool .chip{flex:1 1 auto}
 .dock #pool{max-height:50vh}
+.chip .bk{min-height:0;border:0;background:var(--usu);color:var(--shu);font-size:12px;padding:1px 7px;border-radius:9px}
+.day.now{outline:3px solid var(--shu)}
+.day h2 em.today{background:var(--shu);padding:0 8px;border-radius:9px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:6px 10px}
+legend{font-size:13px;color:var(--shu)}
+dialog#jp{margin:auto;border-radius:16px;font-size:26px;text-align:center}
+dialog#jp p{margin:12px 0}
+body.big{font-size:19px}
+body.big .chip span,body.big label,body.big .info{font-size:19px}
+body.big .lab b,body.big .chip .pin,body.big .chip .bk,body.big .day h2 em{font-size:15px}
+body.big button{font-size:17px}
+body.big .zone{flex-direction:column}
+dialog .bar a{margin-right:auto}
+dialog .bar a+a{margin-right:auto}
+#phrases h3{font-size:13px;color:var(--shu);margin:8px 0 4px;letter-spacing:.2em}
+.phr{display:flex;flex-wrap:wrap;gap:6px}
+.phr button{white-space:normal}
 </style>
 </head>
 <body>
@@ -131,9 +148,13 @@ header p+p{display:none}
 <div class="stamp">博多<br>之旅</div>
 </div></header>
 <div class="wrap">
-<div class="bar"><button id="share">複製網址</button><button id="reset">回到原本行程</button><span id="msg" role="status">連線中…</span></div>
+<div class="bar"><button id="big" aria-pressed="false">大字</button><button id="share">複製網址</button><button id="reset">回到原本行程</button><span id="msg" role="status">連線中…</span></div>
 <main class="days" id="days"></main>
 <section class="block"><details><summary><h2>支度<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
+<section class="block"><details><summary><h2>指差し会話<small>點了放大給店員看</small></h2></summary>
+<div id="phrases"></div>
+<div class="bar" style="margin-top:10px"><input id="trText" placeholder="打中文，翻成日文" maxlength="200" style="flex:1;min-width:0;width:auto;height:auto;font:16px var(--min);padding:8px;border:1px solid var(--line);border-radius:6px"><button id="trGo">Google 翻譯</button></div></details></section>
+<section class="block"><details><summary><h2>電車<small>怎麼搭</small></h2></summary><div class="info" id="trains"></div></details></section>
 <section class="block"><h2>旅の控え</h2><div class="info">
 <article class="card"><h3>搭乗券<small>中華航空</small></h3>
 <div><p><b>去程 1/5（二）・CI110</b></p><div class="route"><span><b>06:50</b>桃園 T2</span><i>✈</i><span><b>10:00</b>福岡國際線</span></div></div>
@@ -145,14 +166,20 @@ header p+p{display:none}
 </div><p><a href="https://www.vjw.digital.go.jp/" rel="noopener" target="_blank">Visit Japan Web</a> ・ <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener" target="_blank">JR 九州訂票</a></p></section>
 <footer></footer>
 </div>
-<dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
+<dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapDir" target="_blank" rel="noopener">從飯店怎麼去</a><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
 <dialog id="form"><form method="dialog"><h3 id="formTitle"></h3>
 <label class="field"><span id="fLabel"></span><textarea id="fName" rows="4" required></textarea></label>
 <label class="field">時段<select id="fZone"></select></label>
 <label class="field">分類（備案區分組用）<select id="fCat"><option value="">自動</option><option>景點</option><option>美食</option><option>購物</option><option>其他</option></select></label>
 <label class="field">地圖搜尋字（不填就用名稱；店名不準時填地址）<input id="fQ" maxlength="120"></label>
+<fieldset id="fBk"><legend>訂位（有訂才填；有網址的人都看得到）</legend>
+<div class="two"><label class="field">時間<input id="bT" type="time"></label><label class="field">人數<input id="bN" type="number" min="1" max="20" inputmode="numeric"></label></div>
+<label class="field">訂位代號<input id="bC" maxlength="40" autocomplete="off"></label>
+<label class="field">備註<input id="bM" maxlength="80"></label>
+<button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
+<dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="top"><button id="toggle"></button><div class="bar"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button><button id="add">＋ 新增</button></div></div>
 <div id="pool" data-z="0"></div>
@@ -174,7 +201,7 @@ const DEF=()=>({items:PLAN.flatMap((day,d)=>day.flatMap((cell,k)=>[].concat(cell
 const $=id=>document.getElementById(id);
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const valid=s=>s&&Array.isArray(s.items)&&Array.isArray(s.todo)&&s.items.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=24&&typeof a[2]==='string'&&(a[3]==null||typeof a[3]==='string')&&(a[4]==null||typeof a[4]==='string'))&&s.todo.every(a=>Array.isArray(a)&&typeof a[2]==='string');
+const valid=s=>s&&Array.isArray(s.items)&&Array.isArray(s.todo)&&s.items.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=24&&typeof a[2]==='string'&&(a[3]==null||typeof a[3]==='string')&&(a[4]==null||typeof a[4]==='string')&&(a[5]==null||typeof a[5]==='object'))&&s.todo.every(a=>Array.isArray(a)&&typeof a[2]==='string');
 
 // 每個修改是一個動作；別人先改了就把自己的動作重套到最新版上
 function apply(state,ops){
@@ -183,6 +210,7 @@ function apply(state,ops){
     const i=s.items.findIndex(x=>x[0]===a),j=s.todo.findIndex(x=>x[0]===a);
     if(op==='mv'&&i>=0){const [it]=s.items.splice(i,1);it[1]=b;const at=s.items.findIndex(x=>x[0]===c);s.items.splice(at<0?s.items.length:at,0,it)}
     if(op==='tx'&&i>=0){b?(s.items[i][2]=b,s.items[i][3]=c||'',s.items[i][4]=d||''):s.items.splice(i,1)}
+    if(op==='bk'&&i>=0)s.items[i][5]=b;
     if(op==='add'&&i<0)s.items.push([a,b,c,d||'',e||'']);
     if(op==='ck'&&j>=0)s.todo[j][1]=b;
     if(op==='ttx'&&j>=0){b?s.todo[j][2]=b:s.todo.splice(j,1)}
@@ -201,11 +229,12 @@ async function rpc(fn,body){
   if(!r.ok)throw new Error(r.status);return r.json();
 }
 function take(r){const changed=r.ver!==ver;ver=r.ver;base=valid(r.data)?r.data:DEF();return changed}
+const DRY=/^(localhost|127\.)/.test(location.hostname);   // 本機測試不寫進大家共用的那份
 async function sync(){
   if(busy)return;busy=true;
   try{
     let changed=take(await rpc('pg_trip_get',{p_id:ID}));
-    for(let n=0;queue.length&&n<5;n++){
+    for(let n=0;!DRY&&queue.length&&n<5;n++){
       const count=queue.length,r=await rpc('pg_trip_put',{p_id:ID,p_ver:ver,p_data:apply(base,queue)});
       if(r.ok)queue.splice(0,count);
       take(r);changed=true;
@@ -214,7 +243,7 @@ async function sync(){
     if(changed){S=apply(base,queue);if(!dragging)render()}
   }catch(e){say('目前離線，改動先存在這支手機')}
   busy=false;
-  if(queue.length&&!$('msg').textContent.startsWith('目前'))setTimeout(sync,500);
+  if(!DRY&&queue.length&&!$('msg').textContent.startsWith('目前'))setTimeout(sync,500);
 }
 function act(...op){queue.push(op);S=apply(base,queue);sel=null;keep();render();sync()}
 
@@ -229,9 +258,38 @@ const PLACES={
 '天神最後採買':'天神 福岡','福岡機場・返台':'福岡空港 国際線ターミナル'};
 const placeOf=(text,q)=>q||PLACES[text]||text.replace(/\n/g,' ')+' 福岡';
 const embed=q=>'https://www.google.com/maps?output=embed&hl=zh-TW&q='+encodeURIComponent(q);
+const bookingOf=it=>{const b=it[5]||{},o={t:String(b.t||''),n:String(b.n||''),c:String(b.c||''),m:String(b.m||'')};return o.t||o.n||o.c||o.m?o:null};
+function showCard(b,z){
+  const d=z?Math.floor((z-1)/4):-1,lines=['予約しています。'];
+  if(d>=0)lines.push('日時：1月'+(5+d)+'日'+(b.t?' '+b.t:''));else if(b.t)lines.push('時間：'+b.t);
+  lines.push('人数：'+(b.n||6)+'名');if(b.c)lines.push('予約番号：'+b.c);lines.push('よろしくお願いします。');
+  $('jpText').replaceChildren(...lines.map(t=>el('p','',t)));$('jp').showModal();
+}
+const formBooking=()=>({t:$('bT').value,n:$('bN').value.slice(0,2),c:$('bC').value.trim().slice(0,40),m:$('bM').value.trim().slice(0,80)});
+$('jpClose').onclick=()=>$('jp').close();
+$('bCard').onclick=()=>showCard(formBooking(),+$('fZone').value);
+const route=(from,to)=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to);
+// [中文, 日文]
+const PHRASES={
+'用餐':[['6 個人，有位子嗎？','6人ですが、席はありますか？'],['有中文或英文菜單嗎？','中国語か英語のメニューはありますか？'],['請給我這個','これをください。'],['推薦什麼？','おすすめは何ですか？'],['不要生食','生ものは抜きでお願いします。'],['我對這個過敏','これにアレルギーがあります。'],['請給我水','お水をください。'],['麻煩結帳','お会計をお願いします。'],['可以分開付嗎？','別々に払えますか？'],['可以刷卡嗎？','カードは使えますか？']],
+'購物':[['可以免稅嗎？','免税できますか？'],['有別的尺寸嗎？','他のサイズはありますか？'],['可以試穿嗎？','試着してもいいですか？']],
+'交通':[['請到這個地址','この住所までお願いします。\n福岡市中央区大名1-15-22'],['6 個人，可以分兩台車嗎？','6人です。2台お願いできますか？'],['這班車有到太宰府嗎？','この電車は太宰府に行きますか？'],['廁所在哪裡？','トイレはどこですか？']],
+'求助':[['可以寄放行李嗎？','荷物を預かってもらえますか？'],['身體不舒服','具合が悪いです。'],['請幫我叫救護車','救急車を呼んでください。'],['東西不見了','なくし物をしました。']]};
+function big1(text){$('jpText').replaceChildren(...text.split('\n').map(t=>el('p','',t)));$('jp').showModal()}
+$('phrases').replaceChildren(...Object.entries(PHRASES).flatMap(([k,list])=>{const g=el('div','phr');g.append(...list.map(([zh,ja])=>{const b=el('button','',zh);b.onclick=()=>big1(ja);return b}));return[el('h3','',k),g]}));
+$('trGo').onclick=()=>{const t=$('trText').value.trim();if(t)open('https://translate.google.com/?sl=zh-TW&tl=ja&op=translate&text='+encodeURIComponent(t),'_blank','noopener')};
+const TRAINS=[
+['1/6 太宰府','西鐵天神大牟田線',['西鐵福岡（天神）站上車','到二日市站換太宰府線','太宰府站下車，約 30～40 分'],'西鉄福岡(天神)駅','太宰府駅'],
+['1/7 柳川','西鐵天神大牟田線',['西鐵福岡（天神）站搭特急','西鐵柳川站下車，約 50 分','轉接駁車或計程車到乘船場'],'西鉄福岡(天神)駅','西鉄柳川駅'],
+['備案 門司港','JR 鹿兒島本線',['地鐵到博多站','JR 到小倉站轉車','門司港站下車，約 1.5～2 小時'],'博多駅','門司港駅'],
+['備案 糸島','地鐵空港線直通 JR 筑肥線',['赤坂站搭往筑前前原方向','筑前前原站下車，約 40 分','二見浦再轉巴士或計程車'],'赤坂駅 福岡','筑前前原駅']];
+$('trains').replaceChildren(...TRAINS.map(([name,line,steps,from,to])=>{
+  const a=el('article','card'),h=el('h3','',name),body=el('div'),ol=el('ol'),link=el('a','btn','查即時班次');
+  ol.append(...steps.map(t=>el('li','',t)));link.href=route(from,to);link.target='_blank';link.rel='noopener';
+  body.append(el('p','',line),ol,link);a.append(h,body);return a}));
 function openMap(it){
   const q=placeOf(it[2],it[3]);$('mapTitle').textContent=it[2];$('mapFrame').src=embed(q);
-  $('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);$('map').showModal();
+  $('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);$('mapDir').href=route('LAMP LIGHT BOOKS HOTEL fukuoka',q);$('map').showModal();
 }
 let editing=null,timer;
 function preview(){
@@ -241,7 +299,9 @@ function preview(){
 }
 function openForm(it,zone){
   editing=it;$('formTitle').textContent=it?'修改行程':'新增行程';$('fName').value=it?it[2]:'';$('fQ').value=it&&it[3]||'';$('fCat').value=it&&it[4]||'';
-  $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fLabel').textContent=it?'行程名稱':'行程名稱（一行一個，可以一次貼很多）';$('fName').rows=it?2:4;$('fMap').hidden=true;$('fMap').removeAttribute('src');$('form').showModal();preview();
+  $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fLabel').textContent=it?'行程名稱':'行程名稱（一行一個，可以一次貼很多）';$('fName').rows=it?2:4;$('fMap').hidden=true;$('fMap').removeAttribute('src');
+  const bk=it&&bookingOf(it)||{};$('bT').value=bk.t||'';$('bN').value=bk.n||'';$('bC').value=bk.c||'';$('bM').value=bk.m||'';$('fBk').hidden=!it;
+  $('form').showModal();preview();
 }
 $('fZone').append(new Option('備案','0'),...DAYS.flatMap(([day,date],d)=>SLOTS.map((n,k)=>new Option(day+' '+date+'｜'+n,1+d*4+k))));
 $('fName').oninput=$('fQ').oninput=preview;
@@ -256,18 +316,29 @@ $('form').querySelector('form').onsubmit=()=>{
     const names=raw.split('\n').map(t=>t.trim().slice(0,80)).filter(Boolean).slice(0,40);
     if(!z)$('dock').classList.add('open');
     queue.push(...names.map(t=>['add',uid(),z,t,names.length>1?'':q,cat]));S=apply(base,queue);sel=null;keep();render();sync();return}
-  const [id,old]=editing;act('tx',id,name,q,cat);if(z!==old)act('mv',id,z,null);
+  const [id,old]=editing;act('tx',id,name,q,cat);const bk=formBooking();if(JSON.stringify(bk)!==JSON.stringify(bookingOf(editing)||{t:'',n:'',c:'',m:''}))act('bk',id,bk);if(z!==old)act('mv',id,z,null);
 };
 function chip(it){
   const [id,,text]=it,c=el('div','chip'+(sel===id?' sel':'')),grip=el('i','','⠿'),pin=el('button','pin','地圖');
   pin.onclick=e=>{e.stopPropagation();openMap(it)};
-  c.dataset.id=id;c.tabIndex=0;c.setAttribute('role','button');c.append(el('span','',text),pin,grip);
+  c.dataset.id=id;c.tabIndex=0;c.setAttribute('role','button');const body=el('span','',text),bk=bookingOf(it);
+  if(bk){const tag=el('button','bk','訂 '+[bk.t,bk.n&&bk.n+'人'].filter(Boolean).join('・'));tag.onclick=e=>{e.stopPropagation();showCard(bk,it[1])};body.append(el('br'),tag)}
+  c.append(body,pin,grip);
   grip.onpointerdown=e=>drag(e,c,id);
   c.onclick=e=>{e.stopPropagation();sel=sel===id?null:id;render()};
   c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)c.click()};
   return c;
 }
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
+let wx={};try{wx=JSON.parse(localStorage.getItem(KEY+'-wx'))||{}}catch(e){}
+const sky=c=>c===0?'☀️':c<3?'🌤':c<49?'☁️':c<70||(c>79&&c<83)?'🌧':c<87?'❄️':'⛈';
+async function weather(){
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16',{signal:AbortSignal.timeout(8000)});
+    const y=(await r.json()).daily;
+    y.time.forEach((t,i)=>{if(y.temperature_2m_max[i]!=null)wx[t]=sky(y.weather_code[i])+Math.round(y.temperature_2m_min[i])+'–'+Math.round(y.temperature_2m_max[i])+'° ☂'+(y.precipitation_probability_max[i]??'–')+'%'});
+    localStorage.setItem(KEY+'-wx',JSON.stringify(wx));if(!dragging)render();
+  }catch(e){}
+}
 function place(z){if(sel)act('mv',sel,z,null)}
 // 沒手動選分類的，用名稱猜
 const CATS=['景點','美食','購物','其他'];
@@ -281,7 +352,7 @@ function render(){
   $('toggle').textContent=($('dock').classList.contains('open')?'▾ ':'▴ ')+'備案（'+pool.length+'）';
   $('edit').hidden=!sel;$('stash').hidden=!sel||!S.items.some(x=>x[0]===sel&&x[1]);
   $('days').replaceChildren(...DAYS.map(([day,date],d)=>{
-    const past='2027-01-'+String(5+d).padStart(2,'0')<today(),box=el('section',past?'day past':'day'),h=el('h2','',day),body=el('div');if(past)h.append(el('em','','已結束'));h.append(el('small','',date));box.append(h,body);
+    const past='2027-01-'+String(5+d).padStart(2,'0')<today(),iso='2027-01-'+String(5+d).padStart(2,'0'),box=el('section',past?'day past':iso===today()?'day now':'day'),h=el('h2','',day),body=el('div');if(past)h.append(el('em','','已結束'));else{if(iso===today())h.append(el('em','today','今天'));if(wx[iso])h.append(el('em','',wx[iso]))}h.append(el('small','',date));box.append(h,body);
     SLOTS.forEach((name,k)=>{
       const z=1+d*4+k,list=S.items.filter(x=>x[1]===z),row=el('div','slot'),zone=el('div','zone');
       row.dataset.z=z;zone.append(...list.map(chip));row.onclick=()=>place(z);
@@ -326,10 +397,16 @@ $('add').onclick=()=>openForm(null,0);
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
 $('reset').onclick=()=>{if(confirm('大家的行程和待辦都會回到原本版本，確定嗎？'))act('reset')};
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);say('網址已複製')}catch(e){prompt('長按複製',u)}};
-render();sync();
+const big=on=>{document.body.classList.toggle('big',on);$('big').setAttribute('aria-pressed',on);$('big').textContent=on?'標準字':'大字'};
+$('big').onclick=()=>{const on=!document.body.classList.contains('big');big(on);try{localStorage.setItem(KEY+'-big',on?1:'')}catch(e){}};
+big(!!localStorage.getItem(KEY+'-big'));
+render();sync();weather();
+document.querySelector('.day.now')?.scrollIntoView();
+setInterval(weather,3600000);
 setInterval(()=>{if(!document.hidden&&!dragging)sync()},5000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 addEventListener('online',sync);
 </script>
+<script src="../pwa.js" defer></script>
 </body>
 </html>
