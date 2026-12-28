@@ -212,6 +212,12 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const valid=s=>s&&Array.isArray(s.items)&&Array.isArray(s.todo)&&s.items.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=24&&typeof a[2]==='string'&&(a[3]==null||typeof a[3]==='string')&&(a[4]==null||typeof a[4]==='string')&&(a[5]==null||typeof a[5]==='object'))&&s.todo.every(a=>Array.isArray(a)&&typeof a[2]==='string');
 
 // 每個修改是一個動作；別人先改了就把自己的動作重套到最新版上
+// 只還原行程排法：訂位留著，自己加的收進備案，待辦不動
+function restore(items){
+  const old=new Map(items.map(x=>[x[0],x])),def=DEF().items,ids=new Set(def.map(x=>x[0]));
+  return [...def.map(d=>{const o=old.get(d[0]);return o?[d[0],d[1],d[2],o[2]===d[2]?o[3]||'':'',o[4]||'',o[5]||null]:d}),
+    ...items.filter(x=>!ids.has(x[0])).map(x=>[x[0],0,...x.slice(2)])];
+}
 function apply(state,ops){
   let s=JSON.parse(JSON.stringify(state));
   for(const [op,a,b,c,d,e] of ops){
@@ -223,7 +229,7 @@ function apply(state,ops){
     if(op==='ck'&&j>=0)s.todo[j][1]=b;
     if(op==='ttx'&&j>=0){b?s.todo[j][2]=b:s.todo.splice(j,1)}
     if(op==='tadd'&&j<0)s.todo.push([a,0,b]);
-    if(op==='reset')s=DEF();
+    if(op==='reset')s.items=restore(s.items);
   }
   return s;
 }
@@ -403,7 +409,7 @@ $('stash').onclick=()=>place(0);
 $('edit').onclick=()=>{const it=S.items.find(x=>x[0]===sel);if(it)openForm(it)};
 $('add').onclick=()=>openForm(null,0);
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
-$('reset').onclick=()=>{if(confirm('大家的行程和待辦都會回到原本版本，確定嗎？'))act('reset')};
+$('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？'))act('reset')};
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);say('網址已複製')}catch(e){prompt('長按複製',u)}};
 // 字級只存在自己手機；舊的「大字」對應到「大」
 const SIZES=[['s','小'],['','中'],['l','大'],['xl','特大']];
