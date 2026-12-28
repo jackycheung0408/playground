@@ -57,7 +57,7 @@
   }
   // ---------- 遊戲 ----------
   let W, H, dpr;
-  function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  function resize() { dpr = Math.min(3, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }
   addEventListener('resize', resize); resize();
   const now = () => ac.currentTime - t0 - (ac.outputLatency || ac.baseLatency || 0);
   function start(s) {
@@ -96,18 +96,32 @@
   }
   const GLYPH = { L: '←', D: '↓', U: '↑', R: '→' };
   const F = px => '900 ' + px + 'px "Cubic11","Noto Sans TC"';
-  // 像素舞者：依最後一次按的方向擺姿勢
+  // 舞者：每個姿勢是一組關節位置，換姿勢時平滑過去。單位 u；(0,0)＝胸口，腳底約在 y=11
+  const POSE = { // 頭, 手肘L, 手L, 手肘R, 手R, 臀, 膝L, 腳L, 膝R, 腳R
+    idle: [0, -8.6, -4.6, -.6, -3.6, 2.6, 4.6, -.6, 3.6, 2.6, 0, 2, -2.4, 6, -3, 10.6, 2.4, 6, 3, 10.6],
+    L: [-1.2, -8.4, -5.6, -5, -10, -5.6, 4.4, -1, 1.8, 1, .8, 2, -4, 5.4, -7.4, 10.4, 2.6, 6.2, 4, 10.6],
+    R: [1.2, -8.4, -4.4, -1, -1.8, 1, 5.6, -5, 10, -5.6, -.8, 2, -2.6, 6.2, -4, 10.6, 4, 5.4, 7.4, 10.4],
+    U: [0, -8.8, -5, -7.4, -3.4, -12.6, 5, -7.4, 3.4, -12.6, 0, 1.6, -1.8, 6, -2, 10.6, 1.8, 6, 2, 10.6],
+    D: [0, -5.4, -5.8, 1, -4.6, 5.4, 5.8, 1, 4.6, 5.4, 0, 5, -5.6, 6, -4.8, 10.6, 5.6, 6, 4.8, 10.6],
+    jump: [0, -12, -6, -10, -7.6, -14.8, 6, -10, 7.6, -14.8, 0, -1.6, -4.8, 1.4, -6.6, 5.4, 4.8, 1.4, 6.6, 5.4],
+    fall: [-7.6, 7.4, -4, 9.6, -7.4, 10.4, 1, 6, 4, 9.6, 1.6, 9, 5, 5.6, 8, 10.2, 6, 9.8, 10.4, 10.2] };
+  let J = POSE.idle.slice(), jt = 0;
   function dancer(x, y, u, t) {
-    const age = t - poseAt, p = age < .5 ? pose : 'idle', bob = Math.floor(t / chart.e8) % 2 ? u : 0;
-    const R = (cx, cy, w, h, c) => { g.fillStyle = c; g.fillRect(x + cx * u, y + cy * u + (cy < 6 ? bob : 0), w * u, h * u) };
-    if (p === 'fall') { R(-7, 8, 4, 4, '#ffd0a8'); R(-3, 9, 8, 3, song.color); R(5, 9, 6, 2, '#3a4a8a'); return }
-    const lift = p === 'jump' ? -3 : p === 'U' ? -1 : 0; y += lift * u;
-    R(-2, -10, 4, 4, '#ffd0a8'); R(-2, -11, 4, 2, '#3a2410'); R(-3, -6, 6, 7, song.color);
-    const armL = p === 'L' ? [-9, -5, 6, 2] : p === 'U' || p === 'jump' ? [-5, -12, 2, 7] : p === 'D' ? [-6, 0, 3, 2] : [-5, -5, 2, 6];
-    const armR = p === 'R' ? [3, -5, 6, 2] : p === 'U' || p === 'jump' ? [3, -12, 2, 7] : p === 'D' ? [3, 0, 3, 2] : [3, -5, 2, 6];
-    R(...armL, '#ffd0a8'); R(...armR, '#ffd0a8');
-    const spread = p === 'L' || p === 'R' || p === 'D' ? 2 : 0;
-    R(-3 - spread, 1, 2, 8, '#3a4a8a'); R(1 + spread, 1, 2, 8, '#3a4a8a'); R(-4 - spread, 9, 3, 2, '#fff'); R(1 + spread, 9, 3, 2, '#fff');
+    const age = t - poseAt, p = age < (pose === 'fall' ? .8 : .5) ? pose : 'idle', dt = Math.max(0, Math.min(.05, t - jt)); jt = t; const k = 1 - Math.pow(1e-7, dt), beatF = t / (chart.e8 * 2) % 1, bob = p === 'idle' ? Math.abs(Math.sin(beatF * Math.PI)) * 1.1 : 0, sway = p === 'idle' ? Math.sin(t / (chart.e8 * 2) * Math.PI) * .8 : 0;
+    J = J.map((v, i) => v + (POSE[p][i] - v) * k); const q = i => [J[i * 2] + (i < 6 ? sway : 0), J[i * 2 + 1] + (i < 6 ? bob : 0)], [hd, eL, hL, eR, hR, hip, kL, fL, kR, fR] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(q), nx = hd[0] * .55 + hip[0] * .45, dx = hd[0] - hip[0], dy = hd[1] - hip[1], dl = Math.hypot(dx, dy) || 1, ch = [hip[0] + dx * .62, hip[1] + dy * .62], sx = -dy / dl * 2.7, sy = dx / dl * 2.7;
+    g.save(); g.translate(x, y); g.scale(u, u); g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(p === 'fall' ? 1 : 0, 11.6, p === 'jump' ? 5 : p === 'fall' ? 11 : 7.5, 1.1, 0, 0, 7); g.fill();
+    const limb = (a, b, c, w, col, hi) => { for (const [W2, C2, o] of [[w + .7, '#1c0f2c', 0], [w, col, 0], [w * .28, hi, -w * .2]]) { g.strokeStyle = C2; g.lineWidth = W2; g.beginPath(); g.moveTo(a[0] + o, a[1]); g.quadraticCurveTo(b[0] * 1.5 - (a[0] + c[0]) * .25 + o, b[1] * 1.5 - (a[1] + c[1]) * .25, c[0] + o, c[1]); g.stroke() } }, SK = '#ffd0a8';
+    const shoe = (f, s) => { g.fillStyle = '#1c0f2c'; g.beginPath(); g.ellipse(f[0] + s * .7, f[1] + .3, 2.5, 1.35, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(f[0] + s * .7, f[1] + .1, 2.15, 1, 0, 0, 7); g.fill(); g.fillStyle = song.color; g.fillRect(f[0] + s * .7 - 1.2, f[1] - .25, 2.4, .5) };
+    limb([hip[0] - 1.3, hip[1]], kL, fL, 2.3, '#3f52a4', '#7f96e8'); limb([hip[0] + 1.3, hip[1]], kR, fR, 2.3, '#3f52a4', '#7f96e8'); shoe(fL, -1); shoe(fR, 1);
+    // 身體：外套＋亮邊
+    g.beginPath(); g.moveTo(ch[0] - sx, ch[1] - sy); g.lineTo(ch[0] + sx, ch[1] + sy); g.lineTo(hip[0] + sx * .75, hip[1] + sy * .75); g.lineTo(hip[0] - sx * .75, hip[1] - sy * .75); g.closePath(); g.strokeStyle = '#1c0f2c'; g.lineWidth = 2.3; g.stroke(); const G = g.createLinearGradient(ch[0] - 3, ch[1], ch[0] + 4, hip[1] + 1); G.addColorStop(0, '#ffffff'); G.addColorStop(.25, song.color); G.addColorStop(1, song.color); g.fillStyle = g.strokeStyle = G; g.lineWidth = 1.5; g.fill(); g.stroke(); g.strokeStyle = '#ffd23f'; g.lineWidth = .5; g.beginPath(); g.moveTo(ch[0], ch[1]); g.lineTo(hip[0], hip[1]); g.stroke();
+    for (const [s, e, h] of [[-1, eL, hL], [1, eR, hR]]) { const sh = [ch[0] + sx * s * .95, ch[1] + sy * s * .95]; limb(sh, e, h, 1.7, SK, '#fff0e0'); limb(sh, [(sh[0] + e[0]) / 2, (sh[1] + e[1]) / 2], [sh[0] * .4 + e[0] * .6, sh[1] * .4 + e[1] * .6], 2.3, song.color, 'rgba(255,255,255,.6)'); g.fillStyle = '#1c0f2c'; g.beginPath(); g.arc(h[0], h[1], 1.45, 0, 7); g.fill(); g.fillStyle = SK; g.beginPath(); g.arc(h[0], h[1], 1.12, 0, 7); g.fill() }
+    // 頭：頭髮、耳機、表情
+    g.translate(hd[0], hd[1]); if (p === 'fall') g.rotate(-1.2); else g.rotate(hd[0] * .1); const C = (cx, cy, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill() }; C(0, 0, 3.35, '#1c0f2c'); C(0, 0, 3, SK); g.fillStyle = '#4a2a18'; g.beginPath(); g.moveTo(-3.1, .2); g.bezierCurveTo(-3.8, -4.6, 3.8, -4.6, 3.1, .2); g.quadraticCurveTo(2.3, -1.4, .9, -1.5); g.quadraticCurveTo(-1.4, -1, -3.1, .2); g.fill(); g.strokeStyle = 'rgba(255,220,180,.45)'; g.lineWidth = .4; g.beginPath(); g.arc(0, 0, 2.6, 3.9, 5); g.stroke();
+    g.strokeStyle = '#ffd23f'; g.lineWidth = .7; g.beginPath(); g.arc(0, 0, 3.4, Math.PI * 1.03, Math.PI * 1.97); g.stroke(); for (const s of [-1, 1]) { C(s * 3.2, .2, 1.1, '#1c0f2c'); C(s * 3.2, .2, .82, '#ffd23f') }
+    g.strokeStyle = '#2a1410'; g.lineWidth = .42; if (p === 'fall') for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 1.2 - .5, .1); g.lineTo(s * 1.2 + .5, 1.1); g.moveTo(s * 1.2 + .5, .1); g.lineTo(s * 1.2 - .5, 1.1); g.stroke() } else if (p === 'jump') for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 1.2, .9, .6, Math.PI, 0); g.stroke() } else for (const s of [-1, 1]) C(s * 1.2, .5, .44, '#2a1410');
+    for (const s of [-1, 1]) C(s * 1.95, 1.3, .48, 'rgba(255,120,120,.55)'); g.beginPath(); if (p === 'fall') g.arc(0, 2.3, .5, Math.PI, 0); else g.arc(0, 1.2, .85, .3, 2.84); g.stroke(); g.restore();
   }
   function draw(t) {
     const b = t / (chart.e8 * 2), pulse = Math.max(0, 1 - (b - Math.floor(b)) * 2.5);
@@ -118,7 +132,9 @@
       g.beginPath(); g.moveTo(x, 0); g.lineTo(x + Math.sin(a) * W * .5 - 40, H * .6); g.lineTo(x + Math.sin(a) * W * .5 + 40, H * .55); g.fill() }
     g.restore();
     const u = Math.max(4, Math.min(W / 50, H / 100)), fy = H * .44;
-    for (let i = 0; i < 8; i++) { g.fillStyle = (i + Math.floor(b)) % 2 ? '#3a2060' : song.color + '55'; g.fillRect(i * W / 8, fy + 11 * u, W / 8 - 2, 14 + pulse * 6) }
+    // 發光舞池（有透視的格子）
+    const ft = fy + 7 * u, fb = Math.min(H * .575, fy + 11 * u + 30); for (let r = 0; r < 3; r++) for (let i = -5; i < 5; i++) { const y0 = ft + (fb - ft) * [0, .26, .58][r], y1 = ft + (fb - ft) * [.26, .58, 1][r], w = y => W / 8 * (.62 + .5 * (y - ft) / (fb - ft)), on = (i + r + Math.floor(b)) & 1; g.beginPath(); g.moveTo(W / 2 + i * w(y0) + 1, y0 + 1); g.lineTo(W / 2 + (i + 1) * w(y0) - 1, y0 + 1); g.lineTo(W / 2 + (i + 1) * w(y1) - 1, y1 - 1); g.lineTo(W / 2 + i * w(y1) + 1, y1 - 1); g.closePath(); g.fillStyle = on ? '#3a2060' : song.color; g.globalAlpha = on ? .85 : .35 + pulse * .5; g.fill(); g.globalAlpha = 1 }
+    { const R = Math.min(W * .3, 13 * u), G = g.createRadialGradient(W / 2, fy, 0, W / 2, fy, R * 1.5); G.addColorStop(0, song.color + '55'); G.addColorStop(1, song.color + '00'); g.fillStyle = G; g.fillRect(W / 2 - R * 1.5, fy - R * 1.5, R * 3, R * 3) }
     dancer(W / 2, fy, u, t);
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = F(24); g.fillText(sc.score.toLocaleString(), 16, H * .13);
     g.textAlign = 'right'; g.fillStyle = '#ffd23f'; g.fillText(sc.combo ? sc.combo + ' 連擊' : '', W - 16, H * .13);
