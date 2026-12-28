@@ -181,6 +181,14 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 #chatLog .wait{color:var(--sub)}#chatLog .warn{padding-left:40px;background:#fdeec2;border-color:#e3bd55}#chatLog button{display:flex;margin-top:8px}
 #chatQ{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}#chatQ button{min-height:40px;padding:0 13px;font-size:15px;border-radius:99px}
 #chatF{display:grid;grid-template-columns:1fr auto;gap:8px}#chatF input{margin:0;min-height:48px;border:1px solid var(--line)}
+/* 退稅 */
+#refund{margin:0 0 12px;padding:12px 14px;border:1px solid #a9b2ba;border-radius:var(--r);background:#eef1f2}#refund.yes{background:#e6f0e4;border-color:#6f9a68}
+#refund>b{display:block;font-size:1.06em;color:var(--ai)}#refund.yes>b{color:#28562a}#refund small{color:var(--sub);font-size:13px}#refund .bar{margin-top:10px;justify-content:flex-start}
+.meter{height:9px;margin:9px 0 5px;border-radius:9px;background:#cfd6da;overflow:hidden}.meter i{display:block;height:100%;background:var(--ai)}
+#airport{margin:12px 0;padding:12px 14px;border:1px solid #6f9a68;border-radius:var(--r);background:#eef5ec}#airport h3{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:#28562a}
+#airport h3 small{padding:2px 9px;border-radius:99px;background:#cfe2cb;font:500 12.5px/1.45 var(--sans)}#airport .sum{margin:4px 0;font-size:1.1em;font-weight:700}
+#airport label{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px dashed #a9c4a4}#airport label span{flex:1;min-width:0;overflow-wrap:anywhere}#airport em,.buyrow em{font-style:normal;color:#28562a;white-space:nowrap}
+.buyrow em{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:99px;background:#d7e8d3;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -216,9 +224,10 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <section class="block"><details id="buyBox"><summary><h2><svg class="ic" aria-hidden="true"><use href="#i-shopping-bag"/></svg>我買的<small id="buySum">記帳・退稅</small></h2></summary>
 <div class="bar"><button id="buyCam" class="main"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>拍照記錄</button><button id="buyAlbum">選照片</button><button id="buyWant"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>想買的</button></div>
 <p id="buyMsg" class="fxn" role="status"></p>
+<section id="airport" hidden></section>
 <div id="buyList"></div>
 <details class="tax"><summary>退稅怎麼做</summary>
-<p><b>買的時候</b></p><ul><li>帶護照。同一家店、同一天，未稅滿 ¥5,000 才能辦。</li><li>先付<b>含稅價</b>，離境後才退錢。退款方式結帳時問店家。</li><li>想在日本吃掉、用掉的，<b>分開結帳</b>。食品、藥妝只要用了一項，同一張收據全部不能退。衣服可以先穿。</li></ul>
+<p><b>買的時候</b></p><ul><li>結帳時給店員看護照，<b>當場辦退稅</b>。店裡沒辦，到機場就不能退。</li><li>同一家店、同一天，未稅滿 ¥5,000 才能辦。</li><li>先付<b>含稅價</b>，離境後才退錢。退款方式結帳時問店家。</li><li>想在日本吃掉、用掉的，<b>分開結帳</b>。食品、藥妝只要用了一項，同一張收據全部不能退。衣服可以先穿。</li></ul>
 <p><b>回程在福岡機場</b></p><ol><li><b>先不要託運行李。</b>到國際線 3 樓 G～M 櫃台前的退稅機台（6:00～21:00）。</li><li>掃護照。綠燈完成；紅燈就帶護照和商品到旁邊給海關看。</li><li>完成後才把商品放進行李託運。</li><li>選現金退款的，過出境審查後在 HAKATA FOOD HALL 附近領，只有日圓。</li></ol>
 <p>期限是購買日起 90 天內離境。建議 17:30 前到機場。</p>
 </details>
@@ -260,13 +269,14 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <label class="field">買了什麼<input id="buyName" maxlength="60" autocomplete="off"></label>
 <label class="field">價格（日圓）<input id="buyYen" inputmode="numeric" autocomplete="off"></label>
 <label class="field vert"><input id="buyDone" type="checkbox">已經買了</label>
-<label class="field vert"><input id="buyTax" type="checkbox">有辦退稅</label>
+<label class="field vert"><input id="buyTax" type="checkbox">店裡已辦退稅</label>
+<label class="field" id="buyRefBox">可退稅額（日圓）<input id="buyRef" inputmode="numeric" autocomplete="off"></label>
 <div class="bar"><button id="buyDel">刪除</button><button id="buySave" class="main">儲存</button></div></dialog>
 <dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><p id="instName" class="fxn"></p><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
 <dialog id="shot"><h3 id="shotTitle">拍照分析</h3>
 <div class="shotbox" id="shotBox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
 <label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
-<p id="shotMsg" role="status"></p><div id="shotOut"></div>
+<p id="shotMsg" role="status"></p><div id="refund" hidden></div><div id="shotOut"></div>
 <section id="chat" hidden><h3>繼續問</h3><div id="chatLog" aria-live="polite"></div><div id="chatQ"></div><form id="chatF"><input id="chatT" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="問這張照片" placeholder="問這張照片"><button class="main">送出</button></form></section>
 <div class="bar" id="shotBar"><button id="shotBuy">記下來</button><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
@@ -485,6 +495,29 @@ $('camGo').onclick=$('snap').onclick=()=>shoot('cam',false);
 $('albumGo').onclick=()=>shoot('album',false);
 $('buyCam').onclick=()=>shoot('cam',true);
 $('buyAlbum').onclick=()=>shoot('album',true);
+// 退稅：同店同日未稅滿 5,000；金額由程式算，AI 只讀數字。店裡沒辦的，機場不能補
+const TAX_MIN=5000;
+function taxOf(b,yen){
+  if(!b.goods||!yen)return{};
+  const r=b.rate===8?.08:.1,ok=b.net>0&&b.net<yen&&yen/b.net>1.06&&yen/b.net<1.12,net=ok?Math.round(b.net):Math.ceil(yen/(1+r));
+  return{net,ref:yen-net,tax:b.free===true};
+}
+function refundShow(){
+  const f=found,box=$('refund'),x=saved&&buys.find(b=>b.id===saved.id);box.hidden=!f||!f.net;if(box.hidden)return;
+  const on=x?x.tax:f.tax,money='約 ¥'+f.ref.toLocaleString()+nt(f.ref),left=TAX_MIN-f.net,full=left<=0;
+  const b=(t,go,main)=>{const n=el('button',main?'main':'',t);n.type='button';n.onclick=go;return n},bar=el('div','bar');
+  box.className=on||full?'yes':'';
+  box.replaceChildren(el('b','',on?'已辦退稅，可退'+money:full?'免稅店可退'+money:'還差 ¥'+left.toLocaleString()+' 可退稅'));
+  if(!on&&!full){const m=el('div','meter'),i=el('i');i.style.width=Math.max(2,f.net/TAX_MIN*100)+'%';m.append(i);box.append(m,el('small','','同一家店・未稅 ¥'+f.net.toLocaleString()+' / ¥5,000'))}
+  if(on)bar.append(b('取消已辦',()=>taxSet(false)));
+  else if(full)bar.append(b('結帳時給店員看',()=>big1('免税の手続きはできますか。\nパスポートを持っています。')),b('店裡辦好了',()=>taxSet(true),true));
+  if(bar.children.length)box.append(bar);
+}
+async function taxSet(v){
+  if(!saved&&!await record())return;
+  const x=buys.find(b=>b.id===saved.id);if(!x)return;
+  if(await buyPut({...x,tax:v}))saved={...x,tax:v};refundShow();
+}
 // 商品、價目牌、收據：記帳是最上面的大按鈕；菜單、告示：收在最下面一排
 function buyTop(top){$('shotBuy').className=top?'main big':'';top?$('shotMsg').before($('shotBuy')):$('shotBar').prepend($('shotBuy'))}
 function buyBtn(){$('shotBuy').textContent=saved?(saved.name?'已記下，點這裡修改':'照片已存，點這裡填品名'):'記下來'+(found&&found.yen?'（¥'+found.yen.toLocaleString()+'）':'')}
@@ -495,16 +528,16 @@ $('shotBuy').onclick=async()=>{
 };
 async function record(){
   const src=$('cv'),k=Math.min(1,1200/Math.max(src.width,src.height)),c=el('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-  const x={id:uid(),at:Date.now(),by:me,name:found?found.name:'',yen:found?found.yen:0,done:true,tax:false,img:c.toDataURL('image/jpeg',.8)};
+  const x={id:uid(),at:Date.now(),by:me,name:found?found.name:'',yen:found?found.yen:0,done:true,tax:!!(found&&found.tax),ref:found&&found.ref||0,net:found&&found.net||0,img:c.toDataURL('image/jpeg',.8)};
   if(!await buyPut(x)){$('shotBuy').textContent='沒存成功，再按一次';return false}
-  saved=x;buyBtn();navigator.storage?.persist?.().catch(()=>{});return true;
+  saved=x;buyBtn();refundShow();navigator.storage?.persist?.().catch(()=>{});return true;
 }
 $('shotAgain').onclick=()=>$(lastPick).click();
 $('shotClose').onclick=()=>$('shot').close();
 $('shot').onclose=()=>{job++};
 $('cam').onchange=$('album').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openShot(f)};
 async function openShot(file){
-  job++;chatOff();buyTop(toBuy);$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();
+  job++;chatOff();buyTop(toBuy);$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();refundShow();
   const url=URL.createObjectURL(file),img=new Image();
   try{img.src=url;await img.decode();
     const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
@@ -527,7 +560,7 @@ async function scan(){
   }catch(e){err='net'}
   // 從「我買的」拍的：關掉視窗也會在背景補上品名和價格，不蓋掉自己填的
   const one=!err&&/商品|收據/.test(d.kind)?{name:d.title,yen:d.items.length===1?d.items[0].yen:0}:null;   // AI 偶爾漏填 buy，用標題和唯一的價格補
-  const b=!err&&(d.buy&&d.buy.name?d.buy:one||(rec1?{name:d.title}:null)),got=b&&b.name?{name:String(b.name).slice(0,60),yen:b.yen>0&&b.yen<1e8?Math.round(b.yen):0}:null;
+  const b=!err&&(d.buy&&d.buy.name?d.buy:one||(rec1?{name:d.title}:null)),cost=b&&b.yen>0&&b.yen<1e8?Math.round(b.yen):0,got=b&&b.name?{name:String(b.name).slice(0,60),yen:cost,...taxOf(b,cost)}:null;
   if(got&&rec1){
     const old=buys.find(x=>x.id===rec1.id);
     if(old&&!old.name&&!old.yen){
@@ -539,7 +572,7 @@ async function scan(){
   found=got;
   if(err){await readShot(0,0,src.width,src.height,{limit:'今天的 AI 分析次數用完了',setup:'AI 分析還沒設定好',net:'連不上 AI'}[err]||'AI 暫時沒回應');return}
   const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'・NT$'+Math.round(n*rate).toLocaleString():'');
-  buyBtn();buyTop(!!got);
+  buyBtn();buyTop(!!got);refundShow();
   $('shotBox').hidden=true;chatOn(d,c.toDataURL('image/jpeg',.82).split(',')[1]);
   $('shotTitle').textContent=d.title;
   $('shotMsg').textContent='';
@@ -584,7 +617,7 @@ $('cv').onpointerup=e=>{
   const m=Math.min(w,h)*.12,X=Math.max(0,(x-m)*k),Y=Math.max(0,(y-m)*k);   // 框太貼會切到字，四周多留一點
   readShot(X,Y,Math.min($('cv').width-X,(w+2*m)*k),Math.min($('cv').height-Y,(h+2*m)*k));
 };
-$('shotAll').onclick=()=>{chatOff();$('sel').hidden=true;readShot(0,0,$('cv').width,$('cv').height)};
+$('shotAll').onclick=()=>{chatOff();$('refund').hidden=true;$('sel').hidden=true;readShot(0,0,$('cv').width,$('cv').height)};
 function loadReader(){
   return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=el('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('load'))};document.head.append(t)});
 }
@@ -817,24 +850,34 @@ async function buyLoad(){try{buys=(await db('readonly',s=>s.getAll())).sort((a,b
 async function buyPut(x){try{await db('readwrite',s=>s.put(x));await buyLoad();return true}catch(e){buySay('沒存成功，可能是手機空間不足。');return false}}
 const nt=n=>fxRate()?'・NT$'+Math.round(n*fxRate()).toLocaleString():'';
 function buyShow(){
-  const got=buys.filter(x=>x.done),sum=got.reduce((n,x)=>n+(x.yen||0),0),tax=got.filter(x=>x.tax).length;
+  const got=buys.filter(x=>x.done),sum=got.reduce((n,x)=>n+(x.yen||0),0),tax=got.filter(x=>x.tax);
+  airportShow(tax);
   $('buySum').textContent=got.length?got.length+' 件 ¥'+sum.toLocaleString():'記帳・退稅';
-  $('buyList').replaceChildren(...(got.length?[el('p','buytot','合計 ¥'+sum.toLocaleString()+nt(sum)+(tax?'｜退稅品 '+tax+' 件，回程帶到機場':''))]:[]),
+  $('buyList').replaceChildren(...(got.length?[el('p','buytot','合計 ¥'+sum.toLocaleString()+nt(sum))]:[]),
     ...buys.map(x=>{const b=el('button','buyrow');
       if(x.img){const i=el('img');i.src=x.img;i.alt='';b.append(i)}else{const i=el('i');i.append(ic(x.done?'shopping-bag':'heart'));b.append(i)}
-      const t=el('span');t.append(el('b','',x.name||'還沒填名稱'),el('small','',[x.done?new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}):'想買',x.yen?'¥'+x.yen.toLocaleString()+nt(x.yen):'',x.tax?'退稅':''].filter(Boolean).join('・')));
+      const t=el('span');t.append(el('b','',x.name||'還沒填名稱'),el('small','',[x.done?new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}):'想買',x.yen?'¥'+x.yen.toLocaleString()+nt(x.yen):'',].filter(Boolean).join('・')));
+      if(x.done&&x.tax)t.append(el('em','',x.ok?'退稅完成':x.ref?'可退 ¥'+x.ref.toLocaleString():'已辦退稅'));
       b.append(t);b.onclick=()=>buyOpen(x);return b}));
+}
+// 回程在機場逐筆打勾
+function airportShow(list){
+  const box=$('airport'),sum=list.reduce((n,x)=>n+(x.ref||0),0),ok=list.filter(x=>x.ok).length;box.hidden=!list.length;if(box.hidden)return;
+  const h=el('h3','','機場退稅');h.append(el('small','','完成 '+ok+' / '+list.length));
+  box.replaceChildren(h,...(sum?[el('p','sum','約可退 ¥'+sum.toLocaleString()+nt(sum))]:[]),el('p','warn','食品、藥妝先別用。行李先別託運，辦完退稅再託運。'),
+    ...list.map(x=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!x.ok;c.onchange=()=>buyPut({...x,ok:c.checked});l.append(c,el('span','',x.name||'還沒填名稱'),el('em','',x.ref?'¥'+x.ref.toLocaleString():''));return l}));
 }
 function buyOpen(x){
   buyNow=x;$('buyImg').hidden=!x.img;if(x.img)$('buyImg').src=x.img;else $('buyImg').removeAttribute('src');
-  $('buyName').value=x.name;$('buyYen').value=x.yen||'';$('buyDone').checked=x.done;$('buyTax').checked=x.tax;$('buy').showModal();$('buy').focus();
+  $('buyName').value=x.name;$('buyYen').value=x.yen||'';$('buyDone').checked=x.done;$('buyTax').checked=x.tax;$('buyRef').value=x.ref||'';$('buyRefBox').hidden=!x.tax;$('buy').showModal();$('buy').focus();
 }
 $('buyWant').onclick=()=>buyOpen({id:uid(),at:Date.now(),by:me,name:'',yen:0,done:false,tax:false,img:''});
+$('buyTax').onchange=()=>{$('buyRefBox').hidden=!$('buyTax').checked};
 $('buySave').onclick=async()=>{
   const name=$('buyName').value.trim().slice(0,60),done=$('buyDone').checked;
   if(!name&&!buyNow.img){$('buyName').focus();return}
-  const yen=Math.min(1e8,parseInt($('buyYen').value.normalize('NFKC').replace(/[^\d]/g,''),10)||0);
-  if(await buyPut({...buyNow,name,yen,done,tax:$('buyTax').checked,at:done&&!buyNow.done?Date.now():buyNow.at})){buySay('');$('buy').close()}
+  const int=id=>Math.min(1e8,parseInt($(id).value.normalize('NFKC').replace(/[^\d]/g,''),10)||0),yen=int('buyYen'),tax=$('buyTax').checked;
+  if(await buyPut({...buyNow,name,yen,done,tax,ref:tax?int('buyRef'):buyNow.ref||0,ok:tax&&!!buyNow.ok,at:done&&!buyNow.done?Date.now():buyNow.at})){buySay('');$('buy').close();if($('shot').open)refundShow()}
 };
 $('buyDel').onclick=async()=>{
   if(!buys.some(x=>x.id===buyNow.id)){$('buy').close();return}
