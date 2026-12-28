@@ -174,6 +174,13 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 .warn::before,#trMsg::before,#shotMsg::before,#buyMsg::before{content:"!";position:absolute;left:11px;top:11px;width:19px;height:19px;border-radius:50%;background:#8a5c00;color:#fff;font:700 13px/19px var(--sans);text-align:center}
 .planbar small,#meBtn small,#todoCount,#fxNow,#buySum,#fxMsg{display:inline-block;width:fit-content;padding:2px 8px;font:500 12.5px/1.45 var(--sans);letter-spacing:0;color:var(--ai);background:#d9e0e4;border-radius:99px}
 .planbar small,#meBtn small{margin-top:3px}.fold[open]>summary #todoCount{color:var(--ai)}
+/* 拍照後的對話 */
+#chat{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#chat h3{font-size:17px;color:var(--ai)}
+#chatLog p{width:fit-content;max-width:88%;margin:8px 0;padding:9px 13px;border-radius:14px;font-size:1em;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+#chatLog .q{margin-left:auto;color:#fff;background:var(--ai);border-bottom-right-radius:3px}#chatLog .a{background:#fffdf6;border:1px solid var(--line);border-bottom-left-radius:3px}
+#chatLog .wait{color:var(--sub)}#chatLog .warn{padding-left:40px;background:#fdeec2;border-color:#e3bd55}#chatLog button{display:flex;margin-top:8px}
+#chatQ{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}#chatQ button{min-height:40px;padding:0 13px;font-size:15px;border-radius:99px}
+#chatF{display:grid;grid-template-columns:1fr auto;gap:8px}#chatF input{margin:0;min-height:48px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -260,7 +267,8 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <div class="shotbox" id="shotBox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
 <label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
 <p id="shotMsg" role="status"></p><div id="shotOut"></div>
-<button id="shotBuy" class="main">記下來</button><div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
+<section id="chat" hidden><h3>繼續問</h3><div id="chatLog" aria-live="polite"></div><div id="chatQ"></div><form id="chatF"><input id="chatT" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="問這張照片" placeholder="問這張照片"><button class="main">送出</button></form></section>
+<button id="shotBuy">記下來</button><div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="sheet"><div class="vh"><h2>備案</h2><button id="poolX"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div><div id="pool" data-z="0"></div></div>
@@ -494,7 +502,7 @@ $('shotClose').onclick=()=>$('shot').close();
 $('shot').onclose=()=>{job++};
 $('cam').onchange=$('album').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openShot(f)};
 async function openShot(file){
-  job++;$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();
+  job++;chatOff();$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();
   const url=URL.createObjectURL(file),img=new Image();
   try{img.src=url;await img.decode();
     const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
@@ -530,12 +538,37 @@ async function scan(){
   if(err){await readShot(0,0,src.width,src.height,{limit:'今天的 AI 分析次數用完了',setup:'AI 分析還沒設定好',net:'連不上 AI'}[err]||'AI 暫時沒回應');return}
   const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'・NT$'+Math.round(n*rate).toLocaleString():'');
   buyBtn();
-  $('shotBox').hidden=true;
+  $('shotBox').hidden=true;chatOn(d,c.toDataURL('image/jpeg',.82).split(',')[1]);
   $('shotTitle').textContent=d.title;
   $('shotMsg').textContent='';
   $('shotOut').replaceChildren(...(d.summary&&!(d.tips||[]).length?[el('p','sum',String(d.summary))]:[]),...(d.tips||[]).map(t=>el('p','tip',String(t))),
     ...d.items.map(x=>{const r=el('details','row'),h=el('summary'),b=el('b','',String(x.zh||''));if(x.yen>0)b.append(el('em','',yen(x.yen)));h.append(b);r.append(h,el('p','ja',String(x.ja||'')));if(x.note)r.append(el('p','',String(x.note)));return r}));
 }
+// 對同一張照片繼續問；只留在這個視窗，換照片就重來
+let talk=null;
+const ASKS={菜單:['有什麼推薦？','6 個人怎麼點？','哪些不辣？','有生食嗎？'],商品:['這是做什麼用的？','怎麼用？','適合送禮嗎？'],收據:['有含稅嗎？','每樣是什麼？'],票券:['什麼時候可以用？','怎麼用？'],告示:['我要注意什麼？','什麼時候恢復？'],招牌:['這是什麼店？','營業到幾點？']};
+function chatOff(){talk=null;$('chat').hidden=true;$('chatLog').replaceChildren();$('chatT').value=''}
+function chatOn(d,image){
+  talk={image,past:[],busy:false};$('chatLog').replaceChildren();
+  $('chatQ').replaceChildren(...(ASKS[d.kind]||['這是什麼？','我要注意什麼？']).map(q=>{const b=el('button','',q);b.type='button';b.onclick=()=>chatAsk(q);return b}));
+  $('chat').hidden=false;
+}
+async function chatAsk(q){
+  const t=talk;q=q.trim();if(!t||t.busy||!q)return;
+  t.busy=true;$('chatT').value='';$('chatT').blur();
+  const a=el('p','a wait','想一下…');$('chatLog').append(el('p','q',q),a);a.scrollIntoView({block:'center',behavior:'smooth'});
+  let d,err='';
+  try{const r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:t.image,ask:q,past:t.past.slice(-6)}),signal:AbortSignal.timeout(30000)});
+    d=await r.json();if(!r.ok)err=d.error||'busy';else if(!d||typeof d.answer!=='string'||!d.answer.trim())err='busy';
+  }catch(e){err='net'}
+  t.busy=false;if(talk!==t)return;
+  a.className=err?'a warn':'a';
+  if(err){a.textContent={limit:'今天的 AI 次數用完了，明天再問。',net:'連不上網路，再送一次。'}[err]||'AI 暫時沒回應，再送一次。';if(!$('chatT').value)$('chatT').value=q;return}
+  const rate=fxRate();a.textContent=d.answer.trim()+(d.yen>0&&rate?'・約 NT$'+Math.round(d.yen*rate).toLocaleString():'');t.past.push({q,a:d.answer.trim().slice(0,1000)});
+  if(d.ja){const b=el('button','','給店員看');b.type='button';b.onclick=()=>big1(String(d.ja));a.append(b)}
+  a.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('chatF').onsubmit=e=>{e.preventDefault();chatAsk($('chatT').value)};
 $('vert').onchange=()=>$('shotAll').click();
 let boxFrom=null;
 const at=e=>{const r=$('cv').getBoundingClientRect();return[Math.min(Math.max(e.clientX-r.left,0),r.width),Math.min(Math.max(e.clientY-r.top,0),r.height)]};
@@ -549,7 +582,7 @@ $('cv').onpointerup=e=>{
   const m=Math.min(w,h)*.12,X=Math.max(0,(x-m)*k),Y=Math.max(0,(y-m)*k);   // 框太貼會切到字，四周多留一點
   readShot(X,Y,Math.min($('cv').width-X,(w+2*m)*k),Math.min($('cv').height-Y,(h+2*m)*k));
 };
-$('shotAll').onclick=()=>{$('sel').hidden=true;readShot(0,0,$('cv').width,$('cv').height)};
+$('shotAll').onclick=()=>{chatOff();$('sel').hidden=true;readShot(0,0,$('cv').width,$('cv').height)};
 function loadReader(){
   return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=el('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('load'))};document.head.append(t)});
 }
