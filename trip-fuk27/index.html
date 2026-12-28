@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1f3a5f">
 <title>福岡旅帖｜6 天 5 夜</title>
@@ -189,7 +189,7 @@ dialog .vert input{width:19px;height:19px;margin:0}
 .quick section.block h2{margin:0;font-size:16px;letter-spacing:.08em;gap:6px;flex-wrap:wrap}
 .quick section.block h2::after{display:none}
 .quick details[open]>summary{margin-bottom:10px}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:52px}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;scroll-padding-top:52px}
 body{-webkit-tap-highlight-color:transparent}
 button,summary,a,.chip{touch-action:manipulation}
 .live{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:8px -4px 0;padding:calc(4px + env(safe-area-inset-top)) 4px 4px;background:var(--washi)}
@@ -220,6 +220,12 @@ dialog .bar button{min-height:44px}
 .wrap>.bar button{min-height:36px}
 .chip{min-height:40px}.chip .pin{width:38px}.chip i{width:28px}
 .more{width:32px;min-height:30px}
+}
+/* 手機只給直的：iPhone 網頁不能鎖方向，橫放時蓋住並請人轉直。min-width 避免鍵盤打開時誤判 */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
+html{overflow:hidden}
+body>*{visibility:hidden!important}
+body::after{content:"請把手機轉直";position:fixed;inset:0;display:grid;place-items:center;background:var(--ai);color:#f6efdd;font-size:26px;letter-spacing:.2em}
 }
 </style>
 </head>
@@ -835,6 +841,9 @@ $('fresh').onclick=async()=>{
 addEventListener('visibilitychange',()=>{if(!document.hidden){sync();checkVer()}});
 addEventListener('pageshow',e=>{if(e.persisted){sync();checkVer()}});
 addEventListener('online',sync);
+// iPhone 會忽略 user-scalable=no，兩指縮放要自己擋
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 <script src="../pwa.js" defer></script>
 </body>
