@@ -14,6 +14,10 @@
 <meta property="og:image" content="https://playgroundtw.com/trip-fuk27/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="福岡旅帖">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:light;--washi:#f3ecdc;--paper:#fbf7ec;--ai:#1f3a5f;--ink:#2b2620;--sub:#7a6f5d;--line:#d8ccb0;--shu:#b7392a;--usu:#f7e3da;
@@ -167,6 +171,12 @@ dialog .vert{display:flex;align-items:center;gap:8px}
 dialog .vert input{width:19px;height:19px;margin:0}
 #shotOut .row{border-top:1px dashed var(--line);padding:6px 0}
 #shotOut b{display:block;font-size:17px}#shotOut small{color:var(--sub)}
+[hidden]{display:none!important}
+#instSteps{margin:0;padding-left:22px;font-size:17px}#instSteps li{display:list-item;margin:8px 0}
+#shotOut .sum{font-size:16px;margin:4px 0 8px}
+#shotOut .tip{margin:4px 0;padding:4px 10px;background:var(--usu);border-left:3px solid var(--shu)}
+#shotOut b em{font-style:normal;color:var(--shu);float:right;font-size:15px}
+#shotOut .row p{margin:2px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -175,7 +185,7 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <div class="stamp">博多<br>之旅</div>
 </div></header>
 <div class="wrap">
-<div class="bar"><div class="fs" id="fs" role="group" aria-label="字體大小"></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
+<div class="bar"><button id="inst">＋ 加到桌面</button><button id="fsBtn" aria-expanded="false" aria-controls="fs"></button><div class="fs" id="fs" role="group" aria-label="字體大小" hidden></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
 <main class="days" id="days"></main>
 <section class="block"><details><summary><h2>待辦清單<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
 <section class="block"><details><summary><h2>匯率換算<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
@@ -186,7 +196,8 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <section class="block"><details><summary><h2>翻譯<small>打字・拍照・常用句</small></h2></summary>
 <div class="tr"><div class="bar"><button id="trDir"></button></div>
 <textarea id="trText" rows="2" maxlength="150"></textarea>
-<div class="bar"><button id="trGo" class="main">翻譯</button><button id="camGo">拍照翻譯</button><button id="albumGo">選照片</button></div>
+<div class="bar"><button id="trGo" class="main">翻譯</button><button id="camGo" class="main">📷 拍照分析</button><button id="albumGo">選照片</button></div>
+<p class="fxn">拍一張就好：菜單、招牌、商品都會自動整理成中文。照片會傳給 Google AI，別拍證件或信用卡。大家合計每天 100 張。</p>
 <p id="trMsg" role="status"></p><div id="trOut" hidden><p id="trRes"></p><button id="trBig">放大給店員看</button></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></div>
 <h3 class="ph">常用句（點了放大給店員看）</h3>
@@ -218,11 +229,12 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
-<dialog id="shot"><h3>拍照翻譯</h3>
+<dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
+<dialog id="shot"><h3 id="shotTitle">拍照分析</h3>
 <div class="shotbox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
-<label class="field vert"><input type="checkbox" id="vert">直書文字</label>
+<label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
 <p id="shotMsg" role="status"></p><div id="shotOut"></div>
-<div class="bar"><button id="shotAll">翻整張</button><button id="shotAgain">重拍</button><button id="shotClose">關閉</button></div></dialog>
+<div class="bar"><button id="shotAll">逐行翻譯</button><button id="shotAgain">重拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="top"><button id="toggle"></button><div class="bar"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button><button id="add">＋ 新增</button></div></div>
@@ -366,9 +378,27 @@ async function openShot(file){
     const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     if(!$('shot').open)$('shot').showModal();
-    $('shotAll').click();   // 拍完直接翻，不用再按
+    scan();   // 拍完直接分析，不用再按
   }catch(e){$('trMsg').textContent='這張照片打不開，換一張試試'}
   URL.revokeObjectURL(url);
+}
+// AI 看圖：縮小後傳到自己的後台；沒設定、超過上限或斷線就改用手機上的逐行翻譯
+async function scan(){
+  const me=++job,src=$('cv'),k=Math.min(1,1400/Math.max(src.width,src.height)),c=el('canvas');
+  $('shotTitle').textContent='拍照分析';$('vertBox').hidden=true;$('shotMsg').textContent='AI 看圖中，約 3 秒…';
+  c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  let d,err='';
+  try{const r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:c.toDataURL('image/jpeg',.82).split(',')[1]}),signal:AbortSignal.timeout(30000)});
+    d=await r.json();if(!r.ok)err=d.error||'busy';else if(!d||typeof d.title!=='string'||!Array.isArray(d.items))err='busy';
+  }catch(e){err='net'}
+  if(me!==job)return;
+  if(err){await readShot(0,0,src.width,src.height,{limit:'今天的 AI 分析次數用完了',setup:'AI 分析還沒設定好',net:'連不上 AI'}[err]||'AI 暫時沒回應');return}
+  const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'（約 NT$'+Math.round(n*rate).toLocaleString()+'）':'');
+  $('shotTitle').textContent=(d.kind||'')+'｜'+d.title;
+  $('shotMsg').textContent='AI 可能看錯，過敏食材請直接問店員。';
+  $('shotOut').replaceChildren(el('p','sum',String(d.summary||'')),
+    ...(d.tips||[]).map(t=>el('p','tip',String(t))),
+    ...d.items.map(x=>{const r=el('div','row'),b=el('b','',String(x.zh||''));if(x.yen>0)b.append(el('em','',yen(x.yen)));r.append(b,el('small','',String(x.ja||'')));if(x.note)r.append(el('p','',String(x.note)));return r}));
 }
 $('vert').onchange=()=>$('shotAll').click();
 let boxFrom=null;
@@ -390,8 +420,8 @@ function loadReader(){
 // 有價格就順便換算；辨識常把千分位逗號看成句點
 const twd=t=>{const r=fxRate(),m=[...t.normalize('NFKC').matchAll(/(?:[¥￥]\s*(\d[\d,.]*))|(?:(\d[\d,.]*)\s*円)/g)].map(x=>+(x[1]||x[2]).replace(/[,.]/g,'')).filter(n=>n>0&&n<1e7);
   return r&&m.length?'　≈ NT$'+m.map(n=>Math.round(n*r)).join('、'):''};
-async function readShot(x,y,w,h){
-  const me=++job,tell=t=>{if(me===job)$('shotMsg').textContent=t};$('shotOut').replaceChildren();tell('準備中，第一次要下載辨識檔…');
+async function readShot(x,y,w,h,note=''){
+  const me=++job,tell=t=>{if(me===job)$('shotMsg').textContent=(note?note+'，改用逐行翻譯。':'')+t};$('shotTitle').textContent='逐行翻譯';$('vertBox').hidden=false;$('shotOut').replaceChildren();tell('準備中，第一次要下載辨識檔…');
   try{
     // 灰階、拉高對比，小字放大
     const k=Math.min(3,Math.max(1,1400/w)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
@@ -567,13 +597,29 @@ $('add').onclick=()=>openForm(null,0);
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
 $('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？'))act('reset')};
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);say('網址已複製')}catch(e){prompt('長按複製',u)}};
+// 加到手機桌面：Android 用系統安裝視窗，其他教步驟；已經從桌面打開就不顯示
+let instEv=null;
+$('inst').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+$('inst').onclick=async()=>{
+  if(instEv){const e=instEv;instEv=null;e.prompt();return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),inApp=/Line\/|FBAN|FBAV|Instagram|Threads/i.test(ua);
+  const steps=[...(inApp?['先用手機瀏覽器打開：點右下或右上的選單，選「用預設瀏覽器開啟」']:[]),
+    ...(ios?['點瀏覽器的「分享」圖示（方框加向上箭頭）','往下滑，點「加入主畫面」','點右上角「加入」']:['點瀏覽器右上角的「⋮」選單','點「加到主畫面」或「安裝應用程式」','點「安裝」或「新增」'])];
+  $('instSteps').replaceChildren(...steps.map(t=>el('li','',t)));$('instHow').showModal();
+};
+$('instClose').onclick=()=>$('instHow').close();
 // 字級只存在自己手機；舊的「大字」對應到「大」
 const SIZES=[['s','小'],['','中'],['l','大'],['xl','特大']];
 function setSize(v){
   if(v)document.body.dataset.fs=v;else delete document.body.dataset.fs;
+  $('fsBtn').textContent='字體：'+SIZES.find(x=>x[0]===v)[1];
   [...$('fs').children].forEach((b,i)=>b.setAttribute('aria-pressed',SIZES[i][0]===v));
 }
-$('fs').append(...SIZES.map(([v,n])=>{const b=el('button','',n);b.onclick=()=>{setSize(v);try{localStorage.setItem(KEY+'-fs',v)}catch(e){}};return b}));
+const openFs=on=>{$('fs').hidden=!on;$('fsBtn').setAttribute('aria-expanded',on)};
+$('fsBtn').onclick=()=>openFs($('fs').hidden);
+$('fs').append(...SIZES.map(([v,n])=>{const b=el('button','',n);b.onclick=()=>{setSize(v);openFs(false);try{localStorage.setItem(KEY+'-fs',v)}catch(e){}};return b}));
 let fs0='';try{fs0=localStorage.getItem(KEY+'-fs')??(localStorage.getItem(KEY+'-big')?'l':'')}catch(e){}
 setSize(SIZES.some(x=>x[0]===fs0)?fs0:'');
 render();sync();weather();
