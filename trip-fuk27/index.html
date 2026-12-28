@@ -166,7 +166,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 .vh button{padding:0 12px;min-height:40px;font-size:14px}.vh .ic{width:16px;height:16px}.back .ic{transform:rotate(180deg)}
 .fold .shut{width:100%;margin-top:14px}
 /* 備案：從選單上方拉出來，選單留在原位 */
-.sheet{display:none;position:absolute;left:0;right:0;bottom:100%;max-width:620px;margin:0 auto;padding:10px 12px 0;color:var(--ink);background:var(--bg);border-top:3px solid var(--shu);box-shadow:0 -10px 26px #0004}.dock.open .sheet{display:block}
+.sheet{display:none;position:absolute;left:0;right:0;bottom:100%;max-width:620px;margin:0 auto;padding:10px 12px 0;color:var(--ink);background:var(--bg);border-top:3px solid var(--shu);box-shadow:0 -10px 26px #0004}.dock.open .sheet{display:block}.dock.away .sheet{opacity:0;pointer-events:none}
 .sheet .vh{margin:0}.sheet p{margin:2px 0 8px;font-size:13px;color:var(--sub)}
 .hero>div{justify-content:flex-end}#shotMsg:empty,#trMsg:empty,#buyMsg:empty{display:none}
 /* 留下的字只有兩種：提醒（黃底驚嘆號）、目前狀態（藍底小標籤） */
@@ -189,6 +189,8 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 #airport h3 small{padding:2px 9px;border-radius:99px;background:#cfe2cb;font:500 12.5px/1.45 var(--sans)}#airport .sum{margin:4px 0;font-size:1.1em;font-weight:700}
 #airport label{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px dashed #a9c4a4}#airport label span{flex:1;min-width:0;overflow-wrap:anywhere}#airport em,.buyrow em{font-style:normal;color:#28562a;white-space:nowrap}
 .buyrow em{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:99px;background:#d7e8d3;font-size:12.5px}
+#refund small{display:block;margin-top:3px;overflow-wrap:anywhere}#refund.yes .meter i{background:#4f8a48}.buyrow em.in{color:var(--sub);background:var(--fill)}
+#mapFrame{height:min(400px,56vh)}
 </style>
 </head>
 <body>
@@ -292,11 +294,11 @@ const KEY='trip-fuk27-v3',ID='fuk27';
 const DAYS=[['第一天','1/5 二'],['第二天','1/6 三'],['第三天','1/7 四'],['第四天','1/8 五'],['第五天','1/9 六'],['第六天','1/10 日']];
 const SLOTS=['早','午餐','中','晚餐'];
 const PLAN=[
-['抵達福岡','麵屋兼虎','天神逛街','牛腸鍋一藤'],
-['太宰府天滿宮','太宰府一蘭拉麵',['表參道','天神大丸','鈴懸'],['爐端燒 Ito Okashi','21:30 Bar Oscar']],
-['ULUU 農園採草莓','蒸籠鰻魚飯\n元祖本吉屋 本店','柳川遊船','Yakitori MAKO'],
-[['櫛田神社','川端商店街'],'',['信州蕎麥麵 Murata','博多運河城'],'肉屋肉一 博多店'],
-[['大濠公園','&LOCALS'],'',['稚加榮','大名逛街'],['一鶴中洲店','CITADEL']],
+['抵達福岡','麵屋兼虎（沾麵）','天神逛街','一藤 天神西通店（牛腸鍋）'],
+['太宰府天滿宮','一蘭 太宰府參道店（拉麵）',['太宰府表參道','天神大丸','鈴懸（和菓子）'],['Ito Okashi（爐端燒）','Bar Oscar（21:30）']],
+['ULUU 農園採草莓','元祖本吉屋 本店（蒸籠鰻魚飯）','柳川遊船','Yakitori MAKO（串燒）'],
+[['櫛田神社','川端商店街'],'',['Murata（信州蕎麥麵）','博多運河城'],'肉屋肉一 博多店（燒肉）'],
+[['大濠公園','&LOCALS'],'',['稚加榮','大名逛街'],['一鶴 中洲店（骨付雞）','CITADEL（酒吧）']],
 ['天神最後採買','','','福岡機場・返台']];
 const TODO=[[1,'訂房'],[0,'訂位：牛腸鍋一藤（1/5）'],[0,'訂位：Ito Okashi、Bar Oscar（1/6）'],[0,'預約 ULUU 農園採草莓（1/7）'],[0,'訂位：本吉屋本店、Yakitori MAKO（1/7）'],[0,'訂位：肉屋肉一 博多店（1/8）'],[0,'訂位：一鶴中洲店、CITADEL（1/9）'],[0,'訂去桃園機場的 9 人座（1/5 約 03:30～04:00）'],[0,'旅平險'],[0,'eSIM'],[0,'填 Visit Japan Web，截圖 QR code'],[0,'1/4 線上報到，一起選位'],[0,'確認護照效期'],[0,'帶保暖外套']];
 const DEF=()=>({items:PLAN.flatMap((day,d)=>day.flatMap((cell,k)=>[].concat(cell).filter(Boolean).map((t,n)=>['p'+(1+d*4+k)+(n?'-'+n:''),1+d*4+k,t]))),todo:TODO.map(([done,t],i)=>['t'+i,done,t])});
@@ -404,17 +406,23 @@ function undo(){
 }
 $('back').onclick=$('undoGo').onclick=undo;$('undoX').onclick=()=>{$('undo').hidden=true};
 
-// 一張卡片可能有好幾個地點，各給一個地圖搜尋字
+// 每個地點給一個只會標出「一間」的搜尋字（2026-12-28 逐一對 Google 地圖測過；有分店的選離飯店最近的）
+const AIR='福岡空港国際線ターミナルビル';
 const PLACES={
-'抵達福岡':'福岡空港 国際線ターミナル','麵屋兼虎':'麺屋兼虎 天神本店','天神逛街':'天神 福岡','牛腸鍋一藤':'もつ鍋一藤 福岡',
-'太宰府天滿宮':'太宰府天満宮','太宰府一蘭拉麵':'一蘭 太宰府参道店','表參道':'太宰府天満宮表参道','天神大丸':'大丸福岡天神店','鈴懸':'鈴懸 本店 福岡',
-'爐端燒 Ito Okashi':'炉端 Ito Okashi 福岡','21:30 Bar Oscar':'Bar Oscar 福岡',
-'ULUU 農園採草莓':'ULUU農園 いちご狩り 福岡','蒸籠鰻魚飯\n元祖本吉屋 本店':'元祖本吉屋 本店 柳川','柳川遊船':'柳川 川下り 乗船場','Yakitori MAKO':'Yakitori MAKO 福岡',
-'櫛田神社':'櫛田神社 福岡','川端商店街':'川端通商店街','信州蕎麥麵 Murata':'信州そば むらた 福岡','博多運河城':'キャナルシティ博多','肉屋肉一 博多店':'肉屋肉一 博多店',
-'大濠公園':'大濠公園','&LOCALS':'&LOCALS 大濠公園','稚加榮':'稚加榮 福岡','大名逛街':'大名 福岡','一鶴中洲店':'一鶴 中洲店 福岡','CITADEL':'CITADEL 福岡 バー',
-'天神最後採買':'天神 福岡','福岡機場・返台':'福岡空港 国際線ターミナル'};
-const placeOf=(text,q)=>q||PLACES[text]||text.replace(/\n/g,' ')+' 福岡';
-const embed=q=>'https://www.google.com/maps?output=embed&hl=zh-TW&q='+encodeURIComponent(q);
+'抵達福岡':AIR,'麵屋兼虎（沾麵）':'麺や兼虎 天神西通り店','天神逛街':'天神 福岡市中央区','一藤 天神西通店（牛腸鍋）':'もつ鍋 一藤 天神西通り店',
+'太宰府天滿宮':'太宰府天満宮','一蘭 太宰府參道店（拉麵）':'一蘭 太宰府参道店 太宰府市宰府2-6-2','太宰府表參道':'福岡県太宰府市宰府3-2-43','天神大丸':'大丸福岡天神店','鈴懸（和菓子）':'鈴懸 大丸福岡天神店',
+'Ito Okashi（爐端燒）':'炉端ノいとおかし 福岡市中央区六本松2-3-13','Bar Oscar（21:30）':'Bar Oscar 福岡市中央区大名1-10-29',
+'ULUU 農園採草莓':'うるう農園 久留米市','元祖本吉屋 本店（蒸籠鰻魚飯）':'本吉屋 本店 福岡県柳川市旭町69','柳川遊船':'柳川観光開発 松月乗船場','Yakitori MAKO（串燒）':'Yakitori MAKO 福岡市中央区薬院2-14-18',
+'櫛田神社':'櫛田神社 福岡市博多区上川端町','川端商店街':'川端通商店街','Murata（信州蕎麥麵）':'信州そば むらた 福岡市博多区冷泉町2-9-1','博多運河城':'キャナルシティ博多','肉屋肉一 博多店（燒肉）':'にく屋肉いち 博多店 福岡市博多区博多駅南1-2-18',
+'大濠公園':'大濠公園','&LOCALS':'&LOCALS 大濠公園','稚加榮':'稚加榮 福岡店 福岡市中央区大名','大名逛街':'大名 福岡市中央区','一鶴 中洲店（骨付雞）':'骨付鳥 一鶴 博多中洲店','CITADEL（酒吧）':'CITADEL 福岡市中央区大名1-8-40',
+'天神最後採買':'天神 福岡市中央区','福岡機場・返台':AIR,
+'福岡塔':'福岡タワー','百道濱海濱公園':'シーサイドももち',
+// 備案裡已存的搜尋字也換成準的
+'桜井二見ヶ浦':'桜井二見ヶ浦の夫婦岩','南蔵院 篠栗':'南蔵院 福岡県糟屋郡篠栗町篠栗1035','柳橋連合市場':'柳橋連合市場 福岡市中央区春吉1-5-1','中洲屋台':'春吉橋 福岡市','元祖博多めんたい重':'元祖博多めんたい重 西中洲'};
+// 座標：Google 用店名會跳出資訊框蓋住紅標，用座標只剩一個紅標
+const PIN={"&LOCALS 大濠公園":"33.58279,130.37686","Bar Oscar 福岡市中央区大名1-10-29":"33.58717,130.39396","CITADEL 福岡市中央区大名1-8-40":"33.58683,130.39283","Yakitori MAKO 福岡市中央区薬院2-14-18":"33.58259,130.3948","うるう農園 久留米市":"33.26684,130.46407","にく屋肉いち 博多店 福岡市博多区博多駅南1-2-18":"33.5863,130.42189","もつ鍋 一藤 天神西通り店":"33.58914,130.39583","ららぽーと福岡":"33.56517,130.44094","キャナルシティ博多":"33.58963,130.41095","一蘭 太宰府参道店 太宰府市宰府2-6-2":"33.51932,130.53167","信州そば むらた 福岡市博多区冷泉町2-9-1":"33.59372,130.41182","元祖博多めんたい重 西中洲":"33.59125,130.40407","十日恵比須神社":"33.60408,130.41869","南蔵院 福岡県糟屋郡篠栗町篠栗1035":"33.61984,130.57298","博多らーめんShin-Shin 天神本店":"33.59275,130.39684","博多水炊き 長野":"33.5991,130.40293","大丸福岡天神店":"33.58865,130.40118","大名 福岡市中央区":"33.58893,130.39431","大濠公園":"33.58621,130.37646","天神 福岡市中央区":"33.59162,130.39941","太宰府天満宮":"33.52137,130.53482","川端通商店街":"33.59354,130.40834","春吉橋 福岡市":"33.59068,130.40737","本吉屋 本店 福岡県柳川市旭町69":"33.16796,130.41106","柳川観光開発 松月乗船場":"33.16715,130.4154","柳橋連合市場 福岡市中央区春吉1-5-1":"33.58302,130.40834","桜井二見ヶ浦の夫婦岩":"33.6405,130.19648","櫛田神社 福岡市博多区上川端町":"33.59295,130.41046","炉端ノいとおかし 福岡市中央区六本松2-3-13":"33.57874,130.37843","福岡タワー":"33.59328,130.35151","福岡県太宰府市宰府3-2-43":"33.51972,130.53337","福岡空港国際線ターミナルビル":"33.58482,130.44431","シーサイドももち":"33.59487,130.35224","稚加榮 福岡店 福岡市中央区大名":"33.5878,130.39206","能古島":"33.62222,130.30631","鈴懸 大丸福岡天神店":"33.58886,130.40108","門司港レトロ":"33.9462,130.96301","骨付鳥 一鶴 博多中洲店":"33.59106,130.4077","麺や兼虎 天神西通り店":"33.58774,130.39655"};
+const placeOf=(text,q)=>PLACES[q||text]||q||text.replace(/\n/g,' ')+' 福岡';
+const embed=q=>'https://www.google.com/maps?output=embed&hl=zh-TW&z=16&q='+encodeURIComponent(PIN[q]||q);
 const bookingOf=it=>{const b=it[5]||{},o={t:String(b.t||''),n:String(b.n||''),c:String(b.c||''),m:String(b.m||'')};return o.t||o.n||o.c||o.m?o:null};
 function showCard(b,z){
   const d=z?Math.floor((z-1)/4):-1,lines=['予約しています。'];
@@ -502,21 +510,52 @@ function taxOf(b,yen){
   const r=b.rate===8?.08:.1,ok=b.net>0&&b.net<yen&&yen/b.net>1.06&&yen/b.net<1.12,net=ok?Math.round(b.net):Math.ceil(yen/(1+r));
   return{net,ref:yen-net,tax:b.free===true};
 }
+// 同一家店：價目牌沒有店名，所以同一天、距離上一件 1 小時內就當同一家；不對就按「換一家店」
+let shop=null;try{shop=JSON.parse(localStorage.getItem(KEY+'-shop'))}catch(e){}
+function shopSet(x){shop=x;try{localStorage.setItem(KEY+'-shop',JSON.stringify(x))}catch(e){}}
+function shopId(receipt){
+  const ok=shop&&shop.on===today()&&Date.now()-shop.at<36e5&&(receipt||!buys.some(b=>b.shop===shop.id&&b.tax));
+  shopSet({id:ok?shop.id:uid(),at:Date.now(),on:today()});return shop.id;
+}
+const inside=x=>!!x.in&&buys.some(b=>b.id===x.in);   // 已經含在某張收據裡，不重複算
+const mates=(f,id,tax)=>buys.filter(x=>x.done&&x.net>0&&x.shop&&x.shop===f.shop&&x.id!==id&&!x.tax===!tax&&!x.receipt===!f.receipt&&!inside(x));
+// 拍到收據：同一家店剛才記的商品收進這張收據
+async function absorb(id){
+  const r=buys.find(x=>x.id===id);if(!r||!r.receipt||!r.net||!r.shop)return;
+  const kids=buys.filter(x=>x.done&&!x.receipt&&x.shop===r.shop&&x.net>0&&!inside(x));
+  const sum=kids.reduce((n,x)=>n+x.net,0);
+  if(!kids.length||sum>r.net*1.02||(kids.some(x=>x.tax)&&sum<r.net*.98))return;   // 已辦退稅的，金額要對得上才算同一張
+  for(const x of kids)await buyPut({...x,in:id});
+  if(!r.tax&&kids.some(x=>x.tax))await buyPut({...r,tax:true});
+}
+async function shopChange(){
+  const old=found.shop,id=uid();shopSet({id,at:Date.now(),on:today()});found.shop=id;
+  const x=saved&&buys.find(b=>b.id===saved.id);
+  if(x){for(const k of buys.filter(b=>b.in===x.id))await buyPut({...k,in:''});await buyPut({...x,shop:id,tax:x.tax&&!!found.tax});saved=buys.find(b=>b.id===x.id)}
+  refundShow();
+}
 function refundShow(){
   const f=found,box=$('refund'),x=saved&&buys.find(b=>b.id===saved.id);box.hidden=!f||!f.net;if(box.hidden)return;
-  const on=x?x.tax:f.tax,money='約 ¥'+f.ref.toLocaleString()+nt(f.ref),left=TAX_MIN-f.net,full=left<=0;
+  const on=x?x.tax:f.tax,me1=x||f,others=mates(f,x&&x.id,on),kids=x?buys.filter(b=>b.in===x.id):[],all=[...others,me1];
+  const net=all.reduce((n,b)=>n+b.net,0),ref=all.reduce((n,b)=>n+(b.ref||0),0),money='約 ¥'+ref.toLocaleString()+nt(ref),left=TAX_MIN-net,full=left<=0;
   const b=(t,go,main)=>{const n=el('button',main?'main':'',t);n.type='button';n.onclick=go;return n},bar=el('div','bar');
   box.className=on||full?'yes':'';
   box.replaceChildren(el('b','',on?'已辦退稅，可退'+money:full?'免稅店可退'+money:'還差 ¥'+left.toLocaleString()+' 可退稅'));
-  if(!on&&!full){const m=el('div','meter'),i=el('i');i.style.width=Math.max(2,f.net/TAX_MIN*100)+'%';m.append(i);box.append(m,el('small','','同一家店・未稅 ¥'+f.net.toLocaleString()+' / ¥5,000'))}
+  if(!on){const m=el('div','meter'),i=el('i');i.style.width=Math.min(100,Math.max(2,net/TAX_MIN*100))+'%';m.append(i);box.append(m)}
+  box.append(el('small','','這家店 '+all.length+(f.receipt?' 張收據':' 件')+'・未稅 ¥'+net.toLocaleString()+(on?'':' / ¥5,000')));
+  if(others.length)box.append(el('small','','含：'+others.map(o=>o.name||'還沒填名稱').join('、')));
+  if(kids.length)box.append(el('small','','剛才記的 '+kids.length+' 件已含在這張收據'));
   if(on)bar.append(b('取消已辦',()=>taxSet(false)));
   else if(full)bar.append(b('結帳時給店員看',()=>big1('免税の手続きはできますか。\nパスポートを持っています。')),b('店裡辦好了',()=>taxSet(true),true));
+  if(others.length||kids.length)bar.append(b('換一家店',shopChange));
   if(bar.children.length)box.append(bar);
 }
 async function taxSet(v){
   if(!saved&&!await record())return;
   const x=buys.find(b=>b.id===saved.id);if(!x)return;
-  if(await buyPut({...x,tax:v}))saved={...x,tax:v};refundShow();
+  for(const o of [...mates(found,x.id,!v),x])await buyPut({...buys.find(b=>b.id===o.id),tax:v,ok:false});
+  saved=buys.find(b=>b.id===x.id);
+  refundShow();
 }
 // 商品、價目牌、收據：記帳是最上面的大按鈕；菜單、告示：收在最下面一排
 function buyTop(top){$('shotBuy').className=top?'main big':'';top?$('shotMsg').before($('shotBuy')):$('shotBar').prepend($('shotBuy'))}
@@ -528,9 +567,9 @@ $('shotBuy').onclick=async()=>{
 };
 async function record(){
   const src=$('cv'),k=Math.min(1,1200/Math.max(src.width,src.height)),c=el('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-  const x={id:uid(),at:Date.now(),by:me,name:found?found.name:'',yen:found?found.yen:0,done:true,tax:!!(found&&found.tax),ref:found&&found.ref||0,net:found&&found.net||0,img:c.toDataURL('image/jpeg',.8)};
+  const x={id:uid(),at:Date.now(),by:me,name:found?found.name:'',yen:found?found.yen:0,done:true,tax:!!(found&&found.tax),ref:found&&found.ref||0,net:found&&found.net||0,shop:found&&found.shop||'',receipt:!!(found&&found.receipt),img:c.toDataURL('image/jpeg',.8)};
   if(!await buyPut(x)){$('shotBuy').textContent='沒存成功，再按一次';return false}
-  saved=x;buyBtn();refundShow();navigator.storage?.persist?.().catch(()=>{});return true;
+  saved=x;await absorb(x.id);saved=buys.find(b=>b.id===x.id)||x;buyBtn();refundShow();navigator.storage?.persist?.().catch(()=>{});return true;
 }
 $('shotAgain').onclick=()=>$(lastPick).click();
 $('shotClose').onclick=()=>$('shot').close();
@@ -560,11 +599,11 @@ async function scan(){
   }catch(e){err='net'}
   // 從「我買的」拍的：關掉視窗也會在背景補上品名和價格，不蓋掉自己填的
   const one=!err&&/商品|收據/.test(d.kind)?{name:d.title,yen:d.items.length===1?d.items[0].yen:0}:null;   // AI 偶爾漏填 buy，用標題和唯一的價格補
-  const b=!err&&(d.buy&&d.buy.name?d.buy:one||(rec1?{name:d.title}:null)),cost=b&&b.yen>0&&b.yen<1e8?Math.round(b.yen):0,got=b&&b.name?{name:String(b.name).slice(0,60),yen:cost,...taxOf(b,cost)}:null;
+  const b=!err&&(d.buy&&d.buy.name?d.buy:one||(rec1?{name:d.title}:null)),cost=b&&b.yen>0&&b.yen<1e8?Math.round(b.yen):0,got=b&&b.name?{name:String(b.name).slice(0,60),yen:cost,...taxOf(b,cost),receipt:d.kind==='收據'}:null;if(got&&got.net)got.shop=shopId(got.receipt);
   if(got&&rec1){
     const old=buys.find(x=>x.id===rec1.id);
     if(old&&!old.name&&!old.yen){
-      await buyPut({...old,...got});if(saved&&saved.id===old.id)saved={...old,...got};
+      await buyPut({...old,...got});await absorb(old.id);if(saved&&saved.id===old.id)saved=buys.find(x=>x.id===old.id);
       if($('buy').open&&buyNow.id===old.id){buyNow={...old,...got};if(!$('buyName').value)$('buyName').value=got.name;if(!$('buyYen').value)$('buyYen').value=got.yen||''}
     }
   }
@@ -712,7 +751,7 @@ $('fZone').append(new Option('備案','0'),...DAYS.flatMap(([day,date],d)=>SLOTS
 $('fName').oninput=$('fQ').oninput=preview;
 $('fCancel').onclick=()=>$('form').close();
 $('mapClose').onclick=()=>$('map').close();
-$('map').onclose=()=>$('mapFrame').removeAttribute('src');
+$('map').onclose=()=>{if(!$('map').open)$('mapFrame').removeAttribute('src')};
 $('fDel').onclick=()=>{if(confirm('刪除這個行程？')){$('form').close();act('tx',editing[0],'')}};
 $('form').querySelector('form').onsubmit=()=>{
   const raw=$('fName').value.trim(),name=raw.slice(0,80),q=$('fQ').value.trim().slice(0,120),z=+$('fZone').value,cat=$('fCat').value;
@@ -796,12 +835,12 @@ function drag(e,c,id){
     const t=target();document.querySelectorAll('[data-z]').forEach(n=>(n.querySelector('.zone')||n).classList.toggle('over',n===t));
     raf=requestAnimationFrame(tick)};
   const onMove=ev=>{x=ev.clientX;y=ev.clientY;
-    if(!g&&Math.hypot(x-sx,y-sy)>5){dragging=true;g=c.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g);c.classList.add('dragging');tick()}};
+    if(!g&&Math.hypot(x-sx,y-sy)>5){dragging=true;g=c.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g);$('dock').classList.add('away');c.classList.add('dragging');tick()}};
   const end=ev=>{
     removeEventListener('pointermove',onMove);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
     if(!g)return;
     cancelAnimationFrame(raf);g.remove();dragging=false;x=ev.clientX;y=ev.clientY;
-    const t=ev.type==='pointerup'&&target();
+    const t=ev.type==='pointerup'&&target();$('dock').classList.remove('away');
     if(!t){render();return}
     const next=[...t.querySelectorAll('.chip')].find(n=>{const b=n.getBoundingClientRect();return n!==c&&y<b.top+b.height/2});
     act('mv',id,+t.dataset.z,next?next.dataset.id:null)};
@@ -850,14 +889,15 @@ async function buyLoad(){try{buys=(await db('readonly',s=>s.getAll())).sort((a,b
 async function buyPut(x){try{await db('readwrite',s=>s.put(x));await buyLoad();return true}catch(e){buySay('沒存成功，可能是手機空間不足。');return false}}
 const nt=n=>fxRate()?'・NT$'+Math.round(n*fxRate()).toLocaleString():'';
 function buyShow(){
-  const got=buys.filter(x=>x.done),sum=got.reduce((n,x)=>n+(x.yen||0),0),tax=got.filter(x=>x.tax);
+  const got=buys.filter(x=>x.done&&!inside(x)),sum=got.reduce((n,x)=>n+(x.yen||0),0),tax=got.filter(x=>x.tax);
   airportShow(tax);
   $('buySum').textContent=got.length?got.length+' 件 ¥'+sum.toLocaleString():'記帳・退稅';
   $('buyList').replaceChildren(...(got.length?[el('p','buytot','合計 ¥'+sum.toLocaleString()+nt(sum))]:[]),
     ...buys.map(x=>{const b=el('button','buyrow');
       if(x.img){const i=el('img');i.src=x.img;i.alt='';b.append(i)}else{const i=el('i');i.append(ic(x.done?'shopping-bag':'heart'));b.append(i)}
       const t=el('span');t.append(el('b','',x.name||'還沒填名稱'),el('small','',[x.done?new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}):'想買',x.yen?'¥'+x.yen.toLocaleString()+nt(x.yen):'',].filter(Boolean).join('・')));
-      if(x.done&&x.tax)t.append(el('em','',x.ok?'退稅完成':x.ref?'可退 ¥'+x.ref.toLocaleString():'已辦退稅'));
+      if(x.done&&inside(x))t.append(el('em','in','已含在收據'));
+      else if(x.done&&x.tax)t.append(el('em','',x.ok?'退稅完成':x.ref?'可退 ¥'+x.ref.toLocaleString():'已辦退稅'));
       b.append(t);b.onclick=()=>buyOpen(x);return b}));
 }
 // 回程在機場逐筆打勾
@@ -877,7 +917,7 @@ $('buySave').onclick=async()=>{
   const name=$('buyName').value.trim().slice(0,60),done=$('buyDone').checked;
   if(!name&&!buyNow.img){$('buyName').focus();return}
   const int=id=>Math.min(1e8,parseInt($(id).value.normalize('NFKC').replace(/[^\d]/g,''),10)||0),yen=int('buyYen'),tax=$('buyTax').checked;
-  if(await buyPut({...buyNow,name,yen,done,tax,ref:tax?int('buyRef'):buyNow.ref||0,ok:tax&&!!buyNow.ok,at:done&&!buyNow.done?Date.now():buyNow.at})){buySay('');$('buy').close();if($('shot').open)refundShow()}
+  if(await buyPut({...buyNow,name,yen,done,tax,ref:(r=>yen!==buyNow.yen&&buyNow.yen>0&&r===(buyNow.ref||0)?Math.round(r*yen/buyNow.yen):r)(tax?int('buyRef'):buyNow.ref||0),net:buyNow.net&&buyNow.yen>0?Math.round(buyNow.net*yen/buyNow.yen):buyNow.net||0,ok:tax&&!!buyNow.ok,at:done&&!buyNow.done?Date.now():buyNow.at})){buySay('');$('buy').close();if($('shot').open)refundShow()}
 };
 $('buyDel').onclick=async()=>{
   if(!buys.some(x=>x.id===buyNow.id)){$('buy').close();return}
