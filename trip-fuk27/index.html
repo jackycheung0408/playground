@@ -185,10 +185,42 @@ dialog .vert input{width:19px;height:19px;margin:0}
 #shotOut summary{cursor:pointer;list-style:none}#shotOut .ja{font-size:20px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;align-items:start}
 .quick section.block{margin:0;background:var(--paper);border:1px solid var(--ai);border-radius:6px;padding:8px 10px;min-width:0}
-.quick section.block:has(details[open]){grid-column:1/-1}
+.quick section.block:has(>details[open]){grid-column:1/-1}
 .quick section.block h2{margin:0;font-size:16px;letter-spacing:.08em;gap:6px;flex-wrap:wrap}
 .quick section.block h2::after{display:none}
 .quick details[open]>summary{margin-bottom:10px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:52px}
+body{-webkit-tap-highlight-color:transparent}
+button,summary,a,.chip{touch-action:manipulation}
+.live{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:8px -4px 0;padding:calc(4px + env(safe-area-inset-top)) 4px 4px;background:var(--washi)}
+.live button{min-height:36px;font-size:13px;padding:2px 12px}
+#newVer{flex:1 0 100%;min-height:44px;background:var(--shu);border-color:var(--shu);color:#fff}
+#shotBuy{width:100%;min-height:48px;margin-top:10px;font-size:17px}
+.dock #snap{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
+.by{color:var(--sub);margin-left:auto;font-size:12px}
+.main{background:var(--ai);color:#f6efdd}
+.quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quick details>summary{min-height:44px}
+.dock .top{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dock .top button{min-height:44px;padding:2px;font-size:14px;white-space:nowrap}
+.picked{display:flex;gap:8px;max-width:1180px;margin:0 auto}
+.picked button{flex:1;min-height:44px;margin-bottom:8px;background:var(--shu);border-color:var(--shu)}
+#toggle[aria-expanded=true]{background:#f6efdd;color:var(--ai)}
+dialog .bar button{min-height:44px}
+#buyImg{display:block;max-width:100%;max-height:36vh;margin:0 auto;border-radius:8px}
+.buytot{margin:8px 0;padding:6px 10px;background:var(--usu);border-left:3px solid var(--shu)}
+.buyrow{display:flex;align-items:center;gap:10px;width:100%;padding:6px;margin-top:6px;text-align:left;white-space:normal;border-color:var(--line);color:var(--ink);background:#fffdf6}
+.buyrow img,.buyrow>i{flex:none;width:60px;height:60px;border-radius:6px;object-fit:cover;background:var(--washi);display:grid;place-items:center;font-style:normal;font-size:22px}
+.buyrow span{min-width:0;overflow-wrap:anywhere}.buyrow b,.buyrow small{display:block}.buyrow small{color:var(--sub);font-size:13px}
+.tax{margin-top:10px;border-top:1px dashed var(--line)}
+.tax>summary{display:flex;align-items:center;cursor:pointer;color:var(--ai);font-weight:700}
+.tax>summary::before{content:"▸";margin-right:6px}.tax[open]>summary::before{content:"▾"}
+.tax ul,.tax ol{margin:4px 0 10px;padding-left:22px}.tax li{display:list-item;margin:5px 0}.tax p{margin:6px 0}
+@media(max-width:600px){
+.wrap>.bar button{min-height:36px}
+.chip{min-height:40px}.chip .pin{width:38px}.chip i{width:28px}
+.more{width:32px;min-height:30px}
+}
 </style>
 </head>
 <body>
@@ -197,9 +229,10 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <div class="stamp">博多<br>之旅</div>
 </div></header>
 <div class="wrap">
-<div class="bar"><button id="inst">＋ 加到桌面</button><button id="fsBtn" aria-expanded="false" aria-controls="fs"></button><div class="fs" id="fs" role="group" aria-label="字體大小" hidden></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
+<div class="bar"><button id="inst">＋ 加到桌面</button><button id="fsBtn" aria-expanded="false" aria-controls="fs"></button><div class="fs" id="fs" role="group" aria-label="字體大小" hidden></div><button id="meBtn"></button><button id="share">複製網址</button></div>
+<div class="live"><span id="msg" role="status">連線中…</span><button id="fresh">↻ 重新整理</button><button id="newVer" hidden>頁面有新版，點這裡更新</button></div>
 <div class="quick">
-<section class="block"><details><summary><h2>匯率換算<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
+<section class="block"><details><summary><h2>匯率<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
 <div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
 <label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
 <div class="bar"><button id="fxAuto">用今天的匯率</button><span id="fxMsg" role="status"></span></div>
@@ -214,6 +247,17 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <h3 class="ph">常用句（點了放大給店員看）</h3>
 <div id="phrases"></div>
 </details></section>
+<section class="block"><details id="buyBox"><summary><h2>我買的<small id="buySum">拍照記錄</small></h2></summary>
+<div class="bar"><button id="buyCam" class="main">📷 拍照記錄</button><button id="buyAlbum">選照片</button><button id="buyWant">＋ 想買的</button></div>
+<p id="buyMsg" class="fxn" role="status"></p>
+<div id="buyList"></div>
+<p class="fxn">紀錄只有你看得到，存在這支手機的這個 App，刪掉 App 就會不見。拍照時照片會傳給 Google AI 認品名和價格，拍收據請遮住卡號。</p>
+<details class="tax"><summary>退稅怎麼做（2026/11 起的新規定）</summary>
+<p><b>買的時候</b></p><ul><li>帶護照。同一家店、同一天，未稅滿 ¥5,000 才能辦。</li><li>先付<b>含稅價</b>，離境後才退錢。退款方式結帳時問店家。</li><li>想在日本吃掉、用掉的，<b>分開結帳</b>。食品、藥妝只要用了一項，同一張收據全部不能退。衣服可以先穿。</li></ul>
+<p><b>回程在福岡機場</b></p><ol><li><b>先不要託運行李。</b>到國際線 3 樓 G～M 櫃台前的退稅機台（6:00～21:00）。</li><li>掃護照。綠燈完成；紅燈就帶護照和商品到旁邊給海關看。</li><li>完成後才把商品放進行李託運。</li><li>選現金退款的，過出境審查後在 HAKATA FOOD HALL 附近領，只有日圓。</li></ol>
+<p>期限是購買日起 90 天內離境。建議 17:30 前到機場。</p>
+<p class="fxn">資料：<a href="https://www.fukuoka-airport.jp/taxrefund.html" target="_blank" rel="noopener">福岡機場</a>・<a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html" target="_blank" rel="noopener">日本觀光廳</a>（2026/12/28 查）</p></details>
+</details></section>
 </div>
 <main class="days" id="days"></main>
 <section class="block"><details><summary><h2>待辦清單<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
@@ -224,14 +268,14 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <div class="tear"><p><b>回程 1/10（日）・CI117</b></p><div class="route"><span><b>20:35</b>福岡國際線</span><i>✈</i><span><b>22:20</b>桃園 T2</span></div></div></article>
 <article class="card"><h3>住宿<small>5 晚・3 間</small></h3><div><p><b>福岡燈光圖書飯店</b><br>LAMP LIGHT BOOKS HOTEL fukuoka</p><p>入住 1/5（二）→ 退房 1/10（日）・雙床房</p></div>
 <div class="tear"><p>給司機看</p><p lang="ja" style="font-size:20px">〒810-0041<br>福岡市中央区大名1-15-22</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=LAMP+LIGHT+BOOKS+HOTEL+fukuoka" rel="noopener" target="_blank">在 Google 地圖打開</a></div></article>
-<article class="card"><h3>交通<small>機場 → 飯店</small></h3><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></article>
+<article class="card"><h3>交通<small>機場 → 飯店</small></h3><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場；要退稅 17:30 前到。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></article>
 <article class="card"><h3>緊急聯絡<small>點了直接撥</small></h3><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></article>
 </div><p><a href="https://www.vjw.digital.go.jp/" rel="noopener" target="_blank">Visit Japan Web</a> ・ <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener" target="_blank">JR 九州訂票</a></p></section>
 <div class="bar" style="margin-top:36px;justify-content:center"><button id="reset">回到原本行程</button></div>
 <footer></footer>
 </div>
 <dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapDir" target="_blank" rel="noopener">從飯店怎麼去</a><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
-<dialog id="form"><form method="dialog"><h3 id="formTitle"></h3>
+<dialog id="form"><form method="dialog"><h3 id="formTitle"></h3><p id="fBy" class="fxn"></p>
 <label class="field"><span id="fLabel"></span><textarea id="fName" rows="4" required></textarea></label>
 <label class="field">時段<select id="fZone"></select></label>
 <label class="field">分類（備案區分組用）<select id="fCat"><option value="">自動</option><option>景點</option><option>美食</option><option>購物</option><option>其他</option></select></label>
@@ -243,15 +287,24 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
+<dialog id="who"><form method="dialog"><h3>你是誰？</h3><p>之後你改的行程和待辦，大家會看到是誰改的。打暱稱就好，這支手機會記住。</p>
+<label class="field">名字<input id="whoName" maxlength="12" autocomplete="nickname" required></label><div class="bar"><button class="main">開始用</button></div></form></dialog>
+<dialog id="buy"><h3>購買紀錄</h3><img id="buyImg" alt="商品照片" hidden>
+<label class="field">買了什麼<input id="buyName" maxlength="60" autocomplete="off"></label>
+<label class="field">價格（日圓）<input id="buyYen" inputmode="numeric" autocomplete="off"></label>
+<label class="field vert"><input id="buyDone" type="checkbox">已經買了</label>
+<label class="field vert"><input id="buyTax" type="checkbox">有辦退稅（回程要帶到機場）</label>
+<div class="bar"><button id="buyDel">刪除</button><button id="buySave" class="main">儲存</button></div></dialog>
 <dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><p id="instName" class="fxn"></p><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
 <dialog id="shot"><h3 id="shotTitle">拍照分析</h3>
 <div class="shotbox" id="shotBox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
 <label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
 <p id="shotMsg" role="status"></p><div id="shotOut"></div>
-<div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
+<button id="shotBuy" class="main">記下來</button><div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
-<div class="top"><button id="toggle"></button><div class="bar"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button><button id="add">＋ 新增</button></div></div>
+<div class="picked"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button></div>
+<div class="top"><button id="toggle"></button><button data-go="trText">翻譯</button><button id="snap">📷 拍照</button><button data-go="buyCam">我買的</button><button id="add">＋新增</button></div>
 <div id="pool" data-z="0"></div>
 </div>
 <script>
@@ -277,20 +330,22 @@ const valid=s=>s&&Array.isArray(s.items)&&Array.isArray(s.todo)&&s.items.every(a
 // 只還原行程排法：訂位留著，自己加的收進備案，待辦不動
 function restore(items){
   const old=new Map(items.map(x=>[x[0],x])),def=DEF().items,ids=new Set(def.map(x=>x[0]));
-  return [...def.map(d=>{const o=old.get(d[0]);return o?[d[0],d[1],d[2],o[2]===d[2]?o[3]||'':'',o[4]||'',o[5]||null]:d}),
+  return [...def.map(d=>{const o=old.get(d[0]);return o?[d[0],d[1],d[2],o[2]===d[2]?o[3]||'':'',o[4]||'',o[5]||null,...(o[6]?[o[6]]:[])]:d}),
     ...items.filter(x=>!ids.has(x[0])).map(x=>[x[0],0,...x.slice(2)])];
 }
 function apply(state,ops){
   let s=JSON.parse(JSON.stringify(state));
-  for(const [op,a,b,c,d,e] of ops){
+  for(const [op,a,b,c,d,e,w] of ops){
     const i=s.items.findIndex(x=>x[0]===a),j=s.todo.findIndex(x=>x[0]===a);
+    if(w&&i>=0&&/^(mv|tx|bk)$/.test(op)){while(s.items[i].length<6)s.items[i].push(null);s.items[i][6]=w}   // 誰改的
+    if(w&&j>=0&&/^(ck|ttx)$/.test(op))s.todo[j][3]=w;
     if(op==='mv'&&i>=0){const [it]=s.items.splice(i,1);it[1]=b;const at=s.items.findIndex(x=>x[0]===c);s.items.splice(at<0?s.items.length:at,0,it)}
     if(op==='tx'&&i>=0){b?(s.items[i][2]=b,s.items[i][3]=c||'',s.items[i][4]=d||''):s.items.splice(i,1)}
     if(op==='bk'&&i>=0)s.items[i][5]=b;
-    if(op==='add'&&i<0)s.items.push([a,b,c,d||'',e||'']);
+    if(op==='add'&&i<0)s.items.push(w?[a,b,c,d||'',e||'',null,w]:[a,b,c,d||'',e||'']);
     if(op==='ck'&&j>=0)s.todo[j][1]=b;
     if(op==='ttx'&&j>=0){b?s.todo[j][2]=b:s.todo.splice(j,1)}
-    if(op==='tadd'&&j<0)s.todo.push([a,0,b]);
+    if(op==='tadd'&&j<0)s.todo.push(w?[a,0,b,w]:[a,0,b]);
     if(op==='reset')s.items=restore(s.items);
   }
   return s;
@@ -299,7 +354,9 @@ let base=DEF(),ver=-1,queue=[],sel=null,busy=false,dragging=false;
 try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&valid(c.base)){base=c.base;ver=c.ver;queue=c.queue||[]}}catch(e){}
 let S=apply(base,queue);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({base,ver,queue}))}catch(e){}};
-const say=t=>$('msg').textContent=t;
+const say=t=>{if($('msg').textContent!==t)$('msg').textContent=t};
+const hm=()=>new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
+let seen='';try{seen=localStorage.getItem(KEY+'-at')||''}catch(e){}
 async function rpc(fn,body){
   const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
   if(!r.ok)throw new Error(r.status);return r.json();
@@ -315,13 +372,17 @@ async function sync(){
       if(r.ok)queue.splice(0,count);
       take(r);changed=true;
     }
-    keep();say(queue.length?'還沒同步，稍後再試':'已同步，大家看到同一份');
+    keep();seen=new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})+' '+hm();try{localStorage.setItem(KEY+'-at',seen)}catch(e){}
+    say(queue.length&&!DRY?'你的改動還沒送出，會自動再試':'✓ 最新資料・'+hm()+' 更新');
     if(changed){S=apply(base,queue);if(!dragging)render()}
-  }catch(e){say('目前離線，改動先存在這支手機')}
+  }catch(e){say('目前離線'+(seen?'，這是 '+seen+' 的資料':''))}
   busy=false;
   if(!DRY&&queue.length&&!$('msg').textContent.startsWith('目前'))setTimeout(sync,500);
 }
-function act(...op){queue.push(op);S=apply(base,queue);sel=null;keep();render();sync()}
+// 名字只用來標示是誰改的，存在這支手機
+let me='';try{me=localStorage.getItem(KEY+'-me')||''}catch(e){}
+const sign=op=>{while(op.length<6)op.push(null);op[6]=me;return op};
+function act(...op){queue.push(sign(op));S=apply(base,queue);sel=null;keep();render();sync()}
 
 // 一張卡片可能有好幾個地點，各給一個地圖搜尋字
 const PLACES={
@@ -371,19 +432,22 @@ function setDir(ja){trJa=ja;$('trText').placeholder=ja?'也可以打字，例如
 setDir(true);
 // 語音：打開「翻譯」就自動聽中文；按「對方說日文」換成聽日文。說完自動翻譯
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const KB='這裡不能用語音。點下面的文字框，再按鍵盤右下角的麥克風說話。';
 const micUi=()=>{$('micZh').classList.toggle('on',!!rec&&trJa);$('micJa').classList.toggle('on',!!rec&&!trJa)};
 function hush(){const r=rec;rec=null;if(r)try{r.abort()}catch(e){}micUi()}
 function listen(ja){
   const same=rec&&trJa===ja;hush();if(same){$('trMsg').textContent='';return}   // 再按一次＝停止
   setDir(ja);$('trText').value='';
-  if(!Rec){$('trMsg').textContent='這個瀏覽器不支援語音，請用下面的文字框（可按鍵盤上的麥克風）。';return}
+  if(!Rec){$('trMsg').textContent=KB;return}
   window.speechSynthesis?.cancel();
   const r=rec=new Rec();let done='';r.lang=ja?'zh-TW':'ja-JP';r.interimResults=true;r.maxAlternatives=1;
   $('trMsg').textContent=ja?'請說中文…':'請對方說日文…';
   r.onresult=e=>{if(rec!==r)return;done=[...e.results].map(x=>x[0].transcript).join('');$('trText').value=done.slice(0,150)};
   r.onerror=e=>{if(rec!==r)return;rec=null;micUi();$('trMsg').textContent=
-    e.error==='not-allowed'||e.error==='service-not-allowed'?'沒有麥克風權限。到瀏覽器設定允許，或直接打字。':e.error==='network'?'語音需要網路，請先打字。':'沒聽清楚，再按一次麥克風。'};
+    e.error==='not-allowed'||e.error==='service-not-allowed'?KB:e.error==='network'?'語音需要網路，請先打字。':'沒聽清楚，再按一次麥克風。'};
   r.onend=()=>{if(rec!==r)return;rec=null;micUi();if(done.trim())$('trGo').click();else $('trMsg').textContent='沒聽到聲音，再按一次麥克風。'};
+  let on=false;r.onstart=r.onaudiostart=()=>{on=true};
+  setTimeout(()=>{if(rec===r&&!on&&!done){hush();$('trMsg').textContent=KB}},6000);   // 有些 iPhone 桌面 App 按了完全沒反應
   try{r.start()}catch(e){rec=null;$('trMsg').textContent='麥克風打不開，請直接打字。'}
   micUi();
 }
@@ -404,35 +468,65 @@ $('trBig').onclick=()=>big1($('trRes').textContent);
 
 // 拍照翻譯：照片只在手機上辨識，不上傳；只把辨識出的文字送去翻譯
 let lastPick='cam',reader=null,readerLang='',job=0;
-$('camGo').onclick=()=>{hush();lastPick='cam';$('cam').click()};
-$('albumGo').onclick=()=>{lastPick='album';$('album').click()};
+// 只有一顆相機：拍完由 AI 判斷。看不懂的東西給中文；商品和收據帶出品名價格。從「我買的」拍的直接存
+let toBuy=false,saved=null,found=null;
+const shoot=(pick,buy)=>{hush();lastPick=pick;toBuy=buy;$(pick).click()};
+$('camGo').onclick=$('snap').onclick=()=>shoot('cam',false);
+$('albumGo').onclick=()=>shoot('album',false);
+$('buyCam').onclick=()=>shoot('cam',true);
+$('buyAlbum').onclick=()=>shoot('album',true);
+function buyBtn(){$('shotBuy').textContent=saved?(saved.name?'✓ 已記下，點這裡修改':'✓ 照片已存，點這裡填品名'):'記下來'+(found&&found.yen?'（¥'+found.yen.toLocaleString()+'）':'')}
+$('shotBuy').onclick=async()=>{
+  const x=saved&&buys.find(b=>b.id===saved.id);
+  if(x){buyOpen(x);return}
+  saved=null;if(await record()&&!saved.name)buyOpen(saved);
+};
+async function record(){
+  const src=$('cv'),k=Math.min(1,1200/Math.max(src.width,src.height)),c=el('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const x={id:uid(),at:Date.now(),by:me,name:found?found.name:'',yen:found?found.yen:0,done:true,tax:false,img:c.toDataURL('image/jpeg',.8)};
+  if(!await buyPut(x)){$('shotBuy').textContent='沒存成功，再按一次';return false}
+  saved=x;buyBtn();navigator.storage?.persist?.().catch(()=>{});return true;
+}
 $('shotAgain').onclick=()=>$(lastPick).click();
 $('shotClose').onclick=()=>$('shot').close();
 $('shot').onclose=()=>{job++};
 $('cam').onchange=$('album').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openShot(f)};
 async function openShot(file){
-  job++;$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';
+  job++;$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();
   const url=URL.createObjectURL(file),img=new Image();
   try{img.src=url;await img.decode();
     const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     if(!$('shot').open)$('shot').showModal();
+    $('shotMsg').textContent='AI 看圖中，約 3 秒…';
+    if(toBuy)await record();   // 先存照片，AI 沒回應也不會丟
     scan();   // 拍完直接分析，不用再按
   }catch(e){$('trMsg').textContent='這張照片打不開，換一張試試'}
   URL.revokeObjectURL(url);
 }
 // AI 看圖：縮小後傳到自己的後台；沒設定、超過上限或斷線就改用手機上的逐行翻譯
 async function scan(){
-  const me=++job,src=$('cv'),k=Math.min(1,1400/Math.max(src.width,src.height)),c=el('canvas');
+  const my=++job,rec1=saved,src=$('cv'),k=Math.min(1,1400/Math.max(src.width,src.height)),c=el('canvas');
   $('shotTitle').textContent='拍照分析';$('vertBox').hidden=true;$('shotBox').hidden=false;$('shotMsg').textContent='AI 看圖中，約 3 秒…';
   c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
   let d,err='';
   try{const r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:c.toDataURL('image/jpeg',.82).split(',')[1]}),signal:AbortSignal.timeout(30000)});
     d=await r.json();if(!r.ok)err=d.error||'busy';else if(!d||typeof d.title!=='string'||!Array.isArray(d.items))err='busy';
   }catch(e){err='net'}
-  if(me!==job)return;
+  // 從「我買的」拍的：關掉視窗也會在背景補上品名和價格，不蓋掉自己填的
+  const b=!err&&(d.buy&&d.buy.name?d.buy:rec1?{name:d.title}:null),got=b&&b.name?{name:String(b.name).slice(0,60),yen:b.yen>0&&b.yen<1e8?Math.round(b.yen):0}:null;
+  if(got&&rec1){
+    const old=buys.find(x=>x.id===rec1.id);
+    if(old&&!old.name&&!old.yen){
+      await buyPut({...old,...got});if(saved&&saved.id===old.id)saved={...old,...got};
+      if($('buy').open&&buyNow.id===old.id){buyNow={...old,...got};if(!$('buyName').value)$('buyName').value=got.name;if(!$('buyYen').value)$('buyYen').value=got.yen||''}
+    }
+  }
+  if(my!==job)return;
+  found=got;
   if(err){await readShot(0,0,src.width,src.height,{limit:'今天的 AI 分析次數用完了',setup:'AI 分析還沒設定好',net:'連不上 AI'}[err]||'AI 暫時沒回應');return}
   const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'・NT$'+Math.round(n*rate).toLocaleString():'');
+  buyBtn();
   $('shotBox').hidden=true;
   $('shotTitle').textContent=d.title;
   $('shotMsg').textContent='點品項看日文原文。AI 可能看錯，過敏請問店員。';
@@ -540,6 +634,7 @@ function openForm(it,zone){
   editing=it;$('formTitle').textContent=it?'修改行程':'新增行程';$('fName').value=it?it[2]:'';$('fQ').value=it&&it[3]||'';$('fCat').value=it&&it[4]||'';
   $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fLabel').textContent=it?'行程名稱':'行程名稱（一行一個，可以一次貼很多）';$('fName').rows=it?2:4;$('fMap').hidden=true;$('fMap').removeAttribute('src');
   const bk=it&&bookingOf(it)||{};$('bT').value=bk.t||'';$('bN').value=bk.n||'';$('bC').value=bk.c||'';$('bM').value=bk.m||'';$('fBk').hidden=!it;
+  $('fBy').textContent=it&&typeof it[6]==='string'?'最後修改：'+it[6]:'';
   $('form').showModal();preview();
 }
 $('fZone').append(new Option('備案','0'),...DAYS.flatMap(([day,date],d)=>SLOTS.map((n,k)=>new Option(day+' '+date+'｜'+n,1+d*4+k))));
@@ -554,7 +649,7 @@ $('form').querySelector('form').onsubmit=()=>{
   if(!editing){
     const names=raw.split('\n').map(t=>t.trim().slice(0,80)).filter(Boolean).slice(0,40);
     if(!z)$('dock').classList.add('open');
-    queue.push(...names.map(t=>['add',uid(),z,t,names.length>1?'':q,cat]));S=apply(base,queue);sel=null;keep();render();sync();return}
+    queue.push(...names.map(t=>sign(['add',uid(),z,t,names.length>1?'':q,cat])));S=apply(base,queue);sel=null;keep();render();sync();return}
   const [id,old]=editing;act('tx',id,name,q,cat);const bk=formBooking();if(JSON.stringify(bk)!==JSON.stringify(bookingOf(editing)||{t:'',n:'',c:'',m:''}))act('bk',id,bk);if(z!==old)act('mv',id,z,null);
 };
 function chip(it){
@@ -588,7 +683,7 @@ const catOf=it=>CATS.includes(it[4])?it[4]
 function render(){
   const pool=S.items.filter(x=>x[1]===0);
   $('pool').replaceChildren(...CATS.flatMap(cat=>{const list=pool.filter(x=>catOf(x)===cat);return list.length?[el('b','cat',cat+' '+list.length),...list.map(chip)]:[]}));
-  $('toggle').textContent=($('dock').classList.contains('open')?'▾ ':'▴ ')+'備案（'+pool.length+'）';
+  $('toggle').textContent='備案 '+pool.length;$('toggle').setAttribute('aria-expanded',$('dock').classList.contains('open'));
   $('edit').hidden=!sel;$('stash').hidden=!sel||!S.items.some(x=>x[0]===sel&&x[1]);
   $('days').replaceChildren(...DAYS.map(([day,date],d)=>{
     const past='2027-01-'+String(5+d).padStart(2,'0')<today(),iso='2027-01-'+String(5+d).padStart(2,'0'),box=el('section',past?'day past':iso===today()?'day now':'day'),h=el('h2','',day),body=el('div');if(past)h.append(el('em','','已結束'));else{if(iso===today())h.append(el('em','today','今天'));if(wx[iso])h.append(el('em','',wx[iso]))}h.append(el('small','',date));box.append(h,body);
@@ -599,11 +694,11 @@ function render(){
       const lab=el('div','lab');lab.append(el('b','',name),more);row.append(lab,zone);body.append(row)});
     return box}));
   $('todoCount').textContent='完成 '+S.todo.filter(x=>x[1]).length+'／'+S.todo.length;
-  $('todo').replaceChildren(...S.todo.map(([id,done,text])=>{
+  $('todo').replaceChildren(...S.todo.map(([id,done,text,by])=>{
     const li=el('li'),l=el('label'),b=el('input'),m=el('button','','✎');b.type='checkbox';b.checked=!!done;
     b.onchange=()=>act('ck',id,b.checked?1:0);m.setAttribute('aria-label','修改 '+text);
     m.onclick=()=>{const v=prompt('修改（清空＝刪除）',text);if(v!==null)act('ttx',id,v.trim().slice(0,80))};
-    l.append(b,el('span','',text));li.append(l,m);return li}));
+    l.append(b,el('span','',text));if(typeof by==='string'&&by)l.append(el('small','by',by));li.append(l,m);return li}));
 }
 function drag(e,c,id){
   if(e.button)return;e.preventDefault();
@@ -633,9 +728,60 @@ $('toggle').onclick=()=>{$('dock').classList.toggle('open');render()};
 $('stash').onclick=()=>place(0);
 $('edit').onclick=()=>{const it=S.items.find(x=>x[0]===sel);if(it)openForm(it)};
 $('add').onclick=()=>openForm(null,0);
+// 底部列：任何位置都能直接跳到工具；翻譯會直接開始聽
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const box=$(b.dataset.go).closest('details');
+  if($('dock').classList.contains('open')){$('dock').classList.remove('open');render()}
+  document.querySelectorAll('.quick>section>details[open]').forEach(d=>{if(d!==box)d.querySelector('summary').click()});
+  if(!box.open)box.querySelector('summary').click();else if(box===trBox&&!rec)listen(true);
+  setTimeout(()=>box.scrollIntoView({block:'start'}),60);
+});
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
 $('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？'))act('reset')};
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);say('網址已複製')}catch(e){prompt('長按複製',u)}};
+const meShow=()=>$('meBtn').textContent=me?'我是：'+me:'填名字';
+const askMe=()=>{$('whoName').value=me;$('who').showModal()};
+$('meBtn').onclick=askMe;
+$('who').querySelector('form').onsubmit=e=>{
+  const v=$('whoName').value.trim().slice(0,12);if(!v){e.preventDefault();return}
+  me=v;try{localStorage.setItem(KEY+'-me',me)}catch(x){}meShow();
+};
+meShow();if(!me)askMe();
+// 購買紀錄：只存在自己手機（IndexedDB），不進共用行程
+let buys=[],buyNow=null;
+const DBP=new Promise((ok,no)=>{try{const r=indexedDB.open(KEY+'-buy',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+DBP.catch(()=>{});
+const db=async(mode,f)=>{const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction('b',mode),r=f(t.objectStore('b'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const buySay=t=>$('buyMsg').textContent=t;
+async function buyLoad(){try{buys=(await db('readonly',s=>s.getAll())).sort((a,b)=>b.at-a.at);buyShow()}catch(e){buySay('這個瀏覽器不能存照片，請用 Safari 或桌面 App 開。')}}
+async function buyPut(x){try{await db('readwrite',s=>s.put(x));await buyLoad();return true}catch(e){buySay('沒存成功，可能是手機空間不足。');return false}}
+const nt=n=>fxRate()?'・NT$'+Math.round(n*fxRate()).toLocaleString():'';
+function buyShow(){
+  const got=buys.filter(x=>x.done),sum=got.reduce((n,x)=>n+(x.yen||0),0),tax=got.filter(x=>x.tax).length;
+  $('buySum').textContent=got.length?got.length+' 件 ¥'+sum.toLocaleString():'拍照記錄';
+  $('buyList').replaceChildren(...(got.length?[el('p','buytot','合計 ¥'+sum.toLocaleString()+nt(sum)+(tax?'｜退稅品 '+tax+' 件，回程帶到機場':''))]:[]),
+    ...buys.map(x=>{const b=el('button','buyrow');
+      if(x.img){const i=el('img');i.src=x.img;i.alt='';b.append(i)}else b.append(el('i','',x.done?'🛍':'♡'));
+      const t=el('span');t.append(el('b','',x.name||'還沒填名稱'),el('small','',[x.done?new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}):'想買',x.yen?'¥'+x.yen.toLocaleString()+nt(x.yen):'',x.tax?'退稅':''].filter(Boolean).join('・')));
+      b.append(t);b.onclick=()=>buyOpen(x);return b}));
+}
+function buyOpen(x){
+  buyNow=x;$('buyImg').hidden=!x.img;if(x.img)$('buyImg').src=x.img;else $('buyImg').removeAttribute('src');
+  $('buyName').value=x.name;$('buyYen').value=x.yen||'';$('buyDone').checked=x.done;$('buyTax').checked=x.tax;$('buy').showModal();$('buy').focus();
+}
+$('buyWant').onclick=()=>buyOpen({id:uid(),at:Date.now(),by:me,name:'',yen:0,done:false,tax:false,img:''});
+$('buySave').onclick=async()=>{
+  const name=$('buyName').value.trim().slice(0,60),done=$('buyDone').checked;
+  if(!name&&!buyNow.img){$('buyName').focus();return}
+  const yen=Math.min(1e8,parseInt($('buyYen').value.normalize('NFKC').replace(/[^\d]/g,''),10)||0);
+  if(await buyPut({...buyNow,name,yen,done,tax:$('buyTax').checked,at:done&&!buyNow.done?Date.now():buyNow.at})){buySay('');$('buy').close()}
+};
+$('buyDel').onclick=async()=>{
+  if(!buys.some(x=>x.id===buyNow.id)){$('buy').close();return}
+  if(!confirm('刪除這筆和照片？刪掉就找不回來。'))return;
+  try{await db('readwrite',s=>s.delete(buyNow.id));$('buy').close();buyLoad()}catch(e){buySay('沒刪成功，再試一次。')}
+};
+buyLoad();
 // 加到手機桌面：Android 用系統安裝視窗，其他教步驟；已經從桌面打開就不顯示
 let instEv=null;
 $('inst').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -671,7 +817,22 @@ render();sync();weather();
 document.querySelector('.day.now')?.scrollIntoView();
 setInterval(weather,3600000);
 setInterval(()=>{if(!document.hidden&&!dragging)sync()},5000);
-addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+// 桌面 App 沒有重新整理鈕：回到畫面就抓資料並檢查頁面有沒有改版
+const MINE=[document.currentScript.textContent,document.querySelector('style').textContent];
+async function isOld(){
+  try{const r=await fetch(location.pathname,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)return false;
+    const t=await r.text();return t.includes('id="newVer"')&&!MINE.every(x=>t.includes(x))}catch(e){return false}
+}
+const checkVer=async()=>{const old=await isOld();if(old)$('newVer').hidden=false;return old};
+$('newVer').onclick=()=>{keep();location.reload()};
+$('fresh').onclick=async()=>{
+  $('fresh').disabled=true;$('fresh').textContent='更新中…';
+  const [,old]=await Promise.all([sync(),checkVer(),weather(),fxLoad()]);
+  if(old){keep();location.reload();return}
+  $('fresh').disabled=false;$('fresh').textContent='↻ 重新整理';
+};
+addEventListener('visibilitychange',()=>{if(!document.hidden){sync();checkVer()}});
+addEventListener('pageshow',e=>{if(e.persisted){sync();checkVer()}});
 addEventListener('online',sync);
 </script>
 <script src="../pwa.js" defer></script>
