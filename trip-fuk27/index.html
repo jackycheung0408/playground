@@ -147,6 +147,12 @@ body[data-fs] .lab b,body[data-fs] .chip .pin,body[data-fs] .chip .bk,body[data-
 body[data-fs=l] .zone,body[data-fs=xl] .zone{flex-direction:column}
 body[data-fs=l] .chip .pin,body[data-fs=xl] .chip .pin{width:48px}
 body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fx label{display:block;font-size:inherit;padding:8px 10px}
+.fx input,.fxr input{width:100%;height:auto;border:0;border-bottom:2px solid var(--shu);background:transparent;color:var(--ai);font:700 24px var(--min);padding:2px 0;border-radius:0}
+.fxr{margin:8px 0;padding:6px 10px}
+.fxr input{width:90px;flex:none;font-size:16px;text-align:center}
+#fxMsg,.fxn{font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -158,6 +164,11 @@ body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 <div class="bar"><div class="fs" id="fs" role="group" aria-label="字體大小"></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
 <main class="days" id="days"></main>
 <section class="block"><details><summary><h2>支度<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
+<section class="block"><details><summary><h2>両替<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
+<div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
+<label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
+<div class="bar"><button id="fxAuto">用今天的匯率</button><span id="fxMsg" role="status"></span></div>
+<p class="fxn">刷卡或換鈔的匯率會不同，可以直接改上面的匯率。資料：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p></details></section>
 <section class="block"><details><summary><h2>指差し会話<small>點了放大給店員看</small></h2></summary>
 <div id="phrases"></div>
 <div class="bar" style="margin-top:10px"><input id="trText" placeholder="打中文，翻成日文" maxlength="200" style="flex:1;min-width:0;width:auto;height:auto;font:16px var(--min);padding:8px;border:1px solid var(--line);border-radius:6px"><button id="trGo">Google 翻譯</button></div></details></section>
@@ -301,6 +312,34 @@ $('trains').replaceChildren(...TRAINS.map(([name,line,steps,from,to])=>{
   const a=el('article','card'),h=el('h3','',name),body=el('div'),ol=el('ol'),link=el('a','btn','查即時班次');
   ol.append(...steps.map(t=>el('li','',t)));link.href=route(from,to);link.target='_blank';link.rel='noopener';
   body.append(el('p','',line),ol,link);a.append(h,body);return a}));
+// 匯率：自動的每天更新、離線用上次的；手動改過就用手動的，只存自己手機
+let fx={};try{fx=JSON.parse(localStorage.getItem(KEY+'-fx'))||{}}catch(e){}
+let fxFrom='J';
+const num=v=>{const n=parseFloat(String(v).normalize('NFKC').replace(/,/g,''));return n>=0?n:NaN};
+const fxRate=()=>fx.mine||fx.auto;
+function fxCalc(){
+  const r=fxRate(),a=num($(fxFrom==='J'?'fxJ':'fxT').value),out=$(fxFrom==='J'?'fxT':'fxJ');
+  out.value=r&&a>=0?String(Math.round(fxFrom==='J'?a*r:a/r)):'';
+}
+function fxShow(){
+  const r=fxRate();if(document.activeElement!==$('fxR'))$('fxR').value=r?r.toFixed(4):'';
+  $('fxNow').textContent=r?'¥1000 ≈ NT$'+Math.round(r*1000):'日圓 ⇄ 台幣';
+  $('fxMsg').textContent=fx.mine?'使用你自己填的匯率':fx.auto?fx.day+' 的市場匯率':'抓不到匯率，請自己填';
+  fxCalc();
+}
+const fxKeep=()=>{try{localStorage.setItem(KEY+'-fx',JSON.stringify(fx))}catch(e){}};
+async function fxLoad(){
+  try{const d=await(await fetch('https://open.er-api.com/v6/latest/JPY',{signal:AbortSignal.timeout(8000)})).json();
+    if(!(d.rates&&d.rates.TWD>0))return;
+    fx.auto=d.rates.TWD;const t=new Date(d.time_last_update_unix*1000);fx.day=(t.getMonth()+1)+'/'+t.getDate();fxKeep();fxShow();
+  }catch(e){}
+}
+$('fxJ').oninput=()=>{fxFrom='J';fxCalc()};
+$('fxT').oninput=()=>{fxFrom='T';fxCalc()};
+$('fxR').oninput=()=>{const n=num($('fxR').value);if(n>0)fx.mine=n;else delete fx.mine;fxKeep();fxShow()};
+$('fxR').onblur=fxShow;
+$('fxAuto').onclick=()=>{delete fx.mine;fxKeep();fxShow();fxLoad()};
+fxShow();fxLoad();
 function openMap(it){
   const q=placeOf(it[2],it[3]);$('mapTitle').textContent=it[2];$('mapFrame').src=embed(q);
   $('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);$('mapDir').href=route('LAMP LIGHT BOOKS HOTEL fukuoka',q);$('map').showModal();
