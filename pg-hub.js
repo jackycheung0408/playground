@@ -11,9 +11,9 @@
     box.textContent = '';
     gs.forEach(function (g) {
       var a = el('a', 'g'); a.href = '../' + g.href; a.dataset.id = g.id;
-      var i = el('img'); i.src = '../' + g.image; i.alt = ''; i.width = i.height = 360; a.append(i);
+      var i = el('img'); i.src = '../' + g.image; i.alt = ''; i.width = i.height = 360; var p = el('div'); p.style.cssText = 'position:relative;line-height:0'; p.append(i); a.append(p);
       var t = el('div', 't'); t.append(el('b', '', g.name), el('span', '', g.line)); a.append(t);
-      if (g.id === last) a.append(el('i', 'tag', '上次玩')); else if (g.daily) a.append(el('i', 'tag', '有今日題'));
+      if (g.id === last) p.append(el('i', 'tag', '上次玩')); else if (g.daily) p.append(el('i', 'tag', '有今日題'));
       a.addEventListener('click', function () { try { localStorage.setItem('pg.hub.' + id, g.id) } catch (e) { } });
       box.append(a);
     });
