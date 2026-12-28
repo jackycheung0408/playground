@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Noto+Serif+TC:wght@800&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light;--bg:#fff;--card:#fff;--fill:#f2f4f5;--ink:#23262e;--sub:#5b6070;--line:#e0e4e8;--ai:#0b5f5a;--shu:#c8261e;--gold:#f2b632;--tint:#fdeceb;--r:12px;--f:15px;
+:root{color-scheme:light;--bg:#dfebe9;--card:#fff;--fill:#f2f4f5;--ink:#23262e;--sub:#5b6070;--line:#e0e4e8;--ai:#0b5f5a;--shu:#c8261e;--gold:#f2b632;--tint:#fdeceb;--r:12px;--f:15px;
 --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--min:"Shippori Mincho B1","Noto Serif TC","Songti TC",serif;--shadow:none;
 --sei:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='2'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='18'/%3E%3Ccircle cx='28' cy='28' r='10'/%3E%3C/g%3E%3C/svg%3E");--asa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='56'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.4' d='M16 0v56M0 9.3l32 18.7M32 9.3L0 28M0 28l32 18.7M32 28L0 46.7M0 9.3v37.4M16 0L0 9.3M16 0l16 9.3M16 56L0 46.7M16 56l16-9.3M16 18.7L0 0M16 18.7L32 0M16 37.3L0 56M16 37.3L32 56'/%3E%3C/svg%3E");--ichi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23fff' fill-opacity='.11' d='M0 0h16v16H0zM16 16h16v16H16z'/%3E%3C/svg%3E");--shippo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.4'%3E%3Ccircle cx='18' cy='18' r='18'/%3E%3Ccircle cx='0' cy='0' r='18'/%3E%3Ccircle cx='36' cy='0' r='18'/%3E%3Ccircle cx='0' cy='36' r='18'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3C/g%3E%3C/svg%3E");--uroko:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='24'%3E%3Cpath fill='%23fff' fill-opacity='.12' d='M14 0l14 24H0z'/%3E%3C/svg%3E");--yaga:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='40'%3E%3Cpath fill='%23fff' fill-opacity='.13' d='M0 10L7 0v20L0 30zM14 10L7 0v20l7 10zM14 30l7-10v20l-7 10zM28 30l-7-10v20l7 10zM14 -10l7-10v20l-7 10zM28-10l-7-10v20l7 10z'/%3E%3C/svg%3E");--kikko:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.4' d='M0 14h8l8-14h16l8 14h8M8 14l8 14h16l8-14M15 14l5-8h8l5 8-5 8h-8z'/%3E%3C/svg%3E")}
 *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
@@ -53,7 +53,7 @@ header{background:#0f6b66 var(--sei);color:#fff}
 .live{position:sticky;top:0;z-index:11;display:flex;align-items:center;gap:8px;margin:0 -14px;padding:calc(4px + env(safe-area-inset-top)) 14px 4px;background:var(--bg)}
 .live>div{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--sub)}
 .live span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#last{color:var(--ink)}
-.live button{flex:none;min-height:40px;padding:6px 12px;font-size:14px;font-weight:600;border-radius:20px;background:#e3f0ee}.live .ic{width:16px;height:16px}
+.live button{flex:none;min-height:40px;padding:6px 12px;font-size:14px;font-weight:600;border-radius:20px}.live .ic{width:16px;height:16px}
 #fresh.spin .ic{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 /* 拍照 */
 .hero{margin-top:4px}
@@ -72,7 +72,7 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .quick>section>details[open]{padding:0 2px 16px}
 .quick>section>details[open]>summary{padding:12px 0}.quick>section>details[open]>summary h2{flex-direction:row;gap:8px;font-size:18px}
 /* 日期列：一天一個顏色一種花紋 */
-.d0{--c:#c8261e;--p:var(--asa)}.d1{--c:#1b4f8f;--p:var(--ichi)}.d2{--c:#7a3b7e;--p:var(--shippo)}.d3{--c:#3f7032;--p:var(--uroko)}.d4{--c:#a84a0c;--p:var(--yaga)}.d5{--c:#30343f;--p:var(--kikko)}
+.d0{--t:#fae3e1;--c:#c8261e;--p:var(--asa)}.d1{--t:#dfe9f6;--c:#1b4f8f;--p:var(--ichi)}.d2{--t:#efe2f0;--c:#7a3b7e;--p:var(--shippo)}.d3{--t:#e2eddd;--c:#3f7032;--p:var(--uroko)}.d4{--t:#f8e6d8;--c:#a84a0c;--p:var(--yaga)}.d5{--t:#e3e5ea;--c:#30343f;--p:var(--kikko)}
 .jump{position:sticky;top:calc(48px + env(safe-area-inset-top));z-index:10;display:grid;grid-template-columns:repeat(6,1fr);margin:10px -14px 0}
 .jump button{position:relative;flex-direction:column;gap:0;min-height:52px;padding:2px 0;border-radius:0;line-height:1.25;color:#fff;background:var(--c)}
 .jump b{font-size:16px}.jump small{font-size:12px;color:#fff}
@@ -99,9 +99,14 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .chip .bk{min-height:26px;margin-top:3px;padding:1px 9px;font-size:.8em;background:var(--tint);color:var(--shu);border-radius:9px}
 .over{background:var(--tint)!important;box-shadow:inset 0 0 0 2px var(--shu)}
 .ghost{position:fixed;z-index:30;pointer-events:none;box-shadow:0 12px 30px #0004}.dragging{opacity:.3}
+/* 分區：頁面淡青底、每天鋪當天的淡色，內容放白底 */
+.day{background:var(--t)}.day+.day{margin-top:10px}.day .chip:not(.sel){background:#fff}.day .more{color:var(--c)}.day .lab{color:var(--c)}
+.day.past{--t:#eceef0}.live button{background:#fff}
+.quick{background:#fff;border-radius:12px;padding:0 12px}.quick section:not(:has(>details[open]))+section:not(:has(>details[open])){border-left:1px solid var(--line)}
+@media(min-width:760px){.day+.day{margin-top:0}}
 /* 下方區塊 */
 .block{margin-top:22px}.quick .block{margin:0}
-.wrap>.block{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}.wrap>.days+.block{margin-top:14px;border-top:1px solid var(--line)}
+.wrap>.block{margin:12px 0 0;padding:8px 14px;background:#fff;border-radius:12px}
 .block>h2,.wrap>.block>details>summary h2{display:flex;align-items:baseline;gap:10px;font-size:20px;padding:6px 2px}
 .wrap>.block>details>summary h2::after{content:"";width:8px;height:8px;margin:0 6px 0 auto;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);align-self:center}
 .wrap>.block>details[open]>summary h2::after{transform:rotate(-135deg)}
