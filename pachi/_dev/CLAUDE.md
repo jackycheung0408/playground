@@ -5,6 +5,6 @@
 - `core.js`：純邏輯，世界 360×660，每秒 240 步。`makeBoard(seed)` 固定牆面＋四種包子排法、可左右翻、釘子隨機；`press` 撥桿、`launch` 發射（再輕也上得去）、`step` 推進。計分在 `PT`。
 - 防挫折：發射後 10 秒內掉了免費再來（`save`）、兩邊的溝每顆珠子各救一次（`kick`）、珠子卡住會自動輕推。同時最多 3 顆珠子（不封頂機器人會打不完）。
 - 分數上限 20000 要和 `pg_scores.sql` 的 pachi／pachi_d 一致；熟手機器人平均約 4000。
-- `app.js`：像素畫（`../pg-pxart.js`，畫在一半大小的 `buf`）、多指操作（左半邊＝左桿、右半邊＝右桿）、鍵盤 ←→／Z／空白鍵、分享圖 `PGBoard.pics.pachi`。
+- `app.js`：原生解析度平滑繪製（`../pg-hd.js`；座標單位＝檯面的一半，2026-12-28 使用者定：遊戲裡不要低解析像素）、多指操作（左半邊＝左桿、右半邊＝右桿）、鍵盤 ←→／Z／空白鍵、分享圖 `PGBoard.pics.pachi`。
 - localStorage：`pc.best3`、`pc.dbest3`（玩法不同，不沿用舊的 `pc.best`）、`pc.how`。排行榜代號沿用 `pachi`（自由模式）、`pachi_d`（今日挑戰，種子 `pachi-台灣日期`）。
 - 改 core.js／app.js 要把 index.html 和 sw.js 的 `?v=` 一起加 1。

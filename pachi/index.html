@@ -39,7 +39,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2cd
 #game .mutew{right:64px;top:max(4px,env(safe-area-inset-top));z-index:5}
 .key{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));width:calc(50% - 14px);height:48px;display:grid;place-items:center;font-weight:900;font-size:18px;pointer-events:none;background:#4a2a50;border:3px solid #2a2320;box-shadow:3px 3px 0 #2a2320}
 #kL{left:8px}#kR{right:8px}.key.on{background:#ffc93c;color:#4a2500;transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2320}
-#tc{width:100%;max-width:340px;image-rendering:pixelated;flex:0 1 auto;min-height:0;object-fit:cover}
+#tc{width:100%;margin-top:26px;max-width:340px;flex:0 1 auto;min-height:0;object-fit:cover}
 @media(max-height:720px){#tc{display:none}}
 .how{list-style:none;margin:0 0 6px;padding:0;width:100%;max-width:340px;text-align:left;font-size:15px;color:#f2cde8;display:grid;gap:8px}.how li{background:#3a1a40;border:3px solid #2a2320;padding:8px 12px}.how b{color:#ffe9a8;font-size:17px}
 .modal{position:fixed;inset:0;background:rgba(10,0,12,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -51,7 +51,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2cd
 </style>
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
-<script src="../pg-pxart.js"></script>
+<script src="../pg-hd.js?v=1"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="pixel-icons.js" defer></script>
 <script src="../pg-board.js" defer></script>
@@ -59,7 +59,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2cd
 <body>
 <section id="title">
   <a class="home" href="../">← Playground</a>
-  <canvas id="tc" width="180" height="108" aria-hidden="true"></canvas>
+  <canvas id="tc" width="1020" height="612" aria-hidden="true"></canvas>
   <h1>夜市彈珠台</h1>
   <ol class="how"><li><b>左邊按左桿，右邊按右桿</b><br>把珠子打上去，別從中間掉下去</li><li><b>點亮兩邊 6 個燈籠</b><br>三顆珠子一起來，分數加倍</li><li><b>3 顆珠子用完就結束</b></li></ol>
   <span class="mutew" id="mT"></span>
@@ -83,7 +83,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:6px;color:#f2cd
   <button class="btn main" id="oAgain">再玩一次</button><div id="oSub"></div><button class="btn" id="oHome">回主選單</button>
 </div></div>
 <script src="core.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>

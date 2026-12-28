@@ -46,7 +46,7 @@ a.home{position:fixed;top:max(4px,env(safe-area-inset-top));left:8px;color:#b8cc
 #hud .pgj-mute,#mute2{flex:none;border-radius:0;border:3px solid var(--ln);box-shadow:3px 3px 0 var(--ln);background:var(--paper);color:var(--ln)}
 #mute2{align-self:center;margin-top:4px}
 #wrap{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}
-canvas{display:block;border:3px solid var(--ln);box-shadow:0 0 0 3px #c98f3c,0 0 0 6px var(--ln),6px 12px 0 6px #0a0e18;will-change:transform;border-radius:0;touch-action:none;image-rendering:pixelated}
+canvas{display:block;border:3px solid var(--ln);box-shadow:0 0 0 3px #c98f3c,0 0 0 6px var(--ln),6px 12px 0 6px #0a0e18;will-change:transform;border-radius:0;touch-action:none}
 #hint{text-align:center;font-size:14px;color:#b8cce0;min-height:16px}
 #stage[data-rot="90"] #game{padding:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom))}#stage[data-rot="270"] #game{padding:max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top))}
 #end{position:absolute;inset:0;background:rgba(5,10,20,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:3}
@@ -89,11 +89,11 @@ canvas{display:block;border:3px solid var(--ln);box-shadow:0 0 0 3px #c98f3c,0 0
 <div id="toast"></div>
 </div>
 <script src="../pg-juice.js"></script>
-<script src="../pg-pxart.js"></script>
+<script src="../pg-hd.js?v=1"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="pixel-icons.js" defer></script>
 <script src="core.js?v=4"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <link rel="stylesheet" href="../pg-pixel.css">

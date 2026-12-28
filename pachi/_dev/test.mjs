@@ -1,5 +1,5 @@
 // node pachi/_dev/test.mjs
-import { createRequire } from 'module'; import fs from 'fs'; const C = createRequire(import.meta.url)('../core.js'), dir = new URL('../', import.meta.url).pathname;
+import { createRequire } from 'module'; import fs from 'fs'; const C = createRequire(import.meta.url)('../core.js'), dir = decodeURIComponent(new URL('../', import.meta.url).pathname);
 let fail = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail = 1 };
 // 機器人：skill＝每次該打時真的打到的機率；none＝完全不碰撥桿
 function play(seed, skill, lim = 900) {

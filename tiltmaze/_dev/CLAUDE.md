@@ -14,4 +14,4 @@
 - 排行榜：主榜 pg-board `tiltmaze`＝連解題數（1~200，越多越好，0 題不送）；小榜 `tiltmaze_d`＝每日一關毫秒（2000~900000，越少越好，`submitDaily`）。localStorage `tm.rush`（連解最佳）。localStorage `tm.prog`（各關最佳、解鎖）、`tm.daily`、`tm.mode`。
 - 優化（2026-12-16）：音效／震動／靜音走 `PGJuice`（原本沒靜音，新增全站 pg.mute 鈕：選單底與遊戲上方列）；掉洞晃動、連解 +1 飄字、結算 win 音；`PGBoard.pics.tiltmaze` 成品圖（標題＋最後畫面＋成績）；回 Playground、按鈕 ≥44px。
 - **轉向與畫面（2026-12-28 使用者定）**：手機沒鎖方向時，畫面不可跟著轉。開局記住 `a0`（當時的 `screen.orientation.angle`），之後系統轉了就由 `place()` 把 `#stage` 反向轉回來；結算與選單照系統方向。Android 另外試全螢幕鎖方向，iPhone 不支援。傾斜用重力向量（`gravity`／`relTilt`，手機座標，和螢幕方向無關）；拖曳用 `toFrame` 換算。
-- 畫面是像素畫（`../pg-pxart.js`）：`buildBoard` 整張先算好（1–4 關木盒、5–8 石廟、9–12 與今日挑戰霓虹），機關、球、影子每格疊上去；一格 `c` 個美術像素、整數倍放大；迷宮盒會跟著傾斜（CSS perspective）。
+- 畫面是原生解析度向量圖（2026-12-28 使用者定：遊戲裡不要低解析像素；`../pg-hd.js` 只用顏色工具）：`buildBoard` 整張先算好（1–4 關木盒、5–8 石廟、9–12 與今日挑戰霓虹），機關 `sprite`、鋼珠 `steel`、影子每格疊上去；`c`＝一格幾個實體像素；迷宮盒會跟著傾斜（CSS perspective）。
