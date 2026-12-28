@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>福岡 6 天 5 夜</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#22201c;--sub:#6d685e;--line:#e0dacd;--acc:#c4472d}
+@media(prefers-color-scheme:dark){:root{--bg:#17161a;--card:#24222a;--ink:#eeebe4;--sub:#a39e94;--line:#38353f;--acc:#ff8466}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:1100px;margin:0 auto}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:28px 0 8px}
+p{color:var(--sub);margin:4px 0;font-size:14px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.day.over{border-color:var(--acc);border-style:dashed}
+.day h3{font-size:14px;margin:0}
+.list{display:flex;flex-direction:column;gap:8px;min-height:24px}
+.card{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grip{touch-action:none;cursor:grab;width:34px;flex:none;display:grid;place-items:center;color:var(--sub);border-right:1px solid var(--line);user-select:none;-webkit-user-select:none}
+.txt{flex:1;text-align:left;border:0;border-radius:0;background:none;padding:8px;font-size:15px;overflow-wrap:anywhere}
+.ghost{position:fixed;pointer-events:none;z-index:9;box-shadow:0 8px 24px #0005;opacity:.95}
+.dragging{opacity:.3}
+.add{border-style:dashed;color:var(--sub);font-size:14px;background:none}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+li{display:flex;gap:6px;align-items:stretch}
+label{flex:1;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+input:checked+span{text-decoration:line-through;color:var(--sub)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>福岡 6 天 5 夜</h1>
+<p>2027/1/5（二）～1/10（日）· 6 人 · 住大名一帶（赤坂站）</p>
+<p>去程 06:50 桃園 → 10:00 福岡 · 回程 20:35 福岡 → 22:20 桃園</p>
+<div class="bar"><button id="share">複製分享連結</button><button id="reset">還原預設</button></div>
+<p id="msg" role="status">改動只存在這支手機。要給別人看你的版本，按「複製分享連結」。</p>
+
+<h2>行程</h2>
+<p>按住 ⠿ 拖到別天。點文字可修改，清空就是刪除。</p>
+<div class="days" id="days"></div>
+
+<h2>待辦清單</h2>
+<ul id="todo"></ul>
+<div class="bar"><button id="addTodo">＋ 新增待辦</button></div>
+
+<p style="margin-top:24px"><a href="https://www.vjw.digital.go.jp/" rel="noopener">Visit Japan Web</a> · <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener">JR 九州訂票</a></p>
+</main>
+<script>
+const KEY='trip-fuk27';
+const DAYS=['1/5 二','1/6 三','1/7 四','1/8 五','1/9 六','1/10 日','備案'];
+const DEF={d:[
+['10:00 抵達，接駁車到國內線搭地鐵','寄行李','天神、大名閒逛'],
+['由布院一日遊'],
+['太宰府（半天）','晚上：鬼すべ火祭（想看再留）'],
+['完全自由'],
+['百道濱＋福岡塔'],
+['寄行李','博多站買伴手禮','18:00 前到機場'],
+['糸島看海（包車）','門司港','中洲屋台（拆 3＋3）','十日惠比須祭（1/8～11）']],
+t:[[1,'訂房'],[0,'訂由布院之森 6 席（1/6），沒位子改高速巴士'],[0,'訂去桃園機場的 9 人座（1/5 約 03:30～04:00）'],[0,'訂 1/5、1/9 晚餐（牛腸鍋／水炊鍋）'],[0,'旅平險'],[0,'eSIM'],[0,'填 Visit Japan Web，截圖 QR code'],[0,'1/4 線上報到，一起選位'],[0,'確認護照效期'],[0,'帶保暖外套']]};
+const $=id=>document.getElementById(id);
+const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const valid=s=>s&&Array.isArray(s.d)&&s.d.length===DAYS.length&&s.d.every(a=>Array.isArray(a)&&a.every(x=>typeof x==='string'))&&Array.isArray(s.t)&&s.t.every(x=>Array.isArray(x)&&typeof x[1]==='string');
+const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s))));
+const dec=h=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h),c=>c.charCodeAt(0))));
+const copy=o=>JSON.parse(JSON.stringify(o));
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!valid(S))S=copy(DEF);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='這個瀏覽器無法儲存，請用分享連結保留版本。'}}
+function fromLink(){
+  const h=location.hash.slice(1);if(!h)return;
+  try{const n=dec(h);if(!valid(n))throw 0;
+    if(!localStorage.getItem(KEY)||confirm('要用連結裡的版本，取代你手機上的版本嗎？')){S=n;save()}
+  }catch(e){$('msg').textContent='分享連結不完整，顯示的是你原本的版本。'}
+  history.replaceState(null,'',location.pathname);
+}
+function render(){
+  $('days').replaceChildren(...DAYS.map((name,i)=>{
+    const box=el('section','day'),list=el('div','list');box.dataset.i=i;box.append(el('h3','',name),list);
+    S.d[i].forEach((text,j)=>{
+      const c=el('div','card'),g=el('div','grip','⠿'),b=el('button','txt',text);
+      g.onpointerdown=e=>drag(e,c,i,j);
+      b.onclick=()=>{const v=prompt('修改（清空＝刪除）',text);if(v===null)return;v.trim()?S.d[i][j]=v.trim():S.d[i].splice(j,1);save();render()};
+      c.append(g,b);list.append(c)});
+    const a=el('button','add','＋ 新增');a.onclick=()=>{const v=prompt(name+' 要加什麼？');if(v&&v.trim()){S.d[i].push(v.trim());save();render()}};
+    box.append(a);return box}));
+  $('todo').replaceChildren(...S.t.map(([done,text],k)=>{
+    const li=el('li'),l=el('label'),x=el('input'),m=el('button','','✎');x.type='checkbox';x.checked=!!done;
+    x.onchange=()=>{S.t[k][0]=x.checked?1:0;save()};
+    m.setAttribute('aria-label','修改 '+text);
+    m.onclick=()=>{const v=prompt('修改（清空＝刪除）',text);if(v===null)return;v.trim()?S.t[k][1]=v.trim():S.t.splice(k,1);save();render()};
+    l.append(x,el('span','',text));li.append(l,m);return li}));
+}
+function drag(e,card,i,j){
+  e.preventDefault();
+  const r=card.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,g=card.cloneNode(true);
+  g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g);card.classList.add('dragging');
+  let x=e.clientX,y=e.clientY,raf;
+  const day=()=>document.elementFromPoint(x,y)?.closest('.day');
+  const tick=()=>{
+    g.style.left=x-dx+'px';g.style.top=y-dy+'px';
+    if(y<70)scrollBy(0,-10);else if(y>innerHeight-70)scrollBy(0,10);
+    const d=day();document.querySelectorAll('.day').forEach(n=>n.classList.toggle('over',n===d));
+    raf=requestAnimationFrame(tick)};
+  const move=ev=>{x=ev.clientX;y=ev.clientY};
+  const end=ev=>{
+    cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    const d=ev.type==='pointerup'&&day();g.remove();
+    if(d){const to=+d.dataset.i,cards=[...d.querySelectorAll('.card')].filter(c=>c!==card);
+      let at=cards.findIndex(c=>{const b=c.getBoundingClientRect();return y<b.top+b.height/2});if(at<0)at=cards.length;
+      const [t]=S.d[i].splice(j,1);S.d[to].splice(at,0,t);save()}
+    render()};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);tick();
+}
+$('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim()){S.t.push([0,v.trim()]);save();render()}};
+$('reset').onclick=()=>{if(confirm('清掉你的修改，回到預設行程？')){S=copy(DEF);save();render()}};
+$('share').onclick=async()=>{
+  const url=location.origin+location.pathname+'#'+enc(S);
+  try{await navigator.clipboard.writeText(url);$('msg').textContent='已複製。貼到群組，對方打開就是你現在的版本。'}
+  catch(e){prompt('長按複製這個連結',url)}};
+addEventListener('hashchange',()=>{fromLink();render()});
+fromLink();render();
+</script>
+</body>
+</html>
