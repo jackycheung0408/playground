@@ -514,7 +514,8 @@ async function scan(){
     d=await r.json();if(!r.ok)err=d.error||'busy';else if(!d||typeof d.title!=='string'||!Array.isArray(d.items))err='busy';
   }catch(e){err='net'}
   // 從「我買的」拍的：關掉視窗也會在背景補上品名和價格，不蓋掉自己填的
-  const b=!err&&(d.buy&&d.buy.name?d.buy:rec1?{name:d.title}:null),got=b&&b.name?{name:String(b.name).slice(0,60),yen:b.yen>0&&b.yen<1e8?Math.round(b.yen):0}:null;
+  const one=!err&&/商品|收據/.test(d.kind)?{name:d.title,yen:d.items.length===1?d.items[0].yen:0}:null;   // AI 偶爾漏填 buy，用標題和唯一的價格補
+  const b=!err&&(d.buy&&d.buy.name?d.buy:one||(rec1?{name:d.title}:null)),got=b&&b.name?{name:String(b.name).slice(0,60),yen:b.yen>0&&b.yen<1e8?Math.round(b.yen):0}:null;
   if(got&&rec1){
     const old=buys.find(x=>x.id===rec1.id);
     if(old&&!old.name&&!old.yen){
