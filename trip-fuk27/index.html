@@ -130,16 +130,23 @@ fieldset{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:6p
 legend{font-size:13px;color:var(--shu)}
 dialog#jp{margin:auto;border-radius:16px;font-size:26px;text-align:center}
 dialog#jp p{margin:12px 0}
-body.big{font-size:19px}
-body.big .chip span,body.big label,body.big .info{font-size:19px}
-body.big .lab b,body.big .chip .pin,body.big .chip .bk,body.big .day h2 em{font-size:15px}
-body.big button{font-size:17px}
-body.big .zone{flex-direction:column}
 dialog .bar a{margin-right:auto}
 dialog .bar a+a{margin-right:auto}
 #phrases h3{font-size:13px;color:var(--shu);margin:8px 0 4px;letter-spacing:.2em}
 .phr{display:flex;flex-wrap:wrap;gap:6px}
 .phr button{white-space:normal}
+.fs{display:flex}
+.fs button{border-radius:0;padding:2px 9px;min-width:36px}
+.fs button+button{border-left:0}
+.fs button[aria-pressed=true]{background:var(--ai);color:#f6efdd}
+body[data-fs=s]{--f:12px;--f2:11px}
+body[data-fs=l]{--f:18px;--f2:15px}
+body[data-fs=xl]{--f:22px;--f2:18px}
+body[data-fs]{font-size:var(--f)}
+body[data-fs] .lab b,body[data-fs] .chip .pin,body[data-fs] .chip .bk,body[data-fs] .day h2 em,body[data-fs] .day h2 small,body[data-fs] #phrases h3{font-size:var(--f2)}
+body[data-fs=l] .zone,body[data-fs=xl] .zone{flex-direction:column}
+body[data-fs=l] .chip .pin,body[data-fs=xl] .chip .pin{width:48px}
+body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -148,7 +155,7 @@ dialog .bar a+a{margin-right:auto}
 <div class="stamp">博多<br>之旅</div>
 </div></header>
 <div class="wrap">
-<div class="bar"><button id="big" aria-pressed="false">大字</button><button id="share">複製網址</button><button id="reset">回到原本行程</button><span id="msg" role="status">連線中…</span></div>
+<div class="bar"><div class="fs" id="fs" role="group" aria-label="字體大小"></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
 <main class="days" id="days"></main>
 <section class="block"><details><summary><h2>支度<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
 <section class="block"><details><summary><h2>指差し会話<small>點了放大給店員看</small></h2></summary>
@@ -164,6 +171,7 @@ dialog .bar a+a{margin-right:auto}
 <article class="card"><h3>道順<small>機場 → 飯店</small></h3><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></article>
 <article class="card"><h3>緊急連絡<small>點了直接撥</small></h3><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></article>
 </div><p><a href="https://www.vjw.digital.go.jp/" rel="noopener" target="_blank">Visit Japan Web</a> ・ <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener" target="_blank">JR 九州訂票</a></p></section>
+<div class="bar" style="margin-top:36px;justify-content:center"><button id="reset">回到原本行程</button></div>
 <footer></footer>
 </div>
 <dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapDir" target="_blank" rel="noopener">從飯店怎麼去</a><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
@@ -397,9 +405,15 @@ $('add').onclick=()=>openForm(null,0);
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
 $('reset').onclick=()=>{if(confirm('大家的行程和待辦都會回到原本版本，確定嗎？'))act('reset')};
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);say('網址已複製')}catch(e){prompt('長按複製',u)}};
-const big=on=>{document.body.classList.toggle('big',on);$('big').setAttribute('aria-pressed',on);$('big').textContent=on?'標準字':'大字'};
-$('big').onclick=()=>{const on=!document.body.classList.contains('big');big(on);try{localStorage.setItem(KEY+'-big',on?1:'')}catch(e){}};
-big(!!localStorage.getItem(KEY+'-big'));
+// 字級只存在自己手機；舊的「大字」對應到「大」
+const SIZES=[['s','小'],['','中'],['l','大'],['xl','特大']];
+function setSize(v){
+  if(v)document.body.dataset.fs=v;else delete document.body.dataset.fs;
+  [...$('fs').children].forEach((b,i)=>b.setAttribute('aria-pressed',SIZES[i][0]===v));
+}
+$('fs').append(...SIZES.map(([v,n])=>{const b=el('button','',n);b.onclick=()=>{setSize(v);try{localStorage.setItem(KEY+'-fs',v)}catch(e){}};return b}));
+let fs0='';try{fs0=localStorage.getItem(KEY+'-fs')??(localStorage.getItem(KEY+'-big')?'l':'')}catch(e){}
+setSize(SIZES.some(x=>x[0]===fs0)?fs0:'');
 render();sync();weather();
 document.querySelector('.day.now')?.scrollIntoView();
 setInterval(weather,3600000);
