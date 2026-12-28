@@ -169,6 +169,11 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 .sheet{display:none;position:absolute;left:0;right:0;bottom:100%;max-width:620px;margin:0 auto;padding:10px 12px 0;color:var(--ink);background:var(--bg);border-top:3px solid var(--shu);box-shadow:0 -10px 26px #0004}.dock.open .sheet{display:block}
 .sheet .vh{margin:0}.sheet p{margin:2px 0 8px;font-size:13px;color:var(--sub)}
 .hero>div{justify-content:flex-end}#shotMsg:empty,#trMsg:empty,#buyMsg:empty{display:none}
+/* 留下的字只有兩種：提醒（黃底驚嘆號）、目前狀態（藍底小標籤） */
+.warn,#trMsg,#shotMsg,#buyMsg{position:relative;margin:10px 0;padding:10px 12px 10px 40px;font-size:14px;line-height:1.5;color:#5a3d00;background:#fdeec2;border:1px solid #e3bd55;border-radius:var(--r)}
+.warn::before,#trMsg::before,#shotMsg::before,#buyMsg::before{content:"!";position:absolute;left:11px;top:11px;width:19px;height:19px;border-radius:50%;background:#8a5c00;color:#fff;font:700 13px/19px var(--sans);text-align:center}
+.planbar small,#meBtn small,#todoCount,#fxNow,#buySum,#fxMsg{display:inline-block;width:fit-content;padding:2px 8px;font:500 12.5px/1.45 var(--sans);letter-spacing:0;color:var(--ai);background:#d9e0e4;border-radius:99px}
+.planbar small,#meBtn small{margin-top:3px}.fold[open]>summary #todoCount{color:var(--ai)}
 </style>
 </head>
 <body>
@@ -242,7 +247,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <dialog id="set"><div class="vh"><h2>設定</h2><button id="setClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div>
 <h3 class="grp">個人</h3><div class="rows"><div class="fsrow"><b>字體大小</b><div class="fs" id="fs" role="group" aria-label="字體大小"></div><p id="fsDemo">早　太宰府天滿宮</p></div><button id="meBtn"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span><b>我的名字</b><small></small></span></button><button id="inst"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>加到手機桌面</b></span></button></div>
 <h3 class="grp">共用</h3><div class="rows"><button id="share"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg><span><b>傳給旅伴</b></span></button><button id="reset"><svg class="ic" aria-hidden="true"><use href="#i-undo-2"/></svg><span><b>行程回到原本排法</b></span></button></div></dialog>
-<dialog id="who"><form method="dialog"><h3>你是誰？</h3><p class="fxn">拍照會傳給 Google AI，別拍證件或信用卡。AI 可能看錯，過敏請問店員。</p>
+<dialog id="who"><form method="dialog"><h3>你是誰？</h3><p class="warn">拍照會傳給 Google AI，別拍證件或信用卡。AI 可能看錯，過敏請問店員。</p>
 <label class="field">名字<input id="whoName" maxlength="12" autocomplete="nickname" required></label><div class="bar"><button class="main">開始用</button></div></form></dialog>
 <dialog id="buy"><h3>購買紀錄</h3><img id="buyImg" alt="商品照片" hidden>
 <label class="field">買了什麼<input id="buyName" maxlength="60" autocomplete="off"></label>
