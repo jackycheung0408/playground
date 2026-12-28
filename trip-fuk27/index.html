@@ -168,6 +168,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 /* 備案：從選單上方拉出來，選單留在原位 */
 .sheet{display:none;position:absolute;left:0;right:0;bottom:100%;max-width:620px;margin:0 auto;padding:10px 12px 0;color:var(--ink);background:var(--bg);border-top:3px solid var(--shu);box-shadow:0 -10px 26px #0004}.dock.open .sheet{display:block}
 .sheet .vh{margin:0}.sheet p{margin:2px 0 8px;font-size:13px;color:var(--sub)}
+.hero>div{justify-content:flex-end}#shotMsg:empty,#trMsg:empty,#buyMsg:empty{display:none}
 </style>
 </head>
 <body>
@@ -179,18 +180,18 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <div class="wrap">
 <div data-view="plan"><nav class="jump" id="jump" aria-label="選哪一天"></nav>
 <main id="days"></main>
-<div class="planbar"><button id="toggle"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span><b>備案清單</b><small></small></span></button><button id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>新增行程</b><small>自己打字加</small></span></button></div></div>
+<div class="planbar"><button id="toggle"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span><b>備案清單</b><small></small></span></button><button id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>新增行程</b></span></button></div></div>
 <div data-view="talk" hidden>
 <div class="vh"><h2>翻譯</h2><button class="back" data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>回行程</button></div>
-<section class="hero"><button id="camGo"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i><span><b>拍一下，看懂日文</b><span>菜單、招牌、商品，約 3 秒出中文和台幣</span></span><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
-<div><p>照片會傳給 Google AI，別拍證件或信用卡</p><button id="albumGo"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>選照片</button></div>
+<section class="hero"><button id="camGo"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i><span><b>拍一下，看懂日文</b></span><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+<div><button id="albumGo"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>選照片</button></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></section>
-<section class="block"><details><summary><h2><svg class="ic" aria-hidden="true"><use href="#i-languages"/></svg>翻譯<small>用說的</small></h2></summary>
+<section class="block"><details><summary><h2><svg class="ic" aria-hidden="true"><use href="#i-languages"/></svg>翻譯</h2></summary>
 <div class="tr"><div class="mics"><button id="micZh"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>我說中文</button><button id="micJa"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>對方說日文</button></div>
 <p id="trMsg" role="status"></p><div id="trOut" hidden><p id="trRes"></p><div class="bar"><button id="trBig">放大給店員看</button><button id="trSay"><svg class="ic" aria-hidden="true"><use href="#i-volume-2"/></svg>播放</button></div></div>
 <textarea id="trText" rows="2" maxlength="150"></textarea>
 <div class="bar"><button id="trGo" class="main">翻譯文字</button></div></div>
-<details class="say"><summary>常用句，點了放大給店員看</summary><div id="phrases"></div></details>
+<details class="say"><summary>常用句</summary><div id="phrases"></div></details>
 </details></section>
 </div>
 <div data-view="cash" hidden>
@@ -199,29 +200,28 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
 <label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
 <div class="bar"><button id="fxAuto">用今天的匯率</button><span id="fxMsg" role="status"></span></div>
-<p class="fxn">刷卡或換鈔的匯率會不同，可以直接改上面的匯率。資料：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p></details></section>
+<p class="fxn"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p></details></section>
 <section class="block"><details id="buyBox"><summary><h2><svg class="ic" aria-hidden="true"><use href="#i-shopping-bag"/></svg>我買的<small id="buySum">記帳・退稅</small></h2></summary>
 <div class="bar"><button id="buyCam" class="main"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>拍照記錄</button><button id="buyAlbum">選照片</button><button id="buyWant"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>想買的</button></div>
 <p id="buyMsg" class="fxn" role="status"></p>
 <div id="buyList"></div>
-<p class="fxn">紀錄只有你看得到，存在這支手機的這個 App，刪掉 App 就會不見。拍照時照片會傳給 Google AI 認品名和價格，拍收據請遮住卡號。</p>
-<details class="tax"><summary>退稅怎麼做（2026/11 起的新規定）</summary>
+<details class="tax"><summary>退稅怎麼做</summary>
 <p><b>買的時候</b></p><ul><li>帶護照。同一家店、同一天，未稅滿 ¥5,000 才能辦。</li><li>先付<b>含稅價</b>，離境後才退錢。退款方式結帳時問店家。</li><li>想在日本吃掉、用掉的，<b>分開結帳</b>。食品、藥妝只要用了一項，同一張收據全部不能退。衣服可以先穿。</li></ul>
 <p><b>回程在福岡機場</b></p><ol><li><b>先不要託運行李。</b>到國際線 3 樓 G～M 櫃台前的退稅機台（6:00～21:00）。</li><li>掃護照。綠燈完成；紅燈就帶護照和商品到旁邊給海關看。</li><li>完成後才把商品放進行李託運。</li><li>選現金退款的，過出境審查後在 HAKATA FOOD HALL 附近領，只有日圓。</li></ol>
 <p>期限是購買日起 90 天內離境。建議 17:30 前到機場。</p>
-<p class="fxn">資料：<a href="https://www.fukuoka-airport.jp/taxrefund.html" target="_blank" rel="noopener">福岡機場</a>・<a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html" target="_blank" rel="noopener">日本觀光廳</a>（2026/12/28 查）</p></details>
+</details>
 </details></section>
 </div>
 <div data-view="more" hidden>
 <div class="vh"><h2>更多</h2><button class="back" data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>回行程</button></div>
 <details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b>待辦清單</b><small id="todoCount"></small></summary><div class="in"><ul id="todo"></ul><button id="addTodo"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>新增待辦</button></div></details>
-<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><b>機票</b><small>中華航空</small></summary><div class="in"><div><p><b>去程 1/5（二）・CI110</b></p><div class="route"><span><b>06:50</b>桃園 T2</span><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span><b>10:00</b>福岡國際線</span></div></div>
+<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><b>機票</b></summary><div class="in"><div><p><b>去程 1/5（二）・CI110</b></p><div class="route"><span><b>06:50</b>桃園 T2</span><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span><b>10:00</b>福岡國際線</span></div></div>
 <div class="tear"><p><b>回程 1/10（日）・CI117</b></p><div class="route"><span><b>20:35</b>福岡國際線</span><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span><b>22:20</b>桃園 T2</span></div></div></div></details>
-<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-bed-double"/></svg><b>住宿</b><small>5 晚・3 間</small></summary><div class="in"><div><p><b>福岡燈光圖書飯店</b><br>LAMP LIGHT BOOKS HOTEL fukuoka</p><p>入住 1/5（二）→ 退房 1/10（日）・雙床房</p></div>
+<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-bed-double"/></svg><b>住宿</b></summary><div class="in"><div><p><b>福岡燈光圖書飯店</b><br>LAMP LIGHT BOOKS HOTEL fukuoka</p><p>入住 1/5（二）→ 退房 1/10（日）・雙床房</p></div>
 <div class="tear"><p>給司機看</p><p lang="ja" style="font-size:20px">〒810-0041<br>福岡市中央区大名1-15-22</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=LAMP+LIGHT+BOOKS+HOTEL+fukuoka" rel="noopener" target="_blank">在 Google 地圖打開</a></div></div></details>
-<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-map-pin"/></svg><b>機場到飯店</b><small>地鐵赤坂站</small></summary><div class="in"><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場；要退稅 17:30 前到。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></div></details>
-<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-train-front"/></svg><b>電車搭法</b><small>太宰府、柳川等</small></summary><div class="in"><div class="info" id="trains"></div></div></details>
-<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>緊急聯絡</b><small>點了直接撥</small></summary><div class="in"><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></div></details>
+<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-map-pin"/></svg><b>機場到飯店</b></summary><div class="in"><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場；要退稅 17:30 前到。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></div></details>
+<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-train-front"/></svg><b>電車搭法</b></summary><div class="in"><div class="info" id="trains"></div></div></details>
+<details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>緊急聯絡</b></summary><div class="in"><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></div></details>
 <p class="links"><a href="https://www.vjw.digital.go.jp/" rel="noopener" target="_blank">Visit Japan Web</a> ・ <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener" target="_blank">JR 九州訂票</a></p>
 </div>
 <footer></footer>
@@ -230,9 +230,9 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <dialog id="form"><form method="dialog"><h3 id="formTitle"></h3><p id="fBy" class="fxn"></p>
 <label class="field"><span id="fLabel"></span><textarea id="fName" rows="4" required></textarea></label>
 <label class="field">時段<select id="fZone"></select></label>
-<label class="field">分類（備案區分組用）<select id="fCat"><option value="">自動</option><option>景點</option><option>美食</option><option>購物</option><option>其他</option></select></label>
-<label class="field">地圖搜尋字（不填就用名稱；店名不準時填地址）<input id="fQ" maxlength="120"></label>
-<fieldset id="fBk"><legend>訂位（有訂才填；有網址的人都看得到）</legend>
+<label class="field">分類<select id="fCat"><option value="">自動</option><option>景點</option><option>美食</option><option>購物</option><option>其他</option></select></label>
+<label class="field">地圖搜尋字<input id="fQ" maxlength="120"></label>
+<fieldset id="fBk"><legend>訂位</legend>
 <div class="two"><label class="field">時間<input id="bT" type="time"></label><label class="field">人數<input id="bN" type="number" min="1" max="20" inputmode="numeric"></label></div>
 <label class="field">訂位代號<input id="bC" maxlength="40" autocomplete="off"></label>
 <label class="field">備註<input id="bM" maxlength="80"></label>
@@ -240,15 +240,15 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
 <dialog id="set"><div class="vh"><h2>設定</h2><button id="setClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div>
-<h3 class="grp">只影響這支手機</h3><div class="rows"><div class="fsrow"><b>字體大小</b><div class="fs" id="fs" role="group" aria-label="字體大小"></div><p id="fsDemo">早　太宰府天滿宮</p></div><button id="meBtn"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span><b>我的名字</b><small></small></span></button><button id="inst"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>加到手機桌面</b><small>像 App 一樣，點圖示就打開</small></span></button></div>
-<h3 class="grp">六個人共用</h3><div class="rows"><button id="share"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg><span><b>傳給旅伴</b><small>用 LINE 等 App 傳網址，打開就看到同一份</small></span></button><button id="reset"><svg class="ic" aria-hidden="true"><use href="#i-undo-2"/></svg><span><b>行程回到原本排法</b><small>大家的都會變；備案、訂位、待辦會留著</small></span></button></div></dialog>
-<dialog id="who"><form method="dialog"><h3>你是誰？</h3><p>之後你改的行程和待辦，大家會看到是誰改的。打暱稱就好，這支手機會記住。</p><p class="fxn">拍照翻譯會把照片傳給 Google AI，別拍證件或信用卡。</p>
+<h3 class="grp">個人</h3><div class="rows"><div class="fsrow"><b>字體大小</b><div class="fs" id="fs" role="group" aria-label="字體大小"></div><p id="fsDemo">早　太宰府天滿宮</p></div><button id="meBtn"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span><b>我的名字</b><small></small></span></button><button id="inst"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>加到手機桌面</b></span></button></div>
+<h3 class="grp">共用</h3><div class="rows"><button id="share"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg><span><b>傳給旅伴</b></span></button><button id="reset"><svg class="ic" aria-hidden="true"><use href="#i-undo-2"/></svg><span><b>行程回到原本排法</b></span></button></div></dialog>
+<dialog id="who"><form method="dialog"><h3>你是誰？</h3><p class="fxn">拍照會傳給 Google AI，別拍證件或信用卡。AI 可能看錯，過敏請問店員。</p>
 <label class="field">名字<input id="whoName" maxlength="12" autocomplete="nickname" required></label><div class="bar"><button class="main">開始用</button></div></form></dialog>
 <dialog id="buy"><h3>購買紀錄</h3><img id="buyImg" alt="商品照片" hidden>
 <label class="field">買了什麼<input id="buyName" maxlength="60" autocomplete="off"></label>
 <label class="field">價格（日圓）<input id="buyYen" inputmode="numeric" autocomplete="off"></label>
 <label class="field vert"><input id="buyDone" type="checkbox">已經買了</label>
-<label class="field vert"><input id="buyTax" type="checkbox">有辦退稅（回程要帶到機場）</label>
+<label class="field vert"><input id="buyTax" type="checkbox">有辦退稅</label>
 <div class="bar"><button id="buyDel">刪除</button><button id="buySave" class="main">儲存</button></div></dialog>
 <dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><p id="instName" class="fxn"></p><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
 <dialog id="shot"><h3 id="shotTitle">拍照分析</h3>
@@ -258,9 +258,9 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <button id="shotBuy" class="main">記下來</button><div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
-<div class="sheet"><div class="vh"><h2>備案</h2><button id="poolX"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div><p>點一個，再點要放的時段</p><div id="pool" data-z="0"></div></div>
+<div class="sheet"><div class="vh"><h2>備案</h2><button id="poolX"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div><div id="pool" data-z="0"></div></div>
 <div id="undo" role="status" hidden><span id="undoT"></span><button id="undoGo">復原</button><button id="undoX" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<div class="picked" id="picked" hidden><p><b id="pickT"></b>點時段放進去，可先換天</p><button id="edit">修改</button><button id="stash">移到備案</button><button id="unsel" aria-label="取消選取"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<div class="picked" id="picked" hidden><p><b id="pickT"></b>點時段放進去</p><button id="edit">修改</button><button id="stash">移到備案</button><button id="unsel" aria-label="取消選取"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <nav class="top" aria-label="主選單"><button data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>行程</button><button data-go="talk"><svg class="ic" aria-hidden="true"><use href="#i-languages"/></svg>翻譯</button><button id="snap"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i>拍照翻譯</button><button data-go="cash"><svg class="ic" aria-hidden="true"><use href="#i-japanese-yen"/></svg>匯率記帳</button><button data-go="more"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>更多</button></nav>
 </div>
 <script>
@@ -527,7 +527,7 @@ async function scan(){
   buyBtn();
   $('shotBox').hidden=true;
   $('shotTitle').textContent=d.title;
-  $('shotMsg').textContent='點品項看日文原文。AI 可能看錯，過敏請問店員。';
+  $('shotMsg').textContent='';
   $('shotOut').replaceChildren(...(d.summary&&!(d.tips||[]).length?[el('p','sum',String(d.summary))]:[]),...(d.tips||[]).map(t=>el('p','tip',String(t))),
     ...d.items.map(x=>{const r=el('details','row'),h=el('summary'),b=el('b','',String(x.zh||''));if(x.yen>0)b.append(el('em','',yen(x.yen)));h.append(b);r.append(h,el('p','ja',String(x.ja||'')));if(x.note)r.append(el('p','',String(x.note)));return r}));
 }
@@ -681,9 +681,11 @@ const catOf=it=>CATS.includes(it[4])?it[4]
 const isoOf=d=>'2027-01-'+String(5+d).padStart(2,'0');
 // 一次只顯示一天；旅程中打開就是當天
 let cur=Math.max(0,DAYS.findIndex((x,d)=>isoOf(d)===today()));
+let atReady=false;
+function keepAt(){if(atReady)try{localStorage.setItem(KEY+'-at',JSON.stringify({v:document.body.dataset.view,d:cur,on:today(),f:[...document.querySelectorAll('.fold')].findIndex(x=>x.open),y:scrollY}))}catch(e){}}
 function showDay(d){
   cur=d;[...$('days').children].forEach((x,i)=>{x.hidden=i!==d});
-  [...$('jump').children].forEach((b,i)=>{i===d?b.setAttribute('aria-current','date'):b.removeAttribute('aria-current')});
+  [...$('jump').children].forEach((b,i)=>{i===d?b.setAttribute('aria-current','date'):b.removeAttribute('aria-current')});keepAt();
 }
 function render(){
   const pool=S.items.filter(x=>x[1]===0);
@@ -749,7 +751,7 @@ function go(v){
   document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===v));
   if(v==='talk'&&!trBox.open)trBox.querySelector('summary').click();
   if(v==='cash')[fxBox,$('buyBox')].forEach(d=>{if(!d.open)d.querySelector('summary').click()});
-  scrollTo(0,0);
+  scrollTo(0,0);keepAt();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go===document.body.dataset.view?'plan':b.dataset.go));
 $('poolX').onclick=()=>{$('dock').classList.remove('open');render()};
@@ -832,7 +834,15 @@ let fs0='';try{fs0=localStorage.getItem(KEY+'-fs')??(localStorage.getItem(KEY+'-
 setSize(SIZES.some(x=>x[0]===fs0)?fs0:'');
 render();sync();weather();
 $('jump').append(...DAYS.map(([,date],d)=>{const iso=isoOf(d),[md,wk]=date.split(' '),b=el('button',iso===today()?'now':iso<today()?'past':'');b.append(el('b','',md),el('small','',iso===today()?'今天':wk));b.setAttribute('aria-label',date+' 的行程');b.onclick=()=>showDay(d);return b}));
-showDay(cur);go('plan');
+{
+  let at={};try{at=JSON.parse(localStorage.getItem(KEY+'-at'))||{}}catch(e){}
+  const trip=DAYS.some((x,d)=>isoOf(d)===today()),ok=['plan','talk','cash','more'].includes(at.v);
+  showDay(DAYS[at.d]&&(!trip||at.on===today())?at.d:cur);
+  if(at.v==='talk')trBox.open=true;   // 直接展開，不自動開麥克風
+  go(ok?at.v:'plan');const f=document.querySelectorAll('.fold')[at.f];if(at.v==='more'&&f)f.open=true;
+  setTimeout(()=>{if(ok)scrollTo(0,+at.y||0);atReady=true},300);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)keepAt()});addEventListener('pagehide',keepAt);
+}
 setInterval(weather,3600000);
 setInterval(()=>{if(!document.hidden&&!dragging)sync()},5000);
 // 桌面 App 沒有重新整理鈕：回到畫面就抓資料並檢查頁面有沒有改版
