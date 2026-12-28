@@ -1,6 +1,6 @@
 // 福岡行程頁「拍照分析」：Cloudflare Pages Function，路徑 /api/trip-scan。
 // 金鑰放 Cloudflare Pages → Settings → Variables and Secrets 的 GEMINI_API_KEY，不進 repo。
-// 每日上限在 trip-fuk27/_dev/pg_trip_ai.sql（全部人合計 100 張）；計數失敗就不分析，避免超支。
+// 每日上限在 trip-fuk27/_dev/pg_trip_ai.sql（全部人合計 1000 張）；計數失敗就不分析，避免超支。
 const SB = 'https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/pg_trip_ai_take', SBK = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
 const MODEL = 'gemini-3.5-flash-lite';
 const str = { type: 'string' };

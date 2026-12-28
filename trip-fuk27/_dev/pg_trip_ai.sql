@@ -7,7 +7,7 @@ language plpgsql security definer set search_path = public as $$
 declare d date := (now() at time zone 'Asia/Tokyo')::date; k int;
 begin
   insert into pg_trip_ai(day, n) values (d, 1)
-  on conflict (day) do update set n = pg_trip_ai.n + 1 where pg_trip_ai.n < 100
+  on conflict (day) do update set n = pg_trip_ai.n + 1 where pg_trip_ai.n < 1000
   returning n into k;
   return k is not null;
 end $$;
