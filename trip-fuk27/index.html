@@ -177,6 +177,18 @@ dialog .vert input{width:19px;height:19px;margin:0}
 #shotOut .tip{margin:4px 0;padding:4px 10px;background:var(--usu);border-left:3px solid var(--shu)}
 #shotOut b em{font-style:normal;color:var(--shu);float:right;font-size:15px}
 #shotOut .row p{margin:2px 0;font-size:14px}
+.mics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mics button{min-height:56px;font-size:1.1em;white-space:normal}
+.mics button.on{background:var(--shu);border-color:var(--shu);color:#fff;animation:mic 1.2s infinite}
+@keyframes mic{50%{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.mics button.on{animation:none}}
+#shotOut summary{cursor:pointer;list-style:none}#shotOut .ja{font-size:20px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;align-items:start}
+.quick section.block{margin:0;background:var(--paper);border:1px solid var(--ai);border-radius:6px;padding:8px 10px;min-width:0}
+.quick section.block:has(details[open]){grid-column:1/-1}
+.quick section.block h2{margin:0;font-size:16px;letter-spacing:.08em;gap:6px;flex-wrap:wrap}
+.quick section.block h2::after{display:none}
+.quick details[open]>summary{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -186,23 +198,25 @@ dialog .vert input{width:19px;height:19px;margin:0}
 </div></header>
 <div class="wrap">
 <div class="bar"><button id="inst">＋ 加到桌面</button><button id="fsBtn" aria-expanded="false" aria-controls="fs"></button><div class="fs" id="fs" role="group" aria-label="字體大小" hidden></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
-<main class="days" id="days"></main>
-<section class="block"><details><summary><h2>待辦清單<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
+<div class="quick">
 <section class="block"><details><summary><h2>匯率換算<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
 <div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
 <label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
 <div class="bar"><button id="fxAuto">用今天的匯率</button><span id="fxMsg" role="status"></span></div>
 <p class="fxn">刷卡或換鈔的匯率會不同，可以直接改上面的匯率。資料：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p></details></section>
-<section class="block"><details><summary><h2>翻譯<small>打字・拍照・常用句</small></h2></summary>
-<div class="tr"><div class="bar"><button id="trDir"></button></div>
+<section class="block"><details><summary><h2>翻譯<small>語音・拍照</small></h2></summary>
+<div class="tr"><div class="mics"><button id="micZh">🎤 我說中文</button><button id="micJa">🎤 對方說日文</button></div>
+<p id="trMsg" role="status"></p><div id="trOut" hidden><p id="trRes"></p><div class="bar"><button id="trBig">放大給店員看</button><button id="trSay">🔊 播放</button></div></div>
 <textarea id="trText" rows="2" maxlength="150"></textarea>
-<div class="bar"><button id="trGo" class="main">翻譯</button><button id="camGo" class="main">📷 拍照分析</button><button id="albumGo">選照片</button></div>
-<p class="fxn">拍一張就好：菜單、招牌、商品都會自動整理成中文。照片會傳給 Google AI，別拍證件或信用卡。大家合計每天 100 張。</p>
-<p id="trMsg" role="status"></p><div id="trOut" hidden><p id="trRes"></p><button id="trBig">放大給店員看</button></div>
+<div class="bar"><button id="trGo">翻譯文字</button><button id="camGo" class="main">📷 拍照分析</button><button id="albumGo">選照片</button></div>
+<p class="fxn">語音由手機系統辨識；照片會傳給 Google AI，別拍證件或信用卡。拍照大家合計每天 100 張。</p>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></div>
 <h3 class="ph">常用句（點了放大給店員看）</h3>
 <div id="phrases"></div>
 </details></section>
+</div>
+<main class="days" id="days"></main>
+<section class="block"><details><summary><h2>待辦清單<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
 <section class="block"><details><summary><h2>電車搭法</h2></summary><div class="info" id="trains"></div></details></section>
 <section class="block"><h2>旅遊資訊</h2><div class="info">
 <article class="card"><h3>機票<small>中華航空</small></h3>
@@ -231,10 +245,10 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
 <dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
 <dialog id="shot"><h3 id="shotTitle">拍照分析</h3>
-<div class="shotbox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
+<div class="shotbox" id="shotBox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
 <label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
 <p id="shotMsg" role="status"></p><div id="shotOut"></div>
-<div class="bar"><button id="shotAll">逐行翻譯</button><button id="shotAgain">重拍</button><button id="shotClose">關閉</button></div></dialog>
+<div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="top"><button id="toggle"></button><div class="bar"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button><button id="add">＋ 新增</button></div></div>
@@ -353,8 +367,33 @@ async function translate(text,toJa){
   return out.value;
 }
 const why=e=>/額度|翻譯失敗/.test(e.message)?e.message:'連不上翻譯服務，請檢查網路';
-function setDir(){$('trDir').textContent=trJa?'中文 → 日文 ⇄':'日文 → 中文 ⇄';$('trText').placeholder=trJa?'打中文，例如：這個可以外帶嗎？':'貼上日文';$('trOut').hidden=true;$('trBig').hidden=!trJa}
-$('trDir').onclick=()=>{trJa=!trJa;setDir()};setDir();
+function setDir(ja){trJa=ja;$('trText').placeholder=ja?'也可以打字，例如：這個可以外帶嗎？':'也可以貼上日文';$('trOut').hidden=true;$('trBig').hidden=!ja}
+setDir(true);
+// 語音：打開「翻譯」就自動聽中文；按「對方說日文」換成聽日文。說完自動翻譯
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const micUi=()=>{$('micZh').classList.toggle('on',!!rec&&trJa);$('micJa').classList.toggle('on',!!rec&&!trJa)};
+function hush(){const r=rec;rec=null;if(r)try{r.abort()}catch(e){}micUi()}
+function listen(ja){
+  const same=rec&&trJa===ja;hush();if(same){$('trMsg').textContent='';return}   // 再按一次＝停止
+  setDir(ja);$('trText').value='';
+  if(!Rec){$('trMsg').textContent='這個瀏覽器不支援語音，請用下面的文字框（可按鍵盤上的麥克風）。';return}
+  window.speechSynthesis?.cancel();
+  const r=rec=new Rec();let done='';r.lang=ja?'zh-TW':'ja-JP';r.interimResults=true;r.maxAlternatives=1;
+  $('trMsg').textContent=ja?'請說中文…':'請對方說日文…';
+  r.onresult=e=>{if(rec!==r)return;done=[...e.results].map(x=>x[0].transcript).join('');$('trText').value=done.slice(0,150)};
+  r.onerror=e=>{if(rec!==r)return;rec=null;micUi();$('trMsg').textContent=
+    e.error==='not-allowed'||e.error==='service-not-allowed'?'沒有麥克風權限。到瀏覽器設定允許，或直接打字。':e.error==='network'?'語音需要網路，請先打字。':'沒聽清楚，再按一次麥克風。'};
+  r.onend=()=>{if(rec!==r)return;rec=null;micUi();if(done.trim())$('trGo').click();else $('trMsg').textContent='沒聽到聲音，再按一次麥克風。'};
+  try{r.start()}catch(e){rec=null;$('trMsg').textContent='麥克風打不開，請直接打字。'}
+  micUi();
+}
+$('micZh').onclick=()=>listen(true);$('micJa').onclick=()=>listen(false);
+$('trText').onfocus=hush;
+const trBox=$('trText').closest('details');
+trBox.querySelector('summary').addEventListener('click',()=>{if(trBox.open)hush();else listen(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+$('trSay').onclick=()=>{const u=new SpeechSynthesisUtterance($('trRes').textContent);u.lang=trJa?'ja-JP':'zh-TW';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)};
+$('trSay').hidden=!window.speechSynthesis;
 $('trGo').onclick=async()=>{
   const t=$('trText').value.trim();if(!t)return;
   $('trGo').disabled=true;$('trMsg').textContent='翻譯中…';$('trOut').hidden=true;
@@ -365,7 +404,7 @@ $('trBig').onclick=()=>big1($('trRes').textContent);
 
 // 拍照翻譯：照片只在手機上辨識，不上傳；只把辨識出的文字送去翻譯
 let lastPick='cam',reader=null,readerLang='',job=0;
-$('camGo').onclick=()=>{lastPick='cam';$('cam').click()};
+$('camGo').onclick=()=>{hush();lastPick='cam';$('cam').click()};
 $('albumGo').onclick=()=>{lastPick='album';$('album').click()};
 $('shotAgain').onclick=()=>$(lastPick).click();
 $('shotClose').onclick=()=>$('shot').close();
@@ -385,7 +424,7 @@ async function openShot(file){
 // AI 看圖：縮小後傳到自己的後台；沒設定、超過上限或斷線就改用手機上的逐行翻譯
 async function scan(){
   const me=++job,src=$('cv'),k=Math.min(1,1400/Math.max(src.width,src.height)),c=el('canvas');
-  $('shotTitle').textContent='拍照分析';$('vertBox').hidden=true;$('shotMsg').textContent='AI 看圖中，約 3 秒…';
+  $('shotTitle').textContent='拍照分析';$('vertBox').hidden=true;$('shotBox').hidden=false;$('shotMsg').textContent='AI 看圖中，約 3 秒…';
   c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
   let d,err='';
   try{const r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:c.toDataURL('image/jpeg',.82).split(',')[1]}),signal:AbortSignal.timeout(30000)});
@@ -393,12 +432,12 @@ async function scan(){
   }catch(e){err='net'}
   if(me!==job)return;
   if(err){await readShot(0,0,src.width,src.height,{limit:'今天的 AI 分析次數用完了',setup:'AI 分析還沒設定好',net:'連不上 AI'}[err]||'AI 暫時沒回應');return}
-  const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'（約 NT$'+Math.round(n*rate).toLocaleString()+'）':'');
-  $('shotTitle').textContent=(d.kind||'')+'｜'+d.title;
-  $('shotMsg').textContent='AI 可能看錯，過敏食材請直接問店員。';
-  $('shotOut').replaceChildren(el('p','sum',String(d.summary||'')),
-    ...(d.tips||[]).map(t=>el('p','tip',String(t))),
-    ...d.items.map(x=>{const r=el('div','row'),b=el('b','',String(x.zh||''));if(x.yen>0)b.append(el('em','',yen(x.yen)));r.append(b,el('small','',String(x.ja||'')));if(x.note)r.append(el('p','',String(x.note)));return r}));
+  const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'・NT$'+Math.round(n*rate).toLocaleString():'');
+  $('shotBox').hidden=true;
+  $('shotTitle').textContent=d.title;
+  $('shotMsg').textContent='點品項看日文原文。AI 可能看錯，過敏請問店員。';
+  $('shotOut').replaceChildren(...(d.summary&&!(d.tips||[]).length?[el('p','sum',String(d.summary))]:[]),...(d.tips||[]).map(t=>el('p','tip',String(t))),
+    ...d.items.map(x=>{const r=el('details','row'),h=el('summary'),b=el('b','',String(x.zh||''));if(x.yen>0)b.append(el('em','',yen(x.yen)));h.append(b);r.append(h,el('p','ja',String(x.ja||'')));if(x.note)r.append(el('p','',String(x.note)));return r}));
 }
 $('vert').onchange=()=>$('shotAll').click();
 let boxFrom=null;
@@ -421,7 +460,7 @@ function loadReader(){
 const twd=t=>{const r=fxRate(),m=[...t.normalize('NFKC').matchAll(/(?:[¥￥]\s*(\d[\d,.]*))|(?:(\d[\d,.]*)\s*円)/g)].map(x=>+(x[1]||x[2]).replace(/[,.]/g,'')).filter(n=>n>0&&n<1e7);
   return r&&m.length?'　≈ NT$'+m.map(n=>Math.round(n*r)).join('、'):''};
 async function readShot(x,y,w,h,note=''){
-  const me=++job,tell=t=>{if(me===job)$('shotMsg').textContent=(note?note+'，改用逐行翻譯。':'')+t};$('shotTitle').textContent='逐行翻譯';$('vertBox').hidden=false;$('shotOut').replaceChildren();tell('準備中，第一次要下載辨識檔…');
+  const me=++job,tell=t=>{if(me===job)$('shotMsg').textContent=(note?note+'，改用逐行翻譯。':'')+t};$('shotTitle').textContent='逐行翻譯';$('shotBox').hidden=false;$('vertBox').hidden=false;$('shotOut').replaceChildren();tell('準備中，第一次要下載辨識檔…');
   try{
     // 灰階、拉高對比，小字放大
     const k=Math.min(3,Math.max(1,1400/w)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
