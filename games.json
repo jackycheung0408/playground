@@ -6,7 +6,7 @@
   "code": "LIFE",
   "tag": "人生 · 單人",
   "cat": [
-   "模擬"
+   "模擬經營"
   ],
   "color": "life",
   "href": "life/",
@@ -29,8 +29,8 @@
   "code": "FB",
   "tag": "足球 · 單人",
   "cat": [
-   "模擬",
-   "運動"
+   "運動",
+   "模擬經營"
   ],
   "color": "fb",
   "href": "football/",
@@ -53,7 +53,7 @@
   "code": "PIG",
   "tag": "小鎮 · 和朋友一起",
   "cat": [
-   "模擬",
+   "模擬經營",
    "多人"
   ],
   "color": "town",
@@ -149,8 +149,9 @@
   "code": "FISH",
   "tag": "街機 · 單人 · 每日排行",
   "cat": [
-   "街機"
+   "動作"
   ],
+  "kw": "街機",
   "color": "fish",
   "href": "goldfish/",
   "cta": "PLAY",
@@ -172,7 +173,7 @@
   "code": "BOBA",
   "tag": "經營 · 單人 · 一季排行",
   "cat": [
-   "經營",
+   "模擬經營",
    "美食"
   ],
   "color": "boba",
@@ -290,8 +291,9 @@
   "code": "POP",
   "tag": "街機 · 單人 · 每日挑戰",
   "cat": [
-   "街機"
+   "動作"
   ],
+  "kw": "街機",
   "color": "balloon",
   "href": "balloon/",
   "cta": "PLAY",
@@ -360,9 +362,9 @@
   "code": "XI",
   "tag": "足球 · 工具",
   "cat": [
-   "運動",
-   "工具"
+   "運動"
   ],
+  "kw": "工具",
   "color": "lineup",
   "href": "lineup/",
   "cta": "OPEN",
@@ -577,8 +579,9 @@
   "code": "RING",
   "tag": "街機 · 單人 · 每日挑戰",
   "cat": [
-   "街機"
+   "動作"
   ],
+  "kw": "街機",
   "color": "ring",
   "href": "ring/",
   "cta": "PLAY",
@@ -720,8 +723,7 @@
   "code": "SPY",
   "tag": "派對 · 3–12 人 · 一支手機",
   "cat": [
-   "多人",
-   "文字"
+   "多人"
   ],
   "color": "undercover",
   "href": "undercover/",
@@ -735,7 +737,7 @@
    "可加白板"
   ],
   "image": "covers/undercover.webp",
-  "kw": "誰是臥底 狼人殺 聚會"
+  "kw": "誰是臥底 狼人殺 聚會 文字"
  },
  {
   "id": "draw",
@@ -767,8 +769,8 @@
   "code": "CLAW",
   "tag": "經營 · 單人 · 排行榜",
   "cat": [
-   "經營",
-   "街機"
+   "模擬經營",
+   "動作"
   ],
   "color": "claw",
   "href": "claw/",
@@ -782,7 +784,7 @@
    "線上排行"
   ],
   "image": "covers/claw.webp",
-  "kw": "娃娃機"
+  "kw": "娃娃機 街機"
  },
  {
   "id": "joss",
@@ -791,7 +793,7 @@
   "code": "JOSS",
   "tag": "拜拜 · 求籤 · 擲筊",
   "cat": [
-   "運氣",
+   "占卜",
    "療癒"
   ],
   "color": "joss",
@@ -804,7 +806,7 @@
    "求籤",
    "擲筊"
   ],
-  "kw": "廟 廟宇 神明 月老 媽祖 土地公 文昌 籤詩 抽籤 姻緣 燒香 燒金紙 線上拜拜 拜月老求籤",
+  "kw": "廟 廟宇 神明 月老 媽祖 土地公 文昌 籤詩 抽籤 姻緣 燒香 燒金紙 線上拜拜 拜月老求籤 運氣",
   "image": "covers/joss.webp"
  },
  {
@@ -836,9 +838,9 @@
   "code": "LUCKY",
   "tag": "經營 · 療癒 · 每日挑戰",
   "cat": [
-   "運氣",
-   "經營"
+   "模擬經營"
   ],
+  "kw": "運氣",
   "color": "scratch",
   "href": "scratch/",
   "cta": "PLAY",
@@ -931,7 +933,7 @@
   "code": "BFAST",
   "tag": "經營 · 單人 · 排行榜",
   "cat": [
-   "經營",
+   "模擬經營",
    "美食"
   ],
   "color": "breakfast",
@@ -956,7 +958,7 @@
   "code": "WOK",
   "tag": "記憶 · 經營 · 每日挑戰",
   "cat": [
-   "經營",
+   "模擬經營",
    "美食"
   ],
   "color": "stirfry",
@@ -981,7 +983,7 @@
   "code": "PACHI",
   "tag": "撥桿 · 三顆珠 · 每日挑戰",
   "cat": [
-   "街機"
+   "動作"
   ],
   "color": "pachi",
   "href": "pachi/",
@@ -995,7 +997,7 @@
   ],
   "daily": "今天同一台檯面",
   "image": "covers/pachi.webp",
-  "kw": "彈珠台 pinball 撥桿 打彈珠 夜市"
+  "kw": "彈珠台 pinball 撥桿 打彈珠 夜市 街機"
  },
  {
   "id": "parking",
@@ -1027,7 +1029,7 @@
   "code": "LOVE",
   "tag": "擲筊 · 籤詩 · 每日一籤",
   "cat": [
-   "運氣"
+   "占卜"
   ],
   "color": "yuelao",
   "href": "yuelao/",
@@ -1041,7 +1043,7 @@
   ],
   "daily": "今天同一支籤",
   "image": "covers/yuelao.webp",
-  "kw": "擲筊 抽籤 姻緣",
+  "kw": "擲筊 抽籤 姻緣 運氣",
   "in": "joss"
  },
  {
@@ -1051,7 +1053,7 @@
   "code": "SHOP",
   "tag": "拖曳 · 效期 · 限時",
   "cat": [
-   "經營"
+   "模擬經營"
   ],
   "color": "restock",
   "href": "restock/",
@@ -1142,7 +1144,7 @@
   "code": "BTL",
   "tag": "排程 · 記憶 · 每日客人",
   "cat": [
-   "經營"
+   "模擬經營"
   ],
   "color": "betel",
   "href": "betel/",
@@ -1255,7 +1257,6 @@
   "code": "EVO",
   "tag": "貪食蛇 · 闖關",
   "cat": [
-   "冒險",
    "動作"
   ],
   "color": "snakeevo",
@@ -1270,7 +1271,7 @@
   ],
   "daily": "今天同一座塔",
   "image": "covers/snakeevo.webp",
-  "kw": "貪食蛇"
+  "kw": "貪食蛇 冒險"
  },
  {
   "id": "sudoku",
@@ -1345,7 +1346,6 @@
   "code": "GEM",
   "tag": "3 消 · RPG · 爬塔",
   "cat": [
-   "冒險",
    "解謎"
   ],
   "color": "gemrpg",
@@ -1360,7 +1360,7 @@
    "遺物"
   ],
   "image": "covers/gemrpg.webp",
-  "kw": "三消 消消樂 轉珠"
+  "kw": "三消 消消樂 轉珠 冒險"
  },
  {
   "id": "circuit",
@@ -1481,8 +1481,9 @@
   "code": "CHAIN",
   "tag": "文字 · 今日挑戰",
   "cat": [
-   "文字"
+   "解謎"
   ],
+  "kw": "文字",
   "color": "wordchain",
   "href": "wordchain/",
   "cta": "PLAY",
@@ -1503,7 +1504,6 @@
   "code": "BLOCK",
   "tag": "文字 · 今日挑戰",
   "cat": [
-   "文字",
    "解謎"
   ],
   "color": "wordblock",
@@ -1518,7 +1518,7 @@
   ],
   "daily": "今天同一串字卡",
   "image": "covers/wordblock.webp",
-  "kw": "國字 消除"
+  "kw": "國字 消除 文字"
  },
  {
   "id": "origami",
@@ -1550,7 +1550,7 @@
   "tag": "反向塔防 · Roguelike · 經營",
   "cat": [
    "策略",
-   "經營"
+   "模擬經營"
   ],
   "color": "dungeonlord",
   "href": "dungeonlord/",
@@ -1640,7 +1640,6 @@
   "code": "CRD",
   "tag": "牌組構築 · Roguelike · 爬塔",
   "cat": [
-   "冒險",
    "策略"
   ],
   "color": "cardtower",
@@ -1654,7 +1653,7 @@
    "爬塔"
   ],
   "image": "covers/cardtower.webp",
-  "kw": "卡牌 rogue"
+  "kw": "卡牌 rogue 冒險"
  },
  {
   "id": "towermaze",
@@ -1706,8 +1705,7 @@
   "code": "LOTS",
   "tag": "工具 · 聚會 · 一支手機",
   "cat": [
-   "工具",
-   "運氣"
+   "工具"
   ],
   "color": "lots",
   "href": "lots/",
@@ -1721,7 +1719,7 @@
    "抽過不重複"
   ],
   "image": "covers/lots.webp",
-  "kw": "抽獎 轉盤 分組 決定"
+  "kw": "抽獎 轉盤 分組 決定 運氣"
  },
  {
   "id": "nextline",
@@ -1753,7 +1751,7 @@
   "code": "ASTRO",
   "tag": "占卜 · 星盤 · 僅供娛樂",
   "cat": [
-   "運氣"
+   "占卜"
   ],
   "color": "astro",
   "href": "astro/",
@@ -1767,7 +1765,7 @@
    "分享圖"
   ],
   "image": "covers/astro.webp",
-  "kw": "占星 星盤 上升 月亮 算命 星座"
+  "kw": "占星 星盤 上升 月亮 算命 星座 運氣"
  },
  {
   "id": "type16",
@@ -1776,8 +1774,7 @@
   "code": "TYPE",
   "tag": "趣味測驗 · 3 分鐘",
   "cat": [
-   "運氣",
-   "多人"
+   "占卜"
   ],
   "color": "type16",
   "href": "type16/",
@@ -1791,7 +1788,7 @@
    "圖鑑"
   ],
   "image": "covers/type16.webp",
-  "kw": "人格 性格 心理測驗 個性 配對"
+  "kw": "人格 性格 心理測驗 個性 配對 運氣 多人"
  },
  {
   "id": "palm",
@@ -1800,7 +1797,7 @@
   "code": "PALM",
   "tag": "占卜 · 手相 · 僅供娛樂",
   "cat": [
-   "運氣"
+   "占卜"
   ],
   "color": "palm",
   "href": "palm/",
@@ -1814,7 +1811,7 @@
    "分享圖"
   ],
   "image": "covers/palm.webp",
-  "kw": "手相 掌紋 算命 占卜 生命線 智慧線 感情線 事業線"
+  "kw": "手相 掌紋 算命 占卜 生命線 智慧線 感情線 事業線 運氣"
  },
  {
   "id": "xingming",
@@ -1823,7 +1820,7 @@
   "code": "NAME",
   "tag": "占卜 · 筆劃五格 · 僅供娛樂",
   "cat": [
-   "運氣"
+   "占卜"
   ],
   "color": "xingming",
   "href": "xingming/",
@@ -1837,7 +1834,7 @@
    "分享圖"
   ],
   "image": "covers/xingming.webp",
-  "kw": "姓名學 算命 名字 筆畫 筆劃 占卜"
+  "kw": "姓名學 算命 名字 筆畫 筆劃 占卜 運氣"
  },
  {
   "id": "tarot",
@@ -1846,7 +1843,7 @@
   "code": "TAROT",
   "tag": "占卜 · 塔羅 · 僅供娛樂",
   "cat": [
-   "運氣"
+   "占卜"
   ],
   "color": "tarot",
   "href": "tarot/",
@@ -1860,7 +1857,7 @@
    "分享圖"
   ],
   "image": "covers/tarot.webp",
-  "kw": "塔羅牌 占卜 算命 每日運勢"
+  "kw": "塔羅牌 占卜 算命 每日運勢 運氣"
  },
  {
   "id": "relax",
@@ -1891,7 +1888,7 @@
   "code": "STALL",
   "tag": "美食 · 合輯",
   "cat": [
-   "經營",
+   "模擬經營",
    "動作"
   ],
   "color": "pancake",

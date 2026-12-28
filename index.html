@@ -178,7 +178,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 <script id="find">
 // 找遊戲：分類表＋搜尋，不碰畫面（測試 _dev/tests/home.test.mjs 直接抽這段跑）
 var PGFind=(()=>{
-  const CATS=['動作','解謎','多人','療癒','街機','經營','策略','冒險','棋類','運氣','文字','運動','音樂','模擬','工具'];
+  const CATS=['動作','解謎','多人','策略','模擬經營','占卜','棋類','運動','音樂','療癒','工具'];
   const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/臺/g,'台').replace(/[\s\p{P}]/gu,'');
   // 每段分開比對，免得前後兩段的字湊成一個詞
   const strong=g=>[g.name,g.id,g.line||'',...(g.tag||'').split('·'),...(g.chips||[]),...g.cat,...(g.kw||'').split(' ')].map(norm);
