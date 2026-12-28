@@ -120,6 +120,9 @@ header p+p{display:none}
 .chip .pin{width:34px}
 .chip i{width:24px}
 }
+#pool .cat{flex:0 0 100%;font-size:13px;letter-spacing:.2em;border-bottom:1px solid #f6efdd44}
+#pool .chip{flex:1 1 auto}
+.dock #pool{max-height:50vh}
 </style>
 </head>
 <body>
@@ -146,6 +149,7 @@ header p+p{display:none}
 <dialog id="form"><form method="dialog"><h3 id="formTitle"></h3>
 <label class="field"><span id="fLabel"></span><textarea id="fName" rows="4" required></textarea></label>
 <label class="field">時段<select id="fZone"></select></label>
+<label class="field">分類（備案區分組用）<select id="fCat"><option value="">自動</option><option>景點</option><option>美食</option><option>購物</option><option>其他</option></select></label>
 <label class="field">地圖搜尋字（不填就用名稱；店名不準時填地址）<input id="fQ" maxlength="120"></label>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
@@ -170,16 +174,16 @@ const DEF=()=>({items:PLAN.flatMap((day,d)=>day.flatMap((cell,k)=>[].concat(cell
 const $=id=>document.getElementById(id);
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const valid=s=>s&&Array.isArray(s.items)&&Array.isArray(s.todo)&&s.items.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=24&&typeof a[2]==='string'&&(a[3]==null||typeof a[3]==='string'))&&s.todo.every(a=>Array.isArray(a)&&typeof a[2]==='string');
+const valid=s=>s&&Array.isArray(s.items)&&Array.isArray(s.todo)&&s.items.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<=24&&typeof a[2]==='string'&&(a[3]==null||typeof a[3]==='string')&&(a[4]==null||typeof a[4]==='string'))&&s.todo.every(a=>Array.isArray(a)&&typeof a[2]==='string');
 
 // 每個修改是一個動作；別人先改了就把自己的動作重套到最新版上
 function apply(state,ops){
   let s=JSON.parse(JSON.stringify(state));
-  for(const [op,a,b,c,d] of ops){
+  for(const [op,a,b,c,d,e] of ops){
     const i=s.items.findIndex(x=>x[0]===a),j=s.todo.findIndex(x=>x[0]===a);
     if(op==='mv'&&i>=0){const [it]=s.items.splice(i,1);it[1]=b;const at=s.items.findIndex(x=>x[0]===c);s.items.splice(at<0?s.items.length:at,0,it)}
-    if(op==='tx'&&i>=0){b?(s.items[i][2]=b,s.items[i][3]=c||''):s.items.splice(i,1)}
-    if(op==='add'&&i<0)s.items.push([a,b,c,d||'']);
+    if(op==='tx'&&i>=0){b?(s.items[i][2]=b,s.items[i][3]=c||'',s.items[i][4]=d||''):s.items.splice(i,1)}
+    if(op==='add'&&i<0)s.items.push([a,b,c,d||'',e||'']);
     if(op==='ck'&&j>=0)s.todo[j][1]=b;
     if(op==='ttx'&&j>=0){b?s.todo[j][2]=b:s.todo.splice(j,1)}
     if(op==='tadd'&&j<0)s.todo.push([a,0,b]);
@@ -236,7 +240,7 @@ function preview(){
     if(n||q){const u=embed(placeOf(n,q));if($('fMap').src!==u)$('fMap').src=u}},700);
 }
 function openForm(it,zone){
-  editing=it;$('formTitle').textContent=it?'修改行程':'新增行程';$('fName').value=it?it[2]:'';$('fQ').value=it&&it[3]||'';
+  editing=it;$('formTitle').textContent=it?'修改行程':'新增行程';$('fName').value=it?it[2]:'';$('fQ').value=it&&it[3]||'';$('fCat').value=it&&it[4]||'';
   $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fLabel').textContent=it?'行程名稱':'行程名稱（一行一個，可以一次貼很多）';$('fName').rows=it?2:4;$('fMap').hidden=true;$('fMap').removeAttribute('src');$('form').showModal();preview();
 }
 $('fZone').append(new Option('備案','0'),...DAYS.flatMap(([day,date],d)=>SLOTS.map((n,k)=>new Option(day+' '+date+'｜'+n,1+d*4+k))));
@@ -246,13 +250,13 @@ $('mapClose').onclick=()=>$('map').close();
 $('map').onclose=()=>$('mapFrame').removeAttribute('src');
 $('fDel').onclick=()=>{if(confirm('刪除這個行程？')){$('form').close();act('tx',editing[0],'')}};
 $('form').querySelector('form').onsubmit=()=>{
-  const raw=$('fName').value.trim(),name=raw.slice(0,80),q=$('fQ').value.trim().slice(0,120),z=+$('fZone').value;
+  const raw=$('fName').value.trim(),name=raw.slice(0,80),q=$('fQ').value.trim().slice(0,120),z=+$('fZone').value,cat=$('fCat').value;
   if(!name)return;
   if(!editing){
     const names=raw.split('\n').map(t=>t.trim().slice(0,80)).filter(Boolean).slice(0,40);
     if(!z)$('dock').classList.add('open');
-    queue.push(...names.map(t=>['add',uid(),z,t,names.length>1?'':q]));S=apply(base,queue);sel=null;keep();render();sync();return}
-  const [id,old]=editing;act('tx',id,name,q);if(z!==old)act('mv',id,z,null);
+    queue.push(...names.map(t=>['add',uid(),z,t,names.length>1?'':q,cat]));S=apply(base,queue);sel=null;keep();render();sync();return}
+  const [id,old]=editing;act('tx',id,name,q,cat);if(z!==old)act('mv',id,z,null);
 };
 function chip(it){
   const [id,,text]=it,c=el('div','chip'+(sel===id?' sel':'')),grip=el('i','','⠿'),pin=el('button','pin','地圖');
@@ -265,9 +269,15 @@ function chip(it){
 }
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
 function place(z){if(sel)act('mv',sel,z,null)}
+// 沒手動選分類的，用名稱猜
+const CATS=['景點','美食','購物','其他'];
+const catOf=it=>CATS.includes(it[4])?it[4]
+  :/拉麵|麵|鍋|飯|屋台|燒|鰻|壽司|肉|太重|水炊|鈴懸|稚加榮|一鶴|Yakitori|Bar|CITADEL|咖啡|甜點|居酒屋/i.test(it[2])?'美食'
+  :/逛街|商店|市場|LaLaport|大丸|運河城|採買|購物|百貨|outlet/i.test(it[2])?'購物'
+  :/神社|天滿宮|臥佛|寺|公園|塔|島|港|濱|遊船|草莓|表參道|&LOCALS|館|溫泉/i.test(it[2])?'景點':'其他';
 function render(){
   const pool=S.items.filter(x=>x[1]===0);
-  $('pool').replaceChildren(...pool.map(chip));
+  $('pool').replaceChildren(...CATS.flatMap(cat=>{const list=pool.filter(x=>catOf(x)===cat);return list.length?[el('b','cat',cat+' '+list.length),...list.map(chip)]:[]}));
   $('toggle').textContent=($('dock').classList.contains('open')?'▾ ':'▴ ')+'備案（'+pool.length+'）';
   $('edit').hidden=!sel;$('stash').hidden=!sel||!S.items.some(x=>x[0]===sel&&x[1]);
   $('days').replaceChildren(...DAYS.map(([day,date],d)=>{
