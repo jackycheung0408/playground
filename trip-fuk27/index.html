@@ -49,8 +49,13 @@ button{font:inherit;color:var(--ai);background:var(--paper);border:1px solid var
 .ghost{position:fixed;z-index:30;pointer-events:none;margin:0;box-shadow:0 12px 30px #0005;transform:rotate(-1.5deg)}
 .dragging{opacity:.25}
 section.block{margin-top:36px}
-section.block>h2{font-size:21px;letter-spacing:.25em;color:var(--ai);margin:0 0 12px;display:flex;align-items:center;gap:12px}
-section.block>h2::after{content:"";flex:1;height:1px;background:var(--line)}
+section.block summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary h2::before{content:"▸";font-size:16px}
+[open] summary h2::before{content:"▾"}
+summary small{font-size:13px;letter-spacing:0;color:var(--sub);font-weight:400}
+section.block h2{font-size:21px;letter-spacing:.25em;color:var(--ai);margin:0 0 12px;display:flex;align-items:center;gap:12px}
+section.block h2::after{content:"";flex:1;height:1px;background:var(--line)}
 ul{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
 li{display:flex;gap:6px}
 label{flex:1;display:flex;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);padding:9px 12px}
@@ -125,7 +130,7 @@ header p+p{display:none}
 <div class="wrap">
 <div class="bar"><button id="share">複製網址</button><button id="reset">回到原本行程</button><span id="msg" role="status">連線中…</span></div>
 <main class="days" id="days"></main>
-<section class="block"><h2>支度</h2><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></section>
+<section class="block"><details><summary><h2>支度<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
 <section class="block"><h2>旅の控え</h2><div class="info">
 <article class="card"><h3>搭乗券<small>中華航空</small></h3>
 <div><p><b>去程 1/5（二）・CI110</b></p><div class="route"><span><b>06:50</b>桃園 T2</span><i>✈</i><span><b>10:00</b>福岡國際線</span></div></div>
@@ -270,6 +275,7 @@ function render(){
       const more=el('button','more','＋');more.onclick=e=>{e.stopPropagation();sel?place(z):openForm(null,z)};more.setAttribute('aria-label','在'+date+name+'加行程');
       const lab=el('div','lab');lab.append(el('b','',name),more);row.append(lab,zone);body.append(row)});
     return box}));
+  $('todoCount').textContent='完成 '+S.todo.filter(x=>x[1]).length+'／'+S.todo.length;
   $('todo').replaceChildren(...S.todo.map(([id,done,text])=>{
     const li=el('li'),l=el('label'),b=el('input'),m=el('button','','✎');b.type='checkbox';b.checked=!!done;
     b.onchange=()=>act('ck',id,b.checked?1:0);m.setAttribute('aria-label','修改 '+text);
