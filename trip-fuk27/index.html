@@ -138,7 +138,11 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 #buyImg{display:block;max-width:100%;max-height:34vh;margin:0 auto;border-radius:var(--r)}
 #instSteps{margin:0;padding-left:22px;font-size:17px}#instSteps li{margin:8px 0}
 .lbl{margin:8px 0 6px;font-size:13px;color:var(--sub)}.fs{display:flex;padding:3px;background:var(--fill);border-radius:var(--r)}.fs button{flex:1;min-height:40px;background:none;border-radius:var(--r);color:var(--ink)}.fs button[aria-pressed=true]{background:var(--ai);color:#fff;font-weight:600}
-.rows{display:grid;gap:8px;margin-top:14px}.rows button{min-height:50px;justify-content:flex-start}#reset{color:var(--shu)}
+.rows{border:1px solid var(--line);background:#fffdf6}.rows>*+*{border-top:1px solid var(--line)}
+.rows>button{width:100%;min-height:60px;padding:8px 14px;border-width:0;border-radius:0;background:none;justify-content:flex-start;gap:12px;text-align:left}.rows>*+button{border-top-width:1px;border-color:var(--line)}
+.rows small,.planbar small{display:block;font-size:12.5px;font-weight:400;line-height:1.35;color:var(--sub)}.rows b,.planbar b{display:block;line-height:1.35}
+.planbar button{justify-content:flex-start;gap:10px;min-height:56px;text-align:left}
+.grp{margin:16px 0 7px;font-size:15px;color:var(--ai)}.fsrow{padding:12px 14px}.fsrow .fs{margin-top:8px}#fsDemo{margin:10px 0 0;font:1em var(--min)}#reset{color:var(--shu)}
 /* 底部列 */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:var(--ai) var(--sei);color:#f6efdd}
 .dock .top{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
@@ -175,7 +179,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <div class="wrap">
 <div data-view="plan"><nav class="jump" id="jump" aria-label="選哪一天"></nav>
 <main id="days"></main>
-<div class="planbar"><button id="toggle"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span></span></button><button id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>新增行程</button></div></div>
+<div class="planbar"><button id="toggle"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span><b>備案清單</b><small></small></span></button><button id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>新增行程</b><small>自己打字加</small></span></button></div></div>
 <div data-view="talk" hidden>
 <div class="vh"><h2>翻譯</h2><button class="back" data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>回行程</button></div>
 <section class="hero"><button id="camGo"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i><span><b>拍一下，看懂日文</b><span>菜單、招牌、商品，約 3 秒出中文和台幣</span></span><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
@@ -235,10 +239,9 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
-<dialog id="set"><h3>設定</h3>
-<p class="lbl">字體大小</p><div class="fs" id="fs" role="group" aria-label="字體大小"></div>
-<div class="rows"><button id="meBtn"></button><button id="inst">把福岡旅帖加到手機桌面</button><button id="share">複製網址給旅伴</button><button id="reset">行程回到原本排法</button></div>
-<div class="bar"><button id="setClose" class="main">完成</button></div></dialog>
+<dialog id="set"><div class="vh"><h2>設定</h2><button id="setClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div>
+<h3 class="grp">只影響這支手機</h3><div class="rows"><div class="fsrow"><b>字體大小</b><div class="fs" id="fs" role="group" aria-label="字體大小"></div><p id="fsDemo">早　太宰府天滿宮</p></div><button id="meBtn"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span><b>我的名字</b><small></small></span></button><button id="inst"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>加到手機桌面</b><small>像 App 一樣，點圖示就打開</small></span></button></div>
+<h3 class="grp">六個人共用</h3><div class="rows"><button id="share"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg><span><b>傳給旅伴</b><small>用 LINE 等 App 傳網址，打開就看到同一份</small></span></button><button id="reset"><svg class="ic" aria-hidden="true"><use href="#i-undo-2"/></svg><span><b>行程回到原本排法</b><small>大家的都會變；備案、訂位、待辦會留著</small></span></button></div></dialog>
 <dialog id="who"><form method="dialog"><h3>你是誰？</h3><p>之後你改的行程和待辦，大家會看到是誰改的。打暱稱就好，這支手機會記住。</p><p class="fxn">拍照翻譯會把照片傳給 Google AI，別拍證件或信用卡。</p>
 <label class="field">名字<input id="whoName" maxlength="12" autocomplete="nickname" required></label><div class="bar"><button class="main">開始用</button></div></form></dialog>
 <dialog id="buy"><h3>購買紀錄</h3><img id="buyImg" alt="商品照片" hidden>
@@ -684,8 +687,8 @@ function showDay(d){
 }
 function render(){
   const pool=S.items.filter(x=>x[1]===0);
-  $('pool').replaceChildren(...CATS.flatMap(cat=>{const list=pool.filter(x=>catOf(x)===cat);return list.length?[el('b','cat',cat+' '+list.length),...list.map(chip)]:[]}));
-  $('toggle').lastElementChild.textContent='備案 '+pool.length;$('toggle').setAttribute('aria-expanded',$('dock').classList.contains('open'));
+  $('pool').replaceChildren(...CATS.flatMap(cat=>{const list=pool.filter(x=>catOf(x)===cat);return list.length?[el('b','cat',cat+'（'+list.length+' 個）'),...list.map(chip)]:[]}));
+  $('toggle').querySelector('small').textContent=pool.length?pool.length+' 個地點還沒排':'目前沒有';$('toggle').setAttribute('aria-expanded',$('dock').classList.contains('open'));
   const pk=S.items.find(x=>x[0]===sel);$('picked').hidden=!pk;if(pk){$('pickT').textContent=pk[2].split('\n')[0];$('stash').hidden=!pk[1]}
   $('days').replaceChildren(...DAYS.map(([day,date],d)=>{
     const iso=isoOf(d),past=iso<today(),box=el('section',past?'day past':'day'),h=el('h2','',day),body=el('div'),w=wx[iso],top=el('p','wx',date.replace(' ','（')+'）');box.hidden=d!==cur;
@@ -753,8 +756,8 @@ $('poolX').onclick=()=>{$('dock').classList.remove('open');render()};
 document.querySelectorAll('.fold').forEach(d=>{const b=el('button','shut','收起');b.onclick=()=>{d.open=false;d.scrollIntoView({block:'nearest'})};d.querySelector('.in').append(b)});
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
 $('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？')){$('set').close();act('reset')}};
-$('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1';try{await navigator.clipboard.writeText(u);$('share').textContent='網址已複製';setTimeout(()=>{$('share').textContent='複製網址給旅伴'},2500)}catch(e){prompt('長按複製',u)}};
-const meShow=()=>$('meBtn').textContent=me?'我是 '+me+'（點這裡改名字）':'填我的名字';
+$('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1',b=$('share').querySelector('b');if(navigator.share){try{await navigator.share({title:'福岡旅帖',url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u);b.textContent='網址已複製，貼給旅伴';setTimeout(()=>{b.textContent='傳給旅伴'},2500)}catch(e){prompt('長按複製',u)}};
+const meShow=()=>$('meBtn').querySelector('small').textContent=me?me+'，點這裡修改':'還沒填，點這裡填';
 const askMe=()=>{$('whoName').value=me;$('who').showModal()};
 $('meBtn').onclick=askMe;
 $('who').querySelector('form').onsubmit=e=>{
