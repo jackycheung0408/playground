@@ -144,7 +144,7 @@ header p+p{display:none}
 </div>
 <dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
 <dialog id="form"><form method="dialog"><h3 id="formTitle"></h3>
-<label class="field">行程名稱<textarea id="fName" rows="2" maxlength="80" required></textarea></label>
+<label class="field"><span id="fLabel"></span><textarea id="fName" rows="4" required></textarea></label>
 <label class="field">時段<select id="fZone"></select></label>
 <label class="field">地圖搜尋字（不填就用名稱；店名不準時填地址）<input id="fQ" maxlength="120"></label>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
@@ -232,12 +232,12 @@ function openMap(it){
 let editing=null,timer;
 function preview(){
   clearTimeout(timer);
-  timer=setTimeout(()=>{const n=$('fName').value.trim(),q=$('fQ').value.trim();$('fMap').hidden=!(n||q);
+  timer=setTimeout(()=>{const v=$('fName').value.trim(),n=editing?v:v.split('\n')[0],q=$('fQ').value.trim();$('fMap').hidden=!(n||q);
     if(n||q){const u=embed(placeOf(n,q));if($('fMap').src!==u)$('fMap').src=u}},700);
 }
 function openForm(it,zone){
   editing=it;$('formTitle').textContent=it?'修改行程':'新增行程';$('fName').value=it?it[2]:'';$('fQ').value=it&&it[3]||'';
-  $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fMap').hidden=true;$('fMap').removeAttribute('src');$('form').showModal();preview();
+  $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fLabel').textContent=it?'行程名稱':'行程名稱（一行一個，可以一次貼很多）';$('fName').rows=it?2:4;$('fMap').hidden=true;$('fMap').removeAttribute('src');$('form').showModal();preview();
 }
 $('fZone').append(new Option('備案','0'),...DAYS.flatMap(([day,date],d)=>SLOTS.map((n,k)=>new Option(day+' '+date+'｜'+n,1+d*4+k))));
 $('fName').oninput=$('fQ').oninput=preview;
@@ -246,9 +246,12 @@ $('mapClose').onclick=()=>$('map').close();
 $('map').onclose=()=>$('mapFrame').removeAttribute('src');
 $('fDel').onclick=()=>{if(confirm('刪除這個行程？')){$('form').close();act('tx',editing[0],'')}};
 $('form').querySelector('form').onsubmit=()=>{
-  const name=$('fName').value.trim().slice(0,80),q=$('fQ').value.trim().slice(0,120),z=+$('fZone').value;
+  const raw=$('fName').value.trim(),name=raw.slice(0,80),q=$('fQ').value.trim().slice(0,120),z=+$('fZone').value;
   if(!name)return;
-  if(!editing){if(!z)$('dock').classList.add('open');act('add',uid(),z,name,q);return}
+  if(!editing){
+    const names=raw.split('\n').map(t=>t.trim().slice(0,80)).filter(Boolean).slice(0,40);
+    if(!z)$('dock').classList.add('open');
+    queue.push(...names.map(t=>['add',uid(),z,t,names.length>1?'':q]));S=apply(base,queue);sel=null;keep();render();sync();return}
   const [id,old]=editing;act('tx',id,name,q);if(z!==old)act('mv',id,z,null);
 };
 function chip(it){
