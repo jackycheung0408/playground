@@ -106,3 +106,6 @@ console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小
   assert.equal(B.vsText('goldfish', 902, a), '贏朋友 30 分！'); assert.equal(B.vsText('goldfish_d', 902, a), '');
   const m = P.qr('https://playgroundtw.com/breakfast/?vs=123456789012&d=1215'); assert(m.length === 33 && m.every(r => r.length === 33 && r.every(x => x === 0 || x === 1))); assert.equal(P.qr('x'.repeat(79)), null);
   console.log('分享：' + Object.keys(P.LINES).length + ' 句、挑戰連結、QR ✅') }
+// 合輯：games.json 標 in 的遊戲，返回要回到同一個合輯頁
+{ for (const g of JSON.parse(fs.readFileSync(root + 'games.json', 'utf8'))) { const h = B.hubOf(g.id), hub = g.in && fs.readFileSync(root + g.in + '/index.html', 'utf8').includes('data-hub'); assert.equal(h ? h[0] : null, hub ? g.in : null, g.id + '：pg-board.js 的 HUBS 和 games.json 的 in 對不上') }
+  console.log('合輯返回 ✅') }

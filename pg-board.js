@@ -522,6 +522,19 @@
     list.append(el('li', 'pgb-msg', `共 ${d.total} 人`));
   }
 
+  // 併進合輯的遊戲：「回 Playground」改成回合輯頁，才能接著挑下一種（名單和 games.json 的 in 對，測試會擋）
+  const HUBS = { stall: ['夜市攤販', 'bento boba shrimp shake apple pancake eggcake zongzi breakfast stirfry betel'], relax: ['療癒小舖', 'pore unbox scrape wash film ear'] };
+  const hubOf = id => { const h = Object.keys(HUBS).find(k => HUBS[k][1].split(' ').includes(id)); return h ? [h, HUBS[h][0]] : null };
+  function backToHub() {
+    const id = (location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/) || [])[1], h = id && hubOf(id); if (!h || !document.body) return;
+    const fix = () => document.querySelectorAll('a[href="../"]').forEach(a => {
+      const t = [...a.childNodes].find(n => n.nodeType === 3 && /Playground/.test(n.data)); if (!t) return;
+      t.data = t.data.replace(/ ?Playground/, m => (/回 Playground/.test(t.data) ? '' : m[0] === ' ' ? ' ' : '') + h[1]); a.setAttribute('href', '../' + h[0] + '/'); if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', '回' + h[1]);
+    });
+    fix(); new MutationObserver(fix).observe(document.body, { childList: true, subtree: true });   // 有些選單是玩到一半才產生
+  }
+  if (typeof document !== 'undefined' && root.location && root.MutationObserver) document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', backToHub) : backToHub();
+
   const submitDaily = (game, score, anchor, extra) => submit(game + DS, score, anchor, extra);
-  root.PGBoard = { pics, parseVs, judge, vsText, submit, submitDaily, shareRow, shareInfo, picks, PICKS, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
+  root.PGBoard = { pics, parseVs, judge, vsText, submit, submitDaily, shareRow, shareInfo, picks, PICKS, hubOf, enqueue, flush, open, legacy, GAMES, DAILY: DS, conf, api, devId, myNick, _badNick: badNick };
 })(typeof window !== 'undefined' ? window : globalThis);
