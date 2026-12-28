@@ -243,7 +243,7 @@ dialog .vert input{width:19px;height:19px;margin:0}
 <button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
-<dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
+<dialog id="instHow"><h3>把福岡旅帖放到手機桌面</h3><p id="instName" class="fxn"></p><ol id="instSteps"></ol><div class="bar"><button id="instClose">知道了</button></div></dialog>
 <dialog id="shot"><h3 id="shotTitle">拍照分析</h3>
 <div class="shotbox" id="shotBox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
 <label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
@@ -641,11 +641,17 @@ let instEv=null;
 $('inst').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 addEventListener('appinstalled',()=>{$('inst').hidden=true});
+// Safari 步驟依 Apple 支援文件（iOS 26／27）
+function instSteps(ua,touch){
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch>1);
+  if(/Line\/|FBAN|FBAV|Instagram|Threads/i.test(ua))return['你在 App 內建的瀏覽器，這裡不能加',['點畫面角落的「⋮」或「⋯」',ios?'選「用預設瀏覽器開啟」或「在 Safari 開啟」':'選「用預設瀏覽器開啟」','打開後再按一次「加到桌面」']];
+  if(ios&&/CriOS|EdgiOS|FxiOS/.test(ua))return['iPhone 上的 Chrome 等瀏覽器',['點網址列旁的分享圖示（方框加向上箭頭）','往下滑，點「加入主畫面」','點「加入」']];
+  if(ios)return['iPhone Safari',['點網址列旁的選單按鈕（⋯ 或頁面圖示），再點「分享」。如果直接看得到方框加向上箭頭，點它就好','往下滑，點「加入主畫面」。沒看到就滑到最底，點「編輯動作」把它加進來','打開「打開為網頁 App」，再點「加入」']];
+  return['Android',['點瀏覽器右上角的「⋮」','點「加到主畫面」或「安裝應用程式」','點「安裝」或「新增」']];
+}
 $('inst').onclick=async()=>{
   if(instEv){const e=instEv;instEv=null;e.prompt();return}
-  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),inApp=/Line\/|FBAN|FBAV|Instagram|Threads/i.test(ua);
-  const steps=[...(inApp?['先用手機瀏覽器打開：點右下或右上的選單，選「用預設瀏覽器開啟」']:[]),
-    ...(ios?['點瀏覽器的「分享」圖示（方框加向上箭頭）','往下滑，點「加入主畫面」','點右上角「加入」']:['點瀏覽器右上角的「⋮」選單','點「加到主畫面」或「安裝應用程式」','點「安裝」或「新增」'])];
+  const [name,steps]=instSteps(navigator.userAgent,navigator.maxTouchPoints);$('instName').textContent=name;
   $('instSteps').replaceChildren(...steps.map(t=>el('li','',t)));$('instHow').showModal();
 };
 $('instClose').onclick=()=>$('instHow').close();
