@@ -134,7 +134,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 .shotbox{position:relative;width:fit-content;margin:0 auto;line-height:0}#cv{max-width:100%;max-height:42vh;touch-action:none;border-radius:var(--r)}#sel{position:absolute;border:2px solid var(--shu);background:#b7392a22;pointer-events:none}
 #shotOut .row{border-top:1px solid var(--line);padding:10px 0}#shotOut b{display:block;font-size:17px;font-weight:600}#shotOut b em{font-style:normal;color:var(--shu);float:right;font-size:15px;margin-left:8px}
 #shotOut .sum{font-size:16px}#shotOut .tip{padding:8px 12px;background:var(--tint);border-radius:var(--r)}#shotOut .row p{margin:4px 0;font-size:14px;color:var(--sub)}#shotOut .ja{font-size:20px!important;color:var(--ink)!important}
-#shotBuy{width:100%;min-height:50px;margin-top:12px;font-size:17px}
+#shotBuy.big{display:flex;width:100%;min-height:54px;margin:4px 0 12px;font-size:18px}
 #buyImg{display:block;max-width:100%;max-height:34vh;margin:0 auto;border-radius:var(--r)}
 #instSteps{margin:0;padding-left:22px;font-size:17px}#instSteps li{margin:8px 0}
 .lbl{margin:8px 0 6px;font-size:13px;color:var(--sub)}.fs{display:flex;padding:3px;background:var(--fill);border-radius:var(--r)}.fs button{flex:1;min-height:40px;background:none;border-radius:var(--r);color:var(--ink)}.fs button[aria-pressed=true]{background:var(--ai);color:#fff;font-weight:600}
@@ -268,13 +268,13 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <label class="field vert" id="vertBox" hidden><input type="checkbox" id="vert">直書文字</label>
 <p id="shotMsg" role="status"></p><div id="shotOut"></div>
 <section id="chat" hidden><h3>繼續問</h3><div id="chatLog" aria-live="polite"></div><div id="chatQ"></div><form id="chatF"><input id="chatT" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="問這張照片" placeholder="問這張照片"><button class="main">送出</button></form></section>
-<button id="shotBuy">記下來</button><div class="bar"><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
+<div class="bar" id="shotBar"><button id="shotBuy">記下來</button><button id="shotAll">看全部文字</button><button id="shotAgain">再拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="sheet"><div class="vh"><h2>備案</h2><button id="poolX"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div><div id="pool" data-z="0"></div></div>
 <div id="undo" role="status" hidden><span id="undoT"></span><button id="undoGo">復原</button><button id="undoX" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <div class="picked" id="picked" hidden><p><b id="pickT"></b>點時段放進去</p><button id="edit">修改</button><button id="stash">移到備案</button><button id="unsel" aria-label="取消選取"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<nav class="top" aria-label="主選單"><button data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>行程</button><button data-go="talk"><svg class="ic" aria-hidden="true"><use href="#i-languages"/></svg>翻譯</button><button id="snap"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i>拍照翻譯</button><button data-go="cash"><svg class="ic" aria-hidden="true"><use href="#i-japanese-yen"/></svg>匯率記帳</button><button data-go="more"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>更多</button></nav>
+<nav class="top" aria-label="主選單"><button data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>行程</button><button data-go="talk"><svg class="ic" aria-hidden="true"><use href="#i-languages"/></svg>翻譯</button><button id="snap"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i>拍照</button><button data-go="cash"><svg class="ic" aria-hidden="true"><use href="#i-japanese-yen"/></svg>匯率記帳</button><button data-go="more"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>更多</button></nav>
 </div>
 <script>
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
@@ -485,6 +485,8 @@ $('camGo').onclick=$('snap').onclick=()=>shoot('cam',false);
 $('albumGo').onclick=()=>shoot('album',false);
 $('buyCam').onclick=()=>shoot('cam',true);
 $('buyAlbum').onclick=()=>shoot('album',true);
+// 商品、價目牌、收據：記帳是最上面的大按鈕；菜單、告示：收在最下面一排
+function buyTop(top){$('shotBuy').className=top?'main big':'';top?$('shotMsg').before($('shotBuy')):$('shotBar').prepend($('shotBuy'))}
 function buyBtn(){$('shotBuy').textContent=saved?(saved.name?'已記下，點這裡修改':'照片已存，點這裡填品名'):'記下來'+(found&&found.yen?'（¥'+found.yen.toLocaleString()+'）':'')}
 $('shotBuy').onclick=async()=>{
   const x=saved&&buys.find(b=>b.id===saved.id);
@@ -502,7 +504,7 @@ $('shotClose').onclick=()=>$('shot').close();
 $('shot').onclose=()=>{job++};
 $('cam').onchange=$('album').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openShot(f)};
 async function openShot(file){
-  job++;chatOff();$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();
+  job++;chatOff();buyTop(toBuy);$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();
   const url=URL.createObjectURL(file),img=new Image();
   try{img.src=url;await img.decode();
     const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
@@ -537,7 +539,7 @@ async function scan(){
   found=got;
   if(err){await readShot(0,0,src.width,src.height,{limit:'今天的 AI 分析次數用完了',setup:'AI 分析還沒設定好',net:'連不上 AI'}[err]||'AI 暫時沒回應');return}
   const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'・NT$'+Math.round(n*rate).toLocaleString():'');
-  buyBtn();
+  buyBtn();buyTop(!!got);
   $('shotBox').hidden=true;chatOn(d,c.toDataURL('image/jpeg',.82).split(',')[1]);
   $('shotTitle').textContent=d.title;
   $('shotMsg').textContent='';
