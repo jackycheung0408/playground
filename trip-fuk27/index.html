@@ -153,6 +153,20 @@ body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 .fxr{margin:8px 0;padding:6px 10px}
 .fxr input{width:90px;flex:none;font-size:16px;text-align:center}
 #fxMsg,.fxn{font-size:12px;color:var(--sub)}
+.tr textarea{width:100%;font:16px/1.5 var(--min);padding:9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);margin:8px 0}
+.tr button.main{background:var(--ai);color:#f6efdd}
+button:disabled{opacity:.5}
+#trMsg,#shotMsg{color:var(--sub);margin:6px 0}
+#trOut{background:var(--paper);border-left:4px solid var(--shu);padding:8px 12px;margin-bottom:8px}
+#trRes{font-size:1.4em;margin:0 0 8px;overflow-wrap:anywhere}
+.ph{font-size:1em;color:var(--ai);margin:16px 0 0}
+.shotbox{position:relative;width:fit-content;margin:0 auto;line-height:0}
+#cv{max-width:100%;max-height:42vh;touch-action:none;border-radius:6px}
+#sel{position:absolute;border:2px solid var(--shu);background:#b7392a22;pointer-events:none}
+dialog .vert{display:flex;align-items:center;gap:8px}
+dialog .vert input{width:19px;height:19px;margin:0}
+#shotOut .row{border-top:1px dashed var(--line);padding:6px 0}
+#shotOut b{display:block;font-size:17px}#shotOut small{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -163,24 +177,30 @@ body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 <div class="wrap">
 <div class="bar"><div class="fs" id="fs" role="group" aria-label="字體大小"></div><button id="share">複製網址</button><span id="msg" role="status">連線中…</span></div>
 <main class="days" id="days"></main>
-<section class="block"><details><summary><h2>支度<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
-<section class="block"><details><summary><h2>両替<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
+<section class="block"><details><summary><h2>待辦清單<small id="todoCount"></small></h2></summary><ul id="todo"></ul><button id="addTodo">＋ 新增待辦</button></details></section>
+<section class="block"><details><summary><h2>匯率換算<small id="fxNow">日圓 ⇄ 台幣</small></h2></summary>
 <div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
 <label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
 <div class="bar"><button id="fxAuto">用今天的匯率</button><span id="fxMsg" role="status"></span></div>
 <p class="fxn">刷卡或換鈔的匯率會不同，可以直接改上面的匯率。資料：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p></details></section>
-<section class="block"><details><summary><h2>指差し会話<small>點了放大給店員看</small></h2></summary>
+<section class="block"><details><summary><h2>翻譯<small>打字・拍照・常用句</small></h2></summary>
+<div class="tr"><div class="bar"><button id="trDir"></button></div>
+<textarea id="trText" rows="2" maxlength="150"></textarea>
+<div class="bar"><button id="trGo" class="main">翻譯</button><button id="camGo">拍照翻譯</button><button id="albumGo">選照片</button></div>
+<p id="trMsg" role="status"></p><div id="trOut" hidden><p id="trRes"></p><button id="trBig">放大給店員看</button></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></div>
+<h3 class="ph">常用句（點了放大給店員看）</h3>
 <div id="phrases"></div>
-<div class="bar" style="margin-top:10px"><input id="trText" placeholder="打中文，翻成日文" maxlength="200" style="flex:1;min-width:0;width:auto;height:auto;font:16px var(--min);padding:8px;border:1px solid var(--line);border-radius:6px"><button id="trGo">Google 翻譯</button></div></details></section>
-<section class="block"><details><summary><h2>電車<small>怎麼搭</small></h2></summary><div class="info" id="trains"></div></details></section>
-<section class="block"><h2>旅の控え</h2><div class="info">
-<article class="card"><h3>搭乗券<small>中華航空</small></h3>
+</details></section>
+<section class="block"><details><summary><h2>電車搭法</h2></summary><div class="info" id="trains"></div></details></section>
+<section class="block"><h2>旅遊資訊</h2><div class="info">
+<article class="card"><h3>機票<small>中華航空</small></h3>
 <div><p><b>去程 1/5（二）・CI110</b></p><div class="route"><span><b>06:50</b>桃園 T2</span><i>✈</i><span><b>10:00</b>福岡國際線</span></div></div>
 <div class="tear"><p><b>回程 1/10（日）・CI117</b></p><div class="route"><span><b>20:35</b>福岡國際線</span><i>✈</i><span><b>22:20</b>桃園 T2</span></div></div></article>
-<article class="card"><h3>宿<small>5 泊・3 室</small></h3><div><p><b>福岡燈光圖書飯店</b><br>LAMP LIGHT BOOKS HOTEL fukuoka</p><p>入住 1/5（二）→ 退房 1/10（日）・雙床房</p></div>
+<article class="card"><h3>住宿<small>5 晚・3 間</small></h3><div><p><b>福岡燈光圖書飯店</b><br>LAMP LIGHT BOOKS HOTEL fukuoka</p><p>入住 1/5（二）→ 退房 1/10（日）・雙床房</p></div>
 <div class="tear"><p>給司機看</p><p lang="ja" style="font-size:20px">〒810-0041<br>福岡市中央区大名1-15-22</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=LAMP+LIGHT+BOOKS+HOTEL+fukuoka" rel="noopener" target="_blank">在 Google 地圖打開</a></div></article>
-<article class="card"><h3>道順<small>機場 → 飯店</small></h3><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></article>
-<article class="card"><h3>緊急連絡<small>點了直接撥</small></h3><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></article>
+<article class="card"><h3>交通<small>機場 → 飯店</small></h3><div><ol><li>國際線搭免費接駁車到國內線</li><li>地鐵空港線往天神方向，赤坂站下車</li><li>步行約 6 分鐘到飯店</li></ol><p>回程反向走，18:00 前到機場。</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E5%9B%BD%E9%9A%9B%E7%B7%9A&destination=LAMP+LIGHT+BOOKS+HOTEL+fukuoka&travelmode=transit" rel="noopener" target="_blank">看即時路線</a></div></article>
+<article class="card"><h3>緊急聯絡<small>點了直接撥</small></h3><div><div class="two"><a class="btn red" href="tel:110">警察 110</a><a class="btn red" href="tel:119">救護・火警 119</a></div><a class="btn" href="tel:+819019229740">駐福岡分處急難救助（24 小時）<br><b>090-1922-9740</b></a><a class="btn" href="tel:+81927342810">分處總機（上班時間）<br><b>092-734-2810</b></a></div></article>
 </div><p><a href="https://www.vjw.digital.go.jp/" rel="noopener" target="_blank">Visit Japan Web</a> ・ <a href="https://train.yoyaku.jrkyushu.co.jp/" rel="noopener" target="_blank">JR 九州訂票</a></p></section>
 <div class="bar" style="margin-top:36px;justify-content:center"><button id="reset">回到原本行程</button></div>
 <footer></footer>
@@ -198,6 +218,11 @@ body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 <button type="button" id="bCard">給店員看（日文）</button></fieldset>
 <iframe id="fMap" title="地圖預覽" loading="lazy"></iframe>
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
+<dialog id="shot"><h3>拍照翻譯</h3>
+<div class="shotbox"><canvas id="cv"></canvas><div id="sel" hidden></div></div>
+<label class="field vert"><input type="checkbox" id="vert">直書文字</label>
+<p id="shotMsg" role="status"></p><div id="shotOut"></div>
+<div class="bar"><button id="shotAll">翻整張</button><button id="shotAgain">重拍</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock">
 <div class="top"><button id="toggle"></button><div class="bar"><button id="edit" hidden>修改</button><button id="stash" hidden>移到備案</button><button id="add">＋ 新增</button></div></div>
@@ -206,7 +231,7 @@ body[data-fs=xl] .slot{grid-template-columns:44px minmax(0,1fr)}
 <script>
 const SB='https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/',SBK='sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
 const KEY='trip-fuk27-v3',ID='fuk27';
-const DAYS=[['一日目','1/5 二'],['二日目','1/6 三'],['三日目','1/7 四'],['四日目','1/8 五'],['五日目','1/9 六'],['六日目','1/10 日']];
+const DAYS=[['第一天','1/5 二'],['第二天','1/6 三'],['第三天','1/7 四'],['第四天','1/8 五'],['第五天','1/9 六'],['第六天','1/10 日']];
 const SLOTS=['早','午餐','中','晚餐'];
 const PLAN=[
 ['抵達福岡','麵屋兼虎','天神逛街','牛腸鍋一藤'],
@@ -302,7 +327,99 @@ const PHRASES={
 '求助':[['可以寄放行李嗎？','荷物を預かってもらえますか？'],['身體不舒服','具合が悪いです。'],['請幫我叫救護車','救急車を呼んでください。'],['東西不見了','なくし物をしました。']]};
 function big1(text){$('jpText').replaceChildren(...text.split('\n').map(t=>el('p','',t)));$('jp').showModal()}
 $('phrases').replaceChildren(...Object.entries(PHRASES).flatMap(([k,list])=>{const g=el('div','phr');g.append(...list.map(([zh,ja])=>{const b=el('button','',zh);b.onclick=()=>big1(ja);return b}));return[el('h3','',k),g]}));
-$('trGo').onclick=()=>{const t=$('trText').value.trim();if(t)open('https://translate.google.com/?sl=zh-TW&tl=ja&op=translate&text='+encodeURIComponent(t),'_blank','noopener')};
+// 翻譯：MyMemory 免金鑰，每支手機每天約 5000 字；查過的記住，離線也看得到
+let trJa=true,trMem={};try{trMem=JSON.parse(localStorage.getItem(KEY+'-tr'))||{}}catch(e){}
+async function translate(text,toJa){
+  const k=(toJa?'j:':'z:')+text;if(trMem[k])return trMem[k];
+  const r=await fetch('https://api.mymemory.translated.net/get?langpair='+encodeURIComponent(toJa?'zh-TW|ja':'ja|zh-TW')+'&q='+encodeURIComponent(text),{signal:AbortSignal.timeout(12000)});
+  const d=await r.json();
+  if(d.quotaFinished||+d.responseStatus===429)throw new Error('今天的免費翻譯額度用完了，明天再試');
+  if(+d.responseStatus!==200||!d.responseData.translatedText)throw new Error('翻譯失敗，再試一次');
+  const out=el('textarea');out.innerHTML=d.responseData.translatedText;
+  trMem[k]=out.value;const ks=Object.keys(trMem);if(ks.length>200)delete trMem[ks[0]];
+  try{localStorage.setItem(KEY+'-tr',JSON.stringify(trMem))}catch(e){}
+  return out.value;
+}
+const why=e=>/額度|翻譯失敗/.test(e.message)?e.message:'連不上翻譯服務，請檢查網路';
+function setDir(){$('trDir').textContent=trJa?'中文 → 日文 ⇄':'日文 → 中文 ⇄';$('trText').placeholder=trJa?'打中文，例如：這個可以外帶嗎？':'貼上日文';$('trOut').hidden=true;$('trBig').hidden=!trJa}
+$('trDir').onclick=()=>{trJa=!trJa;setDir()};setDir();
+$('trGo').onclick=async()=>{
+  const t=$('trText').value.trim();if(!t)return;
+  $('trGo').disabled=true;$('trMsg').textContent='翻譯中…';$('trOut').hidden=true;
+  try{$('trRes').textContent=await translate(t,trJa);$('trOut').hidden=false;$('trMsg').textContent=''}catch(e){$('trMsg').textContent=why(e)}
+  $('trGo').disabled=false;
+};
+$('trBig').onclick=()=>big1($('trRes').textContent);
+
+// 拍照翻譯：照片只在手機上辨識，不上傳；只把辨識出的文字送去翻譯
+let lastPick='cam',reader=null,readerLang='',job=0;
+$('camGo').onclick=()=>{lastPick='cam';$('cam').click()};
+$('albumGo').onclick=()=>{lastPick='album';$('album').click()};
+$('shotAgain').onclick=()=>$(lastPick).click();
+$('shotClose').onclick=()=>$('shot').close();
+$('shot').onclose=()=>{job++};
+$('cam').onchange=$('album').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openShot(f)};
+async function openShot(file){
+  job++;$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';
+  const url=URL.createObjectURL(file),img=new Image();
+  try{img.src=url;await img.decode();
+    const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    if(!$('shot').open)$('shot').showModal();
+    $('shotAll').click();   // 拍完直接翻，不用再按
+  }catch(e){$('trMsg').textContent='這張照片打不開，換一張試試'}
+  URL.revokeObjectURL(url);
+}
+$('vert').onchange=()=>$('shotAll').click();
+let boxFrom=null;
+const at=e=>{const r=$('cv').getBoundingClientRect();return[Math.min(Math.max(e.clientX-r.left,0),r.width),Math.min(Math.max(e.clientY-r.top,0),r.height)]};
+const boxOf=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
+$('cv').onpointerdown=e=>{boxFrom=at(e);$('cv').setPointerCapture(e.pointerId);$('sel').hidden=true};
+$('cv').onpointermove=e=>{if(!boxFrom)return;const [x,y,w,h]=boxOf(boxFrom,at(e));Object.assign($('sel').style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});$('sel').hidden=false};
+$('cv').onpointercancel=()=>{boxFrom=null;$('sel').hidden=true};
+$('cv').onpointerup=e=>{
+  if(!boxFrom)return;const [x,y,w,h]=boxOf(boxFrom,at(e)),k=$('cv').width/$('cv').getBoundingClientRect().width;boxFrom=null;
+  if(w<20||h<12){$('sel').hidden=true;return}
+  const m=Math.min(w,h)*.12,X=Math.max(0,(x-m)*k),Y=Math.max(0,(y-m)*k);   // 框太貼會切到字，四周多留一點
+  readShot(X,Y,Math.min($('cv').width-X,(w+2*m)*k),Math.min($('cv').height-Y,(h+2*m)*k));
+};
+$('shotAll').onclick=()=>{$('sel').hidden=true;readShot(0,0,$('cv').width,$('cv').height)};
+function loadReader(){
+  return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=el('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('load'))};document.head.append(t)});
+}
+// 有價格就順便換算；辨識常把千分位逗號看成句點
+const twd=t=>{const r=fxRate(),m=[...t.normalize('NFKC').matchAll(/(?:[¥￥]\s*(\d[\d,.]*))|(?:(\d[\d,.]*)\s*円)/g)].map(x=>+(x[1]||x[2]).replace(/[,.]/g,'')).filter(n=>n>0&&n<1e7);
+  return r&&m.length?'　≈ NT$'+m.map(n=>Math.round(n*r)).join('、'):''};
+async function readShot(x,y,w,h){
+  const me=++job,tell=t=>{if(me===job)$('shotMsg').textContent=t};$('shotOut').replaceChildren();tell('準備中，第一次要下載辨識檔…');
+  try{
+    // 灰階、拉高對比，小字放大
+    const k=Math.min(3,Math.max(1,1400/w)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const g=c.getContext('2d');g.drawImage($('cv'),x,y,w,h,0,0,c.width,c.height);
+    const d=g.getImageData(0,0,c.width,c.height),p=d.data,hist=new Uint32Array(256);let sum=0;
+    for(let i=0;i<p.length;i+=4){const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0;p[i]=v;hist[v]++;sum+=v}
+    const n=p.length/4,cut=n*.02;let lo=0,hi=255,a=0;while(lo<254&&(a+=hist[lo])<cut)lo++;a=0;while(hi>lo+1&&(a+=hist[hi])<cut)hi--;
+    const dark=sum/n<110;   // 深底白字反過來
+    for(let i=0;i<p.length;i+=4){let v=Math.min(255,Math.max(0,(p[i]-lo)*255/(hi-lo)));if(dark)v=255-v;p[i]=p[i+1]=p[i+2]=v}
+    g.putImageData(d,0,0);
+    await loadReader();
+    const lang=$('vert').checked?'jpn_vert':'jpn';
+    if(!reader||readerLang!==lang){
+      if(reader)await reader.terminate();reader=null;
+      reader=await Tesseract.createWorker(lang);readerLang=lang;
+      await reader.setParameters({tessedit_pageseg_mode:lang==='jpn'?'6':'5',preserve_interword_spaces:'1'});
+    }
+    if(me!==job)return;tell('辨識中…');
+    const text=(await reader.recognize(c)).data.text;if(me!==job)return;
+    const lines=text.split('\n').map(t=>t.replace(/([^\x00-\x7f])\s+(?=[^\x00-\x7f])/g,'$1').trim()).filter(t=>/[\u3040-\u30ff\u3400-\u9fff]/.test(t)).slice(0,25);
+    if(!lines.length){tell('看不到日文字。靠近一點、拍正再試，或用手指框出文字。');return}
+    tell('翻譯中…');
+    const rows=lines.map(t=>{const r=el('div','row');r.append(el('b','','…'),el('small','',t+twd(t)));$('shotOut').append(r);return r});
+    let next=0,err='';
+    await Promise.all([0,1,2].map(async()=>{while(next<lines.length&&me===job&&!err){const i=next++;try{rows[i].firstChild.textContent=await translate(lines[i].slice(0,150),false)}catch(e){err=why(e);rows[i].firstChild.textContent='（沒翻到）'}}}));
+    tell(err||'大字是中文，小字是辨識到的日文。不準的話，用手指在照片上框出那幾個字。');
+  }catch(e){tell('辨識失敗，請檢查網路後再試')}
+}
 const TRAINS=[
 ['1/6 太宰府','西鐵天神大牟田線',['西鐵福岡（天神）站上車','到二日市站換太宰府線','太宰府站下車，約 30～40 分'],'西鉄福岡(天神)駅','太宰府駅'],
 ['1/7 柳川','西鐵天神大牟田線',['西鐵福岡（天神）站搭特急','西鐵柳川站下車，約 50 分','轉接駁車或計程車到乘船場'],'西鉄福岡(天神)駅','西鉄柳川駅'],
