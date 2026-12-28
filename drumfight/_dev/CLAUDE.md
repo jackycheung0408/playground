@@ -12,7 +12,7 @@
 ## 檔案
 - `core.js`：歌（旋律＋和弦的文字譜，寫法見檔頭）、`build` 時間軸、`chart` 由旋律自動排譜、`Play` 判定計分。
 - `synth.js`：把時間軸算成一整段立體聲（純運算）；`render-worker.js` 在背景算，不行就在主執行緒算。只快取最近一首。
-- `app.js`：畫面（`PXA` 像素畫）、音訊時鐘同步、流程。暫停頁可調對拍（`drumfight.off` 毫秒）。
+- `app.js`：畫面（原生解析度向量圖，`../pg-hd.js`＋`layer()` 快取；2026-12-28 使用者定：遊戲裡不要低解析像素）、音訊時鐘同步、流程。暫停頁可調對拍（`drumfight.off` 毫秒）。
 - localStorage：`drumfight.songs`（每首每難度最佳）、`drumfight.diff`、`drumfight.off`。
 
 ## 加歌

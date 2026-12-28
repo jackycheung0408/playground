@@ -33,7 +33,7 @@ h2{margin:0;font-weight:400;font-size:22px;color:#ffe9b0;text-shadow:2px 2px 0 v
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}
 .note{color:#d9aa8a;font-size:14px;margin:0;line-height:1.5}
 #diffs{display:flex;gap:8px;width:100%;max-width:380px}#diffs button{flex:1;min-height:44px}#diffs .on{background:var(--gold)}
-.song{display:flex;align-items:center;gap:12px;width:100%;padding:6px 12px;text-align:left;min-height:84px}.song canvas,#loadM{image-rendering:pixelated}.song canvas{width:72px;height:72px;flex:none}.song b{display:block;font-size:20px;font-weight:400}.song small{display:block;font-size:14px;color:#7a4a38;line-height:1.5}
+.song{display:flex;align-items:center;gap:12px;width:100%;padding:6px 12px;text-align:left;min-height:84px}#loadM{width:168px;height:168px}.song canvas{width:72px;height:72px;flex:none}.song b{display:block;font-size:20px;font-weight:400}.song small{display:block;font-size:14px;color:#7a4a38;line-height:1.5}
 #loadM{width:168px;height:168px;animation:bob .5s steps(2) infinite alternate}@keyframes bob{to{transform:translateY(-10px)}}
 .off{display:flex;align-items:center;gap:8px;justify-content:center}.off button{min-width:64px;min-height:44px}.off b{min-width:60px;font-weight:400}
 #pause{background:rgba(26,8,10,.86);justify-content:center}
@@ -69,7 +69,7 @@ a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:6px;color:#f2c9
   <div class="box" id="list"></div>
   <div class="box"><button class="btn" id="sBack">返回</button></div>
 </section>
-<section id="load" class="pane" hidden style="justify-content:center"><canvas id="loadM" width="84" height="84"></canvas><h2 id="loadT"></h2><p class="sub">樂隊準備中…</p></section>
+<section id="load" class="pane" hidden style="justify-content:center"><canvas id="loadM" width="504" height="504"></canvas><h2 id="loadT"></h2><p class="sub">樂隊準備中…</p></section>
 <canvas id="game" hidden aria-label="中間打咚，兩邊打鏘"></canvas>
 <button id="quit" aria-label="暫停" hidden>Ⅱ</button>
 <section id="pause" class="pane" hidden>
@@ -90,11 +90,11 @@ a.home{position:fixed;top:max(6px,env(safe-area-inset-top));left:6px;color:#f2c9
 </section>
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
-<script src="../pg-pxart.js"></script>
+<script src="../pg-hd.js?v=1"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="core.js?v=7"></script>
 <script src="synth.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
