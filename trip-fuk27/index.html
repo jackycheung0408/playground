@@ -379,11 +379,11 @@ async function sync(){
       take(r);changed=true;
     }
     keep();seen=new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})+' '+hm();try{localStorage.setItem(KEY+'-at',seen)}catch(e){}
-    say(queue.length&&!DRY?'你的改動還沒送出，會自動再試':'✓ 最新資料・'+hm()+' 更新');
+    say(queue.length&&!DRY?'你的改動還沒送出，會自動再試':'上次更新 '+hm());
     if(changed){S=apply(base,queue);if(!dragging)render()}
-  }catch(e){say('目前離線'+(seen?'，這是 '+seen+' 的資料':''))}
+  }catch(e){say('離線中'+(seen?'・上次更新 '+seen:''))}
   busy=false;
-  if(!DRY&&queue.length&&!$('msg').textContent.startsWith('目前'))setTimeout(sync,500);
+  if(!DRY&&queue.length&&!$('msg').textContent.startsWith('離線'))setTimeout(sync,500);
 }
 // 名字只用來標示是誰改的，存在這支手機
 let me='';try{me=localStorage.getItem(KEY+'-me')||''}catch(e){}
