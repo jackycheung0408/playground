@@ -1,0 +1,3 @@
+def('snow','雪地/大亂戰','ice',g=>{sky(g,'#2c6cd8','#8cc8ff','#e8f6ff');rays(g,110,110,'rgba(255,255,255,.35)',16);R(g,'#f4faff',0,150,N,40);R(g,'#c8e0f8',0,150,N,3)},
+ g=>{for(const[x,y]of[[40,160],[176,168]]){E(g,x,y,30,10,'#c8dcf4',1.2);E(g,x,y-3,24,7,'#ffffff',0)}man(g,48,118,.72,{style:'cap',hat:GN,shirt:GN,pants:BL,mood:'scared',rot:-.3,arms:[[-30,-8,-40,-24],[30,-8,40,-22]],legs:[[-14,54,-18,60],[14,54,18,60]]});for(const[x,y,r]of[[96,84,9],[128,70,7],[74,108,6]]){D(g,x,y,r,['#ffffff','#e0f0ff','#90b0d8'],1.2)}star(g,62,100,16,'#fff',8,.5)},
+ g=>man(g,150,112,1.05,{style:'cap',hat:RD,shirt:RD,pants:BL,mood:'happy',arms:[[-30,-20,-42,-40],[30,8,40,20]],legs:[[-12,54,-16,60],[12,54,16,60]]}));
