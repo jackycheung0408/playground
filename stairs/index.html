@@ -53,7 +53,7 @@ h2{margin:0;font-size:28px}
   <p>地板一直往上捲，一路往下跳</p>
   <div id="modes"><button class="btn main" data-o='{"free": true}'>自由模式</button></div>
   <button class="btn" id="rank">排行榜</button>
-  <div class="rule"><b>按住左半邊、右半邊</b> 往左、往右走，走出邊緣就往下掉。<br><b>別碰天花板的尖刺</b>，也別跟不上掉到畫面外。<br><b>生命</b> 踩到一般地板補 1 格，踩尖刺扣 5 格，共 12 格。<br><b>彈簧</b> 會彈起來，<b>輸送帶</b> 會推人，<b>翻板</b> 踩一下就翻掉。<br><b>鍵盤</b> ← → 或 A D。</div>
+  <div class="rule"><b>按住左半邊、右半邊</b> 往左、往右走，走出邊緣就往下掉。<br><b>別碰天花板的尖刺</b>（扣 5 格，會被往下推），也別跟不上掉到畫面外。<br><b>生命</b> 共 12 格，踩到一般地板補 1 格，踩尖刺扣 5 格。<br><b>彈簧</b> 會一直彈，<b>輸送帶</b> 會推人，<b>米白翻板</b> 踩一下就翻掉。<br>每下 5 塊地板算一階，越下捲得越快。<b>鍵盤</b> ← → 或 A D。</div>
 </div></div>
 <div id="pz" class="scr" hidden><div class="in">
   <h2>暫停</h2>
@@ -71,9 +71,9 @@ h2{margin:0;font-size:28px}
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
 <script src="../pg-arcade.js?v=1"></script>
-<script src="core.js?v=1"></script>
+<script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
