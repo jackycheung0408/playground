@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>街頭小英雄</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a46a0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="街頭小英雄">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="重溫小朋友齊打交那種街頭亂鬥：上方藍色血氣面板、可以上下走的橫向場地，攻跳防三鍵、連打打暈、抓人摔、防＋方向＋攻放招、撿木棍喝牛奶，一波波打到魔王，也能選人 1 打 3 對戰。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{--bg:#2a46a0;--ink:#101830;--paper:#eef2ff;--acc:#ffd040}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{display:block;width:100%;min-height:48px;padding:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);font-weight:900;font-size:19px}
+a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 3px #000}
+#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
+.pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(10,16,40,.66);z-index:3}
+.in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
+h1{margin:0;font-size:46px;line-height:1.15;font-weight:900;letter-spacing:3px;color:var(--acc);text-shadow:3px 3px 0 var(--ink)}
+.scr p{margin:0;font-size:15px}
+#modes{display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.5);border:3px solid var(--ink);padding:9px 12px;text-align:left;font-size:14px;line-height:1.6}
+.rule b{color:var(--acc)}
+h2{margin:0;font-size:28px}
+#od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
+@media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
+#pick{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#pick .pl{color:#fff;font-weight:900;font-size:14px;text-align:left}#pick .hs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pick .h{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border:3px solid #101830;border-radius:8px;background:#3a5ab8;color:#fff;box-shadow:none;min-height:44px}#pick .h canvas{width:60px;height:70px}#pick .h b{font-size:15px}#pick .h i{font-style:normal;font-size:10.5px;line-height:1.25;opacity:.9}#pick .h.on{background:#ffd040;color:#101830}#pick .vs{display:flex;gap:6px;align-items:center;color:#fff;font-weight:900;font-size:14px}#pick .vs button{flex:1;min-height:40px;border:3px solid #101830;border-radius:8px;background:#eef2ff;color:#101830;font-weight:900;box-shadow:none}#pick .vs button.on{background:#ffd040}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<button id="pause" aria-label="暫停" hidden>Ⅱ</button>
+<span id="mT"></span>
+<a class="home" href="../" id="home">← 回 Playground</a>
+<div id="title" class="scr"><div class="in">
+  <h1>街頭小英雄</h1>
+  <p>選一個英雄，一波波打進去</p>
+  <div id="modes"><button class="btn main" data-o='{"free": true}'>自由模式</button><button class="btn" data-o='{"vs": 1}'>對戰</button></div>
+  <button class="btn" id="rank">排行榜</button>
+  <div class="rule"><b>左下搖桿</b> 走路，可以往上下走；同方向連推兩下＝<b>跑</b>。<br><b>攻</b> 打人（連打兩下會把人打暈，暈了再打一拳就倒）、<b>跳</b>、<b>防</b> 擋正面。跑步中按攻＝衝拳、按跳＝飛跳。<br><b>招式</b> 按紫色招式鈕，或照原作按 防＋方向＋攻／跳；招式用藍色的氣，氣會慢慢回。<br><b>抓人</b> 走進暈眩的人就抓住，按攻揍、方向＋攻 摔出去。<br><b>撿東西</b> 站在木棍、牛奶、酒瓶上按攻：木棍打人、牛奶回血、酒回氣。<br><b>自由模式</b> 每關 5 波，第 5 波有魔王，一路打到倒下；<b>對戰</b> 選 1 打 1～3。<br><b>鍵盤</b> 方向鍵走（連按兩下跑）、Z 攻 X 跳 C 防、1 2 3 招式。</div>
+</div></div>
+<div id="pz" class="scr" hidden><div class="in">
+  <h2>暫停</h2>
+  <button class="btn main" id="resume">繼續</button>
+  <button class="btn" id="quit">回選單</button>
+</div></div>
+<div id="over" class="scr" hidden><div class="in">
+  <h2 id="ot"></h2>
+  <div id="od"></div>
+  <p id="op"></p>
+  <button class="btn main" id="again">再玩一次</button>
+  <button class="btn" id="menu">回選單</button>
+  <div id="slot"></div>
+</div></div>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-arcade.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js?v=1"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

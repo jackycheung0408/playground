@@ -1,0 +1,38 @@
+// node brawl/_dev/test.mjs：規則＋機器人玩家
+import assert from 'assert'; import '../core.js'; const B = globalThis.BR;
+const run = (S, n) => { for (let i = 0; i < n; i++) B.step(S) };
+// 空場：只有我和一個木頭人
+function duel(hero = 'feng', foe = 'zei') { const S = B.newGame({ seed: 4, hero }); S.f = [S.me]; S.items = []; S.pj = []; const o = B.fighter(S, foe, 1, S.me.x + 40, S.me.z); o.face = -1; o.input = B.IN0(); return [S, S.me, o] }
+const tap = (S, f, k, n = 1) => { B.press(f, k, 1); B.step(S); B.press(f, k, 0); run(S, n) };
+// 角色：4 個可選、每人 2～3 招；有雜兵兩種和魔王
+assert.equal(B.HEROES.length, 4); for (const h of B.HEROES) { const n = B.CH[h].sk.length; assert(n >= 2 && n <= 3, h) } assert(B.CH.zei && B.CH.gong && B.CH.wang.big);
+// 打兩拳會暈，暈了再打是重拳把人打倒
+{ const [S, me, o] = duel(); tap(S, me, 'A', 8); assert(o.hp < o.hpMax); assert.equal(o.st, 'hurt'); tap(S, me, 'A', 9); assert.equal(o.st, 'dizzy'); run(S, 8); tap(S, me, 'A', 14); assert(['fall', 'lie'].includes(o.st), o.st) }
+// 擋：正面打只扣一成
+{ const [S, me, o] = duel(); tap(S, o, 'D', 0); const h = o.hp; tap(S, me, 'A', 10); assert(h - o.hp <= 2 && h - o.hp > 0) }
+// 放招：防＋前＋攻 用掉氣、射出飛彈；氣不夠放不出來
+{ const [S, me, o] = duel(); o.x = me.x + 200; const mp = me.mp; B.press(me, 'D', 1); B.step(S); B.press(me, 'D', 0); B.press(me, 'r', 1); B.step(S); B.press(me, 'A', 1); B.step(S); B.press(me, 'A', 0); B.press(me, 'r', 0); assert.equal(me.st, 'sk'); assert.equal(me.mp < mp, true); run(S, 30); assert(o.hp < o.hpMax, '氣功彈打中'); me.mp = 0; assert(!B.cast(S, me, 0)) }
+// 每個角色每招都放得出來、打得到人
+for (const h of B.HEROES) B.CH[h].sk.forEach((q, i) => { const [S, me, o] = duel(h); o.x = me.x + (q.type === 'ball' || q.type === 'wave' ? 120 : 40); me.mp = 500; assert(B.cast(S, me, i)); run(S, 60); assert(o.hp < o.hpMax, h + ' ' + q.n) });
+// 冰彈凍住
+{ const [S, me, o] = duel('bing'); o.x = me.x + 100; me.mp = 500; B.cast(S, me, 0); for (let i = 0; i < 30 && o.st !== 'frozen'; i++) B.step(S); assert.equal(o.st, 'frozen') }
+// 抓：走進暈眩的人；方向＋攻 摔出去
+{ const [S, me, o] = duel('xiong'); tap(S, me, 'A', 8); tap(S, me, 'A', 9); assert.equal(o.st, 'dizzy'); run(S, 8); o.x = me.x + 20; o.z = me.z; B.press(me, 'r', 1); B.step(S); assert.equal(me.st, 'grab'); B.press(me, 'A', 1); B.step(S); B.press(me, 'A', 0); B.press(me, 'r', 0); assert.equal(o.st, 'thrown'); run(S, 40); assert(['lie', 'rise', 'stand'].includes(o.st)) }
+// 跑步：跑步攻擊把人打倒；跳踢
+{ const [S, me, o] = duel(); o.x = me.x + 160; me.input.run = me.input.runH = 1; B.press(me, 'r', 1); run(S, 8); B.press(me, 'A', 1); B.step(S); B.press(me, 'A', 0); B.press(me, 'r', 0); me.input.run = me.input.runH = 0; run(S, 20); assert(o.hp < o.hpMax) }
+// 撿木棍打人；喝牛奶回血、喝酒回氣
+{ const [S, me, o] = duel(); o.x = me.x + 60; S.items.push({ k: 'stick', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 2); assert.equal(me.hold, 'stick'); tap(S, me, 'A', 14); assert(o.hp <= o.hpMax - 30) }
+{ const [S, me] = duel(); me.hp = 200; me.pot = 300; S.items.push({ k: 'milk', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 110); assert(me.hp > 280); me.mp = 0; S.items.push({ k: 'beer', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 110); assert(me.mp > 400) }
+// 氣會自己回；暗紅血會慢慢回
+{ const [S, me] = duel(); S.f = [me]; me.mp = 100; me.hp = 400; me.pot = 450; run(S, 90); assert(me.mp >= 130); assert(me.hp > 400 && me.hp <= 450) }
+// 闖關：清光一波 → 往右走 → 下一波；第 5 波有魔王；打完換第 2 關
+{ const S = B.newGame({ seed: 1 }); assert.equal(S.wave, 1); for (const f of S.f) if (f !== S.me) { f.hp = 0; f.dead = 1 } run(S, 2); assert(S.go); S.me.x = S.x0 + B.VIEW + 130; run(S, 2); assert.equal(S.wave, 2); for (let w = 2; w < 5; w++) { for (const f of S.f) if (f !== S.me) f.dead = 1; run(S, 2); S.me.x = S.x0 + B.VIEW + 130; run(S, 2) } assert.equal(S.wave, 5); assert(S.f.some(f => f.ch === 'wang')); for (const f of S.f) if (f !== S.me) f.dead = 1; run(S, 2); S.me.x = S.x0 + B.VIEW + 130; run(S, 2); assert.equal(S.stage, 2) }
+// 死了就結束
+{ const S = B.newGame({ seed: 2 }); S.me.hp = 1; const e = S.f[1]; e.x = S.me.x + 30; e.z = S.me.z; e.ai = null; e.face = -1; e.input = B.IN0(); tap(S, e, 'A', 100); assert(S.over) }
+// ---------- 機器人玩家 ----------
+function bot(seed, hero, lvl, maxS = 240) { const S = B.newGame({ seed, hero }); S.me.ai = { lvl, cd: 0 }; let n = 0; while (!S.over && n++ < maxS * 30) { B.step(S); if (S.go) { S.me.ai.cd = 1; S.me.input.r = 1 } } return S }
+const prog = S => (S.stage - 1) * 5 + S.wave, lo = [], hi = [];
+for (let i = 0; i < 12; i++) { lo.push(bot(i + 1, B.HEROES[i % 4], 1)); hi.push(bot(i + 1, B.HEROES[i % 4], 2.5)) }
+lo.sort((a, b) => prog(a) - prog(b)); hi.sort((a, b) => prog(a) - prog(b)); const t = S => `第 ${S.stage}-${S.wave} 波`;
+console.log(`brawl：新手中位到 ${t(lo[6])}（${lo[6].score} 分，最差 ${t(lo[0])}）、熟手中位 ${t(hi[6])}（${hi[6].score} 分）`);
+assert(prog(lo[6]) >= 3, '新手要過得了前幾波'); assert(prog(lo[0]) >= 2); assert(prog(hi[6]) >= prog(lo[6])); console.log('brawl ok');
