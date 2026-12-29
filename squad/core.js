@@ -1,0 +1,251 @@
+/* 路人戰隊：規則（固定步長 1/60 秒，不碰畫面）。y 往上為正，地面 y=0。
+ * SQ.newGame({stage,free,seed}) → s；SQ.step(s, 輸入)；輸入 {l,r,u,d:按住, jump,atk,sp,sw:剛按下, gd:按住防禦}。
+ * s.ev 是這一步發生的事（音效、特效用），每步清空。 */
+(function (root) {
+  'use strict';
+  const DT = 1 / 60, G = 900, ARENA = 380, LIVES = 3;
+  const HEROES = [
+    { id: 'a', n: '路人甲', job: '上班族', sp: 116, dmg: 10, rg: 40, tm: .28, s: { n: 'cards', u: 'upper', d: 'slam' } },
+    { id: 'b', n: '路人乙', job: '店員', sp: 102, dmg: 13, rg: 58, tm: .36, s: { n: 'spin', u: 'heat', d: 'heal' } },
+    { id: 'c', n: '路人丙', job: '外送員', sp: 142, dmg: 7, rg: 34, tm: .19, s: { n: 'ram', u: 'drop', d: 'freeze' } }
+  ];
+  const SP = {
+    cards: { n: '名片連發', cost: 30, tm: .5 }, upper: { n: '加班衝天', cost: 35, tm: .6 }, slam: { n: '影印重壓', cost: 35, tm: .7 },
+    spin: { n: '拖地旋風', cost: 35, tm: .8 }, heat: { n: '微波加熱', cost: 35, tm: .7 }, heal: { n: '全店八折', cost: 50, tm: .6 },
+    ram: { n: '準時送達', cost: 30, tm: .5 }, drop: { n: '空投便當', cost: 35, tm: .6 }, freeze: { n: '紅燈停', cost: 40, tm: .5 }
+  };
+  const FOES = {
+    grunt: { hp: 26, sp: 52, rg: 30, dmg: 7, wind: .5, h: 40 },
+    toss: { hp: 20, sp: 44, rg: 170, dmg: 6, wind: .65, h: 40 },
+    fly: { hp: 16, sp: 70, rg: 34, dmg: 6, wind: .55, h: 30 },
+    tank: { hp: 60, sp: 34, rg: 36, dmg: 12, wind: .75, h: 50 }
+  };
+  const STAGES = [
+    { n: '起床大作戰', boss: '鬧鐘魔', k: 'clock', hp: 330, mv: ['jump', 'charge'], w: [['grunt', 'grunt'], ['grunt', 'grunt', 'grunt']] },
+    { n: '上班的路上', boss: '塞車獸', k: 'car', hp: 400, mv: ['charge', 'charge', 'shoot'], w: [['grunt', 'grunt', 'toss'], ['grunt', 'toss', 'grunt']] },
+    { n: '第三場會議', boss: '會議魔', k: 'paper', hp: 460, mv: ['shoot', 'summon', 'sweep'], w: [['toss', 'toss', 'grunt'], ['grunt', 'grunt', 'fly', 'toss']] },
+    { n: '便當又漲價', boss: '漲價怪', k: 'coin', hp: 520, mv: ['rain', 'jump', 'rain'], w: [['fly', 'fly', 'grunt'], ['tank', 'grunt', 'grunt']] },
+    { n: '冷氣開太強', boss: '冷氣妖', k: 'ac', hp: 580, mv: ['shoot', 'sweep', 'rain'], w: [['tank', 'toss'], ['fly', 'fly', 'toss', 'grunt']] },
+    { n: '颱風照上班', boss: '颱風王', k: 'storm', hp: 640, mv: ['charge', 'rain', 'jump', 'charge'], w: [['tank', 'fly', 'fly'], ['tank', 'toss', 'toss', 'grunt']] },
+    { n: '準時下班', boss: '加班大魔王', k: 'boss', hp: 760, mv: ['sweep', 'shoot', 'jump', 'summon', 'rain', 'charge'], w: [['tank', 'tank'], ['fly', 'toss', 'grunt', 'tank']] }
+  ];
+  const MV = { jump: { wind: .55, dmg: 14 }, charge: { wind: .75, dmg: 15 }, shoot: { wind: .55, dmg: 9 }, sweep: { wind: .6, dmg: 15 }, rain: { wind: .6, dmg: 11 }, summon: { wind: .7, dmg: 0 } };
+  const GM = { punch: { wind: .75, dmg: 18, rg: 100 }, beam: { wind: 1, dmg: 20, rg: 999 }, stomp: { wind: .9, dmg: 24, rg: 999 } };
+  const BOSS_T = 80, ROBO_T = 60, STUN_T = 8;
+
+  const rnd = s => { let t = s.rs = (s.rs + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ev = (s, k, o) => s.ev.push(Object.assign({ k }, o));
+  const st = s => STAGES[s.stage], hero = s => HEROES[s.hero];
+  const hpK = s => Math.pow(1.35, s.loop), dmK = s => (1 + s.stage * .05) * Math.pow(1.25, s.loop);
+
+  function newGame(o) {
+    o = o || {};
+    const s = { rs: (o.seed == null ? Date.now() : o.seed) | 0, free: !!o.free, stage: o.stage || 0, loop: 0, score: 0, lives: LIVES, hp: 100, en: 30, hero: 0, t: 0, combo: 0, comboT: 0, best: 0, kills: 0, cleared: 0, ev: [], lastL: -9, lastR: -9, lastSw: -9, pl: 0, pr: 0 };
+    enter(s); return s;
+  }
+  function enter(s) {
+    s.phase = 'walk'; s.pt = 0; s.wave = -1; s.x0 = 0; s.lock = false; s.foes = []; s.shots = []; s.boss = null; s.hurt = 0;
+    s.p = { x: 50, y: 0, vy: 0, f: 1, act: null, inv: 1, stun: 0, dash: 0, swc: 0, run: 0, buf: 0 };
+    ev(s, 'stage', { n: s.stage });
+  }
+  function foe(s, k, x) { const d = FOES[k]; s.foes.push({ k, x, y: k === 'fly' ? 52 : 0, vy: 0, vx: 0, f: -1, hp: d.hp * hpK(s) * (1 + s.stage * .06), h: d.h, st: 'go', t: rnd(s) * .6, fr: 0, fl: 0, sd: rnd(s) }) }
+  const targets = s => s.boss && s.phase === 'boss' ? s.foes.concat(s.boss) : s.foes;
+  const add = (s, n) => { s.score += Math.round(n) };
+
+  function hitFoe(s, f, dmg, dir, o) {
+    o = o || {}; if (f.hp <= 0) return;
+    f.hp -= dmg; f.fl = .12; s.combo++; s.comboT = 2; s.best = Math.max(s.best, s.combo);
+    if (!o.sp) s.en = Math.min(100, s.en + 4);
+    add(s, 10 + Math.min(40, s.combo)); ev(s, 'hit', { x: f.x, y: f.y + f.h * .55, d: Math.round(dmg), big: !!o.big });
+    if (!f.boss) { f.vx = dir * (o.big ? 210 : 70); if (o.big) f.vy = 150; if (f.k !== 'tank' || o.big) { f.st = 'ow'; f.t = o.big ? .5 : .26 } }
+    if (f.hp <= 0) {
+      if (f.boss) { f.hp = 0; f.st = 'down'; f.t = 0; f.y = 0; s.phase = 'stun'; s.pt = 0; s.shots = []; ev(s, 'stun'); }
+      else { s.kills++; add(s, 100); ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }) }
+    }
+  }
+  function area(s, x0, x1, y0, y1, dmg, dir, seen, o) {
+    let n = 0;
+    for (const f of targets(s)) { if (f.hp <= 0 || (seen && seen.includes(f))) continue; const w = f.boss ? 26 : 10;
+      if (f.x + w < x0 || f.x - w > x1 || f.y + f.h < y0 || f.y > y1) continue; if (seen) seen.push(f); hitFoe(s, f, dmg, dir || Math.sign(f.x - s.p.x) || 1, o); n++ }
+    return n;
+  }
+  function loseLife(s, why) {
+    s.lives--; ev(s, 'life', { why });
+    if (s.lives <= 0) { s.phase = 'over'; s.why = why; ev(s, 'over'); return true }
+    s.hp = 100; s.p.inv = 2.2; s.p.act = null; return false;
+  }
+  function hurt(s, dmg, dir) {
+    const p = s.p; if (p.inv > 0 || p.dash > 0 || s.phase === 'over') return false;
+    dmg *= dmK(s); s.hp -= dmg; s.hurt += dmg; p.inv = .9; p.stun = .22; p.act = null; p.kx = dir * 130; s.combo = 0; s.en = Math.min(100, s.en + 5); ev(s, 'hurt', { x: p.x, y: p.y + 24, d: Math.round(dmg) });
+    if (s.hp <= 0) loseLife(s, 'hp'); return true;
+  }
+
+  function useSp(s, inp) {
+    const p = s.p, id = hero(s).s[inp.u ? 'u' : inp.d ? 'd' : 'n'], q = SP[id];
+    if (s.en < q.cost) { ev(s, 'noen'); return }
+    s.en -= q.cost; p.act = { k: 'sp', id, t: 0, n: 0, seen: [] }; p.inv = Math.max(p.inv, id === 'cards' || id === 'heat' || id === 'drop' ? .25 : q.tm); ev(s, 'sp', { id, n: q.n, x: p.x, y: p.y });
+    if (id === 'upper') p.vy = 330;
+  }
+  function runSp(s, a) {
+    const p = s.p, d = p.f, at = t => a.t >= t && a.t - DT < t;
+    switch (a.id) {
+      case 'cards': for (const t of [.08, .18, .28]) if (at(t)) { s.shots.push({ own: 1, k: 'card', x: p.x + d * 16, y: p.y + 24, vx: d * 340, vy: 0, dmg: 20, r: 8, t: 0 }); ev(s, 'throw') } break;
+      case 'upper': area(s, p.x - 34, p.x + 34, p.y - 10, p.y + 66, 46, 0, a.seen, { sp: 1, big: 1 }); break;
+      case 'slam': if (at(.34)) { area(s, p.x - 100, p.x + 100, 0, 44, 42, 0, null, { sp: 1, big: 1 }); ev(s, 'boom', { x: p.x, r: 100 }) } break;
+      case 'spin': if (Math.floor(a.t / .15) > a.n) { a.n++; area(s, p.x - 62, p.x + 62, p.y - 6, p.y + 56, 13, 0, null, { sp: 1 }) } break;
+      case 'heat': if (a.t > .15 && Math.floor((a.t - .15) / .12) >= a.n && a.n < 4) { a.n++; area(s, p.x + d * 62 - 30, p.x + d * 62 + 30, 0, 140, 15, d, null, { sp: 1, big: a.n === 4 }); ev(s, 'heat', { x: p.x + d * 62 }) } break;
+      case 'heal': if (at(.3)) { s.hp = Math.min(100, s.hp + 24); ev(s, 'heal', { x: p.x, y: p.y + 40 }) } break;
+      case 'ram': if (a.t < .42) { p.x += d * 430 * DT; area(s, p.x - 24, p.x + 24, p.y - 6, p.y + 50, 42, d, a.seen, { sp: 1, big: 1 }) } break;
+      case 'drop': if (at(.12)) for (let i = 0; i < 5; i++) s.shots.push({ own: 1, k: 'lunch', x: p.x + d * (20 + i * 26), y: 150 + i * 26, vx: 0, vy: -330, dmg: 17, r: 17, t: 0 }); break;
+      case 'freeze': if (at(.15)) { for (const f of targets(s)) { f.fr = f.boss ? 1.6 : 2.6; hitFoe(s, f, 14, 0, { sp: 1 }) } ev(s, 'freeze') } break;
+    }
+  }
+  function stepHero(s, inp, fight) {
+    const p = s.p, h = hero(s); p.inv = Math.max(0, p.inv - DT); p.swc = Math.max(0, p.swc - DT); p.buf = Math.max(0, p.buf - DT);
+    // 連按兩下方向＝快衝（途中無敵）
+    let dash = 0; if (inp.l && !s.pl) { if (s.t - s.lastL < .28) dash = -1; s.lastL = s.t } if (inp.r && !s.pr) { if (s.t - s.lastR < .28) dash = 1; s.lastR = s.t }
+    if (p.stun > 0) { p.stun -= DT; p.x += p.kx * DT }
+    else {
+      if (inp.sw && fight && p.swc <= 0 && !(p.act && p.act.k === 'sp')) { s.hero = (s.hero + 1) % 3; p.swc = .3; p.act = null; p.inv = Math.max(p.inv, .2); ev(s, 'swap', { x: p.x, y: p.y }) }
+      if (dash && !(p.act && p.act.k === 'sp') && p.dash <= 0) { p.dash = .2; p.dd = dash; p.f = dash; p.act = null; ev(s, 'dash', { x: p.x, y: p.y }) }
+      if (inp.atk) p.buf = .18;
+      if (inp.sp && fight && !(p.act && p.act.k === 'sp')) useSp(s, inp);
+      if (!p.act && p.buf > 0 && fight) { p.act = { k: 'atk', i: 0, t: 0, seen: [] }; p.buf = 0; ev(s, 'swing', { i: 0 }) }
+      const mv = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), a = p.act;
+      if (p.dash > 0) { p.dash -= DT; p.x += p.dd * 330 * DT }
+      else if (!a || a.k === 'atk' && p.y > 0) { if (mv) { p.f = mv; p.x += mv * hero(s).sp * DT } p.run = mv ? p.run + DT : 0 }
+      if (inp.jump && p.y <= 0 && !(a && a.k === 'sp')) { p.vy = 330; ev(s, 'jump') }
+      if (a) {
+        a.t += DT;
+        if (a.k === 'atk') {
+          const big = a.i === 2, T = h.tm * (big ? 1.35 : 1);
+          if (a.t > T * .3 && a.t < T * .75) area(s, p.f > 0 ? p.x - 8 : p.x - h.rg - (big ? 8 : 0), p.f > 0 ? p.x + h.rg + (big ? 8 : 0) : p.x + 8, p.y - 14, p.y + 58, h.dmg * (big ? 1.8 : 1), p.f, a.seen, { big });
+          if (p.y <= 0 && a.t < T * .4) p.x += p.f * 46 * DT;
+          if (a.t >= T) { if (p.buf > 0 && a.i < 2) { if (mv) p.f = mv; p.act = { k: 'atk', i: a.i + 1, t: 0, seen: [] }; p.buf = 0; ev(s, 'swing', { i: a.i + 1 }) } else p.act = null }
+        } else { runSp(s, a); if (a.t >= SP[a.id].tm) p.act = null }
+      }
+    }
+    if (p.y > 0 || p.vy > 0) { p.vy -= G * DT; p.y += p.vy * DT; if (p.y <= 0) { p.y = 0; p.vy = 0; ev(s, 'land') } }
+  }
+  function stepFoe(s, f) {
+    const p = s.p, d = FOES[f.k], dx = p.x - f.x, base = f.k === 'fly' ? 52 : 0; f.fl = Math.max(0, f.fl - DT);
+    if (f.fr > 0) { f.fr -= DT; return }
+    f.t -= DT; f.x += f.vx * DT; f.vx *= .9;
+    if (f.y > base || f.vy > 0) { f.vy -= G * DT; f.y += f.vy * DT; if (f.y < base) { f.y = base; f.vy = 0 } } else if (f.y < base) f.y = Math.min(base, f.y + 90 * DT);
+    if (f.st === 'ow') { if (f.t <= 0) { f.st = 'go'; f.t = .3 } return }
+    f.f = Math.sign(dx) || 1;
+    if (f.st === 'go') {
+      const busy = s.foes.filter(o => o !== f && (o.st === 'wind')).length, ad = Math.abs(dx), want = f.k === 'toss' ? 120 : d.rg - 6 + f.sd * 10;
+      const off = f.x < s.x0 + 24 ? 1 : f.x > s.x0 + ARENA - 24 ? -1 : 0;   // 還在場外就先走進來，不在畫面外出招
+      if (off) { f.x += off * Math.max(60, d.sp) * DT; f.t = Math.max(f.t, .2) }
+      else if (ad > want) f.x += f.f * d.sp * DT; else if (f.k === 'toss' && ad < 80) f.x -= f.f * d.sp * .7 * DT;
+      if (f.t <= 0 && ad < d.rg + 14 && busy < 2) { f.st = 'wind'; f.t = d.wind; ev(s, 'tell') }
+    } else if (f.st === 'wind') { if (f.k === 'fly') f.y = Math.max(22, f.y - 60 * DT); if (f.t <= 0) {
+      if (f.k === 'toss') s.shots.push({ k: 'junk', x: f.x + f.f * 12, y: 28, vx: f.f * 165, vy: 0, dmg: d.dmg, r: 8, t: 0 });
+      else if (Math.abs(p.x - f.x) < d.rg + 12 && p.y < f.y + 34) hurt(s, d.dmg, f.f);
+      f.st = 'rest'; f.t = .9 + rnd(s) * .8 } }
+    else if (f.t <= 0) { f.st = 'go'; f.t = .2 }
+  }
+  function stepBoss(s, b) {
+    const p = s.p; b.fl = Math.max(0, b.fl - DT); if (b.fr > 0) { b.fr -= DT; return }
+    b.t -= DT; const near = Math.abs(p.x - b.x), rage = b.hp < b.max * .4;
+    if (b.st === 'go') {
+      b.f = Math.sign(p.x - b.x) || 1; if (near > 56) b.x += b.f * (rage ? 58 : 44) * DT;
+      if (b.t <= 0) { let m; do m = st(s).mv[Math.floor(rnd(s) * st(s).mv.length)]; while (m === 'summon' && s.foes.length > 1); b.mv = m; b.st = 'wind'; b.t = MV[m].wind * (rage ? .85 : 1); ev(s, 'tell', { boss: 1 }) }
+    } else if (b.st === 'wind') { if (b.t <= 0) { b.st = 'act'; b.n = 0; b.seen = 0; b.t = { jump: 3, charge: .75, shoot: .75, sweep: .3, rain: .9, summon: .3 }[b.mv]; if (b.mv === 'jump') { b.vy = 400; b.vx = clamp((p.x - b.x) / .89, -230, 230) } ev(s, 'bact', { m: b.mv }) } }
+    else if (b.st === 'act') {
+      const m = b.mv, D = MV[m].dmg; let end = b.t <= 0;
+      if (m === 'jump') { b.vy -= G * DT; b.y += b.vy * DT; b.x += b.vx * DT; if (b.y <= 0) { b.y = 0; end = true; ev(s, 'boom', { x: b.x, r: 70, foe: 1 }); if (Math.abs(p.x - b.x) < 74 && p.y < 16) hurt(s, D, Math.sign(p.x - b.x) || 1) } }
+      if (m === 'charge') { b.x += b.f * 330 * DT; if (!b.seen && Math.abs(p.x - b.x) < 36 && p.y < 46) { if (hurt(s, D, b.f)) b.seen = 1 } }
+      if (m === 'shoot' && b.n < 3 && b.t < .72 - b.n * .24) { s.shots.push({ k: 'boss', x: b.x + b.f * 24, y: b.n % 2 ? 46 : 20, vx: b.f * 190, vy: 0, dmg: D, r: 10, t: 0 }); b.n++; ev(s, 'throw') }
+      if (m === 'sweep' && !b.seen) { if ((p.x - b.x) * b.f > -20 && (p.x - b.x) * b.f < 96 && p.y < 40) { if (hurt(s, D, b.f)) b.seen = 1 } }
+      if (m === 'rain' && b.n < 5 && b.t < .9 - b.n * .17) { s.shots.push({ k: 'drop', x: clamp(p.x + (b.n % 2 ? (rnd(s) - .5) * 170 : 0), s.x0 + 12, s.x0 + ARENA - 12), y: 270, vx: 0, vy: -290, dmg: D, r: 14, t: 0 }); b.n++ }
+      if (m === 'summon' && !b.n) { b.n = 1; foe(s, rnd(s) < .5 ? 'grunt' : 'toss', s.x0 + 20); foe(s, 'grunt', s.x0 + ARENA - 20) }
+      if (end) { b.st = 'rest'; b.t = rage ? .75 : 1.05 }
+    } else if (b.t <= 0) { b.st = 'go'; b.t = (rage ? .35 : .7) + rnd(s) * .5 }
+    b.x = clamp(b.x, s.x0 + 30, s.x0 + ARENA - 30);
+  }
+  function stepShots(s) {
+    const p = s.p;
+    s.shots = s.shots.filter(b => {
+      b.t += DT; b.x += b.vx * DT; b.y += b.vy * DT;
+      if (b.own) { for (const f of targets(s)) if (f.hp > 0 && Math.abs(f.x - b.x) < b.r + (f.boss ? 26 : 11) && b.y > f.y - b.r && b.y < f.y + f.h + b.r) { hitFoe(s, f, b.dmg, Math.sign(b.vx) || s.p.f, { sp: 1, big: b.k === 'lunch' }); return false } }
+      else if (Math.abs(p.x - b.x) < b.r + 8 && b.y > p.y - b.r && b.y < p.y + 40 + b.r * .4) { if (p.dash > 0 || p.inv > 0) return true; hurt(s, b.dmg, Math.sign(b.vx) || 1); return false }
+      if (b.y <= 0) { ev(s, 'splat', { x: b.x, own: b.own }); return false }
+      return b.t < 3 && b.x > s.x0 - 60 && b.x < s.x0 + ARENA + 60;
+    });
+  }
+  function dbl(s, inp) { let y = false; if (inp.sw) { y = s.t - s.lastSw < .45; s.lastSw = s.t } return y }
+
+  function startRobo(s) {
+    s.phase = 'robo'; s.pt = 0; s.time = ROBO_T; const m = (230 + s.stage * 32) * hpK(s);
+    s.rb = { x: 90, hp: 100, act: null, gd: 0, stun: 0, fl: 0 }; s.gb = { x: 270, hp: m, max: m, st: 'go', t: 1.2, fl: 0, mv: '' }; ev(s, 'robo');
+  }
+  function hitGiant(s, d, big) { const g = s.gb; if (g.hp <= 0) return; g.hp = Math.max(0, g.hp - d); g.fl = .12; add(s, 30); ev(s, 'ghit', { x: g.x, d: Math.round(d), big }); if (g.hp <= 0) { s.phase = 'rstun'; s.pt = 0; g.st = 'down'; ev(s, 'stun', { robo: 1 }) } }
+  function stepRobo(s, inp) {
+    const r = s.rb, g = s.gb; s.time -= DT; r.fl = Math.max(0, r.fl - DT); g.fl = Math.max(0, g.fl - DT); r.stun = Math.max(0, r.stun - DT);
+    const can = r.stun <= 0; r.gd = can && inp.gd && !r.act ? r.gd + DT : 0;
+    if (can && !r.gd) {
+      if (!r.act && inp.atk) { r.act = { k: 'atk', t: 0, hit: 0 }; ev(s, 'swing', { i: 2 }) }
+      else if (!r.act && inp.sp) { if (s.en >= 40) { s.en -= 40; r.act = { k: 'beam', t: 0, hit: 0 }; ev(s, 'sp', { id: 'beam', n: '下車鈴光束' }) } else ev(s, 'noen') }
+      if (!r.act) r.x = clamp(r.x + ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * 90 * DT, 40, g.x - 62);
+    }
+    if (r.act) { const a = r.act; a.t += DT;
+      if (a.k === 'atk') { if (!a.hit && a.t > .16) { a.hit = 1; if (g.x - r.x < 104) { hitGiant(s, 13); s.en = Math.min(100, s.en + 7) } } if (a.t > .36) r.act = null }
+      else { if (!a.hit && a.t > .35) { a.hit = 1; hitGiant(s, 58, 1) } if (a.t > .8) r.act = null } }
+    if (s.phase !== 'robo') return;
+    g.t -= DT;
+    if (g.st === 'go') { if (g.x - r.x > 88) g.x -= 42 * DT; if (g.t <= 0) { const far = g.x - r.x > 100, q = rnd(s); g.mv = far ? (q < .5 ? 'beam' : 'stomp') : q < .6 ? 'punch' : q < .8 ? 'beam' : 'stomp'; g.st = 'wind'; g.t = GM[g.mv].wind; ev(s, 'tell', { boss: 1 }) } }
+    else if (g.st === 'wind') { if (g.t <= 0) { const m = GM[g.mv]; g.st = 'rest'; g.t = .9 + rnd(s) * .5; ev(s, 'bact', { m: g.mv, robo: 1 });
+      if (g.x - r.x < m.rg) {
+        if (r.gd > 0 && r.gd < .28) { g.st = 'dizzy'; g.t = 1.5; s.en = Math.min(100, s.en + 20); add(s, 300); ev(s, 'parry', { x: r.x }) }
+        else { const d = m.dmg * dmK(s) * (r.gd > 0 ? .2 : 1); r.hp -= d; r.fl = .2; s.hurt += d; if (!r.gd) { r.stun = .35; r.act = null } ev(s, r.gd ? 'block' : 'rhurt', { x: r.x, d: Math.round(d) }); if (r.hp <= 0 && !loseLife(s, 'hp')) r.hp = 100 }
+      } } }
+    else if (g.t <= 0) { g.st = 'go'; g.t = .5 + rnd(s) * .6 }
+    if (s.phase === 'robo' && s.time <= 0 && !loseLife(s, 'time')) s.time = ROBO_T;
+  }
+
+  const NO = {};
+  function step(s, inp) {
+    s.ev = []; if (s.phase === 'over') return s; inp = inp || NO; s.t += DT; s.pt += DT;
+    s.comboT -= DT; if (s.comboT <= 0) s.combo = 0;
+    const p = s.p, d2 = dbl(s, inp);
+    switch (s.phase) {
+      case 'walk': {
+        stepHero(s, inp, true); for (const f of s.foes) stepFoe(s, f); stepShots(s); s.foes = s.foes.filter(f => f.hp > 0);
+        if (!s.lock) {
+          p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA + 260); if (p.x > s.x0 + 70 + (s.wave < 0 ? 60 : 200)) {
+            s.wave++; s.x0 = p.x - 110; s.lock = true; const w = st(s).w[s.wave];
+            if (w) { w.concat(s.loop ? ['grunt'] : []).forEach((k, i) => foe(s, k, s.x0 + (i % 3 === 2 ? -10 - i * 8 : ARENA - 20 + i * 14))); ev(s, 'wave') }
+            else { s.phase = 'intro'; s.pt = 0; const m = st(s).hp * hpK(s); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
+          }
+        } else { p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14); for (const f of s.foes) if (f.x > s.x0 + 8 && f.x < s.x0 + ARENA - 8) f.x = clamp(f.x, s.x0 + 10, s.x0 + ARENA - 10); if (!s.foes.length) { s.lock = false; s.hp = Math.min(100, s.hp + 8); ev(s, 'go') } }
+        break;
+      }
+      case 'intro': if (s.pt > 1.5) { s.phase = 'boss'; s.pt = 0; s.time = BOSS_T } break;
+      case 'boss':
+        s.time -= DT; stepHero(s, inp, true); if (s.phase === 'boss') { for (const f of s.foes) stepFoe(s, f); stepBoss(s, s.boss) } if (s.phase === 'boss') stepShots(s);
+        s.foes = s.foes.filter(f => f.hp > 0); p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14);
+        if (s.phase === 'boss' && s.time <= 0 && !loseLife(s, 'time')) s.time = BOSS_T;
+        if (s.phase === 'stun') { s.foes = []; s.lastSw = -9 }
+        break;
+      case 'stun':
+        stepHero(s, Object.assign({}, inp, { sp: 0 }), true); p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14);
+        if (d2) { s.phase = 'fin'; s.pt = 0; add(s, 2000 + Math.max(0, Math.floor(s.time)) * 30); ev(s, 'fin') }
+        else if (s.pt > STUN_T) { s.phase = 'boss'; s.boss.hp = s.boss.max * .25; s.boss.st = 'go'; s.boss.t = .8; s.time = Math.max(s.time, 20); ev(s, 'wake') }
+        break;
+      case 'fin': if (s.pt > 2) { s.phase = 'grow'; s.pt = 0; ev(s, 'grow') } break;
+      case 'grow': if (s.pt > 2) startRobo(s); break;
+      case 'robo': stepRobo(s, inp); break;
+      case 'rstun':
+        if (inp.sp || inp.atk) { if (s.pt > .35) { s.phase = 'rfin'; s.pt = 0; add(s, 3000 + Math.floor(Math.max(0, s.time)) * 40); ev(s, 'rfin') } }
+        else if (s.pt > STUN_T) { s.phase = 'robo'; s.gb.hp = s.gb.max * .25; s.gb.st = 'go'; s.gb.t = .8; s.time = Math.max(s.time, 20); ev(s, 'wake') } break;
+      case 'rfin': if (s.pt > 2.2) { s.phase = 'clear'; s.pt = 0; s.cleared++; s.perfect = s.hurt < 1; add(s, 1000 + (s.perfect ? 3000 : 0)); ev(s, 'clear') } break;
+      case 'clear': if (s.pt > 2.6) {
+        if (!s.free) { s.phase = 'over'; s.win = true; ev(s, 'over'); break }
+        s.stage++; if (s.stage >= STAGES.length) { s.stage = 0; s.loop++ } s.hp = Math.min(100, s.hp + 40); enter(s) } break;
+    }
+    s.pl = inp.l; s.pr = inp.r; return s;
+  }
+  root.SQ = { DT, ARENA, LIVES, HEROES, SP, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, hero };
+})(typeof window !== 'undefined' ? window : globalThis);
