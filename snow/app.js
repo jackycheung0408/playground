@@ -3,12 +3,12 @@
   'use strict';
   const C = SC, J = window.PGJuice, TAU = Math.PI * 2, F = 'Arial,"PingFang TC","Noto Sans TC",sans-serif', O = '#1c2a3a';
   let g, W = 0, H = 0, ox = 0, oy = 0, sx = 1, sy = 1, u = 1, mode = null, pid = null, fx = [], banner = 0, flakes = [];
-  const sfx = (f, d, ty = 'sine', v = .12, f2) => { try { if (J.tone) J.tone(f, d, ty, v, f2) } catch (e) { } };
+  const sfx = (f, d, ty = 'sine', v = .12, f2) => { try { if (J.tone) J.tone(f, d, ty, v, 0, f2) } catch (e) { } };
   const P = (c, f, w = 0, s = O) => { g.beginPath(); f(); if (c) { g.fillStyle = c; g.fill() } if (w) { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke() } };
   const el = (x, y, a, b, c, w, s) => P(c, () => g.ellipse(x, y, Math.max(.1, a), Math.max(.1, b), 0, 0, TAU), w, s);
   const T = (s, x, y, z, c, al = 'center', o = 0) => { g.font = `900 ${z}px ${F}`; g.textAlign = al; g.textBaseline = 'middle'; if (o) { g.lineWidth = o; g.strokeStyle = O; g.lineJoin = 'round'; g.strokeText(s, x, y) } g.fillStyle = c; g.fillText(s, x, y) };
   // 世界 → 畫面：雪地填滿整個畫面（長寬比例最多拉 1.5 倍），人物大小用 u
-  function fit(w, h, safe) { W = w; H = h; const top = safe + 40, aw = w - 16, ah = h - top - 10; sx = aw / C.S; sy = ah / C.S; if (sx > sy * 1.5) sx = sy * 1.5; if (sy > sx * 1.5) sy = sx * 1.5; ox = (w - C.S * sx) / 2; oy = top + (ah - C.S * sy) / 2; u = Math.min(1.5, Math.max(.62, Math.min(sx, sy) * 1.05)) }
+  function fit(w, h, safe) { W = w; H = h; const top = safe + 40, aw = w - 16, ah = h - top - 10; sx = aw / C.S; sy = ah / C.S; if (sx > sy * 1.5) sx = sy * 1.5; if (sy > sx * 1.5) sy = sx * 1.5; ox = (w - C.S * sx) / 2; oy = top + (ah - C.S * sy) / 2; u = Math.min(1.9, Math.max(.8, Math.min(sx, sy) * 1.55)) }
   const X = x => ox + x * sx, Y = y => oy + y * sy, wx = x => (x - ox) / sx, wy = y => (y - oy) / sy;
   function ground() {
     const q = g.createLinearGradient(0, 0, W * .3, H); q.addColorStop(0, '#f6fbff'); q.addColorStop(.55, '#ffffff'); q.addColorStop(1, '#e4eef7'); g.fillStyle = q; g.fillRect(0, 0, W, H);
@@ -20,7 +20,7 @@
     const x = X(f.x), y = Y(f.y), a = f.r * sx, b = f.r * sy * .62;
     el(x + 10 * u, y + 6 * u, a * 1.1, b * 1.15, 'rgba(120,150,190,.18)');
     g.save(); g.lineCap = 'round';
-    for (const [w, c, dy] of [[a * .5, '#a9c4e0', 3 * u], [a * .44, '#d6e6f5', 0], [a * .26, '#ffffff', -4 * u]]) { g.beginPath(); g.ellipse(x, y + dy, a * .78, b * .78, 0, open + .75, open + TAU - .75); g.strokeStyle = c; g.lineWidth = w; g.stroke() }
+    for (const [w, c, dy] of [[a * .62, '#a9c4e0', 4 * u], [a * .54, '#d6e6f5', 0], [a * .32, '#ffffff', -5 * u]]) { g.beginPath(); g.ellipse(x, y + dy, a * .78, b * .78, 0, open + .75, open + TAU - .75); g.strokeStyle = c; g.lineWidth = w; g.stroke() }
     g.restore();
   }
   // 小人：腳底在 (x,y)。紅隊背對鏡頭（帽子＋白毛球），綠隊看得到臉
@@ -52,7 +52,7 @@
     for (const e of s.ev) { if (e.k === 'splat' || e.k === 'fort' || e.k === 'hit') fx.push({ x: e.x, y: e.y, t: 0, big: e.k === 'hit' }); if (e.k === 'throw') sfx(e.team ? 520 : 380, .08, 'triangle', .07, 260); if (e.k === 'hit') { sfx(e.team ? 160 : 240, .14, 'square', .08, 80); if (e.team) J.buzz(24) } if (e.k === 'down') sfx(e.team ? 120 : 600, .3, 'sawtooth', .06, e.team ? 60 : 900); if (e.k === 'level') banner = 1.6; if (e.k === 'clear') J.sfx('win') }
     s.ev = []; fx = fx.filter(f => (f.t += 1 / 60) < .5);
     for (const f of fx) { const k = 1 - f.t / .5, r = (f.big ? 14 : 8) * u * (1 + f.t * 2); g.globalAlpha = k; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + f.x; el(X(f.x) + Math.cos(a) * r, Y(f.y) - 4 * u + Math.sin(a) * r * .5, 2.6 * u, 2 * u, '#fff', 1 * u, '#a8c0dc') } g.globalAlpha = 1 }
-    T(`第 ${s.lv} 關`, 12, safe + 24, 17, O, 'left'); T(`砸倒 ${s.score}`, 84, safe + 24, 17, '#2fa83a', 'left');
+    if (A.run) T(`第 ${s.lv} 關`, 12, safe + 24, 17, O, 'left'); if (A.run) T(`砸倒 ${s.score}`, 84, safe + 24, 17, '#2fa83a', 'left');
     if (banner > 0) { banner -= 1 / 60; g.globalAlpha = Math.min(1, banner * 2); T(`第 ${s.lv} 關`, W / 2, H * .45, 40, '#fff', 'center', 7); T(`綠隊 ${C.alive(s, 0).length} 人`, W / 2, H * .45 + 40, 20, '#fff', 'center', 5); g.globalAlpha = 1 }
   }
   const A = PGArcade({
@@ -61,7 +61,7 @@
     tick(dt, s) { C.step(s, dt); if (s.over) A.end(1.2) },
     draw,
     down(x, y, id) { const s = A.S; if (!s || pid !== null) return; pid = id; const k = C.at(s, wx(x), wy(y)); if (k) { C.grab(s, k); mode = 'drag'; J.buzz(12) } else if (C.charge(s, wx(x), wy(y))) mode = 'aim'; else mode = null },
-    move(x, y, id) { const s = A.S; if (!s || id !== pid) return; if (mode === 'drag') C.walkTo(s, wx(x), wy(y) + 22); else if (mode === 'aim' && s.sel) { s.sel.ax = wx(x); s.sel.ay = wy(y) } },
+    move(x, y, id) { const s = A.S; if (!s || id !== pid) return; if (mode === 'drag') C.walkTo(s, wx(x), wy(y) + 30); else if (mode === 'aim' && s.sel) { s.sel.ax = wx(x); s.sel.ay = wy(y) } },
     up(id) { const s = A.S; if (id !== pid) return; pid = null; if (s && mode === 'aim') C.release(s); mode = null },
     lift() { pid = null; if (A.S && A.S.sel) A.S.sel.ch = 0; mode = null },
     over(s) { const [b, nw] = PGArcade.best('snow', s.score); return { t: '三個都倒下了', d: `砸倒 ${s.score} 人`, p: `打到第 ${s.lv} 關・` + (nw ? '個人新紀錄' : `個人最佳 ${b} 人`), score: s.score || null, submit: (v, e) => PGBoard.submit('snow', v, e) } }

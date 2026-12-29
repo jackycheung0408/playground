@@ -1,10 +1,10 @@
 /* 雪地大亂戰：規則（不碰畫面、可重現）。世界是 S×S 的正方雪地，左上是敵方（綠）、右下是我方（紅）。對照原作見 _dev/parity.md */
 (function (root) {
   'use strict';
-  const S = 760, HP = 3, WALK = 150, CH = 1.1, KR = 17, BV = 560, STUN = .45;
+  const S = 760, HP = 3, WALK = 150, CH = 1.1, KR = 20, BV = 560, STUN = .45;
   const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
   // 兩座 C 形雪堡（擋低飛的雪球）：中心、半徑
-  const FORTS = [{ x: S * .36, y: S * .3, r: 54 }, { x: S * .68, y: S * .66, r: 54 }];
+  const FORTS = [{ x: S * .36, y: S * .3, r: 66 }, { x: S * .68, y: S * .66, r: 66 }];
   const mine = k => k.x + k.y > S * 1.08, theirs = k => k.x + k.y < S * .9;
   const kid = (team, x, y) => ({ team, x, y, tx: x, ty: y, hp: HP, down: false, stun: 0, ch: 0, ax: 0, ay: 0, cd: 0, face: team ? 1 : -1, hit: 0 });
   function level(s) {
@@ -22,7 +22,7 @@
     s.balls.push({ x: k.x, y: k.y - 2, z: 30, ux: dx / L, uy: dy / L, d, go: 0, team: k.team, from: k }); k.cd = k.team ? .25 : 0; k.face = dx < 0 ? -1 : 1; s.ev.push({ k: 'throw', team: k.team });
   }
   // 玩家操作
-  const at = (s, x, y) => alive(s, 1).find(k => Math.hypot(k.x - x, k.y - 22 - y) < 38);
+  const at = (s, x, y) => alive(s, 1).find(k => Math.hypot(k.x - x, k.y - 30 - y) < 50);
   function grab(s, k) { if (k && !k.down) { s.sel = k; k.ch = 0 } }
   function walkTo(s, x, y) { const k = s.sel; if (!k || k.down) return; k.tx = x; k.ty = y }
   function charge(s, x, y) { const k = s.sel; if (!k || k.down || k.stun > 0) return false; if (k.ch <= 0) k.ch = .001; k.ax = x; k.ay = y; k.tx = k.x; k.ty = k.y; return true }
