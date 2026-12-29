@@ -143,6 +143,29 @@
   "in": "stall"
  },
  {
+  "id": "fair",
+  "name": "夜市遊戲攤",
+  "line": "五種夜市遊戲選一種",
+  "code": "FAIR",
+  "tag": "夜市 · 五款合輯 · 街機",
+  "cat": [
+   "動作"
+  ],
+  "color": "ring",
+  "href": "fair/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "撈金魚、射氣球、套圈圈、夾娃娃、彈珠台，五種夜市遊戲擺在同一攤，想玩哪一種就點哪一種。",
+  "chips": [
+   "撈金魚",
+   "套圈圈",
+   "夾娃娃",
+   "彈珠台"
+  ],
+  "kw": "夜市 街機 撈金魚 射飛鏢 娃娃機 彈珠台 打彈珠 pinball 夜市撈撈樂 夜市射氣球 夜市套圈圈 夾娃娃機台主 夜市彈珠台",
+  "image": "covers/fair.webp"
+ },
+ {
   "id": "goldfish",
   "name": "夜市撈撈樂",
   "line": "90 秒紙網撈金魚",
@@ -164,7 +187,8 @@
    "連擊"
   ],
   "daily": "今天這池魚",
-  "image": "covers/goldfish.webp"
+  "image": "covers/goldfish.webp",
+  "in": "fair"
  },
  {
   "id": "boba",
@@ -306,7 +330,8 @@
    "每日挑戰"
   ],
   "daily": "今天這面氣球牆",
-  "image": "covers/balloon.webp"
+  "image": "covers/balloon.webp",
+  "in": "fair"
  },
  {
   "id": "unbox",
@@ -594,7 +619,8 @@
    "今日挑戰"
   ],
   "daily": "今天這攤獎品",
-  "image": "covers/ring.webp"
+  "image": "covers/ring.webp",
+  "in": "fair"
  },
  {
   "id": "pancake",
@@ -784,7 +810,8 @@
    "線上排行"
   ],
   "image": "covers/claw.webp",
-  "kw": "娃娃機 街機"
+  "kw": "娃娃機 街機",
+  "in": "fair"
  },
  {
   "id": "joss",
@@ -996,7 +1023,8 @@
   ],
   "daily": "今天同一台檯面",
   "image": "covers/pachi.webp",
-  "kw": "彈珠台 pinball 撥桿 打彈珠 夜市 街機"
+  "kw": "彈珠台 pinball 撥桿 打彈珠 夜市 街機",
+  "in": "fair"
  },
  {
   "id": "parking",
