@@ -2104,5 +2104,71 @@
   ],
   "kw": "祖瑪 Zuma 祖瑪豪華版 青蛙射珠 射珠 彈珠 連珠 復古 懷舊 電腦遊戲",
   "image": "covers/marble.webp"
+ },
+ {
+  "id": "bigfish",
+  "name": "海底大胃王",
+  "line": "小魚吃飽變大魚",
+  "code": "FISH",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "bigfish",
+  "href": "bigfish/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫電腦課的大魚吃小魚：拖著小魚在海裡吃比自己小的魚，躲開大魚，越吃越大，連吃還有 FRENZY 加倍。",
+  "chips": [
+   "拖曳操作",
+   "越吃越大",
+   "無盡關卡"
+  ],
+  "kw": "Feeding Frenzy 大魚吃小魚 吞食魚 吃魚 魚 海底 復古 懷舊 flash 電腦課",
+  "image": "covers/bigfish.webp"
+ },
+ {
+  "id": "freecell",
+  "name": "新接龍",
+  "line": "排好四花色 A 到 K",
+  "code": "FREECELL",
+  "tag": "復古 · 單人",
+  "cat": [
+   "解謎"
+  ],
+  "color": "freecell",
+  "href": "freecell/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "Windows 95／98／XP 內建的新接龍：綠色桌面、四個暫放格、四個完成格、中間的國王。同號牌局和原版一樣，點一下牌自動放，可以一直復原。",
+  "chips": [
+   "微軟同號牌局",
+   "點一下自動放",
+   "無限復原"
+  ],
+  "kw": "新接龍 freecell 接龍 紙牌 撲克牌 windows 復古 懷舊 電腦",
+  "image": "covers/freecell.webp"
+ },
+ {
+  "id": "hearts",
+  "name": "傷心小棧",
+  "line": "躲紅心和黑桃Q",
+  "code": "HEARTS",
+  "tag": "復古 · 單人",
+  "cat": [
+   "策略"
+  ],
+  "color": "hearts",
+  "href": "hearts/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫 Windows 內建的紅心牌戲：四人一桌對三個電腦，傳三張牌、跟花色，躲開紅心和黑桃 Q，拚分數最少。",
+  "chips": [
+   "撲克牌",
+   "對三個電腦",
+   "一局約 15 分鐘"
+  ],
+  "kw": "傷心小棧 Hearts 紅心大戰 拱豬 撲克牌 windows 內建 復古 懷舊",
+  "image": "covers/hearts.webp"
  }
 ]

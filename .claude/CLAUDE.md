@@ -87,6 +87,9 @@
 | `mines/` | 踩地雷 | `mines/_dev/`（先讀 `mines/_dev/CLAUDE.md`） |
 | `bubble/` | 彈珠泡泡 | `bubble/_dev/`（先讀 `bubble/_dev/CLAUDE.md`） |
 | `marble/` | 石獅射珠 | `marble/_dev/`（先讀 `marble/_dev/CLAUDE.md`） |
+| `bigfish/` | 海底大胃王 | `bigfish/_dev/`（先讀 `bigfish/_dev/CLAUDE.md`） |
+| `freecell/` | 新接龍 | `freecell/_dev/`（先讀 `freecell/_dev/CLAUDE.md`） |
+| `hearts/` | 傷心小棧 | `hearts/_dev/`（先讀 `hearts/_dev/CLAUDE.md`） |
 | `squad/` | 路人戰隊 | `squad/_dev/`（先讀 `squad/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `lots/` | 抽籤機（工具，無排行榜） | `lots/_dev/`（先讀 `lots/_dev/CLAUDE.md`） |
 | `xingming/` | 姓名學（占卜，無排行榜） | `xingming/_dev/`（先讀 `xingming/_dev/CLAUDE.md`） |
@@ -207,6 +210,9 @@
 - 踩地雷：`node mines/_dev/test.mjs`
 - 彈珠泡泡：`node bubble/_dev/test.mjs`
 - 石獅射珠：`node marble/_dev/test.mjs`
+- 海底大胃王：`node bigfish/_dev/test.mjs`
+- 新接龍：`node freecell/_dev/test.mjs`
+- 傷心小棧：`node hearts/_dev/test.mjs`
 - 路人戰隊：`node squad/_dev/test.mjs`（約 3 秒，含機器人打整局）
 - 抽籤機：`node lots/_dev/test.mjs`
 - 星座命盤占卜：`node astro/_dev/test.mjs`
