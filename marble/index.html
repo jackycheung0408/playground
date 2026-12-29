@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>石獅射珠</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5a4a30">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="石獅射珠">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="重溫 2003 年的射珠祖瑪玩法：神殿中間的石獅吐出彩珠，射進沿著石溝滾向洞口的珠鏈，三顆同色就消，連鎖吸回、特殊珠、金幣都有，六條不同形狀的軌道一關比一關快。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{--bg:#5a4a30;--ink:#2a2218;--paper:#f4ecd8;--acc:#ffd040}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{display:block;width:100%;min-height:48px;padding:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);font-weight:900;font-size:19px}
+a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 3px #000}
+#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
+.pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(30,22,12,.62);z-index:3}
+.in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
+h1{margin:0;font-size:46px;line-height:1.15;font-weight:900;letter-spacing:3px;color:var(--acc);text-shadow:3px 3px 0 var(--ink)}
+.scr p{margin:0;font-size:15px}
+#modes{display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.5);border:3px solid var(--ink);padding:9px 12px;text-align:left;font-size:14px;line-height:1.6}
+.rule b{color:var(--acc)}
+h2{margin:0;font-size:28px}
+#od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
+@media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
+
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<button id="pause" aria-label="暫停" hidden>Ⅱ</button>
+<span id="mT"></span>
+<a class="home" href="../" id="home">← 回 Playground</a>
+<div id="title" class="scr"><div class="in">
+  <h1>石獅射珠</h1>
+  <p>拖著瞄準、放開射珠，三顆同色就消</p>
+  <div id="modes"><button class="btn main" data-o='{"free": true}'>自由模式</button></div>
+  <button class="btn" id="rank">排行榜</button>
+  <div class="rule"><b>手指拖著</b> 瞄準，<b>放開</b> 把石獅嘴裡的珠射出去；插進珠鏈湊到 3 顆同色就消掉。<br><b>點石獅</b> 跟背上的下一顆交換。<br><b>連鎖</b> 消掉後兩邊同色會吸回來再消，分數更多。<br><b>發亮的珠</b> 消掉有效果：倒退、減速、瞄準線、爆炸。射中 <b>金幣</b> 加 300 分。<br><b>過關</b> 進度條滿了就不再出珠，清光就過關；珠子滾進洞扣一條命，每 5 萬分多一條命。<br><b>鍵盤</b> ←→ 轉、空白鍵射、↓ 換珠；滑鼠移動瞄準、點一下射。</div>
+</div></div>
+<div id="pz" class="scr" hidden><div class="in">
+  <h2>暫停</h2>
+  <button class="btn main" id="resume">繼續</button>
+  <button class="btn" id="quit">回選單</button>
+</div></div>
+<div id="over" class="scr" hidden><div class="in">
+  <h2 id="ot"></h2>
+  <div id="od"></div>
+  <p id="op"></p>
+  <button class="btn main" id="again">再玩一次</button>
+  <button class="btn" id="menu">回選單</button>
+  <div id="slot"></div>
+</div></div>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-arcade.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js?v=1"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
