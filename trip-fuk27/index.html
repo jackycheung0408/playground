@@ -218,7 +218,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <main id="days"></main>
 <div class="planbar"><button id="toggle"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span><b>備案清單</b><small></small></span></button><button id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>新增行程</b></span></button></div></div>
 <div data-view="talk" hidden>
-<div class="vh"><h2>翻譯</h2><button class="back" data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>回行程</button></div>
+<div class="vh"><h2>翻譯</h2></div>
 <section class="hero"><button id="camGo"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i><span><b>拍一下，看懂日文</b></span><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
 <div><button id="albumGo"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>選照片</button></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden></section>
@@ -231,7 +231,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 </details></section>
 </div>
 <div data-view="cash" hidden>
-<div class="vh"><h2>匯率記帳</h2><button class="back" data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>回行程</button></div>
+<div class="vh"><h2>匯率記帳</h2></div>
 <section class="block"><details><summary><h2><svg class="ic" aria-hidden="true"><use href="#i-japanese-yen"/></svg>匯率<small id="fxNow">日圓・台幣</small></h2></summary>
 <div class="fx"><label>日圓 ¥<input id="fxJ" inputmode="decimal" autocomplete="off" value="1000"></label><label>台幣 NT$<input id="fxT" inputmode="decimal" autocomplete="off"></label></div>
 <label class="fxr">匯率 1 日圓 =<input id="fxR" inputmode="decimal" autocomplete="off">台幣</label>
@@ -250,7 +250,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 </details></section>
 </div>
 <div data-view="more" hidden>
-<div class="vh"><h2>更多</h2><button class="back" data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>回行程</button></div>
+<div class="vh"><h2>更多</h2></div>
 <details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b>待辦清單</b><small id="todoCount"></small></summary><div class="in"><ul id="todo"></ul><button id="addTodo"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>新增待辦</button></div></details>
 <details class="fold" name="more"><summary><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><b>機票</b></summary><div class="in"><div><p><b>去程 1/5（二）・CI110</b></p><div class="route"><span><b>06:50</b>桃園 T2</span><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span><b>10:00</b>福岡國際線</span></div></div>
 <div class="tear"><p><b>回程 1/10（日）・CI117</b></p><div class="route"><span><b>20:35</b>福岡國際線</span><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span><b>22:20</b>桃園 T2</span></div></div></div></details>
@@ -297,7 +297,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <div id="cart" hidden></div><div class="bar" id="shotBar"><button id="shotBuy">記下來</button><button id="shotAll" hidden>框一塊放大</button><button id="shotAgain">拍下一張</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
 <div class="dock" id="dock"><button id="fold" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span></span></button>
-<div class="sheet"><div class="vh"><h2>備案</h2><button id="poolX"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div><div id="pool" data-z="0"></div></div>
+<div class="sheet"><div class="vh"><h2>備案</h2></div><div id="pool" data-z="0"></div></div>
 <div id="undo" role="status" hidden><span id="undoT"></span><button id="undoGo">復原</button><button id="undoX" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <div class="picked" id="picked" hidden><p><b id="pickT"></b>點時段放進去</p><button id="edit">修改</button><button id="stash">移到備案</button><button id="unsel" aria-label="取消選取"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <nav class="top" aria-label="主選單"><button data-go="plan"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>行程</button><button data-go="talk"><svg class="ic" aria-hidden="true"><use href="#i-languages"/></svg>翻譯</button><button id="snap"><i><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></i>拍照</button><button data-go="cash"><svg class="ic" aria-hidden="true"><use href="#i-japanese-yen"/></svg>匯率記帳</button><button data-go="more"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>更多</button></nav>
@@ -995,26 +995,24 @@ function go(v){
   scrollTo(0,0);keepAt();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go===document.body.dataset.view?'plan':b.dataset.go));
-// 右下角固定的收起鈕：先收打開的那一項，再回行程
-const openFold=()=>document.querySelector('[data-view]:not([hidden]) .fold[open]');
+// 右下角固定的收起鈕：只有展開東西時才出現；換頁用底部選單
+const openFold=()=>[...document.querySelectorAll('.fold[open]')].find(f=>f.getClientRects().length);   // 只算目前這一頁看得到的
 function foldUi(){
-  const pool=$('dock').classList.contains('open'),f=openFold(),away=!document.querySelector('[data-view=plan]:not([hidden])');
-  $('fold').hidden=!pool&&!away;$('fold').lastChild.textContent=pool?'收起備案':f?'收起'+f.querySelector('b').textContent:'回行程';
+  const pool=$('dock').classList.contains('open'),f=openFold();
+  $('fold').hidden=!pool&&!f;if(pool||f)$('fold').lastChild.textContent=pool?'收起備案':'收起'+f.querySelector('b').textContent;
 }
 $('fold').onclick=e=>{
   e.stopPropagation();
   if($('dock').classList.contains('open')){$('dock').classList.remove('open');render()}
-  else{const f=openFold();if(f){f.open=false;f.scrollIntoView({block:'nearest'})}else go('plan')}
+  else{const f=openFold();if(f){f.open=false;f.scrollIntoView({block:'nearest'})}}
   foldUi();
 };
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.fold'))foldUi()},true);
 new MutationObserver(foldUi).observe($('dock'),{attributes:true,attributeFilter:['class']});
-document.querySelectorAll('[data-view]').forEach(v=>new MutationObserver(foldUi).observe(v,{attributes:true,attributeFilter:['hidden']}));
+document.querySelectorAll('[data-view]').forEach(v=>new MutationObserver(foldUi).observe(v,{attributes:true}));new MutationObserver(foldUi).observe(document.body,{attributes:true});
 // 點清單外面也會收起備案
 document.addEventListener('click',e=>{if($('dock').classList.contains('open')&&!e.target.closest('#dock,#toggle,dialog')){$('dock').classList.remove('open');render()}});
 foldUi();
-$('poolX').onclick=()=>{$('dock').classList.remove('open');render()};
-document.querySelectorAll('.fold').forEach(d=>{const b=el('button','shut','收起');b.onclick=()=>{d.open=false;d.scrollIntoView({block:'nearest'})};d.querySelector('.in').append(b)});
 $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tadd',uid(),v.trim().slice(0,80))};
 $('reset').onclick=()=>{if(confirm('大家的行程都會回到原本排法，自己加的會收進備案。訂位和待辦會保留。確定嗎？')){$('set').close();act('reset')}};
 $('share').onclick=async()=>{const u=location.origin+location.pathname+'?openExternalBrowser=1',b=$('share').querySelector('b');if(navigator.share){try{await navigator.share({title:'福岡旅帖',url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u);b.textContent='網址已複製，貼給旅伴';setTimeout(()=>{b.textContent='傳給旅伴'},2500)}catch(e){prompt('長按複製',u)}};
