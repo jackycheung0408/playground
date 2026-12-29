@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>彈珠泡泡</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3a2a7a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="彈珠泡泡">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="重溫街機的射泡泡：轉動箭頭把泡泡射上去，三顆同色就破，把吊著的整串打下來拿高分，趕在天花板壓下來前清空。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{--bg:#3a2a7a;--ink:#1a1030;--paper:#f4f0ff;--acc:#ffe860}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{display:block;width:100%;min-height:48px;padding:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);font-weight:900;font-size:19px}
+a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 3px #000}
+#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
+.pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(20,10,50,.62);z-index:3}
+.in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
+h1{margin:0;font-size:46px;line-height:1.15;font-weight:900;letter-spacing:3px;color:var(--acc);text-shadow:3px 3px 0 var(--ink)}
+.scr p{margin:0;font-size:15px}
+#modes{display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.5);border:3px solid var(--ink);padding:9px 12px;text-align:left;font-size:14px;line-height:1.6}
+.rule b{color:var(--acc)}
+h2{margin:0;font-size:28px}
+#od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
+@media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
+
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<button id="pause" aria-label="暫停" hidden>Ⅱ</button>
+<span id="mT"></span>
+<a class="home" href="../" id="home">← 回 Playground</a>
+<div id="title" class="scr"><div class="in">
+  <h1>彈珠泡泡</h1>
+  <p>瞄準射泡泡，三顆同色就破</p>
+  <div id="modes"><button class="btn main" data-o='{"free": true}'>自由模式</button></div>
+  <button class="btn" id="rank">排行榜</button>
+  <div class="rule"><b>手指拖著</b> 瞄準，<b>放開</b> 發射；泡泡碰到牆會反彈。<br><b>三顆以上同色</b> 黏在一起就破掉，底下掛著的會一起掉下來，掉越多分數翻倍越多。<br><b>天花板</b> 每射幾發會往下壓一格，快壓之前泡泡會抖。<br><b>太久不射</b> 會倒數後自動發射。泡泡超過金色底線就結束，越快清完獎勵越多。<br><b>鍵盤</b> ← → 瞄準，空白鍵發射。</div>
+</div></div>
+<div id="pz" class="scr" hidden><div class="in">
+  <h2>暫停</h2>
+  <button class="btn main" id="resume">繼續</button>
+  <button class="btn" id="quit">回選單</button>
+</div></div>
+<div id="over" class="scr" hidden><div class="in">
+  <h2 id="ot"></h2>
+  <div id="od"></div>
+  <p id="op"></p>
+  <button class="btn main" id="again">再玩一次</button>
+  <button class="btn" id="menu">回選單</button>
+  <div id="slot"></div>
+</div></div>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-arcade.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js?v=1"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "彈珠泡泡",
+  "short_name": "彈珠泡泡",
+  "description": "重溫街機的射泡泡：轉動箭頭把泡泡射上去，三顆同色就破，把吊著的整串打下來拿高分，趕在天花板壓下來前清空。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#3a2a7a",
+  "theme_color": "#3a2a7a",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
