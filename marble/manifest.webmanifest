@@ -1,0 +1,39 @@
+{
+  "name": "石獅射珠",
+  "short_name": "石獅射珠",
+  "description": "重溫 2003 年的射珠祖瑪玩法：神殿中間的石獅吐出彩珠，射進沿著石溝滾向洞口的珠鏈，三顆同色就消，連鎖吸回、特殊珠、金幣都有，六條不同形狀的軌道一關比一關快。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5a4a30",
+  "theme_color": "#5a4a30",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
