@@ -62,7 +62,7 @@
       case 'boss': say(e.n + ' 出現！', '#ff9a8a', 1.5, 28); tn(110, .5, 'sawtooth', .1, 0, 80); break;
       case 'stun': say(e.robo ? '快按必殺！' : '連按兩下換人！', '#ffe07a', 2, 24); J.sfx('coin'); shake = 6; break;
       case 'wake': say('它又站起來了', '#ff9a8a'); break;
-      case 'fin': say('合體！普通的一擊！', '#ffe07a', 1.9, 26); for (let i = 0; i < 6; i++) tn(330 * Math.pow(1.19, i), .12, 'square', .08, i * .08); shake = 10; J.buzz([40, 40, 80]); break;
+      case 'fin': say(e.max ? '能量全滿！特大一擊！' : '合體！普通的一擊！', '#ffe07a', 1.9, 26); for (let i = 0; i < 6; i++) tn(330 * Math.pow(1.19, i), .12, 'square', .08, i * .08); shake = 10; J.buzz([40, 40, 80]); break;
       case 'grow': say(SQ.st(S).boss + ' 變大了！', '#ff9a8a', 1.8, 26); tn(70, 1.2, 'sawtooth', .12, 0, 200); shake = 8; break;
       case 'robo': say('路人機器人，出動！', '#8ff0ff', 1.6, 24); J.sfx('win'); break;
       case 'rfin': say('末班車，不停靠！', '#ffe07a', 2, 28); for (let i = 0; i < 8; i++) tn(220 * Math.pow(1.16, i), .14, 'square', .09, i * .09); shake = 14; J.buzz([60, 40, 60, 40, 120]); break;
@@ -99,10 +99,11 @@
       shadow(x, 24 * sc, y); if (S.phase !== 'fin' || S.pt < 1.7 || Math.sin(T * 50) > 0) bossAt(x, y, sc, b, b.st === 'go'); if (b.fr > 0) ice(x, 40);
       if (b.st === 'act' && b.mv === 'sweep') slash(b.x, -40, b.f, 92, .4, '#ffe0d0'); if (S.phase === 'stun') for (let i = 0; i < 3; i++) A.at(x + Math.cos(T * 4 + i * 2.1) * 26, -74 + Math.sin(T * 4 + i * 2.1) * 5, T * 3, () => A.txt('★', 0, 0, 12, '#f4e04a'));
     }
-    for (const f of S.foes) { shadow(f.x, 12, f.y); A.at(f.x, -f.y, f.st === 'ow' ? -.25 * f.f : 0, () => { if (f.fl > 0) cx.filter = 'brightness(1.6)'; A.foe(f.k, { wind: f.st === 'wind', move: f.st === 'go' }, T + f.sd * 9); cx.filter = 'none' }, f.f, 1); if (f.fr > 0) ice(f.x, 16); if (f.st === 'wind') A.txt('!', f.x, -f.y - (f.k === 'fly' ? 34 : 72), 15, '#ff3a2a', '#fff', 3) }
+    for (const f of S.foes) { shadow(f.x, 12, f.y); A.at(f.x, -f.y, f.st === 'ow' ? -.25 * f.f : 0, () => { if (f.fl > 0) cx.filter = 'brightness(1.6)'; A.foe(f.k, { wind: f.st === 'wind', move: f.st === 'go' }, T + f.sd * 9); cx.filter = 'none' }, f.f, 1); if (f.fr > 0) ice(f.x, 16); { const by = -f.y - f.h - 34; cx.fillStyle = '#e8eaf2'; cx.fillRect(f.x - 15, by, 30, 5); cx.fillStyle = '#e8201a'; cx.fillRect(f.x - 15, by, 30 * Math.max(0, f.hp / f.max), 5); cx.strokeStyle = '#3a4a9a'; cx.lineWidth = 1; cx.strokeRect(f.x - 15, by, 30, 5) }   // 原作：戰鬥員頭上小血條
+      if (f.st === 'wind') A.txt('!', f.x, -f.y - (f.k === 'fly' ? 34 : 72), 15, '#ff3a2a', '#fff', 3) }
     if (S.phase === 'fin') {
       const x = Math.max(cam + 48, Math.min(cam + VW - 48, b.x > p.x ? b.x - 130 : b.x + 130)), f = b.x > p.x ? 1 : -1; for (let i = 0; i < 3; i++) A.at(x - f * (i - 1) * 25, i === 1 ? -14 : 0, 0, () => A.hero(i, { k: S.pt < .8 ? 'up' : 'cast' }, T, viv), f, 1);
-      if (S.pt > .8) { cx.save(); cx.translate(x + f * 22, 0); cx.scale(f, 1); beam(0, 300, -44, 40 * Math.min(1, (2 - S.pt) * 3), (S.pt - .8) * 5); cx.restore(); if (Math.random() < .5) puff(b.x, 40, 3, '#ffe07a', 200) }
+      if (S.pt > .8) { cx.save(); cx.translate(x + f * 22, 0); cx.scale(f, 1); beam(0, 300, -44, (S.finMax ? 84 : 40) * Math.min(1, (2 - S.pt) * 3), (S.pt - .8) * 5); cx.restore(); if (Math.random() < .5) puff(b.x, 40, 3, '#ffe07a', 200) }
     } else {
       const ps = pose(), a = p.act; shadow(p.x, 12, p.y);
       if (a && a.k === 'sp') { if (a.id === 'spin') { for (const s of [1, -1]) slash(p.x, -p.y - 34, s * (Math.sin(T * 30) > 0 ? 1 : -1), 62, .35, '#dff2ff') } if (a.id === 'heat' && a.t > .12) { cx.globalAlpha = .65; A.rr(p.x + p.f * 62 - 28, -150, 56, 150, 18, '#ff9a3a', 0); A.rr(p.x + p.f * 62 - 15, -150, 30, 150, 12, '#ffe98a', 0); cx.globalAlpha = 1 } if (a.id === 'slam') A.at(p.x, a.t < .34 ? -120 + a.t * 60 : -26, 0, () => { A.rr(-34, -26, 68, 50, 5, A.gr(-26, 24, '#eef0f4', '#a9afbb'), 2.2); A.rr(-26, -18, 52, 9, 2, '#39405a', 1.4); A.rr(-22, 4, 44, 6, 1, '#fff', 1.2) }); if (a.id === 'upper') slash(p.x, -p.y - 44, p.f, 44, .3, '#ffe98a'); if (a.id === 'freeze') { cx.globalAlpha = .9; A.at(p.x, -p.y - 88, 0, () => { A.rr(-24, -10, 48, 20, 8, '#33303f', 2); A.ci(-14, 0, 6.4, '#ff4a3a', 1.2); A.ci(0, 0, 6.4, '#5a5648', 1.2); A.ci(14, 0, 6.4, '#48584a', 1.2) }); cx.globalAlpha = 1 } }
@@ -130,8 +131,8 @@
   function hud() {
     cx.setTransform(DPR, 0, 0, DPR, 0, 0); const top = safe + 4, big = phaseBig(), hp = big ? S.rb.hp : S.hp, wide = W > 700, b = big ? S.gb : S.boss, fight = b && /^(boss|stun|robo|rstun)$/.test(S.phase), low = S.time <= 10 && Math.sin(T * 12) > 0;
     // 最上面：時間條＋一句話
-    const tw = wide ? Math.min(480, W - 260) : W - 122, tx = wide ? (W - tw) / 2 : 8; cx.fillStyle = '#141416'; cx.fillRect(tx, top + 2, tw, 24); if (fight) { cx.fillStyle = low ? '#c02a20' : '#1f49c4'; cx.fillRect(tx, top + 2, tw * Math.max(0, Math.min(1, S.time / (big ? SQ.ROBO_T : SQ.BOSS_T))), 24) }
-    const msg = S.phase === 'stun' ? '連按兩下「換人」終結！' : S.phase === 'rstun' ? '按「必殺」終結！' : fight ? `打倒${SQ.st(S).boss}！　${Math.max(0, Math.ceil(S.time))}` : `第 ${S.loop * 7 + S.stage + 1} 關　${SQ.st(S).n}`; L(msg, tx + tw / 2, top + 14.5, Math.min(14, tw / (msg.length * .92)), '#f4f4f4', 'center');
+    const tw = wide ? Math.min(480, W - 260) : W - 122, tx = wide ? (W - tw) / 2 : 8; cx.fillStyle = '#141416'; cx.fillRect(tx, top + 2, tw, 24); const mob = S.phase === 'walk'; if (fight || mob) { cx.fillStyle = low && !mob ? '#c02a20' : '#1f49c4'; cx.fillRect(tx, top + 2, tw * Math.max(0, Math.min(1, 1 - S.time / (mob ? SQ.MOB_T : big ? SQ.ROBO_T : SQ.BOSS_T))), 24) }   // 原作：藍條由左往右填滿
+    const msg = S.phase === 'stun' ? '連按兩下「換人」終結！' : S.phase === 'rstun' ? '按「必殺」終結！' : fight ? `打倒${SQ.st(S).boss}！　${Math.max(0, Math.ceil(S.time))}` : S.phase === 'walk' ? '把戰鬥員通通打倒！' : `第 ${S.loop * 7 + S.stage + 1} 關　${SQ.st(S).n}`; L(msg, tx + tw / 2, top + 14.5, Math.min(14, tw / (msg.length * .92)), '#f4f4f4', 'center');
     const y = top + 52, bw = Math.min(280, W / 2 - 52), x = 44;
     face(2, y - 8, 40, 42, () => A.at(20, y + (big ? 52 : 92), 0, () => big ? A.robo({}, 0, viv) : A.hero(S.hero, { k: 'idle' }, 0, viv), big ? .46 : 1.65));
     bar(x, y, bw, 16, hp / 100, '#e8281c'); bar(x, y + 18, bw, 7, S.en / 100, S.en >= 30 ? '#c8dc1c' : '#7c8420'); L(big ? '路人機器人' : SQ.hero(S).n, x, y + 34, 11, '#fff', 'left', '', 2.6); L('♥'.repeat(Math.max(0, S.lives)), x + bw, y + 34, 12, '#e8281c', 'right', '', 2.6);

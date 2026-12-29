@@ -31,7 +31,7 @@
   ];
   const MV = { jump: { wind: .55, dmg: 14 }, charge: { wind: .75, dmg: 15 }, shoot: { wind: .55, dmg: 9 }, sweep: { wind: .6, dmg: 15 }, rain: { wind: .6, dmg: 11 }, summon: { wind: .7, dmg: 0 } };
   const GM = { punch: { wind: .75, dmg: 18, rg: 100 }, beam: { wind: 1, dmg: 20, rg: 999 }, stomp: { wind: .9, dmg: 24, rg: 999 } };
-  const BOSS_T = 80, ROBO_T = 60, STUN_T = 8;
+  const BOSS_T = 80, ROBO_T = 60, STUN_T = 8, MOB_T = 22, MOB_MAX = 3;   // 原作：固定場地，戰鬥員湧出一段時間後魔王才登場
 
   const rnd = s => { let t = s.rs = (s.rs + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ev = (s, k, o) => s.ev.push(Object.assign({ k }, o));
@@ -44,11 +44,11 @@
     enter(s); return s;
   }
   function enter(s) {
-    s.phase = 'walk'; s.pt = 0; s.wave = -1; s.x0 = 0; s.lock = false; s.foes = []; s.shots = []; s.boss = null; s.hurt = 0;
-    s.p = { x: 50, y: 0, vy: 0, f: 1, act: null, inv: 1, stun: 0, dash: 0, swc: 0, run: 0, buf: 0 };
+    s.phase = 'walk'; s.pt = 0; s.wave = 0; s.x0 = 0; s.lock = true; s.spawn = 1.2; s.time = MOB_T; s.foes = []; s.shots = []; s.boss = null; s.hurt = 0;
+    s.p = { x: 110, y: 0, vy: 0, f: 1, act: null, inv: 1, stun: 0, dash: 0, swc: 0, run: 0, buf: 0 };
     ev(s, 'stage', { n: s.stage });
   }
-  function foe(s, k, x) { const d = FOES[k]; s.foes.push({ k, x, y: k === 'fly' ? 52 : 0, vy: 0, vx: 0, f: -1, hp: d.hp * hpK(s) * (1 + s.stage * .06), h: d.h, st: 'go', t: rnd(s) * .6, fr: 0, fl: 0, sd: rnd(s) }) }
+  function foe(s, k, x) { const d = FOES[k]; s.foes.push({ k, x, y: k === 'fly' ? 52 : 0, vy: 0, vx: 0, f: -1, hp: d.hp * hpK(s) * (1 + s.stage * .06), h: d.h, max: d.hp * hpK(s) * (1 + s.stage * .06), st: 'go', t: rnd(s) * .6, fr: 0, fl: 0, sd: rnd(s) }) }
   const targets = s => s.boss && s.phase === 'boss' ? s.foes.concat(s.boss) : s.foes;
   const add = (s, n) => { s.score += Math.round(n) };
 
@@ -60,7 +60,7 @@
     if (!f.boss) { f.vx = dir * (o.big ? 210 : 70); if (o.big) f.vy = 150; if (f.k !== 'tank' || o.big) { f.st = 'ow'; f.t = o.big ? .5 : .26 } }
     if (f.hp <= 0) {
       if (f.boss) { f.hp = 0; f.st = 'down'; f.t = 0; f.y = 0; s.phase = 'stun'; s.pt = 0; s.shots = []; ev(s, 'stun'); }
-      else { s.kills++; add(s, 100); ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }) }
+      else { s.kills++; add(s, f.k === 'toss' ? 1200 : 1000); ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }) }
     }
   }
   function area(s, x0, x1, y0, y1, dmg, dir, seen, o) {
@@ -199,7 +199,7 @@
     else if (g.st === 'wind') { if (g.t <= 0) { const m = GM[g.mv]; g.st = 'rest'; g.t = .9 + rnd(s) * .5; ev(s, 'bact', { m: g.mv, robo: 1 });
       if (g.x - r.x < m.rg) {
         if (r.gd > 0 && r.gd < .28) { g.st = 'dizzy'; g.t = 1.5; s.en = Math.min(100, s.en + 20); add(s, 300); ev(s, 'parry', { x: r.x }) }
-        else { const d = m.dmg * dmK(s) * (r.gd > 0 ? .2 : 1); r.hp -= d; r.fl = .2; s.hurt += d; if (!r.gd) { r.stun = .35; r.act = null } ev(s, r.gd ? 'block' : 'rhurt', { x: r.x, d: Math.round(d) }); if (r.hp <= 0 && !loseLife(s, 'hp')) r.hp = 100 }
+        else { const d = m.dmg * dmK(s) * (r.gd > 0 ? 0 : 1); r.hp -= d; r.fl = .2; s.hurt += d; if (!r.gd) { r.stun = .35; r.act = null } ev(s, r.gd ? 'block' : 'rhurt', { x: r.x, d: Math.round(d) }); if (r.hp <= 0 && !loseLife(s, 'hp')) r.hp = 100 }
       } } }
     else if (g.t <= 0) { g.st = 'go'; g.t = .5 + rnd(s) * .6 }
     if (s.phase === 'robo' && s.time <= 0 && !loseLife(s, 'time')) s.time = ROBO_T;
@@ -213,13 +213,10 @@
     switch (s.phase) {
       case 'walk': {
         stepHero(s, inp, true); for (const f of s.foes) stepFoe(s, f); stepShots(s); s.foes = s.foes.filter(f => f.hp > 0);
-        if (!s.lock) {
-          p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA + 260); if (p.x > s.x0 + 70 + (s.wave < 0 ? 60 : 200)) {
-            s.wave++; s.x0 = p.x - 110; s.lock = true; const w = st(s).w[s.wave];
-            if (w) { w.concat(s.loop ? ['grunt'] : []).forEach((k, i) => foe(s, k, s.x0 + (i % 3 === 2 ? -10 - i * 8 : ARENA - 20 + i * 14))); ev(s, 'wave') }
-            else { s.phase = 'intro'; s.pt = 0; const m = st(s).hp * hpK(s); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
-          }
-        } else { p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14); for (const f of s.foes) if (f.x > s.x0 + 8 && f.x < s.x0 + ARENA - 8) f.x = clamp(f.x, s.x0 + 10, s.x0 + ARENA - 10); if (!s.foes.length) { s.lock = false; s.hp = Math.min(100, s.hp + 8); ev(s, 'go') } }
+        p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14); for (const f of s.foes) if (f.x > s.x0 + 8 && f.x < s.x0 + ARENA - 8) f.x = clamp(f.x, s.x0 + 10, s.x0 + ARENA - 10);
+        s.time -= DT; s.spawn -= DT;
+        if (s.time > 0 && s.spawn <= 0 && s.foes.length < MOB_MAX + (s.loop ? 1 : 0)) { const w = st(s).w.flat(); foe(s, w[s.wave++ % w.length], rnd(s) < .5 ? s.x0 - 10 : s.x0 + ARENA + 10); s.spawn = 1.6 + rnd(s) * 1.4 - Math.min(.6, s.stage * .08) }
+        if (s.time <= 0 && !s.foes.length) { s.phase = 'intro'; s.pt = 0; const m = st(s).hp * hpK(s); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
         break;
       }
       case 'intro': if (s.pt > 1.5) { s.phase = 'boss'; s.pt = 0; s.time = BOSS_T } break;
@@ -231,7 +228,7 @@
         break;
       case 'stun':
         stepHero(s, Object.assign({}, inp, { sp: 0 }), true); p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14);
-        if (d2) { s.phase = 'fin'; s.pt = 0; add(s, 2000 + Math.max(0, Math.floor(s.time)) * 30); ev(s, 'fin') }
+        if (d2) { s.phase = 'fin'; s.pt = 0; s.finMax = s.en >= 100; if (s.finMax) s.en = 0; add(s, (s.finMax ? 4000 : 2000) + Math.max(0, Math.floor(s.time)) * 30); ev(s, 'fin', { max: s.finMax }) }
         else if (s.pt > STUN_T) { s.phase = 'boss'; s.boss.hp = s.boss.max * .25; s.boss.st = 'go'; s.boss.t = .8; s.time = Math.max(s.time, 20); ev(s, 'wake') }
         break;
       case 'fin': if (s.pt > 2) { s.phase = 'grow'; s.pt = 0; ev(s, 'grow') } break;
@@ -247,5 +244,5 @@
     }
     s.pl = inp.l; s.pr = inp.r; return s;
   }
-  root.SQ = { DT, ARENA, LIVES, HEROES, SP, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, hero };
+  root.SQ = { MOB_T, MOB_MAX, DT, ARENA, LIVES, HEROES, SP, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, hero };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -12,7 +12,7 @@ assert.equal(new Set(SQ.HEROES.flatMap(h => Object.values(h.s))).size, 9);
 { const s = SQ.newGame({ seed: 2 }); until(s, s => s.phase === 'stun', god); run(s, 60, i => ({ sw: i === 0 })); assert.equal(s.phase, 'stun', '按一下不算'); until(s, s => s.phase === 'boss', () => ({})); assert(s.boss.hp > 0); until(s, s => s.phase === 'stun', god); run(s, 20, i => ({ sw: i % 10 === 0 })); assert.equal(s.phase, 'fin');
   until(s, s => s.phase === 'robo', () => ({})); until(s, s => s.phase === 'rstun', god); run(s, 30); SQ.step(s, { sp: 1 }); assert.equal(s.phase, 'rfin'); until(s, s => s.phase === 'over', () => ({})); assert(s.win) }
 // 防禦：抓準時機不扣血還會暈，一直按著只減傷，沒防扣最多
-{ const go = gd => { const s = SQ.newGame({ seed: 3 }); until(s, s => s.phase === 'stun', god); run(s, 20, i => ({ sw: i % 10 === 0 })); until(s, s => s.phase === 'robo', () => ({})); until(s, s => s.gb.st === 'wind' && s.gb.t < .12, () => ({ gd: gd === 'hold' })); run(s, 14, () => ({ gd: !!gd })); return s }; const p = go('just'), h = go('hold'), n = go(0); assert.equal(p.rb.hp, 100); assert.equal(p.gb.st, 'dizzy'); assert(h.rb.hp < 100 && h.rb.hp > n.rb.hp) }
+{ const go = gd => { const s = SQ.newGame({ seed: 3 }); until(s, s => s.phase === 'stun', god); run(s, 20, i => ({ sw: i % 10 === 0 })); until(s, s => s.phase === 'robo', () => ({})); until(s, s => s.gb.st === 'wind' && s.gb.t < .12, () => ({ gd: gd === 'hold' })); run(s, 14, () => ({ gd: !!gd })); return s }; const p = go('just'), h = go('hold'), n = go(0); assert.equal(p.rb.hp, 100); assert.equal(p.gb.st, 'dizzy'); assert(h.rb.hp === 100 && n.rb.hp < 100) }
 // 時間到扣一次機會；三次用完結束
 { const s = SQ.newGame({ seed: 4 }); until(s, s => s.phase === 'boss', god); s.time = 0; SQ.step(s, {}); assert.equal(s.lives, 2); assert(s.time > 60); s.lives = 1; s.time = 0; SQ.step(s, {}); assert.equal(s.phase, 'over'); assert.equal(s.why, 'time') }
 // 小怪不會在場外出招（曾經躲在畫面外一直丟東西）
@@ -23,3 +23,10 @@ assert.equal(play({ seed: 9, max: 300 }).s.score, play({ seed: 9, max: 300 }).s.
 // 難度：新手機器人至少過 3 關，熟手也不會打不完
 const med = (react, miss) => Array.from({ length: 15 }, (_, i) => play({ seed: i + 1, react, miss }).s).sort((a, b) => a.cleared - b.cleared); const lo = med(.5, .75), hi = med(.25, .1);
 assert(lo[7].cleared >= 3, '新手太難：' + lo[7].cleared); assert(hi[14].phase === 'over' && hi[14].score < 5e6); console.log(`squad ok：新手中位過 ${lo[7].cleared} 關、熟手 ${hi[7].cleared} 關、最高 ${hi[14].score} 分`);
+// 原作流程：固定場地，戰鬥員一直湧出，時間條滿才換魔王；打倒戰鬥員 1000／丟東西的 1200
+{ const s = SQ.newGame({ seed: 7 }); assert.equal(s.phase, 'walk'); run(s, 60 * 6); assert(s.foes.length > 0 && s.foes.length <= SQ.MOB_MAX); assert.equal(s.boss, null);
+  until(s, s => s.phase !== 'walk', god); assert(s.t >= SQ.MOB_T); assert(s.kills > 3, '戰鬥員應該打不只一波');
+  const g = SQ.newGame({ seed: 7 }); run(g, 200); const f = g.foes[0], b = g.score; f.k = 'grunt'; f.hp = 1; g.p.x = f.x - 20; g.p.f = 1; f.fr = 9; for (let i = 0; i < 30 && f.hp > 0; i++) SQ.step(g, { atk: i === 0 }); assert(g.score - b >= 1000) }
+// 能量全滿放終結技＝特大一擊、分數多
+{ const a = SQ.newGame({ seed: 2 }), c = SQ.newGame({ seed: 2 }); for (const s of [a, c]) until(s, s => s.phase === 'stun', god); a.en = 100; c.en = 10; for (const s of [a, c]) { const b = s.score; run(s, 20, i => ({ sw: i % 10 === 0 })); s.d = s.score - b } assert(a.finMax && !c.finMax && a.d > c.d) }
+console.log('squad 原作規則 ok');
