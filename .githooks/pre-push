@@ -77,6 +77,7 @@ echo "$changed" | grep -q '^bomber/' && { node bomber/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^siege/' && { node siege/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^cardtower/' && { node cardtower/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^miner/' && { node miner/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^stairs/' && { node stairs/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^squad/' && { node squad/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^autochess/' && { node autochess/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^xingming/' && { node xingming/_dev/test.mjs || fail=1; }

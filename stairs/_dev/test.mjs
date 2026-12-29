@@ -1,0 +1,16 @@
+// node stairs/_dev/test.mjs：規則＋機器人
+import assert from 'assert'; import '../core.js'; const M = globalThis.ST, D = 1 / 60;
+const one = k => { const s = M.newGame({ seed: 2 }); s.ps[0].k = k; s.hp = 6; let e = []; for (let i = 0; i < 40; i++) { M.step(s, 0, D); e.push(...s.ev.map(v => v.k)) } return [s, e] };
+{ const [a] = one('n'); assert.equal(a.hp, 7); assert(a.on); const [b, eb] = one('s'); assert.equal(b.hp, 1); assert(eb.includes('hurt')); const [c, ec] = one('b'); assert(ec.includes('spring')); const [d] = one('f'); assert(!d.on || d.on !== d.ps[0]); const [l] = one('l'), [r] = one('r'); assert(l.x < a.x && r.x > a.x) }
+// 站著不動會撞天花板扣血；掉出畫面結束；速度遞增有上限
+{ const s = M.newGame({ seed: 2 }); let hit = 0; for (let i = 0; i < 600 && !s.over; i++) { M.step(s, 0, D); if (s.ev.some(e => e.k === 'hurt')) hit++ } assert(hit > 0); const q = M.newGame({ seed: 1 }); q.ps.forEach(p => p.gone = 1); for (let i = 0; i < 300 && !q.over; i++) { q.ps.forEach(p => p.gone = 1); M.step(q, 0, D) } assert(q.over && q.why === '掉下去了') }
+for (let f = 0; f < 300; f++) assert(M.speed(f + 1) >= M.speed(f)); assert(M.speed(9999) <= 150);
+// 隔壁兩階一定跨得到、不會連三塊壞地板
+for (let k = 1; k < 30; k++) { const s = M.newGame({ seed: k }); let n = 0, all = [...s.ps], last = s.made; for (let i = 0; i < 4000; i++) { s.hp = 12; s.over = false; s.y = 200; s.vy = 0; s.on = null; M.step(s, 0, D); if (s.made > last) { all.push(s.ps[s.ps.length - 1]); last = s.made } } for (let i = 1; i < all.length; i++) { assert(Math.abs(all[i].x - all[i - 1].x) <= 181); n = 'sf'.includes(all[i].k) ? n + 1 : 0; assert(n <= 2) } }
+// 機器人：lag＝換目標前的反應秒數、slip＝沒注意到尖刺的機率、err＝落點誤差 px
+function bot(seed, lag, slip, err, low) { const s = M.newGame({ seed }); let a = seed * 91, R = () => (a = (a * 16807 + 7) % 2147483647) / 2147483647, wait = 0, g = null, off = 0, was = null, keep = 0, left = 0, i = 0; for (let k = 0; k < 9; k++) R();
+  while (!s.over && i++ < 60 * 600) { if (s.on !== was) { was = s.on; if (s.on) { wait = lag * (.6 + R() * .8); g = null } } wait -= D; let d = 0; const foot = s.on ? s.on.y + 5 : s.y;
+    if (wait <= 0 && (!g || g.gone || g.hit || g.y < foot - 6)) { let bs = 1e9; g = null; for (const p of s.ps) { if (p.gone || p === s.on || (p.k === 'b' && p.hit) || p.y <= foot + 12 || p.y > foot + 200) continue; const c = Math.max(0, Math.abs(p.x + M.PW / 2 - s.x) - 40) + (p.y - foot) * .9 + (p.k === 's' ? (R() < slip ? 0 : 400) : p.k === 'f' || p.k === 'b' ? 50 : 0); if (c < bs) { bs = c; g = p } } off = (R() - .5) * 2 * err }
+    if (g && !(s.on && s.on.y > low)) { const c = g.x + M.PW / 2 + off; if (s.on) { if (was.e == null) was.e = c > s.on.x + M.PW / 2 ? 1 : -1; d = keep = was.e; left = s.y } else if (keep && s.y < left + 14 && s.vy > 0) d = keep; else d = Math.abs(c - s.x) < 12 ? 0 : Math.sign(c - s.x) } M.step(s, d, D) } return s }
+const med = (l, p, e, w) => Array.from({ length: 31 }, (_, i) => bot(i + 1, l, p, e, w)).sort((x, y) => x.floor - y.floor), lo = med(.35, .4, 45, 330), hi = med(.12, .05, 15, 240);
+const f = q => `中位 ${q[15].floor} 階／${q[15].t.toFixed(0)} 秒、最好 ${q[30].floor}`; console.log('stairs：新手', f(lo), '｜熟手', f(hi)); const why = q => JSON.stringify(q.reduce((o, s) => (o[s.why] = (o[s.why] || 0) + 1, o), {})); console.log('死因', why(lo), why(hi)); assert(lo[15].floor >= 6 && hi[15].floor >= 20 && hi[15].t < 500, '難度'); console.log('stairs ok');

@@ -1947,5 +1947,27 @@
   ],
   "kw": "黃金礦工 挖金礦 金礦 復古 懷舊 flash 電腦課 鉤子",
   "image": "covers/miner.webp"
+ },
+ {
+  "id": "stairs",
+  "name": "下樓梯",
+  "line": "一路往下跳躲尖刺",
+  "code": "STAIRS",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "stairs",
+  "href": "stairs/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫電腦課的下樓梯：地板不斷往上捲，左右移動往下跳，躲開尖刺、翻板和天花板，看你能下到地下幾階。",
+  "chips": [
+   "左右兩鍵",
+   "越下越快",
+   "每局很短"
+  ],
+  "kw": "小朋友下樓梯 NS-SHAFT 樓梯 地下 復古 懷舊 電腦課",
+  "image": "covers/stairs.webp"
  }
 ]
