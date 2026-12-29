@@ -2014,5 +2014,95 @@
   ],
   "kw": "NANACA CRASH nanaca 撞飛 腳踏車 飛多遠 距離 復古 懷舊 flash",
   "image": "covers/fly.webp"
+ },
+ {
+  "id": "snow",
+  "name": "雪地大亂戰",
+  "line": "按住蓄力丟雪球",
+  "code": "SNOW",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "snow",
+  "href": "snow/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫電腦課的打雪仗：拖著三個小紅人在雪地走位，按住蓄力、放開丟雪球，把對面綠隊一個個砸倒，一關比一關多人。",
+  "chips": [
+   "蓄力投擲",
+   "拖曳走位",
+   "無盡關卡"
+  ],
+  "kw": "SnowCraft snowcraft 打雪仗 丟雪球 雪球大戰 雪仗 復古 懷舊 flash 電腦課",
+  "image": "covers/snow.webp"
+ },
+ {
+  "id": "mines",
+  "name": "踩地雷",
+  "line": "看數字找出地雷",
+  "code": "MINES",
+  "tag": "復古 · 單人",
+  "cat": [
+   "解謎"
+  ],
+  "color": "mines",
+  "href": "mines/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "Windows 95／98／XP 內建的踩地雷：灰色立體視窗、紅色七段計時、笑臉重來。初級、中級、高級照原版大小記最快時間，自由模式一盤接一盤拚分數；手機長按插旗。",
+  "chips": [
+   "經典三級",
+   "最快紀錄",
+   "手機長按插旗"
+  ],
+  "kw": "踩地雷 掃雷 minesweeper windows 復古 懷舊 電腦 xp 98",
+  "image": "covers/mines.webp"
+ },
+ {
+  "id": "bubble",
+  "name": "彈珠泡泡",
+  "line": "瞄準射泡泡三消",
+  "code": "BUBBLE",
+  "tag": "復古 · 單人",
+  "cat": [
+   "解謎",
+   "動作"
+  ],
+  "color": "bubble",
+  "href": "bubble/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫街機的射泡泡：轉動箭頭把泡泡射上去，三顆同色就破，把吊著的整串打下來拿高分，趕在天花板壓下來前清空。",
+  "chips": [
+   "拖曳瞄準",
+   "碰牆反彈",
+   "無盡關卡"
+  ],
+  "kw": "泡泡龍 Puzzle Bobble Bust-a-Move 射泡泡 泡泡射擊 三消 復古 懷舊 街機",
+  "image": "covers/bubble.webp"
+ },
+ {
+  "id": "marble",
+  "name": "石獅射珠",
+  "line": "射彩珠三顆同色消",
+  "code": "MARBLE",
+  "tag": "復古 · 單人",
+  "cat": [
+   "解謎",
+   "動作"
+  ],
+  "color": "marble",
+  "href": "marble/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫 2003 年的射珠祖瑪玩法：神殿中間的石獅吐出彩珠，射進沿著石溝滾向洞口的珠鏈，三顆同色就消，連鎖吸回、特殊珠、金幣都有，六條不同形狀的軌道一關比一關快。",
+  "chips": [
+   "拖曳瞄準",
+   "連鎖消除",
+   "無盡關卡"
+  ],
+  "kw": "祖瑪 Zuma 祖瑪豪華版 青蛙射珠 射珠 彈珠 連珠 復古 懷舊 電腦遊戲",
+  "image": "covers/marble.webp"
  }
 ]

@@ -244,6 +244,10 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('stairs', 1, 20000, false, 5)   -- 下樓梯自由模式，越高越好
   ,('volley', 1, 3000, false, 10)   -- 胖胖打排球自由模式，越高越好
   ,('fly', 1, 200000, false, 8)   -- 撞飛阿飛自由模式，越高越好
+  ,('snow', 1, 500, false, 10)   -- 雪地大亂戰自由模式，越高越好
+  ,('mines', 1, 300000, false, 20)   -- 踩地雷自由模式，越高越好
+  ,('bubble', 10, 500000000, false, 20)   -- 彈珠泡泡自由模式，越高越好
+  ,('marble', 1, 3000000, false, 20)   -- 石獅射珠自由模式，越高越好
   ,('squad',       1, 5000000, false, 20)   -- 路人戰隊自由模式一局分數，越高越好
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好

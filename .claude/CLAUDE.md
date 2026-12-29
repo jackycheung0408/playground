@@ -83,6 +83,10 @@
 | `stairs/` | 下樓梯 | `stairs/_dev/`（先讀 `stairs/_dev/CLAUDE.md`） |
 | `volley/` | 胖胖打排球 | `volley/_dev/`（先讀 `volley/_dev/CLAUDE.md`） |
 | `fly/` | 撞飛阿飛 | `fly/_dev/`（先讀 `fly/_dev/CLAUDE.md`） |
+| `snow/` | 雪地大亂戰 | `snow/_dev/`（先讀 `snow/_dev/CLAUDE.md`） |
+| `mines/` | 踩地雷 | `mines/_dev/`（先讀 `mines/_dev/CLAUDE.md`） |
+| `bubble/` | 彈珠泡泡 | `bubble/_dev/`（先讀 `bubble/_dev/CLAUDE.md`） |
+| `marble/` | 石獅射珠 | `marble/_dev/`（先讀 `marble/_dev/CLAUDE.md`） |
 | `squad/` | 路人戰隊 | `squad/_dev/`（先讀 `squad/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `lots/` | 抽籤機（工具，無排行榜） | `lots/_dev/`（先讀 `lots/_dev/CLAUDE.md`） |
 | `xingming/` | 姓名學（占卜，無排行榜） | `xingming/_dev/`（先讀 `xingming/_dev/CLAUDE.md`） |
@@ -199,6 +203,10 @@
 - 下樓梯：`node stairs/_dev/test.mjs`
 - 胖胖打排球：`node volley/_dev/test.mjs`
 - 撞飛阿飛：`node fly/_dev/test.mjs`
+- 雪地大亂戰：`node snow/_dev/test.mjs`
+- 踩地雷：`node mines/_dev/test.mjs`
+- 彈珠泡泡：`node bubble/_dev/test.mjs`
+- 石獅射珠：`node marble/_dev/test.mjs`
 - 路人戰隊：`node squad/_dev/test.mjs`（約 3 秒，含機器人打整局）
 - 抽籤機：`node lots/_dev/test.mjs`
 - 星座命盤占卜：`node astro/_dev/test.mjs`
