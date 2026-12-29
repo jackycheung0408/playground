@@ -15,7 +15,7 @@ const PROMPT = `你幫台灣旅客看懂在日本福岡拍到的東西，一行 
 最重要的規則：照片上看得清楚的日文要全部翻譯，不可以省略、合併、摘要，也不要寫「等」「其他」帶過。旅客看不懂日文，你漏掉的或編出來的，他都不會知道。
 只能翻照片上真的有的字：每一行都要先照抄看到的日文，再翻譯。照片沒有的分區、成分、用法、注意事項一律不要補，就算你認得這個商品也一樣。
 - title：這是什麼，12 字內，用中文；藥品和商品寫「中文品名或類型」，專有名稱不要硬音譯。
-- key：旅客最需要先知道的事，最多 4 個，每個 25 字內，最重要的放前面。只放照片上有寫、真的會影響決定或行動的；沒寫的項目直接跳過，不要寫「無」「沒有說明」。沒有就空陣列。
+- key：旅客最需要先知道的事，一律翻成中文，不可以留日文，最多 4 個，每個 25 字內，最重要的放前面。只放照片上有寫、真的會影響決定或行動的；沒寫的項目直接跳過，不要寫「無」「沒有說明」。沒有就空陣列。
 - sections：完整內容，照照片上的順序和分區。headJa 照抄分區標題，head 是它的中文翻譯（例如 もつ鍋→牛腸鍋、飲み物→飲料），沒有分區就都是空字串；同一段文字不要在 head 和 lines 重複。每一行放一個品項、一條規定、一個步驟或一句話：ja 照抄原文，zh 完整翻譯，yen 是標示的日圓價格（沒標就不要填；同時有未稅和含稅價時用含稅價）。大小份、冷熱、加料等不同價格要各自成一行。note 只在光看中文名猜不到是什麼時寫，20 字內。
 - 照片邊緣被切掉一半的字或句子，只寫看得到的部分，不要補完；只露出上半或下半的那一行不要列。
 - sure：這一行每個字都清楚看到才是 true。只要有一個字是靠前後文、常識或模糊的形狀猜的，就是 false；數字、劑量、價格、日期有一點模糊也是 false。整張照片模糊時，小字都應該是 false。完全認不出的字，在 ja 寫「〓」，zh 寫「（看不清楚）」，不要補。
@@ -74,7 +74,9 @@ function tidy(d) {
   });
   // 重點只能來自照片：沒看到不代表不含；數字也要在內文找得到
   const lines = d.sections.flatMap(s => s.lines), all = lines.map(l => l.ja).join(' '), have = new Set([...nums(all), ...lines.flatMap(l => nums(l.zh)), ...lines.map(l => String(l.yen || ''))]);
-  d.key = (Array.isArray(d.key) ? d.key : []).filter(k => typeof k === 'string' && k.trim() && !(/不含|未含|沒有含|無添加/.test(k) && !/不使用|無添加|フリー|除く|含まれて(い)?ません|含みません|別/.test(all)) && nums(k).every(x => have.has(x) || have.has('0' + x) || have.has(String(+x))));
+  // 重點偶爾會照抄日文：換成內文裡那一行的中文，找不到就拿掉
+  const kana = /[\u3041-\u3096\u30a1-\u30fa]{2}/, bare = t => n(t).replace(/[^\p{L}\p{N}]/gu, '');
+  d.key = (Array.isArray(d.key) ? d.key : []).map(k => typeof k === 'string' && kana.test(k.replace(/[（(].*?[)）]/g, '')) ? (lines.find(l => bare(l.ja).includes(bare(k)) || (bare(l.ja).length > 5 && bare(k).includes(bare(l.ja)))) || {}).zh : k).filter((k, i, a) => a.indexOf(k) === i).filter(k => typeof k === 'string' && k.trim() && !(/不含|未含|沒有含|無添加/.test(k) && !/不使用|無添加|フリー|除く|含まれて(い)?ません|含みません|別/.test(all)) && nums(k).every(x => have.has(x) || have.has('0' + x) || have.has(String(+x))));
   const al = allergens(lines);
   if (al) d.key = [...al, ...d.key.filter(k => !/過敏|同工廠|同一工廠|酒精|豬|牛/.test(k))].slice(0, 5);
   return d;
