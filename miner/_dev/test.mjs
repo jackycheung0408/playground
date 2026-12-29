@@ -11,6 +11,11 @@ const one = (k, x = 200, y = 300) => { const s = M.newGame({ seed: 3 }); s.obs =
 { const s = one('r2'); s.bombs = 1; assert(!M.blast(s)); M.drop(s); while (!s.got) M.step(s, D); assert(M.blast(s)); assert.equal(s.bombs, 0); run(s, 200); assert.equal(s.money, 0); const t = one('tnt'); t.obs.push({ k: 'g3', x: 240, y: 320, r: 22 }); M.drop(t); while (t.mode === 'down') M.step(t, D); assert.equal(t.obs.length, 1) }
 // 時間到：達標過關、沒達標結束；商店扣錢
 { const s = M.newGame({ seed: 1 }); s.money = 649; s.t = .001; M.step(s, D); assert.equal(s.phase, 'lose'); const w = M.newGame({ seed: 1 }); w.money = 900; w.t = .001; M.step(w, D); assert.equal(w.phase, 'win'); M.shop(w); const q = w.shop[0]; assert.equal(q.k, 'bomb'); assert(M.buy(w, 0)); assert.equal(w.money, 900 - q.p); assert(!M.buy(w, 0)); M.next(w); assert.equal(w.n, 2); assert.equal(w.bombs, 1); assert.equal(w.phase, 'play') }
+// 原作數值（_dev/parity.md）：目標、價錢、Exit Level
+assert.deepEqual([1, 2, 4, 5, 6, 8, 9, 10].map(M.goal), [650, 1195, 3095, 4450, 6075, 10135, 12570, 15275]);
+for (const [k, v] of [['g1', 50], ['g2', 100], ['g3', 250], ['g4', 500], ['r1', 11], ['r2', 20], ['d', 600], ['rat', 2], ['ratd', 602], ['bone', 7], ['skull', 20]]) assert.equal(M.KIND[k].v, v, k);
+{ const s = M.newGame({ seed: 2 }); s.money = 700; M.exit(s); M.step(s, D); assert.equal(s.phase, 'win'); const l = M.newGame({ seed: 2 }); M.exit(l); M.step(l, D); assert.equal(l.phase, 'lose') }
+{ const s = M.newGame({ seed: 9 }); for (let n = 1; n <= 10; n++) { const ks = new Set(s.obs.map(o => o.k)); if (n <= 2) assert(!ks.has('d') && !ks.has('tnt')); if (n === 9) assert(ks.has('ratd')); if (n === 10) assert(ks.has('tnt') && ks.has('d')); M.next(s) } }
 // 機器人：err＝角度誤差、slow＝每次多想幾秒
 function bot(seed, err, slow) { const s = M.newGame({ seed }); let R = (() => { let a = seed * 77; return () => (a = (a * 16807 + 11) % 2147483647) / 2147483647 })(), wait = 0, tg = null, i = 0;
   while (s.n < 40 && i++ < 6e5) { if (s.phase === 'win') { M.shop(s); s.shop.forEach((q, j) => { if (s.money - q.p > M.goal(s.n) + 200 && (q.k === 'tea' || q.k === 'bomb')) M.buy(s, j) }); M.next(s); tg = null; continue } if (s.phase === 'lose') break;
