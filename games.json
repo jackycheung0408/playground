@@ -1091,6 +1091,30 @@
   "image": "covers/ktv.webp"
  },
  {
+  "id": "chess",
+  "name": "棋館",
+  "line": "五種棋選一種下",
+  "code": "CHESS",
+  "tag": "棋類 · 五款合輯 · 對弈",
+  "cat": [
+   "策略",
+   "多人"
+  ],
+  "color": "xiangqi",
+  "href": "chess/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "五子棋、迷你圍棋、黑白棋、跳棋、象棋，五種棋放在同一間館，想下哪一種就點哪一種。都能跟電腦下，部分可以兩人同機。",
+  "chips": [
+   "五子棋",
+   "圍棋",
+   "象棋",
+   "雙人同機"
+  ],
+  "kw": "棋類 下棋 對弈 圍棋 中國象棋 五目 奧賽羅 翻轉棋 othello 五子棋 迷你圍棋 跳棋 象棋 黑白棋",
+  "image": "covers/chess.webp"
+ },
+ {
   "id": "gomoku",
   "name": "五子棋",
   "line": "15 路連五，鬥電腦",
@@ -1111,7 +1135,8 @@
    "雙人同機"
   ],
   "image": "covers/gomoku.webp",
-  "kw": "五目 下棋"
+  "kw": "五目 下棋",
+  "in": "chess"
  },
  {
   "id": "go9",
@@ -1134,7 +1159,8 @@
   ],
   "daily": "今日 3 題吃子題",
   "image": "covers/go9.webp",
-  "kw": "下棋"
+  "kw": "下棋",
+  "in": "chess"
  },
  {
   "id": "betel",
@@ -1448,7 +1474,8 @@
    "2／3／6 人"
   ],
   "image": "covers/tiaoqi.webp",
-  "kw": "下棋"
+  "kw": "下棋",
+  "in": "chess"
  },
  {
   "id": "xiangqi",
@@ -1471,7 +1498,8 @@
    "雙人同機"
   ],
   "image": "covers/xiangqi.webp",
-  "kw": "中國象棋 下棋"
+  "kw": "中國象棋 下棋",
+  "in": "chess"
  },
  {
   "id": "wordchain",
@@ -1586,7 +1614,8 @@
   ],
   "daily": "今天同一題殘局",
   "image": "covers/reversi.webp",
-  "kw": "奧賽羅 翻轉棋 othello 下棋"
+  "kw": "奧賽羅 翻轉棋 othello 下棋",
+  "in": "chess"
  },
  {
   "id": "bomber",
