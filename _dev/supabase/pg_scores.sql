@@ -242,6 +242,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('autochess_d', 100, 99999, false, 30)   -- 廟會自走棋今日挑戰（全站同一組商店）
   ,('miner', 1, 2000000, false, 30)   -- 黃金礦坑自由模式，越高越好
   ,('stairs', 1, 20000, false, 5)   -- 下樓梯自由模式，越高越好
+  ,('volley', 1, 3000, false, 10)   -- 胖胖打排球自由模式，越高越好
   ,('squad',       1, 5000000, false, 20)   -- 路人戰隊自由模式一局分數，越高越好
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好
