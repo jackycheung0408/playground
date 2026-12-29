@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """新遊戲登記：python3 _dev/tools/new_game.py <spec.json>
 一次改完所有要登記的地方（games.json、首頁顏色與描述、pg-board、pg-share、SQL、pre-push、CLAUDE.md、分享檔版號、快取版號），
-並產生 <id>/index.html（配 pg-arcade.js 的外殼）、manifest、sw.js。已登記過的只重做頁面檔。spec 欄位看 _dev/tools/specs/ 的例子。"""
+並產生 <id>/index.html（配 pg-arcade.js 的外殼）、manifest、sw.js。已登記過的只重做頁面檔；加 --page＝只產生頁面、先不登記（多款同時做時用，登記由一個人依序跑，才不會互相蓋掉）。spec 欄位看 _dev/tools/specs/ 的例子。"""
 import json,sys,re,os,subprocess
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));os.chdir(R)
 q=json.load(open(sys.argv[1],encoding='utf-8'));I=q['id'];N=q['name']
@@ -98,6 +98,7 @@ wr(f'{I}/sw.js',f'''// {N}：自己的檔案網路優先（離線用上次的）
 const C="{I}-v{ver}",SHELL=["./","index.html","core.js","app.js","../pg-arcade.js","../pg-juice.js","../pg-font.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 importScripts("../pg-sw-core.js");
 ''')
+if '--page' in sys.argv: print('只產生頁面，還沒登記');sys.exit()
 if f'"id": "{I}"' in rd('games.json'): print('頁面重做好了（之前登記過）');sys.exit()
 # ---- 登記 ----
 s=rd('pg-board.js');m=re.search(r"\n    squad: \{ n: ",s);s=s[:m.start()]+f"\n    {I}: {{ n: '{N}', f: {q['fmt']}, what: '自由模式' }},"+s[m.start():]
