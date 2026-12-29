@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """把幾款同類遊戲併成一個點選頁：python3 _dev/tools/new_hub.py _dev/tools/specs/hub-<id>.json（先畫好封面 covers/<id>.webp）
 spec：id name desc sub line code tag cat color chips kw games theme[底,字,強調,卡片] crop[左,上,右,下]（封面 360×360 裡當圖示的方塊）note date
-會產生 <id>/，並改 games.json、pg-board.js 的 HUBS、首頁與 manifest 說明、pre-push、.claude/CLAUDE.md。子遊戲要有載 pg-board.js，返回連結才會自動改。"""
-import json, os, re, sys
+會產生 <id>/，並改 games.json、pg-board.js 的 HUBS、首頁與 manifest 說明、pre-push、.claude/CLAUDE.md。子遊戲有載 pg-board.js 的返回連結會自動改，沒載的直接改頁面。"""
+import glob, json, os, re, sys
 from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 S = json.load(open(sys.argv[1])); I, N, D = S['id'], S['name'], S['desc']; bg, ink, acc, card = S['theme']
@@ -15,7 +15,12 @@ def rep(f, *ab):
 raw = rd('games.json'); G = json.loads(raw); assert not any(g['id'] == I for g in G), '已經有這個代號'
 ind = next(k for k in (1, 2) if json.dumps(G, ensure_ascii=False, indent=k).strip() == raw.strip())
 subs = [next(g for g in G if g['id'] == k) for k in S['games']]
-for g in subs: assert not g.get('in') and 'pg-board.js' in rd(g['id'] + '/index.html'), g['id']
+for g in subs:
+    assert not g.get('in'), g['id']
+    p = g['id'] + '/index.html'
+    if 'pg-board.js' in rd(p): continue
+    rep(p, ('href="../">← 回 Playground', f'href="../{I}/">← 回{N}'))   # 沒載 pg-board.js：直接改頁面和它的測試
+    for t in glob.glob(g['id'] + '/_dev/*.mjs'): wr(t, rd(t).replace('← 回 Playground', '← 回' + N))
 os.makedirs(I + '/_dev', exist_ok=True)
 # 頁面：以棋館為樣板
 h = rd('chess/index.html'); old = re.search(r'name="description" content="([^"]*)', h)[1]

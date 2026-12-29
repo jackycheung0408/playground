@@ -20,7 +20,7 @@ for (let n = 1; n <= 100; n++) for (let k = 0; k < n; k++) for (const j of [-.4,
 assert.equal(L.autoName(['小明', '阿華', '美美']), '小明、阿華…'); assert.equal(L.autoName(['甲', '乙']), '甲、乙');
 assert.deepEqual([...L.wrap('一二三四五', 2, s => s.length)], ['一二', '三四', '五']);
 const h = fs.readFileSync(D + 'index.html', 'utf8'), a = fs.readFileSync(D + 'app.js', 'utf8');
-assert(h.includes('← 回 Playground')); assert(!/Math\.random/.test(a), '抽籤不准用 Math.random'); assert(!/innerHTML/.test(a), '名單是使用者輸入，不准用 innerHTML');
+assert(h.includes('← 回抽籤擲骰')); assert(!/Math\.random/.test(a), '抽籤不准用 Math.random'); assert(!/innerHTML/.test(a), '名單是使用者輸入，不准用 innerHTML');
 for (const m of a.matchAll(/\$\('#([\w-]+)/g)) assert(h.includes(`id="${m[1]}"`), '缺 #' + m[1]);
 for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png']) assert(fs.existsSync(D + f), f);
 const v = f => fs.readFileSync(D + f, 'utf8').match(/pg-share\.js\?v=(\d+)/)[1]; assert.equal(v('index.html'), v('../index.html'), 'pg-share.js 版號和首頁不同'); assert.equal(v('sw.js'), v('../index.html'));

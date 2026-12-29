@@ -20,7 +20,7 @@ assert.deepEqual(ids({ cat: '今日' }), games.filter(g => g.daily).map(g => g.i
 // 搜尋
 for (const g of merged) has(g.name, g.in); has('珍奶', 'stall'); has('美食', 'stall'); has('ＫＴＶ', 'ktv'); has('ktv點歌', 'ktv');
 has('下棋', 'chess'); has('棋類', 'chess'); has('圍棋', 'chess');
-has('占卜', 'fortune', 'joss'); has('冒險', 'snakeevo', 'gemrpg', 'cardtower'); has('運氣', 'joss', 'lots', 'scratch'); has('模擬', 'life'); has('文字', 'wordchain');   // 併掉的分類名仍搜得到
+has('占卜', 'fortune', 'joss'); has('冒險', 'snakeevo', 'gemrpg', 'cardtower'); has('運氣', 'joss', 'pick', 'scratch'); has('模擬', 'life'); has('文字', 'wordchain');   // 併掉的分類名仍搜得到
 has('臺灣', 'onestroke'); assert.deepEqual(q('臺灣'), q('台灣'));
 assert.deepEqual(q('夜市　街機'), q('夜市').filter(x => q('街機').includes(x))); assert(q('夜市 街機').length < q('夜市').length);
 assert.deepEqual(q('沒有這種遊戲xyz'), []);
