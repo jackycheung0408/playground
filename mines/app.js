@@ -118,6 +118,7 @@
       return { t: '踩到地雷', d: nm, p: best ? `${nm}最快 ${best} 秒` : '按笑臉或「再玩一次」重來', score: null, submit: (v, e) => PGBoard.submit('mines', null, e) } } });
   const fm = $('#fm'); function syncFm() { fm.textContent = flagMode ? '插旗中（點一下切回翻開）' : '翻開中（點一下切成插旗）'; fm.classList.toggle('on', flagMode) }
   fm.onclick = () => { flagMode = !flagMode; syncFm(); J.buzz(10) }; syncFm();
+  window.__mines = { get V() { return V }, get flag() { return flagMode } }; // 測試用
   // 圖示：灰色凸起格子上一顆地雷、一面旗子
   window.__icon = (c, m) => { g = c; R('#008080', 0, 0, 512, 512); const k = m ? .7 : .9, s = 512 * k / 2, x0 = 256 - s, y0 = 256 - s; for (let i = 0; i < 4; i++) { const x = x0 + (i % 2) * s, y = y0 + (i >> 1) * s; if (i === 0 || i === 3) { R(F, x, y, s, s); bevel(x, y, s, s, s * .1, true); if (i === 3) flag(x, y, s) } else { R(F, x, y, s, s); R(D, x, y, s, 4); R(D, x, y, 4, s); if (i === 1) txt('1', x + s / 2, y + s / 2 + 6, s * .7, NUM[1]); else mine(x, y, s) } } };
 })();
