@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>踩地雷</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#008080">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="踩地雷">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Windows 95／98／XP 內建的踩地雷：灰色立體視窗、紅色七段計時、笑臉重來。初級、中級、高級照原版大小記最快時間，自由模式一盤接一盤拚分數；手機長按插旗。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{--bg:#008080;--ink:#000000;--paper:#c0c0c0;--acc:#ffff00}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{display:block;width:100%;min-height:48px;padding:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);font-weight:900;font-size:19px}
+a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 3px #000}
+#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
+.pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(0,64,64,.55);z-index:3}
+.in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
+h1{margin:0;font-size:46px;line-height:1.15;font-weight:900;letter-spacing:3px;color:#ffffff;text-shadow:3px 3px 0 var(--ink)}
+.scr p{margin:0;font-size:15px}
+#modes{display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.5);border:3px solid var(--ink);padding:9px 12px;text-align:left;font-size:14px;line-height:1.6}
+.rule b{color:var(--acc)}
+h2{margin:0;font-size:28px}
+#od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
+@media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
+#fm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;min-height:46px;padding:8px 16px;background:#c0c0c0;color:#000;font-weight:700;font-size:15px;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -2px -2px #808080,inset 2px 2px #dfdfdf;white-space:nowrap}#fm.on{background:#ffe0e0;border-color:#000 #fff #fff #000;box-shadow:inset 2px 2px #808080}.btn{border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -2px -2px #808080,inset 2px 2px #dfdfdf}.rule{background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #808080 #808080 #fff}.rule b{color:#000080}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="fm" hidden></button>
+<button id="pause" aria-label="暫停" hidden>Ⅱ</button>
+<span id="mT"></span>
+<a class="home" href="../" id="home">← 回 Playground</a>
+<div id="title" class="scr"><div class="in">
+  <h1>踩地雷</h1>
+  <p>看數字推出地雷在哪，把沒雷的格子全部翻開</p>
+  <div id="modes"><button class="btn main" data-o='{"free": true}'>自由模式</button><button class="btn" data-o='{"lv": "b"}'>初級</button><button class="btn" data-o='{"lv": "i"}'>中級</button><button class="btn" data-o='{"lv": "e"}'>高級</button></div>
+  <button class="btn" id="rank">排行榜</button>
+  <div class="rule"><b>數字</b> 是周圍 8 格裡有幾顆雷。第一下一定不會踩到。<br><b>手機</b> 點一下翻開、長按插旗；下方按鈕可切成「點一下插旗」。點已翻開的數字，旗子插夠就翻開周圍。大盤可拖動、兩指縮放。<br><b>電腦</b> 左鍵翻開、右鍵插旗／問號、左右鍵一起按翻周圍；點笑臉或 F2 重來。<br><b>初級、中級、高級</b> 照原版大小，記最快時間。<br><b>自由模式</b> 一盤接一盤越來越大，翻得越快分數越高，踩到雷就結束。</div>
+</div></div>
+<div id="pz" class="scr" hidden><div class="in">
+  <h2>暫停</h2>
+  <button class="btn main" id="resume">繼續</button>
+  <button class="btn" id="quit">回選單</button>
+</div></div>
+<div id="over" class="scr" hidden><div class="in">
+  <h2 id="ot"></h2>
+  <div id="od"></div>
+  <p id="op"></p>
+  <button class="btn main" id="again">再玩一次</button>
+  <button class="btn" id="menu">回選單</button>
+  <div id="slot"></div>
+</div></div>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-arcade.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js?v=1"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
