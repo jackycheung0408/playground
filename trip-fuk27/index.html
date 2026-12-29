@@ -208,6 +208,22 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 #last{position:absolute;left:10px;bottom:calc(100% + 8px);z-index:3;min-height:46px;padding:0 14px;border:2px solid var(--ai);border-radius:23px;background:#f6efdd;color:var(--ai);font-size:14px;font-weight:700;box-shadow:0 4px 12px #0005}.dock.open #last,.dock.away #last{display:none}
 #shotOut .strip{display:block;max-width:100%;max-height:none;height:auto;margin:0 0 6px;border:1px solid var(--line);border-radius:3px}#shotOut .paired .ja{display:none}
 @keyframes hit{from{background:#f6dc9a}to{background:transparent}}#shotOut .hit{animation:hit 2.4s ease-out}
+/* 翻譯結果：左邊中文和日文，右邊價格和份數 */
+#shotBox.small #cv{max-height:26vh}#bub{margin:8px 0 12px;padding:5px 10px;font-size:calc(var(--k,1)*13px);text-align:center}
+#shotOut .keys{padding:10px 14px 10px 32px;font-size:calc(var(--k,1)*16px)}#shotOut .full{margin-top:6px}
+#shotOut h4{margin:22px 0 0;padding:0 0 6px;font:700 calc(var(--k,1)*18px) var(--min);color:var(--ai);background:none;border-bottom:2px solid var(--ai);border-radius:0}
+#shotOut .full .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:0;border-bottom:1px solid var(--line)}
+#shotOut .txt{flex:1;min-width:0}#shotOut .txt b{font-size:calc(var(--k,1)*18px);line-height:1.45}#shotOut .txt p{margin:3px 0 0;font-size:calc(var(--k,1)*14px);line-height:1.5;color:var(--sub)}
+#shotOut .strip{margin:4px 0 0;border:0;border-radius:0;opacity:.85}#shotOut .strip.raw{border-radius:3px;opacity:1}
+#shotOut .side{flex:none;text-align:right}#shotOut .side strong{display:block;font-size:calc(var(--k,1)*17px);line-height:1.45;color:var(--shu)}#shotOut .side small{display:block;font-size:calc(var(--k,1)*13px);color:var(--sub)}#shotOut .pick{width:112px}
+.qty{gap:0;margin-top:6px}.qty button{width:42px}.qty span{width:28px;min-width:0;font-size:calc(var(--k,1)*18px)}
+#shotOut .pick{display:grid;grid-template-columns:76px 44px;column-gap:8px;width:auto;align-items:center}#shotOut .pick strong{grid-area:1/1}#shotOut .pick small{grid-area:2/1}
+#shotOut .pick .qty{display:contents}.pick .qty button{width:44px}#shotOut .pick .qty button:first-child{grid-area:2/1;justify-self:start;width:42px;min-height:40px}#shotOut .pick .qty span{grid-area:2/1;justify-self:end;width:30px}#shotOut .pick .qty button:last-child{grid-area:1/2/span 2}
+#shotOut .pick:has(.qty span:not([hidden])) small{display:none}
+#todo li{position:relative;overflow:hidden;touch-action:pan-y}#todo .sw{position:relative;z-index:1;flex:1;display:flex;align-items:center;min-width:0;background:var(--card);transition:transform .18s}#todo .sw.drag{transition:none}
+#todo li .del{position:absolute;right:0;top:0;bottom:0;width:88px;background:var(--shu);color:#fff;font-size:16px;font-weight:700;border-radius:0;visibility:hidden}#todo li.open .del{visibility:visible}
+body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
+.dock:has(#undo:not([hidden])) :is(#last,#fold){bottom:calc(100% + 106px)}
 </style>
 </head>
 <body>
@@ -725,8 +741,10 @@ function actShow(d,all,part,blur){
   const keys=blur?[]:(d.key||[]).filter(Boolean);
   $('act').replaceChildren(actBtn('唸給我聽',b=>sayAll([d.title,...keys,...all.map(l=>l.zh)].map(String),b)));
 }
+// 右邊已經有價格，名字後面就不再重複
+const noYen=(t,y)=>t.replace(new RegExp('[\\s・:：]*[¥￥]?('+y+'|'+y.toLocaleString('en-US')+')\\s*(日圓|日元|円|圓|元)$'),'')||t;
 function showShot(d,pic,part,blur){
-  const rate=fxRate(),yen=n=>'¥'+n.toLocaleString()+(rate?'・NT$'+Math.round(n*rate).toLocaleString():''),secs=linesOf(d),all=secs.flatMap(x=>x.lines);
+  const rate=fxRate(),secs=linesOf(d),all=secs.flatMap(x=>x.lines);
   $('shotBox').hidden=false;$('sel').hidden=!part;boxMode(false);chatOn(d,pic);
   $('shotTitle').textContent=d.title;if(!part)$('shotBox').classList.add('small');
   $('shotMsg').textContent='';
@@ -738,7 +756,13 @@ function showShot(d,pic,part,blur){
   if(part&&whole){const flat=t=>String(t||'').normalize('NFKC').replace(/\s/g,''),was=new Map(linesOf(whole[0]).flatMap(x=>x.lines).map(l=>[flat(l.ja),l]));
     for(const l of all){const o=was.get(flat(l.ja));if(o&&o.yen>0&&o.yen!==l.yen){if(l.yen>0)l.sure=false;l.yen=o.yen}else if(!o&&l.yen>0)l.sure=false}}
   for(const x of secs){if(x.head)full.append(el('h4','',String(x.head)));
-    for(const l of x.lines){const r=el('div','row'),t=el('b','',String(l.zh||''));if(l.yen>0)t.append(el('em','',yen(l.yen)));r.append(t);if(blur||l.sure===false){doubt++;t.prepend(el('i','doubt','不確定'))}if(l.ja)r.append(el('p','ja',String(l.ja)));if(l.note)r.append(el('p','',String(l.note)));if(can&&can(l))r.append(stepper(l,d.kind));full.append(r)}}
+    for(const l of x.lines){
+      const r=el('div','row'),m=el('div','txt'),t=el('b','',l.yen>0?noYen(String(l.zh||''),l.yen):String(l.zh||'')),side=el('div','side');
+      if(blur||l.sure===false){doubt++;t.prepend(el('i','doubt','不確定'))}
+      m.append(t);if(l.ja)m.append(el('p','ja',String(l.ja)));if(l.note)m.append(el('p','note',String(l.note)));r.append(m);
+      if(l.yen>0){side.append(el('strong','','¥'+l.yen.toLocaleString()));if(rate)side.append(el('small','','NT$'+Math.round(l.yen*rate).toLocaleString()))}
+      if(can&&can(l)){side.classList.add('pick');side.append(stepper(l,d.kind))}
+      if(side.firstChild)r.append(side);full.append(r)}}
   const box=el('ul','keys');box.append(...keys.map(t=>el('li','',String(t))));
   const back=el('button','','回整張翻譯');back.type='button';back.onclick=()=>{job++;showShot(...whole)};
   out.replaceChildren(...(part&&whole?[snip(part),back]:[]),...(keys.length?[box]:[]),full);
@@ -764,9 +788,10 @@ function findLines(all,ocr){
       else if(b.length>=4){const [c]=inside2(b,a);if(c<=.45)cand.push({i,k,c,s:0,e:b.length,part:true})}})});
   cand.sort((x,y)=>x.c-y.c||(ocr[x.k].length-x.e+x.s)-(ocr[y.k].length-y.e+y.s));   // 一樣像的時候，選剩字少的（替玉／半替玉）
   for(const x of cand){const g=got.get(x.i);if(g&&!(g.part&&x.part))continue;if(used[x.k].some(([s,e])=>x.s<e-1&&s<x.e-1))continue;used[x.k].push([x.s,x.e]);const bs=ocr[x.k].slice(x.s,x.e).map(s=>s.b);g?g.bs.push(...bs):got.set(x.i,{part:x.part,bs,c:x.c})}
-  return all.map((_,i)=>{if(!got.has(i))return null;const bs=got.get(i).bs,hs=bs.map(b=>b[3]-b[1]).sort((x,y)=>x-y);const f=bs[0],e=bs[bs.length-1],run=e[0]+e[2]-f[0]-f[2],h=hs[Math.floor(hs.length*.7)];
+  return all.map((_,i)=>{if(!got.has(i))return null;const bs=got.get(i).bs,need=bareJa(all[i].ja).length;
+    const hs=bs.map(b=>b[3]-b[1]).sort((x,y)=>x-y);const f=bs[0],e=bs[bs.length-1],run=e[0]+e[2]-f[0]-f[2],h=hs[Math.floor(hs.length*.7)];
     // 一整行的字記下傾斜角度，剪的時候轉正；多行或太短的不轉
-    const tilt=!got.get(i).part&&run>h*5?Math.atan2(e[1]+e[3]-f[1]-f[3],run):0;return[...join(bs),h,Math.abs(tilt)<.3?tilt:0]});
+    const tilt=!got.get(i).part&&run>h*5?Math.atan2(e[1]+e[3]-f[1]-f[3],run):0;return[...join(bs),h,Math.abs(tilt)<.3?tilt:0,bs.length/Math.max(1,need)]});
 }
 // 手機上的文字辨識只用來找位置，內容以 AI 讀到的為準；和 AI 同時跑，不用多等
 let finder=null;
@@ -787,15 +812,42 @@ function strips(boxes){
   const rows=[...$('shotOut').querySelectorAll('.full .row')],box=$('shot'),top=box.getBoundingClientRect().top,see=rows.find(r=>r.getBoundingClientRect().bottom>top+60),was=see&&see.getBoundingClientRect().top,moved=box.scrollTop>40;
   let n=0;const cv=$('cv');
   rows.forEach((r,i)=>{const b=boxes[i];if(!b||r.querySelector('.strip'))return;n++;
-    const t=b[5]||0,tall=t?Math.min(b[3]-b[1],b[4]*1.25):b[3]-b[1],pad=b[4]*.22,w=Math.round(b[2]-b[0]+b[4]*1.2),h=Math.round(tall+pad*2),c=el('canvas'),g=c.getContext('2d');
+    const t=b[5]||0,tall=t?Math.min(b[3]-b[1],b[4]*1.25):b[3]-b[1],one=tall<b[4]*1.9,pad=b[4]*(one?.3:.06),w=Math.round(b[2]-b[0]+b[4]*1.2),h=Math.round(tall+pad*2),c=el('canvas'),g=c.getContext('2d');
     c.width=w;c.height=h;g.translate(w/2,h/2);g.rotate(-t);g.drawImage(cv,-(b[0]+b[2])/2,-(b[1]+b[3])/2);
-    c.className='strip';c.style.width=Math.round(c.width*Math.min(1.6,21/Math.max(1,b[4])))+'px';   // 字放到差不多和中文一樣大
+    c.className='strip';c.style.width=Math.round(c.width*17/Math.max(1,b[4]))+'px';   // 字放到差不多和中文一樣大
 c.setAttribute('role','img');c.setAttribute('aria-label','照片上的日文');
     c.onclick=()=>{markOn(b);$('shotTitle').scrollIntoView({behavior:'smooth'})};
-    r.classList.add('paired');r.prepend(c)});
+    const len=[...String(r.querySelector('.ja')?.textContent||'')].length;
+    // 只找到一小段，或短短的字卻佔兩行：位置照樣能點，但不放剪圖，改顯示日文字
+    if(b[6]<(len>40?.4:.75)||(!one&&len<=24)){n--;return}
+    inkOnly(c);if(!tidyInk(c,one,b[4],[...String(r.querySelector('.ja')?.textContent||'')].length)){n--;return}
+    r.classList.add('paired');r.querySelector('.txt b').after(c)});
   if(n){$('shotOut').querySelector('.jaBtn')?.remove();$('shotOut').querySelector('.full').classList.remove('noja')}   // 沒配到照片的那幾行，直接顯示日文字
   if(n)$('bub').textContent='點照片上的字，跳到那一行中文';
   if(moved&&see)box.scrollTop+=see.getBoundingClientRect().top-was;
+}
+// 去掉紙的底色只留字，看起來像直接印在這一頁；深底白字保留原樣
+function inkOnly(c){
+  const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),p=d.data,v=[];
+  for(let i=0;i<p.length;i+=16)if(p[i+3])v.push(p[i]*.3+p[i+1]*.59+p[i+2]*.11);
+  v.sort((a,b)=>a-b);const lo=v[Math.floor(v.length*.02)],mid=v[Math.floor(v.length*.5)],hi=v[Math.floor(v.length*.97)];
+  if(!v.length||hi-lo<30||mid-lo<(hi-lo)*.5){c.classList.add('raw');return}
+  const top=mid-(mid-lo)*.12;
+  for(let i=0;i<p.length;i+=4){const y=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i+3]=p[i+3]?Math.max(0,Math.min(255,(top-y)*255/(top-lo))):0;p[i]=70;p[i+1]=66;p[i+2]=60}
+  g.putImageData(d,0,0);
+}
+// 切掉隔壁行露出來的碎字和左右空白；一行字統一成差不多大
+function tidyInk(c,one,ch,len){
+  if(c.classList.contains('raw'))return true;
+  const W=c.width,H=c.height,g=c.getContext('2d'),p=g.getImageData(0,0,W,H).data,row=new Float32Array(H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)row[y]+=p[(y*W+x)*4+3]>90?1:0;
+  let a=0,z=H-1;
+  if(one){const m=H>>1,min=Math.max(1,Math.max(...row)*.06),lim=H*.2;a=z=m;while(a>0&&(m-a<lim||row[a]>min))a--;while(z<H-1&&(z-m<lim||row[z]>min))z++}
+  const col=x=>{let n=0;for(let y=a;y<=z;y++)if(p[(y*W+x)*4+3]>90)n++;return n>1};
+  let l=0,r=W-1;while(l<W-1&&!col(l))l++;while(r>l&&!col(r))r--;if(r-l<4||z-a<4||(one&&z-a>ch*1.2))return false;   // 切不乾淨（黏到隔壁行或底線）就不放圖
+  l=Math.max(0,l-1);const w=Math.min(W,r+2)-l,h=z-a+1,cut=g.getImageData(l,a,w,h);c.width=w;c.height=h;g.putImageData(cut,0,0);
+  if(one)c.style.width=Math.round(w*17/h)+'px';else if(len<=24)c.style.width=Math.round(w*Math.min(1,40/h))+'px';
+  return true;
 }
 function markOn(b){const z=$('cv').getBoundingClientRect().width/$('cv').width;Object.assign($('sel').style,{left:b[0]*z-3+'px',top:b[1]*z-3+'px',width:(b[2]-b[0])*z+6+'px',height:(b[3]-b[1])*z+6+'px'});$('sel').hidden=false}
 // 關掉後能回到剛才那張：存在這支手機 30 分鐘，拍下一張就換掉
@@ -1027,11 +1079,33 @@ function render(){
       row.append(el('div','lab',name),zone,more);body.append(row)});
     return box}));
   $('todoCount').textContent='完成 '+S.todo.filter(x=>x[1]).length+'／'+S.todo.length;
-  $('todo').replaceChildren(...S.todo.map(([id,done,text,by])=>{
+  if(!swiping)$('todo').replaceChildren(...S.todo.map(([id,done,text,by])=>{
     const li=el('li'),l=el('label'),b=el('input'),m=el('button');m.append(ic('pencil'));b.type='checkbox';b.checked=!!done;
     b.onchange=()=>act('ck',id,b.checked?1:0);m.setAttribute('aria-label','修改 '+text);
     m.onclick=()=>{const v=prompt('修改（清空＝刪除）',text);if(v!==null)act('ttx',id,v.trim().slice(0,80))};
-    l.append(b,el('span','',text));if(typeof by==='string'&&by)l.append(el('small','by',by));li.append(l,m);return li}));
+    l.append(b,el('span','',text));if(typeof by==='string'&&by)l.append(el('small','by',by));
+    const sw=el('div','sw'),del=el('button','del','刪除');del.setAttribute('aria-label','刪除 '+text);del.tabIndex=-1;del.onclick=()=>act('ttx',id,'');
+    sw.append(l,m);li.append(sw,del);swipe(li,sw,()=>act('ttx',id,''));return li}));
+}
+// 往左滑：滑一點露出「刪除」，滑過一半直接刪；刪錯按「復原」
+let swiping=false;
+function swipe(li,sw,go){
+  let x0=0,y0=0,on=0,dx=0,from=0;
+  const put=v=>{sw.style.transform=v?'translateX('+v+'px)':''},shut=n=>{n.classList.remove('open');n.querySelector('.sw').style.transform=''};
+  sw.onpointerdown=e=>{if(e.button)return;document.querySelectorAll('#todo li.open').forEach(n=>{if(n!==li)shut(n)});x0=e.clientX;y0=e.clientY;on=1;from=li.classList.contains('open')?-88:0;dx=from};
+  sw.onpointermove=e=>{
+    if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(on===1){if(Math.abs(my)>10&&Math.abs(my)>Math.abs(mx)){on=0;return}if(Math.abs(mx)<10)return;on=2;swiping=true;try{sw.setPointerCapture(e.pointerId)}catch(e){}li.classList.add('open');sw.classList.add('drag')}
+    dx=Math.min(0,from+mx);put(dx);
+  };
+  const end=e=>{
+    if(on!==2){on=0;return}on=0;swiping=false;sw.classList.remove('drag');li.dataset.sw=Date.now();
+    if(e.type==='pointerup'&&-dx>li.clientWidth*.5){put(-li.clientWidth);setTimeout(go,160)}
+    else if(e.type==='pointerup'&&-dx>40)put(-88);else shut(li);
+  };
+  sw.onpointerup=sw.onpointercancel=end;
+  // 滑完放手不要變成打勾；已經滑開時點一下是收回
+  sw.addEventListener('click',e=>{if(Date.now()-(li.dataset.sw||0)<400){e.preventDefault();e.stopPropagation()}else if(li.classList.contains('open')){e.preventDefault();e.stopPropagation();shut(li)}},true);
 }
 function drag(e,c,id){
   if(e.button)return;e.preventDefault();
