@@ -53,15 +53,15 @@
     P(O, () => g.roundRect(sx, sy, sw, 26, 6)); T(s ? s.score.toLocaleString() : '0', sx + sw - 8, rowB, 18, '#fff', 'right');
     const m = s ? s.mult : 1; T(m + 'X', rx - 20, rowB, 24, m > 1 ? '#3cff4a' : '#fff', 'center', 4, O, 'italic');
     // 第一排右邊留給暫停／音量鈕：命數、能量條放在分數框左邊（窄畫面放成長條下方）
-    const ax = wide ? sx - 120 : gx, ay = wide ? rowB : rowB + 15; if (s) { const p = s.p, k = 1 - p.dcd / B.DCD; g.fillStyle = O; g.fillRect(ax, ay - 3, 64, 6); g.fillStyle = k >= 1 ? '#ff4a3a' : '#a83a3a'; g.fillRect(ax + 1, ay - 2, 62 * k, 4) }
+    const ax = wide ? sx - 120 : sx + sw - 110, ay = wide ? rowB : rowB + 22; if (s) { const p = s.p, k = 1 - p.dcd / B.DCD; g.fillStyle = O; g.fillRect(ax, ay - 3, 64, 6); g.fillStyle = k >= 1 ? '#ff4a3a' : '#a83a3a'; g.fillRect(ax + 1, ay - 2, 62 * k, 4) }
     if (wide) T('衝刺', ax - 4, ay, 11, '#fff', 'right', 3); fish(ax + 84, ay, 7, 1, 0, 0, true); T('×' + (s ? s.lives : 3), ax + 96, ay, 14, '#fff', 'left', 3);
     if (!s) return; const n = Math.min(6, s.chain % 6 + (s.chain >= 6 && s.chain % 6 === 0 ? 6 : 0)), L = 'FRENZY!', fx = W / 2 - 66, fy = HUD + 22;
     if (s.chain) for (let i = 0; i < 7; i++) T(L[i], fx + i * 20, fy, 24, i < (s.mult > 1 && s.chain % 6 === 0 ? 7 : n) || s.mult === 3 ? '#ff3a2a' : 'rgba(120,255,140,.55)', 'center', 4, O, 'italic');
     if (s.mult === 3) T('DOUBLE', W / 2, fy + 24, 15, '#ffe23a', 'center', 4, O, 'italic');
   }
   function draw(gg, w, h, s, t, safe) {
-    g = gg; W = w; H = h; SF = safe; HUD = safe + (w >= 560 ? 78 : 92); sea(t);
-    if (!s) { [[.2, .6, 0, 1], [.75, .72, 1, -1], [.45, .82, 2, 1]].forEach(([a, b, k, f]) => fish(a * w + Math.sin(t + k) * 20, b * h, B.FR[k] * 1.4, f, k, t)); fish(w * .55, h * .62, 28, -1, 0, t, true); hud(null, t); return }
+    g = gg; W = w; H = h; SF = safe; HUD = safe + (w >= 560 ? 78 : 98); sea(t);
+    if (!s) { [[.2, .6, 0, 1], [.75, .72, 1, -1], [.45, .82, 2, 1]].forEach(([a, b, k, f]) => fish(a * w + Math.sin(t + k) * 20, b * h, B.FR[k] * 1.4, f, k, t)); fish(w * .55, h * .62, 28, -1, 0, t, true); return }
     if (s.w !== w || s.h !== h || s.top !== HUD) B.resize(s, w, h, HUD);
     g.save(); if (shake > 0) { shake -= 1 / 60; g.translate((Math.random() - .5) * 8, (Math.random() - .5) * 8) }
     for (const hz of s.haz) { if (hz.k === 'jelly') { const x = hz.x, y = hz.y, p = Math.sin(hz.ph) * .12; g.globalAlpha = .85; P('rgba(240,150,230,.8)', () => { g.ellipse(x, y, 16 * (1 + p), 12 * (1 - p), 0, Math.PI, 0) }, 1.5, '#a83a98'); for (let i = 0; i < 5; i++) { g.strokeStyle = 'rgba(240,160,230,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 12 + i * 6, y); g.quadraticCurveTo(x - 12 + i * 6 + Math.sin(hz.ph + i) * 5, y + 12, x - 12 + i * 6, y + 24); g.stroke() } g.globalAlpha = 1 } else { const x = hz.x, y = hz.y; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; P(null, () => { g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 19, y + Math.sin(a) * 19) }, 3, '#222') } el(x, y, 14, 14, '#3a3a44', 2, '#111'); el(x - 4, y - 5, 4, 3, 'rgba(255,255,255,.4)'); el(x, y - 15, 2, 6, '#e8302a'); g.strokeStyle = '#555'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - 20); g.lineTo(x, y - 60); g.stroke() } }
@@ -77,7 +77,7 @@
     }
     s.ev = []; pops = pops.filter(q => (q.t += 1 / 60) < .9);
     for (const q of pops) { g.globalAlpha = 1 - q.t / .9; T(q.s, q.x, q.y - q.t * 40, q.big ? 18 : 15, q.big ? '#ffe23a' : '#fff', 'center', 3.5, O, 'italic') } g.globalAlpha = 1;
-    g.restore(); hud(s, t);
+    g.restore(); if (A.run) hud(s, t);
     if (banner && (banner.t -= 1 / 60) > 0) { g.globalAlpha = Math.min(1, banner.t * 2); T(banner.s, W / 2, H * .45, Math.min(46, W / 9), '#ffe23a', 'center', 7, O, 'italic'); g.globalAlpha = 1 }
   }
   const A = PGArcade({

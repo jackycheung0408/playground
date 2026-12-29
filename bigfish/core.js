@@ -1,7 +1,7 @@
 /* 海底大胃王：規則（不碰畫面、可重現）。世界大小跟畫面一樣（px），魚左右游。對照原作見 _dev/parity.md */
 (function (root) {
   'use strict';
-  const PR = [15, 24, 36], FR = [9, 18, 30, 52], PTS = [10, 20, 40], GW = [1, 2, 3], SPD = 280, DASH = .38, DCD = 1.6, CHAIN = 2.2, LIVES = 3;
+  const PR = [18, 28, 42], FR = [11, 21, 34, 58], PTS = [10, 20, 40], GW = [1, 2, 3], SPD = 280, DASH = .38, DCD = 1.6, CHAIN = 2.2, LIVES = 3;
   const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
   const goal = lv => 14 + lv * 8;           // 成長條滿＝過關（吃魚累積的成長點）
   const mark = lv => [Math.round(goal(lv) * .3), Math.round(goal(lv) * .65)]; // 兩個紅三角：長大
