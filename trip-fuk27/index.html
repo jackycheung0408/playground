@@ -205,6 +205,9 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 .step{margin:10px 0;padding:14px;border:2px solid var(--ai);border-radius:var(--r)}.step>b{display:block;margin:4px 0 8px;font-size:21px;line-height:1.45}.step .jbtn{display:inline-block;margin:0 0 6px;padding:4px 12px;font-size:20px;border:1px solid var(--line);border-radius:var(--r);background:#fff}.step .bar button{flex:1;min-height:50px}
 .ord{margin:10px 0;text-align:left}.ord b{display:block;font-size:24px;line-height:1.4}.ord small{font-size:14px;color:var(--sub)}
 [hidden]{display:none!important}
+#last{position:absolute;left:10px;bottom:calc(100% + 8px);z-index:3;min-height:46px;padding:0 14px;border:2px solid var(--ai);border-radius:23px;background:#f6efdd;color:var(--ai);font-size:14px;font-weight:700;box-shadow:0 4px 12px #0005}.dock.open #last,.dock.away #last{display:none}
+#shotOut .strip{display:block;max-width:100%;max-height:none;height:auto;margin:0 0 6px;border:1px solid var(--line);border-radius:3px}#shotOut .paired .ja{display:none}
+@keyframes hit{from{background:#f6dc9a}to{background:transparent}}#shotOut .hit{animation:hit 2.4s ease-out}
 </style>
 </head>
 <body>
@@ -296,7 +299,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 <section id="chat" hidden><h3>繼續問</h3><div id="chatLog" aria-live="polite"></div><div id="chatQ"></div><form id="chatF"><input id="chatT" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="問這張照片" placeholder="問這張照片"><button class="main">送出</button></form></section>
 <div id="cart" hidden></div><div class="bar" id="shotBar"><button id="shotBuy">記下來</button><button id="shotAll" hidden>框一塊放大</button><button id="shotAgain">拍下一張</button><button id="shotClose">關閉</button></div></dialog>
 <dialog id="jp" lang="ja"><div id="jpText"></div><div class="bar"><button id="jpClose" lang="zh-Hant">關閉</button></div></dialog>
-<div class="dock" id="dock"><button id="fold" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span></span></button>
+<div class="dock" id="dock"><button id="last" hidden><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span></span></button><button id="fold" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span></span></button>
 <div class="sheet"><div class="vh"><h2>備案</h2></div><div id="pool" data-z="0"></div></div>
 <div id="undo" role="status" hidden><span id="undoT"></span><button id="undoGo">復原</button><button id="undoX" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 <div class="picked" id="picked" hidden><p><b id="pickT"></b>點時段放進去</p><button id="edit">修改</button><button id="stash">移到備案</button><button id="unsel" aria-label="取消選取"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -587,10 +590,10 @@ async function record(){
 }
 $('shotAgain').onclick=()=>$(lastPick).click();
 $('shotClose').onclick=()=>$('shot').close();
-$('shot').onclose=()=>{job++;hushSay()};
+$('shot').onclose=()=>{job++;hushSay();lastUi()};
 $('cam').onchange=$('album').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openShot(f)};
 async function openShot(file){
-  job++;whole=null;cart.clear();actOff();$('shotBox').classList.remove('small');$('bub').hidden=true;chatOff();buyTop(toBuy);$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();refundShow();
+  job++;whole=null;cart.clear();dropShot();actOff();$('shotBox').classList.remove('small');$('bub').hidden=true;chatOff();buyTop(toBuy);$('shotOut').replaceChildren();$('sel').hidden=true;$('shotMsg').textContent='';saved=found=null;buyBtn();refundShow();
   const url=URL.createObjectURL(file),img=new Image();
   try{img.src=url;await img.decode();
     const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=$('cv');
@@ -612,6 +615,7 @@ async function scan(part){
   $('shotBox').hidden=false;$('shotOut').replaceChildren();$('shotMsg').textContent='翻譯中，約 5～10 秒…';
   c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(src,X,Y,W,H,0,0,c.width,c.height);
   const pic=c.toDataURL('image/jpeg',.82).split(',')[1];let d,err='';
+  const seen=part||crisp(c)<SHARP?null:ocrLines(c,'3');if(seen)seen.catch(()=>{});   // 一邊等 AI，一邊找每行的位置
   try{const r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:pic}),signal:AbortSignal.timeout(60000)});
     d=await r.json();if(!r.ok)err=d.error||'busy';else if(!d||typeof d.title!=='string'||!Array.isArray(d.sections))err='busy';
   }catch(e){err='net'}
@@ -634,6 +638,8 @@ async function scan(part){
   buyBtn();buyTop(toBuy||!!(found&&found.yen));   // 沒有價格多半是在看說明，記帳鈕放下面
   refundShow();
   const blur=crisp(c)<SHARP;if(!part)whole=[d,pic,null,blur];showShot(d,pic,part,blur);
+  if(!part)keepShot();
+  if(seen)locate(seen,c,k,d).then(b=>{if(!whole||whole[0]!==d)return;whole[4]=b;if(shown===d)strips(b);keepShot()}).catch(()=>{});   // 找不到就維持只有文字
   // 收據＝已經付錢，直接記帳；同一張拍兩次不重複記
   if(!part&&!saved&&!blur&&d.kind==='收據'&&found&&found.yen&&!d.cut){
     if(buys.some(x=>x.receipt&&x.yen===found.yen&&Date.now()-x.at<864e5)){$('shotMsg').textContent='這張好像記過了，沒有重複記。';return}
@@ -641,7 +647,7 @@ async function scan(part){
   }
 }
 // 畫出一次分析的結果；part＝框起來的一塊，可以回到整張
-let whole=null,boxing=false,boxedAt=0;   // boxedAt：框選放開手指後會跟著一次點擊，要略過
+let whole=null,shown=null,boxing=false,boxedAt=0;   // boxedAt：框選放開手指後會跟著一次點擊，要略過
 // 框選模式才攔手指，平常可以在照片上滑動捲頁
 function boxMode(on){boxing=on;$('cv').style.touchAction=on?'none':'auto';if(on)$('bub').hidden=true}
 // 照片夠不夠清楚：切成小塊，只看有字的塊，算筆畫邊緣落差 ÷ 黑白對比（跟明暗無關）；糊掉的字邊緣是漸層，比值很低
@@ -687,7 +693,7 @@ const dishKey=l=>l.ja+'|'+(l.yen||0);
 function stepper(l,kind){
   const k=dishKey(l),w=el('div','qty'),n=el('span','',''),m=el('button','','−'),p=el('button','','＋');m.type=p.type='button';m.setAttribute('aria-label','少一份 '+l.zh);p.setAttribute('aria-label','加一份 '+l.zh);
   const draw=()=>{const q=cart.get(k)?.q||0;n.textContent=q||'';m.hidden=n.hidden=!q};
-  const add=v=>{const q=Math.min(20,Math.max(0,(cart.get(k)?.q||0)+v));q?cart.set(k,{l,q}):cart.delete(k);draw();cartUi(kind)};
+  const add=v=>{const q=Math.min(20,Math.max(0,(cart.get(k)?.q||0)+v));q?cart.set(k,{l,q}):cart.delete(k);draw();cartUi(kind);keepCart()};
   m.onclick=()=>add(-1);p.onclick=()=>add(1);draw();w.append(m,n,p);return w;
 }
 function cartUi(kind){
@@ -726,7 +732,7 @@ function showShot(d,pic,part,blur){
   $('shotMsg').textContent='';
   // 重點在最上面，下面是整張照片的完整翻譯，不收合。點餐、買東西要對照原文，日文直接顯示；長文先看中文，要對照再打開
   const out=$('shotOut'),long=!/菜單|食券機|價目牌|收據|招牌/.test(d.kind),keys=blur?[]:(d.key||[]).filter(Boolean),full=el('div','full'+(long?' noja':''));
-  if(long&&all.length){const b=el('button','','顯示日文原文');b.type='button';b.onclick=()=>{b.textContent=full.classList.toggle('noja')?'顯示日文原文':'只看中文'};full.append(b)}
+  if(long&&all.length){const b=el('button','jaBtn','顯示日文原文');b.type='button';b.onclick=()=>{b.textContent=full.classList.toggle('noja')?'顯示日文原文':'只看中文'};full.append(b)}
   let doubt=0;const can=orderable(d,all);
   // 只看一小塊時，價格容易對歪一行；整張裡有同一道菜就用整張的價格，兩次不一樣就標不確定
   if(part&&whole){const flat=t=>String(t||'').normalize('NFKC').replace(/\s/g,''),was=new Map(linesOf(whole[0]).flatMap(x=>x.lines).map(l=>[flat(l.ja),l]));
@@ -736,11 +742,83 @@ function showShot(d,pic,part,blur){
   const box=el('ul','keys');box.append(...keys.map(t=>el('li','',String(t))));
   const back=el('button','','回整張翻譯');back.type='button';back.onclick=()=>{job++;showShot(...whole)};
   out.replaceChildren(...(part&&whole?[snip(part),back]:[]),...(keys.length?[box]:[]),full);
-  $('bub').hidden=!all.length;$('shotAll').hidden=!(d.cut||doubt);actOff();actShow(d,all,part,blur);if(can&&all.length)cartUi(d.kind);
+  $('bub').hidden=!all.length;$('shotAll').hidden=!(d.cut||doubt);actOff();actShow(d,all,part,blur);if(can&&all.length)cartUi(d.kind);shown=d;$('bub').textContent='點照片上看不懂的地方，放大翻譯';if(!part&&whole&&whole[4])strips(whole[4]);
   if(doubt&&doubt*2>=all.length)$('shotMsg').textContent='照片太糊，標「不確定」的是 AI 猜的。靠近一點再拍，或按「框一塊放大」。';
   else if(d.cut)$('shotMsg').textContent='字太多，後面還沒翻到。按「框一塊放大」選剩下的部分。';
   else if(!all.length)$('shotMsg').textContent='看不到日文字。靠近一點、拍正再試。';
 }
+// 手機辨識出的字（含位置）和 AI 讀到的日文比對，找出每一行在照片上的位置
+const bareJa=t=>[...String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'')];
+// a 整段對到 b 的某一段：回傳 [錯字比例, 起, 迄]
+function inside2(a,b){
+  const n=a.length,m=b.length;let p=new Array(m+1).fill(0),ps=p.map((_,j)=>j);
+  for(let i=1;i<=n;i++){const c=[i],cs=[0];for(let j=1;j<=m;j++){const s=p[j-1]+(a[i-1]===b[j-1]?0:1),d=p[j]+1,r=c[j-1]+1;if(s<=d&&s<=r){c[j]=s;cs[j]=ps[j-1]}else if(d<=r){c[j]=d;cs[j]=ps[j]}else{c[j]=r;cs[j]=cs[j-1]}}p=c;ps=cs}
+  let e=0;for(let j=1;j<=m;j++)if(p[j]<p[e])e=j;return[p[e]/n,ps[e],e];
+}
+const join=bs=>bs.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
+function findLines(all,ocr){
+  const got=new Map(),cand=[],used=ocr.map(()=>[]);
+  all.forEach((l,i)=>{const a=bareJa(l.ja);if(a.length<2)return;
+    ocr.forEach((o,k)=>{const b=o.map(s=>s.c);
+      if(a.length<=b.length*1.25){const [c,s,e]=inside2(a,b);if(e>s&&c<=(a.length<4?.34:.45))cand.push({i,k,c,s,e})}
+      else if(b.length>=4){const [c]=inside2(b,a);if(c<=.45)cand.push({i,k,c,s:0,e:b.length,part:true})}})});
+  cand.sort((x,y)=>x.c-y.c||(ocr[x.k].length-x.e+x.s)-(ocr[y.k].length-y.e+y.s));   // 一樣像的時候，選剩字少的（替玉／半替玉）
+  for(const x of cand){const g=got.get(x.i);if(g&&!(g.part&&x.part))continue;if(used[x.k].some(([s,e])=>x.s<e-1&&s<x.e-1))continue;used[x.k].push([x.s,x.e]);const bs=ocr[x.k].slice(x.s,x.e).map(s=>s.b);g?g.bs.push(...bs):got.set(x.i,{part:x.part,bs,c:x.c})}
+  return all.map((_,i)=>{if(!got.has(i))return null;const bs=got.get(i).bs,hs=bs.map(b=>b[3]-b[1]).sort((x,y)=>x-y);const f=bs[0],e=bs[bs.length-1],run=e[0]+e[2]-f[0]-f[2],h=hs[Math.floor(hs.length*.7)];
+    // 一整行的字記下傾斜角度，剪的時候轉正；多行或太短的不轉
+    const tilt=!got.get(i).part&&run>h*5?Math.atan2(e[1]+e[3]-f[1]-f[3],run):0;return[...join(bs),h,Math.abs(tilt)<.3?tilt:0]});
+}
+// 手機上的文字辨識只用來找位置，內容以 AI 讀到的為準；和 AI 同時跑，不用多等
+let finder=null;
+async function ocrLines(c,mode){
+  await loadReader();
+  finder=finder||Tesseract.createWorker('jpn').catch(e=>{finder=null;throw e});
+  const w=await finder;await w.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
+  const r=(await w.recognize(c,{},{blocks:true,text:true})).data,L=r.lines||(r.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
+  return L.map(l=>l.words.flatMap(w=>w.symbols.flatMap(s=>bareJa(s.text).map(ch=>({c:ch,b:[s.bbox.x0,s.bbox.y0,s.bbox.x1,s.bbox.y1]}))))).filter(x=>x.length);
+}
+async function locate(first,c,k,d){
+  const all=linesOf(d).flatMap(x=>x.lines),got=findLines(all,await first),miss=all.map((l,i)=>i).filter(i=>!got[i]);
+  if(miss.length>all.length*.3)findLines(all,await ocrLines(c,'11')).forEach((b,i)=>{if(!got[i])got[i]=b});   // 食券機這種一格一格的
+  return got.map(b=>b&&b.map((v,i)=>i<5?v/k:v));
+}
+// 每行中文上面放照片上的那一行；點那一行，照片上會框出來
+function strips(boxes){
+  const rows=[...$('shotOut').querySelectorAll('.full .row')],box=$('shot'),top=box.getBoundingClientRect().top,see=rows.find(r=>r.getBoundingClientRect().bottom>top+60),was=see&&see.getBoundingClientRect().top,moved=box.scrollTop>40;
+  let n=0;const cv=$('cv');
+  rows.forEach((r,i)=>{const b=boxes[i];if(!b||r.querySelector('.strip'))return;n++;
+    const t=b[5]||0,tall=t?Math.min(b[3]-b[1],b[4]*1.25):b[3]-b[1],pad=b[4]*.22,w=Math.round(b[2]-b[0]+b[4]*1.2),h=Math.round(tall+pad*2),c=el('canvas'),g=c.getContext('2d');
+    c.width=w;c.height=h;g.translate(w/2,h/2);g.rotate(-t);g.drawImage(cv,-(b[0]+b[2])/2,-(b[1]+b[3])/2);
+    c.className='strip';c.style.width=Math.round(c.width*Math.min(1.6,21/Math.max(1,b[4])))+'px';   // 字放到差不多和中文一樣大
+c.setAttribute('role','img');c.setAttribute('aria-label','照片上的日文');
+    c.onclick=()=>{markOn(b);$('shotTitle').scrollIntoView({behavior:'smooth'})};
+    r.classList.add('paired');r.prepend(c)});
+  if(n){$('shotOut').querySelector('.jaBtn')?.remove();$('shotOut').querySelector('.full').classList.remove('noja')}   // 沒配到照片的那幾行，直接顯示日文字
+  if(n)$('bub').textContent='點照片上的字，跳到那一行中文';
+  if(moved&&see)box.scrollTop+=see.getBoundingClientRect().top-was;
+}
+function markOn(b){const z=$('cv').getBoundingClientRect().width/$('cv').width;Object.assign($('sel').style,{left:b[0]*z-3+'px',top:b[1]*z-3+'px',width:(b[2]-b[0])*z+6+'px',height:(b[3]-b[1])*z+6+'px'});$('sel').hidden=false}
+// 關掉後能回到剛才那張：存在這支手機 30 分鐘，拍下一張就換掉
+const LAST=KEY+'-shot',CART=KEY+'-cart';
+function keepShot(){if(!whole)return;try{localStorage.setItem(LAST,JSON.stringify({at:Date.now(),d:whole[0],pic:whole[1],blur:whole[3],boxes:whole[4]||null,w:$('cv').width,found,saved:saved&&saved.id}))}catch(e){try{localStorage.removeItem(LAST)}catch(e){}}}
+function keepCart(){try{localStorage.setItem(CART,JSON.stringify([...cart]))}catch(e){}}
+function lastShot(){try{const x=JSON.parse(localStorage.getItem(LAST));if(x&&Date.now()-x.at<18e5)return x;localStorage.removeItem(LAST);localStorage.removeItem(CART)}catch(e){}return null}
+function dropShot(){try{localStorage.removeItem(LAST);localStorage.removeItem(CART)}catch(e){}lastUi()}
+function lastUi(){
+  const x=$('shot').open?null:lastShot();$('last').hidden=!x;if(!x)return;
+  let q=0;try{q=(JSON.parse(localStorage.getItem(CART))||[]).reduce((a,[,v])=>a+v.q,0)}catch(e){}
+  $('last').lastChild.textContent=q?'回到點菜・'+q+' 份':'回到剛才的照片';
+}
+$('last').onclick=async e=>{
+  e.stopPropagation();const x=lastShot();if(!x)return lastUi();
+  if(whole&&whole[0].title===x.d.title&&$('shotOut').firstChild){$('shot').showModal();lastUi();return}   // 還在記憶體裡，直接打開
+  const img=new Image();img.src='data:image/jpeg;base64,'+x.pic;try{await img.decode()}catch(e){return dropShot()}
+  const c=$('cv'),k=img.naturalWidth/x.w;c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
+  job++;toBuy=false;found=x.found;saved=buys.find(b=>b.id===x.saved)||null;cart.clear();try{for(const [a,b] of JSON.parse(localStorage.getItem(CART))||[])cart.set(a,b)}catch(e){}
+  whole=[x.d,x.pic,null,x.blur,x.boxes&&x.boxes.map(b=>b&&b.map((v,i)=>i<5?v*k:v))];
+  $('shot').showModal();buyBtn();buyTop(!!(found&&found.yen));showShot(...whole);refundShow();if(saved&&saved.receipt)autoDone();lastUi();
+};
+setInterval(lastUi,6e4);lastUi();
 // 對同一張照片繼續問；只留在這個視窗，換照片就重來
 let talk=null;
 const ASKS={食券機:['有什麼推薦？','怎麼操作？','哪些不辣？'],價目牌:['有折扣嗎？','適合送禮嗎？'],交通票券:['要在哪裡搭？','怎麼用？'],解說:['重點是什麼？','有什麼故事？'],機器操作:['第一步做什麼？','要準備多少零錢？'],菜單:['有什麼推薦？','6 個人怎麼點？','哪些不辣？','有生食嗎？'],商品:['怎麼用？','長輩可以用嗎？','適合送禮嗎？'],收據:['有含稅嗎？','每樣是什麼？'],告示:['我要注意什麼？','什麼時候恢復？'],招牌:['這是什麼店？','營業到幾點？']};
@@ -772,7 +850,13 @@ const at=e=>{const r=$('cv').getBoundingClientRect();return[Math.min(Math.max(e.
 const boxOf=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
 // 點照片上哪裡，就剪那一塊放大重翻；位置由手指決定，不靠 AI 猜
 $('cv').onclick=e=>{
-  if(boxing||!whole||Date.now()-boxedAt<600)return;const c=$('cv'),q=c.getBoundingClientRect(),w=Math.round(c.width*.55),h=Math.round(Math.max(c.height*.1,c.width*.12)),k=c.width/q.width;
+  if(boxing||!whole||Date.now()-boxedAt<600)return;const c=$('cv'),q=c.getBoundingClientRect();
+  if(shown===whole[0]&&whole[4]){   // 點到已經對好的那一行：直接跳過去，不用再等 AI
+    const z=c.width/q.width,px=(e.clientX-q.left)*z,py=(e.clientY-q.top)*z,far=b=>Math.hypot(Math.max(b[0]-px,0,px-b[2]),2*Math.max(b[1]-py,0,py-b[3]));
+    const i=whole[4].reduce((m,b,i)=>b&&(m<0||far(b)<far(whole[4][m]))?i:m,-1);
+    if(i>=0&&far(whole[4][i])<14*z){const r=$('shotOut').querySelectorAll('.full .row')[i];markOn(whole[4][i]);r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');return}
+  }
+  const w=Math.round(c.width*.55),h=Math.round(Math.max(c.height*.1,c.width*.12)),k=c.width/q.width;
   const x=Math.round(Math.min(Math.max(0,(e.clientX-q.left)*k-w/2),c.width-w)),y=Math.round(Math.min(Math.max(0,(e.clientY-q.top)*k-h/2),c.height-h));
   chatOff();scan([x,y,w,h]);
 };
