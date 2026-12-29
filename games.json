@@ -1992,5 +1992,27 @@
   ],
   "kw": "皮卡丘打排球 排球 沙灘排球 對打 雙人 復古 懷舊 電腦課",
   "image": "covers/volley.webp"
+ },
+ {
+  "id": "fly",
+  "name": "撞飛阿飛",
+  "line": "抓時機撞飛比遠",
+  "code": "CRASH",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "fly",
+  "href": "fly/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫電腦課的撞飛比距離：抓準角度和力道把阿飛撞出去，靠路人一路彈，再看準時機補撞，看能飛幾公尺。",
+  "chips": [
+   "一鍵操作",
+   "比距離",
+   "每局很短"
+  ],
+  "kw": "NANACA CRASH nanaca 撞飛 腳踏車 飛多遠 距離 復古 懷舊 flash",
+  "image": "covers/fly.webp"
  }
 ]

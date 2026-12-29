@@ -73,6 +73,7 @@
     miner: { n: '黃金礦坑', f: s => '$' + s.toLocaleString(), what: '自由模式' },
     stairs: { n: '下樓梯', f: s => '地下 ' + s + ' 階', what: '自由模式' },
     volley: { n: '胖胖打排球', f: s => s + ' 分', what: '自由模式' },
+    fly: { n: '撞飛阿飛', f: s => s.toLocaleString() + ' 公尺', what: '自由模式' },
     squad: { n: '路人戰隊', f: pts, what: '自由模式' },
     bomber: { n: '爆米花大亂鬥', f: s => s + ' 連勝', what: '打 3 個電腦混戰（三戰兩勝）的連勝場數' },
     siege: { n: '夜市攻城戰', f: s => s + ' 連勝', what: '無盡模式・連勝越多越好',
@@ -379,7 +380,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 16; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 17; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {
@@ -448,7 +449,7 @@
   }
   /* ---------- 換一款玩 ---------- */
   // 好上手、一局短的優先；已經玩過的往後排。名字用 GAMES 的 n，封面 covers/<id>.webp（測試會擋漏檔）
-  const PICKS = 'goldfish shake pore mosquito ring towermaze miner stairs volley squad autochess trash siege price cardtower parking bomber claw balloon metro'.split(' ');
+  const PICKS = 'goldfish shake pore mosquito ring towermaze miner stairs volley fly squad autochess trash siege price cardtower parking bomber claw balloon metro'.split(' ');
   const played = () => { try { const a = JSON.parse(ls.get('pg.recent') || '[]'); return Array.isArray(a) ? a : [] } catch (e) { return [] } };
   let lastPlay = 0;
   function markPlay(id) {   // 記一局（同一次結算重複呼叫只算一次）；pg.recent 和首頁「最近玩過」共用

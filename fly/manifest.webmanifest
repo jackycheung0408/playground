@@ -1,0 +1,39 @@
+{
+  "name": "撞飛阿飛",
+  "short_name": "撞飛阿飛",
+  "description": "重溫電腦課的撞飛比距離：抓準角度和力道把阿飛撞出去，靠路人一路彈，再看準時機補撞，看能飛幾公尺。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#38b8e8",
+  "theme_color": "#38b8e8",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
