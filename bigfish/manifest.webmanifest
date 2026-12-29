@@ -1,0 +1,39 @@
+{
+  "name": "海底大胃王",
+  "short_name": "海底大胃王",
+  "description": "重溫電腦課的大魚吃小魚：拖著小魚在海裡吃比自己小的魚，躲開大魚，越吃越大，連吃還有 FRENZY 加倍。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a6ab0",
+  "theme_color": "#1a6ab0",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
