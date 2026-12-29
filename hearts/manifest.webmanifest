@@ -1,0 +1,39 @@
+{
+  "name": "傷心小棧",
+  "short_name": "傷心小棧",
+  "description": "重溫 Windows 內建的紅心牌戲：四人一桌對三個電腦，傳三張牌、跟花色，躲開紅心和黑桃 Q，拚分數最少。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#078a2a",
+  "theme_color": "#078a2a",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
