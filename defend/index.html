@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>守城</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#241a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="守城">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="跳跳殭屍攻菜園、陣頭護遶境、塔防迷宮、魔王城經營，四款塔防放在一起，想守哪一座就點哪一座，也能換你當殭屍來攻。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{--bg:#241a4a;--ink:#fff6e6;--acc:#b8541c;--card:#3b2d6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;-webkit-tap-highlight-color:transparent}
+main{width:min(720px,100%);margin:auto;padding:max(8px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+.home{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:15px;text-decoration:none}
+h1{margin:4px 0 2px;font-size:32px;font-weight:900;line-height:1.2}
+.sub{margin:0 0 16px;opacity:.8}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.g{position:relative;display:block;background:var(--card);color:inherit;text-decoration:none;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.16);transition:transform .12s}
+.g:active{transform:scale(.97)}
+.g:focus-visible,.home:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.g img{display:block;width:100%;height:auto;aspect-ratio:1}
+.t{padding:8px 10px 11px}.t b{display:block;font-size:17px;line-height:1.3}.t span{display:block;font-size:14px;line-height:1.35;opacity:.75}
+.tag{position:absolute;bottom:8px;line-height:1.3;left:8px;background:var(--acc);color:#fff;font:700 12px/1 system-ui,sans-serif;padding:5px 8px;border-radius:99px}
+.err{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){.g{transition:none}}
+</style>
+</head>
+<body data-hub="defend">
+<main>
+<a class="home" href="../">← 回 Playground</a>
+<h1>守城</h1>
+<p class="sub">想守哪一座？點一個就開始。</p>
+<div id="list"></div>
+</main>
+<script src="../pg-hub.js?v=3"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

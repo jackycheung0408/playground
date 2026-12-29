@@ -264,6 +264,29 @@
   "image": "covers/chunlian.webp"
  },
  {
+  "id": "defend",
+  "name": "守城",
+  "line": "四種塔防選一種",
+  "code": "DEFEND",
+  "tag": "塔防 · 四款合輯 · 策略",
+  "cat": [
+   "策略"
+  ],
+  "color": "towermaze",
+  "href": "defend/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "跳跳殭屍攻菜園、陣頭護遶境、塔防迷宮、魔王城經營，四款塔防放在一起，想守哪一座就點哪一座，也能換你當殭屍來攻。",
+  "chips": [
+   "塔防",
+   "擺陷阱",
+   "擋妖怪",
+   "換你攻城"
+  ],
+  "kw": "塔防 td 守城 攻城 殭屍 陣頭 魔王 陷阱 rogue 跳跳殭屍攻菜園 陣頭護遶境 塔防迷宮 魔王城經營",
+  "image": "covers/defend.webp"
+ },
+ {
   "id": "zombie",
   "name": "跳跳殭屍攻菜園",
   "line": "派殭屍攻破菜園",
@@ -283,7 +306,8 @@
    "道士符咒",
    "無盡模式"
   ],
-  "image": "covers/zombie.webp"
+  "image": "covers/zombie.webp",
+  "in": "defend"
  },
  {
   "id": "golf",
@@ -1257,7 +1281,8 @@
   ],
   "daily": "今天同一張地圖",
   "image": "covers/parade.webp",
-  "kw": "塔防 td"
+  "kw": "塔防 td",
+  "in": "defend"
  },
  {
   "id": "drumfight",
@@ -1618,7 +1643,8 @@
    "策略"
   ],
   "image": "covers/dungeonlord.webp",
-  "kw": "rogue"
+  "kw": "rogue",
+  "in": "defend"
  },
  {
   "id": "reversi",
@@ -1731,7 +1757,8 @@
    "無盡"
   ],
   "image": "covers/towermaze.webp",
-  "kw": "塔防 td"
+  "kw": "塔防 td",
+  "in": "defend"
  },
  {
   "id": "autochess",

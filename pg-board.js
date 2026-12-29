@@ -535,7 +535,7 @@
   }
 
   // 併進合輯的遊戲：「回 Playground」改成回合輯頁，才能接著挑下一種（名單和 games.json 的 in 對，測試會擋）
-  const HUBS = { stall: ['夜市攤販', 'bento boba shrimp shake apple pancake eggcake zongzi breakfast stirfry betel'], relax: ['療癒小舖', 'pore unbox scrape wash film ear'], fortune: ['算命館', 'astro type16 palm xingming tarot'], chess: ['棋館', 'gomoku go9 reversi tiaoqi xiangqi'], fair: ['夜市遊戲攤', 'goldfish balloon ring claw pachi'] };
+  const HUBS = { stall: ['夜市攤販', 'bento boba shrimp shake apple pancake eggcake zongzi breakfast stirfry betel'], relax: ['療癒小舖', 'pore unbox scrape wash film ear'], fortune: ['算命館', 'astro type16 palm xingming tarot'], chess: ['棋館', 'gomoku go9 reversi tiaoqi xiangqi'], fair: ['夜市遊戲攤', 'goldfish balloon ring claw pachi'], defend: ['守城', 'zombie parade towermaze dungeonlord'] };
   const hubOf = id => { const h = Object.keys(HUBS).find(k => HUBS[k][1].split(' ').includes(id)); return h ? [h, HUBS[h][0]] : null };
   function backToHub() {
     const id = (location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/) || [])[1], h = id && hubOf(id); if (!h || !document.body) return;
