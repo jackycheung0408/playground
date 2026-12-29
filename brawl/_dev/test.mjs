@@ -30,9 +30,9 @@ for (const h of B.HEROES) B.CH[h].sk.forEach((q, i) => { const [S, me, o] = duel
 // 死了就結束
 { const S = B.newGame({ seed: 2 }); S.me.hp = 1; const e = S.f[1]; e.x = S.me.x + 30; e.z = S.me.z; e.ai = null; e.face = -1; e.input = B.IN0(); tap(S, e, 'A', 100); assert(S.over) }
 // ---------- 機器人玩家 ----------
-function bot(seed, hero, lvl, maxS = 240) { const S = B.newGame({ seed, hero }); S.me.ai = { lvl, cd: 0 }; let n = 0; while (!S.over && n++ < maxS * 30) { B.step(S); if (S.go) { S.me.ai.cd = 1; S.me.input.r = 1 } } return S }
+function bot(seed, hero, lvl, maxS = 1500) { const S = B.newGame({ seed, hero }); S.me.ai = { lvl, cd: 0 }; let n = 0; while (!S.over && n++ < maxS * 30) { B.step(S); if (S.go) { S.me.ai.cd = 1; S.me.input.r = 1 } } return S }
 const prog = S => (S.stage - 1) * 5 + S.wave, lo = [], hi = [];
-for (let i = 0; i < 12; i++) { lo.push(bot(i + 1, B.HEROES[i % 4], 1)); hi.push(bot(i + 1, B.HEROES[i % 4], 2.5)) }
+for (let i = 0; i < 12; i++) { lo.push(bot(i + 1, B.HEROES[i % 4], 1)); hi.push(bot(i + 1, B.HEROES[i % 4], 3)) }
 lo.sort((a, b) => prog(a) - prog(b)); hi.sort((a, b) => prog(a) - prog(b)); const t = S => `第 ${S.stage}-${S.wave} 波`;
 console.log(`brawl：新手中位到 ${t(lo[6])}（${lo[6].score} 分，最差 ${t(lo[0])}）、熟手中位 ${t(hi[6])}（${hi[6].score} 分）`);
-assert(prog(lo[6]) >= 3, '新手要過得了前幾波'); assert(prog(lo[0]) >= 2); assert(prog(hi[6]) >= prog(lo[6])); console.log('brawl ok');
+assert(prog(lo[6]) >= 6, '新手中位要打過第 1 關魔王'); assert(prog(lo[0]) >= 3, '最差的新手也要到 1-3'); assert(prog(hi[6]) >= 11, '熟手中位要到第 3 關'); assert(hi.every(S => S.over), '熟手也要會輸'); console.log('brawl ok');

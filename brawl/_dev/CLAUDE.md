@@ -4,4 +4,4 @@
 - `app.js`：畫面（骨架＋姿勢 `pose()`）、上方藍色面板、五種場景、手機搖桿／攻跳防／招式鈕、鍵盤、開始畫面的選角和對戰人數（存 `brawl.hero`、`brawl.vs`）。
 - 頁面由 `python3 _dev/tools/new_game.py _dev/tools/specs/brawl.json --page` 產生。圖示 `window.__icon`，封面 `_dev/covers/brawl.js`。
 - 自由模式分數越高越好，排行榜 `brawl`；對戰不上榜（score null）。
-- 測試：`node brawl/_dev/test.mjs`（含機器人，新手中位到第 1-3 波）。
+- 測試：`node brawl/_dev/test.mjs`（含機器人：新手中位約到第 2-5 波、熟手約第 3-2 波，都會輸；不到 1 秒）。

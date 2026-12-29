@@ -15,16 +15,16 @@
     xiong: { n: '大熊', hp: 500, spd: 3.5, pw: 1.4, col: ['#4a2a10', '#6a8a2a', '#3a3020', '#f0d0a0'], hair: 'bald', desc: '力氣大，一拳很痛',
       sk: [{ k: 'D>A', n: '鐵山靠', mp: 90, type: 'dash', dmg: 70, fall: 95, spd: 9, dur: 10, every: 99, fx: 'hit' }, { k: 'D>J', n: '飛撲', mp: 70, type: 'rise', dmg: 50, fall: 90, vy: -12, vx: 9, fx: 'hit' }, { k: 'D^J', n: '震地', mp: 170, type: 'aoe', dmg: 50, fall: 90, r: 110, at: 12, fx: 'rock' }] },
     // 電腦專用
-    zei: { n: '山賊', hp: 150, spd: 3.4, pw: .6, col: ['#2a1a10', '#8a5a3a', '#3a3a5a', '#e8c8a0'], hair: 'band', sk: [], foe: 1 },
-    gong: { n: '弓手', hp: 120, spd: 3.6, pw: .6, col: ['#5a3a1a', '#4a7a3a', '#5a4a2a', '#f0d0a0'], hair: 'cap', sk: [{ k: 'D>A', n: '射箭', mp: 0, type: 'ball', dmg: 25, fall: 30, spd: 14, fx: 'arrow' }], foe: 1, bow: 1 },
-    wang: { n: '大頭目', hp: 700, spd: 3.6, pw: 1.3, col: ['#1a1a1a', '#7a1a2a', '#2a2a2a', '#e8c8a0'], hair: 'boss', sk: [{ k: 'D>A', n: '黑氣彈', mp: 80, type: 'ball', dmg: 45, fall: 90, spd: 11, fx: 'dark' }, { k: 'D>J', n: '猛虎衝', mp: 100, type: 'dash', dmg: 45, fall: 90, spd: 10, dur: 14, every: 99, fx: 'hit' }], foe: 1, big: 1 }
+    zei: { n: '山賊', hp: 110, spd: 3.2, pw: .45, col: ['#2a1a10', '#8a5a3a', '#3a3a5a', '#e8c8a0'], hair: 'band', sk: [], foe: 1 },
+    gong: { n: '弓手', hp: 90, spd: 3.4, pw: .45, col: ['#5a3a1a', '#4a7a3a', '#5a4a2a', '#f0d0a0'], hair: 'cap', sk: [{ k: 'D>A', n: '射箭', mp: 0, type: 'ball', dmg: 20, fall: 15, spd: 12, fx: 'arrow' }], foe: 1, bow: 1 },
+    wang: { n: '大頭目', hp: 420, spd: 3.4, pw: .9, col: ['#1a1a1a', '#7a1a2a', '#2a2a2a', '#e8c8a0'], hair: 'boss', sk: [{ k: 'D>A', n: '黑氣彈', mp: 120, type: 'ball', dmg: 35, fall: 90, spd: 11, fx: 'dark' }, { k: 'D>J', n: '猛虎衝', mp: 150, type: 'dash', dmg: 35, fall: 90, spd: 10, dur: 14, every: 99, fx: 'hit' }], foe: 1, big: 1 }
   };
   const HEROES = ['feng', 'huo', 'bing', 'xiong'];
   // 一般攻擊：f＝第幾格有判定、reach 打多遠、fall 倒地值（累積 ≥40 暈、≥60 倒；照原作）
   const ATK = { p1: { d: 9, a: 3, b: 5, reach: 46, dmg: 20, fall: 25, kx: 1.5 }, p2: { d: 9, a: 3, b: 5, reach: 46, dmg: 20, fall: 25, kx: 1.5 }, sp: { d: 14, a: 5, b: 7, reach: 54, dmg: 40, fall: 90, kx: 7 }, run: { d: 16, a: 3, b: 9, reach: 52, dmg: 35, fall: 90, kx: 7 }, jmp: { d: 99, a: 2, b: 12, reach: 48, dmg: 30, fall: 70, kx: 5 }, gp: { d: 8, a: 3, b: 4, reach: 40, dmg: 10, fall: 0, kx: 0 }, stick: { d: 13, a: 4, b: 7, reach: 70, dmg: 35, fall: 60, kx: 4 } };
   const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
   let uid = 1;
-  function fighter(S, ch, team, x, z, ai) { const c = CH[ch], hpm = c.foe ? Math.round(c.hp * (1 + .15 * (S.stage - 1))) : c.hp; const f = { id: uid++, ch, c, team, x, z, y: 0, vx: 0, vz: 0, vy: 0, face: 1, hp: hpm, hpMax: hpm, pot: hpm, mp: c.foe ? 300 : 500, st: 'stand', t: 0, fall: 0, bdef: 0, inv: 0, hs: 0, frz: 0, hits: new Set(), hold: null, grab: null, hist: [], ai: ai || null, combo: 0, dead: 0, stats: { dmg: 0, ko: 0 } }; S.f.push(f); return f }
+  function fighter(S, ch, team, x, z, ai) { const c = CH[ch], hpm = c.foe ? Math.round(c.hp * (1 + (c.big ? .08 : .15) * (S.stage - 1))) : c.hp; const f = { id: uid++, ch, c, team, x, z, y: 0, vx: 0, vz: 0, vy: 0, face: 1, hp: hpm, hpMax: hpm, pot: hpm, mp: c.foe ? 300 : 500, st: 'stand', t: 0, fall: 0, bdef: 0, inv: 0, hs: 0, frz: 0, hits: new Set(), hold: null, grab: null, hist: [], ai: ai || null, combo: 0, dead: 0, stats: { dmg: 0, ko: 0 } }; S.f.push(f); return f }
   const IN0 = () => ({ l: 0, r: 0, u: 0, d: 0, A: 0, J: 0, D: 0, aH: 0, jH: 0, dH: 0, sk: -1 });
   // ---------- 開局 ----------
   function newGame(o = {}) {
@@ -36,11 +36,13 @@
   }
   function nextWave(S) {
     S.wave++; if (S.wave > S.waves) { S.stage++; S.wave = 1; S.score += 500 * (S.stage - 1); S.ev.push({ k: 'stage', n: S.stage }) }
-    S.go = false; const boss = S.wave === S.waves, n = Math.min(6, 1 + Math.ceil(S.wave / 1.5) + Math.floor((S.stage - 1) * 1.5) - (boss ? 2 : 0)), lvl = Math.min(4, .6 + S.stage * .4 + S.wave * .1);
+    if (S.wave > 1 || S.stage > 1) { const m = S.me; if (S.wave === 1) { m.hp = m.pot = m.hpMax; m.mp = 500 } else { m.pot = Math.min(m.hpMax, Math.max(m.pot, m.hp + 80)); m.hp = Math.min(m.pot, m.hp + 80) } }
+    S.go = false; const boss = S.wave === S.waves, n = Math.min(6, 1 + Math.ceil(S.wave / 1.5) + Math.floor((S.stage - 1) * 1.5) - (boss ? 3 : 0)), lvl = Math.min(4, .6 + S.stage * .4 + S.wave * .1);
     const side = i => S.stage === 1 || i % 2 === 0 ? 1 : -1;
-    for (let i = 0; i < Math.max(1, n); i++) { const sd = side(i), ch = S.wave >= 3 && i % 3 === 2 || S.stage > 1 && i % 2 ? 'gong' : 'zei', e = fighter(S, ch, 1, S.x0 + (sd > 0 ? VIEW + 40 + i * 50 : -40 - i * 50), 20 + S.R() * (DEPTH - 40), { lvl, wait: 20 + i * 15 }); e.face = -sd }
-    if (boss) { const b = fighter(S, 'wang', 1, S.x0 + VIEW + 60, DEPTH / 2, { lvl: lvl + .5, wait: 40 }); b.face = -1; S.boss = b }
+    for (let i = 0; i < Math.max(1, n); i++) { const sd = side(i), ch = (S.wave >= 3 || S.stage > 1) && i % 3 === 2 || S.stage > 3 && i % 2 ? 'gong' : 'zei', e = fighter(S, ch, 1, S.x0 + (sd > 0 ? VIEW + 40 + i * 50 : -40 - i * 50), 20 + S.R() * (DEPTH - 40), { lvl, wait: 20 + i * 15 }); e.face = -sd }
+    if (boss) { const b = fighter(S, 'wang', 1, S.x0 + VIEW + 60, DEPTH / 2, { lvl: lvl + .2, wait: 40 }); b.face = -1; S.boss = b }
     // 每波可能有飲料或木棍
+    if (boss) S.items.push({ k: 'milk', x: S.x0 + 200, z: 70, y: -200, vy: 0 });
     if (S.R() < .7) S.items.push({ k: S.R() < .65 ? 'milk' : 'beer', x: S.x0 + 120 + S.R() * 400, z: 20 + S.R() * 110, y: -200, vy: 0 });
     if (S.R() < .45) S.items.push({ k: 'stick', x: S.x0 + 200 + S.R() * 400, z: 20 + S.R() * 110, y: 0, vy: 0 });
     S.ev.push({ k: 'wave', s: S.stage, w: S.wave, boss })
@@ -126,7 +128,7 @@
     }
     // 移動、邊界
     f.x += f.vx; f.z = Math.max(0, Math.min(DEPTH, f.z + (['walk', 'run', 'roll'].includes(f.st) ? f.vz : 0)));
-    if (S.mode === 'vs' || f.team === 0) f.x = Math.max(S.x0 + 16, Math.min(S.x0 + VIEW * (S.go ? 2 : 1) - 16, f.x));
+    if (S.mode === 'vs' || f.team === 0 || f.ai && !(f.ai.wait > 0)) f.x = Math.max(S.x0 + 16, Math.min(S.x0 + VIEW * (S.go ? 2 : 1) - 16, f.x));
     // 回血、回氣（照原作：氣每 3 格回 1+⌊(500−血)/100⌋；暗紅的可回血每 12 格回 1）
     if (f.hp > 0) { if (S.fr % 12 === 0 && f.hp < f.pot) f.hp++; if (S.fr % 3 === 0 && f.mp < 500) f.mp = Math.min(500, f.mp + 1 + Math.floor((500 - Math.min(f.hp, 500)) / 100)) }
     if (f.st !== 'dizzy' && f.st !== 'frozen' && f.st !== 'hurt' && S.fr % 4 === 0) f.fall = Math.max(0, f.fall - 1); if (f.st !== 'defend' && S.fr % 2 === 0) f.bdef = Math.max(0, f.bdef - 1);
@@ -138,17 +140,18 @@
     const fs = foes(S, f).filter(o => !down(o) || o.st === 'rise'); if (!fs.length) { if (S.go && f.team === 0) I.r = 1; return } let tg = fs[0], bd = 1e9; for (const o of fs) { const d = Math.abs(o.x - f.x) + Math.abs(o.z - f.z) * 2; if (d < bd) { bd = d; tg = o } }
     const dx = tg.x - f.x, dz = tg.z - f.z, ad = Math.abs(dx), think = A.cd > 0 ? (A.cd--, true) : false;
     // 看到對方出招就擋（看等級）
-    if (!think && ['atk', 'sk'].includes(tg.st) && ad < 90 && Math.abs(dz) < 20 && S.R() < .05 * A.lvl) { f.face = Math.sign(dx) || 1; I.D = 1; A.cd = 8; return }
+    if (!think && ['atk', 'sk'].includes(tg.st) && ad < 90 && Math.abs(dz) < 20 && S.R() < (f.c.foe ? .05 : .15) * A.lvl) { f.face = Math.sign(dx) || 1; I.D = 1; A.cd = 8; return }
     if (f.hold === undefined) f.hold = null;
     // 招式
     const sk = f.c.sk; if (!think && sk.length && S.R() < (f.c.bow ? .08 : f.c.foe ? .012 * A.lvl : .03 * A.lvl) && Math.abs(dz) < 14) { const i = (S.R() * sk.length) | 0, q = sk[i]; if (f.mp >= q.mp && (q.type !== 'dash' || ad < 160) && (q.type !== 'aoe' || ad < q.r)) { f.face = Math.sign(dx) || 1; I.sk = i; A.cd = 25 - A.lvl * 3; return } }
     // 飲料、木棍
-    const it = S.items.find(q => q.y === 0 && Math.abs(q.x - f.x) < 140 && (q.k === 'stick' && !f.hold || q.k !== 'stick' && f.hp < f.hpMax * .6));
-    const side = f.c.foe && f.id % 2 ? -1 : 1, sd = f.c.bow ? -Math.sign(dx || 1) : f.c.foe ? side : -Math.sign(dx || 1); let gx = tg.x + sd * (f.c.bow ? 220 : 36 + (f.id % 3) * 8), gz = Math.max(0, Math.min(DEPTH, tg.z + (f.c.foe ? ((f.id * 7) % 5 - 2) * 3 : 0))); if (it && !f.c.foe) { gx = it.x; gz = it.z; if (near(it, f, 20, 10)) { I.A = 1; return } }
-    if (!think && !f.c.bow && ad < 56 && Math.abs(dz) < 12 && ((dx > 0) === (f.face > 0) || (f.face = Math.sign(dx) || 1)) && !it) { if (S.R() < (f.c.foe ? .04 + .04 * A.lvl : .3 + .1 * A.lvl)) { I.A = 1; A.cd = f.c.foe ? Math.max(6, 26 - A.lvl * 5) : Math.max(2, 12 - A.lvl * 2) } return }
-    if (f.c.bow && Math.abs(dz) < 12 && ad > 100 && !think) { f.face = Math.sign(dx); I.sk = 0; A.cd = 40; return }
+    const it = S.items.find(q => q.y === 0 && Math.abs(q.x - f.x) < 140 && (q.k === 'stick' && !f.hold || q.k !== 'stick' && (f.hp < f.hpMax * (f.c.foe ? .6 : .8) || q.k === 'beer' && f.mp < 200)));
+    const crowd = f.c.foe && !f.c.bow && !f.c.big ? S.f.filter(o => o !== f && o.team === f.team && !o.c.bow && Math.abs(o.x - tg.x) < 70 && Math.abs(o.z - tg.z) < 30 && !down(o)).length : 0, wait2 = crowd >= Math.min(3, 1 + Math.floor(S.stage / 2));
+    const side = f.c.foe && f.id % 2 ? -1 : 1, sd = f.c.bow ? -Math.sign(dx || 1) : f.c.foe ? side : -Math.sign(dx || 1); let gx = tg.x + sd * (f.c.bow ? (ad > 110 && ad < 320 ? ad : 200) : wait2 && Math.abs(dx) > 60 ? 130 : 36 + (f.id % 3) * 8), gz = Math.max(0, Math.min(DEPTH, tg.z + (f.c.foe ? ((f.id * 7) % 5 - 2) * 3 : 0))); if (it && !f.c.foe) { gx = it.x; gz = it.z; if (near(it, f, 20, 10)) { I.A = 1; return } }
+    if (!think && !f.c.bow && !(wait2 && ad > 60) && ad < 56 && Math.abs(dz) < 12 && ((dx > 0) === (f.face > 0) || (f.face = Math.sign(dx) || 1)) && !it) { if (S.R() < (f.c.foe ? .04 + .04 * A.lvl : .3 + .1 * A.lvl)) { I.A = 1; A.cd = f.c.foe ? Math.max(6, 26 - A.lvl * 5) : Math.max(2, 12 - A.lvl * 2) } return }
+    if (f.c.bow && Math.abs(dz) < 12 && ad > 100 && !think) { f.face = Math.sign(dx); I.sk = 0; A.cd = 75 - A.lvl * 8; return }
     const mx = gx - f.x, mz = gz - f.z; if (Math.abs(mx) > 8) { I.l = mx < 0; I.r = mx > 0 } if (Math.abs(mz) > 4) { I.u = mz < 0; I.d = mz > 0 } if (Math.abs(mx) < 30 && !it) f.face = Math.sign(dx) || f.face;
-    if (Math.abs(mx) > 260 && !f.c.foe) { I.run = I.runH = 1 }
+    if (Math.abs(mx) > 140 && !f.c.foe) { I.run = I.runH = 1 }
   }
   // ---------- 一格 ----------
   function step(S) {
