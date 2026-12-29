@@ -67,8 +67,8 @@
     g.globalAlpha = .28; el(sx, sy + 2 * s, 20 * s * big, 5 * s, '#000'); g.globalAlpha = 1;
     if (f.inv > 0 && f.st === 'stand' && (f.inv >> 1) % 2) g.globalAlpha = .45; if (f.dead || f.hp <= 0 && f.st === 'lie' && f.t > 20 && (f.t >> 1) % 2) g.globalAlpha = .3;
     at(sx, sy + (f.y + p.oy) * s, 0, () => {
-      const ly = -(LT + LS) + p.hy, lie = f.st === 'lie' ? 26 : 0;
-      at(0, lie ? -10 : 0, 0, () => at(0, ly, p.rot, () => {
+      const ly = f.st === 'lie' ? -9 : -(LT + LS) + p.hy;
+      at(0, 0, 0, () => at(0, ly, p.rot, () => {
         const sp = p.spin ? cos(p.spin) : 1; g.scale(f.face * (p.spin ? (Math.abs(sp) < .2 ? .2 * Math.sign(sp || 1) : sp) : 1), 1);
         const top = () => { const nx = sin(p.lean) * TOR, ny = -cos(p.lean) * TOR; return [nx, ny] }, [nx, ny] = top();
         const hand = (col) => (x, y) => ci(x, y, 4.2, C[3], 1.3), foot = (x, y, a) => el(x + 3, y + 1, 7, 4, '#2a2018', 1.2);
@@ -190,5 +190,5 @@
       const vs = document.createElement('div'); vs.className = 'vs'; vs.innerHTML = '<span>對戰人數</span>'; for (let n = 1; n <= 3; n++) { const b = document.createElement('button'); b.textContent = '1 打 ' + n; b.className = n === foesN ? 'on' : ''; b.onclick = () => { foesN = n; PGArcade.ls.set('brawl.vs', n); draw() }; vs.append(b) } box.append(vs) }; draw() }
   picker();
   // 圖示：兩個小英雄對打
-  window.__icon = (c, m) => { g = c; g.fillStyle = lin(0, 512, '#3a5ab8', '#a8c8e8'); g.fillRect(0, 0, 512, 512); g.fillStyle = '#3e8a32'; g.fillRect(0, 330, 512, 182); const k = m ? .8 : 1; at(256, 256, 0, () => { at(0, 0, 0, () => { const a = { c: B.CH.feng, st: 'atk', atk: B.ATK.p1, t: 3, face: 1, y: 0, hp: 1, inv: 0 }, b = { c: B.CH.zei, st: 'hurt', t: 2, face: -1, y: 0, hp: 1, inv: 0 }; fighter(b, 0, 70, 150, 2.3); fighter(a, 0, -60, 150, 2.6); ci(40, -60, 30, '#fff8c0'); for (let i = 0; i < 8; i++) at(40, -60, i * .785, () => P('#ffe060', () => { g.moveTo(0, -8); g.lineTo(58, 0); g.lineTo(0, 8) })) }) }, k, k) }
+  window.__icon = (c, m) => { g = c; g.fillStyle = lin(0, 512, '#3a5ab8', '#a8c8e8'); g.fillRect(0, 0, 512, 512); g.fillStyle = '#3e8a32'; g.fillRect(0, 330, 512, 182); const k = m ? .8 : 1; at(256, 226, 0, () => { at(0, 0, 0, () => { const a = { c: B.CH.feng, st: 'atk', atk: B.ATK.p1, t: 3, face: 1, y: 0, hp: 1, inv: 0 }, b = { c: B.CH.zei, st: 'hurt', t: 2, face: -1, y: 0, hp: 1, inv: 0 }; fighter(b, 0, 70, 150, 2.3); fighter(a, 0, -60, 150, 2.6); ci(40, -60, 30, '#fff8c0'); for (let i = 0; i < 8; i++) at(40, -60, i * .785, () => P('#ffe060', () => { g.moveTo(0, -8); g.lineTo(58, 0); g.lineTo(0, 8) })) }) }, k, k) }
 })();
