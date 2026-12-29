@@ -78,7 +78,7 @@ assert.equal(T.DAY_PHASE.length, 12); assert.equal(new Set(T.DAY_TASK).size, T.D
 
 // 頁面與隱私
 const h = fs.readFileSync(D + 'index.html', 'utf8'), a = fs.readFileSync(D + 'app.js', 'utf8');
-assert(h.includes('← 回 Playground')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h), '不用 form，避免生日被帶進網址');
+assert(h.includes('← 回算命館')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h), '不用 form，避免生日被帶進網址');
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|innerHTML|location\.(search|hash)\s*=|pushState|replaceState/.test(a), '出生資料只留在裝置');
 assert(/const KEY = 'as\.birth', URL_ = 'https:\/\/playgroundtw\.com\/astro\/'/.test(a) && !/URL_\s*\+/.test(a), '分享網址不能帶資料');
 for (const m of a.matchAll(/\$\('#([\w-]+)'\)/g)) assert(h.includes(`id="${m[1]}"`), '缺 #' + m[1]);

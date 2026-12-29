@@ -37,7 +37,7 @@ assert(T.fate.none[1]);
 
 // 頁面與隱私
 const read = p => fs.readFileSync(D + p, 'utf8'), h = read('index.html'), app = read('app.js');
-assert(h.includes('← 回 Playground')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h));
+assert(h.includes('← 回算命館')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h));
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|innerHTML|location\.(search|hash)\s*=|pushState|replaceState/.test(app), '照片和描線只留在記憶體');
 assert(/URL_ = 'https:\/\/playgroundtw\.com\/palm\/'/.test(app) && !/URL_\s*\+/.test(app), '分享網址不能帶資料');
 assert(!/id="withPhoto"[^>]*checked/.test(h), '分享圖預設不含照片');

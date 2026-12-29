@@ -16,7 +16,7 @@ assert.equal(T.SPREADS.one.length, 1); assert.equal(T.SPREADS.three.length, 3); 
 for (let i = 0; i < 500; i++) assert(T.summary(T.shuffle(u).slice(0, 3)).length >= 1);
 // 檔案
 const read = f => fs.readFileSync(D + f, 'utf8'), h = read('index.html'), a = read('app.js'), art = read('art.js');
-assert(h.includes('← 回 Playground') && h.includes('僅供娛樂') && a.includes('僅供娛樂'));
+assert(h.includes('← 回算命館') && h.includes('僅供娛樂') && a.includes('僅供娛樂'));
 assert(!/innerHTML/.test(a), '問題是使用者輸入，不准用 innerHTML'); assert(!/Math\.random/.test(a + read('core.js')), '抽牌用 crypto');
 assert(!/supabase|fetch\(|sendBeacon/i.test(a), '問題不能送出去'); assert(a.includes("url = 'https://playgroundtw.com/tarot/'"), '分享網址固定、不帶參數');
 assert(!/\.q\b/.test(a.slice(a.indexOf('function picture'), a.indexOf('async function share') + 900)), '分享圖和文字不放問題');

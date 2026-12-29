@@ -33,7 +33,7 @@ for (const c of codes) { const m = T.MARKS[c]; assert(m && m.length >= 2, c + ' 
 assert.equal(new Set(codes.map(c => JSON.stringify(T.MARKS[c]))).size, 16);
 // 檔案
 const h = fs.readFileSync(D + 'index.html', 'utf8'), a = fs.readFileSync(D + 'app.js', 'utf8');
-assert(h.includes('← 回 Playground') && h.includes('僅供娛樂') && a.includes('僅供娛樂'));
+assert(h.includes('← 回算命館') && h.includes('僅供娛樂') && a.includes('僅供娛樂'));
 for (const s of [h, a, fs.readFileSync(D + 'core.js', 'utf8'), fs.readFileSync(D + 'manifest.webmanifest', 'utf8')]) assert(!/mbti|16personalities/i.test(s), '不能用商標或別站名稱');
 assert(!/innerHTML/.test(a), '不准用 innerHTML'); assert(!/supabase|fetch\(|sendBeacon/i.test(a), '作答不能送出去');
 for (const m of a.matchAll(/\$\('#([\w-]+)/g)) assert(h.includes(`id="${m[1]}"`), '缺 #' + m[1]);

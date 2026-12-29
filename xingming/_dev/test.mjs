@@ -42,7 +42,7 @@ assert(/UNICODE LICENSE V3/.test(fs.readFileSync(D + 'data.js', 'utf8')), 'data.
 
 // 頁面與隱私
 const h = fs.readFileSync(D + 'index.html', 'utf8'), a = fs.readFileSync(D + 'app.js', 'utf8');
-assert(h.includes('← 回 Playground')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h), '不用 form，避免姓名被帶進網址');
+assert(h.includes('← 回算命館')); assert(h.includes('僅供娛樂')); assert(!/<form/.test(h), '不用 form，避免姓名被帶進網址');
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|innerHTML|location\.(search|hash)\s*=|pushState|replaceState/.test(a), '姓名只留在裝置');
 assert(/URL_ = 'https:\/\/playgroundtw\.com\/xingming\/'/.test(a) && !/URL_\s*\+/.test(a), '分享網址不能帶資料');
 assert(!/id="full"[^>]*checked/.test(h), '分享圖預設不放全名');
