@@ -251,6 +251,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('bigfish', 1, 300000, false, 10)   -- 海底大胃王自由模式，越高越好
   ,('freecell', 1, 2000, false, 30)   -- 新接龍自由模式，越高越好
   ,('hearts', 1, 500, false, 120)   -- 傷心小棧自由模式，越高越好
+  ,('brawl', 1, 500000, false, 20)   -- 街頭小英雄自由模式，越高越好
   ,('squad',       1, 5000000, false, 20)   -- 路人戰隊自由模式一局分數，越高越好
   ,('siege',       1,    500, false, 30)   -- 無盡模式連勝關數（每關至少半分鐘），越多越好
   ,('siege_d',     1,     20, true,  30)   -- 夜市攻城戰今日關卡：幾回合攻下，越少越好

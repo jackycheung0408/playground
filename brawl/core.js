@@ -156,7 +156,9 @@
   // ---------- 一格 ----------
   function step(S) {
     S.ev.length = 0; if (S.over) return; S.fr++;
-    for (const f of S.f) { if (f.ai) ai(S, f); act(S, f); if (f.input) { const I = f.input; I.A = I.J = I.D = 0; I.pl = I.pr = I.pu = I.pd = 0; I.sk = -1 } }
+    for (const f of S.f) { if (f.ai) ai(S, f); act(S, f); if (f.input) { const I = f.input; I.A = I.J = I.D = 0; I.pl = I.pr = I.pu = I.pd = 0;
+      if (!f.ai && I.sk >= 0 && f.st !== 'sk' && (I.skT = (I.skT || 0) + 1) < 12) continue; // 玩家出拳途中按招式：留 0.4 秒，收拳就放
+      I.sk = -1; I.skT = 0 } }
     // 飛行物
     for (let i = S.pj.length - 1; i >= 0; i--) { const p = S.pj[i]; if (p.delay > 0) { p.delay--; continue } p.x += p.vx; let done = --p.life <= 0;
       if (!done) for (const o of S.f) { if (o.team === p.team || o.dead || o.hp <= 0 && down(o) || p.hit && p.hit.has(o.id)) continue; if (Math.abs(o.x - p.x) < 24 && Math.abs(o.z - p.z) < 14 && (p.low ? o.y > -30 : o.y > p.y - 40)) { if (hit(S, p.own, o, Object.assign({ juggle: 0 }, p.h, { fx: p.fx }), Math.sign(p.vx) || (o.x > p.own.x ? 1 : -1))) { if (p.low) { (p.hit = p.hit || new Set()).add(o.id) } else { done = true; break } } } }

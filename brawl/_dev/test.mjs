@@ -30,6 +30,7 @@ for (const h of B.HEROES) B.CH[h].sk.forEach((q, i) => { const [S, me, o] = duel
 // 死了就結束
 { const S = B.newGame({ seed: 2 }); S.me.hp = 1; const e = S.f[1]; e.x = S.me.x + 30; e.z = S.me.z; e.ai = null; e.face = -1; e.input = B.IN0(); tap(S, e, 'A', 100); assert(S.over) }
 // ---------- 機器人玩家 ----------
+{ const S = B.newGame({ seed: 1, hero: B.HEROES[0] }), I = S.me.input; I.A = 1; B.step(S); if (S.me.st !== 'atk') throw Error('應該在出拳'); I.sk = 0; let c = 0; for (let i = 0; i < 15; i++) { B.step(S); if (S.me.st === 'sk') c = 1 } if (!c) throw Error('出拳途中按招式被吃掉'); if (S.me.mp > 460) throw Error('放招沒扣氣') }
 function bot(seed, hero, lvl, maxS = 1500) { const S = B.newGame({ seed, hero }); S.me.ai = { lvl, cd: 0 }; let n = 0; while (!S.over && n++ < maxS * 30) { B.step(S); if (S.go) { S.me.ai.cd = 1; S.me.input.r = 1 } } return S }
 const prog = S => (S.stage - 1) * 5 + S.wave, lo = [], hi = [];
 for (let i = 0; i < 12; i++) { lo.push(bot(i + 1, B.HEROES[i % 4], 1)); hi.push(bot(i + 1, B.HEROES[i % 4], 3)) }

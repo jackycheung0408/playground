@@ -1,3 +1,3 @@
 // 手相離線（離線邏輯在 ../pg-sw-core.js）；改了快取清單才把 C 加 1
-const C="palm-v18",SHELL=["./","index.html","core.js","text.js","app.js","../pg-font.js","../pg-share.js?v=24","../pg-pixel.css","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="palm-v19",SHELL=["./","index.html","core.js","text.js","app.js","../pg-font.js","../pg-share.js?v=25","../pg-pixel.css","manifest.webmanifest","icon-192.png","icon-512.png"];
 importScripts("../pg-sw-core.js");

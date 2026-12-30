@@ -2332,5 +2332,27 @@
   ],
   "kw": "傷心小棧 Hearts 紅心大戰 拱豬 撲克牌 windows 內建 復古 懷舊",
   "image": "covers/hearts.webp"
+ },
+ {
+  "id": "brawl",
+  "name": "街頭小英雄",
+  "line": "一波波打倒壞人",
+  "code": "BRAWL",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "brawl",
+  "href": "brawl/",
+  "cta": "PLAY",
+  "added": "2026-12-29",
+  "desc": "重溫小朋友齊打交那種街頭亂鬥：上方藍色血氣面板、可以上下走的橫向場地，攻跳防三鍵、連打打暈、抓人摔、防＋方向＋攻放招、撿木棍喝牛奶，一波波打到魔王，也能選人 1 打 3 對戰。",
+  "chips": [
+   "四個英雄",
+   "放招",
+   "闖關對戰"
+  ],
+  "kw": "小朋友齊打交 小朋友齊打交2 LF2 Little Fighter 打架 格鬥 闖關 復古 懷舊 電腦課",
+  "image": "covers/brawl.webp"
  }
 ]

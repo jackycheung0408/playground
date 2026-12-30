@@ -93,6 +93,7 @@ echo "$changed" | grep -q '^marble/' && { node marble/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^bigfish/' && { node bigfish/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^freecell/' && { node freecell/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^hearts/' && { node hearts/_dev/test.mjs || fail=1; }
+echo "$changed" | grep -q '^brawl/' && { node brawl/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^squad/' && { node squad/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^autochess/' && { node autochess/_dev/test.mjs || fail=1; }
 echo "$changed" | grep -q '^xingming/' && { node xingming/_dev/test.mjs || fail=1; }
