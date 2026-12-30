@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 #pow{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);width:min(240px,60vw);height:14px;border-radius:0;background:#fff;overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none;box-shadow:3px 3px 0 #2a2320}
 #pow.on{opacity:1}#pow i{display:block;height:100%;width:0;background:#4ade80}
 #toast{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(28px,9vw,48px);font-weight:900;color:#fff;pointer-events:none;text-shadow:4px 4px 0 #2a2320;opacity:0;transition:opacity .2s}
+#twBan{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:var(--gold);color:var(--ink);border:3px solid #2a2320;box-shadow:4px 4px 0 #2a2320;padding:8px 18px;text-align:center;font-weight:900;font-size:24px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5;white-space:nowrap}#twBan small{display:block;font-size:15px;font-weight:700}#twBan.on{opacity:1}
 #toast.on{opacity:1;transform:scale(1)}#toast small{display:block;font-size:17px;font-weight:700}
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(43,33,64,.42);padding:16px;z-index:5}
 .ov[hidden]{display:none}
@@ -110,6 +111,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
  <button id="cR" aria-label="鏡頭往右轉">↻</button>
 </div>
 <div id="toast" aria-live="polite"></div>
+<div id="twBan" aria-live="polite"></div>
 
 <div class="ov" id="home">
  <div class="card">
@@ -118,6 +120,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
   <button class="btn main" id="goMain">九洞主線<small id="mainInfo">風車、斜坡、推牆、旋轉門、傳送洞</small></button>
   <div class="seg" id="diffSel" role="group" aria-label="難度"><button data-d="easy">簡單<small>無風、看得到落點</small></button><button data-d="normal">普通<small>有風、看得到弧線</small></button><button data-d="hard">困難<small>風大、只看方向</small></button></div>
   <button class="btn" id="goRestart" hidden>從第 1 洞重新開始</button>
+  <button class="btn" id="goFree">自由模式<small id="freeInfo">隨機球洞一洞接一洞，越打越難</small></button>
   <button class="btn alt" id="goDaily">今日挑戰<small id="dailyInfo">每天台灣午夜換一洞，比桿數</small></button>
   <button class="btn" id="goBoard">🏆 排行榜</button>
   <h3>選角色</h3>
@@ -130,6 +133,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
    <li>果嶺（淺綠圓）有快慢之分；出界或落水罰 1 桿。</li>
    <li>右下角 ↺ ↻ 轉鏡頭，⤢ 看全場；兩指可以轉和縮放。</li>
    <li>一洞最多 10 桿。九洞主線用普通難度打完才上排行榜（總桿數，同桿比總秒數）；今日挑戰固定普通難度。</li>
+   <li>自由模式每局狀況都不同：隨機球洞越來越難，超過標準桿 +2 算失手，失手 3 次結束；成績只存在這台裝置。</li>
   </ul>
   <div class="foot"><a href="../">← 回 Playground</a><span id="bestInfo"></span></div>
  </div>
@@ -143,6 +147,16 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
   <div id="cRank"></div>
   <div class="row"><button class="btn" id="cRetry">重打這洞</button><button class="btn main" id="cNext">下一洞</button></div>
   <button class="btn" id="cHome">回首頁</button>
+ </div>
+</div>
+
+<div class="ov" id="fres" hidden>
+ <div class="card">
+  <h2 id="fTitle">自由模式結束</h2>
+  <div><span class="big" id="fBig">0</span> 分<span class="tag" id="fNew" hidden>新紀錄</span></div>
+  <div class="stats" id="fStats"></div>
+  <p class="sub">自由模式成績只存在這台裝置，不上排行榜。</p>
+  <div class="row"><button class="btn" id="fHome">回首頁</button><button class="btn main" id="fAgain">再一局</button></div>
  </div>
 </div>
 
@@ -192,15 +206,18 @@ const HOLES=[
 ];
 
 /* ---------- 今日挑戰：用種子拼出一洞 ---------- */
-function genDaily(seed){
+function genDaily(seed,fo){// fo：自由模式才給（版型、跳過機關機率、風）；今日挑戰不給，結果跟原本一模一樣
  const r=rng(seed),rr=(a,b)=>a+(b-a)*r(),pick=a=>a[Math.floor(r()*a.length)],snap=v=>Math.round(v*2)/2;
- const shape=pick(['I','L','L','Z','Z','U']),W=pick([2.5,3,3,3.5]),side=r()<.5?1:-1;
+ const shape=pick(fo?fo.shapes:['I','L','L','Z','Z','U']),W=pick([2.5,3,3,3.5]),side=r()<.5?1:-1;
  const P=[[0,0]],dirs=[];
  const go=(dx,dz,len)=>{const p=P[P.length-1];P.push([p[0]+dx*len,p[1]+dz*len]);dirs.push([dx,dz])};
  if(shape==='I')go(0,1,snap(rr(12,15)));
  if(shape==='L'){go(0,1,snap(rr(8,11)));go(side,0,snap(rr(7,10)))}
  if(shape==='Z'){go(0,1,snap(rr(6,8)));go(side,0,snap(rr(6,8)));go(0,1,snap(rr(6,8)))}
  if(shape==='U'){go(0,1,snap(rr(9,11)));go(side,0,W+snap(rr(2,3)));go(0,-1,snap(rr(7,9)))}
+ if(shape==='S'){go(0,1,snap(rr(6,8)));go(side,0,snap(rr(6,8)));go(0,1,snap(rr(6,8)));go(-side,0,snap(rr(5,7)))}
+ if(shape==='W'){go(0,1,snap(rr(5.5,7)));go(side,0,snap(rr(5.5,7)));go(0,1,snap(rr(5.5,7)));go(side,0,snap(rr(5.5,7)))}
+ if(shape==='J'){go(0,1,snap(rr(15,18)))}
  const H={name:'',par:2,tee:[0,0],cup:P[P.length-1].slice(),rects:[],cut:[],zones:[],hills:[],sand:[],water:[],bumpers:[],movers:[],segs:[]};
  for(let i=0;i<dirs.length;i++){const a=P[i],b=P[i+1],h=W/2;H.rects.push([Math.min(a[0],b[0])-h,Math.min(a[1],b[1])-h,Math.max(a[0],b[0])+h,Math.max(a[1],b[1])+h])}
  // 平移到正座標
@@ -212,7 +229,7 @@ function genDaily(seed){
  for(let i=0;i<dirs.length;i++){const a=P[i],d=dirs[i],len=Math.abs(P[i+1][0]-a[0])+Math.abs(P[i+1][1]-a[1]);
   if(len<5.5)continue;const fr=len>=11?[.38,.7]:[.52];for(const f of fr)slots.push({c:[Math.round((a[0]+d[0]*len*f)*2)/2,Math.round((a[1]+d[1]*len*f)*2)/2],d})}
  const used={},names=[];let hard=0,nf=0;
- for(const s of slots){if(nf>0&&r()<.22)continue;
+ for(const s of slots){if(nf>0&&r()<(fo?fo.skip:.22))continue;
   let k=pick(['hill','hump','sand','water','creek','creek','bumps','slider','spinner','gate']);if(used[k]&&k!=='hill'&&k!=='bumps')k=pick(['hill','bumps','sand']);used[k]=1;nf++;
   const [cx,cz]=s.c,[dx,dz]=s.d,along=dx?'x':'z',px=dz?1:0,pz=dx?1:0,h=W/2,o=pick([-1,1]);
   const rect=(a0,a1,p0,p1)=>{const x0=along==='x'?Math.min(cx+dx*a0,cx+dx*a1):cx+p0,x1=along==='x'?Math.max(cx+dx*a0,cx+dx*a1):cx+p1,z0=along==='z'?Math.min(cz+dz*a0,cz+dz*a1):cz+p0,z1=along==='z'?Math.max(cz+dz*a0,cz+dz*a1):cz+p1;return[x0,z0,x1,z1].map(v=>Math.round(v*4)/4)};
@@ -229,18 +246,57 @@ function genDaily(seed){
    const A=rect(-.5,.5,-h,g0),B=rect(-.5,.5,g1,h);if(g0>-h+.01)H.cut.push(A);if(g1<h-.01)H.cut.push(B);
    const e=[cx-dx*.5,cz-dz*.5];H.movers.push({type:'gate',a:[e[0]+px*g0,e[1]+pz*g0],b:[e[0]+px*g1,e[1]+pz*g1],period:Math.round(rr(2.3,3.2)*10)/10,open:.6});hard++;names.push('風車')}
  }
- H.par=Math.min(5,(shape==='I'?2:3)+(hard>=2?1:0));
+ H.par=Math.min(5,(shape==='I'?2:shape==='S'||shape==='W'||shape==='J'?(shape==='J'?3:4):3)+(hard>=2?1:0));
  H.tilts=[[H.cup[0],H.cup[1],1.6,Math.round(rr(-.13,.13)*100)/100,Math.round(rr(-.13,.13)*100)/100]];
- H.wind=[Math.round(r()*360),Math.round(rr(.5,4)*10)/10];H.gs=pick(['fast','mid','mid','slow']);
+ H.wind=[Math.round(r()*360),Math.round(rr(.5,4)*(fo?fo.wk:1)*10)/10];H.gs=pick(['fast','mid','mid','slow']);
  H.sand.push(...(r()<.5?[]:[(()=>{const d=dirs[dirs.length-1],c=H.cup,h=W/2;return d[1]?(d[1]>0?[c[0]-h,c[1]+h-.75,c[0]+h,c[1]+h]:[c[0]-h,c[1]-h,c[0]+h,c[1]-h+.75]).map(v=>Math.round(v*4)/4):(d[0]>0?[c[0]+h-.75,c[1]-h,c[0]+h,c[1]+h]:[c[0]-h,c[1]-h,c[0]-h+.75,c[1]+h]).map(v=>Math.round(v*4)/4)})()]));
- const sn={I:'直道',L:'轉角',Z:'Z 字',U:'U 形回頭'}[shape];
+ const sn={I:'直道',L:'轉角',Z:'Z 字',U:'U 形回頭',S:'S 形彎',W:'階梯彎',J:'長直道'}[shape];
  H.name=(names[0]?names[0]+' ':'')+sn;H.shape=shape;
  return H}
+
+/* ---------- 自由模式：隨機球洞＋本局狀況（今日挑戰、九洞都不走這裡）---------- */
+// 每局抽一種狀況；約 1/4 是平常日；不會連兩局同一種（上一局由畫面傳進來，核心不碰本機存檔）
+const TWISTS=[
+ {id:'normal',name:'平常日',desc:'',k:1},
+ {id:'wind',name:'大風天',desc:'風超大，但多半順風',k:1},
+ {id:'rain',name:'午後雷陣雨',desc:'草地變慢，雨停沒風',k:1},
+ {id:'jelly',name:'軟糖球',desc:'球超彈，撞牆彈很遠',k:1},
+ {id:'bowl',name:'大碗公洞',desc:'洞口變大，果嶺超滑',k:1},
+ {id:'dry',name:'水池乾了',desc:'沒有水池，全變沙坑',k:1},
+ {id:'tilt',name:'歪歪果嶺',desc:'果嶺更歪，但沒有風',k:1}];
+const twistOf=id=>TWISTS.find(t=>t.id===id)||TWISTS[0];
+function pickTwist(seed,last){const r=rng(hashStr('tw'+seed));let t=r()<.25?TWISTS[0]:TWISTS[1+Math.floor(r()*(TWISTS.length-1))];
+ if(t.id===last){const rest=TWISTS.filter(x=>x.id!==last&&x.id!=='normal');t=rest[Math.floor(r()*rest.length)]}return t.id}
+// 第 level 洞（0 起算）越來越難：版型變長、機關變多、風變大
+function freeOpts(level){return{shapes:level<2?['I','L','L','J']:level<5?['L','L','Z','U','J']:level<9?['L','Z','Z','U','S','W']:['Z','U','S','W','W','S'],skip:Math.max(.04,.3-level*.03),wk:Math.min(1.7,.7+level*.1)}}
+function genFree(seed,level,tw,tries){const H=genDaily(hashStr(`free-${seed}-${level}-${tries||0}`),freeOpts(level));H.tw=tw||'normal';H.level=level;
+ const r=rng(hashStr(`fx-${seed}-${level}`));
+ if(tw==='wind'){const a=Math.atan2(H.cup[1]-H.tee[1],H.cup[0]-H.tee[0])*180/Math.PI;H.wind=[Math.round(a+(r()*80-40)+360)%360,Math.round((3.5+r()*1.5)*10)/10]}
+ if(tw==='rain'){H.gs='slow';H.muK=1.22;H.wind=[0,0]}
+ if(tw==='jelly')H.bk=1.3;
+ if(tw==='bowl'){H.cupR=.25;H.gs='fast'}
+ if(tw==='dry'){H.sand.push(...H.water);H.water=[]}
+ if(tw==='tilt'){H.tilts=H.tilts.map(t=>[t[0],t[1],t[2],Math.round(t[3]*2.2*100)/100||.1,Math.round(t[4]*2.2*100)/100||-.1]);H.wind=[0,0]}
+ return H}
+// 自由模式每洞的分數：越接近標準桿越多；超過標準桿 +2 算失手（三次失手結束）
+const freeScore=(pts,tw)=>Math.round(pts*10*twistOf(tw).k);// 分數＝點數×10×狀況倍率（twist.md 有機器人實測）
+function freePts(n,par){const d=n-par;return d<=-2?6:d===-1?4:d===0?3:d===1?2:d===2?1:0}
+// 機器人驗洞：一步一步算，畫面每次只給它幾毫秒，不卡畫面。done 後 n＝最少桿數（打不進是 Infinity）
+function solver(H,maxD){const L=build(H,'normal'),F=distField(L),angs0=[];for(let a=0;a<32;a++)angs0.push(a*Math.PI/16);
+ const P=[.25,.35,.45,.55,.7,.85,1],C=['putt','iron','wedge'];let d=1,beam=[{x:L.tee[0],z:L.tee[1],t:0}],bi=0,ji=0,jobs=null,cand=[];const o={done:false,n:Infinity,sims:0};
+ const jobsFor=n=>{const ca=Math.atan2(L.cup[1]-n.z,L.cup[0]-n.x),A=angs0.slice();for(let k=-4;k<=4;k++)A.push(ca+k*.025);const J=[];for(const c of C)for(const a of A)for(const p of P)J.push([c,a,p]);return J};
+ o.run=ms=>{const end=Date.now()+ms;while(!o.done){if(!jobs){jobs=jobsFor(beam[bi]);ji=0}
+   for(let q=0;q<12&&ji<jobs.length;q++,ji++){const[c,a,p]=jobs[ji],n=beam[bi],s=simShot(L,n.x,n.z,n.t,a,p,c);o.sims++;if(s.res==='sink'){o.done=true;o.n=d;return o}if(s.res==='stop')cand.push({x:s.x,z:s.z,t:s.t,s:F.at(s.x,s.z)})}
+   if(ji>=jobs.length){jobs=null;bi++;if(bi>=beam.length){if(d>=maxD){o.done=true;return o}cand.sort((a,b)=>a.s-b.s);beam=[];for(const c of cand){if(beam.every(b=>Math.hypot(b.x-c.x,b.z-c.z)>.4))beam.push(c);if(beam.length>=4)break}
+     cand=[];bi=0;d++;if(!beam.length){o.done=true;return o}}}
+   if(Date.now()>=end)return o}return o};
+ return o}
 
 /* ---------- 建立球場（牆壁、格子）---------- */
 function build(H,diff){
  const wk=WINDK[diff||'normal'],wa=(H.wind?H.wind[0]:0)*Math.PI/180,ws=(H.wind?H.wind[1]:0)*wk;
  const L={H,diff:diff||'normal',wind:{a:wa,s:ws,x:Math.cos(wa)*ws,z:Math.sin(wa)*ws},gs:H.gs||'mid',green:H.green||[H.cup[0],H.cup[1],1.8],tilts:H.tilts||[],cup:H.cup,tee:H.tee,par:H.par,movers:H.movers||[],bumpers:H.bumpers||[],portals:H.portals||[],water:H.water||[],sand:H.sand||[],zones:H.zones||[],hills:H.hills||[],cuts:H.cut||[],segs:[]};
+ if(H.bk)L.bk=H.bk;if(H.cupR)L.cupR=H.cupR;if(H.muK)L.muK=H.muK;
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of H.rects){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[2]);z1=Math.max(z1,q[3])}
  L.bb=[x0,z0,x1,z1];L.gx=x0-CELL;L.gz=z0-CELL;L.nx=Math.round((x1-x0)/CELL)+2;L.nz=Math.round((z1-z0)/CELL)+2;
  const nx=L.nx,nz=L.nz,ins=new Uint8Array(nx*nz);
@@ -264,7 +320,7 @@ function height(L,x,z){let h=0;for(const q of L.zones){const r=q.r;if(x>=r[0]&&x
  for(const k of L.hills){const d=Math.hypot(x-k[0],z-k[1]);if(d<k[2])h+=k[3]*(1+Math.cos(Math.PI*d/k[2]))/2}
  for(const k of L.tilts){const d=Math.hypot(x-k[0],z-k[1]);if(d<k[2])h+=(k[3]*(x-k[0])+k[4]*(z-k[1]))*(1+Math.cos(Math.PI*d/k[2]))/2}return h}
 function grad(L,x,z){const e=.02;return[(height(L,x+e,z)-height(L,x-e,z))/(2*e),(height(L,x,z+e)-height(L,x,z-e))/(2*e)]}
-function friction(L,x,z){if(inR(L.sand,x,z))return MU_SAND;const g=L.green;if(Math.hypot(x-g[0],z-g[1])<g[2])return GREEN[L.gs].mu;return MU}
+function friction(L,x,z){if(inR(L.sand,x,z))return MU_SAND;const g=L.green;if(Math.hypot(x-g[0],z-g[1])<g[2])return GREEN[L.gs].mu*(L.muK||1);return L.muK?MU*L.muK:MU}
 const onGreen=(L,x,z)=>Math.hypot(x-L.green[0],z-L.green[1])<L.green[2];
 
 /* ---------- 機關 ---------- */
@@ -285,14 +341,14 @@ function newSim(L){return{L,t:0,b:{x:L.tee[0],z:L.tee[1],y:height(L,L.tee[0],L.t
 function shoot(S,ang,p,club){p=Math.max(0,Math.min(1,p));const c=CLUBS[club||'putt'],v=c.v*Math.pow(p,1.15),b=S.b;
  b.vx=Math.cos(ang)*v*Math.cos(c.loft);b.vz=Math.sin(ang)*v*Math.cos(c.loft);b.vy=v*Math.sin(c.loft);b.y=height(S.L,b.x,b.z);b.air=c.loft>0&&v>.3}
 function wallHits(S,b,air,gh){let ev=null;const L=S.L;
- for(const w of L.segs){if(b.x<w.x0||b.x>w.x1||b.z<w.z0||b.z>w.z1)continue;if(air&&b.y-gh>w.top+R)continue;const q=closest(b.x,b.z,w.ax,w.az,w.bx,w.bz),i=hit(b,q[0],q[1],0,0,.72,R);if(i>S.imp){S.imp=i;ev='wall'}}
+ for(const w of L.segs){if(b.x<w.x0||b.x>w.x1||b.z<w.z0||b.z>w.z1)continue;if(air&&b.y-gh>w.top+R)continue;const q=closest(b.x,b.z,w.ax,w.az,w.bx,w.bz),i=hit(b,q[0],q[1],0,0,L.bk?Math.min(.97,.72*L.bk):.72,R);if(i>S.imp){S.imp=i;ev='wall'}}
  return ev}
 function step(S){const L=S.L,b=S.b;S.t+=DT;let ev=null;S.imp=0;const px=b.x,pz=b.z;
  if(b.air){// ---- 飛行 ----
   b.vy-=G*DT;b.vx+=L.wind.x*KW*DT;b.vz+=L.wind.z*KW*DT;b.x+=b.vx*DT;b.z+=b.vz*DT;b.y+=b.vy*DT;
   const gh=height(L,b.x,b.z),ins=inside(L,b.x,b.z);
   if(ins||b.y-gh<1.2){ev=wallHits(S,b,true,gh);
-   const low=b.y-gh<.32;if(low){for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,.9,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}}
+   const low=b.y-gh<.32;if(low){for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,L.bk?.97:.9,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}}
    for(const m of L.movers){const st=mover(m,S.t);
     if(m.type==='gate'&&st.closed&&b.y-gh<1.1){const q=closest(b.x,b.z,m.a[0],m.a[1],m.b[0],m.b[1]);if(hit(b,q[0],q[1],0,0,.4,R+.04)>0)ev='wall'}
     if(low&&m.type==='slider'){const qx=Math.max(st.x-st.hw,Math.min(st.x+st.hw,b.x)),qz=Math.max(st.z-st.hd,Math.min(st.z+st.hd,b.z));if(hit(b,qx,qz,st.vx,st.vz,.5,R)>0)ev='wall'}
@@ -300,9 +356,9 @@ function step(S){const L=S.L,b=S.b;S.t+=DT;let ev=null;S.imp=0;const px=b.x,pz=b
   const gh2=height(L,b.x,b.z);
   if(b.y<=gh2){// 落地
    if(!inside(L,b.x,b.z))return'ob';if(inR(L.water,b.x,b.z))return'water';
-   const hs=Math.hypot(b.vx,b.vz);if(Math.hypot(b.x-L.cup[0],b.z-L.cup[1])<CUP&&hs<VSINK*1.5)return'sink';
+   const hs=Math.hypot(b.vx,b.vz);if(Math.hypot(b.x-L.cup[0],b.z-L.cup[1])<(L.cupR||CUP)&&hs<VSINK*1.5)return'sink';
    b.y=gh2;if(inR(L.sand,b.x,b.z)){b.vy=0;b.vx*=.12;b.vz*=.12;b.air=false}
-   else{b.vy=-b.vy*.38;const k=onGreen(L,b.x,b.z)?.78:.66;b.vx*=k;b.vz*=k;if(b.vy<1.1){b.vy=0;b.air=false}}
+   else{b.vy=-b.vy*(L.bk?.38*L.bk:.38);const k=onGreen(L,b.x,b.z)?.78:.66;b.vx*=k;b.vz*=k;if(b.vy<1.1){b.vy=0;b.air=false}}
    return'land'}
   return ev||'fly'}
  // ---- 地面滾動 ----
@@ -312,11 +368,11 @@ function step(S){const L=S.L,b=S.b;S.t+=DT;let ev=null;S.imp=0;const px=b.x,pz=b
  b.x+=b.vx*DT;b.z+=b.vz*DT;b.y=height(L,b.x,b.z);
  // 洞：夠慢就進；太快會在洞口被拉偏
  const cx=b.x-L.cup[0],cz=b.z-L.cup[1],cd=Math.hypot(cx,cz);
- if(cd<CUP){if(s<VSINK||(cd<CUP*.5&&s<VSINK*1.6))return'sink';b.vx-=cx/cd*9*DT;b.vz-=cz/cd*9*DT}
- else if(cd<CUP+.06&&s<1.2){b.vx-=cx/cd*2.2*DT;b.vz-=cz/cd*2.2*DT}
+ const CR=L.cupR||CUP;if(cd<CR){if(s<VSINK||(cd<CR*.5&&s<VSINK*1.6))return'sink';b.vx-=cx/cd*9*DT;b.vz-=cz/cd*9*DT}
+ else if(cd<CR+.06&&s<1.2){b.vx-=cx/cd*2.2*DT;b.vz-=cz/cd*2.2*DT}
  if(inR(L.water,b.x,b.z))return'water';
  ev=wallHits(S,b,false,0);
- for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,1.05,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}
+ for(const k of L.bumpers){const i=hit(b,k[0],k[1],0,0,L.bk?1.1:1.05,R+k[2]);if(i>0){if(i>S.imp)S.imp=i;ev='bump'}}
  for(const m of L.movers){const st=mover(m,S.t);let i=0;
   if(m.type==='slider'){let qx=Math.max(st.x-st.hw,Math.min(st.x+st.hw,b.x)),qz=Math.max(st.z-st.hd,Math.min(st.z+st.hd,b.z));
    if(qx===b.x&&qz===b.z){const dl=b.x-(st.x-st.hw),dr=st.x+st.hw-b.x,dn=b.z-(st.z-st.hd),df=st.z+st.hd-b.z,mn=Math.min(dl,dr,dn,df);
@@ -353,7 +409,7 @@ function distField(L){const nx=L.nx,nz=L.nz,D=new Float64Array(nx*nz).fill(1e9),
   if(portIn[c])for(const k of portIn[c])if(d<D[k]){D[k]=d;heap.push([d,k])}}
  return{D,at:(x,z)=>{const i=Math.floor((x-L.gx)/CELL),j=Math.floor((z-L.gz)/CELL);return i<0||j<0||i>=nx||j>=nz?1e9:D[j*nx+i]}}}
 
-return{CLUBS,GREEN,WINDK,onGreen,friction,R,CUP,DT,VSINK,CELL,MAXSTROKE,HOLES,hashStr,rng,dayKey,genDaily,build,inside,height,grad,mover,newSim,shoot,step,simShot,distField,inR};
+return{CLUBS,GREEN,WINDK,onGreen,friction,R,CUP,DT,VSINK,CELL,MAXSTROKE,HOLES,hashStr,rng,dayKey,genDaily,TWISTS,twistOf,pickTwist,freeOpts,genFree,freePts,freeScore,solver,build,inside,height,grad,mover,newSim,shoot,step,simShot,distField,inR};
 })();
 </script>
 <script>
@@ -449,7 +505,7 @@ function buildCourse(L){
    const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshLambertMaterial({color:0x8d5a3b}));blades.add(cap);dyn.push({m,o:blades})}}
  for(const p of L.portals){for(const [q,col] of [[p.a,0x9b5de5],[p.b,0x00bbf9]]){const t=new THREE.Mesh(new THREE.TorusGeometry(p.r,.05,8,24),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.35}));t.rotation.x=Math.PI/2;t.position.set(q[0],H(q[0],q[1])+.03,q[1]);course.add(t);dyn.push({spin:t})}}
  // 洞＋旗
- const ch=H(L.cup[0],L.cup[1]);const hole=new THREE.Mesh(new THREE.CircleGeometry(GC.CUP,24),new THREE.MeshBasicMaterial({color:0x2b2140}));hole.rotation.x=-Math.PI/2;hole.position.set(L.cup[0],ch+.006,L.cup[1]);course.add(hole);
+ const ch=H(L.cup[0],L.cup[1]);const hole=new THREE.Mesh(new THREE.CircleGeometry(L.cupR||GC.CUP,24),new THREE.MeshBasicMaterial({color:0x2b2140}));hole.rotation.x=-Math.PI/2;hole.position.set(L.cup[0],ch+.006,L.cup[1]);course.add(hole);
  flag=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.1,6),new THREE.MeshLambertMaterial({color:0xffffff}));pole.position.y=.55;flag.add(pole);
  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.42,-.12);sh.lineTo(0,-.26);const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:PAL.roof,side:THREE.DoubleSide}));fl.position.y=1.1;flag.add(fl);flag.userData.cloth=fl;
  flag.position.set(L.cup[0],ch,L.cup[1]);flag.traverse(o=>o.castShadow=true);course.add(flag);
@@ -512,10 +568,10 @@ function updateHero(dt){if(!hero||!L)return;
 /* ---------- 遊戲狀態 ---------- */
 let club='putt',diff=ls.get('golf.diff','normal');if(!GC.WINDK[diff])diff='normal';
 let mode='',holeIx=0,L=null,S=null,F=null,strokes=0,state='idle',shotFrom=null,rollT=0,t0=0,tStart=0,sinkT=0,run=ls.get('golf.run',null),dailyH=null;
-function loadHole(H){L=GC.build(H,mode==='daily'?'normal':diff);S=GC.newSim(L);F=GC.distField(L);strokes=0;state='aim';shotFrom=null;tStart=0;buildCourse(L);
+function loadHole(H){L=GC.build(H,mode==='daily'||mode==='free'?'normal':diff);S=GC.newSim(L);F=GC.distField(L);strokes=0;state='aim';shotFrom=null;tStart=0;buildCourse(L);
  setClub('putt');swing=null;phi=phiT=0;if(!hero)makeHero(charKind);camYaw=bestYaw();camYawT=camYaw;placeHero(camYaw);windHud();calcOvYaw();overview=true;introT=1.8;$('#cAll').setAttribute('aria-pressed','false');camD=5;snapCam=true;
  $('#hud').hidden=$('#cam').hidden=$('#clubs').hidden=$('#hWind').hidden=false;$('#hint').hidden=false;$('#hint').style.opacity=1;hud();ball.scale.setScalar(1);ball.visible=true}
-function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`今日挑戰 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='main'?` · ${({easy:'簡單',normal:'普通',hard:'困難'})[L.diff]}`:'')+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
+function hud(){const H=L.H;$('#hTitle').innerHTML='';$('#hTitle').append(mode==='daily'?`今日挑戰 · ${H.name}`:mode==='free'?`自由 第 ${fr.holes+1} 洞 · ${H.name}`:`第 ${holeIx+1}/9 洞 · ${H.name}`);const s=document.createElement('small');s.textContent=`標準桿 ${H.par}`+(mode==='free'?` · ${GC.twistOf(fr.tw).name} · ${fr.pts} 分 · 失手 ${fr.miss}/3`:'')+(mode==='main'?` · ${({easy:'簡單',normal:'普通',hard:'困難'})[L.diff]}`:'')+(mode==='main'&&run?` · 目前 ${fmtDiff(sumTo(holeIx))}`:'');$('#hTitle').append(s);$('#hStroke b').textContent=strokes}
 const sumTo=n=>{let a=0,p=0;for(let i=0;i<n;i++){if(run.scores[i]==null)continue;a+=run.scores[i];p+=GC.HOLES[i].par}return a-p};
 const fmtDiff=d=>d===0?'平標準桿':d>0?'+'+d:''+d;
 const nameOf=(n,par)=>n===1?'一桿進洞！':n-par<=-3?'信天翁！':n-par===-2?'老鷹！':n-par===-1?'小鳥！':n===par?'平標準桿':n-par===1?'柏忌':n-par===2?'雙柏忌':'加油！';
@@ -523,12 +579,13 @@ let toastT=0;function toast(a,b=''){const el=$('#toast');el.textContent=a;if(b){
 
 function startMain(fresh){mode='main';if(fresh||!run||run.done)run={h:0,scores:[],secs:[]};if(!run.secs)run.secs=[];holeIx=run.h;ls.set('golf.run',run);hideAll();loadHole(GC.HOLES[holeIx])}
 function startDaily(){mode='daily';dailyH=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));hideAll();loadHole(dailyH)}
-function hideAll(){for(const id of['home','card','dres'])$('#'+id).hidden=true}
-function goHome(){hideAll();state='idle';$('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;if(hero)hero.visible=false;homeInfo();$('#home').hidden=false}
+function hideAll(){for(const id of['home','card','dres','fres'])$('#'+id).hidden=true}
+function goHome(){fr=null;hideAll();state='idle';$('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;if(hero)hero.visible=false;homeInfo();$('#home').hidden=false}
 
 const holeSec=n=>Math.min(3600,Math.max(n,Math.round((performance.now()-tStart)/1000)));
 function finishHole(n,picked){state='done';const par=L.par;
  if(mode==='main'){run.scores[holeIx]=n;(run.secs||(run.secs=[]))[holeIx]=holeSec(n);run.h=holeIx+1;if(run.h>=9){run.done=true;const tot=run.scores.reduce((a,b)=>a+b,0),bb=bests(),best=bb[diff];if(!best||tot<best){bb[diff]=tot;ls.set('golf.best',bb)}run.newBest=!best||tot<best}ls.set('golf.run',run);showCard(n,par,picked)}
+ else if(mode==='free')freeHole(n,par,picked);
  else showDaily(n,par,picked)}
 function showCard(n,par,picked){const last=holeIx>=8;$('#cTitle').textContent=picked?'撿球（10 桿）':nameOf(n,par);$('#cBig').textContent=n;$('#cSub').textContent=`桿 · 第 ${holeIx+1} 洞 標準桿 ${par}`;
  const t=$('#cTable');let h='<tr><th>洞</th>',p='<tr><th>標準</th>',y='<tr><th>你</th>';
@@ -554,8 +611,32 @@ function golfPic(big,line,sub){const c=document.createElement('canvas');c.width=
  x.textAlign='center';x.fillStyle='#ff5c93';x.font='900 40px system-ui,sans-serif';x.fillText('糖果高爾夫',360,90);
  x.fillStyle='#2b2140';x.font='900 200px system-ui,sans-serif';x.fillText(big,360,320);x.font='900 44px system-ui,sans-serif';x.fillText(line,360,400);
  x.font='700 30px system-ui,sans-serif';x.fillStyle='#5b5470';x.fillText(sub,360,450);return c}
-PGBoard.pics=PGBoard.pics||{};PGBoard.pics.golf=()=>{const d=!$('#dres').hidden;if(d){const b=myBest()||{};return golfPic(b.strokes+' 桿','今日挑戰（標準桿 '+b.par+'）',b.sec+' 秒')}
+PGBoard.pics=PGBoard.pics||{};PGBoard.pics.golf=()=>{if(!$('#fres').hidden&&fr)return golfPic(fr.score+' 分','自由模式 '+fr.holes+' 洞',GC.twistOf(fr.tw).name);const d=!$('#dres').hidden;if(d){const b=myBest()||{};return golfPic(b.strokes+' 桿','今日挑戰（標準桿 '+b.par+'）',b.sec+' 秒')}
  const t=run.scores.reduce((a,b)=>a+(b||0),0),tp=run.scores.reduce((a,b,i)=>a+GC.HOLES[i].par,0);return golfPic(t+' 桿','九洞 '+fmtDiff(t-tp),'標準桿 '+tp)};
+/* ---------- 自由模式：隨機球洞、本局狀況、只存本機最佳 ---------- */
+// 每洞先讓機器人在背景確認「標準桿 +2 內打得進」才出題；每次只算幾毫秒，不卡畫面
+let fr=null,banT=0;
+function prepHole(f,lv,cb){let tries=0,H=null,job=null;const tick=()=>{if(fr!==f)return;const t=performance.now();
+  if(!job){H=GC.genFree(f.seed,lv,f.tw,tries);job=GC.solver(H,H.par+2)}
+  else job.run(8);
+  if(job.done){if(job.n<=H.par+2||tries>=8){cb(H);return}tries++;job=null}
+  setTimeout(tick,performance.now()-t>30?16:0)};tick()}
+function queueNext(){const f=fr,lv=f.holes+1;f.next=null;prepHole(f,lv,H=>{f.next=H;if(f.wait){f.wait=false;loadFree(H)}})}
+function loadFree(H){$('#toast').classList.remove('on');hideAll();loadHole(H);queueNext()}
+function startFree(){const seed=Math.floor(Math.random()*1e9),tw=GC.pickTwist(seed,ls.get('golf.tw',''));ls.set('golf.tw',tw);
+ mode='free';fr={seed,tw,pts:0,miss:0,holes:0,log:[],next:null,wait:false};hideAll();toast('球洞準備中…');
+ const f=fr;prepHole(f,0,H=>{$('#toast').classList.remove('on');loadHole(H);queueNext();banner()})}
+function banner(){const t=GC.twistOf(fr.tw),el=$('#twBan');if(t.id==='normal')return;el.textContent=t.name;const s=document.createElement('small');s.textContent=t.desc;el.append(s);el.classList.add('on');clearTimeout(banT);banT=setTimeout(()=>el.classList.remove('on'),2000)}
+function freeHole(n,par,picked){const p=GC.freePts(n,par);fr.pts+=p;fr.holes++;if(!p)fr.miss++;fr.log.push(n-par);
+ if(fr.miss>=3){showFree();return}
+ toast(picked?'撿球（10 桿）':nameOf(n,par),p?`+${p} 分`:`失手 ${fr.miss}/3`);
+ const f=fr;setTimeout(()=>{if(fr!==f||mode!=='free')return;if(f.next)loadFree(f.next);else{f.wait=true;toast('下一洞準備中…')}},1500)}
+function showFree(){const t=GC.twistOf(fr.tw);fr.score=GC.freeScore(fr.pts,fr.tw);const fb=ls.get('golf.free',null),isNew=!fb||fr.score>fb.score;if(isNew)ls.set('golf.free',{score:fr.score,holes:fr.holes,tw:fr.tw});
+ $('#fTitle').textContent=`自由模式結束 · ${t.name}`;$('#fBig').textContent=fr.score;$('#fNew').hidden=!isNew;
+ $('#fStats').innerHTML=`<div><b>${fr.holes}</b><span>打了幾洞</span></div><div><b>${t.name}</b><span>本局狀況</span></div><div><b>${isNew?fr.score:fb.score}</b><span>本機最佳</span></div>`;
+ $('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;$('#fres').hidden=false}
+$('#fAgain').onclick=startFree;$('#fHome').onclick=()=>{fr=null;goHome()};
+
 /* ---------- 今日挑戰結算 ---------- */
 const myBest=()=>{const b=ls.get('golf.daily',null);return b&&b.day===GC.dayKey()?b:null};
 const better=(a,b)=>!b||a.strokes<b.strokes||(a.strokes===b.strokes&&a.sec<b.sec);
@@ -572,15 +653,16 @@ function homeInfo(){const d=twNow(),mb=myBest(),best=bests()[diff];
  document.querySelectorAll('#diffSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===diff));document.querySelectorAll('#charSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===charKind));run=ls.get('golf.run',null);
  const cont=run&&!run.done&&run.h>0;$('#mainInfo').textContent=cont?`繼續第 ${run.h+1} 洞（目前 ${fmtDiff(sumTo(run.h))}）`:'風車、斜坡、推牆、旋轉門、傳送洞';$('#goRestart').hidden=!cont;
  const H=GC.genDaily(GC.hashStr('golf-'+GC.dayKey()));$('#dailyInfo').textContent=`${d.getUTCMonth()+1}/${d.getUTCDate()}「${H.name}」標準桿 ${H.par} · 普通難度`+(mb?` · 你今天最佳 ${mb.strokes} 桿`:'');
+ {const fb=ls.get('golf.free',null);$('#freeInfo').textContent=fb?`隨機球洞越打越難 · 本機最佳 ${fb.score} 分`:'隨機球洞一洞接一洞，越打越難'}
  $('#bestInfo').textContent=best?`${({easy:'簡單',normal:'普通',hard:'困難'})[diff]}九洞最佳 ${best} 桿`:''}
 document.querySelectorAll('#diffSel button').forEach(b=>b.onclick=()=>{if(run&&!run.done&&run.h>0&&b.dataset.d!==diff&&!confirm('換難度會從第 1 洞重新開始，確定？'))return;if(b.dataset.d!==diff&&run){run={h:0,scores:[],secs:[]};ls.set('golf.run',run)}diff=b.dataset.d;ls.set('golf.diff',diff);homeInfo()});
 document.querySelectorAll('#charSel button').forEach(b=>b.onclick=()=>{charKind=b.dataset.k;ls.set('golf.char',charKind);makeHero(charKind);hero.visible=false;homeInfo()});
 document.querySelectorAll('#clubs button').forEach(b=>b.onclick=()=>setClub(b.dataset.c));
 function setClub(c){club=c;document.querySelectorAll('#clubs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));setClubHead()}
 function windHud(){const w=L.wind;$('#wTxt').textContent=w.s<.05?'無風':`風 ${w.s.toFixed(1)} m/s`;$('#gTxt').textContent=`果嶺 ${GC.GREEN[L.gs].name}`}
-$('#goMain').onclick=()=>{au();startMain(false)};$('#goRestart').onclick=()=>{au();startMain(true)};$('#goDaily').onclick=()=>{au();startDaily()};
+$('#goMain').onclick=()=>{au();startMain(false)};$('#goFree').onclick=()=>{au();startFree()};$('#goRestart').onclick=()=>{au();startMain(true)};$('#goDaily').onclick=()=>{au();startDaily()};
 $('#goBoard').onclick=()=>PGBoard.open('golf');
-$('#bMenu').onclick=()=>{if(confirm(mode==='main'?'回首頁？這一洞的進度不會保留（前面打完的洞會保留）。':'回首頁？'))goHome()};
+$('#bMenu').onclick=()=>{if(confirm(mode==='free'?'回首頁？這一局自由模式會結束。':mode==='main'?'回首頁？這一洞的進度不會保留（前面打完的洞會保留）。':'回首頁？'))goHome()};
 
 /* ---------- 鏡頭 ---------- */
 let camYaw=Math.PI/2,camYawT=Math.PI/2,camD=5,overview=false,snapCam=true,ovYaw=Math.PI/2,introT=0;

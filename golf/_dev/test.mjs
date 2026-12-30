@@ -59,4 +59,20 @@ if(core){
   // 坡度：放在斜坡上的球會自己滾下去
   const sl=GC.build({name:'s',par:2,tee:[1,1],cup:[1,9],rects:[[0,0,2,10]],zones:[{r:[0,3,2,7],ax:'z',h:[0,.8]}]}),st=GC.simShot(sl,1,5,0,0,0,'putt');check(st.z<3.2,"斜坡上的球要滾下坡");
 }
+// ---- 自由模式：隨機球洞＋本局狀況 ----
+{const {loadGC,playRun}=await import("./free-bot.mjs"),crypto=await import("crypto"),G2=loadGC(),t2=Date.now();
+  // 今日挑戰不能變：2027-01-01 起 20 天的每日洞，雜湊要和加自由模式之前（main 版）一模一樣
+  let a="";for(let i=0;i<20;i++){const d=new Date(Date.UTC(2027,0,1)+i*864e5).toISOString().slice(0,10);a+=JSON.stringify(G2.genDaily(G2.hashStr("golf-"+d)))}
+  check(crypto.createHash("sha1").update(a).digest("hex")==="ea202497120c6d23b50b2aeebc98aa2b9efe9c69","每日一洞 20 天的內容和原本不同（今日挑戰不准變）");
+  check(G2.TWISTS.length>=7&&G2.TWISTS[0].id==='normal'&&G2.TWISTS.every(t=>[...t.name].length<=5&&[...t.desc].length<=14),"狀況至少 6 種＋平常日；名稱 5 字、說明 14 字內");
+  let prev='',nn=0,rep=0;for(let i=0;i<400;i++){const t=G2.pickTwist(i,prev);if(t===prev)rep++;if(t==='normal')nn++;prev=t}
+  check(rep===0,"狀況不能連兩局一樣");check(nn>60&&nn<140,"平常日約 1/4："+nn+"/400");
+  check(JSON.stringify(G2.genFree(42,3,'wind'))===JSON.stringify(G2.genFree(42,3,'wind'))&&G2.pickTwist(42,'')===G2.pickTwist(42,''),"同種子要一樣");
+  const op=new Set();for(let i=0;i<10;i++){const H=G2.genFree(i,0,G2.pickTwist(i,''));op.add(JSON.stringify([H.rects,H.cup,H.hills,H.water,H.movers]))}check(op.size>=8,"10 個種子至少 8 種不同開局："+op.size);
+  // 機器人驗洞要能拆小段跑：每段不超過 50ms
+  let worst=0;for(const tw of G2.TWISTS)for(const lv of [2,10]){const H=G2.genFree(9,lv,tw.id),t=Date.now(),o=G2.solver(H,H.par+2);worst=Math.max(worst,Date.now()-t);while(!o.done){const t1=Date.now();o.run(8);worst=Math.max(worst,Date.now()-t1)}}
+  check(worst<50,"產生／驗洞單段超過 50ms："+worst+"ms");
+  // 每種狀況都能打完一局（新手機器人，打 1 洞；洞都先驗過標準桿 +2 內進得去）
+  const sc=[];for(const tw of G2.TWISTS){const r=playRun(G2,77,tw.id,'novice',1);sc.push(tw.name+r.score);check(r.holes===1&&r.score>=0,`「${tw.name}」打不完`)}
+  console.log(`  自由模式：${sc.join(" ")}，驗洞單段最久 ${worst}ms（${Date.now()-t2}ms）`)}
 if(fails.length){console.log("❌ 測試失敗：\n- "+fails.join("\n- "));process.exit(1)}console.log("✅ 全部通過");
