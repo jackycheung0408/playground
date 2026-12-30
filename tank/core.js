@@ -309,7 +309,7 @@
   function roster(n) { const k = n - 1, a = Math.min(10, Math.floor(k / 2)), p = Math.min(8, Math.floor((k + 1) / 2)), f = Math.min(8, 2 + Math.floor(k / 3)); let b = Math.max(0, 20 - a - p - f); const L = []; for (const [t, c] of [[0, b], [1, f], [2, p], [3, 20 - b - f - p]]) for (let i = 0; i < c; i++) L.push(t); return L }
   function fillTile(m, r, c, v, mask) { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (!mask || mask(x, y)) m[(r * 4 + y) * N + c * 4 + x] = v }
   function loadMap(s) {
-    const src = MAPS[(s.n - 1) % MAPS.length], m = new Uint8Array(N * N);
+    const src = s.grid || MAPS[(s.n - 1) % MAPS.length], m = new Uint8Array(N * N);
     for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) { const ch = src[r][c];
       if (ch === 'B') fillTile(m, r, c, BR); else if (ch === 'S') fillTile(m, r, c, ST); else if (ch === 'W') fillTile(m, r, c, WA); else if (ch === 'T') fillTile(m, r, c, TR); else if (ch === 'I') fillTile(m, r, c, IC);
       else if (ch === 'L') fillTile(m, r, c, BR, x => x < 2); else if (ch === 'R') fillTile(m, r, c, BR, x => x > 1); else if (ch === 'U') fillTile(m, r, c, BR, (x, y) => y < 2); else if (ch === 'D') fillTile(m, r, c, BR, (x, y) => y > 1) }
@@ -319,9 +319,44 @@
   function fortify(m, v) { for (const [r, c] of ring) fillTile(m, r, c, E); const put = (x, y) => { m[y * N + x] = v };
     for (let x = 22; x < 30; x++) for (let y = 44; y < 46; y++) put(x, y); for (let y = 46; y < 52; y++) for (const x of [22, 23, 28, 29]) put(x, y) }
 
-  function newGame(o = {}) { const s = { R: rng(o.seed || 1), n: o.stage || 1, score: 0, lives: 3, star: 0, nextLife: 20000, ev: [], over: 0 }; stage(s); return s }
+  // ---------- 每局隨機：地圖順序、左右翻轉、小範圍換地形、敵車比例、閃紅車、本局狀況 ----------
+  // 本局狀況：有好有壞；mul＝分數倍率（機器人跑過，見 _dev/parity.md）
+  const TWISTS = [
+    { id: 'normal', n: '平常日', t: '一切照舊', mul: 1 },
+    { id: 'fog', n: '大霧天', t: '草叢變多，誰都看不清', mul: 1 },
+    { id: 'supply', n: '補給日', t: '道具加倍，敵車也趕', mul: .9 },
+    { id: 'rush', n: '早安尖峰', t: '快車滿街，重甲請假', mul: .75 },
+    { id: 'eco', n: '省電日', t: '大家子彈都變慢', mul: 1 },
+    { id: 'flood', n: '颱風天', t: '到處淹水，敵車慢吞吞', mul: .9 },
+    { id: 'demo', n: '拆除日', t: '磚牆少一半', mul: 1 }
+  ];
+  const EASY = [0, 1, 7];                                  // 前兩關從這幾張抽
+  function pickTwist(R, last) { if (R() < .25 && last !== 'normal') return TWISTS[0]; const L = TWISTS.slice(1).filter(t => t.id !== last); return L[Math.floor(R() * L.length)] }
+  function shuffle(R, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  function nextMap(s) {   // 抽下一張，同一局不連續同一張；前兩關只抽簡單的
+    if (s.n <= 2) { const L = EASY.filter(i => i !== s.lastMap); return L[Math.floor(s.R() * L.length)] }
+    if (!s.bag || !s.bag.length) { s.bag = shuffle(s.R, MAPS.map((_, i) => i)); if (s.bag[s.bag.length - 1] === s.lastMap) s.bag.unshift(s.bag.pop()) }
+    let i = s.bag.pop(); if (i === s.lastMap && s.bag.length) { const j = s.bag.pop(); s.bag.push(i); i = j } return i }
+  // 從上方三個出生點都走得到旗台旁邊（磚打得掉算通；鋼、水算牆）
+  const PROT = (r, c) => r === 0 && (c <= 1 || (c >= 5 && c <= 7) || c >= 11) || (r >= 10 && c >= 3 && c <= 9);
+  function reach(G) { const ok = (r, c) => r >= 0 && c >= 0 && r < 13 && c < 13 && G[r][c] !== 'S' && G[r][c] !== 'W'; const seen = new Set(['11,4', '11,8', '10,6', '12,4']); const st = [[11, 4], [11, 8], [10, 6], [12, 4]].filter(([r, c]) => ok(r, c));
+    if (!st.length) return false; const q = st.slice(); while (q.length) { const [r, c] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (r + a) + ',' + (c + b); if (!seen.has(k) && ok(r + a, c + b)) { seen.add(k); q.push([r + a, c + b]) } } } return [0, 6, 12].every(c => seen.has('0,' + c)) }
+  function makeGrid(s, idx) {
+    const R = s.R, flip = R() < .5, tw = s.twist.id; let G = MAPS[idx].map(r => [...(flip ? [...r].reverse().join('').replace(/[LR]/g, c => c === 'L' ? 'R' : 'L') : r)]);
+    const swaps = 6 + Math.floor(R() * 5), want = tw === 'fog' ? 'T' : tw === 'flood' ? 'W' : null, extra = want ? (s.n === 1 ? 6 : 12) : 0;
+    for (let i = 0, tries = 0; i < swaps + extra && tries < 300; tries++) { const r = Math.floor(R() * 13), c = Math.floor(R() * 13), ch = G[r][c]; if (PROT(r, c) || !'.BT'.includes(ch)) continue;
+      const to = i >= swaps ? want : '.BTB.T'[Math.floor(R() * 6)]; if (to === ch) continue; G[r][c] = to; if (to === 'W' && !reach(G)) { G[r][c] = ch; continue } i++ }
+    if (tw === 'demo') for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) if ('BLRUD'.includes(G[r][c]) && !PROT(r, c) && R() < (s.n === 1 ? .3 : .5)) G[r][c] = '.';
+    if (!reach(G)) G = MAPS[idx].map(r => [...r]); return G.map(r => r.join('')) }
+  // 敵車比例在原本附近浮動（重甲、快砲、快車互換最多 3 台），閃紅車三台的位置也隨機
+  function mixRoster(s) { const R = s.R, q = roster(s.n), tw = s.twist.id; for (let i = 0, k = Math.floor(R() * 4); i < k; i++) { const a = Math.floor(R() * 20), b = Math.floor(R() * 20); if (Math.abs(q[a] - q[b]) <= 1) [q[a], q[b]] = [q[b], q[a]]; const j = Math.floor(R() * 20); if (q[j] > 0 && R() < .5) q[j] += R() < .5 ? -1 : (q[j] < 3 ? 1 : 0) }
+    if (tw === 'rush') for (let i = 0; i < 20; i++) if (q[i] === 3 || (q[i] === 0 && R() < .45)) q[i] = 1;
+    if (s.n === 1) { for (let i = 0; i < 20; i++) if (q[i] > 1) q[i] = 1 }   // 第 1 關只有普通車和快車
+    shuffle(R, q); const fl = new Set([2 + Math.floor(R() * 5), 8 + Math.floor(R() * 5), 14 + Math.floor(R() * 5)]); if (tw === 'supply') for (let i = 0; fl.size < 6 && i < 40; i++) fl.add(Math.floor(R() * 20)); return { q, fl } }
+  function newGame(o = {}) { const s = { R: rng(o.seed || 1), n: o.stage || 1, score: 0, lives: 3, star: 0, nextLife: 20000, ev: [], over: 0 }; s.twist = o.twist ? TWISTS.find(t => t.id === o.twist) || TWISTS[0] : pickTwist(s.R, o.last); s.maps = []; stage(s); return s }
   function stage(s) {
-    loadMap(s); s.phase = 'play'; s.t = 0; s.q = roster(s.n); s.qi = 0; s.foes = []; s.shots = []; s.item = null; s.kills = [0, 0, 0, 0]; s.freeze = 0; s.shovel = 0; s.spawnT = 0; s.spot = 0; s.base = 1; s.endT = 0; s.booms = [];
+    const idx = nextMap(s); s.lastMap = idx; s.maps.push(idx); s.grid = makeGrid(s, idx); const mx = mixRoster(s);
+    loadMap(s); s.flashAt = mx.fl; s.phase = 'play'; s.t = 0; s.q = mx.q; s.qi = 0; s.foes = []; s.shots = []; s.item = null; s.kills = [0, 0, 0, 0]; s.freeze = 0; s.shovel = 0; s.spawnT = 0; s.spot = 0; s.base = 1; s.endT = 0; s.booms = [];
     s.me = null; spawnMe(s); s.lvMul = 1 + Math.floor((s.n - 1) / MAPS.length) * .15;   // 地圖繞一圈後敵車再快一點
   }
   function spawnMe(s) { s.me = { x: PSP.x, y: PSP.y, d: 0, me: 1, shield: 3, born: .6, moving: 0, slide: 0, cool: 0 } }
@@ -340,7 +375,7 @@
   const onIce = (s, t) => s.map[((t.y + 8) / C | 0) * N + ((t.x + 8) / C | 0)] === IC;
 
   function fire(s, t) { if (!t || t.born) return false; const mine = s.shots.filter(b => b.from === t).length, lim = t.me ? ME.nb[s.star] : 1; if (mine >= lim || t.cool > 0) return false;
-    t.cool = t.me ? .12 : .3; const sp = t.me ? ME.bs[s.star] : FOE[t.k].bs * s.lvMul; s.shots.push({ x: t.x + 8 + DX[t.d] * 8, y: t.y + 8 + DY[t.d] * 8, d: t.d, sp, from: t, me: !!t.me, pow: t.me && s.star >= 3 }); s.ev.push({ k: 'fire', me: !!t.me }); return true }
+    t.cool = t.me ? .12 : .3; const sp = (t.me ? ME.bs[s.star] : FOE[t.k].bs * s.lvMul) * (s.twist.id === 'eco' ? .6 : 1); s.shots.push({ x: t.x + 8 + DX[t.d] * 8, y: t.y + 8 + DY[t.d] * 8, d: t.d, sp, from: t, me: !!t.me, pow: t.me && s.star >= 3 }); s.ev.push({ k: 'fire', me: !!t.me }); return true }
   // 子彈打到地形：垂直於飛行方向清掉一條 16px 寬、4px 深（三星 8px、能打鋼）
   function hitWall(s, b) {
     const cx = b.x / C | 0, cy = b.y / C | 0, deep = b.pow ? 2 : 1; let hit = 0, hard = 0;
@@ -351,7 +386,7 @@
     s.foes.splice(s.foes.indexOf(o), 1); s.booms.push({ x: o.x + 8, y: o.y + 8, t: .5, big: 1 }); s.ev.push({ k: 'boom', x: o.x + 8, y: o.y + 8 });
     if (byMe) { s.kills[o.k]++; add(s, FOE[o.k].pts); s.ev.push({ k: 'pts', v: FOE[o.k].pts, x: o.x + 8, y: o.y + 8 }) }
   }
-  function add(s, v) { s.score += v; while (s.score >= s.nextLife) { s.lives++; s.nextLife += 20000; s.ev.push({ k: 'life' }) } }
+  function add(s, v) { s.score += Math.round(v * s.twist.mul); while (s.score >= s.nextLife) { s.lives++; s.nextLife += 20000; s.ev.push({ k: 'life' }) } }
   function dropItem(s) { const R = s.R; for (let i = 0; i < 50; i++) { const x = Math.floor(R() * 12) * 16, y = Math.floor(R() * 11) * 16; if (y >= 176 && x >= 80 && x <= 112) continue; s.item = { k: ITEMS[Math.floor(R() * ITEMS.length)], x, y, t: 20 }; s.ev.push({ k: 'item' }); return } }
   function takeItem(s) { const it = s.item; s.item = null; add(s, 500); s.ev.push({ k: 'take', i: it.k, x: it.x + 8, y: it.y + 8 });
     switch (it.k) { case 'helmet': s.me.shield = 10; break; case 'clock': s.freeze = 10; break; case 'shovel': s.shovel = 20; fortify(s.map, ST); break;
@@ -375,12 +410,12 @@
       if (inp.fire) inp.want = .3; if (inp.want > 0) { if (fire(s, me)) inp.want = 0; else inp.want -= dt }
       if (s.item && Math.abs(me.x - s.item.x) < 14 && Math.abs(me.y - s.item.y) < 14) takeItem(s) } }
     // 敵車出場：場上最多 4 台，從上方三個點輪流
-    s.spawnT -= dt; const gap = Math.max(1.2, (s.n < 4 ? 4.6 - s.n * .4 : 3.2 - s.n * .06)) / s.lvMul, most = s.n < 3 ? 3 : 4; // 前兩關場上最多 3 台（原作 4 台），讓新手過得去
+    s.spawnT -= dt; const gap = Math.max(1.2, (s.n < 4 ? 4.6 - s.n * .4 : 3.2 - s.n * .06)) / s.lvMul * (s.twist.id === 'supply' ? .72 : 1), most = s.n < 3 ? 3 : 4; // 前兩關場上最多 3 台（原作 4 台），讓新手過得去
    
-    if (s.qi < 20 && s.foes.length < most && s.spawnT <= 0) { const x = SPAWN[s.spot % 3]; const probe = { x, y: 0 }; if (!all(s).some(o => Math.abs(o.x - x) < TS && o.y < TS)) { const k = s.q[s.qi], idx = s.qi; s.qi++; s.spot++; s.spawnT = gap; s.foes.push({ x, y: 0, d: 2, k, hp: FOE[k].hp, born: .8, flash: idx === 3 || idx === 10 || idx === 17, cool: 1, think: 0, id: idx }) } void probe }
+    if (s.qi < 20 && s.foes.length < most && s.spawnT <= 0) { const x = SPAWN[s.spot % 3]; const probe = { x, y: 0 }; if (!all(s).some(o => Math.abs(o.x - x) < TS && o.y < TS)) { const k = s.q[s.qi], idx = s.qi; s.qi++; s.spot++; s.spawnT = gap; s.foes.push({ x, y: 0, d: 2, k, hp: FOE[k].hp, born: .8, flash: s.flashAt.has(idx), cool: 1, think: 0, id: idx }) } void probe }
     // 敵車 AI：直走，撞到或走到大格交界時偶爾換方向，偏向往下（基地）和我方
     for (const o of s.foes) { if (o.born > 0) { o.born = Math.max(0, o.born - dt); continue } if (s.freeze > 0) continue; o.cool -= dt;
-      const sp = FOE[o.k].sp * s.lvMul * dt, mv = move(s, o, sp), al = o.x % 16 < 1 && o.y % 16 < 1; o.think -= dt;
+      const sp = FOE[o.k].sp * s.lvMul * (s.twist.id === 'flood' ? .8 : 1) * dt, mv = move(s, o, sp), al = o.x % 16 < 1 && o.y % 16 < 1; o.think -= dt;
       if (mv < sp * .5 || (al && o.think <= 0 && s.R() < .25)) { o.think = .4; const R = s.R(), tg = R < .1 + Math.min(.15, s.n * .006) ? BASE : me || BASE; let d;
         if (R < .3 + Math.min(.3, s.n * .015)) { const ax = tg.x - o.x, ay = tg.y - o.y; d = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 1 : 3) : (ay > 0 ? 2 : 0); if (s.R() < .35) d = (d + (s.R() < .5 ? 1 : 3)) % 4 } else d = Math.floor(s.R() * 4); turn(s, o, d) }
       if (o.cool <= 0 && s.R() < dt * (s.n === 1 ? .04 : Math.min(1.2, .03 + s.n * .035))) { fire(s, o); o.cool = .5 } }
@@ -398,5 +433,5 @@
   }
   function next(s) { s.n++; stage(s); if (!s.me) spawnMe(s) }
   const tile = (s, x, y) => s.map[y * N + x];
-  root.TK = { N, C, F, TS, E, BR, ST, WA, TR, IC, DX, DY, FOE, ITEMS, ME, BASE, PSP, MAPS, roster, newGame, step, next, fire, turn, tile, blocked, all };
+  root.TK = { N, C, F, TS, E, BR, ST, WA, TR, IC, DX, DY, FOE, ITEMS, ME, BASE, PSP, MAPS, roster, TWISTS, reach, newGame, step, next, fire, turn, tile, blocked, all };
 })(typeof window === 'undefined' ? globalThis : window);
