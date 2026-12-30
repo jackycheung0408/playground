@@ -230,6 +230,8 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 #qr{width:100%;height:100%;max-height:none;border-radius:0;margin:0;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:#fff}#qr[open]{display:flex;flex-direction:column}
 #qr .pic{flex:1;min-height:0;overflow:auto}#qr img{display:block;width:100%;max-width:480px;margin:0 auto}#qr .field{margin:8px 0 0}#qr .bar{margin-top:8px}
 .chip .hr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:2px;font:.8em/1.5 var(--sans);color:var(--sub)}.chip .hr b{padding:0 7px;border-radius:3px;font-weight:700}.chip .hr .bad{background:var(--shu);color:#fff}.chip .hr .ask{background:#fdeec2;color:#5a3d00;border:1px solid #e3bd55}.chip .hr .need{color:var(--ai);font-weight:700}
+.lab .tag{margin-left:8px;padding:1px 8px;border-radius:3px;font:700 13px/1.5 var(--sans);letter-spacing:0}.lab .tag.bad{background:var(--shu);color:#fff}.lab .tag.ask{background:#fdeec2;color:#5a3d00;border:1px solid #e3bd55}
+#undo.bad{z-index:3;background:#fdeec2;color:#5a3d00;border:2px solid var(--shu)}#undo.bad b{display:block;font-size:16px;line-height:1.45}#undo.bad small{display:block;margin-top:2px;font-size:13px}#undo.bad button{color:var(--shu)}
 </style>
 </head>
 <body>
@@ -408,7 +410,7 @@ async function sync(){
 // 名字只用來標示是誰改的，存在這支手機
 let me='';try{me=localStorage.getItem(KEY+'-me')||''}catch(e){}
 const sign=op=>{while(op.length<6)op.push(null);op[6]=me;return op};
-let past=[],group=null,undoTimer;
+let past=[],group=null,undoTimer,dragId=null;
 const cut=t=>{t=String(t).split('\n')[0];return'「'+(t.length>10?t.slice(0,10)+'…':t)+'」'};
 const where=z=>z?DAYS[Math.floor((z-1)/4)][1].split(' ')[0]+' '+SLOTS[(z-1)%4]:'備案';
 function labelOf([op,a,b,c],it,td){
@@ -428,13 +430,17 @@ function act(...op){
     group.n++;if(op[0]==='add'&&group.n>1)group.label='新增 '+group.n+' 個行程';
     shots.forEach(x=>{if(!group.shots.some(y=>y.id===x.id))group.shots.push(x)});
     group.shots.forEach(x=>{x.after=JSON.stringify(snap1(x.k,x.id).old)});
-    tell('剛剛：'+group.label,true);
+    if(op[0]!=='reset'){
+      const w=group.shots.map(x=>{const n=x.k==='i'&&S.items.find(y=>y[0]===x.id),o=x.old;return n&&(!o||o[1]!==n[1]||o[2]!==n[2]||JSON.stringify(o[5])!==JSON.stringify(n[5]))?warnOf(n):''}).filter(Boolean);
+      group.warn=w.length>1?w[0]+'。另外 '+(w.length-1)+' 個也要看一下':w[0]||'';
+    }
+    tell('剛剛：'+group.label,true,group.warn);
   }
   sel=null;keep();render();sync();
 }
-function tell(text,can){
-  $('back').disabled=!past.length;$('undoT').textContent=text;$('undoGo').hidden=!can;$('undo').hidden=false;
-  clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undo').hidden=true},8000);
+function tell(text,can,warn){
+  $('back').disabled=!past.length;$('undoT').replaceChildren(...(warn?[el('b','',warn),el('small','',text)]:[text]));$('undo').classList.toggle('bad',!!warn);$('undoGo').hidden=!can;$('undo').hidden=false;
+  clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undo').hidden=true},warn?30000:8000);
 }
 function undo(){
   const g=past.pop();if(!g)return;let skip=0;
@@ -1070,7 +1076,7 @@ const HOURS=[
   [/Shin-Shin/i,'11:00–3:00',{1:0}],
   [/門司港/,'9:00–17:00',{}],
 ];
-const SPAN=[[6,11],[11,14.5],[13,18],[17,24]];   // 早、午餐、中、晚餐大概幾點
+const SPAN=[[6,11],[11,14.5],[13,17],[17,24]];   // 早、午餐、中、晚餐大概幾點
 const wins=h=>[...h.matchAll(/(\d+):(\d+)–(\d+):(\d+)/g)].map(m=>{const a=+m[1]+m[2]/60;let b=+m[3]+m[4]/60;if(b<=a)b+=24;return[a,b]});
 function hoursOf(it,bk){
   const x=HOURS.find(h=>h[0].test(it[2]));if(!x)return null;
@@ -1079,9 +1085,25 @@ function hoursOf(it,bk){
   const d=(z-1)>>2,k=(z-1)%4,v=by[d]===undefined?base:by[d];
   if(v===0)return{bad:'這天沒開'};
   if(v==='?')return{h:base,ask:'這天有沒有開，要先確認',need:need&&!bk};
+  // 時段要有開；寫了幾點的，那個時間也要有開
   const w=wins(v),m=((bk&&bk.t)||it[2]).match(/(\d{1,2}):(\d{2})/),t=m&&+m[1]+m[2]/60;
-  const ok=!w.length||(m?w.some(([a,b])=>(t>=a&&t<b)||(t+24<b)):w.some(([a,b])=>a<SPAN[k][1]&&b>SPAN[k][0]));
-  return{h:v,need:need&&!bk,bad:ok?'':(m?m[0]+' ':'這個時段')+'沒開'};
+  const slot=!w.length||w.some(([a,b])=>a<SPAN[k][1]&&b>SPAN[k][0]),time=!w.length||!m||w.some(([a,b])=>(t>=a&&t<b)||t+24<b);
+  return{h:v,need:need&&!bk,bad:slot?(time?'':m[0]+' 沒開'):'這個時段沒開',late:slot&&!time};
+}
+// 只看日期和時段（不看寫好的幾點），選了行程要換位置時用
+const slotNote=(it,z)=>{const r=hoursOf([it[0],z,it[2].replace(/\d{1,2}:\d{2}/g,'')],null);return r&&(r.bad?'bad':r.ask?'ask':'')||''};
+function markSlots(it){
+  document.querySelectorAll('.lab .tag').forEach(n=>n.remove());if(!it)return;
+  document.querySelectorAll('.slot[data-z]').forEach(n=>{const v=slotNote(it,+n.dataset.z);if(v)n.querySelector('.lab').append(el('b','tag '+v,v==='bad'?'沒開':'先確認'))});
+}
+// 放下去才發現沒開：說原因，再講哪裡有開
+function warnOf(it){
+  const z=it[1],r=z&&hoursOf(it,bookingOf(it));if(!r||!(r.bad||r.ask))return'';
+  const d=(z-1)>>2,k=(z-1)%4,date=i=>DAYS[i][1].split(' ')[0],n=cut(it[2]);
+  if(!r.bad)return n+date(d)+' 有沒有開還不確定，先打電話問';
+  if(r.late)return n+r.bad+'，有開的時間是 '+r.h;
+  const same=SLOTS.filter((x,i)=>!slotNote(it,1+d*4+i)),days=DAYS.map((x,i)=>i).filter(i=>i!==d&&!slotNote(it,1+i*4+k)).map(date);
+  return n+date(d)+' '+(r.bad==='這天沒開'?'沒開':SLOTS[k]+'沒開')+(same.length?'，當天'+same.join('、')+'有開':days.length===5?'，其他天都有開':days.length?'，'+days.join('、')+' 有開':'');
 }
 function chip(it){
   const [id,,text]=it,c=el('div','chip'+(sel===id?' sel':'')),grip=el('i'),pin=el('button','pin');grip.append(ic('grip-vertical'));pin.append(ic('map-pin'));pin.setAttribute('aria-label',text+' 的地圖');
@@ -1135,6 +1157,7 @@ function render(){
       const more=el('button','more');more.append(ic('plus'),sel?'放這裡':'新增');more.onclick=e=>{e.stopPropagation();sel?place(z):openForm(null,z)};more.setAttribute('aria-label','在'+date+name+'加行程');
       row.append(el('div','lab',name),zone,more);body.append(row)});
     return box}));
+  if(pk||dragId)markSlots(pk||S.items.find(x=>x[0]===dragId));
   $('todoCount').textContent='完成 '+S.todo.filter(x=>x[1]).length+'／'+S.todo.length;
   if(!swiping)$('todo').replaceChildren(...S.todo.map(([id,done,text,by])=>{
     const li=el('li'),l=el('label'),b=el('input'),m=el('button');m.append(ic('pencil'));b.type='checkbox';b.checked=!!done;
@@ -1179,11 +1202,11 @@ function drag(e,c,id){
     const t=target();document.querySelectorAll('[data-z]').forEach(n=>(n.querySelector('.zone')||n).classList.toggle('over',n===t));
     raf=requestAnimationFrame(tick)};
   const onMove=ev=>{x=ev.clientX;y=ev.clientY;
-    if(!g&&Math.hypot(x-sx,y-sy)>5){dragging=true;g=c.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g);$('dock').classList.add('away');c.classList.add('dragging');tick()}};
+    if(!g&&Math.hypot(x-sx,y-sy)>5){dragging=true;dragId=id;markSlots(S.items.find(x=>x[0]===id));g=c.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g);$('dock').classList.add('away');c.classList.add('dragging');tick()}};
   const end=ev=>{
     removeEventListener('pointermove',onMove);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
     if(!g)return;
-    cancelAnimationFrame(raf);g.remove();dragging=false;x=ev.clientX;y=ev.clientY;
+    cancelAnimationFrame(raf);g.remove();dragging=false;dragId=null;markSlots(null);x=ev.clientX;y=ev.clientY;
     const t=ev.type==='pointerup'&&target();$('dock').classList.remove('away');
     if(!t){render();return}
     const next=[...t.querySelectorAll('.chip')].find(n=>{const b=n.getBoundingClientRect();return n!==c&&y<b.top+b.height/2});
