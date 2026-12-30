@@ -1,0 +1,5 @@
+def('estate','寶島/地產王','gold',g=>{sky(g,'#1c64b0','#2a8ad8','#7ac8f0');rays(g,90,120,'rgba(255,255,255,.18)',16)},
+ g=>{at(g,90,150,1,0,()=>{g.fillStyle='#7cc850';g.beginPath();g.moveTo(0,-40);g.lineTo(80,0);g.lineTo(0,40);g.lineTo(-80,0);g.closePath();g.fill();g.strokeStyle='#3a6a20';g.lineWidth=3;g.stroke();g.fillStyle='#b4b4bc';g.beginPath();g.moveTo(-40,-20);g.lineTo(40,20);g.lineTo(30,25);g.lineTo(-50,-15);g.closePath();g.fill()});
+  for(const[x,y,h,c]of[[62,150,26,'#e8402c'],[100,160,40,'#2c74e8'],[128,142,16,'#28a848']]){g.fillStyle='#f4e8d0';g.fillRect(x-10,y-h,20,h);g.strokeStyle='#5a3a20';g.lineWidth=2;g.strokeRect(x-10,y-h,20,h);g.fillStyle=c;g.beginPath();g.moveTo(x-14,y-h);g.lineTo(x,y-h-14);g.lineTo(x+14,y-h);g.closePath();g.fill();g.stroke()}
+  R(g,'#fff',140,96,30,30,5,2);E(g,149,105,3,3,'#e8281c',0);E(g,161,117,3,3,'#e8281c',0)},
+ g=>man(g,40,118,.8,{style:'cap',hat:GN,shirt:RD,pants:BL,mood:'happy',arms:[[-30,-20,-40,-40],[30,-20,40,-40]],legs:[[-12,54,-16,60],[12,54,16,60]]}));
