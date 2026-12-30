@@ -38,6 +38,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #lamp.r{background:var(--red)}#lamp.r i{background:#fff}#lamp.g{background:var(--grn)}#lamp.g i{background:#b8ffdf}
 #bBrake{position:absolute;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));width:112px;height:112px;background:var(--red);color:#fff;font-weight:900;font-size:26px;border:4px solid #2a2320;box-shadow:4px 4px 0 #2a2320;touch-action:none}
 #bBrake:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #2a2320!important}
+#hTw{display:inline-block;margin:6px 0 0 6px;padding:1px 8px;border:3px solid var(--ink);background:#ffc93c;color:var(--ink);font-weight:900;font-size:14px}
+#twBan{position:absolute;left:50%;top:26%;transform:translateX(-50%);background:#ffc93c;color:var(--ink);border:4px solid var(--ink);padding:8px 18px;text-align:center;font-weight:900;font-size:26px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}#twBan small{display:block;font-size:15px}#twBan.on{opacity:1}
 #tip{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:900;font-size:22px;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 16px calc(20px + env(safe-area-inset-bottom));pointer-events:none}
 .ov>*{pointer-events:auto}
@@ -61,14 +63,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <div id="app">
 <canvas id="cv" aria-label="遊戲畫面"></canvas>
-<div id="hud" hidden><div><div id="hScore">0</div><span id="hMult">×1</span></div><button id="bPause" aria-label="暫停"><i></i></button></div>
+<div id="hud" hidden><div><div id="hScore">0</div><span id="hMult">×1</span><span id="hTw" hidden></span></div><button id="bPause" aria-label="暫停"><i></i></button></div>
 <div id="lamp" hidden><i></i><div><span id="lampT"></span><small id="lampS"></small></div></div>
 <div id="tip" hidden></div>
+<div id="twBan" aria-live="polite"></div>
 <button id="bBrake" hidden>煞車</button>
 <div class="ov" id="menu">
   <h1><span>騎車鑽車陣</span></h1>
   <div class="card">
-    <ul class="how"><li><b>左右滑</b><span>閃車、閃坑洞，貼著車過有加分</span></li><li><b>黃燈</b><span>不管它就是衝，往下滑就煞車</span></li><li><b>連擊</b><span>越高分數倍率越大，煞停會減半</span></li></ul>
+    <ul class="how"><li><b>左右滑</b><span>閃車、閃坑洞，貼著車過有加分</span></li><li><b>黃燈</b><span>不管它就是衝，往下滑就煞車</span></li><li><b>連擊</b><span>越高分數倍率越大，煞停會減半</span></li><li><b>狀況</b><span>自由模式每局狀況都不同</span></li></ul>
     <button class="btn" id="bEndless">自由模式<small id="mBest"></small></button>
     <button class="btn b2" id="bDaily">今日挑戰<small id="mDaily"></small></button>
     <div class="row"><button class="btn b3" id="bSnd"></button><button class="btn b3" id="bVib"></button></div>
@@ -84,7 +87,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div></div>
 </div>
 <script src="../pg-juice.js"></script>
-<script src="core.js"></script>
+<script src="core.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s),cv=$('#cv'),c=cv.getContext('2d');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -198,17 +201,20 @@ function burst(x,y,n,col,sp){for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(
 let state='menu',mode='daily',game=null,demo=new Game(20261210),count=0,lastC=0,tipT=0,endT=0,lampT=0,playDay='';
 const day=()=>{const b=ls.get('sc.daily',null);return b&&b.day===dayKey()?b.score:0};
 function show(id){for(const e of document.querySelectorAll('.ov'))e.hidden=e.id!==id}
-function menu(){state='menu';game=null;$('#hud').hidden=$('#lamp').hidden=$('#bBrake').hidden=$('#tip').hidden=true;pops=[];crashT=0;lean=0;show('menu');const k=dayKey(),d=day(),b=ls.get('sc.best',0);$('#mDaily').textContent=+k.slice(5,7)+'/'+ +k.slice(8)+(d?' 最佳 '+d.toLocaleString():' 今天還沒騎');$('#mBest').textContent=b?'最佳 '+b.toLocaleString():'每次路都不一樣';opts()}
+function menu(){state='menu';game=null;$('#twBan').classList.remove('on');$('#hud').hidden=$('#lamp').hidden=$('#bBrake').hidden=$('#tip').hidden=true;pops=[];crashT=0;lean=0;show('menu');const k=dayKey(),d=day(),b=ls.get('sc.best',0);$('#mDaily').textContent=+k.slice(5,7)+'/'+ +k.slice(8)+(d?' 最佳 '+d.toLocaleString():' 今天還沒騎');$('#mBest').textContent=b?'最佳 '+b.toLocaleString():'每次路都不一樣';opts()}
 function scPic(){const s=window.scRes;if(!s)return null;const k=document.createElement('canvas');k.width=540;k.height=675;const x=k.getContext('2d');x.fillStyle='#2a2438';x.fillRect(0,0,540,675);try{const r=cv.width/cv.height,h=380,w=Math.min(540,h*r);x.drawImage(cv,(540-w)/2,110,w,h)}catch(e){}x.fillStyle='#fff';x.textAlign='center';x.font='900 46px sans-serif';x.fillText('騎車鑽車陣',270,70);x.fillStyle='#ffc93c';x.font='900 92px sans-serif';x.fillText(s.score.toLocaleString(),270,575);x.fillStyle='#fff';x.font='700 28px sans-serif';x.fillText(s.dist+'m・擦身 '+s.near+'・衝過 '+s.rush+'・連擊 '+s.combo,270,625);return k}
 const setPic=()=>{if(window.PGBoard)PGBoard.pics.scooter=scPic};setPic();addEventListener('load',setPic);
 function opts(){$('#bSnd').textContent='音效：'+(PGJuice.muted?'關':'開');$('#bVib').textContent='震動：'+(set.vib?'開':'關')}
-function start(m){ac();mode=m;playDay=dayKey();game=new Game(m==='daily'?dailySeed(playDay):(Math.random()*4294967296)>>>0);pops=[];puffs=[];crashT=0;lean=0;drag=null;hM='';keys={};lampT=0;$('#hud').hidden=false;$('#lamp').hidden=$('#bBrake').hidden=true;go(1.4);tipT=4}
+let banT=0;
+function start(m){ac();mode=m;playDay=dayKey();const seed=m==='daily'?dailySeed(playDay):(Math.random()*4294967296)>>>0,tw=m==='daily'?'normal':pickTwist(seed,ls.get('sc.tw',''));if(m!=='daily')ls.set('sc.tw',tw);game=m==='daily'?new Game(seed):new Game(seed,tw);
+  {const t=game.tw,el=$('#twBan');$('#hTw').hidden=t.id==='normal';$('#hTw').textContent=t.name;el.classList.remove('on');clearTimeout(banT);if(t.id!=='normal'){el.textContent=t.name;const sm=document.createElement('small');sm.textContent=t.desc;el.append(sm);el.classList.add('on');banT=setTimeout(()=>el.classList.remove('on'),2000)}}
+  pops=[];puffs=[];crashT=0;lean=0;drag=null;hM='';keys={};lampT=0;$('#hud').hidden=false;$('#lamp').hidden=$('#bBrake').hidden=true;go(1.4);tipT=4}
 function go(n){state='count';count=n;lastC=0;show('')}
 function pause(){if(state!=='play'&&state!=='count')return;state='pause';show('pause');drag=null;$('#bBrake').hidden=true}
 function finish(){state='end';$('#hud').hidden=true;$('#lamp').hidden=true;const s=game.summary(),key=mode==='daily',prev=key?(()=>{const b=ls.get('sc.daily',null);return b&&b.day===playDay?b.score:0})():ls.get('sc.best',0),nw=s.score>prev;
   if(nw)key?ls.set('sc.daily',{day:playDay,score:s.score}):ls.set('sc.best',s.score);
   $('#rWhy').textContent={car:'撞上汽車了',taxi:'撞上計程車了',truck:'撞上菜車了',bus:'追撞公車了',hole:'摔進坑洞了',cone:'衝進施工區了',cross:'闖紅燈被橫向來車撞了'}[s.by]||'出車禍了';
-  $('#rScore').textContent=s.score.toLocaleString();$('#rNew').hidden=!nw;$('#rBest').textContent=(key?'今日挑戰':'自由模式')+' 最佳 '+Math.max(prev,s.score).toLocaleString();
+  $('#rScore').textContent=s.score.toLocaleString();$('#rNew').hidden=!nw;$('#rBest').textContent=(key?'今日挑戰':'自由模式')+' 最佳 '+Math.max(prev,s.score).toLocaleString()+(key||game.tw.id==='normal'?'':'　本局狀況：'+game.tw.name);
   $('#rDist').textContent=s.dist+'m';$('#rNear').textContent=s.near;$('#rRush').textContent=s.rush;$('#rCombo').textContent=s.combo;show('res');window.scRes=s;PGJuice.pop($('#rScore'));PGJuice.float($('#rScore'),'+'+s.score.toLocaleString(),'#ffc93c');window.PGBoard&&(key?PGBoard.submitDaily('scooter',s.score,$('#rBest')):PGBoard.submit('scooter',s.score,$('#rBest')))}
 function lamp(cls,t,s,l=9){const e=$('#lamp');e.className=cls;e.hidden=false;$('#lampT').textContent=t;$('#lampS').textContent=s;lampT=l}
 function events(){for(const e of game.ev)switch(e.t){
@@ -233,7 +239,7 @@ function frame(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;now=t/
   if(state==='crash'){crashT+=dt;endT-=dt;if(endT<=0)finish()}
   const bb=state==='play'&&game.canBrake();if($('#bBrake').hidden===bb)$('#bBrake').hidden=!bb;
   const tip=game&&state==='count'?(lastC>1?'預備…':'出發！'):game&&state==='play'&&tipT>0&&game.D<30?'← 手指左右滑 →':'';if($('#tip').textContent!==tip||$('#tip').hidden!==!tip){$('#tip').textContent=tip;$('#tip').hidden=!tip}
-  if(game){const s=Math.floor(game.score),m='連擊 '+game.combo+'　×'+game.mult,k=s+m;if(k!==hM){hM=k;$('#hScore').textContent=s.toLocaleString();$('#hMult').textContent=m;$('#hMult').className=game.mult>1?'hot':''}}
+  if(game){const s=Math.min(200000,Math.floor(game.score*game.tw.mul)),m='連擊 '+game.combo+'　×'+game.mult,k=s+m;if(k!==hM){hM=k;$('#hScore').textContent=s.toLocaleString();$('#hMult').textContent=m;$('#hMult').className=game.mult>1?'hot':''}}
   draw(game||demo,dt);engine();requestAnimationFrame(frame)}
 
 // ---- 操作：單指拖曳，往下滑＝煞車 ----

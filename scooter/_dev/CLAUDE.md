@@ -17,7 +17,8 @@
 - **路上一切都是已騎距離 D 的函數**，不能用時間，否則煞停會讓每日路段不一樣。
 - **任何時刻都有路**：每排先選安全車道（與上一排最多差 1 道）再放障礙；切車道的車在玩家到之前就切完、終點不會是安全車道；紅燈亮起時至少還有 0.6 秒反應。測試用可達區間掃描驗證（不依賴安全車道標記）。
 - 車子用 `SC.SLOW` 縮短畫面上的距離，看起來像也在往前開；碰撞範圍（`spanOf`）已跟著換算。
-- localStorage：`sc.settings`、`sc.best`、`sc.daily`。
+- localStorage：`sc.settings`、`sc.best`、`sc.daily`、`sc.tw`（上一局狀況）。
+- **自由模式本局狀況**（2026-12-30）：`TWISTS`／`pickTwist`／`new Game(seed,tw)`；今日挑戰一律不給 tw。調整效果後跑 `node scooter/_dev/twist-sim.mjs 100`，比值要在 0.75～1.3，表更新到 `_dev/twist.md`。
 
 ## 排行榜（2026-12-14 雙榜）
 無盡騎→主榜 scooter；今日挑戰→scooter_d。主入口是自由模式，今日題是第二顆按鈕。
