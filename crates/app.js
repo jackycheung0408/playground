@@ -70,9 +70,9 @@
   }
   function hud(S) {
     const G = S.g, y = SF + 18; btns = [];
-    if (S.mode === 'free') { T(`第 ${S.n + 1} 關`, 14, y, 17, '#ffcc3a', 'left'); T(`${S.score.toLocaleString()} 分`, 14, y + 22, 14, '#fff', 'left', 700); T(`連解 ${S.streak}`, VW / 2, y + 22, 13, '#f0d8c0', 'center', 700) }
-    else { T(`第 ${S.lvl + 1} 關`, 14, y, 17, '#ffcc3a', 'left'); T(`最少 ${G.opt} 次推動`, 14, y + 22, 13, '#f0d8c0', 'left', 700) }
-    T(`步數 ${G.moves}`, VW - 120, y, 14, '#fff', 'left', 700); T(`推動 ${G.pushes}`, VW - 120, y + 22, 14, '#fff', 'left', 700);
+    if (S.mode === 'free') { T(`第 ${S.n + 1} 關`, 14, y, 17, '#ffcc3a', 'left'); T(`${S.score.toLocaleString()} 分`, 14, y + 22, 14, '#fff', 'left', 700); T(`連解 ${S.streak}`, VW / 2, y, 13, '#f0d8c0', 'center', 700) }
+    else { T(`第 ${S.lvl + 1} 關`, 14, y, 17, '#ffcc3a', 'left'); T(`最少推 ${G.opt} 次`, VW / 2, y, 13, '#f0d8c0', 'center', 700) }
+    T(`步數 ${G.moves}・推動 ${G.pushes}`, VW / 2, y + 22, 14, '#fff', 'center', 700);
     const list = S.mode === 'free' ? [['undo', '↶ 復原'], ['reset', '↻ 重來'], ['skip', `跳過(${S.skips})`], ['end', '交卷']] : [['undo', '↶ 復原'], ['reset', '↻ 重來'], ['list', '選關'], ...(G.won && S.lvl < 59 ? [['next', '下一關']] : [])];
     const bw = Math.min(120, (VW - 16) / list.length - 8), x0 = (VW - list.length * (bw + 8) + 8) / 2, by = VH - 60;
     list.forEach(([k, s], i) => { const x = x0 + i * (bw + 8), dis = k === 'skip' && !S.skips; rr(x, by, bw, 46, 10, dis ? '#3a2a24' : k === 'end' || k === 'next' ? '#ffcc3a' : '#f4e6d0', 2, '#1a0c06'); T(s, x + bw / 2, by + 24, 15, dis ? '#7a6a60' : '#2a1408'); btns.push({ k, x, y: by, w: bw, h: 46 }) });
@@ -97,8 +97,8 @@
   function tapCell(S, x, y) {
     const G = S.g, L = G.L, c = Math.floor((x - bx0) / u), r = Math.floor((y - by0) / u); if (c < 0 || r < 0 || c >= L.W || r >= L.H) return; const i = r * L.W + c, pc = G.p % L.W, pr = Math.floor(G.p / L.W);
     if (sel >= 0) { for (let d = 0; d < 4; d++) { if (i !== sel + C.DY[d] * L.W + C.DX[d]) continue; const st = sel - C.DY[d] * L.W - C.DX[d], pth = st === G.p ? [] : C.path(G, st); if (pth) { q = [...pth, d]; sel = -1; return } } sel = -1 }
-    if (Math.abs(c - pc) + Math.abs(r - pr) === 1) { act(S, c < pc ? 1 : c > pc ? 3 : r < pr ? 0 : 2); return }
     if (G.box.has(i)) { sel = i; return }
+    if (Math.abs(c - pc) + Math.abs(r - pr) === 1) { act(S, c < pc ? 1 : c > pc ? 3 : r < pr ? 0 : 2); return }
     const pth = C.path(G, i); if (pth) q = pth.slice(0, 80);
   }
   const A = PGArcade({
