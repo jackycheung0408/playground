@@ -159,7 +159,7 @@ h3{margin:16px 0 8px;font-size:16px}
   <div class="card">
     <canvas class="title-art" id="titleArt" width="64" height="32"></canvas>
     <h1>跳跳殭屍攻菜園</h1>
-    <p class="sub">這次<b>換你當殭屍</b>！派跳跳殭屍從墳山往下跳，闖過阿嬤菜園的蔬菜，<b>打破阿嬤家門口 5 個醬菜甕就贏</b>。第 1 關會一步一步教你。</p>
+    <p class="sub">這次<b>換你當殭屍</b>！派跳跳殭屍從墳山往下跳，闖過阿嬤菜園的蔬菜，<b>打破阿嬤家門口 5 個醬菜甕就贏</b>。第 1 關會一步一步教你。<br>過關後重玩會換陣型，無盡模式每局狀況都不同。</p>
     <button class="btn main" id="bPlay">開始闖關<small id="mProg"></small></button>
     <button class="btn" id="bEndless">無盡模式<small id="mEnd"></small></button>
     <div class="row"><button class="btn" id="bBoard">排行榜</button><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd">音效 開</button></div>
@@ -251,7 +251,7 @@ h3{margin:16px 0 8px;font-size:16px}
   </div>
 </div>
 
-<script src="engine.js?v=2"></script>
+<script src="engine.js?v=3"></script>
 <script>
 'use strict';
 const {COLS,ROWS,SPAWN,UNITS,UNIT_ORDER,VEGS,SKILLS,SKILL_ORDER,LEVELS,Game}=ZB;
@@ -403,8 +403,11 @@ const PIG={name:'小豬鎮菜園',lv:6,map:['.....','.C.C.','P.K.P','..C..','.P.
 const pigOpen=()=>{try{return (JSON.parse(localStorage.getItem('town-mine')||'[]')||[]).length>0}catch(e){return false}};
 let pigLv=false;
 function startPig(){if(!pigOpen())return;pigLv=true;mode='level';curLv=PIG.lv;game=new Game({level:PIG.lv});game.load(PIG.map);begin();showBanner('小豬鎮菜園','小豬們種的菜，咬下去！')}
-function startLevel(i,forceTut){pigLv=false;mode='level';curLv=i;game=new Game({level:i});begin();if(i===0&&(forceTut||!prog.stars[0]))tutStart();else showBanner('第 '+(i+1)+' 關',LEVELS[i].name)}
-function startEndless(){mode='endless';game=new Game({endless:true,seed:(Date.now()^Math.random()*1e9)>>>0});begin();showBanner('無盡模式','第 1 座菜園')}
+function startLevel(i,forceTut){pigLv=false;mode='level';curLv=i;
+  // 過關過的關卡重玩：換一種陣型（不和上次一樣），預算照機器人算的
+  let rx=0;if(prog.stars[i]&&!forceTut){const m=ls.get('zb.remix',{}),ks=[0,1,2,3,4].filter(k=>k!==m[i]);rx=ks[Math.floor(Math.random()*ks.length)];m[i]=rx;ls.set('zb.remix',m)}
+  game=new Game({level:i,remix:rx});begin();if(i===0&&(forceTut||!prog.stars[0]))tutStart();else showBanner('第 '+(i+1)+' 關',LEVELS[i].name+(rx?'・阿嬤換了陣型':''))}
+function startEndless(){mode='endless';game=new Game({endless:true,seed:(Date.now()^Math.random()*1e9)>>>0,last:ls.get('zb.tw',null)});ls.set('zb.tw',game.tw.id);begin();if(game.tw.d)showBanner('本局：'+game.tw.n,game.tw.d,2200);else showBanner('無盡模式','第 1 座菜園')}
 function begin(){hideAll();ended=false;sel=null;paused=false;acc=0;speed=1;$('#bSpeed').textContent='×1';fx.length=0;$('#hud').hidden=false;$('#dock').hidden=false;buildCards();updHud();layout();
   tutStop();hint(mode==='level'&&curLv===0?'① 點下面的殭屍卡　② 點上面任一路出兵':'')}
 function hint(s){$('#hint').textContent=tut.on?'':(s||'')}
@@ -426,7 +429,7 @@ let lastMoney=-1;
 function updHud(){const g=game;$('#hMoneyN').textContent=g.money.toLocaleString();
   if(mode==='level'){$('#hLv').innerHTML='';$('#hLv').append(pigLv?'🐷 隱藏關':'第 '+(curLv+1)+' 關');const s=document.createElement('small');s.textContent=pigLv?PIG.name:LEVELS[curLv].name;$('#hLv').append(s)}
   else{$('#hLv').innerHTML='';$('#hLv').append('無盡 · 第 '+g.round+' 座');const s=document.createElement('small');s.textContent='分數 '+g.score.toLocaleString();$('#hLv').append(s)}
-  $('#hJars').textContent=`醬菜甕 ${g.jar.filter(Boolean).length}/5`;
+  $('#hJars').textContent=`醬菜甕 ${g.jar.filter(Boolean).length}/5`+(mode==='endless'&&g.tw.d?'・'+g.tw.n:'');
   if(g.money!==lastMoney){lastMoney=g.money;updCards()}}
 function cellAt(px,py){const l=Math.floor((px-OX)/T),y=(Y0-py)/T;return{lane:l,row:Math.floor(y),y}}
 cv.addEventListener('pointermove',e=>{const c=cellAt(e.clientX,e.clientY);hoverLane=c.lane>=0&&c.lane<5&&c.y>-1.2&&c.y<8?c.lane:-1;hoverRow=Math.max(0,Math.min(5,c.row))});
@@ -521,7 +524,7 @@ function levelEnd(win){const g=game,i=curLv;$('#hud').hidden=true;$('#dock').hid
   $('#rStats').innerHTML=`<div><b>${g.jar.filter(Boolean).length}/5</b><span>醬菜甕</span></div><div><b>${g.kills}</b><span>咬掉蔬菜</span></div><div><b>${g.money.toLocaleString()}</b><span>剩下冥紙</span></div>`;
   show('res');PGJuice.pop($('#rStars'))}
 $('#rAgain').onclick=()=>pigLv?startPig():startLevel(curLv);$('#rLevels').onclick=openLevels;
-function endlessEnd(){const g=game,s=g.summary();$('#hud').hidden=true;$('#dock').hidden=true;hint('');
+function endlessEnd(){const g=game,s=g.summary();$('#eres h2').textContent='無盡模式 · 冥紙燒光了'+(g.tw.d?'（'+g.tw.n+'）':'');$('#hud').hidden=true;$('#dock').hidden=true;hint('');
   $('#eScore').textContent=s.score.toLocaleString();const best=ls.get('zb.best',null),isNew=!best||s.score>best.score;if(isNew&&s.score>0)ls.set('zb.best',s);$('#eNew').hidden=!(isNew&&s.score>0);
   $('#eStats').innerHTML=`<div><b>${s.rounds}</b><span>攻破菜園</span></div><div><b>${s.jars}</b><span>打破甕</span></div><div><b>${s.kills}</b><span>咬掉蔬菜</span></div>`;
   show('eres');PGJuice.pop($('#eScore'));window._zbEnd=s;if(s.score>0){submitScore(s);try{PGBoard.shareRow('zombie',s.score,$('#eBoard'))}catch(e){}}else renderBoard($('#eBoard'))}
