@@ -65,38 +65,53 @@ function drinkDiff(u,it){const r=[];if(u.t!==it.t)r.push("我要"+DRINK[it.t].n)
 function payOf(T,q){const r=q();if(r<.2)return T;if(r<.32&&T%10===5)return Math.ceil(T/100)*100+5;if(r<.62)return T<=50&&q()<.5?50:Math.ceil(T/100)*100;if(r<.92)return 500;return 1000}
 
 // 一整個早上的客人：到店時間、點什麼、付多少、耐心
-function guests(seed){
+// 自由模式的本局狀況（今日客人不用，guests(seed) 不帶 tw 時跟以前一模一樣）。gap 來客間隔、big 都點大杯、two 多點一份、grp 同餐連續來、pat 耐心、cus 客製機率、cook 煎台速度、tip 小費倍率、mul 分數倍率
+const TW=[
+  {id:"normal",n:"平常日",d:"跟平常一樣",w:8},
+  {id:"typhoon",n:"颱風前一天",d:"客人暴增，都點大份",w:4,gap:.78,big:1,two:.3,mul:.9},
+  {id:"exam",n:"考試週",d:"學生趕時間，小費多",w:4,pat:.74,tip:2.2},
+  {id:"power",n:"停電了",d:"煎台變慢，客人好耐心",w:4,cook:.62,pat:1.4},
+  {id:"group",n:"阿姨團購",d:"同一種餐一直來",w:4,grp:1,gap:.9},
+  {id:"rain",n:"下大雨",d:"客人少，但點很多",w:4,gap:1.5,two:.55,pat:1.15},
+  {id:"vlog",n:"網紅來拍",d:"客人超挑，小費也多",w:4,cus:.4,tip:1.6}];
+const freeTw=(seed,last)=>drawTw(rng((seed^0x5bd1e995)>>>0),last);
+const twById=id=>TW.find(t=>t.id===id)||null;
+function drawTw(q,last){const L=TW.filter(t=>t.id!==last),sum=L.reduce((a,t)=>a+t.w,0);let r=q()*sum;for(const t of L)if((r-=t.w)<0)return t;return L[0]}
+function guests(seed,tw){
   const q=rng(seed),pick=a=>a[q()*a.length|0],out=[],keys=Object.keys(MENU);
   const food=d=>{const m=d<.15?pick(["plain","ham","cheese","hamtoast"]):pick(keys),cu=[],opts=CKEYS.filter(c=>CUST[c].ok(MENU[m]));
-    if(opts.length&&q()<.2+.45*d)cu.push(pick(opts));
+    if(opts.length&&q()<.2+.45*d+(tw&&tw.cus||0))cu.push(pick(opts));
     if(q()<.25*d){const o=opts.filter(c=>!cu.includes(c)&&!(["well","soft"].includes(c)&&(cu.includes("well")||cu.includes("soft"))));if(o.length)cu.push(pick(o))}
     cu.sort((a,b)=>CKEYS.indexOf(a)-CKEYS.indexOf(b));return{k:"f",m,cu}};
-  const drink=()=>({k:"d",t:q()*3|0,ice:q()<.7,big:q()<.5});
+  const drink=()=>{const x={k:"d",t:q()*3|0,ice:q()<.7,big:q()<.5};if(tw&&tw.big)x.big=true;return x};
+  let grp=null,gn=0;
   let t=1,i=0;
   while(t<ROUND-12){
     const d=Math.min(1,t/ROUND*1.3);let items;
     if(i===0)items=[{k:"f",m:"plain",cu:[]}];
     else if(i===1)items=[{k:"d",t:1,ice:true,big:true}];
     else if(i===2)items=[{k:"f",m:"hamtoast",cu:["nomayo"]},{k:"d",t:0,ice:true,big:false}];
-    else{const r=q(),nf=r<.18?0:r<.84?1:2;items=[];for(let k=0;k<nf;k++)items.push(food(d));if(!nf||q()<.5)items.push(drink())}
+    else{const r=q();let nf=r<.18?0:r<.84?1:2;if(tw&&tw.two&&nf<2&&q()<tw.two)nf++;items=[];
+      if(tw&&tw.grp&&nf){if(!grp||gn<=0){grp=food(d);gn=4+(q()*3|0)}gn--;if(q()<.8){items.push({...grp,cu:[...grp.cu]});nf--}}
+      for(let k=0;k<nf;k++)items.push(food(d));if(!items.length||q()<.5)items.push(drink())}
     out.push({id:i,who:q()*FACES.length|0,items,at:+t.toFixed(3),d});
-    const rush=t>40&&t<130;t+=i<3?[10,8,8][i]:rush?3.8+q()*3:5.5+q()*4;i++;
+    const rush=t>40&&t<130;t+=(i<3?[10,8,8][i]:rush?3.8+q()*3:5.5+q()*4)*(i<3?1:tw&&tw.gap||1);i++;
   }
   // 熟客：前半段先來一次，後半段說「老樣子」再來
   const regs=[...REGS],first=[4,7,10],again=[17,21,25];
   for(let r=0;r<3;r++){const R=regs.splice(q()*regs.length|0,1)[0];
     if(out[first[r]])Object.assign(out[first[r]],{who:R.who,nick:R.nick});
     if(out[first[r]]&&out[again[r]])Object.assign(out[again[r]],{who:R.who,nick:R.nick,again:true,items:out[first[r]].items.map(it=>({...it,cu:it.cu?[...it.cu]:undefined}))})}
-  for(const g of out){g.pay=payOf(totalOf(g),q);g.max=+(46+9*g.items.length-10*g.d+(g.nick?8:0)).toFixed(2);delete g.d}
+  for(const g of out){g.pay=payOf(totalOf(g),q);g.max=+((46+9*g.items.length-10*g.d+(g.nick?8:0))*(tw&&tw.pat||1)).toFixed(2);delete g.d}
   return out
 }
 
 class Game{
-  constructor(seed){this.line=guests(seed);this.next=0;this.t=0;this.acc=0;this.q=[];this.seats=Array(SEATS).fill(null);this.grill=Array(GRILL).fill(null);
+  constructor(seed,tw){this.tw=tw||null;this.line=guests(seed,this.tw);this.next=0;this.t=0;this.acc=0;this.q=[];this.seats=Array(SEATS).fill(null);this.grill=Array(GRILL).fill(null);
     this.plate={b:null,i:[],eg:0};this.cups=Array(CUPS).fill(null);this.ice=true;this.big=false;this.reg=null;
     this.rev=0;this.tips=0;this.waste=0;this.overpay=0;this.served=0;this.lost=0;this.wrong=0;this.miss=0;this.log=[];this.ev=[];this.over=false}
   emit(k,o){this.ev.push({...o,k})}
-  get score(){return Math.max(0,this.rev+this.tips-this.waste-this.overpay)}
+  get score(){return Math.max(0,Math.round((this.rev+this.tips-this.waste-this.overpay)*(this.tw&&this.tw.mul||1)))}
   // 鐵板
   grillAdd(k){if(this.over||!HOT[k])return false;const i=this.grill.indexOf(null);if(i<0){this.emit("no",{why:"鐵板滿了"});return false}this.grill[i]={k,c:0,s:0};this.emit("grill",{i,ing:k});return true}
   grillTake(i){const p=this.grill[i];if(this.over||!p)return false;const s=stageOf(p.k,p.c);
@@ -140,13 +155,13 @@ class Game{
     const tot=totalOf(c),due=c.pay-tot;
     if(r.given<due){this.wrong++;c.left-=3;this.emit("short",{j:r.j,why:"少找了 $"+(due-r.given)+" 啦"});return null}
     const over=r.given-due;if(over){this.wrong++;this.overpay+=over}
-    const remember=!!(c.again&&!c.peeked);let tip=0;if(c.warm)tip+=5;if(c.left/c.max>.5)tip+=10;if(remember)tip+=20;
+    const remember=!!(c.again&&!c.peeked);let tip=0;if(c.warm)tip+=5;if(c.left/c.max>.5)tip+=10;if(remember)tip+=20;if(this.tw&&this.tw.tip)tip=Math.round(tip*this.tw.tip);
     this.rev+=tot;this.tips+=tip;this.served++;this.seats[r.j]=null;this.reg=null;this.log.push(over?1:tip>=15?3:2);
     const res={j:r.j,tot,tip,over,remember,who:c.who,nick:c.nick};this.emit("paid",res);return res}
   step(dt){this.acc+=Math.min(dt,.1);while(this.acc>=DT-1e-9&&!this.over){this.acc-=DT;this.tick()}}
   tick(){
     this.t+=DT;
-    for(let i=0;i<GRILL;i++){const p=this.grill[i];if(!p)continue;p.c+=DT;const s=stageOf(p.k,p.c);if(s!==p.s){p.s=s;this.emit("stage",{i,ing:p.k,s})}}
+    for(let i=0;i<GRILL;i++){const p=this.grill[i];if(!p)continue;p.c+=DT*(this.tw&&this.tw.cook||1);const s=stageOf(p.k,p.c);if(s!==p.s){p.s=s;this.emit("stage",{i,ing:p.k,s})}}
     for(let i=0;i<CUPS;i++){const u=this.cups[i];if(u&&u.f<1){u.f=Math.min(1,u.f+DT/POUR);if(u.f>=1)this.emit("full",{i})}}
     while(this.next<this.line.length&&this.line[this.next].at<=this.t+1e-9){this.q.push({g:this.line[this.next],w:0});this.next++}
     for(const x of this.q)x.w+=DT;

@@ -23,3 +23,4 @@
 
 ## 手感（2026-12-16）
 - 靜音走 `pg-juice.js`（`pg.mute`；舊 `bf.settings.snd=false` 會轉進去），震動走 `PGJuice.buzz`；鐵板滋滋聲仍自己合成（遵守全站靜音）。結算改用共用分享鈕＋`PGBoard.pics.breakfast`；結算主按鈕放榜單上面，320×568 免捲動。
+- 自由模式每局抽狀況（core.js 的 TW、freeTw），今日挑戰不帶狀況；數字見 twist.md。

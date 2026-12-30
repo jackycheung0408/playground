@@ -1,5 +1,5 @@
 // 早餐店老闆娘檢查：node breakfast/_dev/test.mjs
-import fs from "fs";import path from "path";import vm from "vm";import {fileURLToPath} from "url";
+import fs from "fs";import crypto from "crypto";import path from "path";import vm from "vm";import {fileURLToPath} from "url";
 const dir=fileURLToPath(new URL("../",import.meta.url)),html=fs.readFileSync(path.join(dir,"index.html"),"utf8"),core=fs.readFileSync(path.join(dir,"core.js"),"utf8");
 const fails=[],check=(ok,m)=>{if(!ok)fails.push(m)};
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))try{new vm.Script(m[1])}catch(e){check(false,"語法錯誤："+e.message)}
@@ -13,7 +13,7 @@ check(/class="btn main" id="b">自由模式/.test(html),"主按鈕要是自由�
 const sql=fs.readFileSync(path.join(dir,"_dev/supabase/bf_daily.sql"),"utf8");
 check(/score <= served\*220/.test(sql),"SQL 分數上限");
 
-const ctx={};vm.createContext(ctx);vm.runInContext(core+";this.X={Game,guests,dailySeed,dayKeyAt,stageOf,needOf,foodDiff,drinkDiff,priceOf,totalOf,nextFor,hint,clockOf,rankOf,HOT,MENU,CUST,DRINK,COINS,ROUND,QWAIT,GREET}",ctx);
+const ctx={};vm.createContext(ctx);vm.runInContext(core+";this.X={TW,freeTw,twById,Game,guests,dailySeed,dayKeyAt,stageOf,needOf,foodDiff,drinkDiff,priceOf,totalOf,nextFor,hint,clockOf,rankOf,HOT,MENU,CUST,DRINK,COINS,ROUND,QWAIT,GREET}",ctx);
 const X=ctx.X,J=JSON.stringify,days=Array.from({length:30},(_,i)=>X.dayKeyAt(Date.UTC(2026,11,10+i)));
 check(J(X.guests(X.dailySeed(days[0])))===J(X.guests(X.dailySeed(days[0]))),"同一天要同一批客人");
 check(new Set(days.map(d=>J(X.guests(X.dailySeed(d))))).size===30,"不同天要不同客人");
@@ -48,8 +48,8 @@ const mk=(items,pay)=>{const g=new X.Game(1);g.line=[];g.next=0;const c={id:99,w
 {const g=new X.Game(3);run(g,X.ROUND+1);check(g.over&&Math.abs(g.t-X.ROUND)<.02,"一局 180 秒");check(g.lost>5,"沒人顧客人會走")}
 {const g=new X.Game(3);run(g,1.1);check(g.seats[1]&&g.seats[1].id===0&&/打招呼/.test(X.hint(g)),"第一位客人＋教學");g.greet(1);check(/蛋/.test(X.hint(g)),"教學先煎蛋")}
 // 機器人：每下動作要 act 秒；mem＝記得老樣子的機率；slip＝找錯錢的機率
-function bot(seed,act,mem,slip){
-  const g=new X.Game(seed);let z=seed|1,busy=0;const rnd=()=>{z=Math.imul(z^z>>>15,z|1)+0x9e3779b9|0;return(z>>>0)/4294967296},forgot=new Map();
+function bot(seed,act,mem,slip,tw){
+  const g=new X.Game(seed,tw);let z=seed|1,busy=0;const rnd=()=>{z=Math.imul(z^z>>>15,z|1)+0x9e3779b9|0;return(z>>>0)/4294967296},forgot=new Map();
   const doIt=a=>{switch(a.a){case"give":return g.give(a.v);case"toggle":return g.toggle(a.v);case"pour":return g.pour(a.v);case"clear":return g.clearPlate();case"take":return g.grillTake(a.v);case"grill":return g.grillAdd(a.v);case"base":return g.base(a.v);case"add":return g.add(a.v)}};
   while(!g.over){g.step(1/60);if(g.t<busy)continue;busy=g.t+act;
     if(g.reg){const c=g.seats[g.reg.j],rest=c.pay-X.totalOf(c)-g.reg.given;if(rest<=0)g.payOut();else{const v=X.COINS.find(v=>v<=rest);g.coin(rnd()<slip?(v===1?5:Math.max(1,v/5|0)):v)}busy=g.t+act*.6;continue}
@@ -69,4 +69,16 @@ check(stats[0].every(g=>g.served>=15),"高手至少 15 位");check(stats[2].ever
 check(stats[0].reduce((a,g)=>a+g.score,0)>stats[1].reduce((a,g)=>a+g.score,0),"高手分數要比普通高");
 check(J(bot(5,.5,.5,.1).log)===J(bot(5,.5,.5,.1).log),"同樣操作同結果");
 {const r=hz=>{const g=new X.Game(9);while(!g.over)g.step(1/hz);return [g.lost,g.next,+g.t.toFixed(6)]};check(J(r(60))===J(r(120)),"更新率不影響客人 "+J(r(60))+J(r(120)))}
+// 隨機劇本
+{const fx=JSON.parse(fs.readFileSync(path.join(dir,"_dev/daily-main.json"),"utf8")),h=x=>crypto.createHash("sha1").update(J(x)).digest("hex").slice(0,16);
+  for(const d in fx)check(h(X.guests(X.dailySeed(d)))===fx[d],"今日客人要跟改版前一樣 "+d);check(Object.keys(fx).length===40,"40 天");
+  const t1=X.freeTw(77,""),t2=X.freeTw(77,"");check(t1.id===t2.id&&J(X.guests(77,t1))===J(X.guests(77,t2)),"同種子同結果");
+  const op=new Set();for(let k=1;k<=10;k++){const tw=X.freeTw(k*7919,"");op.add(tw.id+J(X.guests(k*7919,tw).slice(3,6).map(g=>g.items)))}check(op.size>=8,"開局種類 "+op.size);
+  for(let k=0;k<30;k++){const l=X.freeTw(k,"").id;check(X.freeTw(k+999,l).id!==l,"不連續同一種")}
+  const nTw=X.TW.filter(t=>t.id==="normal").length;check(X.TW.length>=7&&nTw===1,"至少 6 種劇本＋平常日");
+  let nn=0;for(let k=0;k<400;k++)if(X.freeTw(k*31,"x").id==="normal")nn++;check(nn>60&&nn<150,"平常日約四分之一 "+nn);
+  const med=a=>a.sort((x,y)=>x-y)[a.length>>1],base={};
+  for(const tw of X.TW){const r=[];for(const [a,mem,slip] of [[.35,.9,0],[1,.3,.12]]){const gs=Array.from({length:20},(_,k)=>bot(k*104729+11,a,mem,slip,tw));check(gs.every(g=>g.over),"打得完 "+tw.n);check(gs.every(g=>g.score<12000),"不超過上限");r.push(med(gs.map(g=>g.score)))}
+    if(tw.id==="normal")Object.assign(base,{p:r[0],n:r[1]});const rp=r[0]/base.p,rn=r[1]/base.n;console.log("  ",tw.n.padEnd(5,"　"),"高手",r[0],rp.toFixed(2),"新手",r[1],rn.toFixed(2));
+    check(rp>=.75&&rp<=1.3&&rn>=.75&&rn<=1.3,"分數比例 "+tw.n+" "+rp.toFixed(2)+"/"+rn.toFixed(2));check(tw.n.length<=5&&tw.d.length<=14,"名稱說明長度 "+tw.n)}}
 if(fails.length){console.error("✗ "+[...new Set(fails)].slice(0,20).join("\n✗ "));process.exit(1)}console.log("✓ 早餐店老闆娘全部通過");
