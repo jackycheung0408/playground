@@ -1,7 +1,7 @@
 /* 全站像素圖示：把畫面上的 emoji 自動換成自己畫的像素圖（含黑色描邊），沒畫過的 emoji 維持原樣。
  * 用法：<script src="../pg-pixel-icons.js" defer></script>；程式用 textContent／innerHTML 放 emoji 都會被換。
  * 加圖：共用的放這裡的 S；只有某款遊戲用到的，寫在 <遊戲>/pixel-icons.js 用 PGPix.add（兩個 script 都要 defer，圖示庫在前）。
- * 字母見 C，'.' 透明；描邊會自動加。canvas 文字不處理。 */
+ * 字母見 C，'.' 透明；描邊會自動加。canvas 和 SVG 的 <text> 不處理（SVG 放不了 <img>，要像素圖就用 PGPix.url(emoji) 畫 <image>）。 */
 (function () {
   if (window.PGPix) return;
   const C = { k: '#2a2320', w: '#ffffff', r: '#e2453c', R: '#9b2a24', o: '#ff9f1c', y: '#ffd34a', g: '#4cc36b', G: '#2f8a4a', b: '#4aa3d8', B: '#2f6fa8', c: '#9fe8f0', p: '#b07be0', P: '#6f3fa8', n: '#8b5a2b', t: '#e9c48a', s: '#9aa3ad', l: '#d6dbe0', m: '#ff8fb0', e: '#4a4a55' };
@@ -124,7 +124,7 @@
   document.head.append(st);
   const SKIP = /^(SCRIPT|STYLE|CANVAS|TEXTAREA|INPUT|SELECT|OPTION|TITLE|NOSCRIPT)$/;
   function fix(root) {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && !SKIP.test(n.parentNode.nodeName) && re.test(n.nodeValue) && !(re.lastIndex = 0) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && !n.parentNode.ownerSVGElement && !SKIP.test(n.parentNode.nodeName) && re.test(n.nodeValue) && !(re.lastIndex = 0) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const list = []; for (let n; (n = w.nextNode());) list.push(n);
     for (const n of list) {
       const f = document.createDocumentFragment(); let i = 0, s = n.nodeValue; re.lastIndex = 0;
@@ -141,5 +141,5 @@
   const go = () => { run() };
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
   // 每款遊戲可以用 PGPix.add({ '🍗': ['列…'] }) 補自己的圖（見 <遊戲>/pixel-icons.js），不用改這個檔
-  window.PGPix = { fix, has: k => !!S[k], add(m) { Object.assign(S, m); for (const k in m) delete cache[k]; rebuild(); if (document.body) run() } };
+  window.PGPix = { fix, has: k => !!S[k], url: k => { k = k.replace('\uFE0F', ''); return S[k] ? url(k) : '' }, add(m) { Object.assign(S, m); for (const k in m) delete cache[k]; rebuild(); if (document.body) run() } };
 })();

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 const T = createRequire(import.meta.url)('../core.js');
 const dir = fileURLToPath(new URL('..', import.meta.url));
 for (const f of ['app.js', 'sw.js', 'core.js']) execFileSync(process.execPath, ['--check', dir + f]);
@@ -61,4 +62,8 @@ for (const ch of ['chef', 'boba']) { let w = 0, fl = 0, sc = 0; const N = 60;
   stat[ch] = { win: w / N, avgFloor: (fl / N).toFixed(1), best: sc }; }
 console.log('機器人', JSON.stringify(stat));
 for (const ch in stat) assert.ok(+stat[ch].avgFloor >= 8, ch + ' 機器人太容易死');
+// 畫面：結束回合要先解除忙碌再重畫（曾經按完一直是灰的）；共用圖示不動 SVG 文字（曾經把地圖圖示清空）
+{ const src = f => readFileSync(new URL(f, import.meta.url), 'utf8'), h = src('../app.js').split("$('#endBtn').onclick")[1].split('};')[0];
+  assert.ok(h.indexOf('busy = false') > 0 && h.indexOf('busy = false') < h.indexOf('fight()'), '結束回合鈕會卡灰');
+  assert.ok(src('../../pg-pixel-icons.js').includes('ownerSVGElement'), 'SVG 文字的 emoji 會被清空') }
 console.log('cardtower ok');

@@ -56,6 +56,8 @@
   }
 
   /* ---------- 地圖 ---------- */
+  // SVG 裡放不了 <img>：有像素圖就畫 <image>，沒有就用 emoji 文字
+  const nodeIcon = (e, x, y, z) => { const u = window.PGPix && PGPix.url ? PGPix.url(e) : ''; return u ? `<image href="${u}" x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}"/>` : `<text x="${x}" y="${y + z * .36}" text-anchor="middle" font-size="${z * .9}">${e}</text>` };
   function map() {
     show('map'); top($('#mapTop')); save();
     const W = 340, RH = 64, rows = r.map, H = (rows.length + 1) * RH + 40;
@@ -66,10 +68,10 @@
     rows[rows.length - 1].forEach(n => { s += `<line x1="${X(n.x)}" y1="${Y(rows.length - 1)}" x2="${X(.5)}" y2="${Y(rows.length)}" stroke="#6a4858" stroke-width="2" stroke-dasharray="4 4"/>` });
     rows.forEach((row, i) => row.forEach((n, j) => {
       const c = can.includes(j) && (r.row === i - 1), done = i < r.row || (i === r.row && j === r.col), cur = i === r.row && j === r.col;
-      s += `<g class="node${c ? ' can' : ''}${done ? ' done' : ''}${cur ? ' cur' : ''}" data-j="${c ? j : ''}"><circle cx="${X(n.x)}" cy="${Y(i)}" r="19"/><text x="${X(n.x)}" y="${Y(i) + 7}" text-anchor="middle" font-size="19">${T.NODE[n.t][0]}</text></g>`;
+      s += `<g class="node${c ? ' can' : ''}${done ? ' done' : ''}${cur ? ' cur' : ''}" data-j="${c ? j : ''}"><circle cx="${X(n.x)}" cy="${Y(i)}" r="19"/>${nodeIcon(T.NODE[n.t][0], X(n.x), Y(i), 22)}</g>`;
     }));
     const bc = can.includes('B');
-    s += `<g class="node${bc ? ' can' : ''}" data-j="${bc ? 'B' : ''}"><circle cx="${X(.5)}" cy="${Y(rows.length)}" r="28"/><text x="${X(.5)}" y="${Y(rows.length) + 10}" text-anchor="middle" font-size="28">👹</text></g></svg>`;
+    s += `<g class="node${bc ? ' can' : ''}" data-j="${bc ? 'B' : ''}"><circle cx="${X(.5)}" cy="${Y(rows.length)}" r="28"/>${nodeIcon('👹', X(.5), Y(rows.length), 34)}</g></svg>`;
     const wrap = $('#mapWrap'); wrap.innerHTML = s;
     wrap.querySelectorAll('.node').forEach(g => g.onclick = () => { const j = g.dataset.j; if (j === '') return; T.enter(r, j === 'B' ? 'B' : +j); sel = -1; tgt = -1; save(); go() });
     const yy = r.row < 0 ? H : Y(r.row); requestAnimationFrame(() => { wrap.scrollTop = yy * wrap.querySelector('svg').getBoundingClientRect().height / H - wrap.clientHeight * .7 });
@@ -156,7 +158,7 @@
     if (busy || !r || !r.cb) return; busy = true; sel = -1;
     const cb = r.cb, a = snap();
     J.sfx('tick'); T.endTurn(cb);
-    fight(); floats(a); busy = false;
+    busy = false; fight(); floats(a);   // 先解除忙碌再重畫，不然「結束回合」會畫成灰的
     if (cb.lost || cb.won || r.scene !== 'combat') afterAction();
   };
   $('#pDraw').onclick = () => r.cb && deckView('抽牌堆（順序已打亂）', r.cb.draw.slice().sort((a, b) => a.id < b.id ? -1 : 1));

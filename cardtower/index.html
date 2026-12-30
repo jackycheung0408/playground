@@ -39,8 +39,8 @@ a.home{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;color:#e8c
 .chr small{display:block;color:#e8cfd8;font-size:12px;margin-top:4px}
 .mini{font-size:12px;color:#cfa9b8}
 /* 頂列 */
-.top{display:flex;align-items:center;gap:8px;padding:4px 0 6px 52px;font-weight:700;flex-wrap:wrap}
-.top .rel{display:flex;gap:2px;flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;margin-left:-52px;min-height:0}.top .rel:empty{display:none}
+.top{display:flex;align-items:center;gap:4px;padding:4px 0 6px 78px;font-weight:700;flex-wrap:wrap}
+.top .rel{display:flex;gap:2px;flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;margin-left:-78px;min-height:0}.top .pill{padding-left:5px;padding-right:5px}.top .rel:empty{display:none}
 .top .rel button{font-size:18px;padding:0 1px}
 .pill{background:rgba(0,0,0,.3);padding:2px 8px;border-radius:99px;white-space:nowrap}
 /* 地圖 */
@@ -185,7 +185,7 @@ a.home{font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 
 <script src="../pg-board.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <style>/* 手機點擊區至少 44px、小字至少 12px */html body #mapTop button.pill:not([hidden]){min-height:44px;}html body #mapTop div.rel>button:not([hidden]){min-height:44px;min-width:44px;}html body #mapTop button.pgj-mute:not([hidden]){min-height:44px;min-width:44px;}</style>
-<script src="../pg-pixel-icons.js" defer></script>
+<script src="../pg-pixel-icons.js?v=2" defer></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
 </html>
