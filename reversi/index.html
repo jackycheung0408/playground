@@ -40,10 +40,10 @@ a.home{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;color:#d8
 .op{padding:10px 2px;border:3px solid var(--ln);border-radius:0;background:#2f6a49;font-weight:800;font-size:14px;box-shadow:3px 3px 0 var(--ln)}
 .op.on{background:var(--acc);color:var(--ink)}
 .small{font-size:12px;color:#b8d8c4}
-#hud{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:118px;padding-right:46px;min-height:28px}
+#hud{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}
 #hud .lv{font-weight:800;font-size:13px;color:#d8f0e0}
 .pills{display:flex;gap:6px}
-.pill{display:flex;align-items:center;gap:5px;padding:2px 6px;border-radius:0;background:#14301f;font-weight:900;font-size:17px;border:3px solid var(--ln)}
+.pill{flex:none;display:flex;align-items:center;gap:5px;padding:2px 6px;border-radius:0;background:#14301f;font-weight:900;font-size:17px;border:3px solid var(--ln)}
 .pill.on{border-color:var(--acc)}
 .pill small{white-space:nowrap;font-size:12px;font-weight:700;color:#b8d8c4}
 .st{flex-shrink:0;display:inline-block;width:14px;height:14px;border:2px solid #000;vertical-align:-2px;clip-path:polygon(0 25%,25% 25%,25% 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%)}
@@ -62,7 +62,7 @@ canvas{width:min(100%,480px,calc(100dvh - 240px));aspect-ratio:1;touch-action:no
 .stars{font-size:30px;letter-spacing:4px;color:#e8a20a}
 #mute{background:none;border:0;color:#fff;position:fixed;top:max(4px,calc(env(safe-area-inset-top) - 6px));right:6px;width:44px;height:44px;font-size:20px;z-index:3}
 .sbar{display:flex;height:16px;border:3px solid var(--ln);overflow:hidden}.sbar i{display:block;transition:flex .6s}.sbar .k{background:#1b1b1b}.sbar .w{background:#fff}
-@media(max-width:340px){#hud{padding-left:112px;padding-right:40px;gap:4px}.pill{padding:3px 6px;font-size:15px}#hud .lv{font-size:12px}}
+@media(max-width:340px){#hud{gap:4px}.pill{padding:3px 6px;font-size:15px}#hud .lv{font-size:12px}}
 .think{display:inline-block;animation:bl 1s infinite}@keyframes bl{50%{opacity:.3}}
 </style>
 </head>

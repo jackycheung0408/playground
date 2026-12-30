@@ -45,11 +45,13 @@
     // 其他列約 300px：頂列、羈絆、板凳、資訊、商店、按鈕
     const g = $('#game'); let used = 360;
     if (g && !g.hidden) { used = 0; for (const c of g.children) if (c.id !== 'arena' && !c.hidden) used += c.offsetHeight + 4; used += 12 }   // 量實際其他列高（小螢幕羈絆會折兩行）
-    const cs = Math.floor(Math.max(34, Math.min(w / 5, (h - used) / 6)));
+    const cs = Math.floor(Math.max(32, Math.min(w / 5, (h - used) / 6)));
     document.documentElement.style.setProperty('--cs', cs + 'px');
     document.documentElement.style.setProperty('--bs', Math.floor(Math.min(46, w / 8 - 4)) + 'px');
   }
   addEventListener('resize', () => { fit(); if (r && !fight) draw() });
+  // 商店、羈絆等列的高度變了（圖示換好、折行）就重算棋盤，不然按鈕會被擠出畫面
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!r || fight || $('#game').hidden) return; const o = document.documentElement.style.getPropertyValue('--cs'); fit(); if (o !== document.documentElement.style.getPropertyValue('--cs')) drawArena() }); for (const c of $('#game').children) if (c.id !== 'arena') ro.observe(c) }
 
   /* ---------- 主畫面 ---------- */
   function play() { show('game'); fit(); draw(); draw() }   // 第二次用實際列高算棋盤大小
@@ -115,7 +117,7 @@
     r.shop.forEach((id, i) => {
       if (!id) { box.append(el('div', 'card empty')); return }
       const u = T.U[id], c = el('button', `card c${u.c}${own.has(id) ? ' own' : ''}${r.gold < u.c ? ' no' : ''}`,
-        `<div class="e">${u.e}</div><div class="nm">${u.n}</div><div class="tg">${T.TR[u.o].e}${T.TR[u.o].n} ${T.TR[u.cl].e}${T.TR[u.cl].n}</div><div class="cs">🪙${u.c}</div>`);
+        `<div class="e">${u.e}</div><div class="nm">${u.n}</div><div class="tg"><span>${T.TR[u.o].e}${T.TR[u.o].n}</span><span>${T.TR[u.cl].e}${T.TR[u.cl].n}</span></div><div class="cs">🪙${u.c}</div>`);
       c.disabled = !!fight;
       c.onclick = () => { const before = r.merged || 0; if (!T.buy(r, i)) { J.sfx('bad'); J.shake(c); toast(r.gold < u.c ? '金幣不夠' : '板凳滿了，先賣掉或擺上場'); return }
         const up = (r.merged || 0) > before; J.float(c, '−' + u.c + '🪙', '#ffd84a');

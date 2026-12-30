@@ -42,9 +42,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd66b;outline-offset:2p
 #bRip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(260px,70%);background:var(--paper);color:var(--ink)}
 /* 開箱結果 */
 #rev{position:fixed;inset:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(26px,calc(env(safe-area-inset-top) + 14px)) 20px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
-#rev .ray{position:absolute;left:0;right:0;top:calc(38% - 20vmin);height:40vmin;background:color-mix(in srgb,var(--rc) 22%,transparent);pointer-events:none;border-top:3px solid var(--ln);border-bottom:3px solid var(--ln)}
-#rev .main{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:0}
-#rev .art{width:min(58vw,34vh);aspect-ratio:1;flex:none;animation:pop .32s steps(4) both}
+#rev .art::before{content:'';position:absolute;z-index:-1;left:50%;margin-left:-50vw;width:100vw;top:22%;height:62%;background:color-mix(in srgb,var(--rc) 22%,transparent);pointer-events:none;border-top:3px solid var(--ln);border-bottom:3px solid var(--ln)}
+#rev .main{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;width:calc(100% + 40px);padding:0 20px;min-height:0;overflow:hidden auto;margin-bottom:12px}#rev .main>*{flex:none}
+#rev .main>.art{height:min(58vw,34vh);min-height:72px;aspect-ratio:1;flex:0 1 auto;position:relative;isolation:isolate;animation:pop .32s steps(4) both}
 html body .upx{image-rendering:pixelated;width:100%!important;height:100%!important;max-width:none;display:block}
 #rev .art svg,.cell svg,#det svg{width:100%;height:100%;display:block;overflow:visible}
 .tag{display:inline-block;border-radius:0;border:2px solid var(--ln);background:var(--rc);color:#fff;font-weight:700;font-size:14px;padding:3px 12px}
@@ -74,7 +74,7 @@ html body .upx{image-rendering:pixelated;width:100%!important;height:100%!import
 #detX{position:absolute;right:6px;top:4px;font-size:22px;color:var(--mut)}
 @keyframes pop{0%{transform:scale(.25)}100%{transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#rev .ray,#rev .art{animation:none}}
+@media (prefers-reduced-motion:reduce){#rev .main>.art{animation:none}}
 </style>
 </head>
 <body>
@@ -83,7 +83,7 @@ html body .upx{image-rendering:pixelated;width:100%!important;height:100%!import
 <div id="tip" aria-live="polite"></div>
 <div id="bar"><button class="bt" id="bDaily">今日挑戰<small id="dSub"></small></button><button class="bt" id="bBook">圖鑑<small id="kSub"></small></button></div>
 <button class="bt" id="bRip" hidden>直接撕開</button>
-<section id="rev" hidden><div class="ray"></div>
+<section id="rev" hidden>
  <div class="main"><div class="art" id="rArt"></div><div><span class="tag" id="rTag"></span><span class="tag new" id="rNew">新收藏</span></div><h2 id="rName"></h2><p id="rDesc"></p><p id="rScore"></p><p id="rStat"></p></div>
  <div class="act"><button class="bt go" id="bAgain">再開一箱</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="bt sub" id="bRevD">今日挑戰</button><button class="bt sub" id="bRevB">圖鑑</button></div></div>
 </section>

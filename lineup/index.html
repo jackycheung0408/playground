@@ -40,7 +40,7 @@ html body .mode button{box-shadow:none!important;font-size:14px;padding:0 4px;wh
 .tk.pop b{transform:translateY(-3px)}
 .tk.f1 b{outline:3px solid #ffc83d;outline-offset:1px}.tk.f0 b{outline:3px solid #e2453c;outline-offset:1px}
 .tk i{position:absolute;top:-8px;right:4px;font-style:normal;font-size:11px;font-weight:700;background:var(--ink);color:var(--acc);border-radius:0;padding:0 4px;line-height:15px}
-#money{font-variant-numeric:tabular-nums}#money.bad{color:#c22d22}
+#team.two{line-height:1.2;padding-top:2px;padding-bottom:2px}#team.two span{display:block;white-space:nowrap}#money{font-variant-numeric:tabular-nums}#money.bad{color:#c22d22}
 .it[aria-disabled=true]{opacity:.42}.it .pw{font-style:normal;font-weight:700;color:var(--ink);width:auto;min-width:30px}
 #res{position:fixed;inset:0;z-index:12;background:#2a2320f2;color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 20px;text-align:center;overflow:auto}
 #res .big{font-size:64px;font-weight:900;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}#res p{margin:0;color:#e8dccb}#res .grade{font-size:22px;font-weight:700}
@@ -94,7 +94,7 @@ const teamName=id=>T[id]?.zh||"";
 const commit=(s,fx)=>{S=s;LS.set(CH()?"ch":"cur",S);draw(fx)};
 // ── 球場 ──
 function draw(fx){
- if(CH()){const j=LU.judge(S.f,S.p.map(withPw));$("team").innerHTML="";const m=el("span","",`剩${j.left.toLocaleString()}萬`);m.id="money";if(j.left<0)m.className="bad";$("team").append(m,` · ${j.score}分`)}else $("team").textContent=(S.n||teamName(S.t)||"選球隊")+" ▾";$("form").textContent=S.f+" ▾";
+ if(CH()){const j=LU.judge(S.f,S.p.map(withPw));$("team").innerHTML="";const m=el("span","",`剩${j.left.toLocaleString()}萬`);m.id="money";if(j.left<0)m.className="bad";$("team").append(m,el("span","",`${j.score}分`))}$("team").classList.toggle("two",!!CH());if(!CH())$("team").textContent=(S.n||teamName(S.t)||"選球隊")+" ▾";$("form").textContent=S.f+" ▾";
  $("mFree").setAttribute("aria-pressed",!CH());$("mCh").setAttribute("aria-pressed",CH());$("share").hidden=CH();$("go").hidden=!CH();$("saved").hidden=CH();$("auto").hidden=CH();$("mute").textContent=MUTE?"🔇":"🔊";
  document.querySelectorAll(".tk").forEach(e=>e.remove());
  LU.slots(S.f).forEach((s,i)=>{const p=S.p[i],ft=p?LU.fit(s.pos,p[1]):3,b=el("button","tk"+(p?"":" e")+(ft>=2.5?"":ft>=1.5?" f1":" f0")+(fx===i?" pop":"")),c=el("b","",p?(CH()?pw(p):(p[2]??"–")):"+");
