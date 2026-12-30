@@ -21,3 +21,4 @@
 ## 排行榜（2026-12-14 雙榜）
 隨機班車→主榜 metro；今日班車→metro_d。主入口是自由模式，今日題是第二顆按鈕。
 - 2026-12-16 優化：靜音接 `PGJuice`（`mt.mute` 不再用）、震動走 `PGJuice.buzz`、結算分數彈跳、成品圖 `PGBoard.pics.metro`（車廂畫面＋分數）、自製分享鈕拿掉改用共用鈕。
+- **自由模式劇本**（2026-12-30）：核心 `TWISTS`／`pickTwist`；`new Game(seed,{last})` 才會抽劇本（約 1/4 平常日、不連續重複，上一個存 `mt.twist`），`new Game(seed)`＝今日挑戰，路徑與 main 完全一樣（測試會跟 `origin/main` 比 30 天）。劇本只改乘客比重 `w`、單項分數倍數 `p`、身材 `rs`。公平度 `FAIR=1 node metro/_dev/test.mjs`（約 7 分鐘），數字在 `_dev/twist.md`。

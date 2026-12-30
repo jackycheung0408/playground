@@ -33,6 +33,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .hr{display:flex;justify-content:flex-end;align-items:center;gap:10px;text-align:right}
 #bPause{pointer-events:auto;width:44px;height:44px;background:#fffaf3;border:3px solid #2a2320;border-radius:0;box-shadow:3px 3px 0 #2a2320;font-weight:900;color:#2a2320}
 #banner{position:fixed;left:0;right:0;top:56%;text-align:center;font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:8px #2a2320;paint-order:stroke fill;pointer-events:none;opacity:0;transform:none;transition:none}
+#twb{position:fixed;left:12px;right:12px;top:24%;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .3s}#twb.on{opacity:1}#twb b{display:inline-block;font-size:30px;font-weight:900;background:#e8574a;padding:4px 16px;border:3px solid #2a2320}#twb small{display:block;margin-top:6px;font-size:16px;font-weight:700;-webkit-text-stroke:5px #2a2320;paint-order:stroke fill}
 #banner.on{opacity:1;transform:none}
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(42,35,32,.75);padding:16px;z-index:5}
 .card{background:#fffaf3;border:3px solid #2a2320;border-radius:0;box-shadow:6px 6px 0 #2a2320;padding:22px 20px;width:min(380px,100%);max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;text-align:center;border-top:14px solid var(--acc)}
@@ -54,16 +55,17 @@ table{width:100%;border-collapse:collapse;margin-top:8px;text-align:left}td{padd
 </head>
 <body>
 <canvas id="cv" aria-label="車廂與月台"></canvas>
-<div id="hud" hidden><div><small>分數</small><b id="hScore">0</b></div><b id="hTime">30</b><div class="hr"><div><small id="hN">0 人</small><b id="hRate">0%</b></div><button id="bPause" aria-label="暫停">Ⅱ</button></div></div>
+<div id="hud" hidden><div><small>分數<span id="hTw"></span></small><b id="hScore">0</b></div><b id="hTime">30</b><div class="hr"><div><small id="hN">0 人</small><b id="hRate">0%</b></div><button id="bPause" aria-label="暫停">Ⅱ</button></div></div>
 <div id="banner" aria-live="polite"></div>
 
 <div class="ov" id="menu"><div class="card">
  <h1>捷運擠車廂</h1><p class="sub">30 秒，塞到關不了門！</p>
- <ul class="how"><li><span>👆</span>把人拖進車廂</li><li><span>📈</span>塞越滿分越高</li><li><span>🚪</span>卡門口會扣分</li></ul>
+ <ul class="how"><li><span>👆</span>把人拖進車廂</li><li><span>📈</span>塞越滿分越高</li><li><span>🚪</span>卡門口會扣分</li></ul><p class="sub" style="margin:6px 0 0;font-size:13px">自由模式每局狀況都不同</p>
  <button class="btn main" id="bFree">自由模式<small id="mBest"></small></button>
  <button class="btn" id="bDaily">今日挑戰<small id="mDaily"></small></button>
  <div class="foot"><a href="../">← 遊戲廳</a><button id="bMute"></button></div>
 </div></div>
+<div id="twb"><b></b><small></small></div>
 <div class="ov" id="pause" hidden><div class="card"><h2>暫停中</h2><button class="btn main" id="bResume">繼續</button><button class="btn" id="bQuit">回首頁</button></div></div>
 <div class="ov" id="end" hidden><div class="card">
  <h2 id="eTitle"></h2><div class="big" id="eScore"></div><div id="eBest" class="sub"></div><table id="eRows"></table>
@@ -89,23 +91,33 @@ const KINDS={
 const CARS=[{n:'空空車廂',o:[]},{n:'中間一根桿',o:[[180,108,7]]},{n:'兩根扶手',o:[[105,108,7],[255,108,7]]},{n:'門邊立桿',o:[[135,150,7],[225,150,7]]},{n:'角落座椅',o:[[46,46,16],[314,46,16]]}];
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// 一班車＝車廂樣式＋乘客名單，全由種子決定
-function makeRun(seed){const R=rng(seed),car=Math.floor(R()*CARS.length),ks=Object.keys(KINDS),tot=ks.reduce((a,k)=>a+KINDS[k].w,0),list=[];
- for(let i=0;i<MT.LIST;i++){let t=R()*tot,kind=ks[0];for(const k of ks){t-=KINDS[k].w;if(t<0){kind=k;break}}list.push({kind,look:Math.floor(R()*1e6),a:(Math.floor(R()*8))*Math.PI/4})}
+// 自由模式的劇本（今日挑戰不用）：w 乘客比重倍數、p 分數倍數、rs 身材倍數
+const TWISTS=[
+ {id:'normal',n:'平常日',d:''},
+ {id:'nye',n:'跨年夜',d:'人超多但大家願意擠',w:{man:2},rs:.88},
+ {id:'trip',n:'校外教學',d:'小朋友多，個子小分少',w:{kid:6},p:{kid:1.5}},
+ {id:'home',n:'連假返鄉',d:'行李多但每件加分',w:{cas:3,bag:2},p:{cas:.8,bag:.8}},
+ {id:'rain',n:'午後雷雨',d:'人人帶長傘好卡門',w:{umb:5},p:{umb:.85}},
+ {id:'cos',n:'動漫展',d:'大布偶滿街走',w:{big:4},p:{big:.75}},
+ {id:'bike',n:'單車日',d:'腳踏車也要上車',w:{bik:4},p:{bik:.8}}];
+function pickTwist(R,last){if(last!=='normal'&&R()<.25)return TWISTS[0];const c=TWISTS.filter(t=>t.id!=='normal'&&t.id!==last);return c[Math.floor(R()*c.length)]}
+// 一班車＝車廂樣式＋乘客名單，全由種子決定（tw 只有自由模式會帶）
+function makeRun(seed,tw){const R=rng(seed),car=Math.floor(R()*CARS.length),ks=Object.keys(KINDS),W=k=>KINDS[k].w*(tw&&tw.w&&tw.w[k]||1),tot=ks.reduce((a,k)=>a+W(k),0),list=[];
+ for(let i=0;i<MT.LIST;i++){let t=R()*tot,kind=ks[0];for(const k of ks){t-=W(k);if(t<0){kind=k;break}}list.push({kind,look:Math.floor(R()*1e6),a:(Math.floor(R()*8))*Math.PI/4})}
  return{seed,car,list}}
 // 乘載率加分：超過 50% 之後每 1% 加 4 分
 function bonusOf(rate){return Math.max(0,rate-50)*4}
 function scoreOf(pts,rate,clamped){return Math.max(0,pts+bonusOf(rate)-clamped*MT.PEN)}
 class Game{
- constructor(seed){this.run=makeRun(seed);this.t=0;this.over=false;this.next=0;this.spawnT=0;this.b=[];this.drag=null;this.coast=[];this.ev=[];
+ constructor(seed,o){if(o){const R=rng(seed^0x5bd1e995);this.twist=o.twist&&TWISTS.find(t=>t.id===o.twist)||pickTwist(R,o.last)}const tw=this.twist&&this.twist.id!=='normal'?this.twist:null;this.tw=tw;this.run=makeRun(seed,tw||undefined);this.t=0;this.over=false;this.next=0;this.spawnT=0;this.b=[];this.drag=null;this.coast=[];this.ev=[];
   this.obs=CARS[this.run.car].o;this.free=(MT.X1-MT.X0)*(MT.WT-MT.Y0)-this.obs.reduce((a,o)=>a+Math.PI*o[2]*o[2],0);
   for(let i=0;i<MT.WAIT;i++)this.spawn()}
  get left(){return Math.max(0,MT.DUR-this.t)}
  spawn(){const L=this.run.list;if(this.next>=L.length)return;
   // 站到最空的等候位
   let best=0,bd=-1;for(let s=0;s<9;s++){const x=70+(s%3)*110,y=315+Math.floor(s/3)*95;let d=1e9;for(const o of this.b)d=Math.min(d,Math.hypot(o.x-x,o.y-y));if(d>bd+1){bd=d;best=s}}
-  const p=L[this.next],K=KINDS[p.kind];
-  const b={id:this.next++,kind:p.kind,look:p.look,x:70+(best%3)*110,y:315+Math.floor(best/3)*95,a:p.a,born:this.t,press:0,st:0,c:K.parts.map(q=>({k:q[0],ox:q[1],oy:q[2],r:q[3],x:0,y:0}))};
+  const p=L[this.next],K=KINDS[p.kind],rs=this.tw&&this.tw.rs||1;
+  const b={id:this.next++,kind:p.kind,look:p.look,x:70+(best%3)*110,y:315+Math.floor(best/3)*95,a:p.a,born:this.t,press:0,st:0,c:K.parts.map(q=>({k:q[0],ox:q[1]*rs,oy:q[2]*rs,r:q[3]*rs,x:0,y:0}))};
   b.area=b.c.reduce((s,c)=>s+Math.PI*c.r*c.r,0);b.R=Math.max(...b.c.map(c=>Math.hypot(c.ox,c.oy)+c.r));b.im=1000/b.area;b.ii=b.im*2/(b.R*b.R);
   this.sync(b);this.b.push(b)}
  sync(b){const s=Math.sin(b.a),o=Math.cos(b.a);for(const c of b.c){c.x=b.x+c.ox*o-c.oy*s;c.y=b.y+c.ox*s+c.oy*o}}
@@ -130,7 +142,8 @@ class Game{
  drop(){if(this.drag){this.drag.ttl=.5;this.coast.push(this.drag);this.drag=null;this.ev.push({k:'drop'})}}
  // 2＝完全在車內、1＝卡在門口、0＝月台
  where(b){let inn=true,hit=false;for(const c of b.c){if(c.y+c.r>MT.WT+2)inn=false;if(c.y-c.r<MT.WB-2)hit=true}return inn?2:hit?1:0}
- summary(){let n=0,pts=0,area=0,cl=0;for(const b of this.b){const w=this.where(b);if(w==2){n++;pts+=KINDS[b.kind].pts;area+=b.area}else if(w==1)cl++}
+ ptsOf(k){const m=this.tw&&this.tw.p&&this.tw.p[k];return m?Math.round(KINDS[k].pts*m):KINDS[k].pts}
+ summary(){let n=0,pts=0,area=0,cl=0;for(const b of this.b){const w=this.where(b);if(w==2){n++;pts+=this.ptsOf(b.kind);area+=b.area}else if(w==1)cl++}
   const rate=Math.round(area/(this.free*.8)*100);return{n,pts,rate,bonus:bonusOf(rate),clamped:cl,score:scoreOf(pts,rate,cl)}}
  step(){if(this.over)return;this.t+=MT.STEP;
   this.coast=this.coast.filter(c=>(c.ttl-=MT.STEP)>0);
@@ -159,7 +172,7 @@ function tone(f,d=.1,type='sine',v=.12,at=0,f2){const a=audio();if(!a)return;con
 const sfx={in:n=>{tone(440*Math.pow(2,[0,2,4,7,9][n%5]/12+Math.min(1,Math.floor(n/5)/5)),.14,'triangle',.16)},out:()=>tone(300,.2,'triangle',.12,0,150),squish:()=>tone(170,.09,'sawtooth',.04,0,110),beep:()=>{tone(1250,.11,'square',.05)},open:()=>{tone(660,.2,'sine',.14);tone(880,.3,'sine',.14,.18)},close:()=>{tone(90,.25,'sawtooth',.2,0,45);tone(220,.08,'square',.1)},ouch:i=>tone(700,.3,'triangle',.16,.1+i*.1,260),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.11))};
 
 // ---- 狀態 ----
-let g=null,mode='daily',playing=false,paused=false,intro=0,acc=0,last=0,doorT=1,endT=0,fx=[],lastBeep=99,shown='',squishT=0,bannerT=0,S=1,OX=0,OY=0,vw=0,vh=0,ptr=null;
+let twT=0,g=null,mode='daily',playing=false,paused=false,intro=0,acc=0,last=0,doorT=1,endT=0,fx=[],lastBeep=99,shown='',squishT=0,bannerT=0,S=1,OX=0,OY=0,vw=0,vh=0,ptr=null;
 function size(){vw=innerWidth;vh=innerHeight;const d=Math.min(2,devicePixelRatio||1);cv.width=vw*d;cv.height=vh*d;const top=62+(parseFloat(getComputedStyle($('hud')).paddingTop)||8)-8;
  S=Math.min(vw/MT.W,(vh-top-6)/MT.H);OX=(vw-MT.W*S)/2;OY=top+Math.max(0,(vh-top-MT.H*S)*.3);X.d=d}
 addEventListener('resize',size);
@@ -167,16 +180,16 @@ const DEST=['打瞌睡','鹹酥雞','加班口','週休二日','巷口麵攤','�
 function destOf(seed){return DEST[seed%DEST.length]+'站'}
 function banner(t,ms=1000){const b=$('banner');b.textContent=t;b.classList.add('on');bannerT=ms/1000}
 function show(id){for(const k of['menu','pause','end'])$(k).hidden=k!==id;$('hud').hidden=id==='menu'}
-function menu(){playing=false;g=new Game(hashStr('metro-'+dayKey()));doorT=1;fx=[];const D=LS.get('daily',null),b=D&&D.d===dayKey()?D.best:null;
+function menu(){playing=false;twT=0;$('twb').classList.remove('on');g=new Game(hashStr('metro-'+dayKey()));doorT=1;fx=[];const D=LS.get('daily',null),b=D&&D.d===dayKey()?D.best:null;
  $('mDaily').textContent='往 '+destOf(g.run.seed)+(b!=null?' ・ 今日最佳 '+b:'');const best=LS.get('best',0);$('mBest').textContent=best?'最高紀錄 '+best:'每次都不一樣';$('bMute').textContent=mute?'🔇 音效關':'🔊 音效開';show('menu')}
-function start(m){mode=m;const seed=m==='daily'?hashStr('metro-'+dayKey()):Math.floor(Math.random()*4294967296);g=new Game(seed);g.day=dayKey();playing=true;paused=false;intro=1;doorT=0;endT=0;fx=[];acc=0;lastBeep=99;ptr=null;show('');audio();sfx.open();banner('往 '+destOf(seed),1100)}
+function start(m){mode=m;const seed=m==='daily'?hashStr('metro-'+dayKey()):Math.floor(Math.random()*4294967296);g=m==='daily'?new Game(seed):new Game(seed,{last:LS.get('twist',null)});if(g.twist)LS.set('twist',g.twist.id);g.day=dayKey();const tw=g.tw;$('hTw').textContent=tw?'・'+tw.n:'';twT=tw?3.3:0;if(tw){$('twb').firstChild.textContent=tw.n;$('twb').lastChild.textContent=tw.d}playing=true;paused=false;intro=1;doorT=0;endT=0;fx=[];acc=0;lastBeep=99;ptr=null;show('');audio();sfx.open();banner('往 '+destOf(seed),1100)}
 function finish(){const s=g.summary(),D=LS.get('daily',null),old=mode==='daily'?(D&&D.d===g.day?D.best:0):LS.get('best',0),nw=s.score>old;
  if(mode==='daily'&&nw)LS.set('daily',{d:g.day,best:s.score});if(s.score>LS.get('best',0))LS.set('best',s.score);
- $('eTitle').textContent=s.rate<40?'還很空耶':s.rate<65?'有位子坐':s.rate<85?'尖峰時段':s.rate<100?'擠成沙丁魚':'門關得上是奇蹟';
+ $('eTitle').textContent=(g.tw?g.tw.n+'・':'')+(s.rate<40?'還很空耶':s.rate<65?'有位子坐':s.rate<85?'尖峰時段':s.rate<100?'擠成沙丁魚':'門關得上是奇蹟');
  $('eScore').textContent=s.score;$('eBest').innerHTML=nw?'<span class="new">新紀錄！</span>':(mode==='daily'?'今日最佳 ':'最高紀錄 ')+old;
  $('eRows').innerHTML=`<tr><td>上車 ${s.n} 人</td><td>+${s.pts}</td></tr><tr><td>乘載率 ${s.rate}%</td><td>+${s.bonus}</td></tr>`+(s.clamped?`<tr class="bad"><td>夾到 ${s.clamped} 人</td><td>−${s.clamped*MT.PEN}</td></tr>`:'<tr><td>沒夾到人</td><td>👍</td></tr>');
  $('bAgain').textContent=mode==='daily'?'再擠一次':'再來一班';playing=false;show('end');PGJuice.pop($('eScore'));window.PGBoard&&(mode==='daily'?PGBoard.submitDaily('metro',s.score,$('eBest')):PGBoard.submit('metro',s.score,$('eBest')));if(nw&&s.score){sfx.win();buzz([30,40,30])}
- lastEnd=s;shareTxt=`捷運擠車廂 ${mode==='daily'?g.day+' 今日挑戰':'自由模式'}\n${s.score} 分｜${s.n} 人｜乘載率 ${s.rate}%${s.clamped?'｜夾到 '+s.clamped+' 人':''}`}
+ lastEnd=s;shareTxt=`捷運擠車廂 ${mode==='daily'?g.day+' 今日挑戰':'自由模式'+(g.tw?'・'+g.tw.n:'')}\n${s.score} 分｜${s.n} 人｜乘載率 ${s.rate}%${s.clamped?'｜夾到 '+s.clamped+' 人':''}`}
 let shareTxt='',lastEnd=null;
 (function(){const t=setInterval(()=>{if(!window.PGBoard)return;clearInterval(t);PGBoard.pics.metro=()=>{const r=lastEnd;if(!r)return null;
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle='#2a2320';x.fillRect(0,0,1080,1350);
@@ -197,7 +210,7 @@ document.addEventListener('touchmove',e=>{if(!e.target.closest('.card'))e.preven
 
 // ---- 主迴圈 ----
 function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000||0);last=now;
- if(bannerT>0&&(bannerT-=dt)<=0)$('banner').classList.remove('on');
+ if(bannerT>0&&(bannerT-=dt)<=0)$('banner').classList.remove('on');if(twT>0){twT-=dt;$('twb').classList.toggle('on',twT>0&&twT<2.1)}
  if(playing&&!paused){
   if(intro>0){intro-=dt;doorT=Math.min(1,1-intro);if(intro<=0)doorT=1}
   else if(!g.over){acc+=dt;while(acc>=MT.STEP&&!g.over){acc-=MT.STEP;g.step()}
