@@ -40,18 +40,51 @@
   const each = (s, f) => { for (let r = 0; r < s.g.length; r++) for (let c = 0; c < s.g[r].length; c++) if (s.g[r][c] >= 0) f(r, c, s.g[r][c]) };
   const colors = s => { const k = new Set(); each(s, (r, c, v) => k.add(v)); return [...k].sort() };
   const count = s => { let n = 0; each(s, () => n++); return n };
-  // 第幾輪（每 24 關一輪）會把一開始的顏色多換成別的顏色，天花板也開始就低一格
+  // ---------- 本局狀況（劇本）：名稱 5 字內、說明 14 字內；mult＝分數倍率（機器人校正過，見 _dev/parity.md） ----------
+  const TW = [
+    { id: 'normal', n: '平常日', d: '', w: 2 },
+    { id: 'leak', n: '天花板漏水', d: '壓得快，但泡泡排數少', ev: -2, rows: -2, mult: 1 },
+    { id: 'sale', n: '彩色大拍賣', d: '少一種顏色，泡泡變多', col: -1, rows: 1, mult: 0.62 },
+    { id: 'lazy', n: '懶惰天花板', d: '壓得慢，但多一種顏色', ev: 2, col: 1, mult: 1 },
+    { id: 'glass', n: '新配的眼鏡', d: '瞄準線超長，壓快一發', aim: 9, ev: -1, mult: 1 },
+    { id: 'night', n: '夜市加碼', d: '掉落分數多，天花板急', drop: 1.5, ev: -1, mult: 1 },
+    { id: 'typhoon', n: '颱風假', d: '時間獎勵變多，催更兇', tb: 1.5, idle: 1.5, mult: 0.75 }
+  ];
+  function pickTwist(R, last, force) { if (force) return TW.find(t => t.id === force) || TW[0]; const pool = TW.filter(t => t.id !== last), tot = pool.reduce((a, t) => a + (t.w || 1), 0); let x = R() * tot; for (const t of pool) { x -= t.w || 1; if (x < 0) return t } return pool[0] }
+  // ---------- 隨機關卡：形狀樣板 × 左右翻轉 × 顏色重配 × 成團程度；也混原本 24 張的翻轉換色版 ----------
+  const SHAPE = {
+    full: () => true, vee: (r, c, R) => Math.abs(cx(r, c) - 4) >= r * 0.55 - 0.3, tri: (r, c, R) => Math.abs(cx(r, c) - 4) <= 4 - r * 0.6, diamond: (r, c, R) => Math.abs(cx(r, c) - 4) <= Math.min(r + 1, R - r) * 1.1,
+    cols: (r, c) => Math.floor(cx(r, c)) % 3 !== 2 || r === 0, holes: (r, c) => r === 0 || (r + c) % 4 !== 1, stripe: (r, c) => r % 3 !== 2 || c % 2 === 0, side: (r, c, R) => cx(r, c) < 3.6 + r * 0.4 || r === 0,
+    arch: (r, c, R) => r < 2 || Math.abs(cx(r, c) - 4) > 1.6, zig: (r, c) => r === 0 || Math.floor((cx(r, c) + r) / 2) % 2 === 0
+  };
+  const SK = Object.keys(SHAPE), EASY = ['full', 'tri', 'diamond', 'side'];
+  function colorsFor(s) { const n = s.n; return Math.max(2, Math.min(NCOL, (n <= 1 ? 3 : n <= 4 ? 4 : n <= 9 ? 5 : n <= 16 ? 6 : 7) + (s.tw.col || 0))) }
+  function attach(g) { const t = { g, drop: 0 }; const fl = floating(t); for (const [r, c] of fl) g[r][c] = -1; while (g.length && g[g.length - 1].every(x => x < 0)) g.pop(); return g }
+  function genGrid(s) {
+    const R = s.R, n = s.n, k = colorsFor(s), pal = Array.from({ length: NCOL }, (_, i) => i).sort(() => R() - .5).slice(0, k), flip = R() < .5;
+    if (n > 1 && R() < 0.3) { // 原本的排列：翻轉＋換色，顏色數壓到 k
+      let i; do i = Math.floor(R() * LV.length); while (i === s.lastLV && LV.length > 1); s.lastLV = i; s.key = 'lv' + i + flip;
+      const g = LV[i].map((t, r) => Array.from({ length: cols(r) }, (_, c) => { const ch = t[flip ? cols(r) - 1 - c : c]; return ch && ch !== '.' ? pal[+ch % k] : -1 })); return attach(g)
+    }
+    let sh; do sh = n <= 1 ? EASY[Math.floor(R() * EASY.length)] : SK[Math.floor(R() * SK.length)]; while (sh === s.lastShape); s.lastShape = sh; s.key = sh + flip;
+    const rows = Math.max(3, Math.min(9, 4 + Math.floor(n / 4) + (s.tw.rows || 0))), clump = Math.max(0.3, 0.68 - (n - 1) * 0.025);
+    const g = []; for (let r = 0; r < rows; r++) { g.push([]); for (let c = 0; c < cols(r); c++) { const cc = flip ? cols(r) - 1 - c : c; g[r].push(SHAPE[sh](r, cc, rows) ? -2 : -1) } }
+    // 上色：照順序走，有 clump 的機率沿用已上色鄰居的顏色 → 成團
+    for (let r = 0; r < rows; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === -2) { const ns = nb(r, c).filter(([a, b]) => g[a] && g[a][b] >= 0); const q = ns[Math.floor(R() * ns.length)]; g[r][c] = q && R() < clump ? g[q[0]][q[1]] : pal[Math.floor(R() * k)] }
+    return attach(g);
+  }
+  // 開局有得消：露在外面（下方有空位）的泡泡裡，至少一組同色相連兩顆以上
+  function playable(s) { let ok = false; each(s, (r, c, v) => { if (ok) return; const open = r === s.g.length - 1 || nb(r, c).some(([a, b]) => a > r && at(s, a, b) < 0); if (open && nb(r, c).some(([a, b]) => at(s, a, b) === v)) ok = true }); return ok }
   function load(s) {
-    const i = (s.n - 1) % LV.length, loop = Math.floor((s.n - 1) / LV.length), rows = LV[i];
-    s.g = rows.map((t, r) => Array.from({ length: cols(r) }, (_, c) => { const ch = t[c]; return ch && ch !== '.' ? (+ch + loop * 3) % NCOL : -1 }));
-    s.drop = Math.min(loop, 3); s.shots = 0; s.t = 0; s.idle = 0; s.ball = null; s.phase = 'play'; s.bonus = 0;
+    for (let i = 0; i < 30; i++) { s.g = genGrid(s); s.drop = 0; if (count(s) >= 6 && playable(s)) break }
+    s.drop = Math.min(3, Math.floor((s.n - 1) / 24)); s.shots = 0; s.t = 0; s.idle = 0; s.ball = null; s.phase = 'play'; s.bonus = 0;
     s.cur = pick(s); s.nxt = pick(s);
   }
   // 原作：發射的顏色只從場上還有的顏色裡挑
   function pick(s) { const k = colors(s); return k.length ? k[Math.floor(s.R() * k.length)] : 0 }
-  // 天花板間隔：場上顏色越少越快壓（原作「跟剩下顏色數有關」，確切數字未查到）
-  const every = s => Math.max(4, Math.min(9, colors(s).length + 4));
-  function newGame(o) { o = o || {}; const s = { R: rng(o.seed != null ? o.seed : Date.now()), n: o.level || 1, score: 0, a: 0, fx: [], cleared: 0 }; load(s); return s }
+  // 天花板間隔：場上顏色越少越快壓（原作「跟剩下顏色數有關」，確切數字未查到）；劇本再加減
+  const every = s => Math.max(3, Math.min(11, colors(s).length + 4 + ((s.tw && s.tw.ev) || 0)));
+  function newGame(o) { o = o || {}; const s = { R: rng(o.seed != null ? o.seed : Date.now()), n: o.level || 1, score: 0, a: 0, fx: [], cleared: 0 }; s.tw = pickTwist(s.R, o.last, o.twist); s.mult = s.tw.mult || 1; load(s); return s }
   function aim(s, a) { s.a = Math.max(-AMAX, Math.min(AMAX, a)) }
   function fire(s) { if (s.phase !== 'play' || s.ball) return false; s.ball = { x: SX, y: LY, vx: Math.sin(s.a) * SPEED, vy: -Math.cos(s.a) * SPEED, c: s.cur }; s.cur = s.nxt; s.nxt = pick(s); s.idle = 0; s.fx.push({ t: 'fire' }); return true }
   // 沿著角度走一趟，回傳停下的格子與路線（瞄準線、機器人都用這個）
@@ -89,9 +122,9 @@
     put(s, r, c, v); s.fx.push({ t: 'land', r, c, v }); let popped = 0, dropped = 0;
     const gr = group(s, r, c);
     if (gr.length >= 3) { for (const [a, b] of gr) { s.fx.push({ t: 'pop', r: a, c: b, v: s.g[a][b] }); s.g[a][b] = -1 } popped = gr.length; const fl = floating(s); for (const [a, b] of fl) { s.fx.push({ t: 'fall', r: a, c: b, v: s.g[a][b] }); s.g[a][b] = -1 } dropped = fl.length }
-    const pts = popped * 10 + dropPts(dropped); s.score += pts; if (pts) s.fx.push({ t: 'pts', r, c, pts, popped, dropped });
+    const pts = Math.round((popped * 10 + dropPts(dropped) * (s.tw.drop || 1)) * s.mult); s.score += pts; if (pts) s.fx.push({ t: 'pts', r, c, pts, popped, dropped });
     while (s.g.length && s.g[s.g.length - 1].every(x => x < 0)) s.g.pop();
-    if (!count(s)) { s.bonus = timeBonus(s.t); s.score += s.bonus; s.phase = 'clear'; s.cleared++; s.fx.push({ t: 'clear', bonus: s.bonus }); return }
+    if (!count(s)) { s.bonus = Math.round(timeBonus(s.t) * (s.tw.tb || 1) * s.mult); s.score += s.bonus; s.phase = 'clear'; s.cleared++; s.fx.push({ t: 'clear', bonus: s.bonus }); return }
     s.shots++; if (s.shots >= every(s)) { s.shots = 0; s.drop++; s.fx.push({ t: 'ceil' }) }
     if (dead(s)) { s.phase = 'lose'; s.fx.push({ t: 'lose' }); return }
     // 換掉場上已經沒有的顏色
@@ -99,10 +132,11 @@
   }
   // 超過底線：泡泡所在排（含天花板下壓）到第 ROWS 排以下就輸
   function dead(s) { let d = false; each(s, r => { if (r + s.drop >= ROWS) d = true }); return d }
+  const idleMax = s => IDLE + COUNT - ((s.tw && s.tw.idle) || 0) * 2;
   const left = s => every(s) - s.shots;
   function step(s, dt) {
     if (s.phase !== 'play') return; s.t += dt;
-    if (!s.ball) { s.idle += dt; if (s.idle >= IDLE + COUNT) fire(s); return }
+    if (!s.ball) { s.idle += dt; if (s.idle >= idleMax(s)) fire(s); return }
     const b = s.ball, n = Math.ceil(SPEED * dt / 0.05);
     for (let i = 0; i < n; i++) {
       b.x += b.vx * dt / n; b.y += b.vy * dt / n;
@@ -111,6 +145,6 @@
     }
   }
   function next(s) { s.n++; load(s) }
-  const api = { COLS, RH, ROWS, LY, SX, SPEED, AMAX, IDLE, COUNT, NCOL, LV, cols, cx, cy, nb, at, put, colors, count, newGame, aim, fire, trace, step, next, every, left, dead, dropPts, timeBonus, group, floating, load, rng };
+  const api = { TW, SHAPE, pickTwist, genGrid, playable, idleMax, colorsFor, COLS, RH, ROWS, LY, SX, SPEED, AMAX, IDLE, COUNT, NCOL, LV, cols, cx, cy, nb, at, put, colors, count, newGame, aim, fire, trace, step, next, every, left, dead, dropPts, timeBonus, group, floating, load, rng };
   root.BB = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
