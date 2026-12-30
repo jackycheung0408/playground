@@ -167,11 +167,11 @@
   }
   const busy = S => S.proj.length > 0 || S.wake;
 
-  // 結束一回合：換人、換風；20 回合沒分出來比老闆剩血比例
+  // 結束一回合：換人、換風；20 回合沒分出來比老闆剩血比例，要比對方多才算贏，一樣多＝平手（winner 2）
   function endTurn(S) {
     if (S.winner >= 0) return;
     S.turn = 1 - S.turn; if (S.turn === 0) S.round++;
-    if (S.round > 20) { const a = king(S, 0), b = king(S, 1); S.winner = a.hp / a.max >= b.hp / b.max ? 0 : 1; S.timeout = true; return }
+    if (S.round > 20) { const a = king(S, 0), b = king(S, 1); const d = a.hp / a.max - b.hp / b.max; S.winner = Math.abs(d) < 1e-6 ? 2 : d > 0 ? 0 : 1; S.round = 20; S.timeout = true; return }
     newWind(S);
   }
   // 跑到停（測試、電腦試射用）

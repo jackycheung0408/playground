@@ -106,7 +106,7 @@ h1{margin:4px 0 0;text-align:center;font-size:34px;font-weight:900;letter-spacin
       <li>風向每回合都會變，看上方的風箭頭。</li>
       <li>砲彈：雞蛋糕（無限）、臭豆腐彈（碰到就爆）、珍珠散彈（最高點分三顆）、鑄鐵鍋（打穿兩層）。</li>
       <li>紙箱很脆、鐵皮怕鑄鐵鍋。拆掉柱子上面整片會塌下來，壓到老闆也會扣血。</li>
-      <li>先把對面的攤販老闆打倒就贏。20 回合沒分出勝負，比老闆剩血。</li>
+      <li>先把對面的攤販老闆打倒就贏。20 回合沒分出勝負，比老闆剩血，要比對面多才算贏。</li>
     </ul>
   </div>
 </section>
@@ -371,13 +371,13 @@ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=
 
 /* ---------- 結算 ---------- */
 function endMatch(){
-  phase='over';const win=S.winner===0,box=$('#overBox');box.innerHTML='';
+  phase='over';const win=S.winner===0,tie=S.winner===2,box=$('#overBox');box.innerHTML='';
   const h=document.createElement('h2'),p=document.createElement('p');box.append(h,p);
   const add=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=txt;b.onclick=fn;box.append(b);return b};
   J?J.sfx(win?'win':'bad'):(win?snd(523,.15,'triangle',.08):snd(200,.5,'sawtooth',.06,80));
   const pic=makePic(win);if(window.PGBoard)PGBoard.pics.siege=()=>pic;
   const stats=document.createElement('p');stats.textContent='拆了 '+totBreak+' 塊 · 最多連續命中老闆 '+bestCombo+' 次';
-  const how=S.timeout?'（20 回合比剩血）':'';
+  const how=S.timeout&&!tie?'（20 回合比剩血）':'';
   if(mode==='endless'){
     if(win){
       run.streak++;run.lvl++;run.ammo={bomb:inv.bomb,pearl:inv.pearl,pot:inv.pot};
@@ -389,18 +389,22 @@ function endMatch(){
       run.playing=false;run.pending=true;LS.set('sg.run',run);
       const pg=document.createElement('div');box.append(pg);if(window.PGBoard)PGBoard.submit('siege',run.streak,pg);
       add('回選單','',()=>{run.playing=false;LS.set('sg.run',run);toMenu()});
+    }else if(tie){
+      run.playing=false;LS.set('sg.run',run);
+      h.textContent='🤝 平手';p.textContent='20 回合剩血一樣多，不算贏。連勝 '+run.streak+' 保留，這一關重打';
+      add('再打一次','main',()=>startMatch('endless'));add('回選單','',toMenu);
     }else{
-      h.textContent='💥 老闆倒了';p.textContent='連勝停在 '+run.streak+how+'，最佳 '+LS.get('sg.best',0);add('重新開始','main',()=>startMatch('endless'));
+      h.textContent=S.timeout?'💥 剩血比對面少':'💥 老闆倒了';p.textContent='連勝停在 '+run.streak+how+'，最佳 '+LS.get('sg.best',0);add('重新開始','main',()=>startMatch('endless'));
       finishRun(run);
       const pg=document.createElement('div');box.append(pg);if(window.PGBoard)PGBoard.submit('siege',null,pg);
       
     }
   }else if(mode==='daily'){
     if(win){const d=LS.get('sg.day',{});if(d.d!==today()||S.round<d.r)LS.set('sg.day',{d:today(),r:S.round})}
-    h.textContent=win?'🎉 今日挑戰攻下！':'💥 今日挑戰失敗';p.textContent=(win?'用了 '+S.round+' 回合':'再試一次？')+how;
+    h.textContent=win?'🎉 今日挑戰攻下！':tie?'🤝 平手':'💥 今日挑戰失敗';p.textContent=(win?'用了 '+S.round+' 回合':tie?'20 回合剩血一樣多，不算贏。再試一次？':'再試一次？')+how;
     add('再挑戰','main',()=>startMatch('daily'));const pg=document.createElement('div');box.append(pg);if(window.PGBoard&&PGBoard.submitDaily)PGBoard.submitDaily('siege',win?S.round:null,pg);add('回選單','',toMenu);
   }else{
-    h.textContent=win?'🎉 你贏了':'💥 你輸了';p.textContent='練習'+how;
+    h.textContent=win?'🎉 你贏了':tie?'🤝 平手':'💥 你輸了';p.textContent=(tie?'20 回合剩血一樣多':'練習')+how;
     add('再一場','main',()=>startMatch('practice',{lvl:aiLvl}));add('回選單','',toMenu);
   }
   box.insertBefore(stats,p.nextSibling);const im=new Image();im.className='pic';im.src=pic.toDataURL();im.alt='戰場成品圖';box.append(im);
@@ -419,8 +423,9 @@ function makePic(win){
   x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,720,64);
   x.fillStyle='#ffcf4a';x.font='900 34px Cubic11,system-ui';x.textAlign='center';
   const tt=mode==='endless'?(win?'攻下第 '+run.lvl+' 關':'連勝 '+run.streak):mode==='daily'?(win?'今日挑戰 '+S.round+' 回合攻下':'今日挑戰'):(win?'練習勝利':'練習');
+  const end=S.timeout?(S.winner===2?'20 回合平手':win?'剩血比對面多！':'剩血比對面少'):win?'對面攤位垮了！':'我的攤位撐不住了';
   x.fillText('夜市攻城戰 · '+tt,360,44);
-  x.fillStyle='#fff';x.font='bold 24px Cubic11,system-ui';x.fillText((win?'對面攤位垮了！':'我的攤位撐不住了')+'  拆 '+totBreak+' 塊 · 連中 '+bestCombo,360,520);
+  x.fillStyle='#fff';x.font='bold 24px Cubic11,system-ui';x.fillText(end+'  拆 '+totBreak+' 塊 · 連中 '+bestCombo,360,520);
   return c;
 }
 function toMenu(){$('a.home').hidden=false;$('#over').hidden=true;$('#game').hidden=true;$('#menu').hidden=false;S=null;refreshMenu()}

@@ -102,6 +102,13 @@ function duel(la, lb, seed) {
   let w = 0; for (let g = 0; g < 6; g++) if (duel(8, 0, 80 + g).winner === 0) w++;
   assert(w >= 4, '高等打低等要贏多數 ' + w);
 }
+// 撐滿 20 回合：剩血比對方多才算贏，一樣多是平手（曾經滿血對滿血也判玩家贏）；回合數不超過榜的上限 20
+for (const [a, b, w] of [[1, 1, 2], [.8, .8, 2], [.9, .8, 0], [.8, .9, 1]]) {
+  const S = SG.newMatch({ lvl: 0, seed: 1 }); SG.settle(S);
+  for (const [i, f] of [[0, a], [1, b]]) { const k = SG.king(S, i); k.hp = k.max * f }
+  let n = 0; while (S.winner < 0 && n++ < 99) SG.endTurn(S);
+  assert.equal(n, 40, '兩邊各 20 回合'); assert.equal(S.winner, w, '比剩血 ' + a + ':' + b); assert.equal(S.round, 20); assert(S.timeout);
+}
 // 電腦試射速度（手機上不能卡）
 {
   const S = SG.newMatch({ lvl: 10, seed: 4 }); SG.settle(S);
