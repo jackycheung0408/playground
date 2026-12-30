@@ -5,7 +5,7 @@
   const B = BB, J = window.PGJuice, TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, O = '#1a1030', F = 'Arial,"PingFang TC","Noto Sans TC",sans-serif';
   // 八色：紅 藍 黃 綠 紫 橘 銀 黑，各有記號（色弱也分得出）
   const C = [['#ffb0a8', '#f0302a', '#8a0c10'], ['#b8d8ff', '#2a6cf0', '#0c2a8a'], ['#fff6b0', '#f4d018', '#9a7a00'], ['#c8ffb0', '#2cc03a', '#0c6a18'], ['#f0c8ff', '#a04ce0', '#4c1880'], ['#ffd8a8', '#ff8a1a', '#a04800'], ['#ffffff', '#c4ccd8', '#6a7488'], ['#8a8aa0', '#3a3a4c', '#101018']];
-  let g, K = 40, OX = 0, OY = 0, M = 0.5, parts = [], falls = [], fly = [], msg = null, visD = 0, aimOn = false, keyL = 0, keyR = 0, crank = 0, hold = 0, shake = 0, gray = 0;
+  let ban = null, g, K = 40, OX = 0, OY = 0, M = 0.5, parts = [], falls = [], fly = [], msg = null, visD = 0, aimOn = false, keyL = 0, keyR = 0, crank = 0, hold = 0, shake = 0, gray = 0;
   const P = (c, f, w = 0, s = O) => { g.beginPath(); f(); if (c) { g.fillStyle = c; g.fill() } if (w) { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke() } };
   const el = (x, y, a, b, c, w, s) => P(c, () => g.ellipse(x, y, a, b, 0, 0, TAU), w, s), ln = (c, w, ...p) => P(null, () => { for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]) }, w, c);
   const rr = (c, x, y, w, h, r, o, s) => P(c, () => g.roundRect(x, y, w, h, r), o, s), at = (x, y, r, f, k = 1) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(k, k); f(); g.restore() };
@@ -56,7 +56,7 @@
   function hud(d, W, H) { // 世界座標外：上方分數、下方 ROUND
     T('SCORE', .05, -.7, .34, '#7dff6a', 'left', .1); T(String(d.score).padStart(8, '0'), 1.5, -.7, .42, '#fff', 'left', .12);
     T('ROUND ' + String(d.n).padStart(2, '0'), 4, B.LY + 1.35, .42, '#fff', 'center', .12);
-    T('HI ' + String(Math.max(best(), d.score)), 7.95, -.7, .3, '#ffd860', 'right', .1);
+    if (d.tw && d.tw.id !== 'normal' && d !== demo) T(d.tw.n, 7.95, -.7, .32, '#ffb0e0', 'right', .1); else T('HI ' + String(Math.max(best(), d.score)), 7.95, -.7, .3, '#ffd860', 'right', .1);
   }
   const best = () => PGArcade.ls.get('bubble.best', 0);
   // ---------- 音效與特效 ----------
@@ -78,7 +78,7 @@
     g.save(); g.beginPath(); g.rect(0, 0, 8, B.LY + .95); g.clip(); g.translate(sk, 0);
     const dy = (visD - d.drop) * B.RH; // 天花板滑下來時泡泡跟著
     for (let r = 0; r < d.g.length; r++) for (let c = 0; c < d.g[r].length; c++) { const v = d.g[r][c]; if (v < 0) continue; let jx = 0; if (warn <= 2) jx = sin(t * (warn === 1 ? 60 : 40) + r) * (warn === 1 ? .06 : .03); bub(B.cx(r, c) + jx, B.cy(d, r) + dy, v) }
-    if (s && aimOn && !d.ball && d.phase === 'play') { const tr = B.trace(d, d.a, 3.2); g.setLineDash([.12, .16]); ln('rgba(255,255,255,.75)', .07, ...tr.pts.flat()); g.setLineDash([]) }
+    if (s && aimOn && !d.ball && d.phase === 'play') { const tr = B.trace(d, d.a, (d.tw && d.tw.aim) || 3.2); g.setLineDash([.12, .16]); ln('rgba(255,255,255,.75)', .07, ...tr.pts.flat()); g.setLineDash([]) }
     if (d.ball) bub(d.ball.x, d.ball.y, d.ball.c);
     for (const p of parts) { g.globalAlpha = Math.max(0, p.t * 3); if (p.ring) el(p.x, p.y, .5 + (.3 - p.t) * 2, .5 + (.3 - p.t) * 2, null, .08, p.c); else el(p.x, p.y, .09, .09, p.c) } g.globalAlpha = 1;
     for (const f of falls) bub(f.x, f.y, f.v);
@@ -87,6 +87,7 @@
     for (const f of fly) { g.globalAlpha = Math.min(1, f.t * 2); T(f.s, f.x, f.y - (1.4 - f.t) * .8, .46, f.c, 'center', .12) } g.globalAlpha = 1;
     // 太久沒射：倒數
     if (s && d.phase === 'play' && !d.ball && d.idle > B.IDLE) { const n = Math.ceil(B.IDLE + B.COUNT - d.idle); T(String(n), B.SX, B.LY - 2.6, 1.1, '#ff5040', 'center', .2, '#fff') }
+    if (ban) { g.globalAlpha = Math.min(1, ban.t * 3, (2.4 - ban.t) * 4); rr('rgba(20,10,50,.78)', .3, 2.6, 7.4, 1.5, .25, .06, '#ffb0e0'); T(ban.n, 4, 3.05, .55, '#ffb0e0', 'center', .12); T(ban.d, 4, 3.7, .36, '#fff', 'center', .1); g.globalAlpha = 1 }
     if (msg) { g.globalAlpha = Math.min(1, msg.t * 3); T(msg.s, 4, 5, Math.min(.9, 9 / msg.s.length), msg.c || '#ffe860', 'center', .18); if (msg.sub) T(msg.sub, 4, 6, .42, '#fff', 'center', .12); g.globalAlpha = 1 }
     g.restore();
   }
@@ -94,14 +95,14 @@
   function aimAt(px, py) { const s = A.S, x = (px - OX) / K - B.SX, y = (py - OY) / K - B.LY; let a = Math.atan2(x, -Math.min(y, -.4)); B.aim(s, a) }
   let touchId = null;
   const A = PGArcade({ id: 'bubble',
-    start() { parts = []; falls = []; fly = []; gray = 0; visD = 0; hold = 0; aimOn = false; msg = { s: 'ROUND 01', sub: 'READY GO!', t: 1.4 }; return B.newGame({ seed: Math.random() * 1e9 | 0 }) },
+    start() { parts = []; falls = []; fly = []; gray = 0; visD = 0; hold = 0; aimOn = false; msg = { s: 'ROUND 01', sub: 'READY GO!', t: 1.4 }; const s = B.newGame({ seed: Math.random() * 1e9 | 0, last: PGArcade.ls.get('bubble.tw', '') }); PGArcade.ls.set('bubble.tw', s.tw.id); ban = s.tw.id !== 'normal' ? { n: s.tw.n, d: s.tw.d, t: 2.4 } : null; if (ban) msg = null; return s },
     tick(dt, s) {
       if (keyL || keyR) { B.aim(s, s.a + (keyR - keyL) * 1.7 * dt); crank += (keyR - keyL) * dt * 4 }
       const a0 = s.a; B.step(s, dt); fx(s);
       visD += Math.sign(s.drop - visD) * Math.min(Math.abs(s.drop - visD), dt * 4);
       for (const p of parts) { p.t -= dt; if (!p.ring) { p.x += p.vx * dt; p.y += p.vy * dt } } parts = parts.filter(p => p.t > 0);
       for (const f of falls) { f.vy += 30 * dt; f.x += f.vx * dt; f.y += f.vy * dt } falls = falls.filter(f => f.y < B.LY + 3);
-      for (const f of fly) f.t -= dt; fly = fly.filter(f => f.t > 0); if (msg && (msg.t -= dt) <= 0) msg = null; if (shake > 0) shake -= dt;
+      for (const f of fly) f.t -= dt; fly = fly.filter(f => f.t > 0); if (msg && (msg.t -= dt) <= 0) msg = null; if (ban && (ban.t -= dt) <= 0) ban = null; if (shake > 0) shake -= dt;
       if (s.phase === 'clear' && (hold += dt) > 2.3 && !falls.length) { B.next(s); visD = s.drop; msg = { s: 'ROUND ' + String(s.n).padStart(2, '0'), sub: 'READY GO!', t: 1.4 }; J.sfx('good') }
       if (s.phase === 'lose') A.end(2);
     },
@@ -111,6 +112,6 @@
     up(id) { if (id !== touchId) return; touchId = null; if (aimOn && A.S && A.S.phase === 'play') { B.fire(A.S); fx(A.S) } aimOn = false },
     lift() { keyL = keyR = 0; aimOn = false; touchId = null },
     key(c, d) { if (c === 'ArrowLeft' || c === 'KeyA') keyL = d ? 1 : 0; if (c === 'ArrowRight' || c === 'KeyD') keyR = d ? 1 : 0; if (d && (c === 'Space' || c === 'ArrowUp' || c === 'KeyW') && A.S.phase === 'play') { B.fire(A.S); fx(A.S) } },
-    over(s) { const [b, nw] = PGArcade.best('bubble', s.score); return { t: `ROUND ${s.n} 沒守住`, d: s.score.toLocaleString() + ' 分', p: `過了 ${s.cleared} 關・` + (nw ? '個人新紀錄' : '個人最佳 ' + b.toLocaleString()), score: s.score >= 1 ? s.score : null, submit: (v, e) => PGBoard.submit('bubble', v, e) } } });
+    over(s) { const [b, nw] = PGArcade.best('bubble', s.score); return { t: `ROUND ${s.n} 沒守住`, d: s.score.toLocaleString() + ' 分', p: `${s.tw.n}・過了 ${s.cleared} 關・` + (nw ? '個人新紀錄' : '個人最佳 ' + b.toLocaleString()), score: s.score >= 1 ? s.score : null, submit: (v, e) => PGBoard.submit('bubble', v, e) } } });
   window.__icon = (c, m) => { g = c; g.fillStyle = lin(0, 0, 0, 512, '#5a48b0', '#2a1a60'); g.fillRect(0, 0, 512, 512); const k = m ? .76 : 1; at(256, 256, 0, () => { bub(-1, -.9, 0, .5); bub(0, -.9, 1, .5); bub(-.5, 0, 2, .5); bub(.5, 0, 3, .5); bub(1, -.9, 4, .5); at(0, 1.4, -.35, () => { P('#fff', () => { g.moveTo(-.1, .3); g.lineTo(-.1, -.7); g.lineTo(-.28, -.7); g.lineTo(0, -1.15); g.lineTo(.28, -.7); g.lineTo(.1, -.7); g.lineTo(.1, .3); g.closePath() }, .05) }) }, 150 * k) }
 })();
