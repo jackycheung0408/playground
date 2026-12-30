@@ -35,3 +35,16 @@ console.log('squad 原作規則 ok');
 // 自由模式打完一關會進下一關
 { const s = SQ.newGame({ seed: 3, free: true }); until(s, s => s.stage === 1 && s.phase === 'walk', (i, s) => { if (s.phase === 'stun') return { sw: i % 10 === 0 }; if (s.phase === 'rstun') return { sp: i % 30 === 0 }; return god(i, s) }, 60 * 900) }
 console.log('squad 關卡銜接 ok');
+// 隨機關卡：第 1 關從簡單的抽、最後固定加班大魔王、中間打散；選關照原順序；同種子相同；10 種子至少 8 種開局
+{ const N = SQ.STAGES.length, open = new Set();
+  for (let k = 1; k <= 10; k++) { const s = SQ.newGame({ seed: k, free: true }); assert([0, 1].includes(s.order[0])); assert.equal(s.order[N - 1], N - 1); assert.equal(new Set(s.order).size, N);
+    const t = SQ.newGame({ seed: k, free: true }); assert.deepEqual([...t.order], [...s.order]); assert.equal(t.tw.id, s.tw.id); assert.deepEqual([...t.mix], [...s.mix]); open.add(s.order.join() + s.tw.id + s.mix.slice(0, 4).join()) }
+  assert(open.size >= 8, '開局太像：' + open.size);
+  assert.deepEqual([...SQ.newGame({ seed: 3, stage: 2 }).order], SQ.STAGES.map((_, i) => i)); assert.equal(SQ.newGame({ seed: 3, stage: 2 }).tw.id, 'normal');
+  for (let k = 1; k <= 40; k++) assert.notEqual(SQ.newGame({ seed: k, free: true, last: 'rush' }).tw.id, 'rush', '連兩局同狀況');
+  const c = {}; for (let k = 1; k <= 400; k++) { const id = SQ.newGame({ seed: k, free: true }).tw.id; c[id] = (c[id] || 0) + 1 } assert(c.normal > 60 && c.normal < 150, '平常日比例 ' + c.normal); assert.equal(Object.keys(c).length, SQ.TW.length);
+  // 魔王血量跟著第幾關，不跟哪一隻
+  const a = SQ.newGame({ seed: 1, free: true, twist: 'normal' }); until(a, s => s.phase === 'boss', god); assert.equal(Math.round(a.boss.max), SQ.STAGES[0].hp) }
+// 每種狀況都打得完，分數中位數在平常日的 0.75～1.3 倍，不超過上限
+{ const { table } = await import('./twist.mjs'); for (const r of table(20)) { assert(r.rlo >= .75 && r.rlo <= 1.3 && r.rhi >= .75 && r.rhi <= 1.3, `${r.n} 分數比例 ${r.rlo.toFixed(2)}／${r.rhi.toFixed(2)}`); assert(r.c1 >= 19, r.n + ' 第 1 關太難'); assert(r.max < 5e6) } }
+console.log('squad 隨機關卡＋本局狀況 ok');

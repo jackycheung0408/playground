@@ -87,7 +87,7 @@
     const p = S.p, big = phaseBig(); let tx;
     if (big) tx = Math.max(0, 180 - VW / .8 / 2); else { tx = p.x - VW * .42; if (S.lock || S.phase !== 'walk') { const m = AR - VW; tx = m > 0 ? Math.max(S.x0, Math.min(S.x0 + m, S.boss ? (p.x * .62 + S.boss.x * .38) - VW / 2 : p.x - VW / 2)) : S.x0 + m / 2 } }
     cam += (tx - cam) * (big ? 1 : .12); const q = shake > 0 ? shake : 0, ox = (Math.random() - .5) * q, oy = (Math.random() - .5) * q;
-    cx.setTransform(DPR * SC, 0, 0, DPR * SC, ox * DPR, oy * DPR); A.use(cx); A.bg(S.stage, big ? 60 : cam, VW, VH, GY, T, big);
+    cx.setTransform(DPR * SC, 0, 0, DPR * SC, ox * DPR, oy * DPR); A.use(cx); A.bg(SQ.sk(S), big ? 60 : cam, VW, VH, GY, T, big);
     if (big) { giant(); return }
     cx.translate(-cam, GY);
     if (S.phase === 'walk' && !S.lock && S.pt > .5 && Math.sin(T * 7) > 0) A.poly([p.x + 40, -84, p.x + 58, -74, p.x + 40, -64], '#f4e04a');
@@ -131,14 +131,15 @@
   function hud() {
     cx.setTransform(DPR, 0, 0, DPR, 0, 0); const top = safe + 4, big = phaseBig(), hp = big ? S.rb.hp : S.hp, wide = W > 700, b = big ? S.gb : S.boss, fight = b && /^(boss|stun|robo|rstun)$/.test(S.phase), low = S.time <= 10 && Math.sin(T * 12) > 0;
     // 最上面：時間條＋一句話
-    const tw = wide ? Math.min(480, W - 260) : W - 122, tx = wide ? (W - tw) / 2 : 8; cx.fillStyle = '#141416'; cx.fillRect(tx, top + 2, tw, 24); const mob = S.phase === 'walk'; if (fight || mob) { cx.fillStyle = low && !mob ? '#c02a20' : '#1f49c4'; cx.fillRect(tx, top + 2, tw * Math.max(0, Math.min(1, 1 - S.time / (mob ? SQ.MOB_T : big ? SQ.ROBO_T : SQ.BOSS_T))), 24) }   // 原作：藍條由左往右填滿
+    const tw = wide ? Math.min(480, W - 260) : W - 122, tx = wide ? (W - tw) / 2 : 8; cx.fillStyle = '#141416'; cx.fillRect(tx, top + 2, tw, 24); const mob = S.phase === 'walk'; if (fight || mob) { cx.fillStyle = low && !mob ? '#c02a20' : '#1f49c4'; cx.fillRect(tx, top + 2, tw * Math.max(0, Math.min(1, 1 - S.time / ((mob ? SQ.MOB_T : big ? SQ.ROBO_T : SQ.BOSS_T) * (S.tw.tK || 1)))), 24) }   // 原作：藍條由左往右填滿
     const msg = S.phase === 'stun' ? '連按兩下「換人」終結！' : S.phase === 'rstun' ? '按「必殺」終結！' : fight ? `打倒${SQ.st(S).boss}！　${Math.max(0, Math.ceil(S.time))}` : S.phase === 'walk' ? '把戰鬥員通通打倒！' : `第 ${S.loop * 7 + S.stage + 1} 關　${SQ.st(S).n}`; L(msg, tx + tw / 2, top + 14.5, Math.min(14, tw / (msg.length * .92)), '#f4f4f4', 'center');
     const y = top + 52, bw = Math.min(280, W / 2 - 52), x = 44;
     face(2, y - 8, 40, 42, () => A.at(20, y + (big ? 52 : 92), 0, () => big ? A.robo({}, 0, viv) : A.hero(S.hero, { k: 'idle' }, 0, viv), big ? .46 : 1.65));
     bar(x, y, bw, 16, hp / 100, '#e8281c'); bar(x, y + 18, bw, 7, S.en / 100, S.en >= 30 ? '#c8dc1c' : '#7c8420'); L(big ? '路人機器人' : SQ.hero(S).n, x, y + 34, 11, '#fff', 'left', '', 2.6); L('♥'.repeat(Math.max(0, S.lives)), x + bw, y + 34, 12, '#e8281c', 'right', '', 2.6);
     if (fight) { const bx = W - 44 - bw; bar(bx, y, bw, 16, b.hp / b.max, '#e8281c', 1); face(W - 42, y - 8, 40, 42, () => A.at(W - 20, y + 94, 0, () => A.boss(SQ.st(S).k, {}, 0), -1.32, 1.32)) }
     // 左下黑底分數
-    const sy = Math.min(H - 30, GY * SC + 8) - (W > H && H < 480 ? GY * SC - 100 - top : 0), sw = 104; cx.fillStyle = '#141416'; cx.fillRect(8, sy, sw, 22); L(S.score, 8 + sw - 6, sy + 12, 16, '#f4f4f4', 'right');
+    const sy = Math.min(H - 30, GY * SC + 8) - (W > H && H < 480 ? GY * SC - 100 - top : 0), sw = 104; cx.fillStyle = '#141416'; cx.fillRect(8, sy, sw, 22); L(S.score, 8 + sw - 6, sy + 12, 16, '#f4f4f4', 'right'); if (S.tw.id !== 'normal') L(S.tw.n, 10, sy + 32, 12, '#ffe07a', 'left', '', 3);
+    if (S.tw.id !== 'normal' && S.t < 2.2) { const a = Math.min(1, (2.2 - S.t) * 3), bw = Math.min(W - 24, 300), by = top + (wide ? 40 : 84); cx.globalAlpha = a * .88; cx.fillStyle = '#141416'; cx.fillRect((W - bw) / 2, by, bw, 50); cx.fillStyle = '#ffe07a'; cx.fillRect((W - bw) / 2, by, 5, 50); cx.globalAlpha = a; L('本局：' + S.tw.n, W / 2, by + 16, 17, '#ffe07a', 'center'); L(S.tw.d, W / 2, by + 36, 13, '#f4f4f4', 'center'); cx.globalAlpha = 1 }   // 本局狀況橫幅，自己消失、不擋操作
     if (!big && /^(walk|boss)$/.test(S.phase)) for (const f of (b && S.phase === 'boss' ? [b] : []).concat(S.foes)) { const x = f.x - cam; if ((f.st === 'wind' || f.st === 'act') && (x < 4 || x > VW - 4)) { const l = x < 4; cx.globalAlpha = .6 + .4 * Math.sin(T * 24); L(l ? '◀!' : '!▶', l ? 8 : W - 8, (GY - 34) * SC, 26, '#ff3a2a', l ? 'left' : 'right', '', 4); cx.globalAlpha = 1 } }   // 畫面外要出招：邊緣閃警告
     if (S.combo > 1) { const z = Math.min(34, W * .085), cy = y + (W > H && H < 480 ? 116 : 74); L(last1, 16 + z * 2, cy - z * .78, z * .62, '#fff', 'center'); L(S.combo + 'combo', 16, cy, z, '#f4e41c', 'left', 'italic') }
     if (ban) { const u = 1 - ban.t / ban.T, z = Math.min(ban.z, (W - 24) / (ban.s.length * 1.02)) * (u < .1 ? 1.5 - u * 5 : 1); cx.globalAlpha = Math.min(1, ban.t * 4); L(ban.s, W / 2, GY * SC * (W > H && H < 480 ? .56 : .56), z, ban.c, 'center', '', 5); cx.globalAlpha = 1 }
@@ -159,12 +160,12 @@
     world(); hud(); if (S.phase === 'over' && (overT -= dt) <= 0) finish();
   }
   function ui(n) { for (const k of ['title', 'over', 'pz']) $('#' + k).hidden = k !== n; $('#ctl').hidden = $('#pause').hidden = n !== 'play'; $('#home').hidden = n === 'play' || n === 'pz' }
-  function start(o) { S = SQ.newGame(o); S.opt = o; startAt = Date.now(); run = true; paused = false; acc = 0; parts = []; nums = []; sparks = []; last1 = 0; ban = null; hold = 0; cam = 0; clearIn(); ui('play'); for (const e of S.ev) fx(e); try { goatcounter.count({ path: 'squad-start', event: true }) } catch (e) { } }
+  function start(o) { if (o.free) o = Object.assign({}, o, { last: ls.get('sq.tw', ''), twist: null, seed: null }); S = SQ.newGame(o); if (o.free) ls.set('sq.tw', S.tw.id); S.opt = o; startAt = Date.now(); run = true; paused = false; acc = 0; parts = []; nums = []; sparks = []; last1 = 0; ban = null; hold = 0; cam = 0; clearIn(); ui('play'); for (const e of S.ev) fx(e); try { goatcounter.count({ path: 'squad-start', event: true }) } catch (e) { } }
   function setPause(v) { if (!run) return; paused = v; clearIn(); ui(v ? 'pz' : 'play') }
   function finish() {
     run = false; clearIn(); const best = ls.get('sq.best', 0), nw = S.free && S.score > best; if (nw) ls.set('sq.best', S.score);
     $('#ot').textContent = S.win ? SQ.st(S).boss + ' 打倒了' : S.why === 'time' ? '時間到，魔王下班了' : '路人倒下了'; $('#od').textContent = S.score.toLocaleString() + ' 分';
-    $('#op').textContent = S.free ? `打倒 ${S.cleared} 隻魔王・最高 ${S.best} 連擊` + (nw ? '・個人新紀錄' : `・個人最佳 ${Math.max(best, S.score).toLocaleString()}`) : `選關練習・最高 ${S.best} 連擊`;
+    $('#op').textContent = S.free ? `打倒 ${S.cleared} 隻魔王・最高 ${S.best} 連擊` + (nw ? '・個人新紀錄' : `・個人最佳 ${Math.max(best, S.score).toLocaleString()}`) : `選關練習・最高 ${S.best} 連擊`; if (S.tw.id !== "normal") $("#op").textContent = `本局：${S.tw.n}・` + $("#op").textContent;
     const el = $('#slot'); el.innerHTML = ''; ui('over'); $('#over').scrollTop = 0; if (window.PGBoard) try { PGBoard.submit('squad', S.free && S.score > 0 ? S.score : null, el) } catch (e) { }
   }
   function stages() { const o = ls.get('sq.open', 0); $('#stages').innerHTML = SQ.STAGES.map((q, i) => `<button type="button" data-i="${i}" ${i > o ? 'disabled' : ''} aria-label="第 ${i + 1} 關 ${q.boss}">${i + 1}</button>`).join('') }
@@ -172,7 +173,7 @@
   const menu = () => { run = false; paused = false; stages(); ui('title') };
   $('#free').onclick = () => start({ free: true }); $('#again').onclick = () => start(S.opt); $('#menu').onclick = $('#quit').onclick = menu; $('#resume').onclick = () => setPause(false); $('#pause').onclick = () => setPause(true);
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('squad') };
-  let hn = 0; const tint = () => { $('#h1').classList.toggle('viv', viv); $('#sub').textContent = viv ? '連顏色都沒有了，還是要打魔王' : '沒有特色的三個人，還是要打魔王' }; $('#h1').onclick = () => { if (++hn % 5) return; viv = !viv; ls.set('sq.gray', viv ? 1 : 0); tint(); J.sfx('win') };
+  let hn = 0; const tint = () => { $('#h1').classList.toggle('viv', viv); $('#sub').innerHTML = (viv ? '連顏色都沒有了，還是要打魔王' : '沒有特色的三個人，還是要打魔王') + '<br><small>每局關卡和狀況都不同</small>' }; $('#h1').onclick = () => { if (++hn % 5) return; viv = !viv; ls.set('sq.gray', viv ? 1 : 0); tint(); J.sfx('win') };
   document.addEventListener('visibilitychange', () => { if (document.hidden && run && !paused) setPause(true) }); addEventListener('blur', clearIn); addEventListener('contextmenu', e => { if (run) e.preventDefault() });
   $('#mT').append(J.muteButton()); const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden'; document.body.append(pr); const rs = () => { safe = pr.offsetHeight; resize() }; addEventListener('resize', rs); rs(); tint(); stages(); ui('title'); requestAnimationFrame(frame);
   window.__sq = { get s() { return S }, start, SQ, finish, step(n, o) { for (let i = 0; i < n; i++) { SQ.step(S, o); for (const e of S.ev) fx(e) } } };

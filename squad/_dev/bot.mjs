@@ -1,9 +1,9 @@
 // 機器人玩家：react＝看到出招後幾秒才反應，miss＝漏看機率。回傳跑完的狀態
 import fs from 'fs'; import vm from 'vm'; import { fileURLToPath } from 'url';
 const ctx = vm.createContext({}); vm.runInContext(fs.readFileSync(fileURLToPath(new URL('../core.js', import.meta.url)), 'utf8'), ctx); export const SQ = ctx.SQ;
-export function play({ seed = 1, react = .3, miss = .2, stage = 0, free = true, max = 40 * 60, stop } = {}) {
+export function play({ seed = 1, react = .3, miss = .2, stage = 0, free = true, max = 40 * 60, stop, twist = "normal" } = {}) {
   let r = seed * 7919; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const s = SQ.newGame({ seed, stage, free }); let k = 0, skip = false, was = '', tap = 0, dir = 0; const log = [];
+  const s = SQ.newGame({ seed, stage, free, twist }); let k = 0, skip = false, was = '', tap = 0, dir = 0; const log = [];
   for (let i = 0; i < max * 60 && s.phase !== 'over'; i++) {
     const p = s.p, o = {}; k++;
     if (s.phase === 'walk' || s.phase === 'boss') {

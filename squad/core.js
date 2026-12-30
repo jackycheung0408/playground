@@ -33,29 +33,54 @@
   const GM = { punch: { wind: .75, dmg: 18, rg: 100 }, beam: { wind: 1, dmg: 20, rg: 999 }, stomp: { wind: .9, dmg: 24, rg: 999 } };
   const BOSS_T = 80, ROBO_T = 60, STUN_T = 8, MOB_T = 22, MOB_MAX = 3;   // 原作：固定場地，戰鬥員湧出一段時間後魔王才登場
 
+  // 本局狀況（自由模式每局抽一種；平常日約四分之一）。mul＝分數倍率，用機器人量過讓各狀況分數接近平常日（見 _dev/parity.md）
+  const TW = [
+    { id: 'normal', n: '平常日', d: '', w: 2 },
+    { id: 'rush', n: '月底趕工', d: '雜兵變多，能量補很快', mob: 1, enK: 1.7, mul: .82 },
+    { id: 'makeup', n: '補班日', d: '時間變短，分數加成', tK: .8, mul: 1.05 },
+    { id: 'trip', n: '老闆出差', d: '魔王血少但出招快', bossHp: .75, bossSpd: .7, mul: .72 },
+    { id: 'tea', n: '下午茶', d: '過關回滿血，雜兵耐打', heal: 100, gruntHp: 1.5, mul: .85 },
+    { id: 'payday', n: '發薪日', d: '每關能量全滿，挨打更痛', en0: 100, dmg: 1.25, mul: 1.15 },
+    { id: 'nap', n: '午睡時間', d: '雜兵變少，魔王起床氣', mob: -1, bossDmg: 1.3, mul: 1.15 }
+  ];
+  const twOf = id => TW.find(t => t.id === id) || TW[0];
+  function pickTw(s, last) { const all = TW.reduce((a, t) => a + (t.w || 1), 0); for (let k = 0; k < 20; k++) { let q = rnd(s) * all; for (const t of TW) { q -= t.w || 1; if (q < 0) { if (t.id !== last) return t; break } } } return TW.find(t => t.id !== last) }
   const rnd = s => { let t = s.rs = (s.rs + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ev = (s, k, o) => s.ev.push(Object.assign({ k }, o));
-  const st = s => STAGES[s.stage], hero = s => HEROES[s.hero];
-  const hpK = s => Math.pow(1.35, s.loop), dmK = s => (1 + s.stage * .05) * Math.pow(1.25, s.loop);
+  const sk = s => s.order[s.stage], st = s => STAGES[sk(s)], hero = s => HEROES[s.hero];
+  const hpK = s => Math.pow(1.35, s.loop), dmK = s => (1 + s.stage * .05) * Math.pow(1.25, s.loop) * (s.tw.dmg || 1);   // 難度跟著第幾關，不跟哪一隻魔王
 
   function newGame(o) {
     o = o || {};
     const s = { rs: (o.seed == null ? Date.now() : o.seed) | 0, free: !!o.free, stage: o.stage || 0, loop: 0, score: 0, lives: LIVES, hp: 100, en: 30, hero: 0, t: 0, combo: 0, comboT: 0, best: 0, kills: 0, cleared: 0, ev: [], lastL: -9, lastR: -9, lastSw: -9, pl: 0, pr: 0 };
+    s.tw = o.twist ? twOf(o.twist) : s.free ? pickTw(s, o.last) : TW[0]; s.mul = s.tw.mul || 1; deal(s); if (s.tw.en0) s.en = s.tw.en0;
     enter(s); return s;
   }
+  // 自由模式：第 1 關從簡單的兩隻抽、最後一關固定加班大魔王、中間打散；選關練習照原本順序
+  function deal(s) {
+    const n = STAGES.length; if (!s.free) { s.order = STAGES.map((_, i) => i); return }
+    const first = rnd(s) < .5 ? 0 : 1, mid = STAGES.map((_, i) => i).filter(i => i !== first && i !== n - 1);
+    for (let i = mid.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [mid[i], mid[j]] = [mid[j], mid[i]] }
+    s.order = [first, ...mid, n - 1];
+  }
+  // 雜兵組合：照第幾關決定能出哪幾種，順序每局不同
+  function mixOf(s) {
+    const L = s.stage + s.loop * 7, pool = ['grunt', 'grunt', 'grunt'].concat(L >= 1 ? ['toss'] : [], L >= 2 ? ['fly', 'toss'] : [], L >= 3 ? ['tank'] : [], L >= 5 ? ['fly', 'tank'] : []);
+    return Array.from({ length: 16 }, (_, i) => i < 2 && L < 1 ? 'grunt' : pool[Math.floor(rnd(s) * pool.length)]);
+  }
   function enter(s) {
-    s.phase = 'walk'; s.pt = 0; s.wave = 0; s.x0 = 0; s.lock = true; s.spawn = 1.2; s.time = MOB_T; s.foes = []; s.shots = []; s.boss = null; s.hurt = 0;
+    s.phase = 'walk'; s.pt = 0; s.wave = 0; s.x0 = 0; s.lock = true; s.spawn = 1.2; s.time = MOB_T * (s.tw.tK || 1); s.mix = mixOf(s); if (s.tw.en0) s.en = s.tw.en0; s.foes = []; s.shots = []; s.boss = null; s.hurt = 0;
     s.p = { x: 110, y: 0, vy: 0, f: 1, act: null, inv: 1, stun: 0, dash: 0, swc: 0, run: 0, buf: 0 };
     ev(s, 'stage', { n: s.stage });
   }
-  function foe(s, k, x) { const d = FOES[k]; s.foes.push({ k, x, y: k === 'fly' ? 52 : 0, vy: 0, vx: 0, f: -1, hp: d.hp * hpK(s) * (1 + s.stage * .06), h: d.h, max: d.hp * hpK(s) * (1 + s.stage * .06), st: 'go', t: rnd(s) * .6, fr: 0, fl: 0, sd: rnd(s) }) }
+  function foe(s, k, x) { const d = FOES[k]; s.foes.push({ k, x, y: k === 'fly' ? 52 : 0, vy: 0, vx: 0, f: -1, hp: d.hp * hpK(s) * (1 + s.stage * .06) * (s.tw.gruntHp || 1), h: d.h, max: d.hp * hpK(s) * (1 + s.stage * .06) * (s.tw.gruntHp || 1), st: 'go', t: rnd(s) * .6, fr: 0, fl: 0, sd: rnd(s) }) }
   const targets = s => s.boss && s.phase === 'boss' ? s.foes.concat(s.boss) : s.foes;
-  const add = (s, n) => { s.score += Math.round(n) };
+  const add = (s, n) => { s.score += Math.round(n * s.mul) };
 
   function hitFoe(s, f, dmg, dir, o) {
     o = o || {}; if (f.hp <= 0) return;
     f.hp -= dmg; f.fl = .12; s.combo++; s.comboT = 2; s.best = Math.max(s.best, s.combo);
-    if (!o.sp) s.en = Math.min(100, s.en + 4);
+    if (!o.sp) s.en = Math.min(100, s.en + 4 * (s.tw.enK || 1));
     add(s, 10 + Math.min(40, s.combo)); ev(s, 'hit', { x: f.x, y: f.y + f.h * .55, d: Math.round(dmg), big: !!o.big });
     if (!f.boss) { f.vx = dir * (o.big ? 210 : 70); if (o.big) f.vy = 150; if (f.k !== 'tank' || o.big) { f.st = 'ow'; f.t = o.big ? .5 : .26 } }
     if (f.hp <= 0) {
@@ -151,10 +176,10 @@
     b.t -= DT; const near = Math.abs(p.x - b.x), rage = b.hp < b.max * .4;
     if (b.st === 'go') {
       b.f = Math.sign(p.x - b.x) || 1; if (near > 56) b.x += b.f * (rage ? 58 : 44) * DT;
-      if (b.t <= 0) { let m; do m = st(s).mv[Math.floor(rnd(s) * st(s).mv.length)]; while (m === 'summon' && s.foes.length > 1); b.mv = m; b.st = 'wind'; b.t = MV[m].wind * (rage ? .85 : 1); ev(s, 'tell', { boss: 1 }) }
+      if (b.t <= 0) { let m; do m = st(s).mv[Math.floor(rnd(s) * st(s).mv.length)]; while (m === 'summon' && s.foes.length > 1); b.mv = m; b.st = 'wind'; b.t = MV[m].wind * (rage ? .85 : 1) * (s.tw.bossSpd || 1); ev(s, 'tell', { boss: 1 }) }
     } else if (b.st === 'wind') { if (b.t <= 0) { b.st = 'act'; b.n = 0; b.seen = 0; b.t = { jump: 3, charge: .75, shoot: .75, sweep: .3, rain: .9, summon: .3 }[b.mv]; if (b.mv === 'jump') { b.vy = 400; b.vx = clamp((p.x - b.x) / .89, -230, 230) } ev(s, 'bact', { m: b.mv }) } }
     else if (b.st === 'act') {
-      const m = b.mv, D = MV[m].dmg; let end = b.t <= 0;
+      const m = b.mv, D = MV[m].dmg * (s.tw.bossDmg || 1); let end = b.t <= 0;
       if (m === 'jump') { b.vy -= G * DT; b.y += b.vy * DT; b.x += b.vx * DT; if (b.y <= 0) { b.y = 0; end = true; ev(s, 'boom', { x: b.x, r: 70, foe: 1 }); if (Math.abs(p.x - b.x) < 74 && p.y < 16) hurt(s, D, Math.sign(p.x - b.x) || 1) } }
       if (m === 'charge') { b.x += b.f * 330 * DT; if (!b.seen && Math.abs(p.x - b.x) < 36 && p.y < 46) { if (hurt(s, D, b.f)) b.seen = 1 } }
       if (m === 'shoot' && b.n < 3 && b.t < .72 - b.n * .24) { s.shots.push({ k: 'boss', x: b.x + b.f * 24, y: b.n % 2 ? 46 : 20, vx: b.f * 190, vy: 0, dmg: D, r: 10, t: 0 }); b.n++; ev(s, 'throw') }
@@ -178,7 +203,7 @@
   function dbl(s, inp) { let y = false; if (inp.sw) { y = s.t - s.lastSw < .45; s.lastSw = s.t } return y }
 
   function startRobo(s) {
-    s.phase = 'robo'; s.pt = 0; s.time = ROBO_T; const m = (230 + s.stage * 32) * hpK(s);
+    s.phase = 'robo'; s.pt = 0; s.time = ROBO_T * (s.tw.tK || 1); const m = (230 + s.stage * 32) * hpK(s) * (s.tw.bossHp || 1);
     s.rb = { x: 90, hp: 100, act: null, gd: 0, stun: 0, fl: 0 }; s.gb = { x: 270, hp: m, max: m, st: 'go', t: 1.2, fl: 0, mv: '' }; ev(s, 'robo');
   }
   function hitGiant(s, d, big) { const g = s.gb; if (g.hp <= 0) return; g.hp = Math.max(0, g.hp - d); g.fl = .12; add(s, 30); ev(s, 'ghit', { x: g.x, d: Math.round(d), big }); if (g.hp <= 0) { s.phase = 'rstun'; s.pt = 0; g.st = 'down'; ev(s, 'stun', { robo: 1 }) } }
@@ -215,16 +240,16 @@
         stepHero(s, inp, true); for (const f of s.foes) stepFoe(s, f); stepShots(s); s.foes = s.foes.filter(f => f.hp > 0);
         p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14); for (const f of s.foes) if (f.x > s.x0 + 8 && f.x < s.x0 + ARENA - 8) f.x = clamp(f.x, s.x0 + 10, s.x0 + ARENA - 10);
         s.time -= DT; s.spawn -= DT;
-        if (s.time > 0 && s.spawn <= 0 && s.foes.length < MOB_MAX + (s.loop ? 1 : 0)) { const w = st(s).w.flat(); foe(s, w[s.wave++ % w.length], rnd(s) < .5 ? s.x0 - 10 : s.x0 + ARENA + 10); s.spawn = 1.6 + rnd(s) * 1.4 - Math.min(.6, s.stage * .08) }
+        if (s.time > 0 && s.spawn <= 0 && s.foes.length < MOB_MAX + (s.loop ? 1 : 0) + (s.tw.mob || 0)) { const w = s.mix; foe(s, w[s.wave++ % w.length], rnd(s) < .5 ? s.x0 - 10 : s.x0 + ARENA + 10); s.spawn = 1.6 + rnd(s) * 1.4 - Math.min(.6, s.stage * .08) }
         if (s.time <= 0) { for (const f of s.foes) ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }); s.foes = [];   // 時間條滿就換魔王登場，剩下的戰鬥員撤退（不會卡關）
- s.phase = 'intro'; s.pt = 0; const m = st(s).hp * hpK(s); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
+ s.phase = 'intro'; s.pt = 0; const m = STAGES[s.stage].hp * hpK(s) * (s.tw.bossHp || 1); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
         break;
       }
-      case 'intro': if (s.pt > 1.5) { s.phase = 'boss'; s.pt = 0; s.time = BOSS_T } break;
+      case 'intro': if (s.pt > 1.5) { s.phase = 'boss'; s.pt = 0; s.time = BOSS_T * (s.tw.tK || 1) } break;
       case 'boss':
         s.time -= DT; stepHero(s, inp, true); if (s.phase === 'boss') { for (const f of s.foes) stepFoe(s, f); stepBoss(s, s.boss) } if (s.phase === 'boss') stepShots(s);
         s.foes = s.foes.filter(f => f.hp > 0); p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14);
-        if (s.phase === 'boss' && s.time <= 0 && !loseLife(s, 'time')) s.time = BOSS_T;
+        if (s.phase === 'boss' && s.time <= 0 && !loseLife(s, 'time')) s.time = BOSS_T * (s.tw.tK || 1);
         if (s.phase === 'stun') { s.foes = []; s.lastSw = -9 }
         break;
       case 'stun':
@@ -241,9 +266,9 @@
       case 'rfin': if (s.pt > 2.2) { s.phase = 'clear'; s.pt = 0; s.cleared++; s.perfect = s.hurt < 1; add(s, 1000 + (s.perfect ? 3000 : 0)); ev(s, 'clear') } break;
       case 'clear': if (s.pt > 2.6) {
         if (!s.free && s.stage === STAGES.length - 1) { s.phase = 'over'; s.win = true; ev(s, 'over'); break }   // 選關練習也接著打下一關，打到最後一關才結束
-        s.stage++; if (s.stage >= STAGES.length) { s.stage = 0; s.loop++ } s.hp = Math.min(100, s.hp + 40); enter(s) } break;
+        s.stage++; if (s.stage >= STAGES.length) { s.stage = 0; s.loop++; deal(s) } s.hp = Math.min(100, s.hp + (s.tw.heal || 40)); enter(s) } break;
     }
     s.pl = inp.l; s.pr = inp.r; return s;
   }
-  root.SQ = { MOB_T, MOB_MAX, DT, ARENA, LIVES, HEROES, SP, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, hero };
+  root.SQ = { MOB_T, MOB_MAX, DT, ARENA, LIVES, HEROES, SP, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, sk, hero, TW };
 })(typeof window !== 'undefined' ? window : globalThis);
