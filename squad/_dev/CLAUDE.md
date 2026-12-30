@@ -13,3 +13,4 @@
 - 測試 `node squad/_dev/test.mjs`（`bot.mjs` 是機器人玩家，可設反應秒數和漏看機率）。改數字後看新手／熟手過關數；使用者偏好簡單一點，別調難。
 - 改檔要把 index.html 的 `?v=` 和 `sw.js` 的 `C` 加 1。
 - pg_games：`('squad', 1, 5000000, false, 20)`（已寫進 `_dev/supabase/pg_scores.sql`）。
+- **隨機關卡＋本局狀況**（2026-12-30）：自由模式 `s.order` 打散關卡（第 1 關從前兩隻抽、最後固定加班大魔王），`s.stage` 是第幾關（難度），`SQ.sk(s)` 是哪一隻（魔王、背景）；雜兵 `s.mix` 每關重抽。`TW` 是本局狀況，`s.mul` 分數倍率，`app.js` 把上一局存 `sq.tw` 傳 `last`。改數字後跑 `node squad/_dev/twist.mjs`，各狀況中位數要在平常日 0.75～1.3 倍（測試會擋），表在 `parity.md`。
