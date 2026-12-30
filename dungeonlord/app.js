@@ -16,10 +16,12 @@
     $('best').textContent = ls.get('dl.best') ? Number(ls.get('dl.best')).toLocaleString() + ' 分' : '—';
   }
   function start() {
-    st = G.newRun(Date.now() + '-' + Math.random()); ended = false; sel = null; focus = -1; arm = -1; fxs = []; tab = 'trap';
+    st = G.newRun(Date.now() + '-' + Math.random(), { free: true, last: ls.get('dl.tw') || '' }); ls.set('dl.tw', st.tw.id); twBanner(); ended = false; sel = null; focus = -1; arm = -1; fxs = []; tab = 'trap'; routeCache = null;
     $('menu').hidden = true; $('game').hidden = false; $('end').hidden = true; $('reward').hidden = true;
     ui(); layout(); say('😈 你的地城開張了！勇者小隊正在路上。');
   }
+  // 本局狀況：平常日不顯示；其他開局橫幅 2 秒（不擋操作）
+  let twT = 0; function twBanner() { const b = $('twB'); clearTimeout(twT); b.classList.remove('out'); if (st.tw.id == 'normal') { b.hidden = true; return } b.innerHTML = `<b>本局：${st.tw.n}</b><span>${st.tw.d}</span>`; b.hidden = false; twT = setTimeout(() => { b.classList.add('out'); twT = setTimeout(() => b.hidden = true, 400) }, 2000) }
   $('startBtn').onclick = start;
   $('boardBtn').onclick = () => window.PGBoard && PGBoard.open('dungeonlord');
   $('quit').onclick = () => { if (!st || st.over || confirm('放棄這座城？這局不計分。')) { st = null; menu() } };
@@ -46,7 +48,7 @@
   // ---------- 介面 ----------
   function ui() {
     if (!st) return;
-    $('wv').textContent = st.over ? `第 ${st.wave} 波失守` : st.phase == 'fight' ? `⚔️ 第 ${st.wave} 波` : `備戰 第 ${st.wave + 1} 波`;
+    $('wv').textContent = st.over ? `第 ${st.wave} 波失守` : st.phase == 'fight' ? `⚔️ 第 ${st.wave} 波` : `備戰 第 ${st.wave + 1} 波`; $('wv').insertAdjacentHTML('beforeend', st.tw && st.tw.id != 'normal' ? `<small class="tw">${st.tw.n}</small>` : '');
     if (st.phase == 'build') nextUI();
     $('hp').textContent = `😈 ${st.lord}/${st.lordMax}`;
     $('gd').textContent = `💰 ${st.gold}`;
@@ -59,7 +61,7 @@
     const box = $('shop'); box.innerHTML = '';
     for (const [k, d] of Object.entries(G.DEF)) {
       if (d.t != tab) continue;
-      const b = document.createElement('button'), un = G.unlocked(st, k), c = G.price(st, d.cost);
+      const b = document.createElement('button'), un = G.unlocked(st, k), c = G.price(st, d.cost, k);
       b.innerHTML = `<span class="e">${d.e}</span>${d.n}<b style="color:var(--gold)">${un ? c : '第' + d.un + '波'}</b>`;
       if (!un) b.classList.add('lock'); else if (st.gold < c) b.disabled = true;
       if (sel == k) b.classList.add('on');
@@ -121,7 +123,7 @@
     if (st.phase != 'build') return;
     if (st.items[i]) { focus = focus == i ? -1 : i; sel = null; shopUI(); draw(); return }
     if (sel) {
-      if (G.place(st, sel, i)) { pop(i, G.DEF[sel].e); J.sfx('put'); fxs.push({ t: 'ring', i, life: .35, max: .35, col: '#f2c14e' }); routeCache = null; if (st.gold < G.price(st, G.DEF[sel].cost)) sel = null; ui() }
+      if (G.place(st, sel, i)) { pop(i, G.DEF[sel].e); J.sfx('put'); fxs.push({ t: 'ring', i, life: .35, max: .35, col: '#f2c14e' }); routeCache = null; if (st.gold < G.price(st, G.DEF[sel].cost, sel)) sel = null; ui() }
       else if (!G.canPlace(st, sel, i)) (J.tone(180, .08, 'square', .05), say(G.DEF[sel].t == 'room' ? '房間要蓋在貼著走道的牆上' : '只能放在走道（入口、王座除外）'));
       else { say('金幣不夠'); J.sfx('bad'); J.shake($('gd')) }
       draw(); return;
@@ -183,7 +185,7 @@
     if (ended) return; ended = true; J.tone(150, .6, 'sawtooth', .1, 0, 50); J.buzz([80, 50, 120]);
     const s = G.score(st), b = Number(ls.get('dl.best') || 0); if (s > b) ls.set('dl.best', s);
     $('end').hidden = false; $('endScore').textContent = s.toLocaleString() + ' 分';
-    $('endInfo').innerHTML = `撐過 ${st.wave - 1} 波・擊退 ${st.kills} 名勇者${s > b ? '<br>🎉 新紀錄！' : ''}`;
+    $('endInfo').innerHTML = `${st.tw.n}・撐過 ${st.wave - 1} 波・擊退 ${st.kills} 名勇者${s > b ? '<br>🎉 新紀錄！' : ''}`;
     $('endBoard').innerHTML = '';
     try { const pic = makePic(s); if (pic && window.PGBoard && PGBoard.pics) PGBoard.pics.dungeonlord = () => pic } catch (e) { }
     if (window.PGBoard) PGBoard.submit('dungeonlord', s, $('endBoard'));
