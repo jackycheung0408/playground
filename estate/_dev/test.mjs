@@ -1,0 +1,24 @@
+// node estate/_dev/test.mjs：規則＋機器人（亂玩／認真玩各 120 局）＋200 局不卡死、錢對得起來
+import assert from 'assert'; import '../core.js'; const E = globalThis.ES;
+// 地圖：50 格、繞一圈回到起點、不重疊
+{ assert.equal(E.PATH.length, E.N); let x = 0, y = 0; for (const c of E.PATH) { x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } assert(x === 0 && y === 0); assert.equal(new Set(E.POS.map(p => p + '')).size, E.N) }
+const money = s => s.pl.reduce((a, p) => a + p.cash + p.bank, 0), start = 4 * (E.START_CASH + E.START_BANK), ok = s => assert.equal(money(s), start + s.mint - s.burn);
+// 過路費：同路段連在一起要加總
+{ const s = E.newGame({ seed: 3 }); s.tiles[1].o = 1; s.tiles[2].o = 1; s.tiles[3].o = 2; assert.equal(E.toll(s, 1), E.toll1(s, 1) + E.toll1(s, 2)); assert.equal(E.toll(s, 3), E.toll1(s, 3)); s.tiles[2].lv = 3; assert(E.toll1(s, 2) > E.toll1(s, 1) * 5) }
+// 買地、加蓋、付過路費、破產
+{ const s = E.newGame({ seed: 5 }); s.q = null; s.pl[0].pos = 0; s.pl[0].fix = 2; s.q = { k: 'pre' }; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 2); assert.equal(s.q.k, 'buy'); E.answer(s, true); assert.equal(s.tiles[2].o, 0); ok(s) }
+{ const s = E.newGame({ seed: 5 }); s.tiles[2] = { o: 1, lv: 5 }; s.burn += s.pl[0].cash + s.pl[0].bank - 100; s.pl[0].cash = 100; s.pl[0].bank = 0; s.pl[0].fix = 2; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(!s.pl[0].alive && s.over); ok(s) }
+// 卡片：遙控骰子、免費通行、均富
+{ const s = E.newGame({ seed: 7 }); s.pl[0].items = ['dice', 'free']; s.tiles[5] = { o: 2, lv: 2 }; E.answer(s, { use: 'dice', arg: 5 }); E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 5); assert.equal(s.pl[0].items.length, 0); assert.equal(s.pl[0].cash, E.START_CASH); ok(s) }
+{ const s = E.newGame({ seed: 7 }); s.pl[0].items = ['avg']; s.burn += s.pl[1].cash - 1000; s.pl[1].cash = 1000; E.answer(s, { use: 'avg' }); assert(s.pl.every(p => p.cash === s.pl[0].cash)); ok(s) }
+// 神明：窮神付錢加倍、財神免過路費
+{ const s = E.newGame({ seed: 9 }); s.gods = []; s.pl[0].god = 'cai'; s.pl[0].gd = 3; s.tiles[4 + 1] = { o: 1, lv: 3 }; s.pl[0].fix = 5; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].cash, E.START_CASH) }
+// 存檔後接著玩結果一樣
+function play(seed, me, n = 1e5) { const s = E.newGame({ seed, me, rounds: 20 }); let i = 0; while (!s.over && i++ < n) { if (!E.tick(s)) E.ai(s); s.ev = [] } return s }
+{ const a = play(11, 'smart', 300), b = E.load(E.save(a)); while (!a.over) { if (!E.tick(a)) E.ai(a); a.ev = [] } while (!b.over) { if (!E.tick(b)) E.ai(b); b.ev = [] } assert.deepEqual(E.rank(a), E.rank(b)) }
+// 200 局：不卡死、錢對得起來（含打到剩一人）
+let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 20 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
+// 難度：亂玩約兩成拿第一、認真玩四成以上
+const rate = me => { let w = 0, sc = []; for (let k = 0; k < 120; k++) { const s = play(5000 + k, me); if (s.rank[0] === 0) w++; sc.push(E.score(s) || 0) } sc.sort((a, b) => a - b); return [w / 120, sc[60], sc[119]] };
+const r0 = rate('rand'), r1 = rate('smart'); console.log(`estate：亂玩 第一 ${(r0[0] * 100).toFixed(0)}%、分數中位 ${r0[1]}、最高 ${r0[2]}｜認真 第一 ${(r1[0] * 100).toFixed(0)}%、中位 ${r1[1]}、最高 ${r1[2]}｜200 局 ${steps} 步`);
+assert(r0[0] >= .17 && r0[0] <= .3, '亂玩勝率'); assert(r1[0] >= .4, '認真勝率'); assert(r1[2] <= 4000); console.log('estate ok');
