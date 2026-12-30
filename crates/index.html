@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>廟口搬供品</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#140a06">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="廟口搬供品">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="廟口拜拜前要擺供品：在小小的廟埕裡把一盤盤水果推到紅墊上，只能推不能拉，推錯就卡住。60 關由簡到難，還有無盡的隨機關卡。">
+<script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../pg-pixel.css">
+<style>
+:root{--bg:#140a06;--ink:#2a1408;--paper:#fff4e0;--acc:#ffcc3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.btn{display:block;width:100%;min-height:48px;padding:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
+.btn.main{background:var(--acc);font-weight:900;font-size:19px}
+a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 3px #000}
+#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
+.pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(10,4,2,.72);z-index:3}
+.in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
+h1{margin:0;font-size:46px;line-height:1.15;font-weight:900;letter-spacing:3px;color:#ffcc3a;text-shadow:3px 3px 0 var(--ink)}
+.scr p{margin:0;font-size:15px}
+#modes{display:flex;flex-direction:column;gap:9px}
+.rule{background:rgba(0,0,0,.5);border:3px solid var(--ink);padding:9px 12px;text-align:left;font-size:14px;line-height:1.6}
+.rule b{color:var(--acc)}
+h2{margin:0;font-size:28px}
+#od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
+@media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
+
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<button id="pause" aria-label="暫停" hidden>Ⅱ</button>
+<span id="mT"></span>
+<a class="home" href="../" id="home">← 回 Playground</a>
+<div id="title" class="scr"><div class="in">
+  <h1>廟口搬供品</h1>
+  <p>把每盤供品推到紅墊上</p>
+  <div id="modes"><button class="btn main" data-o='{"m": "free"}'>自由模式</button><button class="btn" data-o='{"m": "pick"}'>選關</button></div>
+  <button class="btn" id="rank">排行榜</button>
+  <div class="rule"><b>只能推、不能拉</b>，一次只推得動一盤；每盤都推到印「福」的紅墊上就過關。<br><b>手機</b> 滑一下走一步，按著不放會一直走；點遠處空地會自己走過去（不會推）；點供品再點旁邊的箭頭，會走過去推一下。<b>電腦</b> 方向鍵，Z 復原、R 重來。<br><b>自由模式</b> 一關接一關、越來越難。每關得分＝最少推動次數×10＋供品數×50；推動次數剛好最少再加 50%、多 2 次內加 20%；連解每關再加 10%（最多 2 倍）。可以跳過 3 次，跳過連解歸零；按「交卷」結算上排行榜。<br><b>選關</b> 固定 60 關，推動次數最少拿 3 顆星，記進度，不上排行榜。</div>
+</div></div>
+<div id="pz" class="scr" hidden><div class="in">
+  <h2>暫停</h2>
+  <button class="btn main" id="resume">繼續</button>
+  <button class="btn" id="quit">回選單</button>
+</div></div>
+<div id="over" class="scr" hidden><div class="in">
+  <h2 id="ot"></h2>
+  <div id="od"></div>
+  <p id="op"></p>
+  <button class="btn main" id="again">再玩一次</button>
+  <button class="btn" id="menu">回選單</button>
+  <div id="slot"></div>
+</div></div>
+<script src="../pg-font.js?v=1"></script>
+<script src="../pg-juice.js"></script>
+<script src="../pg-arcade.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="../pg-board.js" defer></script>
+<script src="app.js?v=1"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

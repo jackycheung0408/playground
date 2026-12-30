@@ -1,0 +1,39 @@
+{
+  "name": "廟口搬供品",
+  "short_name": "廟口搬供品",
+  "description": "廟口拜拜前要擺供品：在小小的廟埕裡把一盤盤水果推到紅墊上，只能推不能拉，推錯就卡住。60 關由簡到難，還有無盡的隨機關卡。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#140a06",
+  "theme_color": "#140a06",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
