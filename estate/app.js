@@ -95,6 +95,14 @@
   }
   function card4(s, i, x, y, w, h, big) {
     const p = s.pl[i], on = i === s.cur && !s.over; rr(p.alive ? (on ? '#fff8d0' : '#f4ead4') : '#9a9488', x, y, w, h, 8, on ? 3 : 1.5, on ? COL[i] : '#8a6a40');
+    if (w < 110) {   // 手機四格並排：小頭像和名字一排，錢用整個寬度，字才不會疊在一起
+      avatar(i, x + 13, y + 13, 9); T(p.n, x + 25, y + 13, 11, '#3a1a08', 'left', 900);
+      if (!p.alive) { T('破產', x + 6, y + h - 14, 13, '#8a1a10', 'left', 900); return }
+      T(short(p.cash), x + 6, y + h - 20, 12, '#3a1a08', 'left', 700); T('存 ' + short(p.bank), x + 6, y + h - 8, 11, '#2a7a3a', 'left', 700);
+      if (p.god) { const gd = E.GODS[p.god]; el(x + w - 9, y + 11, 7, 7, gd[1] ? '#ffe07a' : '#b0a8c0', 1, '#6a4a10'); T(gd[0][0], x + w - 9, y + 11, 9, gd[1] ? '#b01010' : '#3a3050', 'center', 900) }
+      if (p.items.length) T('卡' + p.items.length, x + w - 5, y + h - 20, 10, '#8a3aa8', 'right', 900);
+      return;
+    }
     avatar(i, x + h / 2, y + h / 2, h * .36); T(p.n, x + h - 2, y + 13, w < 86 ? 11 : 13, '#3a1a08', 'left', 900);
     if (!p.alive) { T('破產', x + h - 2, y + h - 14, 13, '#8a1a10', 'left', 900); return }
     T(short(p.cash), x + h - 2, y + h - 22, 12, '#3a1a08', 'left', 700); T('存 ' + short(p.bank), x + h - 2, y + h - 9, 11, '#2a7a3a', 'left', 700);

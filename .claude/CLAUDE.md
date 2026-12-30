@@ -94,6 +94,9 @@
 | `tank/` | 鐵殼小隊 | `tank/_dev/`（先讀 `tank/_dev/CLAUDE.md`） |
 | `beans/` | 小貓偷魚乾 | `beans/_dev/`（先讀 `beans/_dev/CLAUDE.md`） |
 | `blocks/` | 拼花磚 | `blocks/_dev/`（先讀 `blocks/_dev/CLAUDE.md`） |
+| `brick/` | 敲磚仔 | `brick/_dev/`（先讀 `brick/_dev/CLAUDE.md`） |
+| `crates/` | 廟口搬供品 | `crates/_dev/`（先讀 `crates/_dev/CLAUDE.md`） |
+| `estate/` | 寶島地產王 | `estate/_dev/`（先讀 `estate/_dev/CLAUDE.md`） |
 | `squad/` | 路人戰隊 | `squad/_dev/`（先讀 `squad/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `lots/` | 抽籤機（工具，無排行榜） | `lots/_dev/`（先讀 `lots/_dev/CLAUDE.md`） |
 | `xingming/` | 姓名學（占卜，無排行榜） | `xingming/_dev/`（先讀 `xingming/_dev/CLAUDE.md`） |
@@ -233,6 +236,9 @@
 - 鐵殼小隊：`node tank/_dev/test.mjs`
 - 小貓偷魚乾：`node beans/_dev/test.mjs`
 - 拼花磚：`node blocks/_dev/test.mjs`
+- 敲磚仔：`node brick/_dev/test.mjs`
+- 廟口搬供品：`node crates/_dev/test.mjs`
+- 寶島地產王：`node estate/_dev/test.mjs`
 - 路人戰隊：`node squad/_dev/test.mjs`（約 3 秒，含機器人打整局）
 - 抽籤機：`node lots/_dev/test.mjs`
 - 星座命盤占卜：`node astro/_dev/test.mjs`
