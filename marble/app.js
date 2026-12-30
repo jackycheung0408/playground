@@ -6,7 +6,7 @@
   // 珠子顏色：紅、藍、綠、黃、紫、白（原作順序）
   const BC = [['#ff9a8a', '#e0281c', '#7a0c08'], ['#9ad4ff', '#2a6ae0', '#0c2a7a'], ['#a8f0a0', '#22a838', '#0a5418'], ['#fff6a0', '#f0c818', '#9a6a00'], ['#e8b0ff', '#9a3ad8', '#4a0c7a'], ['#ffffff', '#d8dce4', '#80889a']];
   const SKIN = [['#d8c8a0', '#b8a478', '#8a7650'], ['#b4bcc8', '#8a94a4', '#5a6474'], ['#d0b090', '#a88460', '#6a4c30'], ['#c4c8b0', '#9aa088', '#646a54'], ['#d4b4a8', '#ae8a7c', '#6e5048'], ['#b8b0c8', '#8e86a4', '#5a5270']];
-  let g, K = 1, OX = 0, OY = 0, land = false, parts = [], flt = [], msg = null, shake = 0, aiming = null, keyRot = 0, board = null, bkey = '', mouth = 0, lastS = null;
+  let g, K = 1, OX = 0, OY = 0, land = false, parts = [], flt = [], msg = null, shake = 0, aiming = null, keyRot = 0, board = null, bkey = '', mouth = 0, lastS = null, tw = null;
   const P = (c, f, w = 0, s = '#2a2218') => { g.beginPath(); f(); if (c) { g.fillStyle = c; g.fill() } if (w) { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke() } };
   const el = (x, y, a, b, c, w, s) => P(c, () => g.ellipse(x, y, a, b, 0, 0, TAU), w, s), ci = (x, y, r, c, w, s) => el(x, y, r, r, c, w, s);
   const rad = (x, y, r, ...c) => { const q = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r * 1.1); c.forEach((k, i) => q.addColorStop(i / (c.length - 1), k)); return q };
@@ -87,12 +87,12 @@
     const plate = (x, y, w, h) => { P('#8a7e66', () => g.roundRect(x, y, w, h, 8), 2.4, '#3a3226'); P(null, () => g.roundRect(x + 3, y + 3, w - 6, h - 6, 6), 1.2, '#c8bca0') };
     const bar = (x, y, w, h) => { P('#2a2218', () => g.roundRect(x, y, w, h, h / 2)); if (pr > 0) P(S.full ? '#ffe040' : '#3ad870', () => g.roundRect(x + 2, y + 2, (w - 4) * pr, h - 4, (h - 4) / 2)); if (S.full) T('滿', x + w / 2, y + h / 2 + 1, h - 3, '#5a3a00') };
     const head = (x, y) => at(x, y, 0, () => { ci(0, 0, 8, '#e4dccc', 1.4); for (const s of [-1, 1]) ci(s * 3.4, -1, 1.6, '#20180c'); el(0, 4, 3.6, 2, '#3a1a10') });
-    if (land) { const x = 8, w = 124; let y = safe + 8; plate(x, y, w, 222); T(lvl, x + w / 2, y + 22, 20, '#fff6d8', 'center', 4); T(S.tr.name, x + w / 2, y + 46, 13, '#f0e4c0'); T('分數', x + w / 2, y + 74, 13, '#f0e4c0'); T(sc, x + w / 2, y + 96, 22, '#ffe860', 'center', 4); for (let i = 0; i < lives; i++) head(x + 22 + i * 20, y + 130); T('進度', x + w / 2, y + 160, 13, '#f0e4c0'); bar(x + 10, y + 174, w - 20, 18); return }
+    if (land) { const x = 8, w = 124; let y = safe + 8; plate(x, y, w, 222); T(lvl, x + w / 2, y + 22, 20, '#fff6d8', 'center', 4); T(S.tr.name, x + w / 2, y + 46, 13, '#f0e4c0'); T('分數', x + w / 2, y + 74, 13, '#f0e4c0'); T(sc, x + w / 2, y + 96, 22, '#ffe860', 'center', 4); if (S.tw.d) T(S.tw.n, x + w / 2, y + 114, 11, '#ffc890'); for (let i = 0; i < lives; i++) head(x + 22 + i * 20, y + 130); T('進度', x + w / 2, y + 160, 13, '#f0e4c0'); bar(x + 10, y + 174, w - 20, 18); return }
     const y = safe + 4, w = W - 118, x = 6; plate(x, y, w, HUD - 8); for (let i = 0; i < Math.min(lives, 3); i++) head(x + 16 + i * 18, y + 13); if (S.lives > 3) T('+' + (S.lives - 3), x + 66, y + 13, 12, '#fff'); T(lvl, x + 14, y + 31, 13, '#fff6d8', 'left', 3);
-    const mx = x + 92, bw = w - 92 - 10; T(sc, mx + bw / 2, y + 13, 17, '#ffe860', 'center', 4); bar(mx, y + 25, bw, 14) }
+    const mx = x + 92, bw = w - 92 - 10; T(sc, S.tw.d ? mx + 4 : mx + bw / 2, y + 13, 17, '#ffe860', S.tw.d ? 'left' : 'center', 4); if (S.tw.d) T(S.tw.n, mx + bw - 2, y + 12, 11, '#ffc890', 'right', 3); bar(mx, y + 25, bw, 14) }
   function draw(q, W, H, S, t, safe) {
     g = q; layout(W, H, safe); const d = S || demo, dpr = q.getTransform().a; g.fillStyle = rad(W / 2, H / 2, Math.max(W, H) * .7, '#5a4c36', '#3a3024', '#1e1810'); g.fillRect(0, 0, W, H);
-    const key = d.tr.name + d.n + W + 'x' + H + dpr; if (bkey !== key) { bkey = key; board = makeBoard(d.tr, d.n, dpr) }
+    const key = d.tr.name + d.tr.L + d.tr.X[9] + d.L.skin + d.n + W + 'x' + H + dpr; if (bkey !== key) { bkey = key; board = makeBoard(d.tr, d.L.skin + 1, dpr) }
     let sx = 0, sy = 0; if (shake > 0) { sx = (Math.random() - .5) * 10 * shake; sy = (Math.random() - .5) * 10 * shake }
     g.save(); g.translate(OX + sx, OY + sy); g.drawImage(board, 0, 0, 480 * K, 480 * K); g.scale(K, K);
     const tr = d.tr, head = d.b.length ? d.b[d.b.length - 1].s / tr.L : 0; hole(tr, head, t);
@@ -106,6 +106,7 @@
     for (const f of flt) { g.globalAlpha = Math.min(1, f.t * 2.5); T(f.s, f.x, f.y - (1.1 - f.t) * 26, f.z, f.c, 'center', 4) } g.globalAlpha = 1; g.restore();
     if (!S || !A.run) return; hud(S, W, safe, t);
     if (msg) { const z = Math.min(msg.z || 30, (480 * K) / (msg.s.length * 1.1)); g.globalAlpha = Math.min(1, msg.t * 3); const cx = OX + 240 * K, cy = OY + 240 * K - 66 * K; T(msg.s, cx, cy, z, msg.c, 'center', 6); if (msg.p) T(msg.p, cx, cy + z, z * .55, '#fff', 'center', 4); g.globalAlpha = 1 }
+    if (tw && S.tw.d) { const a = Math.min(1, tw.t * 3, (2.4 - tw.t) * 5), bw = Math.min(W - 24, 330), bx = (W - bw) / 2, by = OY + 480 * K - 92 * K; g.globalAlpha = a; P('rgba(40,26,10,.86)', () => g.roundRect(bx, by, bw, 58, 12), 2, '#ffc860'); T('本局狀況：' + S.tw.n, W / 2, by + 20, 19, '#ffe070', 'center', 4); T(S.tw.d, W / 2, by + 43, 14, '#fff', 'center', 3); g.globalAlpha = 1 }
     if (S.phase === 'die' || S.dying) { g.fillStyle = 'rgba(80,0,0,.18)'; g.fillRect(0, 0, W, H) }
   }
   // ---------- 操作：手指拖著瞄準、放開發射；點石像換珠 ----------
@@ -113,9 +114,9 @@
   const onIdol = (x, y) => { const S = A.S, [wx, wy] = toW(x, y); return Math.hypot(wx - S.tr.sx, wy - S.tr.sy) < 44 };
   const demo = M.newGame({ seed: 7 }); for (let i = 0; i < 240; i++) M.step(demo, 1 / 60); demo.ev.length = 0;
   const A = PGArcade({ id: 'marble',
-    start() { parts = []; flt = []; aiming = null; shake = 0; const S = M.newGame({}); msg = { s: '第 1 關', c: '#fff', t: 1.4, z: 34, p: S.tr.name }; lastS = S; return S },
+    start() { parts = []; flt = []; aiming = null; shake = 0; let last = null; try { last = localStorage.getItem('marble.tw') } catch (e) {} const S = M.newGame({ last }); try { localStorage.setItem('marble.tw', S.tw.id) } catch (e) {} msg = { s: '第 1 關', c: '#fff', t: 1.4, z: 34, p: S.tr.name }; tw = S.tw.d ? { t: 2.4 } : null; lastS = S; return S },
     tick(dt, S) { const n0 = S.n, die = S.phase; if (keyRot) M.aim(S, S.a + keyRot * 2.6 * dt); M.step(S, dt); fx(S); if (S.n !== n0) msg = { s: `第 ${S.n} 關`, c: '#fff', t: 1.6, z: 34, p: S.tr.name };
-      mouth = Math.max(0, mouth - dt * 6); shake = Math.max(0, shake - dt); for (const p of parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96 } parts = parts.filter(p => p.t > 0); for (const f of flt) f.t -= dt; flt = flt.filter(f => f.t > 0); if (msg && (msg.t -= dt) <= 0) msg = null;
+      mouth = Math.max(0, mouth - dt * 6); shake = Math.max(0, shake - dt); for (const p of parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96 } parts = parts.filter(p => p.t > 0); for (const f of flt) f.t -= dt; flt = flt.filter(f => f.t > 0); if (msg && (msg.t -= dt) <= 0) msg = null; if (tw && (tw.t -= dt) <= 0) tw = null;
       if (S.phase === 'over') A.end(1.4) },
     draw,
     down(x, y, id) { const S = A.S; if (onIdol(x, y)) { M.swap(S); fx(S); S.ev.length = 0; return } aiming = id; M.aim(S, angTo(x, y)) },
@@ -123,7 +124,7 @@
     up(id) { if (aiming === id) { aiming = null; const S = A.S; if (S && M.fire(S)) { fx(S); S.ev.length = 0 } } },
     lift() { aiming = null; keyRot = 0 },
     key(c, d) { const S = A.S; if (c === 'ArrowLeft' || c === 'KeyA') keyRot = d ? -1 : keyRot < 0 ? 0 : keyRot; else if (c === 'ArrowRight' || c === 'KeyD') keyRot = d ? 1 : keyRot > 0 ? 0 : keyRot; else if (!d) return; else if (c === 'Space' || c === 'ArrowUp') { if (M.fire(S)) { fx(S); S.ev.length = 0 } } else if (c === 'KeyX' || c === 'ShiftLeft' || c === 'ArrowDown') { M.swap(S); fx(S); S.ev.length = 0 } },
-    over(S) { const sc = Math.max(1, S.score), [b, nw] = PGArcade.best('marble', sc); return { t: `到第 ${S.n} 關`, d: sc.toLocaleString() + ' 分', p: `消掉 ${S.popped} 顆珠・` + (nw ? '個人新紀錄' : '個人最佳 ' + b.toLocaleString() + ' 分'), score: sc, submit: (v, e) => PGBoard.submit('marble', v, e) } } });
+    over(S) { const sc = Math.max(1, S.score), [b, nw] = PGArcade.best('marble', sc); return { t: `到第 ${S.n} 關`, d: sc.toLocaleString() + ' 分', p: (S.tw.d ? S.tw.n + '・' : '') + `消掉 ${S.popped} 顆珠・` + (nw ? '個人新紀錄' : '個人最佳 ' + b.toLocaleString() + ' 分'), score: sc, submit: (v, e) => PGBoard.submit('marble', v, e) } } });
   // 圖示：石獅子含著珠，旁邊一串彩珠
   window.__icon = (c, m) => { g = c; g.fillStyle = rad(256, 256, 380, '#d8c8a0', '#a89468', '#5a4a30'); g.fillRect(0, 0, 512, 512); const k = m ? .78 : 1;
     at(256, 256, 0, () => { g.lineWidth = 60; g.strokeStyle = '#6a5a3c'; g.beginPath(); g.arc(0, 0, 196, .3, 5.3); g.stroke(); for (let i = 0; i < 9; i++) { const a = .5 + i * .52; ball(cos(a) * 196, sin(a) * 196, i % 4, a, 26) } }, k); mouth = .6; at(256, 256, 0, () => idol(0, 0, -Math.PI / 2, 0, 2, 0), k * 2.6); mouth = 0 }
