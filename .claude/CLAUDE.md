@@ -91,6 +91,9 @@
 | `freecell/` | 新接龍 | `freecell/_dev/`（先讀 `freecell/_dev/CLAUDE.md`） |
 | `hearts/` | 傷心小棧 | `hearts/_dev/`（先讀 `hearts/_dev/CLAUDE.md`） |
 | `brawl/` | 街頭小英雄 | `brawl/_dev/`（先讀 `brawl/_dev/CLAUDE.md`） |
+| `tank/` | 鐵殼小隊 | `tank/_dev/`（先讀 `tank/_dev/CLAUDE.md`） |
+| `beans/` | 小貓偷魚乾 | `beans/_dev/`（先讀 `beans/_dev/CLAUDE.md`） |
+| `blocks/` | 拼花磚 | `blocks/_dev/`（先讀 `blocks/_dev/CLAUDE.md`） |
 | `squad/` | 路人戰隊 | `squad/_dev/`（先讀 `squad/_dev/CLAUDE.md`；pg_games SQL 待套用） |
 | `lots/` | 抽籤機（工具，無排行榜） | `lots/_dev/`（先讀 `lots/_dev/CLAUDE.md`） |
 | `xingming/` | 姓名學（占卜，無排行榜） | `xingming/_dev/`（先讀 `xingming/_dev/CLAUDE.md`） |
@@ -227,6 +230,9 @@
 - 新接龍：`node freecell/_dev/test.mjs`
 - 傷心小棧：`node hearts/_dev/test.mjs`
 - 街頭小英雄：`node brawl/_dev/test.mjs`
+- 鐵殼小隊：`node tank/_dev/test.mjs`
+- 小貓偷魚乾：`node beans/_dev/test.mjs`
+- 拼花磚：`node blocks/_dev/test.mjs`
 - 路人戰隊：`node squad/_dev/test.mjs`（約 3 秒，含機器人打整局）
 - 抽籤機：`node lots/_dev/test.mjs`
 - 星座命盤占卜：`node astro/_dev/test.mjs`

@@ -6,7 +6,7 @@ Z.forEach((m, k) => { assert.equal(m.length, 31); const P = (x, y) => y >= 0 && 
   const seen = new Set([st + '']), q = [st]; while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = (x + a + 28) % 28, Y = y + b; if (P(X, Y) && !seen.has(X + ',' + Y)) { seen.add(X + ',' + Y); q.push([X, Y]) } } } assert.equal(seen.size, n, '連通'); assert.equal(big, 4) });
 for (let i = 1; i < Z.length; i++) assert.notDeepEqual(Z[i], Z[0], '四張都不一樣');
 // 速度表照原作、第一關狗慢一點
-assert.deepEqual(B.SPD(1), [.8, .9, .7, .5, .4]); assert.deepEqual(B.SPD(5), [1, 1, .95, .6, .5]); assert.equal(B.fright(1), 6); assert.equal(B.fright(17), 0);
+assert.deepEqual(B.SPD(1), [.84, .9, .62, .45, .38]); assert.deepEqual(B.SPD(5), [1, 1, .95, .6, .5]); assert.equal(B.fright(1), 8); assert.equal(B.fright(17), 0);
 // 提前轉彎：路口前先按，會在路口轉
 { const s = B.newGame({ seed: 1 }); s.pause = 0; s.gh.forEach(e => { e.st = 'house'; e.go = false }); s.idle = -99; const p = s.p; const y0 = p.y; let turned = false; B.turn(s, 0); for (let i = 0; i < 400 && !turned; i++) { B.step(s, D); s.idle = -99; if (p.d === 0 && p.y < y0) turned = true } assert(turned, '會在路口往上轉') }
 // 吃大力丸：狗變怕、連吃 200→400→800→1600

@@ -3,33 +3,33 @@
  * 第 0 列的第 0、6、12 格（敵車出生點）、第 12 列第 4 格（我方出生點）、基地周圍會被程式清空或補磚。 */
 (function (root) {
   root.TK_MAPS = [
-    [ // 1 兩排柱子
+    [ // 1 老街口
       '.............',
-      '.B.B.B.B.B.B.',
-      '.B.B.B.B.B.B.',
-      '.B.B.BSB.B.B.',
-      '.B.B.....B.B.',
-      '.....B.B.....',
-      'S.BB.....BB.S',
-      '.....B.B.....',
-      '.B.B.BBB.B.B.',
-      '.B.B.B.B.B.B.',
-      '.B.B.....B.B.',
-      '.B.B.....B.B.',
+      '.BB..BBB..BB.',
+      '.B....B....B.',
+      '...BB...BB...',
+      '.B..B.T.B..B.',
+      '.BB...T...BB.',
+      '....TTTTT....',
+      '.BB...T...BB.',
+      '.B..B.T.B..B.',
+      '...BB...BB...',
+      '.B.........B.',
+      '.BB.......BB.',
       '.............'],
-    [ // 2 鋼牆迷宮
-      '...S...S.....',
-      '.B.S...B.B.B.',
-      '.B....BB.BSB.',
+    [ // 2 市場走道
+      '.............',
+      '.B.BBB.BBB.B.',
+      '.B...B.B...B.',
+      '.BBB.S.S.BBB.',
+      '.............',
+      'BB.TT.B.TT.BB',
+      '...TT.B.TT...',
+      'BB.TT.B.TT.BB',
+      '.............',
+      '.BBB.B.B.BBB.',
+      '.B...B.B...B.',
       '.B.B.....B.B.',
-      '...B..S......',
-      'T..B.....SB.T',
-      'TT...B..B..TT',
-      'SBB..S...B...',
-      '...BBB.B.BSB.',
-      '.B.B...B.B.B.',
-      '.B.B.....B.B.',
-      '.B.B.....BBB.',
       '.............'],
     [ // 3 草叢大陣
       '.............',
@@ -375,14 +375,15 @@
       if (inp.fire) inp.want = .3; if (inp.want > 0) { if (fire(s, me)) inp.want = 0; else inp.want -= dt }
       if (s.item && Math.abs(me.x - s.item.x) < 14 && Math.abs(me.y - s.item.y) < 14) takeItem(s) } }
     // 敵車出場：場上最多 4 台，從上方三個點輪流
-    s.spawnT -= dt; const gap = Math.max(1.2, 3.2 - s.n * .06) / s.lvMul;
-    if (s.qi < 20 && s.foes.length < 4 && s.spawnT <= 0) { const x = SPAWN[s.spot % 3]; const probe = { x, y: 0 }; if (!all(s).some(o => Math.abs(o.x - x) < TS && o.y < TS)) { const k = s.q[s.qi], idx = s.qi; s.qi++; s.spot++; s.spawnT = gap; s.foes.push({ x, y: 0, d: 2, k, hp: FOE[k].hp, born: .8, flash: idx === 3 || idx === 10 || idx === 17, cool: 1, think: 0, id: idx }) } void probe }
+    s.spawnT -= dt; const gap = Math.max(1.2, (s.n < 4 ? 4.6 - s.n * .4 : 3.2 - s.n * .06)) / s.lvMul, most = s.n < 3 ? 3 : 4; // 前兩關場上最多 3 台（原作 4 台），讓新手過得去
+   
+    if (s.qi < 20 && s.foes.length < most && s.spawnT <= 0) { const x = SPAWN[s.spot % 3]; const probe = { x, y: 0 }; if (!all(s).some(o => Math.abs(o.x - x) < TS && o.y < TS)) { const k = s.q[s.qi], idx = s.qi; s.qi++; s.spot++; s.spawnT = gap; s.foes.push({ x, y: 0, d: 2, k, hp: FOE[k].hp, born: .8, flash: idx === 3 || idx === 10 || idx === 17, cool: 1, think: 0, id: idx }) } void probe }
     // 敵車 AI：直走，撞到或走到大格交界時偶爾換方向，偏向往下（基地）和我方
     for (const o of s.foes) { if (o.born > 0) { o.born = Math.max(0, o.born - dt); continue } if (s.freeze > 0) continue; o.cool -= dt;
       const sp = FOE[o.k].sp * s.lvMul * dt, mv = move(s, o, sp), al = o.x % 16 < 1 && o.y % 16 < 1; o.think -= dt;
       if (mv < sp * .5 || (al && o.think <= 0 && s.R() < .25)) { o.think = .4; const R = s.R(), tg = R < .1 + Math.min(.15, s.n * .006) ? BASE : me || BASE; let d;
         if (R < .3 + Math.min(.3, s.n * .015)) { const ax = tg.x - o.x, ay = tg.y - o.y; d = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 1 : 3) : (ay > 0 ? 2 : 0); if (s.R() < .35) d = (d + (s.R() < .5 ? 1 : 3)) % 4 } else d = Math.floor(s.R() * 4); turn(s, o, d) }
-      if (o.cool <= 0 && s.R() < dt * (Math.min(1.2, .05 + s.n * .06))) { fire(s, o); o.cool = .5 } }
+      if (o.cool <= 0 && s.R() < dt * (s.n === 1 ? .04 : Math.min(1.2, .03 + s.n * .035))) { fire(s, o); o.cool = .5 } }
     // 子彈
     for (const b of s.shots.slice()) { if (!s.shots.includes(b)) continue; const steps = Math.ceil(b.sp * dt / 2); let dead = 0;
       for (let i = 0; i < steps && !dead; i++) { b.x += DX[b.d] * b.sp * dt / steps; b.y += DY[b.d] * b.sp * dt / steps;

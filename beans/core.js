@@ -28,10 +28,10 @@
   const DX = [0, -1, 0, 1], DY = [-1, 0, 1, 0];                            // 0 上 1 左 2 下 3 右（原作同分時的優先順序）
   const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
   // 關卡表（原作 Pac-Man Dossier 表 A.1；第一關狗比原作慢一點：75%→70%）
-  const SPD = lv => lv === 1 ? [.8, .9, .7, .5, .4] : lv < 5 ? [.9, .95, .85, .55, .45] : lv < 21 ? [1, 1, .95, .6, .5] : [.9, .9, .95, .6, .5];   // 貓、貓(大力)、狗、狗(怕)、狗(隧道)
+  const SPD = lv => lv === 1 ? [.84, .9, .62, .45, .38] : lv < 5 ? [.9, .95, .62 + lv * .05, .5, .42] : lv < 21 ? [1, 1, .95, .6, .5] : [.9, .9, .95, .6, .5];   // 貓、貓(大力)、狗、狗(怕)、狗(隧道)
   const FRIGHT = [6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1];
-  const fright = lv => lv <= 18 ? FRIGHT[lv - 1] : 0;
-  const MODES = lv => lv === 1 ? [7, 20, 7, 20, 5, 20, 5] : lv < 5 ? [7, 20, 7, 20, 5, 1033, 1 / 60] : [5, 20, 5, 20, 5, 1037, 1 / 60];   // 散開、追擊輪流，最後一直追
+  const fright = lv => lv <= 18 ? FRIGHT[lv - 1] + (lv < 4 ? 2 : 0) : 0;   // 前 3 關多怕 2 秒（比原作簡單）
+  const MODES = lv => lv < 4 ? [9, 14, 9, 14, 7, 16, 7] : lv < 5 ? [7, 20, 7, 20, 5, 1033, 1 / 60] : [5, 20, 5, 20, 5, 1037, 1 / 60];   // 散開、追擊輪流，最後一直追
   const ELROY = lv => lv === 1 ? [20, 10] : lv === 2 ? [30, 15] : lv < 5 ? [40, 20] : lv === 5 ? [40, 20] : lv < 9 ? [50, 25] : lv < 12 ? [60, 30] : lv < 15 ? [80, 40] : lv < 19 ? [100, 50] : [120, 60];
   const FRUIT = [100, 300, 500, 500, 700, 700, 1000, 1000, 2000, 2000, 3000, 3000, 5000], fruitPts = lv => FRUIT[Math.min(lv, 13) - 1];
   const HOMES = [[25, -3], [2, -3], [27, 33], [0, 33]];                     // 散開時各自回去的角落
@@ -44,7 +44,7 @@
   function reset(s) {
     const pr = start(s.g); s.p = { x: 13.5, y: pr, d: 1, want: 1, stall: 0, moving: true }; s.mode = 0; s.mt = 0; s.mi = 0; s.fr = 0; s.chain = 0; s.idle = 0; s.pause = 1.6; s.dead = 0;
     s.gh = [0, 1, 2, 3].map(i => ({ i, x: i ? HOUSE[i - 1][0] : DOOR[0], y: i ? HOUSE[i - 1][1] : DOOR[1], d: i ? (i === 1 ? 2 : 0) : 1, st: i ? 'house' : 'out', fr: false, rev: false, dots: 0, bob: i * .3 }));
-    s.lim = s.lv === 1 ? [0, 0, 30, 60] : s.lv === 2 ? [0, 0, 0, 50] : [0, 0, 0, 0]; if (s.died) s.lim = [0, 0, 7, 17];   // 掉命後改用全體計數（原作 7／17／32）
+    s.lim = s.lv === 1 ? [0, 10, 45, 90] : s.lv < 4 ? [0, 0, 30, 60] : [0, 0, 0, 0]; if (s.died) s.lim = [0, 0, 7, 17];   // 掉命後改用全體計數（原作 7／17／32）
   }
   function newGame(o = {}) { const s = { R: rng(o.seed || 1), lv: o.lv || 1, score: 0, lives: 3, extra: false, t: 0, over: false, ev: [], why: '', died: false }; setup(s); return s }
   function turn(s, d) { s.p.want = d }
@@ -80,7 +80,7 @@
   }
   function moveGhost(s, e, dt, L) {
     const sp = SPD(s.lv), tun = e.y === 14 && (e.x < 6 || e.x > 21);
-    let v = e.st === 'eaten' ? 2 : e.fr ? sp[3] : tun ? sp[4] : sp[2]; if (e.i === 0 && s.elroy && !e.fr && e.st === 'out') v = Math.max(v, s.elroy === 2 ? (s.lv === 1 ? .8 : s.lv < 5 ? .95 : 1.05) : (s.lv === 1 ? .75 : s.lv < 5 ? .9 : 1));
+    let v = e.st === 'eaten' ? 2 : e.fr ? sp[3] : tun ? sp[4] : sp[2]; if (e.i === 0 && s.elroy && !e.fr && e.st === 'out') v = Math.max(v, s.elroy === 2 ? (s.lv === 1 ? .7 : s.lv < 5 ? .72 + s.lv * .05 : 1.05) : (s.lv === 1 ? .66 : s.lv < 5 ? .67 + s.lv * .05 : 1));
     if (e.st === 'house') { e.bob += dt * 4; e.y = 14 + Math.sin(e.bob) * .4; if (e.go) { e.st = 'leave'; e.y = 14 } return }
     let left = v * V * dt;
     if (e.st === 'leave') { const dx = DOOR[0] - e.x; if (Math.abs(dx) > .01) { const m = Math.min(Math.abs(dx), left * .5); e.x += Math.sign(dx) * m; return } e.y -= left * .5; if (e.y <= DOOR[1]) { e.y = DOOR[1]; e.st = 'out'; e.d = 1; e.fr = false } return }

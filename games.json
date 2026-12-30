@@ -2354,5 +2354,71 @@
   ],
   "kw": "小朋友齊打交 小朋友齊打交2 LF2 Little Fighter 打架 格鬥 闖關 復古 懷舊 電腦課",
   "image": "covers/brawl.webp"
+ },
+ {
+  "id": "tank",
+  "name": "鐵殼小隊",
+  "line": "守旗台打敵車",
+  "code": "TANK",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "tank",
+  "href": "tank/",
+  "cta": "PLAY",
+  "added": "2026-12-30",
+  "desc": "紅白機坦克大戰那種守基地射擊：13×13 方形戰場、磚牆鋼牆水草冰，一關 20 台四種敵車，打閃紅的車拿星星升級，守住下方旗台。",
+  "chips": [
+   "守基地",
+   "20 關",
+   "道具升級"
+  ],
+  "kw": "坦克大戰 坦克 Battle City Tank 1990 紅白機 FC 任天堂 復古 懷舊 射擊",
+  "image": "covers/tank.webp"
+ },
+ {
+  "id": "beans",
+  "name": "小貓偷魚乾",
+  "line": "吃光豆豆躲狗狗",
+  "code": "BEANS",
+  "tag": "復古 · 單人",
+  "cat": [
+   "動作"
+  ],
+  "color": "beans",
+  "href": "beans/",
+  "cta": "PLAY",
+  "added": "2026-12-30",
+  "desc": "街機年代的吃豆迷宮：小貓在迷宮裡吃光豆豆，四隻狗狗各有追法，吃到貓薄荷就換你追牠們，連吃最高 1600 分。",
+  "chips": [
+   "滑動轉彎",
+   "四隻狗狗",
+   "無盡關卡"
+  ],
+  "kw": "小精靈 pac-man pacman 吃豆人 吃豆 迷宮 街機 復古 懷舊",
+  "image": "covers/beans.webp"
+ },
+ {
+  "id": "blocks",
+  "name": "拼花磚",
+  "line": "轉一轉拼滿就消",
+  "code": "BLOCKS",
+  "tag": "復古 · 單人",
+  "cat": [
+   "解謎"
+  ],
+  "color": "blocks",
+  "href": "blocks/",
+  "cta": "PLAY",
+  "added": "2026-12-30",
+  "desc": "老公寓浴室的復古花磚從天而降：轉一轉、移一移，拼滿一整排就消掉，一次消四排最過癮，越到後面掉得越快。",
+  "chips": [
+   "經典方塊",
+   "手勢操作",
+   "無盡升級"
+  ],
+  "kw": "俄羅斯方塊 tetris 落下方塊 方塊 消除 花磚 磁磚 復古 懷舊",
+  "image": "covers/blocks.webp"
  }
 ]
