@@ -40,11 +40,13 @@ h1{font-size:34px;font-weight:900;margin:0;line-height:1.2}h2{font-size:24px;fon
 .big{font-size:60px;font-weight:900;line-height:1.1;color:var(--acc);text-align:center}
 .st{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:8px 0;font-size:13px;color:var(--mut)}.st b{display:block;font-size:22px;color:var(--ink)}
 .home{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--mut);font-size:14px;padding:0 8px}
+#twn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 44px);font-size:11px;font-weight:800;color:#ffd24d;pointer-events:none}
+#twb{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:30;pointer-events:none;background:rgba(40,20,8,.88);border:3px solid #ffd24d;border-radius:14px;padding:12px 22px;text-align:center;color:#fff;font-size:15px;font-weight:700;white-space:nowrap;animation:twb 2.2s forwards}#twb b{display:block;color:#ffd24d;font-size:26px;margin-bottom:4px}@keyframes twb{0%{opacity:0;transform:translate(-50%,10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud"><button id="bPause" aria-label="暫停">II</button><div><span id="time">90</span><span id="combo"></span></div><div id="score">0<small>分</small></div></div>
+<div id="hud"><button id="bPause" aria-label="暫停">II</button><div><span id="time">90</span><span id="combo"></span></div><div id="score">0<small>分</small></div><small id="twn"></small></div><div id="twb" hidden></div>
 <div id="tip" aria-live="polite"></div>
 <div id="ov" class="ov"></div>
 <script id="core">
@@ -59,8 +61,13 @@ const stage=h=>h<RAW?0:h<GOLD?1:h<=OVER?2:h<BURN?3:4;
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const dayKeyAt=ms=>new Date(ms+288e5).toISOString().slice(0,10),dailySeed=d=>hashStr("pancake-"+d);
-// 一整批客人：長相、要什麼料、耐心、進場前停多久
-function guests(seed){
+// 自由模式本局狀況：gap 來客間隔、pat 耐心、heat 熟的速度、egg 點蛋機率、less 少點料、pt 分數倍率、perf 完美加分倍率、jit 每爐火力不一
+const TWISTS={normal:{n:"平常日",d:"",w:3},trip:{n:"校外教學",d:"學生多，愛點陽春的",gap:.72,less:1,heat:1.15,pt:.98},cold:{n:"寒流來了",d:"客人多，餅熟得慢",gap:.7,heat:.82,pat:1.15,pt:1.02},egg:{n:"加蛋免費",d:"幾乎每單都要加蛋",egg:.92,pt:.9},star:{n:"網紅來拍",d:"煎得漂亮加分更多",perf:2,pt:.82},rain:{n:"午後雷雨",d:"客人少但很有耐心",gap:1.45,pat:1.5,pt:1.1},gas:{n:"瓦斯怪怪",d:"每爐火力都不一樣",jit:1,pt:1.05}};
+const TKEYS=Object.keys(TWISTS);
+function pickTwist(seed,last){const q=rng(hashStr("tw"+seed));let tot=0;for(const k of TKEYS)if(k!==last)tot+=TWISTS[k].w||1;let u=q()*tot;for(const k of TKEYS){if(k===last)continue;if((u-=TWISTS[k].w||1)<0)return k}return TKEYS.find(k=>k!==last)}
+// 一整批客人：長相、要什麼料、耐心、進場前停多久（tw 只有自由模式；沒給＝原本的客人）
+function guests(seed,tw){
+  if(tw&&tw!=="normal")return twistGuests(seed,TWISTS[tw]);
   const q=rng(seed),out=[];const recent=[];
   for(let i=0;i<48;i++){
     let who;do who=q()*7|0;while(recent.includes(who));recent.push(who);if(recent.length>3)recent.shift();
@@ -71,8 +78,17 @@ function guests(seed){
   }
   return out
 }
+function twistGuests(seed,T){
+  const out=guests(seed),q=rng(hashStr("tg"+seed));
+  for(const g of out){
+    if(T.less&&g.want.length>1&&q()<.6)g.want=g.want.slice(0,1);
+    if(T.egg&&!g.want.includes("egg")&&q()<T.egg){g.want=g.want.length>=3?g.want.slice(1):g.want;g.want=["egg",...g.want].sort((a,b)=>TOPS.indexOf(a)-TOPS.indexOf(b))}
+    if(T.gap&&g.id>0)g.gap*=T.gap;if(T.pat)g.max*=T.pat;
+  }
+  return out
+}
 class Game{
-  constructor(seed){this.line=guests(seed);this.next=0;this.t=0;this.acc=0;this.wait=.2;this.seats=Array(SEATS).fill(null);this.pans=Array(PANS).fill(null);this.score=0;this.combo=0;this.bestCombo=0;this.perfect=0;this.served=0;this.lost=0;this.log=[];this.ev=[];this.over=false}
+  constructor(seed,tw){this.tw=tw||null;const T=tw?TWISTS[tw]:{},q=rng(hashStr("heat"+seed));this.rate=RATE.map(r=>r*(T.heat||1)*(T.jit?.72+q()*.6:1));this.ptm=T.pt||1;this.perfm=T.perf||1;this.line=guests(seed,tw);this.next=0;this.t=0;this.acc=0;this.wait=.2;this.seats=Array(SEATS).fill(null);this.pans=Array(PANS).fill(null);this.score=0;this.combo=0;this.bestCombo=0;this.perfect=0;this.served=0;this.lost=0;this.log=[];this.ev=[];this.over=false}
   emit(k,o){this.ev.push({k,...o})}
   open(i){return this.t>=OPEN[i]}
   place(i){if(this.over||this.pans[i]||!this.open(i))return false;this.pans[i]={h:[0,0],down:0,fl:0,top:[],age:0};this.emit("place",{i});return true}
@@ -92,7 +108,7 @@ class Game{
       this.emit("no",{i,why:ms?"還差"+TOPN[ms.want.find(k=>!p.top.includes(k))]:"沒人點這個"});return null}
     const c=this.seats[j],gold=s.filter(x=>x===2).length,fl=p.fl>=FLUFF,perfect=gold===2&&fl;
     if(perfect){this.combo++;this.perfect++;this.bestCombo=Math.max(this.bestCombo,this.combo)}else this.combo=0;
-    const pt=20+gold*30+(fl?20:0)+p.top.length*10+Math.round(20*c.left/c.max)+(perfect?Math.min(5,this.combo-1)*10:0);
+    const pt=Math.round((20+gold*30+(fl?20:0)+p.top.length*10+Math.round(20*c.left/c.max)+(perfect?Math.min(5,this.combo-1)*10+(this.perfm-1)*60:0))*this.ptm);
     this.score+=pt;this.served++;this.pans[i]=null;this.seats[j]=null;this.wait=Math.max(this.wait,.6);
     const r={i,j,pt,gold,fl,perfect,combo:this.combo,who:c.who,p};this.log.push(perfect?2:gold?1:0);this.emit("serve",r);return r
   }
@@ -100,7 +116,7 @@ class Game{
   tick(){
     const t0=this.t;this.t+=DT;
     for(let i=0;i<PANS;i++){if(t0<OPEN[i]&&this.t>=OPEN[i])this.emit("open",{i});
-      const p=this.pans[i];if(!p)continue;p.age+=DT;const a=stage(p.h[p.down]);p.h[p.down]=Math.min(1.8,p.h[p.down]+RATE[i]*DT);const b=stage(p.h[p.down]);if(a!==b)this.emit("stage",{i,s:b})}
+      const p=this.pans[i];if(!p)continue;p.age+=DT;const a=stage(p.h[p.down]);p.h[p.down]=Math.min(1.8,p.h[p.down]+this.rate[i]*DT);const b=stage(p.h[p.down]);if(a!==b)this.emit("stage",{i,s:b})}
     for(let j=0;j<SEATS;j++){const c=this.seats[j];if(!c)continue;c.left-=DT;if(c.left<=0){this.seats[j]=null;this.combo=0;this.lost++;this.log.push(-1);this.emit("leave",{j,who:c.who})}}
     this.wait-=DT;
     if(this.wait<=0){const j=[1,0,2].find(j=>!this.seats[j]),g=this.line[this.next];if(j!==undefined&&g){this.seats[j]={...g,left:g.max};this.next++;this.wait=this.line[this.next]?.gap??1;this.emit("come",{j})}}
@@ -299,17 +315,17 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;advance(dt);draw
 const on=(s,f)=>{const b=ov.querySelector(s);if(b)b.onclick=()=>{wake();tone(520,.06,.1,'sine');f()}},card=h=>{ov.innerHTML='<div class="card">'+h+'</div>';ov.hidden=false;paused=true;ptrs.clear()};
 const today=()=>dayKeyAt(Date.now());
 const HOW='<div class="how"><b>點一下</b><span>下餅；熟了再點就送出</span><b>↑ 上滑</b><span>翻面</span><b>←→ 快撥</b><span>抓鬆</span><b>拖配料</b><span>照客人的單加</span><b>↓ 下滑</b><span>丟掉</span></div>';
-function reset(s){game=new Game(s);fx=[];anim=Array.from({length:PANS},()=>({}));seatA=Array.from({length:SEATS},()=>({}));nagT=0;hudS='';ptrs.clear()}
+function reset(s,tw){game=new Game(s,tw);fx=[];anim=Array.from({length:PANS},()=>({}));seatA=Array.from({length:SEATS},()=>({}));nagT=0;hudS='';ptrs.clear()}
 function home(){mode='daily';day=today();reset(dailySeed(day));const d=ls.get('pc.daily',{})[day],b=ls.get('pc.best',0);
-  card(`<h1>蔥抓餅快手</h1><p>90 秒，兩面煎到金黃。</p>${HOW}<button class="btn main" id="b">自由模式<small>${b?'最高 '+b+' 分':'每次都不同客人'}</small></button><button class="btn" id="a">今日挑戰<small>${d!=null?'今天最高 '+d+' 分':'全站同一批客人'}</small></button><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
+  card(`<h1>蔥抓餅快手</h1><p>90 秒，兩面煎到金黃。自由模式每局狀況都不同。</p>${HOW}<button class="btn main" id="b">自由模式<small>${b?'最高 '+b+' 分':'每次都不同客人'}</small></button><button class="btn" id="a">今日挑戰<small>${d!=null?'今天最高 '+d+' 分':'全站同一批客人'}</small></button><button class="btn" id="s">設定</button><a class="home" href="../">← 回 Playground</a>`);
   on('#a',()=>start('daily'));on('#b',()=>start('free'));on('#s',()=>settings(home))}
-function start(m){mode=m;day=today();reset(m==='daily'?dailySeed(day):(Math.random()*2**32)>>>0);ov.hidden=true;paused=false}
+function start(m){mode=m;day=today();if(m==='daily')reset(dailySeed(day));else{const sd=(Math.random()*2**32)>>>0,tw=pickTwist(sd,ls.get('pc.lastTw',''));ls.set('pc.lastTw',tw);reset(sd,tw)}ov.hidden=true;paused=false;const T=game.tw&&game.tw!=='normal'?TWISTS[game.tw]:null;$('#twn').textContent=T?T.n:'';const b=$('#twb');b.hidden=!T;if(T){b.innerHTML='<b>'+T.n+'</b>'+T.d;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(start.t);start.t=setTimeout(()=>b.hidden=true,2200)}}
 function pause(){if(paused||game.over)return;card(`<h2>暫停</h2>${HOW}<button class="btn main" id="a">繼續</button><div class="row"><button class="btn" id="b">重來</button><button class="btn" id="c">回首頁</button></div><button class="btn" id="s">設定</button>`);
   const back=()=>{paused=true;ov.hidden=true;paused=false};on('#a',back);on('#b',()=>start(mode));on('#c',home);on('#s',()=>settings(()=>{paused=false;pause()}))}
 function settings(back){const t=k=>(k==='snd'?snd():set[k])?'開':'關';card(`<h2>設定</h2><button class="btn" id="a">聲音：${t('snd')}</button><button class="btn" id="b">震動：${t('vib')}</button><button class="btn" id="t">再看一次教學</button><button class="btn main" id="c">好</button>`);
   const tog=k=>{set[k]=!set[k];if(k==='snd')PGJuice.setMuted(!set.snd);ls.set('pc.settings',set);settings(back)};on('#a',()=>tog('snd'));on('#b',()=>tog('vib'));on('#t',()=>{learn=0;ls.set('pc.learn',0);back()});on('#c',back)}
 function finish(){if(!game.over||!ov.hidden)return;const s=game.score;let best;if(mode==='daily'){const d=ls.get('pc.daily',{});best=d[day]==null||s>d[day];if(best){d[day]=s;const ks=Object.keys(d).sort();while(ks.length>30)delete d[ks.shift()];ls.set('pc.daily',d)}}else{best=s>ls.get('pc.best',0);if(best)ls.set('pc.best',s)}
-  card(`<h2 class="c">${rankOf(s)}</h2><div class="big">${s}</div>${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<button class="btn main" id="a">再來一局</button><button class="btn" id="c">回首頁</button><div class="st"><span><b>${game.served}</b>送出</span><span><b>${game.perfect}</b>完美</span><span><b>${game.bestCombo}</b>最高連擊</span><span><b>${game.lost}</b>走掉</span></div>`);
+  card(`<h2 class="c">${rankOf(s)}</h2><div class="big">${s}</div>${game.tw&&game.tw!=='normal'?'<p class="c">本局：'+TWISTS[game.tw].n+'</p>':''}${best&&s?'<p class="c"><b>新紀錄！</b></p>':''}<button class="btn main" id="a">再來一局</button><button class="btn" id="c">回首頁</button><div class="st"><span><b>${game.served}</b>送出</span><span><b>${game.perfect}</b>完美</span><span><b>${game.bestCombo}</b>最高連擊</span><span><b>${game.lost}</b>走掉</span></div>`);
   on('#a',()=>start(mode));on('#c',home);PGJuice.pop(ov.querySelector('.big'));if(best&&s)PGJuice.sfx('win');window.PGBoard&&(PGBoard.pics.pancake=()=>resultPic(s),mode==='daily'?PGBoard.submitDaily('pancake',s,ov.querySelector('.st')):PGBoard.submit('pancake',s,ov.querySelector('.st')))}
 function resultPic(s){const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.fillStyle='#f3d9a4';x.fillRect(0,0,1080,1080);x.textAlign='center';x.fillStyle='#2d241c';x.font='900 80px system-ui,sans-serif';x.fillText('蔥抓餅快手',540,150);x.fillStyle='#d8493e';x.font='900 240px system-ui,sans-serif';x.fillText(s,540,430);x.fillStyle='#2d241c';x.font='700 56px system-ui,sans-serif';x.fillText(rankOf(s),540,530);x.font='80px system-ui,sans-serif';x.fillText(game.log.map(l=>l===2?'🟡':l===1?'⚪':l===0?'🟤':'💨').slice(-10).join(''),540,680);x.font='700 48px system-ui,sans-serif';x.fillText('送出 '+game.served+'・完美 '+game.perfect+'・連擊 '+game.bestCombo,540,800);return c}
 $('#bPause').onclick=pause;
