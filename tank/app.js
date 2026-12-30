@@ -5,7 +5,7 @@
   'use strict';
   const M = TK, J = window.PGJuice, TAU = Math.PI * 2, sin = Math.sin, F = 'Arial,"PingFang TC","Noto Sans TC",sans-serif';
   const WW = 248, WH = 224, FX = 8, FY = 8;     // 世界：灰框 + 208 場地 + 右側資訊欄
-  let g, K = 1, OX = 0, OY = 0, land = false, pops = [], msg = null, shake = 0, banner = 0, tallyT = 0;
+  let twT = 0, g, K = 1, OX = 0, OY = 0, land = false, pops = [], msg = null, shake = 0, banner = 0, tallyT = 0;
   const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, dir: -1 }, fireP = new Set(), keys = [], inp = { dir: -1, fire: false, want: 0 };
   let padC = null, fireC = null;
   const P = (c, f, w = 0, s = '#000') => { g.beginPath(); f(); if (c) { g.fillStyle = c; g.fill() } if (w) { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke() } };
@@ -75,10 +75,11 @@
     const left = 20 - d.qi; for (let i = 0; i < left; i++) at(226 + (i % 2) * 9, 14 + Math.floor(i / 2) * 9, 0, () => { g.fillStyle = '#1a1a1a'; g.fillRect(-3.4, -3.4, 2, 7); g.fillRect(1.4, -3.4, 2, 7); g.fillRect(-1.6, -2, 3.2, 4.6); g.fillRect(-.5, -4, 1, 2.4) });
     T('1P', 234, 118, 9, '#1a1a1a'); at(228, 130, 0, () => tank({ x: -8, y: -8, d: 0 }, 0, 1, 0), .42); T(String(Math.max(0, d.lives - (d.me ? 1 : 0))), 239, 130, 9, '#1a1a1a');
     P(null, () => { g.moveTo(228, 200); g.lineTo(228, 180) }, 1.4, '#1a1a1a'); P('#f07a1a', () => { g.moveTo(228.6, 180); g.lineTo(242, 185); g.lineTo(228.6, 190) }); T(String(d.n), 236, 210, 10, '#1a1a1a');
-    if (s) T(d.score.toLocaleString(), 234, 160, 7, '#fff', 'center', 2, '#333');
+    if (s) { T(d.score.toLocaleString(), 234, 160, 7, '#fff', 'center', 2, '#333'); if (d.twist.id !== 'normal') T(d.twist.n, 234, 148, d.twist.n.length > 3 ? 5.4 : 6.4, '#f2c21e', 'center', 2, '#333') }
     g.restore();
     if (!s) return;
     if (banner > 0) { const k = Math.min(1, banner * 3, (1.6 - banner) * 6 + .01); g.globalAlpha = Math.max(0, Math.min(1, k)); g.fillStyle = '#7a7a7a'; g.fillRect(OX + FX * K, OY + FY * K, 208 * K, 208 * K); T(`第 ${s.n} 關`, OX + (FX + 104) * K, OY + (FY + 104) * K, 22 * K / 1.6, '#1a1a1a'); g.globalAlpha = 1 }
+    if (twT > 0 && twT < 2.2 && s.phase === 'play') { const a = Math.min(1, twT * 3, (2.2 - twT) * 5), x0 = OX + FX * K, w = 208 * K, y0 = OY + (FY + 30) * K; g.globalAlpha = a * .86; g.fillStyle = '#1a1a1a'; g.fillRect(x0, y0, w, 44 * K); g.globalAlpha = a; T('本局狀況：' + s.twist.n, x0 + w / 2, y0 + 15 * K, 13 * K, '#f2c21e'); T(s.twist.t, x0 + w / 2, y0 + 32 * K, 9 * K, '#fff'); g.globalAlpha = 1 }
     if (s.phase === 'tally') tally(s, W, H);
     else if (s.phase === 'lost') { const y = OY + (FY + 104 + 40 * Math.max(0, s.endT - 1)) * K; T('任務失敗', OX + (FX + 104) * K, y, 16 * K, '#e8402a', 'center', 4, '#000') }
     // 觸控鈕
@@ -107,10 +108,10 @@
   function stickAt(x, y) { stick.x = x; stick.y = y; const dx = x - stick.ox, dy = y - stick.oy, d = Math.hypot(dx, dy); if (d < 8) return; stick.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0); const lim = 34; if (d > lim) { stick.ox = x - dx / d * lim; stick.oy = y - dy / d * lim } }
   const demo = (() => { const s = M.newGame({ seed: 7, stage: 3 }); s.me = null; return s })(); let demoT = 0;
   const A = PGArcade({ id: 'tank',
-    start() { pops = []; shake = 0; banner = 1.6; keys.length = 0; stick.id = null; stick.dir = -1; fireP.clear(); inp.want = 0; return M.newGame({ seed: Math.random() * 1e9 | 0 }) },
+    start() { pops = []; shake = 0; banner = 1.6; keys.length = 0; stick.id = null; stick.dir = -1; fireP.clear(); inp.want = 0; const s = M.newGame({ seed: Math.random() * 1e9 | 0, last: PGArcade.ls.get('tank.twist', '') }); PGArcade.ls.set('tank.twist', s.twist.id); twT = s.twist.id === 'normal' ? 0 : 3.6; return s },
     menu() { }, lift() { keys.length = 0; stick.id = null; stick.dir = -1; fireP.clear(); keyFire = false },
     tick(dt, s) {
-      if (banner > 0) banner -= dt; inp.dir = readDir(); const want = fireP.size > 0 || keyFire; inp.fire = want; M.step(s, dt, inp); fx(s);
+      if (banner > 0) banner -= dt; if (twT > 0) twT -= dt; inp.dir = readDir(); const want = fireP.size > 0 || keyFire; inp.fire = want; M.step(s, dt, inp); fx(s);
       for (const p of pops) p.t -= dt; pops = pops.filter(p => p.t > 0); if (shake > 0) shake -= dt * 3;
       if (s.phase === 'tally') { tallyT += dt; if (tallyT > 6) { M.next(s); banner = 1.6 } } if (s.phase === 'over') A.end(.4) },
     draw(q, W, H, s, t, safe) { if (!s) { demoT += 1 / 60; if (demo.phase === 'play') { M.step(demo, 1 / 60, {}); if (demo.qi >= 20 && !demo.foes.length) { demo.qi = 0 } } else Object.assign(demo, M.newGame({ seed: 7, stage: 3 }), { me: null }) } draw(q, W, H, s, t, safe) },
@@ -121,7 +122,7 @@
     up(id) { if (id === stick.id) { stick.id = null; stick.dir = -1 } fireP.delete(id) },
     key(c, dn) { const s = A.S; if (dn && s && s.phase === 'tally') { if (tallyT > 1.5) { M.next(s); banner = 1.6 } return }
       if (c in KD) { const d = KD[c], i = keys.indexOf(d); if (i >= 0) keys.splice(i, 1); if (dn) keys.push(d) } else if (FK.has(c)) { keyFire = dn; if (dn) inp.want = .3 } },
-    over(s) { const [b, nw] = PGArcade.best('tank', s.score); return { t: s.base ? '坦克用完了' : '旗台被打掉了', d: s.score.toLocaleString() + ' 分', p: `打到第 ${s.n} 關・` + (nw ? '個人新紀錄' : '個人最佳 ' + b.toLocaleString() + ' 分'), score: s.score || null, submit: (v, e) => PGBoard.submit('tank', v, e) } } });
+    over(s) { const [b, nw] = PGArcade.best('tank', s.score); return { t: s.base ? '坦克用完了' : '旗台被打掉了', d: s.score.toLocaleString() + ' 分', p: `${s.twist.n}・打到第 ${s.n} 關・` + (nw ? '個人新紀錄' : '個人最佳 ' + b.toLocaleString() + ' 分'), score: s.score || null, submit: (v, e) => PGBoard.submit('tank', v, e) } } });
 
   window.__icon = (c, m) => { g = c; g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 512, 512); const k = m ? 18 : 24; at(256, 256, 0, () => { for (let x = -10; x < 10; x++) for (let y = -10; y < 10; y++) if (Math.abs(y) > 5 && (x + y) % 3) { g.fillStyle = '#b8461c'; g.fillRect(x * 4, y * 4, 3.6, 3.6) } tank({ x: -8, y: -8, d: 0 }, 0, 1, 0) }, k) };
 })();

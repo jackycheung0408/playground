@@ -4,5 +4,6 @@
 - `app.js`：畫面（灰框、黑場地、右側資訊欄）、觸控（左半邊拖＝方向、右半邊＝開火）、結算表。外殼 `../pg-arcade.js`。
 - 頁面由 `_dev/tools/new_game.py _dev/tools/specs/tank.json` 產生。
 - 分數＝打倒敵車＋道具 500，排行榜 `tank`，越高越好。
-- 測試：`node tank/_dev/test.mjs`（規則＋機器人，新手中位約第 2 關、熟手約第 5 關）。
+- 測試：`node tank/_dev/test.mjs`（規則＋機器人，新手中位約第 3 關、熟手約第 4 關；含 7 種狀況各 40 局公平檢查，約 20 秒）。
+- 每局隨機：`newGame({ seed, last })` 抽地圖順序（`nextMap`）、翻轉與換地形（`makeGrid`，`reach` 保證不封路）、敵車比例與閃紅位置（`mixRoster`）、本局狀況 `TWISTS`（倍率與機器人數字在 parity.md）。上次狀況由 app.js 存 `tank.twist`。
 - 沒做：雙人、地圖編輯器。
