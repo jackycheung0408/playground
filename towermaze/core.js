@@ -12,6 +12,7 @@ const TOWERS = {
   dart: { n: '射飛鏢', e: '🎯', c: 120, d: 60, r: 4, t: 2.0, g: 1, a: 1, pierce: 1, info: '重擊無視護甲，射程最遠' },
 };
 TOWERS.dart.e = '🏹';
+TOWERS.rock = { n: '坑洞', e: '🕳️', c: 0, d: 0, r: 0, t: 1, g: 0, a: 0, info: '不能蓋也不能走' };
 const TORDER = ['wall', 'pea', 'boom', 'ice', 'sky', 'dart'];
 // 敵人：h 血、v 速度（格/秒）、arm 護甲、fly 飛行、split 死掉分裂、$ 賞金、leak 漏掉扣命
 const FOES = {
@@ -24,10 +25,24 @@ const FOES = {
   boss: { n: '大頭鬼', e: '🎭', h: 700, v: 0.5, arm: 6, $: 80, leak: 5 },
 };
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 } }
+// 自由模式每局狀況（劇本）：rocks 坑洞數、money 起始錢、cost 塔價倍率、sell 賣出比例、fly 一般波變紙鳶的比例、v 敵速、hp 敵血、cnt 隻數、$ 賞金
+const TWISTS = {
+  normal: { n: '平常日', d: '', w: 3 },
+  hole: { n: '地上有洞', d: '坑多，但起始錢多', rocks: 11, money: 290 },
+  sale: { n: '減價日', d: '塔便宜，賣掉不值錢', cost: 0.8, sell: 0.3 },
+  mosq: { n: '飛蚊季', d: '紙鳶多、走的少', fly: 0.32, $: 1.15 },
+  slow: { n: '慢郎中', d: '小鬼走慢但很耐打', v: 0.72, hp: 1.3 },
+  temple: { n: '廟會人潮', d: '小鬼變多但比較弱', cnt: 1.3, hp: 0.74 },
+  typhoon: { n: '颱風天', d: '小鬼跑快，賞金加倍', v: 1.22, $: 1.9 },
+};
+const TKEYS = Object.keys(TWISTS);
+// 抽劇本：平常日約四分之一，不和上一局相同
+function pickTwist(seed, last) { const R = rng((seed ^ 0x9e3779b9) >>> 0), tot = TKEYS.reduce((a, k) => a + (k === last ? 0 : TWISTS[k].w || 1), 0); let u = R() * tot; for (const k of TKEYS) { if (k === last) continue; if ((u -= TWISTS[k].w || 1) < 0) return k } return TKEYS.find(k => k !== last) }
+const tw$ = (S, k, d = 1) => (S && S.tw && TWISTS[S.tw][k]) ?? d;
 const hpMul = w => 1 + 0.17 * (w - 1) + 0.013 * (w - 1) * (w - 1);
 // 第 w 波（1 起）的出怪表：[[種類, 間隔秒], …]
-function wave(w) {
-  const R = rng(w * 7919 + 13), list = [], n = 8 + Math.floor(w * 0.7);
+function wave(w, S) {
+  const seeded = S && S.seed != null, R = rng(seeded ? (S.seed * 31 + w * 7919 + 13) >>> 0 : w * 7919 + 13), list = [], n = Math.round((8 + Math.floor(w * 0.7)) * tw$(S, 'cnt'));
   const theme = w % 10 === 0 ? 'boss' : w % 5 === 0 ? 'fast' : (w % 4 === 3 && w >= 7) ? 'fly' : null;
   for (let i = 0; i < n; i++) {
     let k = 'imp';
@@ -39,6 +54,7 @@ function wave(w) {
       else if (w >= 6 && p < 0.3) k = 'split';
       else if (w >= 4 && p < 0.42) k = 'fast';
       else if (w >= 8 && p < 0.5) k = 'fly';
+      if (seeded && R() < tw$(S, 'fly', 0)) k = 'fly';
     }
     list.push([k, k === 'fast' ? 0.45 : k === 'tank' ? 1.1 : 0.75]);
   }
@@ -46,9 +62,24 @@ function wave(w) {
   return list;
 }
 function newGame(o = {}) {
-  return { grid: new Array(COLS * ROWS).fill(null), money: o.money ?? 200, lives: o.lives ?? 20, wave: 0, foes: [], queue: [], qt: 0, t: 0,
+  const S = { grid: new Array(COLS * ROWS).fill(null), money: o.money ?? 200, lives: o.lives ?? 20, wave: 0, foes: [], queue: [], qt: 0, t: 0,
     fx: [], dist: null, kills: 0, leaked: 0, uid: 1, active: false, score: 0 };
+  if (o.seed != null) { S.seed = o.seed >>> 0; S.tw = o.twist || pickTwist(S.seed, o.last); if (o.money == null) S.money = tw$(S, 'money', 200); rocks(S, tw$(S, 'rocks', 5 + (S.seed % 3))) }
+  return S;
 }
+// 開局隨機坑洞：不能蓋也不能走；不放入口出口旁，路一定通，且每一行至少留 5 格能蓋（還能繞迷宮）
+function rocks(S, n) {
+  const R = rng((S.seed * 2654435761) >>> 0); let tries = 0;
+  while (n > 0 && tries++ < 400) {
+    const c = Math.floor(R() * COLS), r = 1 + Math.floor(R() * (ROWS - 2)), j = idx(c, r);
+    if (S.grid[j] || (Math.abs(c - SPAWN[0]) <= 1 && r <= 1) || (Math.abs(c - EXIT[0]) <= 1 && r >= ROWS - 2)) continue;
+    let row = 0; for (let k = 0; k < COLS; k++) if (S.grid[idx(k, r)]) row++; if (row >= 3) continue;
+    S.grid[j] = { type: 'rock', lv: 1, cd: 0, spent: 0, c, r, id: S.uid++ };
+    if (bfs(S.grid)[idx(SPAWN[0], SPAWN[1])] === Infinity) { S.grid[j] = null; continue } n--;
+  }
+  S.dist = bfs(S.grid);
+}
+const price = (S, type) => Math.round(TOWERS[type].c * tw$(S, 'cost'));
 const idx = (c, r) => r * COLS + c;
 const inB = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
 // 從出口往回 BFS，算每格到出口的步數；blocked 可額外假設擋住某格
@@ -80,7 +111,7 @@ function canBuild(S, c, r, type) {
   if (!inB(c, r)) return '超出範圍';
   if ((c === SPAWN[0] && r === SPAWN[1]) || (c === EXIT[0] && r === EXIT[1])) return '入口出口不能蓋';
   const j = idx(c, r); if (S.grid[j]) return '已經有東西';
-  if (S.money < TOWERS[type].c) return '錢不夠';
+  if (S.money < price(S, type)) return '錢不夠';
   for (const f of S.foes) if (!f.fly && !f.dead && ((f.c === c && f.r === r) || (f.tc === c && f.tr === r))) return '有敵人在上面';
   const d = bfs(S.grid, j);
   if (d[idx(SPAWN[0], SPAWN[1])] === Infinity) return '不能把路完全堵死！';
@@ -89,20 +120,20 @@ function canBuild(S, c, r, type) {
 }
 function build(S, c, r, type) {
   const why = canBuild(S, c, r, type); if (why) return why;
-  const T = TOWERS[type]; S.money -= T.c;
-  S.grid[idx(c, r)] = { type, lv: 1, cd: 0, spent: T.c, c, r, id: S.uid++ };
+  const k = price(S, type); S.money -= k;
+  S.grid[idx(c, r)] = { type, lv: 1, cd: 0, spent: k, c, r, id: S.uid++ };
   S.dist = bfs(S.grid); return null;
 }
-const upCost = tw => tw.type === 'wall' || tw.lv >= 3 ? null : Math.round(TOWERS[tw.type].c * (tw.lv === 1 ? 0.9 : 1.4));
+const upCost = (tw, S) => tw.type === 'wall' || tw.type === 'rock' || tw.lv >= 3 ? null : Math.round(TOWERS[tw.type].c * tw$(S, 'cost') * (tw.lv === 1 ? 0.9 : 1.4));
 function upgrade(S, c, r) {
-  const tw = S.grid[idx(c, r)]; if (!tw) return '沒有塔'; const k = upCost(tw);
+  const tw = S.grid[idx(c, r)]; if (!tw) return '沒有塔'; const k = upCost(tw, S);
   if (k == null) return '已經最高級'; if (S.money < k) return '錢不夠';
   S.money -= k; tw.spent += k; tw.lv++; return null;
 }
-const sellValue = tw => Math.floor(tw.spent * 0.7);
+const sellValue = (tw, S) => tw.type === 'rock' ? 0 : Math.floor(tw.spent * tw$(S, 'sell', 0.7));
 function sell(S, c, r) {
-  const tw = S.grid[idx(c, r)]; if (!tw) return '沒有塔';
-  S.money += sellValue(tw); S.grid[idx(c, r)] = null; S.dist = bfs(S.grid); return null;
+  const tw = S.grid[idx(c, r)]; if (!tw) return '沒有塔'; if (tw.type === 'rock') return '坑洞不能賣';
+  S.money += sellValue(tw, S); S.grid[idx(c, r)] = null; S.dist = bfs(S.grid); return null;
 }
 function stats(tw) { // 升級後數值
   const T = TOWERS[tw.type], m = [1, 1.7, 2.8][tw.lv - 1];
@@ -110,10 +141,10 @@ function stats(tw) { // 升級後數值
 }
 function startWave(S) {
   if (S.active) return false;
-  S.wave++; S.active = true; S.queue = wave(S.wave).slice(); S.qt = 0; S.dist = S.dist || bfs(S.grid); return true;
+  S.wave++; S.active = true; S.queue = wave(S.wave, S).slice(); S.qt = 0; S.dist = S.dist || bfs(S.grid); return true;
 }
 function spawn(S, k, at) {
-  const F = FOES[k], hp = Math.round(F.h * hpMul(S.wave));
+  const F = FOES[k], hp = Math.round(F.h * hpMul(S.wave) * tw$(S, 'hp'));
   const f = { id: S.uid++, k, hp, max: hp, slowT: 0, slowK: 1, dead: false, fly: !!F.fly };
   if (at) { Object.assign(f, { x: at.x, y: at.y, c: at.c, r: at.r, tc: at.tc, tr: at.tr }) }
   else if (f.fly) { const c = Math.floor(S.uid * 2.3) % COLS; Object.assign(f, { x: c + 0.5, y: -0.4, c, r: 0, tc: EXIT[0], tr: EXIT[1] }) }
@@ -125,8 +156,8 @@ function hurt(S, f, dmg, pierce) {
   const arm = pierce ? 0 : (FOES[f.k].arm || 0) * (1 + S.wave * 0.02);
   f.hp -= Math.max(1, dmg - arm);
   if (f.hp <= 0) {
-    f.dead = true; S.kills++; const F = FOES[f.k]; S.money += F.$; S.score += F.$;
-    S.fx.push({ k: 'pop', x: f.x, y: f.y, t: 0.4, $: F.$ }, { k: 'die', e: F.e, x: f.x, y: f.y, t: 0.35, big: f.k === 'boss' });
+    f.dead = true; S.kills++; const F = FOES[f.k]; const $ = Math.round(F.$ * tw$(S, '$')); S.money += $; S.score += $;
+    S.fx.push({ k: 'pop', x: f.x, y: f.y, t: 0.4, $ }, { k: 'die', e: F.e, x: f.x, y: f.y, t: 0.35, big: f.k === 'boss' });
     if (F.split) for (let i = 0; i < F.split; i++) { const m = spawn(S, 'mini', f); m.x += (i - 0.5) * 0.3 }
   }
 }
@@ -135,7 +166,7 @@ const prog = f => f.fly ? Math.hypot(f.x - EXIT[0] - 0.5, f.y - EXIT[1] - 0.5) :
 function earlyBonus(S) { return S.active && !S.queue.length ? 30 + S.wave * 4 + S.foes.filter(f => !f.dead).length * 3 : 0 }
 function callEarly(S) {
   const b = earlyBonus(S); if (!b) return 0;
-  S.money += b; S.score += b + S.wave * 10; S.wave++; S.queue = wave(S.wave).slice(); S.qt = 0; S.early = (S.early || 0) + 1; return b;
+  S.money += b; S.score += b + S.wave * 10; S.wave++; S.queue = wave(S.wave, S).slice(); S.qt = 0; S.early = (S.early || 0) + 1; return b;
 }
 function tick(S, dt = DT) {
   S.t += dt;
@@ -148,7 +179,7 @@ function tick(S, dt = DT) {
   for (const f of S.foes) {
     if (f.dead) continue;
     if (f.slowT > 0) f.slowT -= dt; else f.slowK = 1;
-    let mv = FOES[f.k].v * f.slowK * dt;
+    let mv = FOES[f.k].v * tw$(S, 'v') * f.slowK * dt;
     if (f.fly) {
       const tx = EXIT[0] + 0.5, ty = EXIT[1] + 0.5, dx = tx - f.x, dy = ty - f.y, L = Math.hypot(dx, dy);
       if (L <= mv) f.done = true; else { f.x += dx / L * mv; f.y += dy / L * mv }
@@ -167,7 +198,7 @@ function tick(S, dt = DT) {
   }
   // 塔開火
   for (const tw of S.grid) {
-    if (!tw || tw.type === 'wall') continue;
+    if (!tw || tw.type === 'wall' || tw.type === 'rock') continue;
     if (tw.kick > 0) tw.kick -= dt; tw.cd -= dt; if (tw.cd > 0) continue;
     const T = TOWERS[tw.type], st = stats(tw), cx = tw.c + 0.5, cy = tw.r + 0.5;
     const inR = S.foes.filter(f => !f.dead && f.y > -0.2 && (f.fly ? T.a : T.g) && Math.hypot(f.x - cx, f.y - cy) <= st.r);
@@ -193,6 +224,6 @@ function tick(S, dt = DT) {
     S.lastBonus = bonus;
   }
 }
-const API = { COLS, ROWS, SPAWN, EXIT, DT, TOWERS, TORDER, FOES, rng, hpMul, wave, newGame, bfs, path, canBuild, build, upgrade, upCost, sell, sellValue, stats, startWave, tick, idx, earlyBonus, callEarly };
+const API = { TWISTS, pickTwist, price, COLS, ROWS, SPAWN, EXIT, DT, TOWERS, TORDER, FOES, rng, hpMul, wave, newGame, bfs, path, canBuild, build, upgrade, upCost, sell, sellValue, stats, startWave, tick, idx, earlyBonus, callEarly };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TM = API;
 })(this);
