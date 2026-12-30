@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const B = BN, J = window.PGJuice, TAU = Math.PI * 2, F = '"Courier New",Menlo,monospace', FC = 'Arial,"PingFang TC","Noto Sans TC",sans-serif';
-  const WALL = [['#19c2a0', '#0b5a4c'], ['#e0488c', '#6a1840'], ['#f08a24', '#6a3608'], ['#7a6cf0', '#2c2470']];
+  const WALL = [['#19c2a0', '#0b5a4c'], ['#e0488c', '#6a1840'], ['#f08a24', '#6a3608'], ['#7a6cf0', '#2c2470'], ['#3a8cf0', '#123c70'], ['#e0c020', '#5a4a08']];
   const DOG = [['#a8642c', '#6a3a14', '#e8c8a0'], ['#f4f4f0', '#2a2a2a', '#ffffff'], ['#7c8594', '#3c4350', '#d8dde6'], ['#5a8a3a', '#2c4a1a', '#c8e0a0']];   // 棕、白底黑斑、灰、綠項圈黑柴
   let g, u = 10, ox = 0, oy = 0, VW = 0, VH = 0, swipe = null, pops = [], hi = 0, chomp = 0;
   const P = (c, f, w = 0, s = '#000') => { g.beginPath(); f(); if (c) { g.fillStyle = c; g.fill() } if (w) { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke() } };
@@ -13,7 +13,7 @@
   function fit(w, h, safe) { VW = w; VH = h; u = Math.min(w / 28, (h - safe - 4) / 36); ox = (w - 28 * u) / 2; oy = safe + Math.max(0, (h - safe - 36 * u) / 2) }
   // 牆：每塊牆格朝走道那側畫雙線（像原作的空心管線，但用每關自己的顏色）
   function walls(s, t) {
-    const [c1, c2] = WALL[(s.lv - 1) % 4], m = s.g, isW = (c, r) => r < 0 || r > 30 || (c < 0 || c > 27 ? r !== 14 : m[r][c] === '#' || m[r][c] === 'H');
+    const [c1, c2] = WALL[(s.wc || 0) % WALL.length], m = s.g, isW = (c, r) => r < 0 || r > 30 || (c < 0 || c > 27 ? r !== 14 : m[r][c] === '#' || m[r][c] === 'H');
     const fl = s.next && s.pause < 1.6 && Math.floor(t * 6) % 2;
     g.lineCap = 'round'; for (const [lw, col] of [[u * .42, c2], [u * .14, fl ? '#fff' : c1]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
       for (let r = 0; r < 31; r++) for (let c = 0; c < 28; c++) { if (!isW(c, r)) continue; const x = X(c), y = Y(r), h = u / 2;
@@ -79,6 +79,8 @@
     const dead = s.dead && s.pause > 0, cr = u * .78;
     if (!dead || s.pause > 1.2) for (const e of s.gh) dog(e, s, t, cr);
     const p = s.p, op = p.moving && s.pause <= 0 ? Math.abs(Math.sin(chomp)) : .3; if (!(s.over)) cat(X(p.x), Y(p.y), p.d, op, cr, dead ? Math.min(1, (1.8 - s.pause) / 1.4) : 0);
+    // 停電夜：貓身邊以外變暗
+    if (S && s.tw.id === 'dark' && !s.over) { const R0 = u * 5.5, gr = g.createRadialGradient(X(p.x), Y(p.y), R0 * .5, X(p.x), Y(p.y), R0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.93)'); g.fillStyle = gr; g.fillRect(ox, Y(-.5), 28 * u, 31 * u) }
     for (const o of pops) T(String(o.pts), X(o.x), Y(o.y), u * .9, '#5ef0ff');
     // 上方分數列、下方命與零食
     T('1UP', ox + u * 5, oy + u * .9, u, Math.floor(t * 3) % 2 || !S ? '#fff' : '#000'); T(String(s.score || '00'), ox + u * 7, oy + u * 2, u, '#fff', 'right');
@@ -86,6 +88,9 @@
     for (let i = 0; i < Math.min(5, s.lives - (S && !s.over && !s.dead ? 1 : 0)); i++) cat(ox + (2.2 + i * 2) * u, oy + 35 * u, 3, .3, u * .7);
     for (let i = 0; i < Math.min(7, s.lv); i++) snack(Math.min(s.lv - i, 13) - 1, ox + (25.5 - i * 2) * u, oy + 35 * u, u * .62);
     if (S && s.pause > 0 && !s.dead && !s.next && s.t < 2.2) T('預備！', X(13.5), Y(17), u * 1.1, '#ffe03a', 'center', FC);
+    // 本局狀況：開局橫幅 2 秒（不擋操作），之後在分數旁留小字
+    if (S && s.tw) { if (s.t < 2.4 && s.tw.id !== 'normal') { const a = Math.min(1, (2.4 - s.t) * 3), y = Y(5); g.globalAlpha = a; g.fillStyle = 'rgba(10,10,30,.88)'; g.fillRect(ox + u * 2, y - u * 1.6, 24 * u, u * 3.2); g.strokeStyle = '#ffe03a'; g.lineWidth = 2; g.strokeRect(ox + u * 2, y - u * 1.6, 24 * u, u * 3.2); T('本局：' + s.tw.n, X(13.5), y - u * .6, u * 1.15, '#ffe03a', 'center', FC); T(s.tw.d, X(13.5), y + u * .8, u * .85, '#fff', 'center', FC); g.globalAlpha = 1 }
+      T(s.tw.n, ox + 27.5 * u, oy + u * 2, u * .8, '#ffe03a', 'right', FC) }
     if (S && s.over) T('遊戲結束', X(13.5), Y(17), u * 1.1, '#ff4040', 'center', FC);
   }
   const demo = B.newGame({ seed: 7 }); demo.pause = 0;
@@ -101,14 +106,14 @@
   const KEYS = { ArrowUp: 0, KeyW: 0, ArrowLeft: 1, KeyA: 1, ArrowDown: 2, KeyS: 2, ArrowRight: 3, KeyD: 3 };
   const A = PGArcade({
     id: 'beans', resize: fit,
-    start() { pops = []; swipe = null; hi = PGArcade.ls.get('beans.best', 0); return B.newGame({ seed: Math.random() * 1e9 | 0 }) },
+    start() { pops = []; swipe = null; hi = PGArcade.ls.get('beans.best', 0); const s = B.newGame({ seed: Math.random() * 1e9 | 0, last: PGArcade.ls.get('beans.tw', '') }); PGArcade.ls.set('beans.tw', s.tw.id); return s },
     tick(dt, s) { let acc = dt; while (acc > 1e-6) { const d = Math.min(acc, 1 / 60); B.step(s, d); sfx(s); acc -= d } if (s.p.moving) chomp += dt * 18; for (const o of pops) o.t -= dt; pops = pops.filter(o => o.t > 0); if (s.over) A.end(1.4) },
     draw,
     down(x, y, id) { swipe = { id, x, y } },
     move(x, y, id) { if (!swipe || swipe.id !== id || !A.S) return; const dx = x - swipe.x, dy = y - swipe.y, L = Math.max(14, u * 1.2); if (Math.abs(dx) < L && Math.abs(dy) < L) return; B.turn(A.S, Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 3) : (dy < 0 ? 0 : 2)); swipe.x = x; swipe.y = y },
     up(id) { if (swipe && swipe.id === id) swipe = null }, lift() { swipe = null },
     key(c, d) { if (d && c in KEYS && A.S) B.turn(A.S, KEYS[c]) },
-    over(s) { const [b, nw] = PGArcade.best('beans', s.score); return { t: s.why, d: `${s.score.toLocaleString()} 分`, p: `吃到第 ${s.lv} 關・` + (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`), score: s.score || null, submit: (v, e) => PGBoard.submit('beans', v, e) } }
+    over(s) { const [b, nw] = PGArcade.best('beans', s.score); return { t: s.why, d: `${s.score.toLocaleString()} 分`, p: `${s.tw.n}・吃到第 ${s.lv} 關・` + (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`), score: s.score || null, submit: (v, e) => PGBoard.submit('beans', v, e) } }
   });
   window.__icon = (c, m) => { g = c; c.fillStyle = '#0a0a14'; c.fillRect(0, 0, 512, 512); const z = m ? .78 : 1; P(null, () => g.roundRect(256 - 220 * z, 256 - 220 * z, 440 * z, 440 * z, 60 * z), 26 * z, '#19c2a0'); for (let i = 0; i < 3; i++) { g.fillStyle = '#ffe6c0'; g.beginPath(); g.arc(256 + (60 + i * 55) * z, 300 * z + 256 * (1 - z), 12 * z, 0, TAU); g.fill() } cat(200 * z + 256 * (1 - z), 300 * z + 256 * (1 - z), 3, .7, 110 * z); leaf(380 * z + 256 * (1 - z), 150 * z + 256 * (1 - z), 60 * z) };
 })();
