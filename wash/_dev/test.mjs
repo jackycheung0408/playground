@@ -25,4 +25,6 @@ for(const[n,ok]of[[0,false],[1,true]]){const g=new Game(LEVELS[1],1),o=g.blobs[0
 // 貓、沒開始不計時、評星
 {const g=new Game({pat:0,dirt:0,hard:0,cat:true},2),c=g.cat;g.step(1);check(g.t===0,"還沒噴不計時");g.started=true;let dash=0,mv=0;for(let i=0;i<600;i++){const x=c.x;g.step(dt);mv+=c.x!==x;dash+=c.dash>0;check(c.x>=9&&c.x<=81&&c.y>=13&&c.y<=137,"貓跑出地板")}check(mv>590&&dash>20,"貓要一直走、會衝刺");c.t=1;g.begin(c.x,c.y);const t0=g.t;g.step(dt);check(g.t-t0>3&&c.dash>0,"噴到貓要 +3 秒並衝走")}
 check(starsOf(9,9,{t:9,w:9})===3&&starsOf(10,9,{t:9,w:9})===2&&starsOf(10,10,{t:9,w:9})===1,"評星");
+// 結算星星：沒拿到的要是灰星（曾經永遠看起來三顆）
+{const h=html,m=h.match(/const starH=(n=>.*?);\n/);check(!!m,"找不到 starH");if(m){const f=(0,eval)(m[1]);for(let n=0;n<=3;n++){const o=f(n);check((o.match(/sx off/g)||[]).length===3-n&&(o.match(/class="sx/g)||[]).length===3,"結算星星 "+n)}}check(h.includes(".sx.off{"),"灰星樣式不見了")}
 if(fails.length){console.error("✗ 高壓洗騎樓\n"+fails.join("\n"));process.exit(1)}console.log("✓ 高壓洗騎樓：全部通過");

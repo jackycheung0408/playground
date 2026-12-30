@@ -33,4 +33,6 @@ function lab(...cs){const g=new Game({...LEVELS[1],bub:0,dust:0,smu:0},1);g.phas
 {const g=lab([50,60,14]),a=JSON.stringify(g.air.map(p=>[p.x.toFixed(1),p.y.toFixed(1)]));for(let i=0;i<300;i++)tick(g);check(JSON.stringify(g.air.map(p=>[p.x.toFixed(1),p.y.toFixed(1)])).length===a.length&&g.clusters()===1,"不碰的氣泡不能自己散")}
 {const mk=v=>{const g=new Game(LEVELS[3],9);g.phase="lay";lay(g,v);return g.total};check(mk(300)>mk(50)*1.5,"貼太快要多氣泡")}
 const S=o=>scoreOf({err:0,dust:0,clusters:0,air:0,t:10,par:60,...o}).total;check(S({})===100,"滿分 100");check(S({air:2,clusters:1})<97&&S({err:5})<95&&S({dust:3})<95&&S({t:200})===90,"四項都要扣得到");
+// 結算星星：沒拿到的要是灰星（曾經永遠看起來三顆）
+{const h=html,m=h.match(/const starH=(n=>.*?);\n/);check(!!m,"找不到 starH");if(m){const f=(0,eval)(m[1]);for(let n=0;n<=3;n++){const o=f(n);check((o.match(/sx off/g)||[]).length===3-n&&(o.match(/class="sx/g)||[]).length===3,"結算星星 "+n)}}check(h.includes(".sx.off{"),"灰星樣式不見了")}
 if(fails.length){console.error("✗ 貼膜師傅\n"+fails.join("\n"));process.exit(1)}console.log("✓ 貼膜師傅：全部通過");
