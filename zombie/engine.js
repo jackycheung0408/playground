@@ -73,6 +73,27 @@ const LEVELS=[
     'CACAC','RRRRR','CCCCC','LHLHL','PKPKP','WMWMW']},
 ];
 
+// ---- 過關後重玩：同一關換蔬菜陣型、少一種殭屍（第 1 次玩還是原本的關）----
+// 每關 REMIX_N 種，陣型由種子決定；預算＝機器人最低過關預算 ×1.25（_dev/tools/tune.mjs --remix 算的，測試會驗證機器人打得過）
+const REMIX_N=4;
+const REMIX_BUDGET=[[550,550,550,550],[800,800,750,850],[1200,950,1350,1100],[1700,1650,1500,1700],[1400,1000,1650,1700],[1450,1000,1050,1300],[2150,2250,2250,2050],[2050,2250,2250,2050],[2500,1700,1550,2100],[2050,1550,2300,1600],[2750,1850,2850,2650],[3200,3750,3450,3550],[2750,3200,4150,4450],[2950,3500,3300,4400],[3400,4000,3450,4700]];
+function remix(lv,k){const L=LEVELS[lv],R=mulberry(hashStr(lv+':'+k)),rows=L.map.map(r=>r.split(''));
+  // 每排左右打散（同一排的菜還在同一排）；一半機率整排左右鏡射；兩排前後對調一次
+  for(const r of rows)for(let i=4;i>0;i--){const j=Math.floor(R()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  if(R()<.5)for(const r of rows)r.reverse();
+  const a=1+Math.floor(R()*4);if(rows[a].some(c=>c!=='.')||rows[a+1].some(c=>c!=='.'))[rows[a],rows[a+1]]=[rows[a+1],rows[a]];
+  let units=unitsFor(lv+1);const top=units[units.length-1],opt=units.filter(u=>u!=='hop'&&u!==top);
+  if(units.length>=4&&opt.length){const d=opt[Math.floor(R()*opt.length)];units=units.filter(u=>u!==d)}
+  return{map:rows.map(r=>r.join('')),units,budget:(REMIX_BUDGET[lv]||[])[k-1]||L.budget}}
+// ---- 無盡模式本局狀況（劇本）：vHp 蔬菜血、vCd 蔬菜出手間隔、zSp 殭屍速度、bite 咬力、add 多種幾棵、money 開局冥紙、pool 換菜色 ----
+const TWISTS=[{id:'normal',n:'平常日',d:'',w:2.3},
+  {id:'typhoon',n:'颱風天',d:'蔬菜血少，但打得超快',vHp:.85,vCd:.55},
+  {id:'spray',n:'農藥噴太多',d:'蔬菜虛弱，殭屍也頭暈',vHp:.92,zSp:.7},
+  {id:'harvest',n:'豐收祭',d:'冥紙加碼，菜也種更多',money:1.25,add:4},
+  {id:'ghost',n:'中元普渡',d:'冥紙燒不完，菜超硬',money:1.15,vHp:1.35},
+  {id:'heat',n:'熱到融化',d:'殭屍跳超快，咬不太動',zSp:1.45,bite:.6},
+  {id:'away',n:'阿嬤回娘家',d:'沒公雞稻草人，全種高麗菜',pool:'CCCCCPPKLRWA',vHp:1.2}];
+function pickTwist(R,last){const a=TWISTS.filter(t=>t.id!==last),sum=a.reduce((s,t)=>s+(t.w||1),0);let r=R()*sum;for(const t of a)if((r-=t.w||1)<0)return t;return a[0]}
 // ---- 無盡模式 ----
 const ENDLESS={start:1500,bonus:r=>800+100*r,clear:r=>300*r,jar:100,killMul:2};
 // 分數＝100×破甕 + 2×蔬菜賞金 + Σ300×第幾座菜園（改這裡要一起改 SQL 的 zb_sane，測試會抓）
@@ -87,21 +108,21 @@ function starsOf(money,budget){const r=money/budget;return r>=.3?3:r>=.15?2:1}
 class Game{
   // o={level:0..14} 或 {endless:true,seed}
   constructor(o={}){
-    this.endless=!!o.endless;this.rng=mulberry((o.seed>>>0)||7);
+    this.endless=!!o.endless;this.rng=mulberry((o.seed>>>0)||7);this.tw=this.endless?(o.twist?TWISTS.find(t=>t.id===o.twist):pickTwist(this.rng,o.last)):TWISTS[0];
     this.t=0;this.state='play';this.ev=[];this.z=[];this.veg=[];this.proj=[];this.lobs=[];this.id=0;
     this.kills=0;this.bountySum=0;this.jarsBroken=0;this.stuckT=0;this.roundT=0;
     this.cd={freeze:0,haste:0,thunder:0};
-    if(this.endless){this.round=0;this.cleared=0;this.money=ENDLESS.start;this.units=UNIT_ORDER.slice();this.skills=SKILL_ORDER.slice();this.nextRound()}
-    else{const L=LEVELS[o.level|0];this.lv=o.level|0;this.budget=this.money=o.budget||L.budget;this.units=unitsFor(this.lv+1);this.skills=skillsFor(this.lv+1);this.load(L.map)}
+    if(this.endless){this.round=0;this.cleared=0;this.money=Math.round(ENDLESS.start*(this.tw.money||1));this.units=UNIT_ORDER.slice();this.skills=SKILL_ORDER.slice();this.nextRound()}
+    else{const L=LEVELS[o.level|0];this.lv=o.level|0;const X=o.remix?remix(this.lv,o.remix):null;this.remix=o.remix|0;this.budget=this.money=o.budget||(X?X.budget:L.budget);this.units=X?X.units:unitsFor(this.lv+1);this.skills=skillsFor(this.lv+1);this.load(X?X.map:L.map)}
   }
   get minCost(){let m=1e9;for(const k of this.units)m=Math.min(m,UNITS[k].cost);return m}
   get score(){return this.endless?endlessScore(this.jarsBroken,this.bountySum,this.cleared):0}
   load(map){this.veg=[];this.jar=[false,false,false,false,false];this.proj=[];this.lobs=[];
     map.forEach((line,i)=>{const row=ROWS-1-i;for(let l=0;l<COLS;l++){const k=line[l];if(k&&k!=='.')this.addVeg(k,l,row)}})}
   addVeg(k,lane,row){const D=VEGS[k],a=D.shoot||D.lob||D.crow||D.flash;
-    this.veg.push({id:++this.id,k,lane,row,hp:D.hp,max:D.hp,cd:a?a.cd*(.35+.15*((lane+row)%3)):0,frz:0})}
+    const hp=Math.round(D.hp*(D.mine?1:this.tw.vHp||1));this.veg.push({id:++this.id,k,lane,row,hp,max:hp,cd:a?a.cd*(.35+.15*((lane+row)%3)):0,frz:0})}
   nextRound(){this.round++;const r=this.round,R=this.rng;
-    const n=Math.min(29,5+r+(r>>1)),pool=r<2?'CPPKR':r<3?'CCPPKLR':r<4?'CCPPKLRH':r<6?'CCPPKLRHWM':'CCCPPKLRHWMA';
+    const T=this.tw,n=Math.min(29,5+r+(r>>1)+(T.add||0)),pool=T.pool&&r>=3?T.pool:r<2?'CPPKR':r<3?'CCPPKLR':r<4?'CCPPKLRH':r<6?'CCPPKLRHWM':'CCCPPKLRHWMA';
     const cells=[];for(let row=0;row<ROWS;row++)for(let l=0;l<COLS;l++)cells.push([l,row]);
     for(let i=cells.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
     // 後排（靠甕）放射手，前排放肉盾
@@ -138,7 +159,7 @@ class Game{
     // 蔬菜攻擊
     for(const v of this.veg){const D=VEGS[v.k],y0=v.row+.5;if(v.frz>0){v.frz-=dt;continue}
       const A=D.shoot||D.lob;
-      if(A){v.cd-=dt;if(v.cd<=0){const t=this.front(v.lane,y0);if(t){v.cd=A.cd;
+      if(A){v.cd-=dt;if(v.cd<=0){const t=this.front(v.lane,y0);if(t){v.cd=A.cd*(this.tw.vCd||1);
           if(D.shoot){this.proj.push({lane:v.lane,y:y0,y0,dmg:A.dmg,slow:A.slow||0,k:v.k});this.ev.push({type:'shoot',k:v.k})}
           else{let blk=null;for(const u of this.z)if(u.lane===v.lane&&u.hp>0&&UNITS[u.k].umb&&Math.abs(u.y-t.y)<=1.2)blk=u;
             this.lobs.push({lane:v.lane,y0,ty:t.y,tz:t,blk,t:0,T:.75,dmg:A.dmg,splash:A.splash||0,k:v.k});this.ev.push({type:'lob',k:v.k})}}else v.cd=0}}
@@ -162,22 +183,22 @@ class Game{
       z.slowT=Math.max(0,z.slowT-dt);z.hasteT=Math.max(0,z.hasteT-dt);z.bite=false;
       if(z.stunT>0){z.stunT-=dt;continue}
       if(z.fuse>=0){z.fuse-=dt;if(z.fuse<0){z.hp=0;this.blast(z.lane,z.y-.6,0,600)}continue}
-      const sp=U.sp*(z.slowT>0?.5:1)*(z.hasteT>0?2:1);let ny=z.y-sp*dt;
+      const sp=U.sp*(this.tw.zSp||1)*(z.slowT>0?.5:1)*(z.hasteT>0?2:1);let ny=z.y-sp*dt;
       if(!U.fly){let blk=null;for(const v of this.veg)if(v.lane===z.lane&&v.k!=='R'&&v.row<z.y&&(!blk||v.row>blk.row))blk=v;
         if(blk&&ny<=blk.row+1+REACH){ny=Math.max(ny,Math.min(z.y,blk.row+1+REACH));{
             if(blk.k==='A'){this.veg.splice(this.veg.indexOf(blk),1);this.blast(z.lane,blk.row+.5,VEGS.A.mine.dmg,0);continue}
             if(U.boom){z.fuse=1;this.ev.push({type:'fuse',lane:z.lane});continue}
-            z.bite=true;blk.hp-=U.bite*(z.hasteT>0?2:1)*dt;if(blk.hp<=0)this.killVeg(blk)}}}
+            z.bite=true;blk.hp-=U.bite*(this.tw.bite||1)*(z.hasteT>0?2:1)*dt;if(blk.hp<=0)this.killVeg(blk)}}}
       z.ph+=(z.y-ny);z.y=ny;
       if(z.y<=0){z.hp=0;z.gone=true;if(!this.jar[z.lane]){this.jar[z.lane]=true;this.jarsBroken++;this.ev.push({type:'jar',lane:z.lane,n:this.jarsBroken})}}}
     this.z=this.z.filter(z=>z.hp>0);
     // 勝負
     if(this.jar.every(Boolean)){
-      if(this.endless){this.cleared=this.round;this.money+=ENDLESS.bonus(this.round);this.z=[];this.proj=[];this.lobs=[];this.roundT=2.5;this.ev.push({type:'clear',round:this.round,bonus:ENDLESS.bonus(this.round)})}
+      if(this.endless){this.cleared=this.round;this.money+=Math.round(ENDLESS.bonus(this.round)*(this.tw.money||1));this.z=[];this.proj=[];this.lobs=[];this.roundT=2.5;this.ev.push({type:'clear',round:this.round,bonus:ENDLESS.bonus(this.round)})}
       else{this.state='win';this.stars=starsOf(this.money,this.budget);this.ev.push({type:'win',stars:this.stars})}
       return}
     if(!this.z.length&&this.money<this.minCost){this.stuckT+=dt;if(this.stuckT>1.2){this.state='lose';this.ev.push({type:'lose'})}}else this.stuckT=0}
   summary(){return{score:this.score,rounds:this.cleared||0,kills:this.kills,jars:this.jarsBroken}}
 }
-return{COLS,ROWS,SPAWN,VIEW,UNITS,UNIT_ORDER,VEGS,SKILLS,SKILL_ORDER,LEVELS,ENDLESS,endlessScore,hashStr,mulberry,unitsFor,skillsFor,starsOf,Game};
+return{REMIX_N,REMIX_BUDGET,remix,TWISTS,pickTwist,COLS,ROWS,SPAWN,VIEW,UNITS,UNIT_ORDER,VEGS,SKILLS,SKILL_ORDER,LEVELS,ENDLESS,endlessScore,hashStr,mulberry,unitsFor,skillsFor,starsOf,Game};
 });

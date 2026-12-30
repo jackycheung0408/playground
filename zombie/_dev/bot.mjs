@@ -4,10 +4,11 @@ import {createRequire} from "module";const require=createRequire(import.meta.url
 export const Z=require("../engine.js");
 const {UNITS,VEGS}=Z;
 function laneThreat(g,l){let t=0;for(const v of g.veg){const d=Math.abs(v.lane-l);if(d===0)t+=v.hp/100+(VEGS[v.k].shoot||VEGS[v.k].lob?4:0)+(v.k==='M'||v.k==='H'?3:0);else if(d===1&&v.k==='M')t+=2}return t}
-export function play(g,maxT=900){const dt=1/30;let next=0,target=-1;
+// react：幾秒想一次（新手 1、熟手 0.5）
+export function play(g,maxT=900,react=.5){const dt=1/30;let next=0,target=-1;
   const has=k=>g.units.includes(k),cost=k=>UNITS[k].cost;
   while(g.state==='play'&&g.t<maxT){
-    if(g.t>=next&&!(g.roundT>0)){next=g.t+.5;
+    if(g.t>=next&&!(g.roundT>0)){next=g.t+react;
       const open=[0,1,2,3,4].filter(l=>!g.jar[l]);
       if(target<0||g.jar[target]){target=open.sort((a,b)=>laneThreat(g,a)-laneThreat(g,b))[0]}
       const inLane=g.z.filter(z=>z.lane===target),lv=g.veg.filter(v=>v.lane===target),th=laneThreat(g,target);
@@ -22,7 +23,7 @@ export function play(g,maxT=900){const dt=1/30;let next=0,target=-1;
       // 組隊：前鋒（肉盾/鞭炮）＋後排
       const want=Math.min(6,2+Math.ceil(th/8));
       const passed=inLane.some(z=>!lv.some(v=>v.row<z.y&&v.k!=='R')||UNITS[z.k].fly&&!shooters);
-      if(shooters===0&&!lv.some(v=>v.k==='A'||v.k==='M'||v.k==='H')){if(!inLane.length)g.spawn(has('paper')?'paper':has('slip')?'slip':'hop',target)}
+      if(shooters===0&&!lv.some(v=>v.k==='A'||v.k==='M'||v.k==='H')){if(!inLane.length){const k=[has('paper')&&'paper',has('slip')&&'slip','hop'].find(k=>k&&g.money>=cost(k))||'hop';g.spawn(k,target)}}
       else if(!passed&&inLane.length<want){let k='hop';
         const alive=k=>inLane.some(z=>z.k===k);
         if(shooters===0&&has('paper')&&!lv.some(v=>v.k==='A'))k='paper';

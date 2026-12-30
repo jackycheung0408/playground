@@ -24,3 +24,6 @@
 
 ## 手感優化（2026-12-16）
 - 接 `pg-juice.js`：音效鈕改走全站 `pg.mute`；破甕／爆炸晃動戰場並震動、輸贏連震三下；過關星星與無盡分數彈跳；`PGBoard.pics.zombie` 成品圖（無盡分數、破園、破甕）。HUD 按鈕 44px。sw `zombie-v3`。
+
+## 隨機陣型與本局狀況（2026-12-30）
+- 過關過的關重玩換陣型（`remix`、`REMIX_BUDGET`，改關卡或數值後跑 `tune.mjs --remix` 重算）；無盡模式每局抽狀況（`TWISTS`）。說明與數字表在 `_dev/twist.md`。engine `v=3`、sw `zombie-v6`。
