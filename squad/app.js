@@ -80,7 +80,7 @@
     if (p.y > 0) return { k: 'jump' }; return { k: p.run > 0 ? 'run' : 'idle' };
   }
   const shadow = (x, r, y = 0) => { cx.globalAlpha = Math.max(.08, .28 - y / 700); A.el(x, 1, r * Math.max(.5, 1 - y / 300), 3.4, '#000', 0); cx.globalAlpha = 1 };
-  function bossAt(x, y, sc, b, move) { A.at(x, -y, 0, () => { const a = b.st === 'wind'; if (a) cx.translate(Math.sin(T * 60) * 1, 0); if (b.fl > 0) cx.filter = 'brightness(1.7)'; A.boss(SQ.st(S).k, { a, mv: move, down: b.st === 'down' || b.st === 'dizzy', act: b.st === 'act' ? b.mv : 0 }, T); cx.filter = 'none' }, sc * (b.f || -1) * (b.flip || 1), sc) }
+  function bossAt(x, y, sc, b, move) { A.at(x, -y, 0, () => { const a = b.st === 'wind'; if (a) cx.translate(Math.sin(T * 60) * 1, 0); if (b.fl > 0) cx.globalAlpha = .45; A.boss(SQ.st(S).k, { a, mv: move, down: b.st === 'down' || b.st === 'dizzy', act: b.st === 'act' ? b.mv : 0 }, T); cx.globalAlpha = 1 }, sc * (b.f || -1) * (b.flip || 1), sc) }
   function slash(x, y, f, r, u, c) { cx.save(); cx.translate(x, y); cx.scale(f, 1); cx.globalAlpha = Math.max(0, 1 - u); cx.beginPath(); cx.arc(0, 0, r, -1.5, 1); cx.arc(-r * .28, 0, r * .8, .95, -1.4, true); cx.closePath(); cx.fillStyle = c; cx.fill(); cx.restore(); cx.globalAlpha = 1 }
   function beam(x0, x1, y, h, u) { for (const [k, c] of [[1, '#f0a030'], [.66, '#f8e468'], [.32, '#fff']]) A.rr(x0, y - h * k * (.9 + Math.sin(T * 60) * .1) / 2, Math.max(0, (x1 - x0) * Math.min(1, u)), h * k, 0, c, 0) }
   function world() {
@@ -99,7 +99,7 @@
       shadow(x, 24 * sc, y); if (S.phase !== 'fin' || S.pt < 1.7 || Math.sin(T * 50) > 0) bossAt(x, y, sc, b, b.st === 'go'); if (b.fr > 0) ice(x, 40);
       if (b.st === 'act' && b.mv === 'sweep') slash(b.x, -40, b.f, 92, .4, '#ffe0d0'); if (S.phase === 'stun') for (let i = 0; i < 3; i++) A.at(x + Math.cos(T * 4 + i * 2.1) * 26, -74 + Math.sin(T * 4 + i * 2.1) * 5, T * 3, () => A.txt('★', 0, 0, 12, '#f4e04a'));
     }
-    for (const f of S.foes) { shadow(f.x, 12, f.y); A.at(f.x, -f.y, f.st === 'ow' ? -.25 * f.f : 0, () => { if (f.fl > 0) cx.filter = 'brightness(1.6)'; A.foe(f.k, { wind: f.st === 'wind', move: f.st === 'go' }, T + f.sd * 9); cx.filter = 'none' }, f.f, 1); if (f.fr > 0) ice(f.x, 16); { const by = -f.y - f.h - 34; cx.fillStyle = '#e8eaf2'; cx.fillRect(f.x - 15, by, 30, 5); cx.fillStyle = '#e8201a'; cx.fillRect(f.x - 15, by, 30 * Math.max(0, f.hp / f.max), 5); cx.strokeStyle = '#3a4a9a'; cx.lineWidth = 1; cx.strokeRect(f.x - 15, by, 30, 5) }   // 原作：戰鬥員頭上小血條
+    for (const f of S.foes) { shadow(f.x, 12, f.y); A.at(f.x, -f.y, f.st === 'ow' ? -.25 * f.f : 0, () => { if (f.fl > 0) cx.globalAlpha = .45; A.foe(f.k, { wind: f.st === 'wind', move: f.st === 'go' }, T + f.sd * 9); cx.globalAlpha = 1 }, f.f, 1); if (f.fr > 0) ice(f.x, 16); { const by = -f.y - f.h - 34; cx.fillStyle = '#e8eaf2'; cx.fillRect(f.x - 15, by, 30, 5); cx.fillStyle = '#e8201a'; cx.fillRect(f.x - 15, by, 30 * Math.max(0, f.hp / f.max), 5); cx.strokeStyle = '#3a4a9a'; cx.lineWidth = 1; cx.strokeRect(f.x - 15, by, 30, 5) }   // 原作：戰鬥員頭上小血條
       if (f.st === 'wind') A.txt('!', f.x, -f.y - (f.k === 'fly' ? 34 : 72), 15, '#ff3a2a', '#fff', 3) }
     if (S.phase === 'fin') {
       const x = Math.max(cam + 48, Math.min(cam + VW - 48, b.x > p.x ? b.x - 130 : b.x + 130)), f = b.x > p.x ? 1 : -1; for (let i = 0; i < 3; i++) A.at(x - f * (i - 1) * 25, i === 1 ? -14 : 0, 0, () => A.hero(i, { k: S.pt < .8 ? 'up' : 'cast' }, T, viv), f, 1);
@@ -119,7 +119,7 @@
     const r = S.rb, g = S.gb, a = r.act; shadow(r.x, 36); shadow(g.x, 60);
     if (g.st === 'wind') { A.txt('!', g.x - 10, -172, 34, '#ff4a3a', '#fff', 6); cx.globalAlpha = .22 + .12 * Math.sin(T * 24); if (g.mv === 'beam') A.rr(r.x, -76, g.x - r.x, 30, 8, '#ff3a2a', 0); else A.el(r.x, 1, 52, 8, '#ff3a2a', 0); cx.globalAlpha = 1 }
     const f = S.phase === 'rfin' ? S.pt : 0; if (!(f > 1.7 || S.phase === 'clear')) { g.f = 1; g.flip = -1; let x = g.x, y = 0; if (g.st === 'rest' && g.t > .75 && g.mv !== 'beam') x -= 34; if (g.st === 'rest' && g.t > .7 && g.mv === 'beam') { cx.save(); beam(r.x + 20, g.x - 20, -62, 30, 1); cx.restore() } if (f > .7) x += Math.sin(T * 70) * 5; bossAt(x, y, 1.95, g, g.st === 'go'); if (g.st === 'dizzy' || g.st === 'down') for (let i = 0; i < 3; i++) A.txt('★', x + Math.cos(T * 4 + i * 2.1) * 44, -172 + Math.sin(T * 4 + i * 2.1) * 9, 22, '#f4e04a') }
-    const rs = 1.12; A.at(r.x, 0, r.stun > 0 ? -.1 : 0, () => { if (r.fl > 0) cx.filter = 'brightness(1.5)'; A.robo({ guard: r.gd > 0, atk: a && a.k === 'atk' ? Math.sin(Math.min(1, a.t / .3) * Math.PI) : f > .5 ? 1 : a ? .7 : 0, move: !a && (key.l || key.r || dir.l || dir.r) }, T, viv); cx.filter = 'none' }, rs);
+    const rs = 1.12; A.at(r.x, 0, r.stun > 0 ? -.1 : 0, () => { if (r.fl > 0) cx.globalAlpha = .45; A.robo({ guard: r.gd > 0, atk: a && a.k === 'atk' ? Math.sin(Math.min(1, a.t / .3) * Math.PI) : f > .5 ? 1 : a ? .7 : 0, move: !a && (key.l || key.r || dir.l || dir.r) }, T, viv); cx.globalAlpha = 1 }, rs);
     if (a && a.k === 'beam' && a.t > .28) beam(r.x + 62, g.x, -66, 34, (a.t - .28) * 8); if (f > .6 && f < 1.9) { beam(r.x + 70, 520, -68, 84 * Math.min(1, (1.9 - f) * 4), (f - .6) * 5); if (Math.random() < .7) puff(g.x, 70, 4, '#ffe07a', 230) }
     fxDraw();
   }

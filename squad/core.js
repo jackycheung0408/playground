@@ -216,7 +216,8 @@
         p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14); for (const f of s.foes) if (f.x > s.x0 + 8 && f.x < s.x0 + ARENA - 8) f.x = clamp(f.x, s.x0 + 10, s.x0 + ARENA - 10);
         s.time -= DT; s.spawn -= DT;
         if (s.time > 0 && s.spawn <= 0 && s.foes.length < MOB_MAX + (s.loop ? 1 : 0)) { const w = st(s).w.flat(); foe(s, w[s.wave++ % w.length], rnd(s) < .5 ? s.x0 - 10 : s.x0 + ARENA + 10); s.spawn = 1.6 + rnd(s) * 1.4 - Math.min(.6, s.stage * .08) }
-        if (s.time <= 0 && !s.foes.length) { s.phase = 'intro'; s.pt = 0; const m = st(s).hp * hpK(s); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
+        if (s.time <= 0) { for (const f of s.foes) ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }); s.foes = [];   // 時間條滿就換魔王登場，剩下的戰鬥員撤退（不會卡關）
+ s.phase = 'intro'; s.pt = 0; const m = st(s).hp * hpK(s); s.boss = { boss: 1, k: st(s).k, x: s.x0 + ARENA - 70, y: 0, vx: 0, vy: 0, f: -1, h: 74, hp: m, max: m, st: 'go', t: .9, fr: 0, fl: 0 }; ev(s, 'boss', { n: st(s).boss }) }
         break;
       }
       case 'intro': if (s.pt > 1.5) { s.phase = 'boss'; s.pt = 0; s.time = BOSS_T } break;
@@ -239,7 +240,7 @@
         else if (s.pt > STUN_T) { s.phase = 'robo'; s.gb.hp = s.gb.max * .25; s.gb.st = 'go'; s.gb.t = .8; s.time = Math.max(s.time, 20); ev(s, 'wake') } break;
       case 'rfin': if (s.pt > 2.2) { s.phase = 'clear'; s.pt = 0; s.cleared++; s.perfect = s.hurt < 1; add(s, 1000 + (s.perfect ? 3000 : 0)); ev(s, 'clear') } break;
       case 'clear': if (s.pt > 2.6) {
-        if (!s.free) { s.phase = 'over'; s.win = true; ev(s, 'over'); break }
+        if (!s.free && s.stage === STAGES.length - 1) { s.phase = 'over'; s.win = true; ev(s, 'over'); break }   // 選關練習也接著打下一關，打到最後一關才結束
         s.stage++; if (s.stage >= STAGES.length) { s.stage = 0; s.loop++ } s.hp = Math.min(100, s.hp + 40); enter(s) } break;
     }
     s.pl = inp.l; s.pr = inp.r; return s;

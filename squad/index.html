@@ -26,8 +26,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 .btn{display:block;width:100%;min-height:48px;padding:11px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
 .btn.main{background:var(--acc);font-weight:900;font-size:19px}
 a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#e6e3f2;font-size:14px;text-decoration:none;z-index:4}
-#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
-#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
+#mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));z-index:4}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:calc(58px + env(safe-area-inset-right));width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
 .pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
 .scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(50px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(24,24,28,.8);z-index:3}
 .in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px}
@@ -43,17 +43,17 @@ h1.viv{color:#c4c4c8}
 .rule b{color:var(--acc)}
 #ot{margin:0;font-size:28px;color:#fff}
 #od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
-#ctl{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);height:196px;z-index:2;pointer-events:none}
+#ctl{position:fixed;left:env(safe-area-inset-left);right:0;bottom:env(safe-area-inset-bottom);height:196px;z-index:2;pointer-events:none}
 #stk{position:absolute;left:10px;bottom:18px;width:150px;height:150px;pointer-events:auto;touch-action:none}
 #ctl .k{position:absolute;border-radius:50%;border:0;background:rgba(236,236,236,.86);color:var(--ink);font-weight:900;pointer-events:auto;touch-action:none;display:grid;place-items:center;line-height:1.1}
 #ctl .k.on{transform:scale(.93);filter:brightness(1.25)}
-#kA{right:12px;bottom:20px;width:82px;height:82px;font-size:21px;background:rgba(232,70,56,.9)!important;color:#fff!important}
-#kS{right:102px;bottom:14px;width:64px;height:64px;font-size:17px;background:rgba(206,222,40,.92)!important}
-#kC{right:88px;bottom:88px;width:62px;height:62px;font-size:16px}
-#kJ{right:14px;bottom:114px;width:62px;height:62px;font-size:17px;background:rgba(120,160,230,.92)!important}
+#kA{right:calc(12px + env(safe-area-inset-right));bottom:20px;width:82px;height:82px;font-size:21px;background:rgba(232,70,56,.9)!important;color:#fff!important}
+#kS{right:calc(102px + env(safe-area-inset-right));bottom:14px;width:64px;height:64px;font-size:17px;background:rgba(206,222,40,.92)!important}
+#kC{right:calc(88px + env(safe-area-inset-right));bottom:88px;width:62px;height:62px;font-size:16px}
+#kJ{right:calc(14px + env(safe-area-inset-right));bottom:114px;width:62px;height:62px;font-size:17px;background:rgba(120,160,230,.92)!important}
 #ctl .k.hot{animation:hot .4s infinite alternate}
 @keyframes hot{to{background:#fff176;transform:scale(1.14)}}
-@media (min-width:560px) and (max-height:480px){#ctl{height:170px}#stk{left:18px;bottom:8px}#ctl .k,#stk{opacity:.86}h1{font-size:32px}}
+@media (min-width:560px) and (max-height:480px){#ctl{height:170px;bottom:calc(8px + env(safe-area-inset-bottom))}#stk{left:18px;bottom:8px}#ctl .k,#stk{opacity:.86}h1{font-size:32px}}
 @media (max-height:600px){h1{font-size:34px}#hv{height:84px}.scr{gap:7px}.in{gap:7px}}
 </style>
 </head>
@@ -100,10 +100,10 @@ h1.viv{color:#c4c4c8}
 </div></div>
 <script src="../pg-font.js?v=1"></script>
 <script src="../pg-juice.js"></script>
-<script src="core.js?v=3"></script>
-<script src="art.js?v=3"></script>
+<script src="core.js?v=4"></script>
+<script src="art.js?v=4"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
