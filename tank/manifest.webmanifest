@@ -1,0 +1,39 @@
+{
+  "name": "鐵殼小隊",
+  "short_name": "鐵殼小隊",
+  "description": "紅白機坦克大戰那種守基地射擊：13×13 方形戰場、磚牆鋼牆水草冰，一關 20 台四種敵車，打閃紅的車拿星星升級，守住下方旗台。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5a5a5a",
+  "theme_color": "#5a5a5a",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
