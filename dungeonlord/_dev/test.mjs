@@ -31,8 +31,8 @@ const runWave = (st, cap = 3000) => { G.startWave(st); let g = 0; while (st.phas
 { const st = G.newRun('x'); runWave(st); st.offer = [G.RELICS.find(r => r.id == 'blood')]; const m = st.lordMax; G.pickRelic(st, 0); ok(st.lordMax == m + 6, '血之契約') }
 
 // ---------- 機器人：沿預測路線擺怪擋路＋陷阱，升級，會放技能 ----------
-function bot(seed, smart) {
-  const st = G.newRun(seed); let guard = 0;
+export function bot(seed, smart, o) {
+  const st = G.newRun(seed, o); let guard = 0;
   while (!st.over && guard++ < 60) {
     if (st.offer) { const pref = ['blood', 'heal', 'sharp', 'tough', 'fury', 'bones', 'wrath']; let n = st.offer.findIndex(r => pref.includes(r.id) && (r.id != 'heal' || st.lord < st.lordMax - 6)); G.pickRelic(st, Math.max(0, n)) }
     // 建造：在所有可能路線的共同咽喉（靠近王座）放怪，路線上放陷阱
@@ -55,8 +55,20 @@ function bot(seed, smart) {
   }
   return st;
 }
+if (!process.env.DL_LIB) {
 for (const smart of [false, true]) { let wv = 0, sc = 0, mx = 0; const n = 40;
   for (let s = 0; s < n; s++) { const st = bot('b' + s, smart); wv += st.wave; sc += G.score(st); mx = Math.max(mx, st.wave); ok(G.score(st) >= 0 && G.score(st) <= G.SCORE_MAX, '分數範圍') }
   console.log(smart ? '聰明機器人' : '笨機器人', '平均撐到第', (wv / n).toFixed(1), '波，最多', mx, '平均分', Math.round(sc / n));
   if (smart) { ok(wv / n >= 9, '太難'); ok(wv / n <= 24, '太簡單') } else ok(wv / n < 12, '笨機器人撐太久') }
-console.log(fail ? `失敗 ${fail}` : '全部通過'); process.exit(fail ? 1 : 0);
+
+// 隨機：每張地圖連通、沒死路、路長與走道數接近原圖；同種子同結果；10 個種子至少 8 種開局；不連續同一種狀況；平常日不變
+G.MAPS.forEach((m, k) => { G.setMap(k); const D = G.field(G.newRun('z', { map: k }), G.partyMind([])).D; let walk = 0; for (let i = 0; i < G.N; i++) if (G.WALK[i]) { walk++; ok(D[i] < Infinity, '地圖 ' + k + ' 不連通'); if (i != G.SPAWN && i != G.THRONE) ok(G.NB[i].filter(j => G.WALK[j]).length >= 2, '地圖 ' + k + ' 死路 ' + i) }
+  const r = G.route(G.newRun('z', { map: k })); ok(r.length >= 13 && r.length <= 19, '路長 ' + k + ' ' + r.length); ok(walk >= 44 && walk <= 54, '走道數 ' + k) });
+{ const a = G.newRun('q1', { free: true }), b = G.newRun('q1', { free: true }); ok(a.map == b.map && a.tw.id == b.tw.id && a.next.join() == b.next.join(), '同種子同開局'); const x = bot('q1', true, { free: true }), y = bot('q1', true, { free: true }); ok(G.score(x) == G.score(y) && x.wave == y.wave, '同種子同結果') }
+{ const op = new Set(); for (let i = 0; i < 10; i++) { const s = G.newRun('o' + i, { free: true }); op.add(s.map + s.tw.id) } ok(op.size >= 8, '10 個種子開局 ' + op.size) }
+{ const n = {}; for (let i = 0; i < 1400; i++) { const last = G.TWISTS[i % 7].id, s = G.newRun('w' + i, { free: true, last }); ok(s.tw.id != last, '連續同一種'); n[s.tw.id] = (n[s.tw.id] || 0) + 1 } ok(n.normal > 230 && n.normal < 480, '平常日比例 ' + n.normal); ok(Object.keys(n).length == 7, '七種都會出') }
+{ const s = G.newRun('b3'); ok(s.map == 0 && s.tw.id == 'normal', '沒帶 free 就是原圖平常日') }
+for (const t of G.TWISTS) { const s = bot('t' + t.id, true, { free: true, tw: t.id }); ok(s.over && s.wave >= 2 && G.score(s) <= G.SCORE_MAX, t.id + ' 打不完') }
+for (let k = 0; k < G.MAPS.length; k++) { let wv = 0; for (let i = 0; i < 12; i++) wv += bot('m' + i, true, { map: k }).wave; wv /= 12; ok(wv >= 9 && wv <= 24, '地圖 ' + k + ' 平均波數 ' + wv.toFixed(1)); console.log('地圖', k, '聰明機器人平均', wv.toFixed(1), '波') }
+}
+if (!process.env.DL_LIB) { console.log(fail ? `失敗 ${fail}` : '全部通過'); process.exit(fail ? 1 : 0); }

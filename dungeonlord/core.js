@@ -1,33 +1,28 @@
 // 魔王城經營：純邏輯（地圖、擺放、勇者 AI、戰鬥模擬、遺物、分數）。瀏覽器 window.DL，node 用 require。
 (function (root) {
   'use strict';
-  const MAP = [
-    '####S####',
-    '#.......#',
-    '#.#.#.#.#',
-    '#.#.#.#.#',
-    '#.#...#.#',
-    '#.###.#.#',
-    '#...#...#',
-    '###.#.###',
-    '#...#...#',
-    '#.#####.#',
-    '#...T...#',
-    '#########'];
-  const H = MAP.length, W = MAP[0].length, N = W * H;
+  // 地城：0 號是原本那張，1～5 是同尺寸的另外五張（入口到王座 13～16 步、走道 47～51 格、沒有死路）
+  const MAPS = [
+    ['####S####','#.......#','#.#.#.#.#','#.#.#.#.#','#.#...#.#','#.###.#.#','#...#...#','###.#.###','#...#...#','#.#####.#','#...T...#','#########'],
+    ['##S######','#.......#','#.###.#.#','#...#...#','###.#.#.#','#...#.#.#','#.###.#.#','#.....#.#','#...#...#','#.#####.#','#...T...#','#########'],
+    ['######S##','#.......#','#.#.###.#','#...#...#','#.#.#.###','#.#.....#','#.###.#.#','#...#...#','###.#.#.#','#.....#.#','#...T...#','#########'],
+    ['####S####','#.......#','#.#.#.#.#','#.#.#.#.#','#...#...#','##.###.##','#.......#','#.##.##.#','#.......#','#.#####.#','#...T...#','#########'],
+    ['#S#######','#.......#','#.#.###.#','#.#...#.#','#.###.#.#','#...#...#','###.#.###','#...#...#','#.#.#.#.#','#.#...#.#','#...T...#','#########'],
+    ['#######S#','#.....#.#','#.###.#.#','#.#.....#','#.#.###.#','#...#...#','#.#.#.#.#','#.#...#.#','#.......#','#.#####.#','#...T...#','#########']];
+  const MAP = MAPS[0], H = MAP.length, W = MAP[0].length, N = W * H;
   const idx = (r, c) => r * W + c, rc = i => [Math.floor(i / W), i % W];
-  let SPAWN = 0, THRONE = 0;
-  const WALK = new Array(N).fill(false);
-  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
-    const ch = MAP[r][c], i = idx(r, c);
-    if (ch != '#') WALK[i] = true;
-    if (ch == 'S') SPAWN = i; if (ch == 'T') THRONE = i;
-  }
+  let SPAWN = 0, THRONE = 0, CUR = -1;
+  const WALK = new Array(N).fill(false), ROOMSLOT = new Array(N).fill(false);
   const NB = []; // 4 方向鄰居
   for (let i = 0; i < N; i++) { const [r, c] = rc(i), a = []; for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < H && cc >= 0 && cc < W) a.push(idx(rr, cc)) } NB.push(a) }
-  // 房間只能蓋在「貼著走道的內牆」
-  const ROOMSLOT = new Array(N).fill(false);
-  for (let i = 0; i < N; i++) { const [r, c] = rc(i); if (!WALK[i] && r > 0 && r < H - 1 && c > 0 && c < W - 1 && NB[i].some(j => WALK[j] && j != SPAWN)) ROOMSLOT[i] = true }
+  // 換地圖：就地改 WALK／ROOMSLOT（畫面拿的是同一個陣列），房間只能蓋在「貼著走道的內牆」
+  function setMap(k) {
+    if (k === CUR) return; CUR = k; const m = MAPS[k];
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const ch = m[r][c], i = idx(r, c); WALK[i] = ch != '#'; if (ch == 'S') SPAWN = i; if (ch == 'T') THRONE = i }
+    for (let i = 0; i < N; i++) { const [r, c] = rc(i); ROOMSLOT[i] = !WALK[i] && r > 0 && r < H - 1 && c > 0 && c < W - 1 && NB[i].some(j => WALK[j] && j != SPAWN) }
+  }
+  setMap(0);
+  const use = st => setMap(st.map || 0);
   const cheb = (a, b) => { const [r1, c1] = rc(a), [r2, c2] = rc(b); return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) };
 
   // ---------- 資料 ----------
@@ -82,15 +77,29 @@
   function rngOf(seed) { let h = 1779033703 ^ String(seed).length; for (const ch of String(seed)) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19 } let a = h >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 
   // ---------- 一局 ----------
-  function newRun(seed) {
-    const st = { seed, rng: rngOf(seed), wave: 0, phase: 'build', gold: 160, lord: 20, lordMax: 20, items: {}, heroes: [], queue: [], rel: {}, score: 0, kills: 0, escaped: 0, t: 0, cd: [0, 0, 0], fx: [], offer: null, nid: 1, dirty: true, log: [] };
-    st.next = makeParty(st, 1); return st;
+  // 本局狀況（自由模式）：約四分之一平常日、不跟上一局一樣
+  const TWISTS = [
+    { id: 'normal', n: '平常日', d: '今天勇者照常上門' },
+    { id: 'group', n: '勇者團購', d: '勇者變多，但比較弱', cnt: 1.4, hp: .8, gold: .9, ks: .6 },
+    { id: 'strike', n: '公會罷工', d: '勇者變少，但都是菁英', cnt: .65, hp: 1.25, atk: 1.05, gold: 1.3, ks: 1.5, ws: .7 },
+    { id: 'leak', n: '地下室漏水', d: '陷阱便宜，升級變貴', trap: .85, up: 1.5 },
+    { id: 'tour', n: '觀光團來了', d: '盜賊變多，寶庫賺翻', rogue: 3, vault: 2.2 },
+    { id: 'typhoon', n: '颱風停班', d: '開局多錢，每波少拿', start: 140, inc: .65 },
+    { id: 'cold', n: '魔王感冒', d: '魔王血多，但開局少錢', lord: 5, start: -50, ws: .8 }];
+  function newRun(seed, o) {
+    o = o || {}; const rng = rngOf(seed), free = !!o.free;
+    const map = o.map != null ? o.map : free ? Math.floor(rng() * MAPS.length) : 0;
+    let tw = TWISTS[0]; if (o.tw) tw = TWISTS.find(t => t.id == o.tw) || tw; else if (free) { if (rng() < .25 && o.last != 'normal') tw = TWISTS[0]; else { const c = TWISTS.slice(1).filter(t => t.id != o.last); tw = c[Math.floor(rng() * c.length)] } }
+    setMap(map);
+    const st = { seed, map, tw, rng, wave: 0, phase: 'build', gold: 160, lord: 20, lordMax: 20, items: {}, heroes: [], queue: [], rel: {}, score: 0, kills: 0, escaped: 0, t: 0, cd: [0, 0, 0], fx: [], offer: null, nid: 1, dirty: true, log: [] };
+    if (tw.start) st.gold += tw.start; if (tw.lord) { st.lord += tw.lord; st.lordMax += tw.lord } st.next = makeParty(st, 1); return st;
   }
   const relN = (st, id) => st.rel[id] || 0;
-  const price = (st, base) => Math.round(base * (relN(st, 'mason') ? .85 : 1));
+  const price = (st, base, k) => Math.round(base * (relN(st, 'mason') ? .85 : 1) * (k && DEF[k].t == 'trap' && st.tw && st.tw.trap || 1));
   function makeParty(st, w) {
-    if (w == 1) return ['warrior', 'rogue', 'warrior'];
-    const n = Math.min(10, 3 + Math.floor((w - 1) / 2)), pool = [['warrior', 3], ['rogue', 2], ['mage', 2]];
+    const tw = st.tw || {};
+    if (w == 1) return tw.rogue ? ['rogue', 'rogue', 'warrior'] : ['warrior', 'rogue', 'warrior'];
+    const n = Math.max(1, Math.round(Math.min(10, 3 + Math.floor((w - 1) / 2)) * (tw.cnt || 1))), pool = [['warrior', 3], ['rogue', 2 * (tw.rogue || 1)], ['mage', 2]];
     if (w >= 3) pool.push(['cleric', 1.6]); if (w >= 6) pool.push(['paladin', 1.5 + w / 10]);
     const tot = pool.reduce((s, p) => s + p[1], 0), out = [];
     for (let k = 0; k < n; k++) { let x = st.rng() * tot; for (const [id, wt] of pool) { if ((x -= wt) <= 0) { out.push(id); break } } if (out.length <= k) out.push('warrior') }
@@ -98,14 +107,14 @@
     return out;
   }
   const unlocked = (st, k) => DEF[k].un <= st.wave + 1;
-  function canPlace(st, k, i) {
+  function canPlace(st, k, i) { use(st);
     const d = DEF[k]; if (!d || st.items[i]) return false;
     if (d.t == 'room') return ROOMSLOT[i];
     return WALK[i] && i != SPAWN && i != THRONE;
   }
   function place(st, k, i) {
     if (st.phase != 'build' || !unlocked(st, k) || !canPlace(st, k, i)) return false;
-    const c = price(st, DEF[k].cost); if (st.gold < c) return false;
+    const c = price(st, DEF[k].cost, k); if (st.gold < c) return false;
     st.gold -= c; st.items[i] = freshItem(st, k, i, c); st.dirty = true; return true;
   }
   function freshItem(st, k, i, spent) {
@@ -113,8 +122,8 @@
     if (d.t == 'mon') { it.max = it.hp = monMax(st, it) }
     return it;
   }
-  const monMax = (st, it) => Math.round(DEF[it.k].hp * LV(it.lv) * (1 + .3 * relN(st, 'tough')));
-  const upCost = (st, it) => it.lv >= 3 ? 0 : price(st, DEF[it.k].cost * it.lv);
+  const monMax = (st, it) => Math.round(DEF[it.k].hp * LV(it.lv) * (1 + .3 * relN(st, 'tough')) * (st.tw && st.tw.mon || 1));
+  const upCost = (st, it) => it.lv >= 3 ? 0 : Math.round(price(st, DEF[it.k].cost * it.lv) * (st.tw && st.tw.up || 1));
   function upgrade(st, i) {
     const it = st.items[i]; if (!it || it.temp || st.phase != 'build' || it.lv >= 3) return false;
     const c = upCost(st, it); if (st.gold < c) return false;
@@ -141,7 +150,7 @@
     return Math.max(.15, 1 + mind.caution * (mind.trap * trap / 25 + mind.mon * mon / 80) - mind.greed * lure);
   }
   const dist = (a, b) => { const [r1, c1] = rc(a), [r2, c2] = rc(b); return Math.hypot(r1 - r2, c1 - c2) };
-  function field(st, mind) {
+  function field(st, mind) { use(st);
     const cost = new Array(N).fill(Infinity), D = new Array(N).fill(Infinity);
     for (let i = 0; i < N; i++) if (WALK[i]) cost[i] = i == THRONE ? 0 : tileCost(st, mind, i);
     D[THRONE] = 0; const done = new Array(N).fill(false);
@@ -149,13 +158,13 @@
     return { D, cost };
   }
   const step = (F, i) => { let best = -1, bv = Infinity; for (const j of NB[i]) if (WALK[j] && F.cost[j] + F.D[j] < bv) { bv = F.cost[j] + F.D[j]; best = j } return best };
-  function route(st, list) { const F = field(st, partyMind(list || st.next)), out = [SPAWN]; let i = SPAWN, g = 0; while (i != THRONE && g++ < 80) { i = step(F, i); if (i < 0) break; out.push(i) } return out }
+  function route(st, list) { use(st); const F = field(st, partyMind(list || st.next)), out = [SPAWN]; let i = SPAWN, g = 0; while (i != THRONE && g++ < 80) { i = step(F, i); if (i < 0) break; out.push(i) } return out }
 
   // ---------- 開戰 ----------
-  function startWave(st) {
+  function startWave(st) { use(st);
     if (st.phase != 'build' || st.offer) return false;
     st.wave++; st.phase = 'fight'; st.t = 0; st.cd = [0, 0, 0]; st.heroes = []; st.fx = [];
-    const w = st.wave, hpM = (1 + .12 * (w - 1)) * 1.1 ** (w - 1), atkM = 1.06 ** (w - 1);
+    const w = st.wave, tw = st.tw || {}, hpM = (1 + .12 * (w - 1)) * 1.1 ** (w - 1) * (tw.hp || 1), atkM = 1.06 ** (w - 1) * (tw.atk || 1);
     st.party = st.next; st.mind = partyMind(st.party);
     st.queue = st.party.map((k, n) => ({ k, at: n * 1.3, hpM, atkM }));
     for (const k in st.items) { const it = st.items[k]; it.off = false; it.cd = 0; it.revived = false; it.respawn = 0; if (relN(st, 'shadow') && DEF[it.k].t == 'trap') it.known = false; if (DEF[it.k].t == 'mon') it.max = it.hp = monMax(st, it) }
@@ -175,8 +184,8 @@
     h.hp -= dmg; st.fx.push({ t: 'dmg', i: heroTile(h), v: Math.round(dmg), id: h.id });
     if (h.hp <= 0) {
       h.gone = true; h.dead = true; const d = HERO[h.k];
-      const g = Math.round(d.bounty * (1 + .1 * (st.wave - 1)) * (1 + .3 * relN(st, 'greed')));
-      st.gold += g; st.score += d.bounty * 10 * st.wave; st.kills++;
+      const g = Math.round(d.bounty * (1 + .1 * (st.wave - 1)) * (1 + .3 * relN(st, 'greed')) * (st.tw && st.tw.gold || 1));
+      st.gold += g; st.score += d.bounty * 10 * st.wave * (st.tw && st.tw.ks || 1); st.kills++;
       st.fx.push({ t: 'kill', i: heroTile(h), v: g, k: h.k });
     }
   }
@@ -190,11 +199,11 @@
     }
   }
   function nearRoom(st, i, k) { for (const j in st.items) { const it = st.items[j]; if (it.k == k && cheb(i, +j) <= DEF[k].radius + (it.lv - 1)) return it } return null }
-  const skillCd = (st, s) => SKILLS[s].cd * (relN(st, 'wrath') ? .7 : 1);
+  const skillCd = (st, s) => SKILLS[s].cd * (relN(st, 'wrath') ? .7 : 1) * (st.tw && st.tw.cd || 1);
 
   // ---------- 模擬一格（dt 秒） ----------
   const DT = .1;
-  function tick(st) {
+  function tick(st) { use(st);
     if (st.phase != 'fight') return;
     const dt = DT; st.t += dt;
     for (let s = 0; s < 3; s++) st.cd[s] = Math.max(0, st.cd[s] - dt);
@@ -284,11 +293,11 @@
   function endWave(st) {
     st.phase = 'build';
     for (const k in st.items) { const it = st.items[k]; if (it.temp) delete st.items[k] }
-    let inc = 40 + 10 * st.wave;
-    for (const k in st.items) { const it = st.items[k]; if (it.k == 'vault') inc += Math.round(DEF.vault.income * LV(it.lv)) }
+    const tw = st.tw || {}; let inc = Math.round((40 + 10 * st.wave) * (tw.inc || 1));
+    for (const k in st.items) { const it = st.items[k]; if (it.k == 'vault') inc += Math.round(DEF.vault.income * LV(it.lv) * (tw.vault || 1)) }
     if (relN(st, 'interest')) inc += Math.min(60, Math.floor(st.gold * .1));
     st.gold += inc; st.lastInc = inc;
-    st.score += 100 * st.wave + st.lord * 20;
+    st.score += (100 * st.wave + st.lord * 20) * (tw.ws || 1);
     st.offer = relicOffer(st); st.next = makeParty(st, st.wave + 1); st.dirty = true;
   }
   function relicOffer(st) {
@@ -305,7 +314,7 @@
     return true;
   }
   // 魔王技能：i 為目標格（咆哮不用）
-  function cast(st, s, i) {
+  function cast(st, s, i) { use(st);
     if (st.phase != 'fight' || st.cd[s] > 0) return false;
     const sk = SKILLS[s];
     if (sk.id == 'rock') {
@@ -325,6 +334,7 @@
   const SCORE_MAX = 3000000;
   const score = st => Math.min(SCORE_MAX, Math.round(st.score));
 
-  const api = { MAP, W, H, N, SPAWN, THRONE, WALK, ROOMSLOT, NB, DEF, HERO, SKILLS, RELICS, DT, SCORE_MAX, idx, rc, cheb, rngOf, newRun, makeParty, unlocked, canPlace, place, upgrade, upCost, sell, sellValue, price, partyMind, field, route, startWave, tick, cast, skillCd, pickRelic, score, heroPos, heroTile, LV, nearRoom };
+  const api = { MAP, MAPS, TWISTS, setMap, W, H, N, WALK, ROOMSLOT, NB, DEF, HERO, SKILLS, RELICS, DT, SCORE_MAX, idx, rc, cheb, rngOf, newRun, makeParty, unlocked, canPlace, place, upgrade, upCost, sell, sellValue, price, partyMind, field, route, startWave, tick, cast, skillCd, pickRelic, score, heroPos, heroTile, LV, nearRoom };
+  Object.defineProperty(api, 'SPAWN', { get: () => SPAWN, enumerable: true }); Object.defineProperty(api, 'THRONE', { get: () => THRONE, enumerable: true }); api.curMap = () => CUR;
   if (typeof module != 'undefined') module.exports = api; else root.DL = api;
 })(this);
