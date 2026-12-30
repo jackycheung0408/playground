@@ -80,14 +80,14 @@
     if (!s) return;
     if (banner > 0) { const k = Math.min(1, banner * 3, (1.6 - banner) * 6 + .01); g.globalAlpha = Math.max(0, Math.min(1, k)); g.fillStyle = '#7a7a7a'; g.fillRect(OX + FX * K, OY + FY * K, 208 * K, 208 * K); T(`第 ${s.n} 關`, OX + (FX + 104) * K, OY + (FY + 104) * K, 22 * K / 1.6, '#1a1a1a'); g.globalAlpha = 1 }
     if (s.phase === 'tally') tally(s, W, H);
-    else if (s.phase === 'lost' || s.phase === 'over') { const y = OY + (FY + 104 + 40 * Math.max(0, s.endT - 1)) * K; T('任務失敗', OX + (FX + 104) * K, y, 16 * K, '#e8402a', 'center', 4, '#000') }
+    else if (s.phase === 'lost') { const y = OY + (FY + 104 + 40 * Math.max(0, s.endT - 1)) * K; T('任務失敗', OX + (FX + 104) * K, y, 16 * K, '#e8402a', 'center', 4, '#000') }
     // 觸控鈕
     if (padC) { const [x, y, r] = padC; g.globalAlpha = .55; ci(x, y, r, 'rgba(0,0,0,.35)', 2, '#ddd'); for (let i = 0; i < 4; i++) at(x, y, i * Math.PI / 2, () => P(inp.dir === i ? '#ffd21e' : '#eee', () => { g.moveTo(0, -r * .86); g.lineTo(r * .2, -r * .58); g.lineTo(-r * .2, -r * .58); g.closePath() })); if (stick.id !== null) ci(stick.x, stick.y, r * .32, '#fff'); g.globalAlpha = 1 }
     if (fireC) { const [x, y, r] = fireC; g.globalAlpha = .6; ci(x, y, r, fireP.size || inp.fire ? '#e8402a' : 'rgba(200,40,30,.6)', 2.4, '#fff'); T('開火', x, y, Math.max(14, r * .38), '#fff'); g.globalAlpha = 1 }
   }
   function tally(s, W, H) { g.fillStyle = 'rgba(0,0,0,.92)'; g.fillRect(0, 0, W, H); const cx = W / 2, z = Math.min(W / 18, 22), top = Math.max(50, H / 2 - z * 7.5), shown = Math.min(5, tallyT / .5);
     T(`第 ${s.n} 關`, cx, top, z, '#fff'); T('分數 ' + s.score.toLocaleString(), cx, top + z * 1.6, z * .9, '#f2a03a');
-    let tot = 0; for (let i = 0; i < 4; i++) { const y = top + z * (3.6 + i * 1.8), n = s.kills[i]; tot += n; if (i >= shown) continue; T(`${(n * M.FOE[i].pts).toLocaleString()} 分`, cx - z * 1.2, y, z * .8, '#fff', 'right'); T(`${n} ←`, cx + z * .4, y, z * .8, '#fff', 'right'); at(cx + z * 1.6, y, 0, () => tank({ x: -8, y: -8, d: 0, k: i, hp: M.FOE[i].hp }, 0, 0), z / 14) }
+    let tot = 0; for (let i = 0; i < 4; i++) { const y = top + z * (3.6 + i * 1.8), n = s.kills[i]; tot += n; if (i >= shown) continue; T(`${(n * M.FOE[i].pts).toLocaleString()} 分`, cx - z * 2.2, y, z * .8, '#fff', 'right'); T(`${n} ←`, cx + z * .4, y, z * .8, '#fff', 'right'); at(cx + z * 1.6, y, 0, () => tank({ x: -8, y: -8, d: 0, k: i, hp: M.FOE[i].hp }, 0, 0), z / 14) }
     if (shown >= 4) { g.fillStyle = '#fff'; g.fillRect(cx - z * 3, top + z * 10.4, z * 6, 2); T(`打倒 ${tot} 台`, cx, top + z * 11.4, z * .9, '#fff') }
     if (tallyT > 1.5) T('點一下下一關', cx, top + z * 13.2, z * .7, '#ffd21e') }
 
