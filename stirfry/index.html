@@ -93,7 +93,7 @@ a.home{position:fixed;top:max(2px,env(safe-area-inset-top));left:4px;color:#f2cd
   <a class="home" href="../">← Playground</a>
   <div class="wok">🥘</div>
   <h1>熱炒店喊菜</h1>
-  <p class="sub">客人一桌桌點菜，簡稱、改口一大堆<br>聽一次記下來、喊給廚房、端到對的桌</p>
+  <p class="sub">客人一桌桌點菜，簡稱、改口一大堆<br>聽一次記下來、喊給廚房、端到對的桌<br>自由模式每局狀況都不同</p>
   <div class="best" id="tBest"></div>
   <div class="menu">
     <button class="btn main" id="bFree">自由模式</button>
@@ -103,7 +103,7 @@ a.home{position:fixed;top:max(2px,env(safe-area-inset-top));left:4px;color:#f2cd
   </div>
 </section>
 <section id="game" hidden>
-  <div id="hud"><div><span class="m" id="hM">$0</span> <small id="hS"></small></div><div><small id="hT"></small> <button id="pause">暫停</button></div></div>
+  <div id="hud"><div><span class="m" id="hM">$0</span> <small id="hS" style="white-space:nowrap;font-size:12px"></small></div><div><small id="hT"></small> <button id="pause">暫停</button></div></div>
   <div id="tbls"></div>
   <div id="passW"><div class="lb"><span>出菜口（點菜→點桌子）</span><button id="toss" hidden>倒掉</button></div><div id="pass"></div><div id="cook"></div></div>
   <div id="hint">🙋 亮黃框的桌子在叫你，點它聽點菜</div>
@@ -115,8 +115,8 @@ a.home{position:fixed;top:max(2px,env(safe-area-inset-top));left:4px;color:#f2cd
 <div id="toast" style="opacity:0"></div>
 <div class="modal" id="mOver" hidden><div class="card" id="overCard"></div></div>
 <div class="modal" id="mPause" hidden><div class="card"><h2>暫停</h2><button class="btn main" id="bResume">繼續</button><button class="btn" id="bQuit">打烊不做了</button></div></div>
-<script src="core.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <link rel="stylesheet" href="../pg-pixel.css">
 </body>
