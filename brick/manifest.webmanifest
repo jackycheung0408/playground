@@ -1,0 +1,39 @@
+{
+  "name": "敲磚仔",
+  "short_name": "敲磚仔",
+  "description": "重溫電動間的打磚塊：在紅柱框裡左右移動板子接球，敲掉紅燈籠、珍奶杯、鐵窗花、台灣島等 20 張磚牆，接膠囊變長、分身、發雷射。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141c3c",
+  "theme_color": "#141c3c",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  }
+}
