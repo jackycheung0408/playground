@@ -72,3 +72,24 @@ console.log('towermaze OK');
   const S2 = TM.newGame(); if (TM.callEarly(S2) !== 0) { console.error('沒開波不能提早叫'); process.exit(1) }
   console.log('提早叫下一波 OK');
 }
+{ // 隨機地圖與劇本（2026-12-30）
+  const K = Object.keys(TM.TWISTS), g = s => TM.newGame({ seed: s });
+  // 沒種子（舊存檔）＝舊地圖與舊波次
+  const old = TM.newGame(); assert(old.grid.every(x => x === null) && old.seed == null && !old.tw); for (const w of [1, 7, 13, 30]) assert.deepEqual(TM.wave(w, old), TM.wave(w));
+  // 同種子相同；10 個種子至少 8 種開局
+  assert.deepEqual(g(42).grid, g(42).grid); assert.deepEqual(TM.wave(9, g(42)), TM.wave(9, g(42)));
+  const sig = new Set(Array.from({ length: 10 }, (_, i) => { const s = g(i * 1013 + 7); return s.tw + ':' + s.grid.map(x => x ? 1 : 0).join('') })); assert(sig.size >= 8, '開局種類 ' + sig.size);
+  // 坑洞：路一定通、每行至少 6 格能蓋、入口出口旁空著
+  for (let i = 0; i < 300; i++) { const s = g(i * 7 + 1); assert(TM.bfs(s.grid)[idx(...SPAWN)] < Infinity); for (let r = 0; r < TM.ROWS; r++) assert(s.grid.slice(r * 9, r * 9 + 9).filter(Boolean).length <= 3); assert(!s.grid[idx(4, 1)] && !s.grid[idx(4, 11)]); }
+  { const s = g(5); const j = s.grid.findIndex(Boolean); assert(TM.build(s, j % 9, Math.floor(j / 9), 'wall')); assert(TM.sell(s, j % 9, Math.floor(j / 9))); }
+  // 抽劇本：不連續相同、平常日約四分之一、每種都抽得到
+  const cnt = {}; let last = ''; for (let i = 0; i < 4000; i++) { const k = TM.pickTwist(i * 2654435761 >>> 0, last); assert.notEqual(k, last); cnt[k] = (cnt[k] || 0) + 1; last = k }
+  assert(K.every(k => cnt[k] > 0) && K.length >= 7 && cnt.normal > 700 && cnt.normal < 1400, JSON.stringify(cnt));
+  for (const k of K) { const T = TM.TWISTS[k]; assert(T.n.length <= 5 && T.d.length <= 14) }
+  // 每種劇本：新手、熟手機器人各 20 局，中位數在平常日的 0.75~1.3 倍（分數＝撐過波數）
+  const med = a => a.sort((x, y) => x - y)[a.length >> 1], t = Date.now(), M = {};
+  for (const k of K) M[k] = [0, 1].map(weak => med(Array.from({ length: 20 }, (_, i) => play(120, { seed: i * 97 + 11, twist: k, weak }).wave - 1)));
+  console.log('劇本中位波數（熟手/新手）', JSON.stringify(M), Date.now() - t, 'ms');
+  for (const k of K) for (const b of [0, 1]) { const r = M[k][b] / M.normal[b]; assert(r >= 0.75 && r <= 1.3, k + ' ' + r.toFixed(2)) }
+  console.log('隨機地圖與劇本 OK');
+}
