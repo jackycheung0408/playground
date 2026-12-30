@@ -80,7 +80,7 @@ h3{margin:18px 0 8px;font-size:17px}
 <body>
 <canvas id="cv" aria-label="撈金魚的水池：按住放下紙網，放開撈起"></canvas>
 <div id="hud" hidden>
-  <div><small>分數</small><b id="hScore">0</b></div>
+  <div><small>分數</small><b id="hScore">0</b><small id="hTw" hidden></small></div>
   <div class="hc"><b id="hTime">1:30</b><div class="paper" id="hPaper"><i></i><em></em></div><span id="hPaperTxt">紙網</span></div>
   <div class="hr"><div><small>連擊</small><b id="hCombo">—</b></div><button id="bPause" aria-label="暫停">Ⅱ</button></div>
 </div>
@@ -89,7 +89,7 @@ h3{margin:18px 0 8px;font-size:17px}
 <div class="ov" id="menu">
   <div class="card">
     <h1>夜市撈撈樂</h1>
-    <p class="sub">按住放下紙網，放開撈起。90 秒，看你能撈幾隻。</p>
+    <p class="sub">按住放下紙網，放開撈起。90 秒，看你能撈幾隻。<br>自由模式每局狀況都不同。</p>
     <button class="btn main" id="bFree">自由模式<small>每局都是不同的魚</small></button>
     <button class="btn" id="bDaily">今日挑戰<small id="dLabel"></small></button>
     <div class="row"><button class="btn" id="bBoard">排行榜</button><button class="btn" id="bHelp">怎麼玩</button><button class="btn" id="bSnd">音效 開</button></div>
@@ -144,6 +144,18 @@ const KINDS={
   gold:{name:'金鱗魚',pts:100,w:20,spd:.26,len:.095,col:'#ffcf3a',fin:'#fff0a0',shine:true,tip:'超稀有，很快就游走'},
   turtle:{name:'搗蛋烏龜',pts:0,w:45,spd:.07,len:.13,tip:'會啃網，撈不起來'}
 };
+// 本局狀況（只有自由模式；今日挑戰沒有，種子與內容不變）。平常日權重 2、其他各 1 ≈ 25%
+const TWISTS=[
+  {id:'normal',n:'平常日',d:'',w:2},
+  {id:'move',n:'金魚搬家',d:'大魚變多，網子易破',big:2.2,drain:1.3},
+  {id:'dark',n:'停電夜',d:'水面變暗，金鱗會發亮',dark:1,gold:2},
+  {id:'kids',n:'小朋友太多',d:'魚游很快，魚也變多',spd:1.3,count:13},
+  {id:'boss',n:'老闆心情好',d:'網子換很快，魚變小',brk:.5,len:.78},
+  {id:'turtle',n:'烏龜遊行',d:'烏龜變多，金鱗也多',turtles:3,gold:1},
+  {id:'rain',n:'午後雷陣雨',d:'網子耐泡，魚很緊張',soak:.4,flee:1.6}
+];
+function pickTwist(seed,last){const r=mulberry((seed^0x5bd1e995)>>>0||7),all=TWISTS.reduce((a,t)=>a+(t.w||1),0);
+  for(let k=0;k<30;k++){let q=r()*all;for(const t of TWISTS){q-=t.w||1;if(q<0){if(t.id!==last)return t;break}}}return TWISTS.find(t=>t.id!==last)}
 function hashStr(t){let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -154,22 +166,23 @@ function multOf(combo){return Math.min(3,Math.round((1+.15*(combo-1))*100)/100)}
 function scoreOf(n,sum,mult){return Math.round((sum+5*n*(n-1))*mult)}
 
 class Game{
-  constructor(seed,demo=false){
-    const r=this.rng=mulberry((seed>>>0)||1);this.demo=demo;
+  constructor(seed,demo=false,tw=null){
+    const r=this.rng=mulberry((seed>>>0)||1);this.demo=demo;this.tw=tw||TWISTS[0];const T=this.tw;
     this.t=0;this.score=0;this.combo=0;this.maxCombo=0;this.big=0;this.nets=1;this.scoops=0;this.fz=false;
     this.caught={red:0,calico:0,black:0,gold:0};this.fish=[];this.hp=100;this.brokenT=0;this.over=false;this.ev=[];this.id=0;this.refillT=.6;this.nibT=0;
     this.net={down:false,x:.5,y:.7,tx:.5,ty:.7,spd:0,still:0};
-    for(let i=0;i<10;i++)this.spawn(this.pick(),false);
+    for(let i=0;i<(T.count||10);i++)this.spawn(this.pick(),false);
     this.sched=demo?[{t:4,k:'gold'},{t:8,k:'turtle'}]:
       [{t:18,k:'turtle'},{t:24+r()*10,k:'gold'},{t:48+r()*10,k:'gold'},{t:72,k:'turtle'},{t:77+r()*4,k:'gold'},{t:83+r()*3,k:'gold'}];
+    if(!demo){for(let i=0;i<(T.turtles||0);i++)this.sched.push({t:8+i*22,k:'turtle'});for(let i=0;i<(T.gold||0);i++)this.sched.push({t:14+i*21,k:'gold'});this.sched.sort((a,b)=>a.t-b.t)}
   }
   get total(){const c=this.caught;return c.red+c.calico+c.black+c.gold}
   get frenzy(){return !this.demo&&this.t>=GF.DUR-GF.FRENZY}
   get left(){return Math.max(0,GF.DUR-this.t)}
   get fishCount(){let n=0;for(const f of this.fish)if(f.k!=='turtle'&&f.k!=='gold')n++;return n}
-  pick(){const v=this.rng();return v<.6?'red':v<.87?'calico':'black'}
+  pick(){const v=this.rng(),b=this.tw.big||1;return v<.6/b?'red':v<.87-(.13*(b-1))?'calico':'black'}
   spawn(k,pour){const r=this.rng,K=KINDS[k];
-    const f={id:++this.id,k,x:.12+r()*.76,y:.14+r()*(GF.H-.28),a:r()*Math.PI*2,v:K.spd*(.85+r()*.3),ph:r()*7,turn:0,flee:0,in:pour?0:1,len:K.len*(.92+r()*.16),life:k==='gold'?13:1e9,out:0,seed:r()};
+    const f={id:++this.id,k,x:.12+r()*.76,y:.14+r()*(GF.H-.28),a:r()*Math.PI*2,v:K.spd*(.85+r()*.3)*(this.tw.spd||1),ph:r()*7,turn:0,flee:0,in:pour?0:1,len:K.len*(.92+r()*.16)*(this.tw.len||1),life:k==='gold'?13:1e9,out:0,seed:r()};
     this.fish.push(f);if(pour)this.ev.push({type:'pour',x:f.x,y:f.y,k});return f}
   // 放網：直接砸在魚身上，牠會嚇跑
   dip(x,y){const n=this.net;if(this.over||this.brokenT>0||n.down)return false;
@@ -183,7 +196,7 @@ class Game{
     for(const f of this.fish){if(f.in<1||f.out)continue;const d=Math.hypot(f.x-n.x,f.y-n.y);
       if(d<=R*.95){list.push(f);load+=KINDS[f.k].w*(d>R*.6?.6:1)}}
     return {list,load,fish:list.filter(f=>f.k!=='turtle'),turtle:list.some(f=>f.k==='turtle')}}
-  tear(lost){const n=this.net;n.down=false;this.hp=100;this.brokenT=GF.BREAK;this.combo=0;this.nets++;
+  tear(lost){const n=this.net;n.down=false;this.hp=100;this.brokenT=GF.BREAK*(this.tw.brk||1);this.combo=0;this.nets++;
     for(const f of this.fish)if(f.k!=='turtle'&&Math.hypot(f.x-n.x,f.y-n.y)<GF.R*2)f.flee=.8;
     this.ev.push({type:'tear',x:n.x,y:n.y,lost})}
   lift(){const n=this.net;if(!n.down)return;this.scoops++;
@@ -206,11 +219,11 @@ class Game{
     if(this.brokenT>0){this.brokenT-=dt;if(this.brokenT<=0){this.brokenT=0;this.ev.push({type:'newnet'})}}
     while(this.sched.length&&this.t>=this.sched[0].t){const s=this.sched.shift();this.spawn(s.k,true);this.ev.push({type:s.k})}
     if(this.frenzy&&!this.fz){this.fz=true;this.ev.push({type:'frenzy'})}
-    if(this.fishCount<(this.frenzy?16:10)){this.refillT-=dt;if(this.refillT<=0){this.spawn(this.pick(),true);this.refillT=this.frenzy?.3:.9}}else this.refillT=.6;
+    if(this.fishCount<(this.frenzy?16:(this.tw.count||10))){this.refillT-=dt;if(this.refillT<=0){this.spawn(this.pick(),true);this.refillT=this.frenzy?.3:.9}}else this.refillT=.6;
     if(n.down){
       const d=Math.hypot(n.tx-n.x,n.ty-n.y);n.x=n.tx;n.y=n.ty;
       n.spd+=((dt>0?d/dt:0)-n.spd)*Math.min(1,dt*8);n.still=n.spd<.12?n.still+dt:0;
-      let drain=4+Math.min(n.spd,3)*12,nib=false;
+      let drain=(4*(this.tw.soak||1)+Math.min(n.spd,3)*12)*(this.tw.drain||1),nib=false;
       for(const f of this.fish)if(f.k==='turtle'&&f.in>=1&&Math.hypot(f.x-n.x,f.y-n.y)<R+f.len*.35){drain+=28;nib=true}
       if(nib){this.nibT-=dt;if(this.nibT<=0){this.ev.push({type:'nibble',x:n.x,y:n.y});this.nibT=.5}}
       this.hp-=drain*dt;if(this.hp<=0)this.tear(this.inNet().fish.length);
@@ -224,7 +237,7 @@ class Game{
       let boost=1;if(f.flee>0){f.flee-=dt;boost=2.3}
       if(n.down&&f.k!=='turtle'){
         const dx=f.x-n.x,dy=f.y-n.y,dd=Math.hypot(dx,dy),gold=f.k==='gold';
-        if(n.spd>(gold?.3:.55)&&dd<R*(gold?2.6:2.1))f.flee=Math.max(f.flee,.35);
+        if(n.spd>(gold?.3:.55)/(this.tw.flee||1)&&dd<R*(gold?2.6:2.1))f.flee=Math.max(f.flee,.35);
         if(f.flee>0)f.a+=clamp(angDiff(Math.atan2(dy,dx),f.a),-1,1)*7*dt;
         else if(!gold&&n.still>.8&&dd<R*2.6&&dd>R*.3)f.a+=clamp(angDiff(Math.atan2(-dy,-dx),f.a),-1,1)*1.1*dt;
       }
@@ -352,6 +365,7 @@ function render(t){g.setTransform(DPR,0,0,DPR,0,0);
   for(const p of ripples){const k=p.t/.8;g.strokeStyle=`rgba(${p.col},${(1-k)*.7})`;g.lineWidth=2;g.beginPath();g.ellipse(sx(p.x),sy(p.y),p.max*S*k+4,p.max*S*k*.8+3,0,0,7);g.stroke()}
   const order=[...G.fish].sort((a,b)=>(a.k==='turtle')-(b.k==='turtle'));
   for(const f of order){const al=Math.min(f.in,f.out?Math.max(0,1-f.out/.8):1);drawFish(f,sx(f.x),sy(f.y),S,al,t)}
+  if(G.tw&&G.tw.dark){g.fillStyle='rgba(4,6,20,.62)';g.fillRect(ox,oy,S,S*GF.H);for(const f of G.fish)if(f.k==='gold'&&!f.out){const x=sx(f.x),y=sy(f.y),rg=g.createRadialGradient(x,y,2,x,y,S*.12);rg.addColorStop(0,'rgba(255,230,120,.9)');rg.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=rg;g.fillRect(x-S*.12,y-S*.12,S*.24,S*.24);drawFish(f,x,y,S,1,t)}}   // 停電夜：水面變暗、金鱗發亮
   g.restore();
   const n=G.net;
   if(state!=='menu'){
@@ -372,7 +386,8 @@ let state='menu',mode='free',game=null,demo=new Game(12345,true),countT=0,lastCo
 const twNow=()=>new Date(Date.now()+8*3600e3);
 function dayKey(){return twNow().toISOString().slice(0,10)}
 function show(id){for(const el of document.querySelectorAll('.ov'))el.hidden=el.id!==id}
-function start(m){ac();mode=m;const seed=m==='daily'?hashStr('goldfish-'+dayKey()):(Math.random()*4294967296)>>>0;game=new Game(seed);
+function start(m){ac();mode=m;const seed=m==='daily'?hashStr('goldfish-'+dayKey()):(Math.random()*4294967296)>>>0,tw=m==='daily'?null:pickTwist(seed,ls.get('gf.tw',''));if(tw)ls.set('gf.tw',tw.id);game=new Game(seed,false,tw);
+  const tn=game.tw.id!=='normal';$('#hTw').hidden=!tn;$('#hTw').textContent=tn?game.tw.n:'';if(tn)setTimeout(()=>{if(game&&state==='count')banner(`本局：${game.tw.n}<small>${game.tw.d}</small>`,2000)},150);
   ripples=[];flyers=[];floats=[];tears=[];bagFish=[];bagCount=0;lastTick=-1;ptr=null;show('');$('#hud').hidden=false;state='count';countT=3;lastCount=-1;hudCache='';hud()}
 function pause(){if(state!=='play')return;if(game.net.down)game.cancel();ptr=null;state='pause';show('pause')}
 function toMenu(){state='menu';$('#hud').hidden=true;hideBanner();game=null;show('menu');menuInfo()}
@@ -462,7 +477,7 @@ const myBest=()=>{const b=ls.get('gf.daily',{});return b.day===dayKey()?b:null};
 let lastSum=null;
 function finish(){state='end';ptr=null;SFX.end();vib([40,60,40]);banner('時間到！',1100);const s=game.summary();lastSum=s;
   setTimeout(()=>{if(state!=='end')return;hideBanner();$('#hud').hidden=true;
-    $('#rTitle').textContent=mode==='daily'?'今日挑戰 · 時間到！':'自由模式 · 時間到！';$('#rScore').textContent=s.score.toLocaleString();
+    $('#rTitle').textContent=mode==='daily'?'今日挑戰 · 時間到！':game.tw.id!=='normal'?`自由模式 · ${game.tw.n}`:'自由模式 · 時間到！';$('#rScore').textContent=s.score.toLocaleString();
     const ul=$('#rFish');ul.innerHTML='';for(const k of ['red','calico','black','gold']){const li=document.createElement('li');li.append(fishIcon(k));const sp=document.createElement('span');sp.textContent=KINDS[k].name;const b=document.createElement('b');b.textContent='× '+s.caught[k];li.append(sp,b);ul.append(li)}
     $('#rStats').innerHTML=`<div><b>${s.fish}</b><span>撈到幾隻</span></div><div><b>${s.combo}</b><span>最高連擊</span></div><div><b>${s.big}</b><span>最多一網</span></div>`;
     let isNew=false;const extra={fish:s.fish,gold:s.gold,big:s.big,combo:s.combo};show('res');

@@ -26,3 +26,4 @@
 - localStorage：`gf.settings`、`gf.daily`（今日挑戰最高）、`gf.best`（自由玩最高）。
 - 回覆用繁體中文，簡短。
 - 2026-12-16 優化：靜音接 `PGJuice`（選單鈕同步全站 `pg.mute`）、震動走 `PGJuice.buzz`、得分／連擊彈跳、破網晃動、成品圖 `PGBoard.pics.goldfish`、暫停鈕 44px。
+- **本局狀況**（2026-12-30）：自由模式每局抽一種 `TWISTS`（`pickTwist(seed,上一局)`，上一局存 `gf.tw`），`new Game(seed,false,tw)`；今日挑戰不傳 tw，和以前完全相同（測試會和 origin/main 比 20 天）。開局橫幅、分數下小字、結算標題帶名稱。效果與分數比例見 `_dev/twist.md`；機器人在 `_dev/bot.js`，公平性在 `_dev/twist-worker.mjs`（3 個執行緒）。
