@@ -51,17 +51,21 @@
   const foes = (S, f) => S.f.filter(o => o.team !== f.team && !o.dead && o.hp > 0);
   const busy = f => !['stand', 'walk'].includes(f.st);
   const setSt = (f, st) => { f.st = st; f.t = 0; f.hits.clear() };
+  const human = (S, f) => f === S.me && !f.ai;
   const down = f => ['fall', 'lie', 'rise', 'thrown'].includes(f.st);
   const near = (a, b, dx, dz) => Math.abs(a.x - b.x) < dx && Math.abs(a.z - b.z) < dz;
   function keyHist(f, k, fr) { f.hist.push({ k, t: fr }); if (f.hist.length > 3) f.hist.shift() }
   function combo(f, fr) { const h = f.hist; if (h.length < 3 || h[0].k !== 'D' || fr - h[0].t > 24) return null; const s = 'D' + h[1].k + h[2].k; return f.c.sk.findIndex(q => q.k === s) }
+  // 玩家的出手輔助：找附近的敵人，轉向他，並用 n 格滑到打得到的位置（搖桿往反方向推時不搶）
+  function aim(S, f, rx, rz, dx) { let b = null, bd = 1e9; for (const o of foes(S, f)) { const ax = o.x - f.x, az = Math.abs(o.z - f.z); if (down(o) || dx && ax * dx < -12 || Math.abs(ax) > rx || az > rz) continue; const d = Math.abs(ax) + az * 1.2 - (ax * f.face > 0 ? 30 : 0); if (d < bd) { bd = d; b = o } } return b }
+  function glide(f, o, gap, n) { const ax = o.x - f.x; f.face = Math.sign(ax) || f.face; f.lx = f.face * Math.max(0, Math.min(70, Math.abs(ax) - gap)) / n; f.lz = (o.z - f.z) / n; f.lt = n }
   // ---------- 受傷 ----------
   function hit(S, att, tg, h, dir) {
     if (tg.inv > 0 || tg.dead || down(tg) && tg.st !== 'fall' || tg.st === 'fall' && !h.juggle) return false;
     let dmg = Math.round(h.dmg * (att ? att.c.pw : 1));
     if (tg.st === 'defend' && tg.face === -dir && !h.unblock) { tg.bdef += h.bdef || 20; dmg = Math.ceil(dmg * .1); tg.hp -= dmg; tg.vx = dir * 2; S.ev.push({ k: 'block', x: tg.x, z: tg.z }); if (tg.bdef >= 60) { tg.bdef = 0; setSt(tg, 'hurt') } else return true }
-    else { tg.hp -= dmg; tg.pot = Math.max(tg.hp, tg.pot - Math.floor(dmg / 3)); tg.fall += h.fall; tg.hs = att ? 3 : 0; if (att) att.hs = 3;
-      if (h.freeze && tg.st !== 'frozen') { setSt(tg, 'frozen'); tg.frz = h.freeze; tg.vx = 0 }
+    else { tg.hp -= dmg; tg.pot = Math.max(tg.hp, tg.pot - Math.floor(dmg / 3)); tg.fall += h.fall; tg.fl = 2; tg.lt = 0; tg.hs = att ? 3 : 0; if (att) att.hs = 3;
+      if (h.freeze && tg.st !== 'frozen' && tg.hp > 0) { setSt(tg, 'frozen'); tg.frz = h.freeze; tg.vx = 0 }
       else if (tg.hp <= 0 || tg.fall >= 60 || tg.y < -2 || tg.st === 'frozen') { setSt(tg, 'fall'); tg.vy = -9 - (h.kx || 3) * .5; tg.vx = dir * (h.kx || 3) + dir * 2; tg.face = -dir; tg.y = Math.min(tg.y, -1); tg.fall = 0; if (tg.grab) { tg.grab.st = 'stand'; tg.grab = null } }
       else if (tg.fall >= 40) { setSt(tg, 'dizzy'); tg.vx = dir }
       else { setSt(tg, 'hurt'); tg.vx = dir * (h.kx || 1.5); tg.face = -dir } }
@@ -74,16 +78,16 @@
   // 近身攻擊判定
   function melee(S, f, h) { for (const o of foes(S, f)) { if (f.hits.has(o.id)) continue; const dx = (o.x - f.x) * f.face; if (dx > -10 && dx < h.reach && Math.abs(o.z - f.z) < 16 && Math.abs(o.y - f.y) < 50) { f.hits.add(o.id); hit(S, f, o, h, f.face) } } }
   // ---------- 招式 ----------
-  function cast(S, f, i) { const q = f.c.sk[i]; if (!q || f.mp < q.mp || busy(f) && f.st !== 'run' && f.st !== 'defend') return false; f.mp -= q.mp; setSt(f, 'sk'); f.sk = q; f.vx = 0; S.ev.push({ k: 'cast', x: f.x, z: f.z, fx: q.fx, n: q.n, who: f }); return true }
+  function cast(S, f, i) { const q = f.c.sk[i]; if (!q || f.mp < q.mp || busy(f) && f.st !== 'run' && f.st !== 'defend' && !(human(S, f) && f.st === 'atk' && f.t >= f.atk.a)) return false; f.mp -= q.mp; setSt(f, 'sk'); f.sk = q; f.vx = 0; f.az = null; if (human(S, f)) { const I = f.input, far = q.type === 'ball' || q.type === 'wave', o = aim(S, f, far ? 420 : q.type === 'dash' ? 220 : 120, 90, (I.r ? 1 : 0) - (I.l ? 1 : 0)); if (o && q.type !== 'aoe') { if (q.type === 'ball') { f.face = Math.sign(o.x - f.x) || f.face; f.az = o } else glide(f, o, 1e3, 4) } } S.ev.push({ k: 'cast', x: f.x, z: f.z, fx: q.fx, n: q.n, who: f }); return true }
   function skTick(S, f) { const q = f.sk, t = f.t;
-    if (q.type === 'ball') { if (t === 6) S.pj.push({ x: f.x + f.face * 30, z: f.z, y: -40, vx: f.face * q.spd, team: f.team, own: f, h: q, life: 60, fx: q.fx }); if (t >= 14) setSt(f, 'stand') }
+    if (q.type === 'ball') { if (t === 6) S.pj.push({ x: f.x + f.face * 30, z: f.z, y: -40, vx: f.face * q.spd, vz: f.az ? Math.max(-5, Math.min(5, (f.az.z - f.z) / Math.max(4, Math.abs(f.az.x - f.x - f.face * 30) / q.spd))) : 0, team: f.team, own: f, h: q, life: 60, fx: q.fx }); if (t >= 14) setSt(f, 'stand') }
     else if (q.type === 'wave') { if (t === 6) for (let k = 0; k < 6; k++) S.pj.push({ x: f.x + f.face * (40 + k * 34), z: f.z, y: 0, vx: 0, team: f.team, own: f, h: q, life: 8 + k * 3, delay: k * 3, fx: 'spike', low: 1 }); if (t >= 16) setSt(f, 'stand') }
     else if (q.type === 'dash') { if (t < q.dur) { f.vx = f.face * q.spd; if (t % q.every === 2) f.hits.clear(); melee(S, f, { reach: 50, dmg: q.dmg, fall: q.fall, kx: 6, freeze: q.freeze, fx: q.fx, unblock: 0 }) } else { f.vx *= .6; if (t > q.dur + 6) setSt(f, 'stand') } }
     else if (q.type === 'rise') { if (t === 3) { f.vy = q.vy; f.vx = f.face * (q.vx || 2); f.y = -1 } if (t > 3) { melee(S, f, { reach: 50, dmg: q.dmg, fall: q.fall, kx: 4, fx: q.fx }); if (f.y >= 0) { f.y = 0; setSt(f, 'stand') } } }
     else if (q.type === 'aoe') { if (t === q.at) { S.ev.push({ k: 'aoe', x: f.x, z: f.z, r: q.r, fx: q.fx }); for (const o of foes(S, f)) if (Math.hypot(o.x - f.x, (o.z - f.z) * 1.6) < q.r) hit(S, f, o, { dmg: q.dmg, fall: q.fall, kx: 6, unblock: 1, fx: q.fx }, o.x >= f.x ? 1 : -1) } if (t >= q.at + 12) setSt(f, 'stand') } }
   // ---------- 每個人每格 ----------
   function act(S, f) {
-    const I = f.input || IN0(), dx = (I.r ? 1 : 0) - (I.l ? 1 : 0), dz = (I.d ? 1 : 0) - (I.u ? 1 : 0);
+    const I = f.input || IN0(), dx = (I.r ? 1 : 0) - (I.l ? 1 : 0), dz = (I.d ? 1 : 0) - (I.u ? 1 : 0), me = human(S, f);
     // 記按鍵（放招用）：防、方向、攻、跳
     if (I.D) keyHist(f, 'D', S.fr); if (I.pl) keyHist(f, '>', S.fr), f.face = -1; if (I.pr) keyHist(f, '>', S.fr), f.face = 1; if (I.pu) keyHist(f, '^', S.fr); if (I.pd) keyHist(f, 'v', S.fr); if (I.A) keyHist(f, 'A', S.fr); if (I.J) keyHist(f, 'J', S.fr);
     if (f.hs > 0) { f.hs--; return }
@@ -91,28 +95,29 @@
     if ((I.A || I.J) && !down(f) && f.st !== 'hurt' && f.st !== 'dizzy' && f.st !== 'frozen' && f.st !== 'grabbed' && f.st !== 'sk') { const k = combo(f, S.fr); if (k != null && k >= 0 && cast(S, f, k)) { f.hist.length = 0; return } }
     if (I.sk >= 0 && !down(f) && cast(S, f, I.sk)) return;
     const ground = () => { f.vy += GRAV; f.y += f.vy; if (f.y >= 0) { f.y = 0; return true } return false };
-    if (I.A && f.st === 'atk') f.bufA = 8; else if (f.bufA > 0) f.bufA--;
+    if (I.A && f.st === 'atk') f.bufA = 8; else if (f.bufA > 0) f.bufA--; if (me) { if (I.J && ['atk', 'land', 'hurt', 'roll'].includes(f.st)) f.bufJ = 8; else if (f.bufJ > 0) f.bufJ--; if (I.A && ['land', 'hurt', 'roll', 'rise'].includes(f.st)) f.bufA = 8; f.away = dx ? f.away + 1 || 1 : 0 }
     switch (f.st) {
       case 'stand': case 'walk': {
-        if (f.bufA > 0 && !I.A) { I.A = 1; f.bufA = 0 }
-        f.vx = dx * f.c.spd; f.vz = dz * f.c.spd * .55; f.st = dx || dz ? 'walk' : 'stand'; if (dx) f.face = dx;
-        if (I.run && dx) { setSt(f, 'run'); break }
+        if (f.hp <= 0) { setSt(f, 'fall'); f.vy = -6; f.y = -1; f.vx = -f.face * 2; break } // 血歸零一定要倒（凍住、暈眩時被打死也算）
+        if ((f.bufA > 0 || me && I.aH) && !I.A) { I.A = 1; f.bufA = 0 } if (me && f.bufJ > 0) { I.J = 1; f.bufJ = 0 }
+        f.vx = dx * f.c.spd * (me ? 1.25 : 1); f.vz = dz * f.c.spd * (me ? .85 : .55); f.st = dx || dz ? 'walk' : 'stand'; if (dx) f.face = dx;
+        if (dx && (I.run || me && I.full && f.away > 9 && !aim(S, f, 130, 60, dx))) { setSt(f, 'run'); break }
         if (I.J) { setSt(f, 'jump'); f.vy = -15; f.y = -1; f.vx = dx * f.c.spd * 1.1; break }
-        if (I.D) { setSt(f, 'defend'); f.vx = 0; break }
-        if (I.A) { const it = S.items.find(q => q.y === 0 && near(q, f, 26, 14));
+        if (I.D) { if (me && dx) { setSt(f, 'roll'); break } setSt(f, 'defend'); f.vx = 0; break }
+        if (I.A) { const tg = me ? aim(S, f, 110, 50, dx) : null, it = tg && Math.abs(tg.x - f.x) < 55 ? null : S.items.find(q => q.y === 0 && near(q, f, me ? 36 : 26, me ? 24 : 14));
           if (it && !f.hold && (it.k === 'stick' || it.k === 'milk' || it.k === 'beer')) { S.items.splice(S.items.indexOf(it), 1); if (it.k === 'stick') { f.hold = 'stick'; S.ev.push({ k: 'pick' }) } else { setSt(f, 'drink'); f.drink = it.k; S.ev.push({ k: 'drink', it: it.k }) } break }
-          if (f.hold) { setSt(f, 'atk'); f.atk = ATK.stick; break }
-          const dz2 = foes(S, f).find(o => o.st === 'dizzy' && (o.x - f.x) * f.face > 0 && near(o, f, 60, 16)); setSt(f, 'atk'); f.atk = dz2 ? ATK.sp : f.combo++ % 2 ? ATK.p2 : ATK.p1; f.vx = 0; break }
+          if (tg) glide(f, tg, f.hold ? 52 : 42, 3); if (f.hold) { setSt(f, 'atk'); f.atk = ATK.stick; break }
+          const dz2 = tg && tg.st === 'dizzy' ? tg : foes(S, f).find(o => o.st === 'dizzy' && (o.x - f.x) * f.face > 0 && near(o, f, 60, 16)); setSt(f, 'atk'); f.atk = dz2 ? ATK.sp : f.combo++ % 2 ? ATK.p2 : ATK.p1; f.vx = 0; break }
         // 走進暈眩的人＝抓
-        if (dx) { const o = foes(S, f).find(o => o.st === 'dizzy' && (o.x - f.x) * f.face > 0 && near(o, f, 30, 12)); if (o) { setSt(f, 'grab'); f.grab = o; setSt(o, 'grabbed'); o.face = -f.face; f.gn = 0; break } }
+        if (dx && !(me && S.fr - (f.lastA || -99) < 5)) { const o = foes(S, f).find(o => o.st === 'dizzy' && (o.x - f.x) * f.face > 0 && near(o, f, 30, 12)); if (o) { setSt(f, 'grab'); f.grab = o; setSt(o, 'grabbed'); o.face = -f.face; f.gn = 0; break } }
         break }
-      case 'run': f.vx = f.face * 9; f.vz = dz * 2; if (dx === -f.face || !I.runH) { f.vx = f.face * 3; setSt(f, 'stand'); break } if (I.J) { setSt(f, 'jump'); f.dash = 1; f.vy = -12; f.y = -1; f.vx = f.face * 11; break } if (I.A) { if (f.hold) { S.pj.push({ x: f.x + f.face * 20, z: f.z, y: -40, vx: f.face * 15, team: f.team, own: f, h: { dmg: 40, fall: 70, kx: 4 }, life: 50, fx: 'stick', item: 'stick' }); f.hold = null; setSt(f, 'stand') } else { setSt(f, 'atk'); f.atk = ATK.run } break } if (I.D) { setSt(f, 'roll'); break } break;
-      case 'jump': if (I.A && !f.ja) { f.ja = 1; f.jt = 0; f.hits.clear() } if (f.ja) { f.jt++; if (f.jt > ATK.jmp.a && f.jt < ATK.jmp.b) melee(S, f, ATK.jmp) } if (dx && !f.dash) f.face = dx; if (ground()) { f.ja = 0; f.dash = 0; f.vx *= .3; setSt(f, 'land') } break;
+      case 'run': f.vx = f.face * 9; f.vz = dz * (me ? 4 : 2); if (dx === -f.face || !(me ? dx : I.runH) || me && !I.run && aim(S, f, 56, 30, dx)) { f.vx = f.face * 3; setSt(f, 'stand'); break } if (I.J) { setSt(f, 'jump'); f.dash = 1; f.vy = -12; f.y = -1; f.vx = f.face * 11; break } if (I.A) { if (f.hold) { S.pj.push({ x: f.x + f.face * 20, z: f.z, y: -40, vx: f.face * 15, team: f.team, own: f, h: { dmg: 40, fall: 70, kx: 4 }, life: 50, fx: 'stick', item: 'stick' }); f.hold = null; setSt(f, 'stand') } else { setSt(f, 'atk'); f.atk = ATK.run } break } if (I.D) { setSt(f, 'roll'); break } break;
+      case 'jump': if (me && !f.dash) { f.vx += dx * .7; f.vx = Math.max(-6.5, Math.min(6.5, f.vx)); f.z += dz * 2 } if (I.A && !f.ja) { const o = me && aim(S, f, 100, 50, dx); if (o) glide(f, o, 1e3, 4); f.ja = 1; f.jt = 0; f.hits.clear() } if (f.ja) { f.jt++; if (f.jt > ATK.jmp.a && f.jt < ATK.jmp.b) melee(S, f, ATK.jmp) } if (dx && !f.dash) f.face = dx; if (ground()) { f.ja = 0; f.dash = 0; f.vx *= .3; setSt(f, 'land') } break;
       case 'land': f.vx *= .7; if (f.t > 3) setSt(f, 'stand'); break;
       case 'roll': f.vx = f.face * 7; f.vz = dz * 3; f.inv = 2; if (f.t > 12) setSt(f, 'stand'); break;
       case 'atk': { const h = f.atk; if (h === ATK.run) f.vx *= .9; else f.vx = 0; if (f.t >= h.a && f.t <= h.b) melee(S, f, h); if (f.t >= h.d) { setSt(f, 'stand'); if (S.fr - (f.lastA || 0) > 18) f.combo = 0; f.lastA = S.fr } break }
-      case 'defend': f.vx = 0; f.vz = 0; if (f.t > 10 && !I.dH) setSt(f, 'stand'); break;
-      case 'hurt': f.vx *= .8; if (f.t > 13) setSt(f, 'stand'); break;
+      case 'defend': f.vx = 0; f.vz = 0; if (f.t > (me ? 4 : 10) && !I.dH) setSt(f, 'stand'); break;
+      case 'hurt': f.vx *= .8; if (f.t > (me ? 9 : 13)) setSt(f, 'stand'); break;
       case 'dizzy': f.vx *= .8; if (f.t > 40) { setSt(f, 'stand'); f.fall = 0 } break;
       case 'frozen': f.vx = 0; if (f.t > f.frz) { setSt(f, 'stand'); f.fall = 0 } break;
       case 'fall': case 'thrown': if (f.st === 'thrown') { for (const o of S.f) if (o !== f && o.team !== f.thrower.team && !o.dead && !down(o) && near(o, f, 30, 14) && !f.hits.has(o.id)) { f.hits.add(o.id); hit(S, f.thrower, o, { dmg: 35, fall: 90, kx: 5 }, Math.sign(f.vx) || 1) } } if (I.J && f.st === 'fall' && f.vy > 0 && f.hp > 0 && !f.flip) { f.flip = 1; f.vx *= .3 } if (ground()) { f.flip = 0; if (f.st === 'thrown') { f.hp -= 30; if (f.hp <= 0 && !f.ko) { f.ko = 1; if (f.thrower.team === 0) S.score += 50 } } setSt(f, f.flipLand ? 'stand' : 'lie'); f.vx *= .3; S.ev.push({ k: 'thud', x: f.x, z: f.z }) } break;
@@ -123,10 +128,11 @@
         if (I.A) { f.gn++; f.hits.clear(); melee(S, f, ATK.gp); f.gt = 6; if (f.gn >= 5) { setSt(o, 'fall'); o.vy = -8; o.vx = f.face * 5; f.grab = null; setSt(f, 'stand') } }
         if (f.t > 60) { setSt(o, 'stand'); f.grab = null; setSt(f, 'stand') } break }
       case 'grabbed': f.vx = 0; if (f.hp <= 0) setSt(f, 'fall'); break;
-      case 'drink': f.vx = 0; if (f.t % 5 === 0) { if (f.drink === 'milk') { f.pot = Math.min(f.hpMax, f.pot + 4); f.hp = Math.min(f.pot, f.hp + 8); f.mp = Math.min(500, f.mp + 8) } else f.mp = Math.min(500, f.mp + 30) } if (f.t > 100 || I.D) setSt(f, 'stand'); break;
+      case 'drink': f.vx = 0; if (f.t % 5 === 0) { if (f.drink === 'milk') { f.pot = Math.min(f.hpMax, f.pot + (me ? 10 : 4)); f.hp = Math.min(f.pot, f.hp + (me ? 20 : 8)); f.mp = Math.min(500, f.mp + (me ? 20 : 8)) } else f.mp = Math.min(500, f.mp + (me ? 75 : 30)) } if (f.t > (me ? 40 : 100) || I.D) setSt(f, 'stand'); break;
       case 'sk': skTick(S, f); if (f.y < 0) ground(); break;
     }
     // 移動、邊界
+    if (f.lt > 0) { f.lt--; f.x += f.lx; f.z += f.lz }
     f.x += f.vx; f.z = Math.max(0, Math.min(DEPTH, f.z + (['walk', 'run', 'roll'].includes(f.st) ? f.vz : 0)));
     if (S.mode === 'vs' || f.team === 0 || f.ai && !(f.ai.wait > 0)) f.x = Math.max(S.x0 + 16, Math.min(S.x0 + VIEW * (S.go ? 2 : 1) - 16, f.x));
     // 回血、回氣（照原作：氣每 3 格回 1+⌊(500−血)/100⌋；暗紅的可回血每 12 格回 1）
@@ -155,12 +161,14 @@
   }
   // ---------- 一格 ----------
   function step(S) {
-    S.ev.length = 0; if (S.over) return; S.fr++;
+    S.ev.length = 0; if (S.over) return; S.fr++; for (const f of S.f) { f.ox = f.x; f.oy = f.y; f.oz = f.z; if (f.fl > 0) f.fl-- }
     for (const f of S.f) { if (f.ai) ai(S, f); act(S, f); if (f.input) { const I = f.input; I.A = I.J = I.D = 0; I.pl = I.pr = I.pu = I.pd = 0;
       if (!f.ai && I.sk >= 0 && f.st !== 'sk' && (I.skT = (I.skT || 0) + 1) < 12) continue; // 玩家出拳途中按招式：留 0.4 秒，收拳就放
       I.sk = -1; I.skT = 0 } }
+    // 玩家和敵人站太近會互相推開，人不會疊在一起
+    const M = S.me; if (!M.ai && !busy(M) || M.st === 'atk' && !M.ai) for (const o of S.f) { const d = o.x - M.x; if (o === M || o.dead || !['stand', 'walk', 'hurt'].includes(o.st) || Math.abs(d) > 36 || Math.abs(o.z - M.z) > 14) continue; o.x = Math.max(S.x0 + 16, Math.min(S.x0 + VIEW * (S.go ? 2 : 1) - 16, o.x + (d >= 0 ? 2 : -2))) }
     // 飛行物
-    for (let i = S.pj.length - 1; i >= 0; i--) { const p = S.pj[i]; if (p.delay > 0) { p.delay--; continue } p.x += p.vx; let done = --p.life <= 0;
+    for (let i = S.pj.length - 1; i >= 0; i--) { const p = S.pj[i]; if (p.delay > 0) { p.delay--; continue } p.x += p.vx; if (p.vz) p.z = Math.max(0, Math.min(DEPTH, p.z + p.vz)); let done = --p.life <= 0;
       if (!done) for (const o of S.f) { if (o.team === p.team || o.dead || o.hp <= 0 && down(o) || p.hit && p.hit.has(o.id)) continue; if (Math.abs(o.x - p.x) < 24 && Math.abs(o.z - p.z) < 14 && (p.low ? o.y > -30 : o.y > p.y - 40)) { if (hit(S, p.own, o, Object.assign({ juggle: 0 }, p.h, { fx: p.fx }), Math.sign(p.vx) || (o.x > p.own.x ? 1 : -1))) { if (p.low) { (p.hit = p.hit || new Set()).add(o.id) } else { done = true; break } } } }
       if (done || Math.abs(p.x - S.x0 - VIEW / 2) > VIEW * 1.5) { if (p.item) S.items.push({ k: p.item, x: p.x, z: p.z, y: -30, vy: 0 }); S.pj.splice(i, 1) } }
     for (const q of S.items) if (q.y < 0) { q.vy += GRAV; q.y = Math.min(0, q.y + q.vy) }

@@ -16,19 +16,29 @@ assert.equal(B.HEROES.length, 4); for (const h of B.HEROES) { const n = B.CH[h].
 for (const h of B.HEROES) B.CH[h].sk.forEach((q, i) => { const [S, me, o] = duel(h); o.x = me.x + (q.type === 'ball' || q.type === 'wave' ? 120 : 40); me.mp = 500; assert(B.cast(S, me, i)); run(S, 60); assert(o.hp < o.hpMax, h + ' ' + q.n) });
 // 冰彈凍住
 { const [S, me, o] = duel('bing'); o.x = me.x + 100; me.mp = 500; B.cast(S, me, 0); for (let i = 0; i < 30 && o.st !== 'frozen'; i++) B.step(S); assert.equal(o.st, 'frozen') }
-// 抓：走進暈眩的人；方向＋攻 摔出去
-{ const [S, me, o] = duel('xiong'); tap(S, me, 'A', 8); tap(S, me, 'A', 9); assert.equal(o.st, 'dizzy'); run(S, 8); o.x = me.x + 20; o.z = me.z; B.press(me, 'r', 1); B.step(S); assert.equal(me.st, 'grab'); B.press(me, 'A', 1); B.step(S); B.press(me, 'A', 0); B.press(me, 'r', 0); assert.equal(o.st, 'thrown'); run(S, 40); assert(['lie', 'rise', 'stand'].includes(o.st)) }
+{ const [S, me, o] = duel('bing'); o.x = me.x + 100; o.hp = 5; B.cast(S, me, 0); run(S, 160); assert(!S.f.includes(o), '被冰彈打死也要倒下消失') }
+// 抓：走進暈眩的人（剛出完拳 5 格內不抓，免得連打變成抓）；方向＋攻 摔出去
+{ const [S, me, o] = duel('xiong'); tap(S, me, 'A', 8); tap(S, me, 'A', 9); assert.equal(o.st, 'dizzy'); run(S, 14); o.x = me.x + 20; o.z = me.z; B.press(me, 'r', 1); B.step(S); assert.equal(me.st, 'grab'); B.press(me, 'A', 1); B.step(S); B.press(me, 'A', 0); B.press(me, 'r', 0); assert.equal(o.st, 'thrown'); run(S, 40); assert(['lie', 'rise', 'stand'].includes(o.st)) }
 // 跑步：跑步攻擊把人打倒；跳踢
 { const [S, me, o] = duel(); o.x = me.x + 160; me.input.run = me.input.runH = 1; B.press(me, 'r', 1); run(S, 8); B.press(me, 'A', 1); B.step(S); B.press(me, 'A', 0); B.press(me, 'r', 0); me.input.run = me.input.runH = 0; run(S, 20); assert(o.hp < o.hpMax) }
 // 撿木棍打人；喝牛奶回血、喝酒回氣
 { const [S, me, o] = duel(); o.x = me.x + 60; S.items.push({ k: 'stick', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 2); assert.equal(me.hold, 'stick'); tap(S, me, 'A', 14); assert(o.hp <= o.hpMax - 30) }
-{ const [S, me] = duel(); me.hp = 200; me.pot = 300; S.items.push({ k: 'milk', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 110); assert(me.hp > 280); me.mp = 0; S.items.push({ k: 'beer', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 110); assert(me.mp > 400) }
+{ const [S, me, o] = duel(); S.items.push({ k: 'milk', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 2); assert.equal(me.st, 'atk', '敵人就在旁邊時先打人'); assert(S.items.length) }
+{ const [S, me, o] = duel(); o.x = me.x + 200; me.hp = 200; me.pot = 300; S.items.push({ k: 'milk', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 110); assert(me.hp > 280); me.mp = 0; S.items.push({ k: 'beer', x: me.x, z: me.z, y: 0, vy: 0 }); tap(S, me, 'A', 110); assert(me.mp > 400) }
 // 氣會自己回；暗紅血會慢慢回
 { const [S, me] = duel(); S.f = [me]; me.mp = 100; me.hp = 400; me.pot = 450; run(S, 90); assert(me.mp >= 130); assert(me.hp > 400 && me.hp <= 450) }
 // 闖關：清光一波 → 往右走 → 下一波；第 5 波有魔王；打完換第 2 關
 { const S = B.newGame({ seed: 1 }); assert.equal(S.wave, 1); for (const f of S.f) if (f !== S.me) { f.hp = 0; f.dead = 1 } run(S, 2); assert(S.go); S.me.x = S.x0 + B.VIEW + 130; run(S, 2); assert.equal(S.wave, 2); for (let w = 2; w < 5; w++) { for (const f of S.f) if (f !== S.me) f.dead = 1; run(S, 2); S.me.x = S.x0 + B.VIEW + 130; run(S, 2) } assert.equal(S.wave, 5); assert(S.f.some(f => f.ch === 'wang')); for (const f of S.f) if (f !== S.me) f.dead = 1; run(S, 2); S.me.x = S.x0 + B.VIEW + 130; run(S, 2); assert.equal(S.stage, 2) }
 // 死了就結束
 { const S = B.newGame({ seed: 2 }); S.me.hp = 1; const e = S.f[1]; e.x = S.me.x + 30; e.z = S.me.z; e.ai = null; e.face = -1; e.input = B.IN0(); tap(S, e, 'A', 100); assert(S.over) }
+// 操作輔助（只給玩家）：前後沒對齊、背對、有點距離也打得到；搖桿往反方向推就不搶；按住攻會連打到倒；推方向＋防＝翻滾；推到底會跑；氣功彈會往目標偏
+{ const [S, me, o] = duel(); o.x = me.x + 80; o.z = me.z + 40; tap(S, me, 'A', 10); assert(o.hp < o.hpMax, '前後沒對齊也要打得到') }
+{ const [S, me, o] = duel(); o.x = me.x - 60; tap(S, me, 'A', 10); assert(o.hp < o.hpMax && me.face === -1, '自動轉身') }
+{ const [S, me, o] = duel(); o.x = me.x - 60; B.press(me, 'r', 1); tap(S, me, 'A', 10); assert(o.hp === o.hpMax && me.face === 1, '推反方向不搶') }
+{ const [S, me, o] = duel(); B.press(me, 'A', 1); let k = 0; for (let i = 0; i < 60; i++) { B.step(S); if (o.st === 'fall') k = 1 } assert(k, '按住攻會打倒') }
+{ const [S, me] = duel(); B.press(me, 'r', 1); B.press(me, 'D', 1); B.step(S); assert.equal(me.st, 'roll') }
+{ const [S, me, o] = duel(); o.x = me.x + 400; me.input.full = 1; B.press(me, 'r', 1); run(S, 14); assert.equal(me.st, 'run'); B.press(me, 'r', 0); run(S, 2); assert.equal(me.st, 'stand') }
+{ const [S, me, o] = duel(); o.x = me.x + 220; o.z = me.z + 50; B.cast(S, me, 0); run(S, 40); assert(o.hp < o.hpMax, '氣功彈瞄準') }
 // ---------- 機器人玩家 ----------
 { const S = B.newGame({ seed: 1, hero: B.HEROES[0] }), I = S.me.input; I.A = 1; B.step(S); if (S.me.st !== 'atk') throw Error('應該在出拳'); I.sk = 0; let c = 0; for (let i = 0; i < 15; i++) { B.step(S); if (S.me.st === 'sk') c = 1 } if (!c) throw Error('出拳途中按招式被吃掉'); if (S.me.mp > 460) throw Error('放招沒扣氣') }
 function bot(seed, hero, lvl, maxS = 1500) { const S = B.newGame({ seed, hero }); S.me.ai = { lvl, cd: 0 }; let n = 0; while (!S.over && n++ < maxS * 30) { B.step(S); if (S.go) { S.me.ai.cd = 1; S.me.input.r = 1 } } return S }
