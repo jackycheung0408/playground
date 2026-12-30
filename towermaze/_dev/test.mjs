@@ -93,3 +93,6 @@ console.log('towermaze OK');
   for (const k of K) for (const b of [0, 1]) { const r = M[k][b] / M.normal[b]; assert(r >= 0.75 && r <= 1.3, k + ' ' + r.toFixed(2)) }
   console.log('隨機地圖與劇本 OK');
 }
+// 畫面：場上圖示一律走 icon()（先設不透明；曾經沿用影子的透明度，敵人和出入口幾乎看不見）
+{ const h = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), d = h.split('\nfunction draw(')[1].split('\nfunction ')[0];
+  assert(!/fillText\((?!'\+')/.test(d), 'draw() 裡的圖示要用 icon()'); assert((d.match(/icon\(/g) || []).length >= 4); console.log('圖示不透明 OK') }
