@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14121f">
+<meta name="theme-color" content="#1a1918">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Playground">
@@ -116,23 +116,61 @@ h1 .px:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .me{font:14px var(--body);color:var(--ink);text-decoration:none;border:2px solid var(--line);background:var(--panel);padding:4px 12px;white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
 .me:hover,.me:focus-visible{border-color:var(--life);outline:none}
 footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing:0;}
-*{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}#random,.screen{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% 100%,0 100%)}
-.hbtn{display:flex;align-items:center;gap:10px;min-width:0}
-.me{box-sizing:border-box;min-height:44px;line-height:32px}
-@media (max-width:480px){header{gap:8px}.hbtn{gap:8px}h1{font-size:26px}#random{font-size:14px;padding:10px}.me{padding:4px 8px}}
-@media (max-width:420px){#random span{display:none}}
+/* 2026-12-31 歡迎頁風（像終端機工具的開場畫面）：一律深色、等寬字；上方歡迎框＝標誌＋最近玩過＋最新上架，下面是「>」搜尋列和封面 */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1a1918;--panel:#24221f;--ink:#ece8e0;--muted:#a39c92;--line:#4a453f;--life:#ff7aa8;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC","Microsoft JhengHei",monospace;--pixel:var(--mono);--body:var(--mono)}
+.hello{position:relative;box-sizing:border-box;border:1px solid var(--life);border-radius:8px;margin-top:10px;padding:20px 14px 10px;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
+.hello>.t{position:absolute;top:-.8em;left:12px;margin:0;padding:0 8px;background:var(--bg);color:var(--life);font-weight:600;font-size:15px;line-height:1.6;max-width:calc(100% - 40px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:10px;min-width:0}
+h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);padding:10px 0}h1 a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.logo{display:block;width:100%;height:auto}
+.sum{margin:0;font-size:13px;color:var(--muted)}
+.hbtn{display:flex;gap:8px;max-width:100%}
+.me,#random{box-sizing:border-box;font:14px/32px var(--body);min-height:44px;padding:5px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+.me{min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+#random{flex:none;background:var(--life);border-color:var(--life);color:#1a1918;font-weight:600;box-shadow:none;clip-path:none}#random:hover,#random:active{box-shadow:none;transform:none}
+.me:hover,#random:hover{border-color:var(--ink)}.me:focus-visible,#random:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;border-top:1px solid var(--line);padding-top:10px}
+.hr h2{margin:0;font-size:13px;font-weight:600;color:var(--life)}
+.hr div>div{min-height:108px}
+.hr a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;font-size:14px;color:var(--ink);text-decoration:none}
+.hr a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hr a i{display:none;font-style:normal;color:var(--muted)}
+.hr a:hover span{text-decoration:underline}.hr a:focus-visible{outline:2px solid var(--life);outline-offset:-2px}
+.find{display:flex;align-items:center;gap:10px;border:solid var(--muted);border-width:1px 0;padding:2px 4px;position:relative}
+.find::before{content:">";color:var(--life);font-weight:700}
+.find:focus-within{border-color:var(--life)}
+.find input{flex:1;min-width:0;border:0;background:none;padding:4px 0;font-size:16px;caret-color:var(--life)}.find input:focus-visible{outline:none}
+.find input:placeholder-shown:not(:focus){text-indent:18px}
+.cur{position:absolute;left:23px;top:50%;width:9px;height:20px;margin-top:-10px;background:var(--ink);pointer-events:none;display:none;animation:cur 1.1s steps(2,jump-none) infinite}
+.find input:placeholder-shown:not(:focus)~.cur{display:block}
+@keyframes cur{from{opacity:1}to{opacity:0}}@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+.filters{gap:2px}.filters button,.filters button[aria-pressed=true]{background:none;border:0;border-radius:6px;padding:4px 8px;font-size:15px;color:var(--muted)}
+.filters button:hover{color:var(--ink)}.filters button[aria-pressed=true]{color:var(--life);font-weight:700}
+.screen{border-radius:6px;font-size:38px}.screen img{top:0;left:0;width:100%;height:100%}
+.game:hover .screen,.game a:focus-visible .screen,.game.pick .screen{box-shadow:0 0 0 3px var(--life)}
+.badge{border-radius:3px;font-size:12px;font-weight:600;color:#1a1918}
+.game h2{font-size:16px;font-weight:600}.fav[aria-pressed=true]{color:var(--life)}
+.clear,.fbtns button,.fpanel,.fpanel>button,.offbar,.fpanel select,.fpanel textarea,.fpanel input{border-radius:6px}
+.fbtns button,.fpanel,.offbar{border-width:1px}.fbtns button{min-height:44px}.flinks,.fcopy{font-size:12px}
+@media (min-width:760px){.hello{grid-template-columns:1fr 1fr;padding:24px 20px 16px;gap:20px}.hr{grid-template-columns:minmax(0,1fr);gap:8px;border-top:0;border-left:1px solid var(--line);padding:0 0 0 20px}
+  .hr div>div{min-height:90px}.hr a{min-height:30px}.hr a i{display:block}}
 </style>
 
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1><a class="px" href="/" aria-label="Playground 首頁">Playground</a></h1>
-    <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button" aria-label="隨機來一款">隨機<span>來一款</span></button></div>
+  <header class="hello">
+    <p class="t" id="hi">歡迎光臨！</p>
+    <div class="hl">
+      <h1><a href="/" aria-label="Playground 首頁"><svg class="logo" viewBox="0 0 50 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM5 0h1v1h-1zM5 1h1v1h-1zM5 2h1v1h-1zM5 3h1v1h-1zM5 4h4v1h-4zM11 0h2v1h-2zM10 1h1v1h-1zM13 1h1v1h-1zM10 2h4v1h-4zM10 3h1v1h-1zM13 3h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 0h1v1h-1zM19 0h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM17 2h1v1h-1zM17 3h1v1h-1zM17 4h1v1h-1zM22 0h3v1h-3zM21 1h1v1h-1zM21 2h1v1h-1zM23 2h2v1h-2zM21 3h1v1h-1zM24 3h1v1h-1zM22 4h3v1h-3zM26 0h3v1h-3zM26 1h1v1h-1zM29 1h1v1h-1zM26 2h3v1h-3zM26 3h1v1h-1zM28 3h1v1h-1zM26 4h1v1h-1zM29 4h1v1h-1zM32 0h2v1h-2zM31 1h1v1h-1zM34 1h1v1h-1zM31 2h1v1h-1zM34 2h1v1h-1zM31 3h1v1h-1zM34 3h1v1h-1zM32 4h2v1h-2zM36 0h1v1h-1zM39 0h1v1h-1zM36 1h1v1h-1zM39 1h1v1h-1zM36 2h1v1h-1zM39 2h1v1h-1zM36 3h1v1h-1zM39 3h1v1h-1zM37 4h2v1h-2zM41 0h1v1h-1zM44 0h1v1h-1zM41 1h2v1h-2zM44 1h1v1h-1zM41 2h1v1h-1zM43 2h2v1h-2zM41 3h1v1h-1zM44 3h1v1h-1zM41 4h1v1h-1zM44 4h1v1h-1zM46 0h3v1h-3zM46 1h1v1h-1zM49 1h1v1h-1zM46 2h1v1h-1zM49 2h1v1h-1zM46 3h1v1h-1zM49 3h1v1h-1zM46 4h3v1h-3z"/></svg></a></h1>
+      <p class="sum" id="sum">免下載 · 免費 · 打開就玩</p>
+      <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button">隨機來一款</button></div>
+    </div>
+    <div class="hr"><div><h2 id="rcT">最近玩過</h2><div id="rcL"></div></div><div><h2>最新上架</h2><div id="nwL"></div></div></div>
   </header>
 
-  <form class="find" id="search" role="search"><input type="search" id="q" aria-label="搜尋遊戲" placeholder="搜尋遊戲" autocomplete="off" enterkeyhint="search"></form>
+  <form class="find" id="search" role="search"><input type="search" id="q" aria-label="搜尋遊戲" placeholder="想玩什麼？試試「五子棋」" autocomplete="off" enterkeyhint="search"><i class="cur" aria-hidden="true"></i></form>
   <nav class="filters" id="filters" aria-label="分類"></nav>
   <p class="offbar" id="offbar" role="status" hidden>現在沒有網路。亮著的遊戲可以玩，暗掉的要連網打開一次。</p>
   <p class="hits sr" id="hits" role="status"></p>
@@ -214,6 +252,7 @@ grid.addEventListener('click',e=>{const f=e.target.closest('.fav');
     try{localStorage['pg.fav']=JSON.stringify(on?[id,...a]:a.filter(x=>x!==id))}catch{}
     f.setAttribute('aria-pressed',on);if(view.cat==='收藏')show(view);return}
   const g=e.target.closest('.game a');if(g)played(g.parentNode.dataset.id)});
+document.querySelector('.hr').addEventListener('click',e=>{const a=e.target.closest('a');if(a)played(a.dataset.id)});
 fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(list);
   const subs=PGFind.pool(list,{q:''}).filter(g=>g.in),nameOf=Object.fromEntries(list.map(g=>[g.id,g.name]));
   // 併進別款的遊戲（games.json 的 in）只在搜尋時列出；它的最近玩過和收藏算在那一款上
@@ -229,9 +268,17 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
     <div class="screen">${g.image?`<img src="${esc(g.image)}" alt="" width="360" height="360" loading="lazy" decoding="async">`:`<span aria-hidden="true">${esc(g.code)}</span>`}${g.daily?'<span class="badge day">今日</span>':''}${fresh.has(g.id)?'<span class="badge">NEW</span>':''}</div>
     <h2>${esc(g.name)}</h2><p>${g.in?`在「${esc(nameOf[g.in])}」裡`:esc(g.line||g.tag)}</p></a>${g.in?'</div>':`<div class="favbox"><button type="button" class="fav" aria-pressed="${fv.includes(g.id)}" aria-label="收藏 ${esc(g.name)}">${HEART}</button></div></div>`}`).join('');
   games=[...grid.querySelectorAll('.game')];
+  // 歡迎框：最近玩過（子遊戲直接列它自己）、最新上架；還沒玩過就隨手挑三款
+  const line=(g,t)=>`<a href="${esc(g.href)}" data-id="${esc(g.id)}"><span>${esc(g.name)}</span><i>${t}</i></a>`,byId=Object.fromEntries(every.map(g=>[g.id,g]));
+  let rec=recent().map(x=>byId[x]).filter(Boolean).slice(0,3);const newest=[...list].sort((a,b)=>b.added.localeCompare(a.added)||b.i-a.i).slice(0,3);
+  const again=rec.length>0;if(!again)rec=list.filter(g=>!newest.includes(g)).map(g=>[Math.random(),g]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);
+  document.getElementById('rcT').textContent=again?'最近玩過':'先試這幾款';
+  document.getElementById('rcL').innerHTML=rec.map(g=>line(g,again?'繼續':'開始')).join('');
+  document.getElementById('nwL').innerHTML=newest.map(g=>line(g,g.added.slice(5).replace('-','/'))).join('');
+  document.getElementById('sum').textContent=`${list.length} 款遊戲 · 免下載 · 免費`;
   const mg=document.getElementById('mGame');[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).forEach(g=>mg.add(new Option(g.name,g.id)));
   all=list;const cats=['全部','收藏',...(list.some(g=>g.daily)?['今日']:[]),...PGFind.CATS.filter(c=>list.some(g=>g.cat.includes(c)))];
-  bar.innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  bar.innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}">/${esc(c)}</button>`).join('');
   show(view);netState();
 }).catch(()=>{grid.innerHTML='<p>載入失敗，請重新整理。</p>'});
 // 分類和搜尋共用一個 view：選分類就清掉搜尋字，打字就回到全部遊戲裡找
@@ -321,7 +368,8 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
 <script>
 // 右上角玩家卡：先用上次的快取，有帳號再向伺服器更新一次
 (function(){const me=document.getElementById('me');if(!me)return;
-  const show=(c,k)=>{if(c&&c.nick){me.textContent=(window.PG?PG.av(c.avatar):'')+' '+c.nick+(k!=null?' · 🍬'+k:'');me.title='我的玩家卡'}};
+  const hi=n=>{if(typeof n==='string'&&n)document.getElementById('hi').textContent=`歡迎回來，${n}！`};try{hi(JSON.parse(localStorage.getItem('pg.nick')))}catch(e){}
+  const show=(c,k)=>{if(c&&c.nick){hi(c.nick);me.textContent=(window.PG?PG.av(c.avatar):'')+' '+c.nick+(k!=null?' · 🍬'+k:'');me.title='我的玩家卡'}};
   addEventListener('DOMContentLoaded',()=>{try{show(JSON.parse(localStorage.getItem('pg.me')))}catch(e){}});
   addEventListener('load',()=>setTimeout(async()=>{if(!window.PG)return;try{if(!await PG.jwt()||!PG.user)return;const w=await PG.whoami();if(w&&w.card)show(w.card,w.candy)}catch(e){}},1500));
 })();
