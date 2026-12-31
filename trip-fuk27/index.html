@@ -214,6 +214,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);margin:12px 0;paddi
 #shotBox.small #cv{max-height:26vh}#bub{margin:8px 0 12px;padding:5px 10px;font-size:calc(var(--k,1)*13px);text-align:center}
 #shotOut .keys{padding:10px 14px 10px 32px;font-size:calc(var(--k,1)*16px)}#shotOut .full{margin-top:6px}
 #shotOut h4{margin:22px 0 0;padding:0 0 6px;font:700 calc(var(--k,1)*18px) var(--min);color:var(--ai);background:none;border-bottom:2px solid var(--ai);border-radius:0}
+#shotOut .jumps{position:sticky;top:-1px;z-index:1;display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}#shotOut .jumps button{flex:none;min-height:40px;padding:0 14px;font-size:calc(var(--k,1)*15px)}#shotOut .jumps~.full h4{scroll-margin-top:calc(var(--k,1)*20px + 56px)}
 #shotOut .full .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:0;border-bottom:1px solid var(--line)}
 #shotOut .txt{flex:1;min-width:0}#shotOut .txt b{font-size:calc(var(--k,1)*18px);line-height:1.45}#shotOut .txt p{margin:3px 0 0;font-size:calc(var(--k,1)*14px);line-height:1.5;color:var(--sub)}
 #shotOut .strip{margin:4px 0 0;border:0;border-radius:0;opacity:.85}#shotOut .strip.raw{border-radius:3px;opacity:1}
@@ -654,6 +655,62 @@ async function openShot(file){
 }
 // AI 看圖：縮小後傳到自己的後台；沒設定、超過上限或斷線就改用手機上的逐行翻譯
 const linesOf=d=>d.sections.filter(x=>x&&Array.isArray(x.lines)&&x.lines.length);
+async function askAi(body){
+  let r,d;try{r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(60000)});d=await r.json()}catch(e){throw new Error(r?'busy':'net')}
+  if(!r.ok)throw new Error(d.error||'busy');
+  if(!body.map&&(!d||typeof d.title!=='string'||!Array.isArray(d.sections)))throw new Error('busy');
+  return d;
+}
+// 大菜單：先看版面，再把每一區放大同時讀。不是大菜單就回 null，用整張那次的結果
+async function readParts(c,pic,live){
+  const m=await askAi({image:pic,map:true}),rs=(Array.isArray(m.regions)?m.regions:[]).filter(r=>r&&Array.isArray(r.box_2d)&&r.box_2d[2]>r.box_2d[0]&&r.box_2d[3]>r.box_2d[1]).slice(0,8);
+  if(m.kind==='其他'||rs.length<3||!live())return null;
+  $('shotMsg').textContent='字很多，分 '+rs.length+' 區翻譯中，約 5～10 秒…';
+  const got=await Promise.all(rs.map(r=>{
+    const [t,l,b,g]=r.box_2d.map(v=>Math.min(1000,Math.max(0,v))/1000),p=.02,X=Math.max(0,l-p)*c.width,Y=Math.max(0,t-p)*c.height,W=Math.min(1,g+p)*c.width-X,H=Math.min(1,b+p)*c.height-Y,k=Math.min(2,2000/Math.max(W,H)),o=el('canvas');
+    o.width=Math.round(W*k);o.height=Math.round(H*k);o.getContext('2d').drawImage(c,X,Y,W,H,0,0,o.width,o.height);
+    return askAi({image:o.toDataURL('image/jpeg',.85).split(',')[1]}).then(d=>({name:String(r.name||''),d}),()=>null);
+  }));
+  const parts=got.filter(Boolean);return parts.length?{kind:m.kind,title:String(m.title||m.kind),parts,ok:parts.length===rs.length}:null;
+}
+// 「牛皿＋選べるおかず 各908円」：價格配給前面那幾道沒標價的「牛皿・○○」，這一行就不用再列
+function sharePrice(d){
+  const flat=t=>String(t||'').normalize('NFKC').replace(/[\s★●]/g,''),secs=linesOf(d),all=secs.flatMap(s=>s.lines);
+  for(const s of secs)s.lines=s.lines.filter(p=>{
+    const t=flat(p.ja);if(!(p.yen>0)||p.add||!/選べる|各/.test(t))return true;
+    const x=t.split('+')[0],bare=all.filter(l=>l!==p&&!(l.yen>0)&&/^[^・]{2,7}・./.test(flat(l.ja)));
+    let own=/\+/.test(t)&&x.length>1&&x.length<8?bare.filter(l=>flat(l.ja).startsWith(x+'・')):[];
+    // 價格那一行沒寫「牛皿＋」：整張只有一組三道以上同開頭、又都沒標價的，就是它們
+    if(own.length<2&&!/・/.test(t)){const g=Object.values(Object.groupBy?Object.groupBy(bare,l=>flat(l.ja).split('・')[0]):bare.reduce((o,l)=>((o[flat(l.ja).split('・')[0]]??=[]).push(l),o),{})).filter(v=>v.length>2);if(g.length===1)own=g[0]}
+    if(own.length>1){own.forEach(l=>{l.yen=p.yen;if(p.sure===false)l.sure=false});return false}
+    const names=t.replace(/各.*$/,'').split('・').filter(Boolean);
+    return!(names.length>1&&names.every(n=>all.some(l=>l!==p&&l.yen===p.yen&&flat(l.ja).startsWith(n))));
+  });
+  d.sections=secs.filter(s=>s.lines.length);return d;
+}
+// 各區合成一份：同名分區合併、重疊處重複的拿掉、加價選項集中到最後，再用整張那次補漏
+function mergeParts(big,whole1){
+  const secs=new Map(),seen=[],names=new Set(),core=t=>bareJa(String(t||'').replace(/[¥￥+＋]?\d[\d,]*\s*円/g,'').replace(/税込|税抜/g,'')).join('');
+  const near=(a,b)=>{const [p,q]=a.length<b.length?[a,b]:[b,a];return p.length>3&&inside2([...p],[...q])[0]<=.34};
+  const dup=(l,loose)=>{const a=core(l.ja);return!a||seen.some(([b,y])=>loose?a===b||(a.includes(b)||b.includes(a))&&(y===(l.yen||0)||!y||!l.yen)||y>0&&y===l.yen&&near(a,b):a===b&&(y===(l.yen||0)||!y||!l.yen))||l.yen>0&&names.has(l.zh+l.yen)};
+  // 同一道菜，分區和整張讀到的價格不同：用整張的價格，並標「不確定」
+  const tot=whole1?linesOf(whole1).flatMap(s=>s.lines).filter(l=>l.yen>0):[],mine=big.parts.flatMap(p=>linesOf(p.d).flatMap(s=>s.lines)).filter(l=>l.yen>0);
+  for(const l of mine){const a=tot.filter(o=>core(o.ja)===core(l.ja));if(a.length===1&&a[0].yen!==l.yen&&!tot.some(o=>o.yen===l.yen)&&new Set(mine.filter(o=>core(o.ja)===core(l.ja)).map(o=>o.yen)).size===1){l.price=a[0].yen;l.sure=false}}
+  for(const l of mine)if(l.price){l.yen=l.price;delete l.price}
+  const put=(head,l)=>{seen.push([core(l.ja),l.yen||0]);if(big.kind==='食券機')delete l.add;names.add(l.zh+(l.yen||''));head=l.add?'加價選項':/^※/.test(String(l.ja).trim())?'備註':head;if(!secs.has(head))secs.set(head,[]);secs.get(head).push(l)};
+  // 有價格的先放，重疊處沒讀到價格的那一份才會被當成重複
+  const all=big.parts.flatMap(p=>linesOf(p.d).flatMap(s=>s.lines.map(l=>({head:String(s.head||p.name||'其他').trim(),l})))),drop=new Set();
+  all.forEach((x,i)=>{if(!x.l.yen&&all.some((y,j)=>j!==i&&y.l.yen>0&&core(y.l.ja)===core(x.l.ja)))drop.add(i)});
+  all.forEach((x,i)=>{if(!drop.has(i)&&!dup(x.l))put(x.head,x.l)});
+  if(whole1)for(const s of linesOf(whole1))for(const l of s.lines)if(!dup(l,true))put(String(s.head||'其他').trim(),l);
+  for(const h of['加價選項','備註']){const x=secs.get(h);if(x){secs.delete(h);secs.set(h,x)}}
+  // 各區的重點常常講同一件事：字有七成一樣就留比較長的；只是菜名的不算重點
+  const keys=[];for(const k of [...(whole1&&whole1.key||[]),...big.parts.flatMap(p=>p.d.key||[])].map(k=>String(k).replace(/円/g,' 日圓').replace(/ +/g,' ')).filter(k=>!/込/.test(k)).sort((a,b)=>b.length-a.length)){
+    const a=[...new Set(bareJa(k))];if(a.length<3||[...secs.values()].flat().some(l=>bareJa(l.zh).join('')===bareJa(k).join(''))&&!/[0-9０-９免限加]/.test(k))continue;
+    if(!keys.some(o=>a.filter(ch=>o.includes(ch)).length>=a.length*.6))keys.push(k);
+  }
+  return{kind:big.kind,title:big.title,key:keys.slice(0,4),sections:[...secs].map(([head,lines])=>({head,lines})),cut:big.parts.some(p=>p.d.cut)||undefined,buy:whole1&&whole1.buy};
+}
 async function scan(part){
   const my=++job,rec1=part?null:saved,src=$('cv'),[X,Y,W,H]=part||[0,0,src.width,src.height],k=Math.min(part?2:1,2000/Math.max(W,H)),c=el('canvas');
   actOff();$('shotAll').hidden=true;$('shotTitle').textContent='看照片中…';$('vertBox').hidden=true;boxMode(false);$('bub').hidden=true;$('sel').hidden=!part;
@@ -662,9 +719,13 @@ async function scan(part){
   c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(src,X,Y,W,H,0,0,c.width,c.height);
   const pic=c.toDataURL('image/jpeg',.82).split(',')[1];let d,err='';
   const seen=part||crisp(c)<SHARP?null:ocrLines(c,'3');if(seen)seen.catch(()=>{});   // 一邊等 AI，一邊找每行的位置
-  try{const r=await fetch('/api/trip-scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:pic}),signal:AbortSignal.timeout(60000)});
-    d=await r.json();if(!r.ok)err=d.error||'busy';else if(!d||typeof d.title!=='string'||!Array.isArray(d.sections))err='busy';
-  }catch(e){err='net'}
+  const plain=askAi({image:pic}).catch(e=>e),split=seen?readParts(c,pic,()=>my===job).catch(()=>null):null;
+  const big=split&&await split;
+  // 分區都讀到了：整張那次只等一下，用來補漏；有哪一區失敗就等它
+  d=await(big&&big.ok?Promise.race([plain,new Promise(r=>setTimeout(r,3000,null))]):plain);
+  if(d instanceof Error){err=d.message;d=null}
+  if(big)[d,err]=[mergeParts(big,d),''];
+  if(!err&&/菜單|食券機/.test(d.kind))sharePrice(d);
   const all=err?[]:linesOf(d).flatMap(x=>x.lines);
   // 從「我買的」拍的：關掉視窗也會在背景補上品名和價格，不蓋掉自己填的
   const priced=all.filter(x=>x.yen>0),one=!err&&/商品|價目牌|收據/.test(d.kind)?{name:d.title,yen:priced.length===1?priced[0].yen:0}:null;   // AI 偶爾漏填 buy，用標題和唯一的價格補
@@ -785,17 +846,18 @@ function showShot(d,pic,part,blur){
   // 只看一小塊時，價格容易對歪一行；整張裡有同一道菜就用整張的價格，兩次不一樣就標不確定
   if(part&&whole){const flat=t=>String(t||'').normalize('NFKC').replace(/\s/g,''),was=new Map(linesOf(whole[0]).flatMap(x=>x.lines).map(l=>[flat(l.ja),l]));
     for(const l of all){const o=was.get(flat(l.ja));if(o&&o.yen>0&&o.yen!==l.yen){if(l.yen>0)l.sure=false;l.yen=o.yen}else if(!o&&l.yen>0)l.sure=false}}
-  for(const x of secs){if(x.head)full.append(el('h4','',String(x.head)));
+  const jump=el('div','jumps');
+  for(const x of secs){if(x.head){const h=el('h4','',String(x.head));full.append(h);if(!long){const b=el('button','',String(x.head));b.type='button';b.onclick=()=>h.scrollIntoView({behavior:'smooth',block:'start'});jump.append(b)}}
     for(const l of x.lines){
       const r=el('div','row'),m=el('div','txt'),t=el('b','',l.yen>0?noYen(String(l.zh||''),l.yen):String(l.zh||'')),side=el('div','side');
       if(blur||l.sure===false){doubt++;t.prepend(el('i','doubt','不確定'))}
       m.append(t);if(l.ja)m.append(el('p','ja',String(l.ja)));if(l.note)m.append(el('p','note',String(l.note)));r.append(m);
-      if(l.yen>0){side.append(el('strong','','¥'+l.yen.toLocaleString()));if(rate)side.append(el('small','','NT$'+Math.round(l.yen*rate).toLocaleString()))}
+      if(l.yen>0){side.append(el('strong','',(l.add?'+':'')+'¥'+l.yen.toLocaleString()));if(rate)side.append(el('small','','NT$'+Math.round(l.yen*rate).toLocaleString()))}
       if(can&&can(l)){side.classList.add('pick');side.append(stepper(l,d.kind))}
       if(side.firstChild)r.append(side);full.append(r)}}
   const box=el('ul','keys');box.append(...keys.map(t=>el('li','',String(t))));
   const back=el('button','','回整張翻譯');back.type='button';back.onclick=()=>{job++;showShot(...whole)};
-  out.replaceChildren(...(part&&whole?[snip(part),back]:[]),...(keys.length?[box]:[]),full);
+  out.replaceChildren(...(part&&whole?[snip(part),back]:[]),...(keys.length?[box]:[]),...(jump.children.length>2?[jump]:[]),full);
   $('bub').hidden=!all.length;$('shotAll').hidden=!(d.cut||doubt);actOff();actShow(d,all,part,blur);if(can&&all.length)cartUi(d.kind);shown=d;$('bub').textContent='點照片上看不懂的地方，放大翻譯';if(!part&&whole&&whole[4])strips(whole[4]);
   if(doubt&&doubt*2>=all.length)$('shotMsg').textContent='照片太糊，標「不確定」的是 AI 猜的。靠近一點再拍，或按「框一塊放大」。';
   else if(d.cut)$('shotMsg').textContent='字太多，後面還沒翻到。按「框一塊放大」選剩下的部分。';
