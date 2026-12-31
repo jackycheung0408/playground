@@ -34,10 +34,4 @@ for (const g of merged) { const r = sub(g.name), page = read(g.id + '/index.html
   assert.equal(r.includes(g.id), !g.gone, `搜尋「${g.name}」` + (g.gone ? '不該' : '要') + '直接列出它'); assert(r.includes(g.in), g.name + ' 也要找到合輯 ' + g.in);
   assert.equal(!!g.gone, /http-equiv="?refresh|location\.replace\(/.test(page) && page.length < 6000, g.id + ' 只剩轉址頁的要標 gone') }
 for (const [s, w] of [['珍珠奶茶', 'shake'], ['感情線', 'palm'], ['五子棋', 'gomoku']]) assert(sub(s).includes(w), `搜尋「${s}」要找到 ${w}`);
-// 歡迎框三列：名單都存在、同一天固定、每天會換、不重複；玩過的第一列變「接著玩」
-const { tips, EASY, PALS } = ctx.PGFind, T = (rec, d) => [...tips(full, rec, d)].map(([t, g]) => [t, g.id]);
-for (const id of [...EASY, ...PALS]) assert(full.some(g => g.id === id && !g.gone), '歡迎框名單沒有這款：' + id);
-for (let d = 20800; d < 20900; d++) { const a = T([], d), b = T(['yuelao', 'gomoku', 'brawl'], d); assert.equal(a.map(x => x[0]).join(), '新手推薦,今日挑戰,找朋友玩'); assert.deepEqual(b[0], ['接著玩', 'gomoku']);
-  for (const x of [a, b]) { assert.equal(new Set(x.map(y => y[1])).size, 3); assert(full.find(g => g.id === x[1][1]).daily) } assert.deepEqual(T([], d), a) }
-assert(new Set(Array.from({ length: 40 }, (_, d) => T([], 20800 + d)[1][1])).size > 30);
 console.log(`home：${games.length} 款遊戲 ${CATS.length} 個分類＋搜尋 ✅ 全部通過`);

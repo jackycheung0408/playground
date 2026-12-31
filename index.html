@@ -119,21 +119,23 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 /* 2026-12-31 歡迎頁風（像終端機工具的開場畫面）：一律深色、等寬字；上方歡迎框＝標誌＋最近玩過＋最新上架，下面是「>」搜尋列和封面 */
 :root[data-theme="dark"]{color-scheme:dark;--bg:#1a1918;--panel:#24221f;--ink:#ece8e0;--muted:#a39c92;--line:#4a453f;--life:#ff7aa8;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC","Microsoft JhengHei",monospace;--pixel:var(--mono);--body:var(--mono)}
-.hello{position:relative;box-sizing:border-box;border:1px solid var(--life);border-radius:8px;margin-top:10px;padding:20px 14px 10px;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
+.hello{position:relative;box-sizing:border-box;border:1px solid var(--life);border-radius:8px;margin-top:10px;padding:22px 14px 12px;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:12px}
 .hello>.t{position:absolute;top:-.8em;left:12px;margin:0;padding:0 8px;background:var(--bg);color:var(--life);font-weight:600;font-size:15px;line-height:1.6;max-width:calc(100% - 40px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hl{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:10px;min-width:0}
-h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);padding:10px 0}h1 a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h1 a{display:block;width:100%}h1{max-width:520px}h1 a{color:var(--life);padding:10px 0}h1 a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .logo{display:block;width:100%;height:auto}
-.sum{margin:0;font-size:13px;color:var(--muted)}
-.hbtn{display:flex;gap:8px;max-width:100%}
-.me,#random{box-sizing:border-box;font:14px/32px var(--body);min-height:44px;padding:5px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
-.me{min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
-#random{flex:none;background:var(--life);border-color:var(--life);color:#1a1918;font-weight:600;box-shadow:none;clip-path:none}#random:hover,#random:active{box-shadow:none;transform:none}
-.me:hover,#random:hover{border-color:var(--ink)}.me:focus-visible,#random:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.hr{border-top:1px solid var(--line);padding-top:4px;min-height:132px;display:grid;align-content:center}
-.hr a{display:grid;grid-template-columns:4.4em auto minmax(0,1fr);align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.hr b{font-size:13px;font-weight:600;color:var(--life)}.hr span{font-weight:600}.hr i{font-style:normal;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.hr a:hover span{text-decoration:underline}.hr a:focus-visible{outline:2px solid var(--life);outline-offset:-2px}
+/* 按鈕像街機按鍵：像素缺角、有厚度，按下去會沉 */
+.hbtn{display:grid;grid-template-columns:minmax(0,1fr) minmax(max-content,1fr);gap:18px;width:100%;max-width:420px;box-sizing:border-box;padding:3px 3px 8px}
+.me,#random{--f:#35312c;--e:#5d564d;--d:#0f0e0d;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;max-width:none;width:100%;min-height:46px;margin:0;padding:4px 8px;border:0;border-radius:0;clip-path:none;
+  font:600 15px/1.3 var(--body);color:var(--ink);background:var(--f);text-decoration:none;cursor:pointer;transition:none;
+  box-shadow:inset 0 3px 0 var(--e),0 -3px 0 var(--f),-3px 0 0 var(--f),3px 0 0 var(--f),0 3px 0 var(--d),-3px 3px 0 0 var(--d),3px 3px 0 0 var(--d),0 7px 0 var(--d)}
+#random{--f:var(--life);--e:#ffc2d7;--d:#8f2a58;color:#2a0f1c}
+.me span,#random span{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me::before,#random::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M3 0h3v1h1v3h-1v1h-3v-1h-1v-3h1zM2 6h5v1h1v2h-7v-2h1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M3 0h3v1h1v3h-1v1h-3v-1h-1v-3h1zM2 6h5v1h1v2h-7v-2h1z'/%3E%3C/svg%3E") center/contain no-repeat}
+#random::before{width:22px;height:22px;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M1 0h9v1h1v9h-1v1h-9v-1h-1v-9h1zM2 2v2h2v-2zM7 2v2h2v-2zM2 7v2h2v-2zM7 7v2h2v-2zM5 5v1h1v-1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M1 0h9v1h1v9h-1v1h-9v-1h-1v-9h1zM2 2v2h2v-2zM7 2v2h2v-2zM2 7v2h2v-2zM7 7v2h2v-2zM5 5v1h1v-1z'/%3E%3C/svg%3E")}.me.on::before{display:none}
+.me:hover,#random:hover{filter:brightness(1.12);transform:none;border:0}
+.me:active,#random:active{transform:translateY(4px);box-shadow:inset 0 3px 0 var(--e),0 -3px 0 var(--f),-3px 0 0 var(--f),3px 0 0 var(--f),0 3px 0 var(--d)}
+.me:focus-visible,#random:focus-visible{outline:3px solid var(--ink);outline-offset:8px}
 .find{display:flex;align-items:center;gap:10px;border:solid var(--muted);border-width:1px 0;padding:2px 4px;position:relative}
 .find::before{content:">";color:var(--life);font-weight:700}
 .find:focus-within{border-color:var(--life)}
@@ -150,7 +152,7 @@ h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);paddi
 .game h2{font-size:16px;font-weight:600}.fav[aria-pressed=true]{color:var(--life)}
 .clear,.fbtns button,.fpanel,.fpanel>button,.offbar,.fpanel select,.fpanel textarea,.fpanel input{border-radius:6px}
 .fbtns button,.fpanel,.offbar{border-width:1px}.fbtns button{min-height:44px}.flinks,.fcopy{font-size:12px}
-@media (min-width:760px){.hello{grid-template-columns:1fr 1fr;padding:24px 20px 16px;gap:20px}.hr{border-top:0;border-left:1px solid var(--line);padding:0 0 0 20px}}
+@media (min-width:760px){.hello{padding:30px 20px 20px}.hl{gap:20px}}
 </style>
 
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -160,11 +162,9 @@ h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);paddi
   <header class="hello">
     <p class="t" id="hi">歡迎光臨！</p>
     <div class="hl">
-      <h1><a href="/" aria-label="Playground 首頁"><svg class="logo" viewBox="0 0 50 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM5 0h1v1h-1zM5 1h1v1h-1zM5 2h1v1h-1zM5 3h1v1h-1zM5 4h4v1h-4zM11 0h2v1h-2zM10 1h1v1h-1zM13 1h1v1h-1zM10 2h4v1h-4zM10 3h1v1h-1zM13 3h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 0h1v1h-1zM19 0h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM17 2h1v1h-1zM17 3h1v1h-1zM17 4h1v1h-1zM22 0h3v1h-3zM21 1h1v1h-1zM21 2h1v1h-1zM23 2h2v1h-2zM21 3h1v1h-1zM24 3h1v1h-1zM22 4h3v1h-3zM26 0h3v1h-3zM26 1h1v1h-1zM29 1h1v1h-1zM26 2h3v1h-3zM26 3h1v1h-1zM28 3h1v1h-1zM26 4h1v1h-1zM29 4h1v1h-1zM32 0h2v1h-2zM31 1h1v1h-1zM34 1h1v1h-1zM31 2h1v1h-1zM34 2h1v1h-1zM31 3h1v1h-1zM34 3h1v1h-1zM32 4h2v1h-2zM36 0h1v1h-1zM39 0h1v1h-1zM36 1h1v1h-1zM39 1h1v1h-1zM36 2h1v1h-1zM39 2h1v1h-1zM36 3h1v1h-1zM39 3h1v1h-1zM37 4h2v1h-2zM41 0h1v1h-1zM44 0h1v1h-1zM41 1h2v1h-2zM44 1h1v1h-1zM41 2h1v1h-1zM43 2h2v1h-2zM41 3h1v1h-1zM44 3h1v1h-1zM41 4h1v1h-1zM44 4h1v1h-1zM46 0h3v1h-3zM46 1h1v1h-1zM49 1h1v1h-1zM46 2h1v1h-1zM49 2h1v1h-1zM46 3h1v1h-1zM49 3h1v1h-1zM46 4h3v1h-3z"/></svg></a></h1>
-      <p class="sum" id="sum">免下載 · 免費 · 打開就玩</p>
-      <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button">隨機來一款</button></div>
+      <h1><a href="/" aria-label="Playground 首頁"><svg class="logo" viewBox="0 0 101 17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6e1f45" d="M0 0h6v3h-6zM10 0h2v3h-2zM22 0h4v3h-4zM30 0h2v3h-2zM38 0h2v3h-2zM44 0h6v3h-6zM52 0h6v3h-6zM64 0h4v3h-4zM72 0h2v3h-2zM78 0h2v3h-2zM82 0h2v3h-2zM88 0h2v3h-2zM92 0h6v3h-6zM0 3h2v3h-2zM6 3h2v3h-2zM10 3h2v3h-2zM20 3h2v3h-2zM26 3h2v3h-2zM32 3h2v3h-2zM36 3h2v3h-2zM42 3h2v3h-2zM52 3h2v3h-2zM58 3h2v3h-2zM62 3h2v3h-2zM68 3h2v3h-2zM72 3h2v3h-2zM78 3h2v3h-2zM82 3h4v3h-4zM88 3h2v3h-2zM92 3h2v3h-2zM98 3h2v3h-2zM0 6h6v3h-6zM10 6h2v3h-2zM20 6h8v3h-8zM34 6h2v3h-2zM42 6h2v3h-2zM46 6h4v3h-4zM52 6h6v3h-6zM62 6h2v3h-2zM68 6h2v3h-2zM72 6h2v3h-2zM78 6h2v3h-2zM82 6h2v3h-2zM86 6h4v3h-4zM92 6h2v3h-2zM98 6h2v3h-2zM0 9h2v3h-2zM10 9h2v3h-2zM20 9h2v3h-2zM26 9h2v3h-2zM34 9h2v3h-2zM42 9h2v3h-2zM48 9h2v3h-2zM52 9h2v3h-2zM56 9h2v3h-2zM62 9h2v3h-2zM68 9h2v3h-2zM72 9h2v3h-2zM78 9h2v3h-2zM82 9h2v3h-2zM88 9h2v3h-2zM92 9h2v3h-2zM98 9h2v3h-2zM0 12h2v3h-2zM10 12h8v3h-8zM20 12h2v3h-2zM26 12h2v3h-2zM34 12h2v3h-2zM44 12h6v3h-6zM52 12h2v3h-2zM58 12h2v3h-2zM64 12h4v3h-4zM74 12h4v3h-4zM82 12h2v3h-2zM88 12h2v3h-2zM92 12h6v3h-6z" transform="translate(1 1)"/><path fill="#6e1f45" d="M0 0h6v3h-6zM10 0h2v3h-2zM22 0h4v3h-4zM30 0h2v3h-2zM38 0h2v3h-2zM44 0h6v3h-6zM52 0h6v3h-6zM64 0h4v3h-4zM72 0h2v3h-2zM78 0h2v3h-2zM82 0h2v3h-2zM88 0h2v3h-2zM92 0h6v3h-6zM0 3h2v3h-2zM6 3h2v3h-2zM10 3h2v3h-2zM20 3h2v3h-2zM26 3h2v3h-2zM32 3h2v3h-2zM36 3h2v3h-2zM42 3h2v3h-2zM52 3h2v3h-2zM58 3h2v3h-2zM62 3h2v3h-2zM68 3h2v3h-2zM72 3h2v3h-2zM78 3h2v3h-2zM82 3h4v3h-4zM88 3h2v3h-2zM92 3h2v3h-2zM98 3h2v3h-2zM0 6h6v3h-6zM10 6h2v3h-2zM20 6h8v3h-8zM34 6h2v3h-2zM42 6h2v3h-2zM46 6h4v3h-4zM52 6h6v3h-6zM62 6h2v3h-2zM68 6h2v3h-2zM72 6h2v3h-2zM78 6h2v3h-2zM82 6h2v3h-2zM86 6h4v3h-4zM92 6h2v3h-2zM98 6h2v3h-2zM0 9h2v3h-2zM10 9h2v3h-2zM20 9h2v3h-2zM26 9h2v3h-2zM34 9h2v3h-2zM42 9h2v3h-2zM48 9h2v3h-2zM52 9h2v3h-2zM56 9h2v3h-2zM62 9h2v3h-2zM68 9h2v3h-2zM72 9h2v3h-2zM78 9h2v3h-2zM82 9h2v3h-2zM88 9h2v3h-2zM92 9h2v3h-2zM98 9h2v3h-2zM0 12h2v3h-2zM10 12h8v3h-8zM20 12h2v3h-2zM26 12h2v3h-2zM34 12h2v3h-2zM44 12h6v3h-6zM52 12h2v3h-2zM58 12h2v3h-2zM64 12h4v3h-4zM74 12h4v3h-4zM82 12h2v3h-2zM88 12h2v3h-2zM92 12h6v3h-6z" transform="translate(0 2)"/><path fill="#6e1f45" d="M0 0h6v3h-6zM10 0h2v3h-2zM22 0h4v3h-4zM30 0h2v3h-2zM38 0h2v3h-2zM44 0h6v3h-6zM52 0h6v3h-6zM64 0h4v3h-4zM72 0h2v3h-2zM78 0h2v3h-2zM82 0h2v3h-2zM88 0h2v3h-2zM92 0h6v3h-6zM0 3h2v3h-2zM6 3h2v3h-2zM10 3h2v3h-2zM20 3h2v3h-2zM26 3h2v3h-2zM32 3h2v3h-2zM36 3h2v3h-2zM42 3h2v3h-2zM52 3h2v3h-2zM58 3h2v3h-2zM62 3h2v3h-2zM68 3h2v3h-2zM72 3h2v3h-2zM78 3h2v3h-2zM82 3h4v3h-4zM88 3h2v3h-2zM92 3h2v3h-2zM98 3h2v3h-2zM0 6h6v3h-6zM10 6h2v3h-2zM20 6h8v3h-8zM34 6h2v3h-2zM42 6h2v3h-2zM46 6h4v3h-4zM52 6h6v3h-6zM62 6h2v3h-2zM68 6h2v3h-2zM72 6h2v3h-2zM78 6h2v3h-2zM82 6h2v3h-2zM86 6h4v3h-4zM92 6h2v3h-2zM98 6h2v3h-2zM0 9h2v3h-2zM10 9h2v3h-2zM20 9h2v3h-2zM26 9h2v3h-2zM34 9h2v3h-2zM42 9h2v3h-2zM48 9h2v3h-2zM52 9h2v3h-2zM56 9h2v3h-2zM62 9h2v3h-2zM68 9h2v3h-2zM72 9h2v3h-2zM78 9h2v3h-2zM82 9h2v3h-2zM88 9h2v3h-2zM92 9h2v3h-2zM98 9h2v3h-2zM0 12h2v3h-2zM10 12h8v3h-8zM20 12h2v3h-2zM26 12h2v3h-2zM34 12h2v3h-2zM44 12h6v3h-6zM52 12h2v3h-2zM58 12h2v3h-2zM64 12h4v3h-4zM74 12h4v3h-4zM82 12h2v3h-2zM88 12h2v3h-2zM92 12h6v3h-6z" transform="translate(1 2)"/><path fill="#ffe3ec" d="M0 0h6v3h-6zM10 0h2v3h-2zM22 0h4v3h-4zM30 0h2v3h-2zM38 0h2v3h-2zM44 0h6v3h-6zM52 0h6v3h-6zM64 0h4v3h-4zM72 0h2v3h-2zM78 0h2v3h-2zM82 0h2v3h-2zM88 0h2v3h-2zM92 0h6v3h-6z"/><path fill="#ffb3cd" d="M0 3h2v3h-2zM6 3h2v3h-2zM10 3h2v3h-2zM20 3h2v3h-2zM26 3h2v3h-2zM32 3h2v3h-2zM36 3h2v3h-2zM42 3h2v3h-2zM52 3h2v3h-2zM58 3h2v3h-2zM62 3h2v3h-2zM68 3h2v3h-2zM72 3h2v3h-2zM78 3h2v3h-2zM82 3h4v3h-4zM88 3h2v3h-2zM92 3h2v3h-2zM98 3h2v3h-2z"/><path fill="#ff7aa8" d="M0 6h6v3h-6zM10 6h2v3h-2zM20 6h8v3h-8zM34 6h2v3h-2zM42 6h2v3h-2zM46 6h4v3h-4zM52 6h6v3h-6zM62 6h2v3h-2zM68 6h2v3h-2zM72 6h2v3h-2zM78 6h2v3h-2zM82 6h2v3h-2zM86 6h4v3h-4zM92 6h2v3h-2zM98 6h2v3h-2z"/><path fill="#f2568d" d="M0 9h2v3h-2zM10 9h2v3h-2zM20 9h2v3h-2zM26 9h2v3h-2zM34 9h2v3h-2zM42 9h2v3h-2zM48 9h2v3h-2zM52 9h2v3h-2zM56 9h2v3h-2zM62 9h2v3h-2zM68 9h2v3h-2zM72 9h2v3h-2zM78 9h2v3h-2zM82 9h2v3h-2zM88 9h2v3h-2zM92 9h2v3h-2zM98 9h2v3h-2z"/><path fill="#d13a72" d="M0 12h2v3h-2zM10 12h8v3h-8zM20 12h2v3h-2zM26 12h2v3h-2zM34 12h2v3h-2zM44 12h6v3h-6zM52 12h2v3h-2zM58 12h2v3h-2zM64 12h4v3h-4zM74 12h4v3h-4zM82 12h2v3h-2zM88 12h2v3h-2zM92 12h6v3h-6z"/></svg></a></h1>
+      <div class="hbtn"><a class="me" id="me" href="account.html"><span>我的帳號</span></a><button id="random" type="button"><span>隨機來一款</span></button></div>
     </div>
-    <nav class="hr" id="tips" aria-label="今天玩什麼"></nav>
   </header>
 
   <form class="find" id="search" role="search"><input type="search" id="q" aria-label="搜尋遊戲" placeholder="想玩什麼？試試「五子棋」" autocomplete="off" enterkeyhint="search"><i class="cur" aria-hidden="true"></i></form>
@@ -228,15 +228,7 @@ var PGFind=(()=>{
   };
   // 首頁平常只列主遊戲；搜尋時連併進合輯的子遊戲（in）也直接列出來。已經沒有自己頁面的（gone）不列
   const pool=(list,view)=>'cat'in view?list.filter(g=>!g.in):list.filter(g=>!g.gone);
-  // 歡迎框的三列：接著玩（沒玩過就推好上手的）、今日挑戰、找朋友玩；後兩列每天換一款（台灣日期），大家看到的一樣
-  const EASY=['miner','brick','bubble','stairs','fly','bigfish','goldfish'],PALS=['undercover','draw','volley','nextline','chess'];
-  const tips=(list,recent,day)=>{
-    const by=Object.fromEntries(list.filter(g=>!g.gone).map(g=>[g.id,g])),last=recent.map(id=>by[id]).find(Boolean),out=[],used=new Set();
-    const add=(t,a)=>{a=a.filter(g=>g&&!used.has(g.id));if(a.length){const g=a[day%a.length];used.add(g.id);out.push([t,g])}};
-    if(last)add('接著玩',[last]);else add('新手推薦',EASY.map(id=>by[id]));
-    add('今日挑戰',list.filter(g=>g.daily&&!g.gone).sort((a,b)=>a.id<b.id?-1:1));add('找朋友玩',PALS.map(id=>by[id]));
-    return out};
-  return{CATS,EASY,PALS,norm,find,pool,tips};
+  return{CATS,norm,find,pool};
 })();
 </script>
 <script>
@@ -257,7 +249,6 @@ grid.addEventListener('click',e=>{const f=e.target.closest('.fav');
     try{localStorage['pg.fav']=JSON.stringify(on?[id,...a]:a.filter(x=>x!==id))}catch{}
     f.setAttribute('aria-pressed',on);if(view.cat==='收藏')show(view);return}
   const g=e.target.closest('.game a');if(g)played(g.parentNode.dataset.id)});
-document.querySelector('.hr').addEventListener('click',e=>{const a=e.target.closest('a');if(a)played(a.dataset.id)});
 fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(list);
   const subs=PGFind.pool(list,{q:''}).filter(g=>g.in),nameOf=Object.fromEntries(list.map(g=>[g.id,g.name]));
   // 併進別款的遊戲（games.json 的 in）只在搜尋時列出；它的最近玩過和收藏算在那一款上
@@ -273,10 +264,6 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
     <div class="screen">${g.image?`<img src="${esc(g.image)}" alt="" width="360" height="360" loading="lazy" decoding="async">`:`<span aria-hidden="true">${esc(g.code)}</span>`}${g.daily?'<span class="badge day">今日</span>':''}${fresh.has(g.id)?'<span class="badge">NEW</span>':''}</div>
     <h2>${esc(g.name)}</h2><p>${g.in?`在「${esc(nameOf[g.in])}」裡`:esc(g.line||g.tag)}</p></a>${g.in?'</div>':`<div class="favbox"><button type="button" class="fav" aria-pressed="${fv.includes(g.id)}" aria-label="收藏 ${esc(g.name)}">${HEART}</button></div></div>`}`).join('');
   games=[...grid.querySelectorAll('.game')];
-  // 歡迎框：依情境各推一款（封面牆已經有最近玩過和 NEW，這裡不重複列）
-  document.getElementById('tips').innerHTML=PGFind.tips(every,recent(),Math.floor((Date.now()+8*3600e3)/864e5))
-    .map(([t,g])=>`<a href="${esc(g.href)}" data-id="${esc(g.id)}"><b>${t}</b><span>${esc(g.name)}</span><i>${esc(g.line||'')}</i></a>`).join('');
-  document.getElementById('sum').textContent=`${list.length} 款遊戲 · 免下載 · 免費`;
   const mg=document.getElementById('mGame');[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).forEach(g=>mg.add(new Option(g.name,g.id)));
   all=list;const cats=['全部','收藏',...(list.some(g=>g.daily)?['今日']:[]),...PGFind.CATS.filter(c=>list.some(g=>g.cat.includes(c)))];
   bar.innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}">/${esc(c)}</button>`).join('');
@@ -370,7 +357,7 @@ document.getElementById('copyAcct').addEventListener('click',e=>{
 // 右上角玩家卡：先用上次的快取，有帳號再向伺服器更新一次
 (function(){const me=document.getElementById('me');if(!me)return;
   const hi=n=>{if(typeof n==='string'&&n)document.getElementById('hi').textContent=`歡迎回來，${n}！`};try{hi(JSON.parse(localStorage.getItem('pg.nick')))}catch(e){}
-  const show=(c,k)=>{if(c&&c.nick){hi(c.nick);me.textContent=(window.PG?PG.av(c.avatar):'')+' '+c.nick+(k!=null?' · 🍬'+k:'');me.title='我的玩家卡'}};
+  const show=(c,k)=>{if(c&&c.nick){hi(c.nick);me.classList.add('on');me.firstElementChild.textContent=(window.PG?PG.av(c.avatar):'')+' '+c.nick+(k!=null?' · 🍬'+k:'');me.title='我的玩家卡'}};
   addEventListener('DOMContentLoaded',()=>{try{show(JSON.parse(localStorage.getItem('pg.me')))}catch(e){}});
   addEventListener('load',()=>setTimeout(async()=>{if(!window.PG)return;try{if(!await PG.jwt()||!PG.user)return;const w=await PG.whoami();if(w&&w.card)show(w.card,w.candy)}catch(e){}},1500));
 })();
