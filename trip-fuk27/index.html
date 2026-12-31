@@ -661,10 +661,21 @@ async function askAi(body){
   if(!body.map&&(!d||typeof d.title!=='string'||!Array.isArray(d.sections)))throw new Error('busy');
   return d;
 }
+// 版面有沒有漏框：用手機辨識到的字（免費）檢查，沒被框到的字圍成幾塊補讀
+function missed(rs,lines,W,H){
+  const out=lines.filter(l=>l.length>2).map(l=>join(l.map(s=>s.b))).filter(([a,b,x,y])=>{const cx=(a+x)/2/W*1000,cy=(b+y)/2/H*1000;
+    return!rs.some(r=>{const [t,l,d,g]=r.box_2d;return cy>t-15&&cy<d+15&&cx>l-15&&cx<g+15})}).sort((a,b)=>a[1]-b[1]);
+  const groups=[];for(const b of out){const g=groups[groups.length-1];if(g&&b[1]-g.box[3]<H*.08){g.box=join([g.box,b]);g.n++}else groups.push({box:b,n:1})}
+  // 只有一行短字多半是店名，不用補
+  return groups.filter(g=>g.n>1||g.box[2]-g.box[0]>W*.4).slice(0,3).map(({box:[a,b,x,y]})=>({name:'其他',box_2d:[b/H*1000,a/W*1000,y/H*1000,x/W*1000]}));
+}
 // 大菜單：先看版面，再把每一區放大同時讀。不是大菜單就回 null，用整張那次的結果
-async function readParts(c,pic,live){
+async function readParts(c,pic,live,seen){
   const m=await askAi({image:pic,map:true}),rs=(Array.isArray(m.regions)?m.regions:[]).filter(r=>r&&Array.isArray(r.box_2d)&&r.box_2d[2]>r.box_2d[0]&&r.box_2d[3]>r.box_2d[1]).slice(0,8);
   if(m.kind==='其他'||rs.length<3||!live())return null;
+  const lines=seen&&await Promise.race([seen.catch(()=>null),new Promise(r=>setTimeout(r,4000,null))]);
+  if(!live())return null;
+  if(lines)rs.push(...missed(rs,lines,c.width,c.height));
   $('shotMsg').textContent='字很多，分 '+rs.length+' 區翻譯中，約 5～10 秒…';
   const got=await Promise.all(rs.map(r=>{
     const [t,l,b,g]=r.box_2d.map(v=>Math.min(1000,Math.max(0,v))/1000),p=.02,X=Math.max(0,l-p)*c.width,Y=Math.max(0,t-p)*c.height,W=Math.min(1,g+p)*c.width-X,H=Math.min(1,b+p)*c.height-Y,k=Math.min(2,2000/Math.max(W,H)),o=el('canvas');
@@ -719,10 +730,10 @@ async function scan(part){
   c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(src,X,Y,W,H,0,0,c.width,c.height);
   const pic=c.toDataURL('image/jpeg',.82).split(',')[1];let d,err='';
   const seen=part||crisp(c)<SHARP?null:ocrLines(c,'3');if(seen)seen.catch(()=>{});   // 一邊等 AI，一邊找每行的位置
-  const plain=askAi({image:pic}).catch(e=>e),split=seen?readParts(c,pic,()=>my===job).catch(()=>null):null;
-  const big=split&&await split;
-  // 分區都讀到了：整張那次只等一下，用來補漏；有哪一區失敗就等它
-  d=await(big&&big.ok?Promise.race([plain,new Promise(r=>setTimeout(r,3000,null))]):plain);
+  // 先看版面：大菜單只讀各分區，其他照片只讀整張，不重複讀。有哪一區失敗才補讀整張
+  const big=seen&&!rec1?await readParts(c,pic,()=>my===job,seen).catch(()=>null):null;
+  if(my!==job)return;
+  d=big&&big.ok?null:await askAi({image:pic}).catch(e=>e);
   if(d instanceof Error){err=d.message;d=null}
   if(big)[d,err]=[mergeParts(big,d),''];
   if(!err&&/菜單|食券機/.test(d.kind))sharePrice(d);

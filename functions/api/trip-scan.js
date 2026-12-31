@@ -73,6 +73,10 @@ function allergens(lines) {
 // 不靠 AI 自己承認的檢查：沒有原文的行丟掉、同一行重複就留一次、中文出現原文沒有的數字就標成不確定
 function tidy(d) {
   const seen = new Set(), n = t => String(t || '').normalize('NFKC'), nums = t => n(t).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) || [];
+  // 整張的價格大多寫著「円」時，沒寫「円」又在別處找不到的數字多半是熱量，標不確定
+  const priced = (Array.isArray(d.sections) ? d.sections : []).flatMap(s => s && Array.isArray(s.lines) ? s.lines : []).filter(l => l && l.yen > 0), tag = t => [...n(t).replace(/(\d),(?=\d{3})/g, '$1').matchAll(/(\d+)\s*円|[¥￥]\s*(\d+)/g)].map(m => +(m[1] || m[2]));
+  const known = new Set([...priced.flatMap(l => tag(l.ja)), ...(Array.isArray(d.sections) ? d.sections : []).map(s => s && s.each)]);
+  if (priced.length > 3 && priced.filter(l => tag(l.ja).length).length >= priced.length * .6) for (const l of priced) if (!known.has(l.yen)) l.sure = false;
   for (const s of d.sections = (Array.isArray(d.sections) ? d.sections : []).filter(s => s && Array.isArray(s.lines))) s.lines = s.lines.filter(l => {
     if (!l || !n(l.ja).trim() || !n(l.zh).trim()) return false;
     const k = n(l.ja).replace(/\s/g, '') + '|' + n(l.zh) + '|' + (l.yen || '');
