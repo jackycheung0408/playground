@@ -27,4 +27,11 @@ assert.deepEqual(q('沒有這種遊戲xyz'), []);
 // 說明只在其他欄位都沒中時才找
 const mk = (id, name, desc) => ({ id, name, desc, cat: ['動作'] }), two = [mk('a', '釣魚', '在河邊'), mk('b', '划船', '順便釣魚，小心鱷魚')];
 assert.deepEqual(ids({ q: '釣魚' }, two), ['a']); assert.deepEqual(ids({ q: '鱷魚' }, two), ['b']); assert.deepEqual(ids({ q: '划船 鱷魚' }, two), ['b']);
+// 併進合輯的子遊戲：平常不列，搜尋時直接列出；沒有自己頁面的（gone）不列
+const { pool } = ctx.PGFind, full = JSON.parse(read('games.json')), sub = s => [...find(pool(full, { q: s }), { q: s })];
+assert.deepEqual([...pool(full, { cat: '全部' })].map(g => g.id).sort(), all);
+for (const g of merged) { const r = sub(g.name), page = read(g.id + '/index.html');
+  assert.equal(r.includes(g.id), !g.gone, `搜尋「${g.name}」` + (g.gone ? '不該' : '要') + '直接列出它'); assert(r.includes(g.in), g.name + ' 也要找到合輯 ' + g.in);
+  assert.equal(!!g.gone, /http-equiv="?refresh|location\.replace\(/.test(page) && page.length < 6000, g.id + ' 只剩轉址頁的要標 gone') }
+for (const [s, w] of [['珍珠奶茶', 'shake'], ['感情線', 'palm'], ['五子棋', 'gomoku']]) assert(sub(s).includes(w), `搜尋「${s}」要找到 ${w}`);
 console.log(`home：${games.length} 款遊戲 ${CATS.length} 個分類＋搜尋 ✅ 全部通過`);

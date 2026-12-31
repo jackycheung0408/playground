@@ -190,12 +190,14 @@ var PGFind=(()=>{
     const best=ids(g=>hit(strong(g)));
     return best.size?best:ids(g=>hit([...strong(g),norm(g.desc||'')]));
   };
-  return{CATS,norm,find};
+  // 首頁平常只列主遊戲；搜尋時連併進合輯的子遊戲（in）也直接列出來。已經沒有自己頁面的（gone）不列
+  const pool=(list,view)=>'cat'in view?list.filter(g=>!g.in):list.filter(g=>!g.gone);
+  return{CATS,norm,find,pool};
 })();
 </script>
 <script>
 const grid=document.getElementById('grid'),bar=document.getElementById('filters');
-let games=[],all=[],view={cat:'全部'};
+let games=[],all=[],every=[],view={cat:'全部'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const go=g=>g.querySelector('a').click();
 let shown='';
@@ -212,7 +214,8 @@ grid.addEventListener('click',e=>{const f=e.target.closest('.fav');
     f.setAttribute('aria-pressed',on);if(view.cat==='收藏')show(view);return}
   const g=e.target.closest('.game a');if(g)played(g.parentNode.dataset.id)});
 fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(list);
-  // 併進別款的遊戲（games.json 的 in）不單獨列；它的最近玩過和收藏算在那一款上
+  const subs=PGFind.pool(list,{q:''}).filter(g=>g.in),nameOf=Object.fromEntries(list.map(g=>[g.id,g.name]));
+  // 併進別款的遊戲（games.json 的 in）只在搜尋時列出；它的最近玩過和收藏算在那一款上
   const into=Object.fromEntries(list.filter(g=>g.in).map(g=>[g.id,g.in])),up=a=>[...new Set(a.map(x=>into[x]||x))];list=list.filter(g=>!g.in);
   try{const f=favs();if(f.some(x=>into[x]))localStorage['pg.fav']=JSON.stringify(up(f))}catch{}
   // 新到舊；同一天上架的，games.json 後面的算新
@@ -220,9 +223,10 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
   const fresh=new Set(list.slice(0,3).map(g=>g.id)),rc=up(recent()),at=g=>{const i=rc.indexOf(g.id);return i<0?1e3:i};
   const fv=favs(),star=g=>fv.includes(g.id)?0:1;
   list.sort((a,b)=>star(a)-star(b)||at(a)-at(b));
-  grid.innerHTML=list.map(g=>`<div class="game ${esc(g.color)}" data-id="${esc(g.id)}"><a href="${esc(g.href)}">
+  every=[...subs,...list];   // 子遊戲排前面：搜「五子棋」先看到五子棋，再看到棋館
+  grid.innerHTML=every.map(g=>`<div class="game ${esc(g.color)}${g.in?' sub':''}"${g.in?' hidden':''} data-id="${esc(g.id)}"><a href="${esc(g.href)}">
     <div class="screen">${g.image?`<img src="${esc(g.image)}" alt="" width="360" height="360" loading="lazy" decoding="async">`:`<span aria-hidden="true">${esc(g.code)}</span>`}${g.daily?'<span class="badge day">今日</span>':''}${fresh.has(g.id)?'<span class="badge">NEW</span>':''}</div>
-    <h2>${esc(g.name)}</h2><p>${esc(g.line||g.tag)}</p></a><div class="favbox"><button type="button" class="fav" aria-pressed="${fv.includes(g.id)}" aria-label="收藏 ${esc(g.name)}">${HEART}</button></div></div>`).join('');
+    <h2>${esc(g.name)}</h2><p>${g.in?`在「${esc(nameOf[g.in])}」裡`:esc(g.line||g.tag)}</p></a>${g.in?'</div>':`<div class="favbox"><button type="button" class="fav" aria-pressed="${fv.includes(g.id)}" aria-label="收藏 ${esc(g.name)}">${HEART}</button></div></div>`}`).join('');
   games=[...grid.querySelectorAll('.game')];
   const mg=document.getElementById('mGame');[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).forEach(g=>mg.add(new Option(g.name,g.id)));
   all=list;const cats=['全部','收藏',...(list.some(g=>g.daily)?['今日']:[]),...PGFind.CATS.filter(c=>list.some(g=>g.cat.includes(c)))];
@@ -232,7 +236,7 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
 // 分類和搜尋共用一個 view：選分類就清掉搜尋字，打字就回到全部遊戲裡找
 const qBox=document.getElementById('q'),hits=document.getElementById('hits'),clearBtn=document.getElementById('clear');
 function show(v){view=v;if(!all.length)return;
-  const ids=v.cat==='收藏'?new Set(favs()):PGFind.find(all,v),none=!games.some(g=>ids.has(g.dataset.id)),cat=v.cat||'全部';
+  const ids=v.cat==='收藏'?new Set(favs()):PGFind.find(PGFind.pool(every,v),v),none=!games.some(g=>ids.has(g.dataset.id)),cat=v.cat||'全部';
   games.forEach(g=>g.hidden=!ids.has(g.dataset.id));
   bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
   hits.textContent=v.cat==='收藏'&&none?'還沒有收藏。點遊戲名字旁的愛心就能收藏':v.cat?'':none?`找不到「${v.q}」\n換個字試試，或在下面留言許願。`:`找到 ${ids.size} 款遊戲`;
@@ -280,7 +284,7 @@ const SITE='https://playgroundtw.com/';
 const copyText=(t,b,label)=>{const ok=()=>{b.textContent='已複製';setTimeout(()=>b.textContent=label,1500)};
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{b.textContent=t})};
 // 分享：宣傳圖＋網址（pg-share.js）。打開面板就先把圖做好，按下去手機才來得及開分享選單
-let promoP=null;const PROMO='手機打開就能玩的小遊戲，免下載。\n先玩一局再去忙',prepPromo=()=>promoP||(promoP=window.PGShare?PGShare.promo(document.querySelectorAll('#grid .game').length).catch(()=>null):null);
+let promoP=null;const PROMO='手機打開就能玩的小遊戲，免下載。\n先玩一局再去忙',prepPromo=()=>promoP||(promoP=window.PGShare?PGShare.promo(document.querySelectorAll('#grid .game:not(.sub)').length).catch(()=>null):null);
 document.querySelector('[data-p="pShare"]').addEventListener('click',prepPromo);
 document.getElementById('doShare').addEventListener('click',async e=>{const b=e.currentTarget;
   if(!window.PGShare){copyText(SITE,b,'分享');return}
