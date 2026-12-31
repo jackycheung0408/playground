@@ -133,7 +133,7 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
    <li>果嶺（淺綠圓）有快慢之分；出界或落水罰 1 桿。</li>
    <li>右下角 ↺ ↻ 轉鏡頭，⤢ 看全場；兩指可以轉和縮放。</li>
    <li>一洞最多 10 桿。九洞主線用普通難度打完才上排行榜（總桿數，同桿比總秒數）；今日挑戰固定普通難度。</li>
-   <li>自由模式每局狀況都不同：隨機球洞越來越難，超過標準桿 +2 算失手，失手 3 次結束；成績只存在這台裝置。</li>
+   <li>自由模式每局狀況都不同：隨機球洞越來越難，超過標準桿 +2 算失手，失手 3 次結束；分數越高越好，有自己的排行榜。</li>
   </ul>
   <div class="foot"><a href="../">← 回 Playground</a><span id="bestInfo"></span></div>
  </div>
@@ -155,8 +155,8 @@ h2{margin:0 0 4px;font-size:26px;font-weight:900}h3{margin:18px 0 8px;font-size:
   <h2 id="fTitle">自由模式結束</h2>
   <div><span class="big" id="fBig">0</span> 分<span class="tag" id="fNew" hidden>新紀錄</span></div>
   <div class="stats" id="fStats"></div>
-  <p class="sub">自由模式成績只存在這台裝置，不上排行榜。</p>
   <div class="row"><button class="btn" id="fHome">回首頁</button><button class="btn main" id="fAgain">再一局</button></div>
+  <div id="fRank"></div>
  </div>
 </div>
 
@@ -634,7 +634,9 @@ function freeHole(n,par,picked){const p=GC.freePts(n,par);fr.pts+=p;fr.holes++;i
 function showFree(){const t=GC.twistOf(fr.tw);fr.score=GC.freeScore(fr.pts,fr.tw);const fb=ls.get('golf.free',null),isNew=!fb||fr.score>fb.score;if(isNew)ls.set('golf.free',{score:fr.score,holes:fr.holes,tw:fr.tw});
  $('#fTitle').textContent=`自由模式結束 · ${t.name}`;$('#fBig').textContent=fr.score;$('#fNew').hidden=!isNew;
  $('#fStats').innerHTML=`<div><b>${fr.holes}</b><span>打了幾洞</span></div><div><b>${t.name}</b><span>本局狀況</span></div><div><b>${isNew?fr.score:fb.score}</b><span>本機最佳</span></div>`;
- $('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;$('#fres').hidden=false}
+ $('#hud').hidden=$('#cam').hidden=$('#hint').hidden=$('#clubs').hidden=$('#hWind').hidden=true;$('#fres').hidden=false;
+ // 自由模式榜 golf_f：分數越高越好；0 分不送
+ PGBoard.submit('golf_f',fr.score||null,$('#fRank'),{holes:fr.holes,tw:t.name})}
 $('#fAgain').onclick=startFree;$('#fHome').onclick=()=>{fr=null;goHome()};
 
 /* ---------- 今日挑戰結算 ---------- */

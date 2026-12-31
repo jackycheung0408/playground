@@ -145,19 +145,23 @@
   Object.assign(GAMES.bento, { what: '自由模式', x: r => r.sec != null ? `${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')} · 提示 ${r.hints}` : '' }, D('今日挑戰'));
   Object.assign(GAMES.chunlian, { what: '自由模式', x: r => r.miss != null ? `錯 ${r.miss} 次 · ${r.sec} 秒` : '' }, D('今日挑戰'));
   Object.assign(GAMES.golf, { what: '九洞主線・桿數越少越好' }, D('今日挑戰'));
+  GAMES.golf.free = { what: '自由模式・分數越高越好', f: pts, x: r => r.holes != null ? `${r.holes} 洞` + (r.tw ? ' · ' + r.tw : '') : '' };
   Object.assign(GAMES.scratch, { what: '自由模式' }, D('今日挑戰'));
   Object.assign(GAMES.eggcake, { what: '自由模式', x: r => r.cakes != null ? `接 ${r.cakes} 顆 · 連續 ${r.best}` : '' }, D('今日挑戰'));
   Object.assign(GAMES.dishes, { what: '自由模式', x: r => r.dishes != null ? `收 ${r.dishes} 個 · 最高 ${r.best} 疊` : '' }, D('今日挑戰'));
   Object.assign(GAMES.breakfast, { what: '自由模式', x: r => r.served != null ? `客人 ${r.served} 位` + (r.lost ? ` · 走掉 ${r.lost}` : '') : '' }, D('今日挑戰'));
   Object.assign(GAMES.onestroke, { what: '自由模式' }, D('今日挑戰'));
   Object.assign(GAMES.betel, { what: '自由模式' }, D('今日挑戰'));
-  const DS = '_d';
-  // 代號 → 設定；'xx_d' 是 xx 的今日題小榜
+  const DS = '_d', FS = '_f';
+  // 代號 → 設定；'xx_d' 是 xx 的今日題小榜（base＝xx）；'xx_f' 是主榜不是自由模式的遊戲另開的自由模式榜（main＝xx，例如高爾夫主榜比桿數）
   function conf(game) {
     if (GAMES[game]) return GAMES[game];
+    const m = game && game.endsWith(FS) ? GAMES[game.slice(0, -FS.length)] : null;
+    if (m && m.free) return { n: m.n, f: m.free.f || m.f, x: m.free.x, what: m.free.what, main: game.slice(0, -FS.length) };
     const b = game && game.endsWith(DS) ? game.slice(0, -DS.length) : '', g = GAMES[b];
     return g && g.daily ? { n: g.n, f: g.daily.f || g.f, x: g.daily.x || g.x, what: g.daily.what, base: b } : null;
   }
+  const home = (g, game) => g.base || g.main || game;   // 榜代號 → 遊戲資料夾
   // 舊 RPC 前綴 → pg 遊戲代號；s：送分參數名（預設 p_score），c：自訂組合分數，scope：舊榜只有歷史榜時用 'all'
   const LEGACY = {
     pore: { g: 'pore_d' }, bento: { g: 'bento_d' }, gf: { g: 'goldfish_d' },   // gf：改版前快取的舊頁面送的是每日挑戰
@@ -321,6 +325,7 @@
 #pgb-ov .pgb-card{border-radius:0;border:2px solid #2a2320;box-shadow:6px 6px 0 #2a2320}
 #pgb-ov h3,.pgb-box .pgb-st b{font-family:"Cubic11","PingFang TC",system-ui,sans-serif;font-weight:400}
 #pgb-ov .pgb-tabs button{border-radius:0}
+#pgb-ov .pgb-kind.pgb-k3{padding-bottom:6px}#pgb-ov .pgb-k3 button{white-space:nowrap;font-size:14px;padding:6px 2px}
 @media (max-height:640px){.pgb-box{margin:6px auto;padding:6px 10px}.pgb-box .pgb-row{margin-top:4px}.pgb-next{gap:6px;margin-top:4px}.pgb-next a{width:42px;height:42px}.pgb-next img{width:38px;height:38px}.pgb-share{margin-top:4px}.pgb-tip{margin-top:2px}.pgb-btn.pgb-hot{min-height:44px;font-size:16px}}`;
     document.head.appendChild(s);
   }
@@ -386,7 +391,7 @@
   function shareInfo(game, score, t) {
     const g = conf(game); if (!g) return null;
     const val = g.f(score).trim(), low = LOW.has(game), verb = low ? '只用了' : /^-?\$/.test(val) ? '賺到' : /^[^第]*分$/.test(val) ? '拿到' : '達到';
-    const day = g.base ? `今日挑戰 ${twDay(t)} ` : '', url = SITE + (g.base || game) + '/';
+    const day = g.base ? `今日挑戰 ${twDay(t)} ` : g.main ? '自由模式 ' : '', url = SITE + home(g, game) + '/';
     return { name: g.n, val, day, url, text: `我在《${g.n}》${day}${verb} ${val}，你能${low ? '贏我' : '超過'}嗎？` };
   }
   const shown = b => b.getClientRects().length > 0 && !b.closest('.pgb-box,.pgb-own,.pgs');
@@ -406,7 +411,7 @@
   const dayKey = t => twDay(t).replace('/', '');
   function parseVs(id, q, t) {
     const m = /[?&]vs=(-?\d{1,12})(?:&|$)/.exec(q || ''), d = /[?&]d=(\d{4})(?:&|$)/.exec(q || ''); if (!m || !GAMES[id]) return null;
-    const g = d ? id + DS : id; if (!conf(g)) return null;
+    const g = d ? id + DS : /[?&]m=f(?:&|$)/.test(q) ? id + FS : id; if (!conf(g)) return null;
     return { g, s: +m[1], d: d ? d[1] : '', old: !!d && d[1] !== dayKey(t) };
   }
   function judge(game, score, v) {   // → 1 贏、0 平手、-1 輸；null＝不能比
@@ -421,7 +426,7 @@
   async function hello() {   // 從挑戰連結進來：先看目標，按下去才看到開始畫面（只在剛打開頁面時出現一次）
     const id = (location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/) || [])[1], v = id && parseVs(id, location.search); if (!v) return;
     VS = v.old ? null : v; SS.set(VS); count('vs-open-' + id);
-    try { const u = new URL(location.href); u.searchParams.delete('vs'); u.searchParams.delete('d'); history.replaceState(history.state, '', u) } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.delete('vs'); u.searchParams.delete('d'); u.searchParams.delete('m'); history.replaceState(history.state, '', u) } catch (e) {}
     const S = await loadShare(); if (!S) return; const g = conf(v.g), what = `要比的是：${g.what}`;
     if (v.old) S.box('題目已經換了', `朋友玩的是 ${v.d.slice(0, 2)}/${v.d.slice(2)} 的題目，跟今天的不一樣，所以不比分。\n來玩今天這題吧！`, '', [['玩今天的', (b, c) => c(), true]]);
     else S.box(`朋友 ${g.f(v.s).trim()}，換你挑戰`, `《${g.n}》\n${what}`, '', [['接受挑戰', (b, c) => c(), true]]);
@@ -436,10 +441,10 @@
     lastRec = { game, score, t: Date.now(), r: better }; return better;
   }
   function shareEl(game, score) {
-    const g = conf(game), id = g.base || game, info = shareInfo(game, score), v = vsNow(), r = judge(game, score, v), rec = isRecord(game, score);
+    const g = conf(game), id = home(g, game), info = shareInfo(game, score), v = vsNow(), r = judge(game, score, v), rec = isRecord(game, score);
     const wrap = el('div', 'pgb-share'), row = el('div', 'pgb-row'), b = el('button', 'pgb-btn pgb-l', r != null ? '回敬朋友' : rec ? '破紀錄！分享' : '分享'); b.type = 'button'; if (rec) b.classList.add('pgb-hot');
     if (r != null) { wrap.append(el('div', 'pgb-vs', vsText(game, score, v))); if (!lastRec.vs) { lastRec.vs = 1; count('vs-done-' + id) } }
-    const url = info.url + '?vs=' + score + (g.base ? '&d=' + dayKey() : '');
+    const url = info.url + '?vs=' + score + (g.base ? '&d=' + dayKey() : g.main ? '&m=f' : '');
     const text = S => {
       const say = r == null ? info.text : `${r > 0 ? '這次我贏了' : r < 0 ? '這次輸你，但我還會回來' : '我們平手'}！《${g.n}》${info.day}我 ${info.val}，你 ${g.f(v.s).trim()}，換你。`;
       return (S && S.LINES[id] ? S.LINES[id] + '\n' : '') + say;
@@ -475,7 +480,7 @@
     return rot.filter(x => !r.includes(x)).concat(rot.filter(x => r.includes(x))).slice(0, 3);
   }
   function nextEls(game) {
-    const g = conf(game), id = g.base || game, out = [], me = document.querySelector('script[src*="pg-board.js"]'), base = me ? me.src.replace(/pg-board\.js.*$/, '') : '../';
+    const g = conf(game), id = home(g, game), out = [], me = document.querySelector('script[src*="pg-board.js"]'), base = me ? me.src.replace(/pg-board\.js.*$/, '') : '../';
     markPlay(id);
     if (g.base) out.push(el('div', 'pgb-tip', '明天有新的一題，記得回來'));
     const row = el('div', 'pgb-next'); row.append(el('span', '', '換一款玩'));
@@ -500,14 +505,16 @@
   async function open(game, scope) {
     const g = conf(game); if (!g) return;
     css(); scope = g.base ? 'day' : scope || 'day';   // 今日題小榜只有今天
-    const base = g.base || game, dual = !!GAMES[base].daily;
+    const base = home(g, game), free = GAMES[base].free, dual = !!GAMES[base].daily;
     let ov = document.getElementById('pgb-ov'); if (ov) ov.remove();
     ov = el('div'); ov.id = 'pgb-ov'; ov.setAttribute('role', 'dialog');
     const card = el('div', 'pgb-card'), list = el('ol');
     const tabs = el('div', 'pgb-tabs'), tD = el('button', 'pgb-btn' + (scope === 'day' ? ' on' : ''), '今日'), tA = el('button', 'pgb-btn' + (scope === 'all' ? ' on' : ''), '歷史最佳');
     tD.onclick = () => open(game, 'day'); tA.onclick = () => open(game, 'all'); tabs.append(tD, tA);
-    const kind = el('div', 'pgb-tabs pgb-kind'), kM = el('button', 'pgb-btn' + (g.base ? '' : ' on'), GAMES[base].what.split('・')[0]), kD = el('button', 'pgb-btn' + (g.base ? ' on' : ''), '今日挑戰');
-    kM.type = kD.type = 'button'; kM.onclick = () => open(base); kD.onclick = () => open(base + DS); kind.append(kM, kD);
+    const kind = el('div', 'pgb-tabs pgb-kind'), kM = el('button', 'pgb-btn' + (g.base || g.main ? '' : ' on'), GAMES[base].what.split('・')[0]), kD = el('button', 'pgb-btn' + (g.base ? ' on' : ''), '今日挑戰');
+    kM.type = kD.type = 'button'; kM.onclick = () => open(base); kD.onclick = () => open(base + DS); kind.append(kM);
+    if (free) { const kF = el('button', 'pgb-btn' + (g.main ? ' on' : ''), free.what.split('・')[0]); kF.type = 'button'; kF.onclick = () => open(base + FS); kind.classList.add('pgb-k3'); kind.append(kF) }
+    kind.append(kD);
     const foot = el('div', 'pgb-foot'), who = el('span', '', myNick() ? '你的暱稱：' + myNick() : '還沒取暱稱'), x = el('button', 'pgb-btn', '關閉');
     x.onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove() };
     foot.append(who, x);

@@ -28,7 +28,7 @@
 ## 規則
 - **雙榜**（2026-12-14）：九洞主線（普通難度）打完送 `PGBoard.submit('golf', 總桿×10000＋總秒數(≤9999), 元素, {strokes, sec, par})` 上主榜；簡單／困難不上榜。每日一洞送 `PGBoard.submitDaily('golf', 桿×10000＋秒, …)` 上小榜 `golf_d`。🏆 開 `PGBoard.open('golf')`。舊自畫榜與 `golf_submit／golf_board／golf_report` 已刪（`golf_daily.sql` 只剩歷史）。每洞秒數存 `golf.run.secs`。
 - 暱稱、裝置用全站共用的 `pg.nick`／`pg.dev`（最多 12 字，第一次送分時問）。
-- **自由模式**（2026-12-30）：`genFree(seed,第幾洞,狀況)` 沿用 `genDaily` 再加版型（S、W、J）、越後面越難；每洞先用 `GC.solver`（拆成每段 8ms，在背景算下一洞）確認標準桿 +2 內打得進才出題。每局抽一種狀況（`TWISTS`／`pickTwist`，約 1/4 平常日、不連兩局一樣）；狀況只改自由模式的洞（`bk` 彈性、`cupR` 洞口、`muK` 摩擦），今日挑戰的 `genDaily(seed)` 不給第二參數，結果一模一樣（測試用 20 天雜湊鎖住）。每洞分數 `freePts`（老鷹 6／小鳥 4／平 3／+1 2／+2 1／更多＝失手），失手 3 次結束，總分＝點數×10×狀況倍率（`freeScore`）。**不上排行榜**（主榜是越少越好），只存本機最佳 `golf.free`、上一局狀況 `golf.tw`。平衡表在 `_dev/twist.md`（`node golf/_dev/twist-sim.mjs 20`，約 6 分鐘）。
+- **自由模式**（2026-12-30）：`genFree(seed,第幾洞,狀況)` 沿用 `genDaily` 再加版型（S、W、J）、越後面越難；每洞先用 `GC.solver`（拆成每段 8ms，在背景算下一洞）確認標準桿 +2 內打得進才出題。每局抽一種狀況（`TWISTS`／`pickTwist`，約 1/4 平常日、不連兩局一樣）；狀況只改自由模式的洞（`bk` 彈性、`cupR` 洞口、`muK` 摩擦），今日挑戰的 `genDaily(seed)` 不給第二參數，結果一模一樣（測試用 20 天雜湊鎖住）。每洞分數 `freePts`（老鷹 6／小鳥 4／平 3／+1 2／+2 1／更多＝失手），失手 3 次結束，總分＝點數×10×狀況倍率（`freeScore`）。有自己的榜 `golf_f`（主榜是越少越好，不能混；`pg-board.js` 的 `GAMES.golf.free`，0 分不送），另存本機最佳 `golf.free`、上一局狀況 `golf.tw`。平衡表在 `_dev/twist.md`（`node golf/_dev/twist-sim.mjs 20`，約 6 分鐘）。
 - localStorage：`golf.run`（主線進度）、`golf.free`、`golf.tw`、`golf.best`（各難度九洞最佳總桿）、`golf.diff`、`golf.char`、`golf.daily`（今天最佳）、`pg.nick`、`pg.dev`。
 - 回覆用繁體中文，簡短。
 - **手感優化**（2026-12-16）：接 `pg-juice.js`——自己的 `tone`／`noise` 遵守全站靜音 `PGJuice.muted`，擊球／進洞／落水加震動，提示字 `PGJuice.pop`，HUD 加靜音鈕，`PGBoard.pics.golf` 結算成品圖。

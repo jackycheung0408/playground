@@ -25,6 +25,8 @@ for (const g of Object.keys(B.GAMES)) {
     assert(js.includes(`.submitDaily('${g}'`) || js.includes(`.submit('${g}_d'`), g + ' 有 daily 設定卻沒送今日題小榜');
     assert.equal(typeof B.GAMES[g].daily.what, 'string'); dual++;
   }
+  // 自由模式榜（主榜不是自由模式的遊戲）：SQL 要有 <id>_f、遊戲要送
+  if (B.GAMES[g].free) { assert.match(sql, new RegExp(`\\('${g}_f',\\s*-?\\d+,\\s*\\d+,\\s*(true|false)`), `SQL 少了 ${g}_f`); assert(js.includes(`.submit('${g}_f'`), g + ' 有 free 設定卻沒送自由模式榜') }
   ok++;
 }
 // 2. 反過來：SQL 有的遊戲 GAMES 也要有（<id>_d 要對到有 daily 的遊戲）
@@ -64,7 +66,7 @@ await B.legacy('gf_report', { p_id: 'x', p_device: d }); assert.deepEqual(calls[
 await assert.rejects(B.legacy('nope_submit', {}));
 // 8. 分享文字：每個榜都產得出來、網址對到遊戲資料夾、越少越好的榜和 SQL 的 lower 一致
 for (const m of sql.matchAll(/^\s*,?\s*\('([a-z0-9_]+)',\s*(-?\d+),\s*\d+,\s*(true|false)/gm)) {
-  const i = B.shareInfo(m[1], Math.max(+m[2], 30)), id = m[1].replace(/_d$/, '');
+  const i = B.shareInfo(m[1], Math.max(+m[2], 30)), id = m[1].replace(/_[df]$/, '');
   assert.equal(i.url, `https://playgroundtw.com/${id}/`); assert.equal(i.text.includes('贏我'), m[3] === 'true', m[1] + ' 的越少越好和 SQL 不一致（改 pg-board.js 的 LOW）');
   assert.equal(i.text.includes('今日挑戰'), m[1].endsWith('_d'));
 }
@@ -103,6 +105,8 @@ console.log(`pg-board：${ok} 款遊戲設定一致（${dual} 款有今日題小
   const a = p('goldfish', '?vs=872'), d1 = p('goldfish', '?vs=900&d=1215'), d0 = p('goldfish', '?vs=900&d=1214'), g9 = p('tiaoqi', '?vs=30');
   assert.deepEqual([a.g, a.s, a.old, d1.g, d1.old, d0.old], ['goldfish', 872, false, 'goldfish_d', false, true]);
   assert.deepEqual([B.judge('goldfish', 902, a), B.judge('goldfish', 872, a), B.judge('goldfish', 800, a), B.judge('goldfish_d', 902, a), B.judge('goldfish_d', 950, d0), B.judge('tiaoqi', 28, g9), B.judge('tiaoqi', 31, g9)], [1, 0, -1, null, null, 1, -1]);
+  const f = p('golf', '?vs=120&m=f'); assert.deepEqual([f.g, B.judge('golf_f', 150, f), B.judge('golf', 150, f), p('golf', '?vs=300040').g, p('goldfish', '?vs=5&m=f')], ['golf_f', 1, null, 'golf', null]);
+  assert.equal(B.shareInfo('golf_f', 120).text, '我在《糖果高爾夫》自由模式 拿到 120 分，你能超過嗎？'); assert.equal(B.conf('goldfish_f'), null);
   assert.equal(B.vsText('goldfish', 902, a), '贏朋友 30 分！'); assert.equal(B.vsText('goldfish_d', 902, a), '');
   const m = P.qr('https://playgroundtw.com/breakfast/?vs=123456789012&d=1215'); assert(m.length === 33 && m.every(r => r.length === 33 && r.every(x => x === 0 || x === 1))); assert.equal(P.qr('x'.repeat(79)), null);
   console.log('分享：' + Object.keys(P.LINES).length + ' 句、挑戰連結、QR ✅') }

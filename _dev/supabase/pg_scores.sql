@@ -232,6 +232,7 @@ insert into public.pg_games(game, min_score, max_score, low_better, min_gap_sec)
   ,('bento_d',    100,    3000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('chunlian_d',      0,     400, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('golf_d',  10001,  109999, true, 10)   -- 今日題小榜（主榜改自由模式）
+  ,('golf_f',      1,   20000, false, 20)   -- 高爾夫自由模式榜（主榜是九洞總桿、越少越好，所以另開），越高越好
   ,('scratch_d',      0,  300000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('eggcake_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
   ,('dishes_d',      0,   60000, false, 10)   -- 今日題小榜（主榜改自由模式）
