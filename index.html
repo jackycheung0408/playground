@@ -130,11 +130,9 @@ h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);paddi
 .me{min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
 #random{flex:none;background:var(--life);border-color:var(--life);color:#1a1918;font-weight:600;box-shadow:none;clip-path:none}#random:hover,#random:active{box-shadow:none;transform:none}
 .me:hover,#random:hover{border-color:var(--ink)}.me:focus-visible,#random:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.hr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;border-top:1px solid var(--line);padding-top:10px}
-.hr h2{margin:0;font-size:13px;font-weight:600;color:var(--life)}
-.hr div>div{min-height:108px}
-.hr a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;font-size:14px;color:var(--ink);text-decoration:none}
-.hr a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hr a i{display:none;font-style:normal;color:var(--muted)}
+.hr{border-top:1px solid var(--line);padding-top:4px;min-height:132px;display:grid;align-content:center}
+.hr a{display:grid;grid-template-columns:4.4em auto minmax(0,1fr);align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.hr b{font-size:13px;font-weight:600;color:var(--life)}.hr span{font-weight:600}.hr i{font-style:normal;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .hr a:hover span{text-decoration:underline}.hr a:focus-visible{outline:2px solid var(--life);outline-offset:-2px}
 .find{display:flex;align-items:center;gap:10px;border:solid var(--muted);border-width:1px 0;padding:2px 4px;position:relative}
 .find::before{content:">";color:var(--life);font-weight:700}
@@ -152,8 +150,7 @@ h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);paddi
 .game h2{font-size:16px;font-weight:600}.fav[aria-pressed=true]{color:var(--life)}
 .clear,.fbtns button,.fpanel,.fpanel>button,.offbar,.fpanel select,.fpanel textarea,.fpanel input{border-radius:6px}
 .fbtns button,.fpanel,.offbar{border-width:1px}.fbtns button{min-height:44px}.flinks,.fcopy{font-size:12px}
-@media (min-width:760px){.hello{grid-template-columns:1fr 1fr;padding:24px 20px 16px;gap:20px}.hr{grid-template-columns:minmax(0,1fr);gap:8px;border-top:0;border-left:1px solid var(--line);padding:0 0 0 20px}
-  .hr div>div{min-height:90px}.hr a{min-height:30px}.hr a i{display:block}}
+@media (min-width:760px){.hello{grid-template-columns:1fr 1fr;padding:24px 20px 16px;gap:20px}.hr{border-top:0;border-left:1px solid var(--line);padding:0 0 0 20px}}
 </style>
 
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -167,7 +164,7 @@ h1,h1 a{display:block;width:100%}h1{max-width:330px}h1 a{color:var(--life);paddi
       <p class="sum" id="sum">免下載 · 免費 · 打開就玩</p>
       <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button">隨機來一款</button></div>
     </div>
-    <div class="hr"><div><h2 id="rcT">最近玩過</h2><div id="rcL"></div></div><div><h2>最新上架</h2><div id="nwL"></div></div></div>
+    <nav class="hr" id="tips" aria-label="今天玩什麼"></nav>
   </header>
 
   <form class="find" id="search" role="search"><input type="search" id="q" aria-label="搜尋遊戲" placeholder="想玩什麼？試試「五子棋」" autocomplete="off" enterkeyhint="search"><i class="cur" aria-hidden="true"></i></form>
@@ -231,7 +228,15 @@ var PGFind=(()=>{
   };
   // 首頁平常只列主遊戲；搜尋時連併進合輯的子遊戲（in）也直接列出來。已經沒有自己頁面的（gone）不列
   const pool=(list,view)=>'cat'in view?list.filter(g=>!g.in):list.filter(g=>!g.gone);
-  return{CATS,norm,find,pool};
+  // 歡迎框的三列：接著玩（沒玩過就推好上手的）、今日挑戰、找朋友玩；後兩列每天換一款（台灣日期），大家看到的一樣
+  const EASY=['miner','brick','bubble','stairs','fly','bigfish','goldfish'],PALS=['undercover','draw','volley','nextline','chess'];
+  const tips=(list,recent,day)=>{
+    const by=Object.fromEntries(list.filter(g=>!g.gone).map(g=>[g.id,g])),last=recent.map(id=>by[id]).find(Boolean),out=[],used=new Set();
+    const add=(t,a)=>{a=a.filter(g=>g&&!used.has(g.id));if(a.length){const g=a[day%a.length];used.add(g.id);out.push([t,g])}};
+    if(last)add('接著玩',[last]);else add('新手推薦',EASY.map(id=>by[id]));
+    add('今日挑戰',list.filter(g=>g.daily&&!g.gone).sort((a,b)=>a.id<b.id?-1:1));add('找朋友玩',PALS.map(id=>by[id]));
+    return out};
+  return{CATS,EASY,PALS,norm,find,pool,tips};
 })();
 </script>
 <script>
@@ -268,13 +273,9 @@ fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{shown=sig(l
     <div class="screen">${g.image?`<img src="${esc(g.image)}" alt="" width="360" height="360" loading="lazy" decoding="async">`:`<span aria-hidden="true">${esc(g.code)}</span>`}${g.daily?'<span class="badge day">今日</span>':''}${fresh.has(g.id)?'<span class="badge">NEW</span>':''}</div>
     <h2>${esc(g.name)}</h2><p>${g.in?`在「${esc(nameOf[g.in])}」裡`:esc(g.line||g.tag)}</p></a>${g.in?'</div>':`<div class="favbox"><button type="button" class="fav" aria-pressed="${fv.includes(g.id)}" aria-label="收藏 ${esc(g.name)}">${HEART}</button></div></div>`}`).join('');
   games=[...grid.querySelectorAll('.game')];
-  // 歡迎框：最近玩過（子遊戲直接列它自己）、最新上架；還沒玩過就隨手挑三款
-  const line=(g,t)=>`<a href="${esc(g.href)}" data-id="${esc(g.id)}"><span>${esc(g.name)}</span><i>${t}</i></a>`,byId=Object.fromEntries(every.map(g=>[g.id,g]));
-  let rec=recent().map(x=>byId[x]).filter(Boolean).slice(0,3);const newest=[...list].sort((a,b)=>b.added.localeCompare(a.added)||b.i-a.i).slice(0,3);
-  const again=rec.length>0;if(!again)rec=list.filter(g=>!newest.includes(g)).map(g=>[Math.random(),g]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);
-  document.getElementById('rcT').textContent=again?'最近玩過':'先試這幾款';
-  document.getElementById('rcL').innerHTML=rec.map(g=>line(g,again?'繼續':'開始')).join('');
-  document.getElementById('nwL').innerHTML=newest.map(g=>line(g,g.added.slice(5).replace('-','/'))).join('');
+  // 歡迎框：依情境各推一款（封面牆已經有最近玩過和 NEW，這裡不重複列）
+  document.getElementById('tips').innerHTML=PGFind.tips(every,recent(),Math.floor((Date.now()+8*3600e3)/864e5))
+    .map(([t,g])=>`<a href="${esc(g.href)}" data-id="${esc(g.id)}"><b>${t}</b><span>${esc(g.name)}</span><i>${esc(g.line||'')}</i></a>`).join('');
   document.getElementById('sum').textContent=`${list.length} 款遊戲 · 免下載 · 免費`;
   const mg=document.getElementById('mGame');[...list].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).forEach(g=>mg.add(new Option(g.name,g.id)));
   all=list;const cats=['全部','收藏',...(list.some(g=>g.daily)?['今日']:[]),...PGFind.CATS.filter(c=>list.some(g=>g.cat.includes(c)))];
