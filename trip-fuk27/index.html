@@ -236,6 +236,13 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 .chip .hr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:2px;font:.8em/1.5 var(--sans);color:var(--sub)}.chip .hr b{padding:0 7px;border-radius:3px;font-weight:700}.chip .hr .bad{background:var(--shu);color:#fff}.chip .hr .ask{background:#fdeec2;color:#5a3d00;border:1px solid #e3bd55}.chip .hr .need{color:var(--ai);font-weight:700}
 .lab .tag{margin-left:8px;padding:1px 8px;border-radius:3px;font:700 13px/1.5 var(--sans);letter-spacing:0}.lab .tag.bad{background:var(--shu);color:#fff}.lab .tag.ask{background:#fdeec2;color:#5a3d00;border:1px solid #e3bd55}
 #undo.bad{z-index:3;background:#fdeec2;color:#5a3d00;border:2px solid var(--shu)}#undo.bad b{display:block;font-size:16px;line-height:1.45}#undo.bad small{display:block;margin-top:2px;font-size:13px}#undo.bad button{color:var(--shu)}
+#next .tabs{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 10px}#next .tabs button{min-height:46px;border-radius:0;border-width:0 0 3px;border-color:var(--line);background:none;color:var(--sub)}#next .tabs [aria-pressed=true]{border-color:var(--shu);color:var(--ink);font-weight:700}#nxAdd[hidden],#nxDo[hidden],#nxMap[hidden]{display:none}#nxMap{height:30vh;margin-top:10px}#nxDo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#nxDo .main{grid-column:1/-1;min-height:50px}.nx em.need{padding:0;color:var(--ai)}#nxDo>*{margin:0;display:grid;place-items:center}
+#next .from{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}#next .from button{min-width:0;padding:8px;font-size:.88em;line-height:1.35}#next .from [aria-pressed=true]{background:var(--ai);color:#fff;border-color:var(--ai)}
+#next h4{margin:16px 0 0;padding-bottom:5px;color:var(--ai);border-bottom:2px solid var(--ai);font-size:1em}
+.nx{border-bottom:1px solid var(--line)}.nx .hd{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;min-height:56px;padding:9px 2px;border:0;background:none;text-align:left;color:var(--ink)}.nx .hd span{flex:1;min-width:0}.nx .hd b{display:block;font-size:1.02em;line-height:1.4}.nx .hd small{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.86em;color:var(--sub)}.nx .hd .ic{flex:none;transition:transform .15s}.nx [aria-expanded=true] .ic{transform:rotate(90deg)}
+.nx em{padding:0 7px;border-radius:3px;font-style:normal;font-weight:700}.nx em.bad{background:var(--shu);color:#fff}.nx em.ask{background:#fdeec2;color:#5a3d00}
+.nx .bd{padding:0 2px 14px}.nx dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px;font-size:.92em;line-height:1.5}.nx dt{color:var(--sub)}.nx dd{margin:0}.nx .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nx .two>*{display:grid;place-items:center;margin:0}
+#next .all{width:100%;margin-top:14px}
 </style>
 </head>
 <body>
@@ -296,6 +303,13 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 </div>
 <footer></footer>
 </div>
+<dialog id="next"><h3 id="nxTitle"></h3>
+<div class="tabs" role="group" aria-label="怎麼加"><button id="nxPick">從備案挑</button><button id="nxNew">新增地點</button></div>
+<div class="from" role="group" aria-label="從哪裡出發"><button id="nxPrev"></button><button id="nxGps">我現在的位置</button></div>
+<p id="nxMsg" class="warn" hidden></p><div id="nxList"></div>
+<div id="nxAdd" hidden><input id="nxName" maxlength="60" placeholder="店名或地點" aria-label="店名或地點" autocomplete="off" enterkeyhint="search"><p id="nxHr" class="hrs" hidden></p><iframe id="nxMap" title="地圖" hidden></iframe>
+<div class="two" id="nxDo" hidden><a class="btn" id="nxWay" target="_blank" rel="noopener">看路線幾分鐘</a><a class="btn" id="nxGo" target="_blank" rel="noopener">看評價、營業</a><button class="main" id="nxPut">排進去</button></div></div>
+<div class="bar"><button id="nxClose">關閉</button></div></dialog>
 <dialog id="bkq"><form method="dialog"><h3 id="bkTitle"></h3><p id="bkHr" class="hrs"></p>
 <div class="two"><label class="field">訂位時間<input id="bkT" type="time" required></label><label class="field">人數<input id="bkN" type="number" min="1" max="20" inputmode="numeric"></label></div>
 <button type="button" id="bkShow">給店員看（日文）</button>
@@ -1255,7 +1269,7 @@ function render(){
     SLOTS.forEach((name,k)=>{
       const z=1+d*4+k,list=S.items.filter(x=>x[1]===z),row=el('div','slot'),zone=el('div','zone');
       row.dataset.z=z;zone.append(...list.map(chip));row.onclick=()=>place(z);
-      const more=el('button','more');more.append(ic('plus'),sel?'放這裡':'新增');more.onclick=e=>{e.stopPropagation();sel?place(z):openForm(null,z)};more.setAttribute('aria-label','在'+date+name+'加行程');
+      const more=el('button','more');more.append(ic('plus'),sel?'放這裡':'新增');more.onclick=e=>{e.stopPropagation();sel?place(z):openNext(z)};more.setAttribute('aria-label','在'+date+name+'加行程');
       row.append(el('div','lab',name),zone,more);body.append(row)});
     return box}));
   if(pk||dragId)markSlots(pk||S.items.find(x=>x[0]===dragId));
@@ -1314,6 +1328,91 @@ function drag(e,c,id){
     act('mv',id,+t.dataset.z,next?next.dataset.id:null)};
   addEventListener('pointermove',onMove);addEventListener('pointerup',end);addEventListener('pointercancel',end);
 }
+// 排下一站：從前一站（或現在位置）把備案按遠近排好。第一層只寫怎麼去，點開才有營業時間和路線
+const HOTEL=[33.58691,130.39529];
+const posOf=it=>{const p=PIN[placeOf(it[2],it[3])];return p?p.split(',').map(Number):null};
+const kmOf=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371*1.3};   // 直線乘 1.3，接近實際走的路
+const kmTxt=k=>k<1?Math.max(50,Math.round(k*20)*50)+' 公尺':(k<10?k.toFixed(1):Math.round(k))+' 公里';
+let nx=null;
+const dirUrl=(q,mode)=>'https://www.google.com/maps/dir/?api=1'+(nx.gps?'':'&origin='+nx.at.join(','))+'&destination='+encodeURIComponent(PIN[q]||q)+'&travelmode='+mode;
+function wayOf(it){
+  const p=posOf(it);if(!p||!nx.at)return{far:1e9,t:'',mode:'transit'};
+  const k=kmOf(nx.at,p);
+  if(/能古島/.test(it[2]))return{far:k,k,est:60,t:'要搭船',mode:'transit'};
+  if(k<=1.5)return{far:k,k,min:Math.max(1,Math.round(k*1000/70)),t:'走路約 '+Math.max(1,Math.round(k*1000/70))+' 分',mode:'walking'};
+  if(k<=7){const m=Math.round((k/20*60+5)/5)*5;return{far:k,k,min:m,t:'計程車約 '+m+' 分',mode:'driving'}}
+  return{far:k,k,est:k/40*60+15,t:'約 '+kmTxt(k)+'，要搭車',mode:'transit'};
+}
+// 正在排今天這個時段時，用「到的時候」判斷有沒有開
+function openNote(it,w){
+  const z=nx.z,r=hoursOf([it[0],z,it[2].replace(/\d{1,2}:\d{2}/g,'')],null);if(!r)return{};
+  if(r.bad||r.ask)return{...r,no:!!r.bad};
+  const d=(z-1)>>2,k=(z-1)%4;if(isoOf(d)!==today()||!r.h)return r;
+  const [H,M]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':'),now=+H+M/60;if(now<SPAN[k][0]||now>=SPAN[k][1])return r;
+  const t=now+(w.min||w.est||0)/60,o=wins(r.h);if(!o.length)return r;
+  const on=o.find(([a,b])=>t>=a&&t<b);
+  if(!on){const n=o.find(([a])=>a>t);return n&&n[0]<SPAN[k][1]?{...r,ask:Math.floor(n[0])+':'+String(Math.round(n[0]%1*60)).padStart(2,'0')+' 才開'}:{...r,bad:'到的時候已經關了',no:true}}
+  const left=Math.round((on[1]-t)*60);return left<60?{...r,ask:'到的時候只剩 '+left+' 分鐘'}:r;
+}
+function openNext(z){
+  const d=(z-1)>>2,k=(z-1)%4;
+  // 同一天、這個時段以前，最後一個知道位置的行程；沒有就從飯店
+  const prev=S.items.filter(x=>x[1]>d*4&&x[1]<=z&&posOf(x)).sort((a,b)=>a[1]-b[1]).at(-1);
+  nx={z,prev:prev?cut(prev[2]):'飯店',pq:prev?posOf(prev):HOTEL,gps:false,all:false,on:null,add:!S.items.some(x=>x[1]===0)};$('nxName').value='';nx.at=nx.pq;
+  $('nxTitle').textContent=DAYS[d][1].split(' ')[0]+' '+SLOTS[k]+'，下一站去哪？';$('nxPrev').textContent='從'+nx.prev;
+  nxSay('');nxShow();$('next').showModal();$('next').scrollTop=0;
+}
+const nxSay=t=>{$('nxMsg').textContent=t;$('nxMsg').hidden=!t};
+function nxShow(){
+  $('nxPrev').setAttribute('aria-pressed',!nx.gps);$('nxGps').setAttribute('aria-pressed',nx.gps);
+  $('nxPick').setAttribute('aria-pressed',!nx.add);$('nxNew').setAttribute('aria-pressed',nx.add);$('nxList').hidden=nx.add;$('nxAdd').hidden=!nx.add;nxPrevw();
+  const k=(nx.z-1)%4,rows=S.items.filter(x=>x[1]===0).map(it=>{const w=wayOf(it);return{it,w,o:openNote(it,w)}}).sort((a,b)=>a.w.far-b.w.far);
+  const ok=rows.filter(r=>!r.o.no),eat=ok.filter(r=>catOf(r.it)==='美食'),fun=ok.filter(r=>catOf(r.it)!=='美食'),no=rows.filter(r=>r.o.no),meal=k%2===1;
+  const sets=meal?[['吃的',eat,5],['逛的',fun,2]]:[['逛的',fun,5],['吃的',eat,2]],out=[];let hid=no.length;
+  for(const [name,list,n] of sets){const show=nx.all?list:list.filter(r=>r.w.far<rows[0].w.far+15).slice(0,n);hid+=nx.all?0:list.length-show.length;if(show.length)out.push(el('h4','',name),...show.map(nxRow))}
+  if(nx.all&&no.length)out.push(el('h4','','這時段沒開'),...no.map(nxRow));
+  if(!nx.all&&hid){const b=el('button','all','看全部 '+rows.length+' 個');b.onclick=()=>{nx.all=true;nxShow()};out.push(b)}
+  $('nxList').replaceChildren(...out);
+}
+function nxRow({it,w,o}){
+  const row=el('div','nx'),b=el('button','hd'),t=el('span'),open=nx.on===it[0];
+  t.append(el('b','',it[2]));const s=el('small','',w.t);if(o.bad||o.ask)s.append(el('em',o.bad?'bad':'ask',o.bad||o.ask));if(o.need&&!o.bad)s.append(el('em','need','要訂位'));if(s.childNodes.length)t.append(s);
+  b.append(t,ic('chevron-right'));b.setAttribute('aria-expanded',open);b.onclick=()=>{nx.on=open?null:it[0];nxShow()};row.append(b);
+  if(open){
+    const q=placeOf(it[2],it[3]),box=el('div','bd'),dl=el('dl'),add=(a,v)=>{if(v)dl.append(el('dt','',a),el('dd','',v))};
+    add('距離',w.k!=null?'約 '+kmTxt(w.k):'');add('營業',o.h||(o.bad?'':'沒查到，先看地圖'));
+    if(w.mode==='driving')add('人數','6 人要分 2 台計程車');
+    const a=el('a','btn','看路線');a.target='_blank';a.rel='noopener';
+    a.href=dirUrl(q,w.mode);
+    const go=el('button','main','排進去');go.onclick=()=>{const z=nx.z;$('next').close();act('mv',it[0],z,null)};
+    const bar=el('div','two');bar.append(a,go);box.append(dl,bar);row.append(box);
+  }
+  return row;
+}
+$('nxPrev').onclick=()=>{nx.gps=false;nx.at=nx.pq;nxSay('');nxShow()};
+$('nxGps').onclick=()=>{
+  const me0=nx;if(!navigator.geolocation){nxSay('這支手機不能定位，先用'+nx.prev+'算');return}
+  nxSay('定位中…');
+  navigator.geolocation.getCurrentPosition(p=>{
+    if(nx!==me0)return;const at=[p.coords.latitude,p.coords.longitude];
+    if(kmOf(at,HOTEL)>200){nxSay('你現在不在福岡，先用'+nx.prev+'算');return}
+    nx.at=at;nx.gps=true;nxSay('');nxShow();
+  },e=>{if(nx===me0)nxSay((e.code===1?'沒有開定位權限':'抓不到位置')+'，先用'+nx.prev+'算')},{timeout:10000,maximumAge:60000,enableHighAccuracy:true});
+};
+// 新增地點：認得的店直接寫怎麼去、幾點開；不認得的用 Google 看
+let nxT;
+function nxPrevw(){
+  const v=nx.add?$('nxName').value.trim():'',f=$('nxMap'),n=$('nxHr');n.hidden=true;f.hidden=$('nxDo').hidden=!v;if(!v){f.removeAttribute('src');return}
+  const q=placeOf(v,''),u=embed(q),it=['',0,v],w=wayOf(it),o=openNote(it,w),m=[w.t,o.h&&'營業 '+o.h].filter(Boolean).join('　');
+  if(m||o.bad||o.ask){n.replaceChildren(el('span','',m));if(o.bad||o.ask)n.append(el('em','',o.bad||o.ask));n.hidden=false}
+  if(f.getAttribute('src')!==u)f.src=u;$('nxWay').href=dirUrl(q,w.mode);$('nxGo').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+}
+$('nxName').oninput=()=>{clearTimeout(nxT);nxT=setTimeout(nxPrevw,800)};
+$('nxName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();nxPrevw()}};
+$('nxPick').onclick=()=>{nx.add=false;nxShow()};
+$('nxNew').onclick=()=>{nx.add=true;nxShow();$('nxName').focus()};
+$('nxPut').onclick=()=>{const v=$('nxName').value.trim(),z=nx.z;if(!v)return;$('next').close();act('add',uid(),z,v,'','')};
+$('nxClose').onclick=()=>$('next').close();
 $('pool').onclick=()=>place(0);
 $('toggle').onclick=()=>{$('dock').classList.toggle('open');render()};
 $('stash').onclick=()=>place(0);
