@@ -229,6 +229,9 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 #qrs{list-style:none;margin:0;padding:0}#qrs button{width:100%;justify-content:flex-start;gap:12px;margin-bottom:8px;min-height:64px;font-size:17px}#qrs img{width:44px;height:48px;object-fit:cover;border-radius:4px;background:#fff}#qrAdd{width:100%}
 #qr{width:100%;height:100%;max-height:none;border-radius:0;margin:0;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:#fff}#qr[open]{display:flex;flex-direction:column}
 #qr .pic{flex:1;min-height:0;overflow:auto}#qr img{display:block;width:100%;max-width:480px;margin:0 auto}#qr .field{margin:8px 0 0}#qr .bar{margin-top:8px}
+.chip .bk.none{background:none;border-style:dashed;border-color:var(--ai);color:var(--ai)}
+.hrs{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 10px;font-size:.9em;line-height:1.6}.hrs[hidden]{display:none}.hrs b{color:var(--sub)}.hrs em{font-style:normal;font-weight:700;color:var(--shu)}
+#bkDel{margin-right:auto}
 .chip .hr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:2px;font:.8em/1.5 var(--sans);color:var(--sub)}.chip .hr b{padding:0 7px;border-radius:3px;font-weight:700}.chip .hr .bad{background:var(--shu);color:#fff}.chip .hr .ask{background:#fdeec2;color:#5a3d00;border:1px solid #e3bd55}.chip .hr .need{color:var(--ai);font-weight:700}
 .lab .tag{margin-left:8px;padding:1px 8px;border-radius:3px;font:700 13px/1.5 var(--sans);letter-spacing:0}.lab .tag.bad{background:var(--shu);color:#fff}.lab .tag.ask{background:#fdeec2;color:#5a3d00;border:1px solid #e3bd55}
 #undo.bad{z-index:3;background:#fdeec2;color:#5a3d00;border:2px solid var(--shu)}#undo.bad b{display:block;font-size:16px;line-height:1.45}#undo.bad small{display:block;margin-top:2px;font-size:13px}#undo.bad button{color:var(--shu)}
@@ -292,8 +295,12 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 </div>
 <footer></footer>
 </div>
-<dialog id="map"><h3 id="mapTitle"></h3><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapDir" target="_blank" rel="noopener">從飯店怎麼去</a><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
-<dialog id="form"><form method="dialog"><h3 id="formTitle"></h3><p id="fBy" class="fxn"></p>
+<dialog id="bkq"><form method="dialog"><h3 id="bkTitle"></h3><p id="bkHr" class="hrs"></p>
+<div class="two"><label class="field">訂位時間<input id="bkT" type="time" required></label><label class="field">人數<input id="bkN" type="number" min="1" max="20" inputmode="numeric"></label></div>
+<button type="button" id="bkShow">給店員看（日文）</button>
+<div class="bar"><button type="button" id="bkDel">清除訂位</button><button type="button" id="bkCancel">取消</button><button class="main" value="ok">儲存</button></div></form></dialog>
+<dialog id="map"><h3 id="mapTitle"></h3><p id="mapHr" class="hrs"></p><iframe id="mapFrame" title="Google 地圖" loading="lazy"></iframe><div class="bar"><a id="mapDir" target="_blank" rel="noopener">從飯店怎麼去</a><a id="mapOpen" target="_blank" rel="noopener">在 Google 地圖打開</a><button id="mapClose">關閉</button></div></dialog>
+<dialog id="form"><form method="dialog"><h3 id="formTitle"></h3><p id="fBy" class="fxn"></p><p id="fHr" class="hrs"></p>
 <label class="field"><span id="fLabel"></span><textarea id="fName" rows="4" required></textarea></label>
 <label class="field">時段<select id="fZone"></select></label>
 <label class="field">分類<select id="fCat"><option value="">自動</option><option>景點</option><option>美食</option><option>購物</option><option>其他</option></select></label>
@@ -479,6 +486,14 @@ function showCard(b,z){
   $('jpText').replaceChildren(...lines.map(t=>el('p','',t)));$('jp').showModal();
 }
 const formBooking=()=>({t:$('bT').value,n:$('bN').value.slice(0,2),c:$('bC').value.trim().slice(0,40),m:$('bM').value.trim().slice(0,80)});
+$('bkq').querySelector('form').onsubmit=e=>{
+  if(!e.submitter||e.submitter.value!=='ok')return;
+  const it=S.items.find(x=>x[0]===bkId);if(!it)return;const o=bookingOf(it)||{t:'',n:'',c:'',m:''},b={...o,t:$('bkT').value,n:$('bkN').value.slice(0,2)};
+  if(JSON.stringify(b)!==JSON.stringify(o))act('bk',bkId,b);
+};
+$('bkCancel').onclick=()=>$('bkq').close();
+$('bkDel').onclick=()=>{$('bkq').close();act('bk',bkId,{t:'',n:'',c:'',m:''})};
+$('bkShow').onclick=()=>{const it=S.items.find(x=>x[0]===bkId);if(it)showCard({...bookingOf(it),t:$('bkT').value,n:$('bkN').value},it[1])};
 $('jpClose').onclick=()=>$('jp').close();
 $('bCard').onclick=()=>showCard(formBooking(),+$('fZone').value);
 const route=(from,to)=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to);
@@ -1010,7 +1025,18 @@ $('fxR').oninput=()=>{const n=num($('fxR').value);if(n>0)fx.mine=n;else delete f
 $('fxR').onblur=fxShow;
 $('fxAuto').onclick=()=>{delete fx.mine;fxKeep();fxShow();fxLoad()};
 fxShow();fxLoad();
+function hoursLine(id,it){
+  const r=it&&hoursOf(it,bookingOf(it)),n=$(id);n.hidden=!(r&&(r.h||r.bad||r.ask));if(n.hidden)return;
+  n.replaceChildren(el('b','','營業時間'),el('span','',r.h||r.bad));if(r.h&&(r.bad||r.ask))n.append(el('em','',r.bad||r.ask));
+}
+let bkId=null;
+function openBk(it){
+  const b=bookingOf(it)||{},m=it[2].match(/(\d{1,2}):(\d{2})/);bkId=it[0];
+  $('bkTitle').textContent=it[2];$('bkT').value=b.t||(m?m[1].padStart(2,'0')+':'+m[2]:'');$('bkN').value=b.n||6;$('bkDel').hidden=$('bkShow').hidden=!bookingOf(it);
+  hoursLine('bkHr',it);$('bkq').showModal();
+}
 function openMap(it){
+  hoursLine('mapHr',it);
   const q=placeOf(it[2],it[3]);$('mapTitle').textContent=it[2];$('mapFrame').src=embed(q);
   $('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);$('mapDir').href=route('LAMP LIGHT BOOKS HOTEL fukuoka',q);$('map').showModal();
 }
@@ -1025,7 +1051,7 @@ function openForm(it,zone){
   $('fZone').value=it?it[1]:zone;$('fDel').hidden=!it;$('fLabel').textContent=it?'行程名稱':'行程名稱（一行一個，可以一次貼很多）';$('fName').rows=it?2:4;$('fMap').hidden=true;$('fMap').removeAttribute('src');
   const bk=it&&bookingOf(it)||{};$('bT').value=bk.t||'';$('bN').value=bk.n||'';$('bC').value=bk.c||'';$('bM').value=bk.m||'';$('fBk').hidden=!it;
   $('fBy').textContent=it&&typeof it[6]==='string'?'最後修改：'+it[6]:'';
-  $('form').showModal();preview();
+  hoursLine('fHr',it);$('form').showModal();preview();
 }
 $('fZone').append(new Option('備案','0'),...DAYS.flatMap(([day,date],d)=>SLOTS.map((n,k)=>new Option(day+' '+date+'｜'+n,1+d*4+k))));
 $('fName').oninput=$('fQ').oninput=preview;
@@ -1046,7 +1072,7 @@ $('form').querySelector('form').onsubmit=()=>{
 const HOURS=[
   [/兼虎/,'11:00–21:00',{4:'10:00–21:00',5:'10:00–21:00'}],
   [/一藤/,'17:00–23:00',{3:'17:00–23:30',4:'17:00–23:30'}],
-  [/おわん/,'7:30–10:00、11:00–14:00、17:00–23:00',{}],
+  [/おわん/,'7:30–12:00（最後點餐 10:30）、12:00–15:00（最後點餐 13:30）、17:00–23:00（最後點餐 22:30）',{}],
   [/Bar Oscar/i,'18:00–2:00',{5:'?'}],
   [/Ito Okashi|いとおかし/i,'8:00–14:00',{5:'?'},1],
   [/Yakitori MAKO/i,'18:00–24:00',{0:0},1],
@@ -1109,8 +1135,10 @@ function chip(it){
   const [id,,text]=it,c=el('div','chip'+(sel===id?' sel':'')),grip=el('i'),pin=el('button','pin');grip.append(ic('grip-vertical'));pin.append(ic('map-pin'));pin.setAttribute('aria-label',text+' 的地圖');
   pin.onclick=e=>{e.stopPropagation();openMap(it)};
   c.dataset.id=id;c.tabIndex=0;c.setAttribute('role','button');const body=el('span','',text),bk=bookingOf(it);
-  if(bk){const tag=el('button','bk','訂 '+[bk.t,bk.n&&bk.n+'人'].filter(Boolean).join('・'));tag.onclick=e=>{e.stopPropagation();showCard(bk,it[1])};body.append(el('br'),tag)}
-  const hr=hoursOf(it,bk);if(hr){const l=el('small','hr');if(hr.bad)l.append(el('b','bad',hr.bad));if(hr.ask)l.append(el('b','ask',hr.ask));if(hr.h)l.append(el('span','',hr.h));if(hr.need)l.append(el('span','need','要訂位'));body.append(l)}
+  const hr=hoursOf(it,bk),eat=it[1]&&(bk||catOf(it)==='美食'||hr&&hr.need);
+  if(eat){const w=bk&&[bk.t,bk.n&&bk.n+' 人'].filter(Boolean).join('・'),tag=el('button','bk'+(bk?'':' none'),bk?'訂位 '+(w||'已填'):(hr&&hr.need?'要訂位・':'')+'填訂位時間');tag.onclick=e=>{e.stopPropagation();openBk(it)};body.append(el('br'),tag)}
+  // 營業時間在地圖和修改頁；這裡只留沒開、先確認
+  if(hr&&(hr.bad||hr.ask||hr.need&&!eat)){const l=el('small','hr');if(hr.bad)l.append(el('b','bad',hr.bad));if(hr.ask)l.append(el('b','ask',hr.ask));if(hr.need&&!eat)l.append(el('span','need','要訂位'));body.append(l)}
   c.append(body,pin,grip);
   grip.onpointerdown=e=>drag(e,c,id);
   c.onclick=e=>{e.stopPropagation();sel=sel===id?null:id;if(sel)$('dock').classList.remove('open');render()};
@@ -1131,7 +1159,7 @@ function place(z){if(sel)act('mv',sel,z,null)}
 // 沒手動選分類的，用名稱猜
 const CATS=['景點','美食','購物','其他'];
 const catOf=it=>CATS.includes(it[4])?it[4]
-  :/拉麵|麵|鍋|飯|屋台|燒|鰻|壽司|肉|太重|水炊|鈴懸|稚加榮|一鶴|Yakitori|Bar|CITADEL|咖啡|甜點|居酒屋/i.test(it[2])?'美食'
+  :/拉麵|麵|鍋|飯|屋台|燒|鰻|壽司|肉|太重|おわん|食堂|餐廳|水炊|鈴懸|稚加榮|一鶴|Yakitori|Bar|CITADEL|咖啡|甜點|居酒屋/i.test(it[2])?'美食'
   :/逛街|商店|市場|LaLaport|大丸|運河城|採買|購物|百貨|outlet/i.test(it[2])?'購物'
   :/神社|天滿宮|臥佛|寺|公園|塔|島|港|濱|遊船|草莓|表參道|&LOCALS|館|溫泉/i.test(it[2])?'景點':'其他';
 const isoOf=d=>'2027-01-'+String(5+d).padStart(2,'0');
