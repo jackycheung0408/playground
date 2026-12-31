@@ -45,7 +45,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line
   display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{margin:0;font-weight:400;font-size:33px;line-height:1.1}
-h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life)}
+h1 .px{font-family:var(--pixel);font-weight:400;color:var(--life);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+h1 .px:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #random{font:16.5px var(--body);color:var(--bg);background:var(--ink);border:0;border-radius:0;padding:10px 14px;min-height:44px;flex:none;cursor:pointer;
   box-shadow:4px 4px 0 var(--life);transition:none}
 #random:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--life)}
@@ -127,7 +128,7 @@ footer{font-size:11px;color:var(--muted);font-family:var(--pixel);letter-spacing
 <body>
 <div class="wrap">
   <header>
-    <h1><span class="px">Playground</span></h1>
+    <h1><a class="px" href="/" aria-label="Playground 首頁">Playground</a></h1>
     <div class="hbtn"><a class="me" id="me" href="account.html">我的帳號</a><button id="random" type="button" aria-label="隨機來一款">隨機<span>來一款</span></button></div>
   </header>
 
