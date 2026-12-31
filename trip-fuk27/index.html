@@ -243,6 +243,7 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 .nx em{padding:0 7px;border-radius:3px;font-style:normal;font-weight:700}.nx em.bad{background:var(--shu);color:#fff}.nx em.ask{background:#fdeec2;color:#5a3d00}
 .nx .bd{padding:0 2px 14px}.nx dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px;font-size:.92em;line-height:1.5}.nx dt{color:var(--sub)}.nx dd{margin:0}.nx .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nx .two>*{display:grid;place-items:center;margin:0}
 #next .all{width:100%;margin-top:14px}
+#nxPlan{width:fit-content;margin:0 0 4px;padding:3px 10px;border-radius:99px;background:#d9e0e4;color:var(--ai);font-size:.88em}#nxPlan[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -306,7 +307,7 @@ body[data-fs=s]{--k:.9}body[data-fs=l]{--k:1.15}body[data-fs=xl]{--k:1.32}
 <dialog id="next"><h3 id="nxTitle"></h3>
 <div class="tabs" role="group" aria-label="怎麼加"><button id="nxPick">從備案挑</button><button id="nxNew">新增地點</button></div>
 <div class="from" role="group" aria-label="從哪裡出發"><button id="nxPrev"></button><button id="nxGps">我現在的位置</button></div>
-<p id="nxMsg" class="warn" hidden></p><div id="nxList"></div>
+<p id="nxMsg" class="warn" hidden></p><p id="nxPlan" hidden></p><div id="nxList"></div>
 <div id="nxAdd" hidden><input id="nxName" maxlength="60" placeholder="店名或地點" aria-label="店名或地點" autocomplete="off" enterkeyhint="search"><p id="nxHr" class="hrs" hidden></p><iframe id="nxMap" title="地圖" hidden></iframe>
 <div class="two" id="nxDo" hidden><a class="btn" id="nxWay" target="_blank" rel="noopener">看路線幾分鐘</a><a class="btn" id="nxGo" target="_blank" rel="noopener">看評價、營業</a><button class="main" id="nxPut">排進去</button></div></div>
 <div class="bar"><button id="nxClose">關閉</button></div></dialog>
@@ -483,15 +484,17 @@ const PLACES={
 '太宰府天滿宮':'太宰府天満宮','一蘭 太宰府參道店（拉麵）':'一蘭 太宰府参道店 太宰府市宰府2-6-2','太宰府表參道':'福岡県太宰府市宰府3-2-43','天神大丸':'大丸福岡天神店','鈴懸（和菓子）':'鈴懸 大丸福岡天神店',
 'Ito Okashi（爐端燒）':'炉端ノいとおかし 福岡市中央区六本松2-3-13','Bar Oscar（21:30）':'Bar Oscar 福岡市中央区大名1-10-29',
 'ULUU 農園採草莓':'うるう農園 久留米市','元祖本吉屋 本店（蒸籠鰻魚飯）':'本吉屋 本店 福岡県柳川市旭町69','柳川遊船':'柳川観光開発 松月乗船場','Yakitori MAKO（串燒）':'Yakitori MAKO 福岡市中央区薬院2-14-18',
-'櫛田神社':'櫛田神社 福岡市博多区上川端町','川端商店街':'川端通商店街','Murata（信州蕎麥麵）':'信州そば むらた 福岡市博多区冷泉町2-9-1','博多運河城':'キャナルシティ博多','肉屋肉一 博多店（燒肉）':'にく屋肉いち 博多店 福岡市博多区博多駅南1-2-18',
+'食堂 おわん':'食堂おわん 福岡市博多区冷泉町','櫛田神社':'櫛田神社 福岡市博多区上川端町','川端商店街':'川端通商店街','Murata（信州蕎麥麵）':'信州そば むらた 福岡市博多区冷泉町2-9-1','博多運河城':'キャナルシティ博多','肉屋肉一 博多店（燒肉）':'にく屋肉いち 博多店 福岡市博多区博多駅南1-2-18',
 '大濠公園':'大濠公園','&LOCALS':'&LOCALS 大濠公園','稚加榮':'稚加榮 福岡店 福岡市中央区大名','大名逛街':'大名 福岡市中央区','一鶴 中洲店（骨付雞）':'骨付鳥 一鶴 博多中洲店','CITADEL（酒吧）':'CITADEL 福岡市中央区大名1-8-40',
 '天神最後採買':'天神 福岡市中央区','福岡機場・返台':AIR,
 '福岡塔':'福岡タワー','百道濱海濱公園':'シーサイドももち',
 // 備案裡已存的搜尋字也換成準的
 '桜井二見ヶ浦':'桜井二見ヶ浦の夫婦岩','南蔵院 篠栗':'南蔵院 福岡県糟屋郡篠栗町篠栗1035','柳橋連合市場':'柳橋連合市場 福岡市中央区春吉1-5-1','中洲屋台':'春吉橋 福岡市','元祖博多めんたい重':'元祖博多めんたい重 西中洲'};
 // 座標：Google 用店名會跳出資訊框蓋住紅標，用座標只剩一個紅標
-const PIN={"&LOCALS 大濠公園":"33.58279,130.37686","Bar Oscar 福岡市中央区大名1-10-29":"33.58717,130.39396","CITADEL 福岡市中央区大名1-8-40":"33.58683,130.39283","Yakitori MAKO 福岡市中央区薬院2-14-18":"33.58259,130.3948","うるう農園 久留米市":"33.26684,130.46407","にく屋肉いち 博多店 福岡市博多区博多駅南1-2-18":"33.5863,130.42189","もつ鍋 一藤 天神西通り店":"33.58914,130.39583","ららぽーと福岡":"33.56517,130.44094","キャナルシティ博多":"33.58963,130.41095","一蘭 太宰府参道店 太宰府市宰府2-6-2":"33.51932,130.53167","信州そば むらた 福岡市博多区冷泉町2-9-1":"33.59372,130.41182","元祖博多めんたい重 西中洲":"33.59125,130.40407","十日恵比須神社":"33.60408,130.41869","南蔵院 福岡県糟屋郡篠栗町篠栗1035":"33.61984,130.57298","博多らーめんShin-Shin 天神本店":"33.59275,130.39684","博多水炊き 長野":"33.5991,130.40293","大丸福岡天神店":"33.58865,130.40118","大名 福岡市中央区":"33.58893,130.39431","大濠公園":"33.58621,130.37646","天神 福岡市中央区":"33.59162,130.39941","太宰府天満宮":"33.52137,130.53482","川端通商店街":"33.59354,130.40834","春吉橋 福岡市":"33.59068,130.40737","本吉屋 本店 福岡県柳川市旭町69":"33.16796,130.41106","柳川観光開発 松月乗船場":"33.16715,130.4154","柳橋連合市場 福岡市中央区春吉1-5-1":"33.58302,130.40834","桜井二見ヶ浦の夫婦岩":"33.6405,130.19648","櫛田神社 福岡市博多区上川端町":"33.59295,130.41046","炉端ノいとおかし 福岡市中央区六本松2-3-13":"33.57874,130.37843","福岡タワー":"33.59328,130.35151","福岡県太宰府市宰府3-2-43":"33.51972,130.53337","福岡空港国際線ターミナルビル":"33.58482,130.44431","シーサイドももち":"33.59487,130.35224","稚加榮 福岡店 福岡市中央区大名":"33.5878,130.39206","能古島":"33.62222,130.30631","鈴懸 大丸福岡天神店":"33.58886,130.40108","門司港レトロ":"33.9462,130.96301","骨付鳥 一鶴 博多中洲店":"33.59106,130.4077","麺や兼虎 天神西通り店":"33.58774,130.39655"};
-const placeOf=(text,q)=>PLACES[q||text]||q||text.replace(/\n/g,' ')+' 福岡';
+const PIN={"食堂おわん 福岡市博多区冷泉町":"33.59553,130.41123","&LOCALS 大濠公園":"33.58279,130.37686","Bar Oscar 福岡市中央区大名1-10-29":"33.58717,130.39396","CITADEL 福岡市中央区大名1-8-40":"33.58683,130.39283","Yakitori MAKO 福岡市中央区薬院2-14-18":"33.58259,130.3948","うるう農園 久留米市":"33.26684,130.46407","にく屋肉いち 博多店 福岡市博多区博多駅南1-2-18":"33.5863,130.42189","もつ鍋 一藤 天神西通り店":"33.58914,130.39583","ららぽーと福岡":"33.56517,130.44094","キャナルシティ博多":"33.58963,130.41095","一蘭 太宰府参道店 太宰府市宰府2-6-2":"33.51932,130.53167","信州そば むらた 福岡市博多区冷泉町2-9-1":"33.59372,130.41182","元祖博多めんたい重 西中洲":"33.59125,130.40407","十日恵比須神社":"33.60408,130.41869","南蔵院 福岡県糟屋郡篠栗町篠栗1035":"33.61984,130.57298","博多らーめんShin-Shin 天神本店":"33.59275,130.39684","博多水炊き 長野":"33.5991,130.40293","大丸福岡天神店":"33.58865,130.40118","大名 福岡市中央区":"33.58893,130.39431","大濠公園":"33.58621,130.37646","天神 福岡市中央区":"33.59162,130.39941","太宰府天満宮":"33.52137,130.53482","川端通商店街":"33.59354,130.40834","春吉橋 福岡市":"33.59068,130.40737","本吉屋 本店 福岡県柳川市旭町69":"33.16796,130.41106","柳川観光開発 松月乗船場":"33.16715,130.4154","柳橋連合市場 福岡市中央区春吉1-5-1":"33.58302,130.40834","桜井二見ヶ浦の夫婦岩":"33.6405,130.19648","櫛田神社 福岡市博多区上川端町":"33.59295,130.41046","炉端ノいとおかし 福岡市中央区六本松2-3-13":"33.57874,130.37843","福岡タワー":"33.59328,130.35151","福岡県太宰府市宰府3-2-43":"33.51972,130.53337","福岡空港国際線ターミナルビル":"33.58482,130.44431","シーサイドももち":"33.59487,130.35224","稚加榮 福岡店 福岡市中央区大名":"33.5878,130.39206","能古島":"33.62222,130.30631","鈴懸 大丸福岡天神店":"33.58886,130.40108","門司港レトロ":"33.9462,130.96301","骨付鳥 一鶴 博多中洲店":"33.59106,130.4077","麺や兼虎 天神西通り店":"33.58774,130.39655"};
+// 改過括號裡的字也要認得同一間店
+const bareOf=t=>t.split('\n')[0].replace(/[（(].*$/,'').trim(),BARE=Object.fromEntries(Object.entries(PLACES).map(([k,v])=>[bareOf(k),v]));
+const placeOf=(text,q)=>PLACES[q||text]||q||BARE[bareOf(text)]||text.replace(/\n/g,' ')+' 福岡';
 const embed=q=>'https://www.google.com/maps?output=embed&hl=zh-TW&z=16&q='+encodeURIComponent(PIN[q]||q);
 const bookingOf=it=>{const b=it[5]||{},o={t:String(b.t||''),n:String(b.n||''),c:String(b.c||''),m:String(b.m||'')};return o.t||o.n||o.c||o.m?o:null};
 function showCard(b,z){
@@ -1340,8 +1343,11 @@ function wayOf(it){
   const k=kmOf(nx.at,p);
   if(/能古島/.test(it[2]))return{far:k,k,est:60,t:'要搭船',mode:'transit'};
   if(k<=1.5)return{far:k,k,min:Math.max(1,Math.round(k*1000/70)),t:'走路約 '+Math.max(1,Math.round(k*1000/70))+' 分',mode:'walking'};
-  if(k<=7){const m=Math.round((k/20*60+5)/5)*5;return{far:k,k,min:m,t:'計程車約 '+m+' 分',mode:'driving'}}
-  return{far:k,k,est:k/40*60+15,t:'約 '+kmTxt(k)+'，要搭車',mode:'transit'};
+  if(k<=8){const m=Math.round((k/20*60+5)/5)*5;return{far:k,k,min:m,t:'計程車約 '+m+' 分',mode:'driving'}}
+  // 人在郊外、要回市區：先回天神再算，不然每一間都是「約 19 公里」
+  const c=PIN['天神 福岡市中央区'].split(',').map(Number),back=kmOf(nx.at,c),k2=kmOf(c,p);
+  if(back>10&&k2<=8){const m=k2<=1.5?Math.max(1,Math.round(k2*1000/70)):Math.round((k2/20*60+5)/5)*5;return{far:back+k2,k,est:back/40*60+15+m,t:'回天神後'+(k2<=1.5?'走路':'搭計程車')+'約 '+m+' 分',mode:'transit'}}
+  return{far:back>10?k+30:k,k,est:k/40*60+15,t:'約 '+kmTxt(k)+'，要搭車',mode:'transit'};
 }
 // 正在排今天這個時段時，用「到的時候」判斷有沒有開
 function openNote(it,w){
@@ -1358,7 +1364,7 @@ function openNext(z){
   const d=(z-1)>>2,k=(z-1)%4;
   // 同一天、這個時段以前，最後一個知道位置的行程；沒有就從飯店
   const prev=S.items.filter(x=>x[1]>d*4&&x[1]<=z&&posOf(x)).sort((a,b)=>a[1]-b[1]).at(-1);
-  nx={z,prev:prev?cut(prev[2]):'飯店',pq:prev?posOf(prev):HOTEL,gps:false,all:false,on:null,add:!S.items.some(x=>x[1]===0)};$('nxName').value='';nx.at=nx.pq;
+  nx={z,pid:prev&&prev[0],prev:prev?cut(prev[2]):'飯店',pq:prev?posOf(prev):HOTEL,gps:false,all:false,on:null,add:!S.items.some(x=>x[1]===0)};$('nxName').value='';nx.at=nx.pq;
   $('nxTitle').textContent=DAYS[d][1].split(' ')[0]+' '+SLOTS[k]+'，下一站去哪？';$('nxPrev').textContent='從'+nx.prev;
   nxSay('');nxShow();$('next').showModal();$('next').scrollTop=0;
 }
@@ -1367,9 +1373,20 @@ function nxShow(){
   $('nxPrev').setAttribute('aria-pressed',!nx.gps);$('nxGps').setAttribute('aria-pressed',nx.gps);
   $('nxPick').setAttribute('aria-pressed',!nx.add);$('nxNew').setAttribute('aria-pressed',nx.add);$('nxList').hidden=nx.add;$('nxAdd').hidden=!nx.add;nxPrevw();
   const k=(nx.z-1)%4,rows=S.items.filter(x=>x[1]===0).map(it=>{const w=wayOf(it);return{it,w,o:openNote(it,w)}}).sort((a,b)=>a.w.far-b.w.far);
-  const ok=rows.filter(r=>!r.o.no),eat=ok.filter(r=>catOf(r.it)==='美食'),fun=ok.filter(r=>catOf(r.it)!=='美食'),no=rows.filter(r=>r.o.no),meal=k%2===1;
-  const sets=meal?[['吃的',eat,5],['逛的',fun,2]]:[['逛的',fun,5],['吃的',eat,2]],out=[];let hid=no.length;
-  for(const [name,list,n] of sets){const show=nx.all?list:list.filter(r=>r.w.far<rows[0].w.far+15).slice(0,n);hid+=nx.all?0:list.length-show.length;if(show.length)out.push(el('h4','',name),...show.map(nxRow))}
+  const d=(nx.z-1)>>2,now=isoOf(d)===today(),ok=rows.filter(r=>!r.o.no),no=rows.filter(r=>r.o.no),meal=k%2===1;
+  const is=(r,re)=>re.test(r.it[2]),BAR=/Bar |CITADEL|酒吧|居酒屋/i,SWEET=/鈴懸|甜點|和菓子|咖啡|蛋糕/;
+  // 這個時段已經排了正餐，就不再推正餐
+  const fed=meal&&S.items.some(x=>x[1]===nx.z&&catOf(x)==='美食'&&!BAR.test(x[2])&&!SWEET.test(x[2]));
+  const food=ok.filter(r=>catOf(r.it)==='美食'),bar=food.filter(r=>is(r,BAR)||(k===3&&is(r,/屋台/))),sweet=food.filter(r=>is(r,SWEET)),main=food.filter(r=>!sweet.includes(r)&&!is(r,BAR)),fun=ok.filter(r=>catOf(r.it)!=='美食');
+  const sets=fed?(k===3?[['續攤',bar,3],['逛的',[...fun,...sweet],3],['正餐',main.filter(r=>!bar.includes(r)),0]]:[['逛的',fun,4],['點心',sweet,2],['正餐',[...main,...food.filter(r=>is(r,BAR))],0]])
+    :meal?[['吃的',main,5],['逛的、點心',[...fun,...sweet].sort((a,b)=>a.w.far-b.w.far),2],['酒吧',food.filter(r=>is(r,BAR)),0]]
+    :[['逛的',fun,5],['點心',sweet,1],['吃的',[...main,...food.filter(r=>is(r,BAR))],1]],out=[];let hid=no.length;
+  // 先列的只放真的去得成的：當天才想去的不放要訂位的、最後一天不放太遠的、祭典還沒開始的不放
+  const near=ok.length?Math.min(...ok.map(r=>r.w.far))+15:0,fit=r=>!(d===5&&k===3)&&!(k===3&&is(r,/海濱|公園|二見浦|能古島/))&&r.w.far<near&&!(now&&r.o.need)&&!(d===5&&r.w.k>15)&&!(d<3&&is(r,/十日惠比須/))&&!/只剩 [12]?\d 分/.test(r.o.ask||'');
+  for(const [name,list,n] of sets){const show=nx.all?list:list.filter(fit).slice(0,n);hid+=nx.all?0:list.length-show.length;if(show.length)out.push(el('h4','',name),...show.map(nxRow))}
+  // 後面有訂位或飛機，先提醒幾點要到
+  const then=S.items.filter(x=>x[1]>=nx.z&&x[1]<=d*4+4&&(bookingOf(x)||{}).t&&x[0]!==nx.pid).sort((a,b)=>a[1]-b[1]||(bookingOf(a).t<bookingOf(b).t?-1:1))[0];
+  const tip=[then&&bookingOf(then).t+' 要到'+cut(then[2]),d===5&&'20:35 飛機，18:30 前到機場'].filter(Boolean).join('；');$('nxPlan').textContent=tip;$('nxPlan').hidden=!tip;
   if(nx.all&&no.length)out.push(el('h4','','這時段沒開'),...no.map(nxRow));
   if(!nx.all&&hid){const b=el('button','all','看全部 '+rows.length+' 個');b.onclick=()=>{nx.all=true;nxShow()};out.push(b)}
   $('nxList').replaceChildren(...out);
