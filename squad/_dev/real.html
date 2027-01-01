@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#77808c"><canvas id=c width=1400 height=900></canvas>
+<script src="../core.js"></script><script src="../art.js"></script><script src="../real.js"></script><script src="../scene.js"></script><script>
+// 畫風檢查表：預設看英雄與雜兵，?p=boss 看魔王，?p=robo 看機器人，?stage=0～6（&tall=1）看背景
+const A=SQArt,g=c.getContext('2d'),q=new URLSearchParams(location.search);A.use(g);g.fillStyle='#8a8078';g.fillRect(0,0,1400,900);const T=.5,d=(f,x,y,s)=>A.at(x,y,0,f,s);
+if(q.get('stage')){g.scale(2.4,2.4);A.bg(+q.get('stage'),60,584,375,300,1,q.get('tall'))}
+else if(q.get('p')==='boss')SQ.STAGES.forEach((s,i)=>{d(()=>A.boss(s.k,{},T),110+i*195,400,3.1);d(()=>A.boss(s.k,{a:1},T),75+i*195,640,1.6);d(()=>A.boss(s.k,{act:'sweep'},T),150+i*195,860,1.6)});
+else if(q.get('p')==='robo'){d(()=>A.robo({},T),250,840,5.6);d(()=>A.robo({atk:1},T),800,560,3.4);d(()=>A.robo({guard:1},T),1150,860,3.4)}
+else{[0,1,2].forEach(i=>{d(()=>A.hero(i,{k:'idle'},T),140+i*250,420,5.4);['run','jump','hurt','up','cast','dash'].forEach((k,j)=>d(()=>A.hero(i,{k},T),60+j*120,540+i*165-20,1.9))});d(()=>A.hero(0,{k:'atk',i:0,u:1},T),800,560,2);d(()=>A.hero(1,{k:'atk',i:1,u:1},T),800,720,2);d(()=>A.hero(2,{k:'atk',i:2,u:1},T),800,880,2);['grunt','toss','tank','fly'].forEach((k,i)=>{d(()=>A.foe(k,{},T),870+i*145,420,3.6);d(()=>A.foe(k,{wind:1},T),960+i*125,660,2.2);d(()=>A.foe(k,{move:1},T),960+i*125,860,2.2)})}
+</script>
