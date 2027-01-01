@@ -28,13 +28,16 @@
     switch (st) {
       case 'walk': { const q = k * .42; gait(q, .55, .95); p.af = [.3 - sin(q) * .35, 1.5]; p.ab = [.45 + sin(q) * .35, 1.5]; p.lean = .12; break }
       case 'run': { const q = k * .62; gait(q, 1, 1.6); p.af = [-sin(q) * 1.1, 1.6]; p.ab = [sin(q) * 1.1, 1.6]; p.lean = .42; break }
-      case 'jump': p.air = 1; if (f.ja && f.jt < 14) { p.lf = [1.5, -.04]; p.lb = [.7, -2]; p.af = [-.5, 1.1]; p.ab = [.9, 1.5]; p.lean = -.3 } else { p.lf = [1.15, -1.6]; p.lb = [.15, -1.2]; p.af = [2.1, .5]; p.ab = [-.7, .9]; p.lean = .15 } break;
+      case 'jump': p.air = 1; if (f.jh) { p.lf = [.15, -.05]; p.lb = [1.2, -2.1]; p.af = [2.6, .3]; p.ab = [-2.2, .3]; p.lean = .1 } else if (f.ja && f.jt < 14) { p.lf = [1.5, -.04]; p.lb = [.7, -2]; p.af = [-.5, 1.1]; p.ab = [.9, 1.5]; p.lean = -.3 } else { p.lf = [1.15, -1.6]; p.lb = [.15, -1.2]; p.af = [2.1, .5]; p.ab = [-.7, .9]; p.lean = .15 } break;
       case 'land': p.lf = [1, -1.6]; p.lb = [.1, -1.3]; p.lean = .35; break;
       case 'atk': { const h = f.atk, e = k <= h.a ? k / h.a : k <= h.b ? 1 : Math.max(0, 1 - (k - h.b) / (h.d - h.b));
         if (h === B.ATK.p2) { if (f.ch === 'feng' || f.ch === 'bing') { p.lf = mix([1.2, -1.7], [1.55, -.05], e); p.lb = [-.12, -.12]; p.lean = -.28 * e; p.af = [-.2, 1.4] } else { p.ab = mix(GB, [1.6, .02], e); p.af = [.1, 2.1]; p.lean = .34 * e; p.lf = [.7, -.7]; p.lb = [-.6, -.12] } }
         else if (h === B.ATK.sp) { if (k < h.a - 1) { p.af = [-.5, 1.5]; p.lean = .5; p.lf = [.9, -1.4]; p.lb = [-.1, -1.2] } else { p.af = [2.3, .12]; p.ab = [-.3, 1.3]; p.lean = -.14; p.lf = [.35, -.15]; p.lb = [-.35, -.5] } }
+        else if (h === B.ATK.hv) { p.lf = mix([1.5, -2.2], [1.72, -.04], e); p.lb = [-.18, -.1]; p.lean = lerp(.12, -.5, e); p.af = [-.5, 1]; p.ab = [1, 1.5] }
+        else if (h === B.ATK.slide) { p.lf = [1.5, 0]; p.lb = [1.75, -2.4]; p.lean = -.85; p.head = .5; p.af = [-.9, .2]; p.ab = [1.2, .6] }
+        else if (h === B.ATK.stomp) { p.lf = k < h.a ? [1.5, -1.9] : [.55, -.1]; p.lb = [-.2, -.2]; p.lean = k < h.a ? -.1 : .35; p.af = [-.6, .8]; p.ab = [1, .9] }
         else if (h === B.ATK.run) { p.af = [1.55, .02]; p.ab = [-.9, 1]; p.lean = .55; p.lf = [1, -.9]; p.lb = [-.95, -.15] }
-        else if (h === B.ATK.stick) { p.af = mix([3.3, .5], [1.05, .05], e); p.ab = [.6, 1.6]; p.lean = lerp(-.15, .35, e); p.lf = [.7, -.7]; p.lb = [-.5, -.15] }
+        else if (h === B.ATK.stick || h === B.ATK.stool) { p.af = mix([3.3, .5], [1.05, .05], e); p.ab = [.6, 1.6]; p.lean = lerp(-.15, .35, e); p.lf = [.7, -.7]; p.lb = [-.5, -.15] }
         else { p.af = mix(GF, [1.57, .02], e); p.ab = [.55, 2]; p.lean = .1 + .14 * e; p.lf = [.62, -.55]; p.lb = [-.52, -.14] } break }
       case 'defend': p.af = [1.05, 1.75]; p.ab = [.8, 2]; p.lean = .02; p.head = .12; p.lf = [.5, -.8]; p.lb = [-.25, -.75]; break;
       case 'hurt': p.lean = -.34; p.head = -.32; p.af = [1.1, .5]; p.ab = [.6, .7]; p.lf = [.45, -.1]; p.lb = [-.15, -.55]; break;
@@ -48,7 +51,12 @@
       case 'drink': p.af = [.95, 2.15]; p.ab = [.1, .5]; p.head = -.35; p.lean = -.1; p.lf = [.15, -.1]; p.lb = [-.15, -.1]; break;
       case 'frozen': p.lean = -.1; p.af = [.9, .9]; p.ab = [.5, 1.2]; break;
       case 'sk': { const q = f.sk, e = Math.min(1, k / 5); p.lf = [.7, -.7]; p.lb = [-.6, -.14];
-        if (q.type === 'ball') { if (k < 5) { p.af = [-.3, 1.6]; p.ab = [-.1, 1.7]; p.lean = -.05 } else { p.af = [1.5, .06]; p.ab = [1.62, .1]; p.lean = .3 } }
+        if (q.ride) { p.lf = [1.42, -1.25]; p.lb = [1.3, -1.2]; p.lean = .32; p.af = [1.25, .25]; p.ab = [1.3, .25] }
+        else if (q.slide) { p.lf = [1.5, 0]; p.lb = [1.75, -2.4]; p.lean = -.85; p.head = .5; p.af = [-.9, .2]; p.ab = [1.2, .6] }
+        else if (q.type === 'buff') { p.af = [1.5 * e, 1.5]; p.ab = [-1.5 * e, -1.5]; p.lean = -.14 * e; p.head = -.12 * e; p.lf = [.5, -.35]; p.lb = [-.5, -.3] }
+        else if (q.type === 'call') { p.af = [1.05, 2.1]; p.ab = [2.4, .3]; p.lean = -.05; p.lf = [.3, -.15]; p.lb = [-.3, -.2] }
+        else if (q.type === 'field') { p.af = k < 5 ? [2.7, .8] : [1, .1]; p.ab = k < 5 ? [2.3, .8] : [1.3, .1]; p.lean = k < 5 ? -.2 : .4 }
+        else if (q.type === 'ball') { if (k < 5) { p.af = [-.3, 1.6]; p.ab = [-.1, 1.7]; p.lean = -.05 } else { p.af = [1.5, .06]; p.ab = [1.62, .1]; p.lean = .3 } }
         else if (q.type === 'wave') { p.af = [.75, .1]; p.ab = [.95, .1]; p.lean = .7 * e; p.lf = [1.1, -1.7]; p.lb = [0, -1.5] }
         else if (q.fx === 'rock') { if (k < q.at - 2) { p.af = [-2.75, .1]; p.ab = [2.4, .2]; p.lean = -.2 } else { p.af = [.6, .1]; p.ab = [.8, .1]; p.lean = .65; p.lf = [1.1, -1.7]; p.lb = [-.1, -1.4] } }
         else if (q.type === 'aoe') { p.af = [-2.5, .1]; p.ab = [2.35, .2]; p.lean = -.12; p.lf = [.4, -.3]; p.lb = [-.4, -.3] }
