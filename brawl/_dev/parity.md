@@ -1,4 +1,4 @@
-# 街頭小英雄 × 原作（Little Fighter 2／小朋友齊打交 2）對照表
+# 8+9 小英雄 × 原作（Little Fighter 2／小朋友齊打交 2）對照表
 
 來源：YouTube「Little Fighter 2 (LF2) Stage mode using Davis」（YPADRkS3a_U，0:40）、「LF2 Stage Mode SOLO Stage 1」（qfSiEEjocmA，1:30、5:00）；Little Fighter Wiki（lf2.fandom.com）Controls、Stage Mode、Health and mana 條目。截圖只放 scratchpad，沒進 repo。
 

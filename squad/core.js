@@ -1,13 +1,13 @@
-/* 路人戰隊：規則（固定步長 1/60 秒，不碰畫面）。y 往上為正，地面 y=0。
+/* 上班戰隊：規則（固定步長 1/60 秒，不碰畫面）。y 往上為正，地面 y=0。
  * SQ.newGame({stage,free,seed}) → s；SQ.step(s, 輸入)；輸入 {l,r,u,d:按住, jump,atk,sp,sw:剛按下, gd:按住防禦}。
  * s.ev 是這一步發生的事（音效、特效用），每步清空。 */
 (function (root) {
   'use strict';
   const DT = 1 / 60, G = 900, ARENA = 380, LIVES = 3;
   const HEROES = [
-    { id: 'a', n: '路人甲', job: '上班族', sp: 116, dmg: 10, rg: 40, tm: .28, s: { n: 'cards', u: 'upper', d: 'slam' } },
-    { id: 'b', n: '路人乙', job: '店員', sp: 102, dmg: 13, rg: 58, tm: .36, s: { n: 'spin', u: 'heat', d: 'heal' } },
-    { id: 'c', n: '路人丙', job: '外送員', sp: 142, dmg: 7, rg: 34, tm: .19, s: { n: 'ram', u: 'drop', d: 'freeze' } }
+    { id: 'a', n: '紅業務', job: '上班族', sp: 116, dmg: 10, rg: 40, tm: .28, s: { n: 'cards', u: 'upper', d: 'slam' } },
+    { id: 'b', n: '黃店員', job: '店員', sp: 102, dmg: 13, rg: 58, tm: .36, s: { n: 'spin', u: 'heat', d: 'heal' } },
+    { id: 'c', n: '藍外送', job: '外送員', sp: 142, dmg: 7, rg: 34, tm: .19, s: { n: 'ram', u: 'drop', d: 'freeze' } }
   ];
   const SP = {
     cards: { n: '名片連發', cost: 30, tm: .5 }, upper: { n: '加班衝天', cost: 35, tm: .6 }, slam: { n: '影印重壓', cost: 35, tm: .7 },
@@ -22,12 +22,12 @@
   };
   const STAGES = [
     { n: '起床大作戰', boss: '鬧鐘魔', k: 'clock', hp: 330, mv: ['jump', 'charge'], w: [['grunt', 'grunt'], ['grunt', 'grunt', 'grunt']] },
-    { n: '上班的路上', boss: '塞車獸', k: 'car', hp: 400, mv: ['charge', 'charge', 'shoot'], w: [['grunt', 'grunt', 'toss'], ['grunt', 'toss', 'grunt']] },
-    { n: '第三場會議', boss: '會議魔', k: 'paper', hp: 460, mv: ['shoot', 'summon', 'sweep'], w: [['toss', 'toss', 'grunt'], ['grunt', 'grunt', 'fly', 'toss']] },
-    { n: '便當又漲價', boss: '漲價怪', k: 'coin', hp: 520, mv: ['rain', 'jump', 'rain'], w: [['fly', 'fly', 'grunt'], ['tank', 'grunt', 'grunt']] },
-    { n: '冷氣開太強', boss: '冷氣妖', k: 'ac', hp: 580, mv: ['shoot', 'sweep', 'rain'], w: [['tank', 'toss'], ['fly', 'fly', 'toss', 'grunt']] },
+    { n: '路上大塞車', boss: '塞車獸', k: 'car', hp: 400, mv: ['charge', 'charge', 'shoot'], w: [['grunt', 'grunt', 'toss'], ['grunt', 'toss', 'grunt']] },
+    { n: '趕不上晨會', boss: '會議魔', k: 'paper', hp: 460, mv: ['shoot', 'summon', 'sweep'], w: [['toss', 'toss', 'grunt'], ['grunt', 'grunt', 'fly', 'toss']] },
+    { n: '早餐又漲價', boss: '漲價怪', k: 'coin', hp: 520, mv: ['rain', 'jump', 'rain'], w: [['fly', 'fly', 'grunt'], ['tank', 'grunt', 'grunt']] },
+    { n: '車上冷氣太強', boss: '冷氣妖', k: 'ac', hp: 580, mv: ['shoot', 'sweep', 'rain'], w: [['tank', 'toss'], ['fly', 'fly', 'toss', 'grunt']] },
     { n: '颱風照上班', boss: '颱風王', k: 'storm', hp: 640, mv: ['charge', 'rain', 'jump', 'charge'], w: [['tank', 'fly', 'fly'], ['tank', 'toss', 'toss', 'grunt']] },
-    { n: '準時下班', boss: '加班大魔王', k: 'boss', hp: 760, mv: ['sweep', 'shoot', 'jump', 'summon', 'rain', 'charge'], w: [['tank', 'tank'], ['fly', 'toss', 'grunt', 'tank']] }
+    { n: '最後一分鐘打卡', boss: '加班大魔王', k: 'boss', hp: 760, mv: ['sweep', 'shoot', 'jump', 'summon', 'rain', 'charge'], w: [['tank', 'tank'], ['fly', 'toss', 'grunt', 'tank']] }
   ];
   const MV = { jump: { wind: .55, dmg: 14 }, charge: { wind: .75, dmg: 15 }, shoot: { wind: .55, dmg: 9 }, sweep: { wind: .6, dmg: 15 }, rain: { wind: .6, dmg: 11 }, summon: { wind: .7, dmg: 0 } };
   const GM = { punch: { wind: .75, dmg: 18, rg: 100 }, beam: { wind: 1, dmg: 20, rg: 999 }, stomp: { wind: .9, dmg: 24, rg: 999 } };

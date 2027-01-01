@@ -81,14 +81,14 @@
     bigfish: { n: '海底大胃王', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     freecell: { n: '新接龍', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     hearts: { n: '傷心小棧', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
-    brawl: { n: '街頭小英雄', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
+    brawl: { n: '8+9 小英雄', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     tank: { n: '鐵殼小隊', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     beans: { n: '小貓偷魚乾', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     blocks: { n: '拼花磚', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     brick: { n: '敲磚仔', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     crates: { n: '廟口搬供品', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
     estate: { n: '寶島地產王', f: s => s.toLocaleString() + ' 分', what: '自由模式' },
-    squad: { n: '路人戰隊', f: pts, what: '自由模式' },
+    squad: { n: '上班戰隊', f: pts, what: '自由模式' },
     bomber: { n: '爆米花大亂鬥', f: s => s + ' 連勝', what: '打 3 個電腦混戰（三戰兩勝）的連勝場數' },
     siege: { n: '夜市攻城戰', f: s => s + ' 連勝', what: '無盡模式・連勝越多越好',
       daily: { what: '今日挑戰・回合越少越好', f: s => s + ' 回合' } },
@@ -399,7 +399,7 @@
   // 分享次數記到既有的 GoatCounter（事件 share-<遊戲>；朋友點開 vs-open-<遊戲>、打完 vs-done-<遊戲>）
   const count = p => { try { root.goatcounter && goatcounter.count({ path: p, title: p, event: true }) } catch (e) {} };
   const pics = {};   // 遊戲自己的成品圖：PGBoard.pics.<id> = () => canvas（沒有就用封面＋分數的共用圖）
-  const PSV = 31; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
+  const PSV = 32; let psP = null;   // 分享圖、玩笑句、小窗都在 pg-share.js；改它要把 PSV、首頁和 sw.js 的 ?v= 一起加 1
   function loadShare() {
     if (root.PGShare) return Promise.resolve(root.PGShare);
     return psP || (psP = new Promise(r => {

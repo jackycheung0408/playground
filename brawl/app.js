@@ -1,4 +1,4 @@
-/* 街頭小英雄：畫面、操作、聲音。規則在 core.js（BR），外殼在 ../pg-arcade.js。
+/* 8+9 小英雄：畫面、操作、聲音。規則在 core.js（BR），外殼在 ../pg-arcade.js。
  * 版面照原作：上方藍色面板（頭像、紅血條、藍氣條）、一條黑底字（剩幾人、血、STAGE x-y），下面是可上下走的橫向場地。
  * 手機：左下搖桿、右下 攻／跳／防 三鍵，上面一排招式鈕；鍵盤：方向鍵、Z 攻 X 跳 C 防（也可 J K L）、1 2 3 招式、連按兩下 ←→ 跑。 */
 (function () {
@@ -16,7 +16,7 @@
   // ---------- 飛行物、物品、特效 ----------
   const FX = { qi: ['#e0f4ff', '#58b8ff', '#1a5ad8'], fire: ['#fff6b0', '#ff9a2a', '#d83010'], ice: ['#ffffff', '#b8e8ff', '#58a8e8'], dark: ['#d8b0ff', '#6a2aa8', '#2a0a4a'], wind: ['#fff', '#c8f0ff', '#88c8e8'], hit: ['#fff', '#ffe8a0', '#ffa030'], rock: ['#e8d8b0', '#a88a5a', '#5a4a2a'] };
   function proj(p, sx, sy, s, t) { const d = Math.sign(p.vx) || 1;
-    if (p.fx === 'arrow') at(sx, sy, 0, () => { P(null, () => { g.moveTo(-14 * d, 0); g.lineTo(12 * d, 0) }, 2.4 * s, '#6a4a2a'); P('#ccc', () => { g.moveTo(16 * d, 0); g.lineTo(10 * d, -3); g.lineTo(10 * d, 3) }) }, s);
+    if (p.fx === 'arrow') at(sx, sy, 0, () => { P(null, () => { g.moveTo(-16 * d, 0); g.lineTo(4 * d, 0) }, 1.4 * s, '#a8844a'); P('#e03828', () => { g.moveTo(16 * d, 0); g.lineTo(11 * d, -3); g.lineTo(-1 * d, -3); g.lineTo(-1 * d, 3); g.lineTo(11 * d, 3) }); for (let i = 0; i < 7; i++) { g.globalAlpha = 1 - i / 7; ci((-4 - i * 4) * d, sin(t * 40 + i * 2) * 2.4, 2.6 - i * .3, i % 2 ? '#ffe070' : '#ff8a2a') } g.globalAlpha = 1 }, s);
     else if (p.fx === 'stick') at(sx, sy, t * 14, () => P('#8a5c34', () => g.roundRect(-3, -22, 6, 44, 3), 1.4), s);
     else if (p.fx === 'spike') { if (p.delay > 0) return; const C = FX[p.h.fx === 'ice' ? 'ice' : 'rock'], h = Math.min(1, (14 - p.life) / 3 + .4); at(sx, sy, 0, () => { for (const [ox, hh] of [[-8, 26], [0, 40], [8, 22]]) P(C[1], () => { g.moveTo(ox - 6, 0); g.lineTo(ox, -hh * h); g.lineTo(ox + 6, 0) }, 1.4, C[2]) }, s) }
     else { const C = FX[p.fx] || FX.qi, r = 13; at(sx, sy, 0, () => { g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(0, 0, 2, 0, 0, 34); gl.addColorStop(0, C[1] + 'bb'); gl.addColorStop(1, C[1] + '00'); ci(0, 0, 34, gl); g.restore(); g.globalAlpha = .5; for (let i = 1; i < 4; i++) ci(-d * i * 8, 0, r * (1 - i * .2), C[1]); g.globalAlpha = 1; if (p.fx === 'fire') P(rad(0, 0, r, ...C), () => { g.moveTo(r, 0); g.quadraticCurveTo(0, -r * 1.4, -d * r * 1.8, -r * .2); g.quadraticCurveTo(0, r * 1.4, r, 0) }); else if (p.fx === 'ice') P(rad(0, 0, r, ...C), () => { g.moveTo(r, 0); g.lineTo(0, -r); g.lineTo(-r, 0); g.lineTo(0, r); g.closePath() }, 1.4, C[2]); else ci(0, 0, r * (1 + sin(t * 30) * .08), rad(0, 0, r, ...C)) }, s) } }
@@ -30,7 +30,7 @@
     case 'aoe': rings.push({ x: e.x, y: e.z, t: 14, c: (FX[e.fx] || FX.hit)[1], r: e.r, flat: 1 }); burst(e.x, e.z - 10, FX[e.fx] || FX.hit, 24, 9); shake = 6; tn(70, .3, 'sawtooth', .14, 0, 40); J.buzz([30, 20, 30]); break;
     case 'thud': tn(90, .08, 'triangle', .1); break; case 'throw': tn(300, .1, 'triangle', .08, 0, 120); break;
     case 'pick': J.sfx('put'); break; case 'drink': J.sfx('good'); break;
-    case 'wave': msg = { s: e.boss ? `STAGE ${e.s}-${e.w}　魔王來了` : `STAGE ${e.s}-${e.w}`, t: 1.6 }; break;
+    case 'wave': msg = { s: e.boss ? `STAGE ${e.s}-${e.w}　老大來了` : `STAGE ${e.s}-${e.w}`, t: 1.6 }; break;
     case 'clear': J.sfx(e.boss ? 'win' : 'good'); break; case 'stage': msg = { s: `第 ${e.n} 關`, t: 2 }; break;
     case 'over': if (e.win) J.sfx('win'); else J.sfx('bad'); break } }
   // ---------- 版面 ----------
@@ -97,7 +97,7 @@
     g.fillStyle = '#0e0c12'; g.fillRect(0, 0, W, H); BRArt.scene(g, 1, 120, W, 0, ft, fb, k, g.canvas.width / W);
     const o = B.HEROES.filter(h => h !== hero), F0 = (h, f) => ({ ch: h, c: B.CH[h], st: 'stand', t: t * 30 | 0, face: f, y: 0, hp: 1, inv: 0 }), gap = Math.min(W * (wide ? .17 : .33), s * 52);
     [[-1, 1], [1, -1]].forEach(([d, f], i) => BRArt.fighter(g, F0(o[i], f), t + i, cx + d * gap, by - H * .035, s * .7));
-    g.fillStyle = 'rgba(14,10,16,.38)'; g.fillRect(0, 0, W, fr); BRArt.fighter(g, F0(hero, 1), t, cx - s * 4, by, s);
+    g.fillStyle = 'rgba(14,10,16,.2)'; g.fillRect(0, 0, W, fr); BRArt.fighter(g, F0(hero, 1), t, cx - s * 4, by, s);
     const v = g.createLinearGradient(0, H * .4, 0, H * .58); v.addColorStop(0, '#0e0c1200'); v.addColorStop(1, '#0e0c12'); if (!wide) { g.fillStyle = v; g.fillRect(0, H * .4, W, H * .6) } else { const q = g.createLinearGradient(W * .42, 0, W * .72, 0); q.addColorStop(0, '#0e0c1200'); q.addColorStop(1, '#0e0c12e0'); g.fillStyle = q; g.fillRect(0, 0, W, H) } }
   // ---------- 選角（開始畫面） ----------
   function picker() { const box = document.createElement('div'); box.id = 'pick'; $('#modes').before(box);
@@ -106,7 +106,7 @@
         b.onclick = () => { hero = h; PGArcade.ls.set('brawl.hero', h); J.sfx('tap'); draw() }; row.append(b) }); box.append(row); const ds = document.createElement('div'); ds.className = 'ds'; ds.textContent = B.CH[hero].n + '：' + B.CH[hero].desc; box.append(ds);
       const vs = document.createElement('div'); vs.className = 'vs'; vs.innerHTML = '<span>對戰人數</span>'; for (let n = 1; n <= 3; n++) { const b = document.createElement('button'); b.textContent = '1 打 ' + n; b.className = n === foesN ? 'on' : ''; b.onclick = () => { foesN = n; PGArcade.ls.set('brawl.vs', n); draw() }; vs.append(b) } box.append(vs) }; draw() }
   picker();
-  // 圖示：阿風一拳打飛山賊
+  // 圖示：阿弟一拳打飛小弟
   window.__icon = (c, m) => { g = c; g.fillStyle = lin(0, 512, '#3a1a24', '#e0702c'); g.fillRect(0, 0, 512, 512); const k = m ? .8 : 1; at(256, 256, 0, () => { for (let i = 0; i < 16; i += 2) P('rgba(255,255,255,.16)', () => { g.moveTo(60, -70); g.lineTo(60 + cos(i * TAU / 16) * 600, -70 + sin(i * TAU / 16) * 600); g.lineTo(60 + cos((i + 1) * TAU / 16) * 600, -70 + sin((i + 1) * TAU / 16) * 600) });
     const f = (ch, o) => Object.assign({ ch, c: B.CH[ch], t: 4, face: 1, y: 0, hp: 1, inv: 0 }, o); BRArt.fighter(g, f('zei', { st: 'hurt', face: -1 }), 0, 140, 226, 3.5); BRArt.fighter(g, f('feng', { st: 'atk', atk: B.ATK.p1 }), 0, -84, 236, 4.1); P('#fff', () => { for (let i = 0; i < 16; i++) { const r = i % 2 ? 26 : 66, a = i * TAU / 16; g[i ? 'lineTo' : 'moveTo'](70 + cos(a) * r, -108 + sin(a) * r) } g.closePath() }, 9, '#ffb020') }, k, k) }
 })();

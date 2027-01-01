@@ -1,4 +1,4 @@
-/* 路人戰隊：畫面、操作、聲音、結算。規則在 core.js（SQ），圖在 art.js（SQArt）。window.__sq 是測試掛鉤。 */
+/* 上班戰隊：畫面、操作、聲音、結算。規則在 core.js（SQ），圖在 art.js（SQArt）。window.__sq 是測試掛鉤。 */
 (function () {
   'use strict';
   const $ = q => document.querySelector(q), A = SQArt, J = window.PGJuice, D = SQ.DT, AR = SQ.ARENA;
@@ -63,7 +63,7 @@ g.beginPath(); g.arc(75, 75, 70, 0, 7); g.fillStyle = 'rgba(255,255,255,.88)'; g
       case 'wake': say('它又站起來了', '#ffffff'); break;
       case 'fin': say(e.max ? '能量全滿！特大一擊！' : '合體！普通的一擊！', '#ffe07a', 1.9, 26); for (let i = 0; i < 6; i++) tn(330 * Math.pow(1.19, i), .12, 'square', .08, i * .08); shake = 10; J.buzz([40, 40, 80]); break;
       case 'grow': say(SQ.st(S).boss + ' 變大了！', '#ffffff', 1.8, 26); tn(70, 1.2, 'sawtooth', .12, 0, 200); shake = 8; break;
-      case 'robo': say('路人機器人，出動！', '#8ff0ff', 1.6, 24); J.sfx('win'); break;
+      case 'robo': say('公車機器人，出動！', '#8ff0ff', 1.6, 24); J.sfx('win'); break;
       case 'rfin': say('末班車，不停靠！', '#ffe07a', 2, 28); for (let i = 0; i < 8; i++) tn(220 * Math.pow(1.16, i), .14, 'square', .09, i * .09); shake = 14; J.buzz([60, 40, 60, 40, 120]); break;
       case 'clear': say(S.perfect ? '無傷過關！+4000' : '下班！過關！', '#9cf0a0', 2.3, 28); J.sfx('win'); { const o = Math.min(6, S.stage + 1); if (S.free && !S.loop && o > ls.get('sq.open', 0)) ls.set('sq.open', o) } break;
       case 'life': say(S.lives ? (e.why === 'time' ? '時間到！' : '倒下了！') + `還有 ${S.lives} 次` : '……', '#ffffff', 1.5, 24); J.sfx('bad'); shake = 9; break;
@@ -136,7 +136,7 @@ g.beginPath(); g.arc(75, 75, 70, 0, 7); g.fillStyle = 'rgba(255,255,255,.88)'; g
     const msg = S.phase === 'stun' ? '連按兩下「換人」終結！' : S.phase === 'rstun' ? '按「必殺」終結！' : fight ? `打倒${SQ.st(S).boss}！　${Math.max(0, Math.ceil(S.time))}` : S.phase === 'walk' ? '把戰鬥員通通打倒！' : `第 ${S.loop * 7 + S.stage + 1} 關　${SQ.st(S).n}`; L(msg, tx + tw / 2, top + 15.5, Math.min(14, tw / (msg.length * .92)), NV, 'center', '', 0);
     const y = top + 56, bw = Math.min(280, W / 2 - 66), x = 54;
     face(5, y - 10, 38, 40, () => A.at(big ? 20 : 18, y + (big ? 64 : 102), 0, () => big ? A.robo({}, 0, viv) : A.hero(S.hero, { k: 'idle' }, 0, viv), big ? .46 : 1.65));
-    bar(x - 2, y + 19, bw * .86, 5, S.en / 100, S.en >= 30 ? '#18b4e8' : '#8ca4c4'); bar(x, y - 4, bw, 14, hp / 100, big ? HC[0] : HC[S.hero]); L(big ? '路人機器人' : SQ.hero(S).n, x - 4, y + 38, 12, '#fff', 'left', '', 3.4); L('♥'.repeat(Math.max(0, S.lives)), x + bw, y + 38, 14, '#ff5a50', 'right', '', 3.4);
+    bar(x - 2, y + 19, bw * .86, 5, S.en / 100, S.en >= 30 ? '#18b4e8' : '#8ca4c4'); bar(x, y - 4, bw, 14, hp / 100, big ? HC[0] : HC[S.hero]); L(big ? '公車機器人' : SQ.hero(S).n, x - 4, y + 38, 12, '#fff', 'left', '', 3.4); L('♥'.repeat(Math.max(0, S.lives)), x + bw, y + 38, 14, '#ff5a50', 'right', '', 3.4);
     if (fight) { const bx = W - 54 - bw; bar(bx, y - 4, bw, 14, b.hp / b.max, '#8c34d0', 1); face(W - 43, y - 10, 38, 40, () => A.at(W - 22, y + 94, 0, () => A.boss(SQ.st(S).k, {}, 0), -1.32, 1.32), '#ffd0e0') }
     // 左下黑底分數
     const sy = Math.min(H - 30, GY * SC + 8) - (W > H && H < 480 ? GY * SC - 100 - top : 0), sw = 104; cx.fillStyle = NV; cx.beginPath(); cx.roundRect(6, sy - 2, sw + 4, 26, 9); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(8, sy, sw, 22, 7); cx.fill(); L(S.score, 8 + sw - 7, sy + 12, 16, NV, 'right', '', 0); if (S.tw.id !== 'normal') L(S.tw.n, 10, sy + 32, 12, '#ffe07a', 'left', '', 3);
@@ -170,7 +170,7 @@ g.beginPath(); g.arc(75, 75, 70, 0, 7); g.fillStyle = 'rgba(255,255,255,.88)'; g
   function setPause(v) { if (!run) return; paused = v; clearIn(); ui(v ? 'pz' : 'play') }
   function finish() {
     run = false; clearIn(); const best = ls.get('sq.best', 0), nw = S.free && S.score > best; if (nw) ls.set('sq.best', S.score);
-    $('#ot').textContent = S.win ? SQ.st(S).boss + ' 打倒了' : S.why === 'time' ? '時間到，魔王下班了' : '路人倒下了'; $('#od').textContent = S.score.toLocaleString() + ' 分';
+    $('#ot').textContent = S.win ? SQ.st(S).boss + ' 打倒了' : S.why === 'time' ? '時間到，遲到了' : '今天請假了'; $('#od').textContent = S.score.toLocaleString() + ' 分';
     $('#op').textContent = S.free ? `打倒 ${S.cleared} 隻魔王・最高 ${S.best} 連擊` + (nw ? '・個人新紀錄' : `・個人最佳 ${Math.max(best, S.score).toLocaleString()}`) : `選關練習・最高 ${S.best} 連擊`; if (S.tw.id !== "normal") $("#op").textContent = `本局：${S.tw.n}・` + $("#op").textContent;
     const el = $('#slot'); el.innerHTML = ''; ui('over'); $('#over').scrollTop = 0; if (window.PGBoard) try { PGBoard.submit('squad', S.free && S.score > 0 ? S.score : null, el) } catch (e) { }
   }
@@ -179,10 +179,10 @@ g.beginPath(); g.arc(75, 75, 70, 0, 7); g.fillStyle = 'rgba(255,255,255,.88)'; g
   const menu = () => { run = false; paused = false; stages(); ui('title') };
   $('#free').onclick = () => start({ free: true }); $('#again').onclick = () => start(S.opt); $('#menu').onclick = $('#quit').onclick = menu; $('#resume').onclick = () => setPause(false); $('#pause').onclick = () => setPause(true);
   $('#rank').onclick = () => { if (window.PGBoard) PGBoard.open('squad') };
-  let hn = 0; const tint = () => { $('#h1').classList.toggle('viv', viv); $('#sub').innerHTML = (viv ? '連顏色都沒有了，還是要打魔王' : '沒有特色的三個人，還是要打魔王') + '，每局都不同' }; $('#h1').onclick = () => { if (++hn % 5) return; viv = !viv; ls.set('sq.gray', viv ? 1 : 0); tint(); J.sfx('win') };
+  let hn = 0; const tint = () => { $('#h1').classList.toggle('viv', viv); $('#sub').innerHTML = (viv ? '沒睡飽，連顏色都沒有了' : '鬧鐘、塞車、颱風都是魔王') + '，打完才能準時打卡' }; $('#h1').onclick = () => { if (++hn % 5) return; viv = !viv; ls.set('sq.gray', viv ? 1 : 0); tint(); J.sfx('win') };
   document.addEventListener('visibilitychange', () => { if (document.hidden && run && !paused) setPause(true) }); addEventListener('blur', clearIn); addEventListener('contextmenu', e => { if (run) e.preventDefault() });
   $('#mT').append(J.muteButton()); const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden'; document.body.append(pr); const rs = () => { safe = pr.offsetHeight; resize() }; addEventListener('resize', rs); rs(); tint(); stages(); ui('title'); requestAnimationFrame(frame);
-  // 圖示：路人甲帶頭，後面是公車機器人
+  // 圖示：紅業務帶頭，後面是公車機器人
   window.__icon = (g, m) => { A.use(g); const q = g.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, '#1c78e8'); q.addColorStop(1, '#c8ecff'); g.fillStyle = q; g.fillRect(0, 0, 512, 512); const k = m ? .8 : 1; A.at(256, 256, 0, () => { A.at(-150, 250, 0, () => A.boom(150, 1, 1)); A.at(150, 250, 0, () => A.boom(150, 1, 7)); A.at(0, 236, 0, () => A.robo({}, 0, 0), 3.7); A.at(-4, 300, 0, () => A.hero(0, { k: 'pose' }, 0, 0), 5.6) }, k); A.use(cx) };
   window.__sq = { get s() { return S }, start, SQ, finish, step(n, o) { for (let i = 0; i < n; i++) { SQ.step(S, o); for (const e of S.ev) fx(e) } } };
 })();

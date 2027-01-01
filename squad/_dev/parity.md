@@ -1,4 +1,4 @@
-# 路人戰隊 vs 原作「無個性戦隊〇〇レンジャー」對照（2026-12-29）
+# 上班戰隊 vs 原作「無個性戦隊〇〇レンジャー」對照（2026-12-29）
 來源：M = 萌娘百科 https://zh.moegirl.org.cn/無个性战队 ；V = 實況 https://www.youtube.com/watch?v=tFjnpO0Wa74 （截圖只放 scratchpad）；T = TV Tropes（403 讀不到，搜尋摘要）
 
 | 項目 | 原作 | 改前 | 現在 / 處理 |

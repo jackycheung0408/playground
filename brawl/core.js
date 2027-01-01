@@ -1,4 +1,4 @@
-/* 街頭小英雄：規則（不碰畫面）。每秒 30 格（照原作），單位：x 左右、z 深淺（0 最裡、DEPTH 最外）、y 高度（0 地面、往上為負）。
+/* 8+9 小英雄：規則（不碰畫面）。每秒 30 格（照原作），單位：x 左右、z 深淺（0 最裡、DEPTH 最外）、y 高度（0 地面、往上為負）。
  * 玩家和電腦都吃同一種輸入 {l r u d 按著, A J D 這格按下, aH jH dH 按著, sk 招式鈕}，電腦的輸入由 ai() 產生。對照表在 _dev/parity.md。 */
 (function (G) {
   'use strict';
@@ -6,18 +6,18 @@
   // ---------- 角色 ----------
   // 招式 k：'D>A' 防＋前＋攻、'D^J' 防＋上＋跳…；type：ball 飛行彈、dash 往前衝、rise 往上打、aoe 原地範圍、wave 地上一路竄
   const CH = {
-    feng: { n: '阿風', hp: 500, spd: 4.4, pw: 1, col: ['#3a2a1a', '#2c6ad8', '#2a2a40', '#ffdcb8'], hair: 'spike', desc: '速度快，氣功彈連發',
-      sk: [{ k: 'D>A', n: '氣功彈', mp: 60, type: 'ball', dmg: 36, fall: 70, spd: 13, fx: 'qi' }, { k: 'D>J', n: '旋風腿', mp: 90, type: 'dash', dmg: 22, fall: 28, spd: 8, dur: 16, every: 5, fx: 'wind' }, { k: 'D^J', n: '升天拳', mp: 140, type: 'rise', dmg: 60, fall: 90, vy: -19, fx: 'wind' }] },
-    huo: { n: '小火', hp: 500, spd: 4, pw: 1, col: ['#c83018', '#e86a1c', '#4a2a1a', '#ffe0a0'], hair: 'flame', desc: '火球打中會燒倒',
+    feng: { n: '阿弟', hp: 500, spd: 4.4, pw: 1, col: ['#3a2a1a', '#2c6ad8', '#2a2a40', '#ffdcb8'], hair: 'spike', desc: '速度快，氣功彈連發',
+      sk: [{ k: 'D>A', n: '氣功彈', mp: 60, type: 'ball', dmg: 36, fall: 70, spd: 13, fx: 'qi' }, { k: 'D>J', n: '七星步', mp: 90, type: 'dash', dmg: 22, fall: 28, spd: 8, dur: 16, every: 5, fx: 'wind' }, { k: 'D^J', n: '升天拳', mp: 140, type: 'rise', dmg: 60, fall: 90, vy: -19, fx: 'wind' }] },
+    huo: { n: '紅毛', hp: 500, spd: 4, pw: 1, col: ['#c83018', '#e86a1c', '#4a2a1a', '#ffe0a0'], hair: 'flame', desc: '火球打中會燒倒',
       sk: [{ k: 'D>A', n: '火球', mp: 60, type: 'ball', dmg: 40, fall: 90, spd: 11, fx: 'fire' }, { k: 'D>J', n: '火焰衝', mp: 100, type: 'dash', dmg: 40, fall: 90, spd: 10, dur: 14, every: 99, fx: 'fire' }, { k: 'D^J', n: '火柱', mp: 200, type: 'aoe', dmg: 60, fall: 90, r: 80, at: 8, fx: 'fire' }] },
-    bing: { n: '冰兒', hp: 500, spd: 4.2, pw: .9, col: ['#c8e8ff', '#58b8e8', '#2a4a7a', '#ffe4d0'], hair: 'long', desc: '冰彈把人凍住',
+    bing: { n: '冰妹', hp: 500, spd: 4.2, pw: .9, col: ['#c8e8ff', '#58b8e8', '#2a4a7a', '#ffe4d0'], hair: 'long', desc: '冰彈把人凍住',
       sk: [{ k: 'D>A', n: '冰彈', mp: 70, type: 'ball', dmg: 30, fall: 0, spd: 10, freeze: 50, fx: 'ice' }, { k: 'D^A', n: '冰刺陣', mp: 150, type: 'wave', dmg: 40, fall: 90, spd: 9, freeze: 40, fx: 'ice' }, { k: 'D>J', n: '冰滑步', mp: 80, type: 'dash', dmg: 25, fall: 0, spd: 9, dur: 12, every: 99, freeze: 40, fx: 'ice' }] },
-    xiong: { n: '大熊', hp: 500, spd: 3.5, pw: 1.4, col: ['#4a2a10', '#6a8a2a', '#3a3020', '#f0d0a0'], hair: 'bald', desc: '力氣大，一拳很痛',
-      sk: [{ k: 'D>A', n: '鐵山靠', mp: 90, type: 'dash', dmg: 70, fall: 95, spd: 9, dur: 10, every: 99, fx: 'hit' }, { k: 'D>J', n: '飛撲', mp: 70, type: 'rise', dmg: 50, fall: 90, vy: -12, vx: 9, fx: 'hit' }, { k: 'D^J', n: '震地', mp: 170, type: 'aoe', dmg: 50, fall: 90, r: 110, at: 12, fx: 'rock' }] },
+    xiong: { n: '熊哥', hp: 500, spd: 3.5, pw: 1.4, col: ['#4a2a10', '#6a8a2a', '#3a3020', '#f0d0a0'], hair: 'bald', desc: '力氣大，一拳很痛',
+      sk: [{ k: 'D>A', n: '扛轎撞', mp: 90, type: 'dash', dmg: 70, fall: 95, spd: 9, dur: 10, every: 99, fx: 'hit' }, { k: 'D>J', n: '飛撲', mp: 70, type: 'rise', dmg: 50, fall: 90, vy: -12, vx: 9, fx: 'hit' }, { k: 'D^J', n: '震地', mp: 170, type: 'aoe', dmg: 50, fall: 90, r: 110, at: 12, fx: 'rock' }] },
     // 電腦專用
-    zei: { n: '山賊', hp: 110, spd: 3.2, pw: .45, col: ['#2a1a10', '#8a5a3a', '#3a3a5a', '#e8c8a0'], hair: 'band', sk: [], foe: 1 },
-    gong: { n: '弓手', hp: 90, spd: 3.4, pw: .45, col: ['#5a3a1a', '#4a7a3a', '#5a4a2a', '#f0d0a0'], hair: 'cap', sk: [{ k: 'D>A', n: '射箭', mp: 0, type: 'ball', dmg: 20, fall: 15, spd: 12, fx: 'arrow' }], foe: 1, bow: 1 },
-    wang: { n: '大頭目', hp: 420, spd: 3.4, pw: .9, col: ['#1a1a1a', '#7a1a2a', '#2a2a2a', '#e8c8a0'], hair: 'boss', sk: [{ k: 'D>A', n: '黑氣彈', mp: 120, type: 'ball', dmg: 35, fall: 90, spd: 11, fx: 'dark' }, { k: 'D>J', n: '猛虎衝', mp: 150, type: 'dash', dmg: 35, fall: 90, spd: 10, dur: 14, every: 99, fx: 'hit' }], foe: 1, big: 1 }
+    zei: { n: '小弟', hp: 110, spd: 3.2, pw: .45, col: ['#2a1a10', '#8a5a3a', '#3a3a5a', '#e8c8a0'], hair: 'band', sk: [], foe: 1 },
+    gong: { n: '放炮仔', hp: 90, spd: 3.4, pw: .45, col: ['#5a3a1a', '#4a7a3a', '#5a4a2a', '#f0d0a0'], hair: 'cap', sk: [{ k: 'D>A', n: '沖天炮', mp: 0, type: 'ball', dmg: 20, fall: 15, spd: 12, fx: 'arrow' }], foe: 1, bow: 1 },
+    wang: { n: '老大', hp: 420, spd: 3.4, pw: .9, col: ['#1a1a1a', '#7a1a2a', '#2a2a2a', '#e8c8a0'], hair: 'boss', sk: [{ k: 'D>A', n: '黑氣彈', mp: 120, type: 'ball', dmg: 35, fall: 90, spd: 11, fx: 'dark' }, { k: 'D>J', n: '猛虎衝', mp: 150, type: 'dash', dmg: 35, fall: 90, spd: 10, dur: 14, every: 99, fx: 'hit' }], foe: 1, big: 1 }
   };
   const HEROES = ['feng', 'huo', 'bing', 'xiong'];
   // 一般攻擊：f＝第幾格有判定、reach 打多遠、fall 倒地值（累積 ≥40 暈、≥60 倒；照原作）
