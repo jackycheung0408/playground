@@ -80,12 +80,12 @@ body.playing a.home{display:none}
   <p>字卡往下掉，拼成詞語就消掉</p>
   <div class="demo"><i>花</i><i>生</i><span style="width:14px"></span><i class="g">一</i><i class="g">石</i><i class="g">二</i><i class="g">鳥</i></div>
   <div class="box">
-    <div class="rule"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px">
+    <details class="pg-rules"><summary style="cursor:pointer;min-height:44px;line-height:44px;text-align:center;font-weight:700">怎麼玩</summary><div class="rule"><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px">
       <li>字卡<b>兩個一組</b>往下掉，可左右移、旋轉</li>
       <li>相鄰的字連成<b>二、三、四字詞</b>就消除，<b>橫、直、斜、反著讀都算</b></li>
       <li>消完上面的字掉下來又成詞＝<b>連鎖</b>，分數倍增</li>
       <li><b>金色字卡</b>是成語，分兩組來，湊齊 100 分起跳</li>
-    </ul></div>
+    </ul></div></details>
     <button class="btn main" id="bFree">自由模式</button>
     <button class="btn" id="bDaily">今日挑戰</button>
     <p id="dinfo" style="font-size:14px"></p>
