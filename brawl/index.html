@@ -7,39 +7,58 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2a46a0">
+<meta name="theme-color" content="#0e0c12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="街頭小英雄">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="重溫小朋友齊打交那種街頭亂鬥：上方藍色血氣面板、可以上下走的橫向場地，攻跳防三鍵、連打打暈、抓人摔、防＋方向＋攻放招、撿木棍喝牛奶，一波波打到魔王，也能選人 1 打 3 對戰。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="../pg-pixel.css">
 <style>
-:root{--bg:#2a46a0;--ink:#101830;--paper:#eef2ff;--acc:#ffd040}
+:root{--bg:#0e0c12;--ink:#08070b;--paper:#e9e2d6;--acc:#f0a63a;--red:#c8321f;--line:rgba(240,214,176,.28)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 "Cubic11",system-ui,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.5 "PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #ffd890;outline-offset:2px}
 [hidden]{display:none!important}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.btn{display:block;width:100%;min-height:48px;padding:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;font-size:16px}
-.btn.main{background:var(--acc);font-weight:900;font-size:19px}
-a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 3px #000}
+.btn{display:block;width:100%;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(#37323b,#1d1a21);color:var(--paper);font-weight:700;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.btn.main{background:linear-gradient(#e2502c,#96200f);border-color:#ffb27a88;color:#fff;font-weight:900;font-size:20px;letter-spacing:2px;text-shadow:0 1px 3px rgba(60,0,0,.8)}
+.btn:active{transform:translateY(1px);filter:brightness(1.15)}
+a.home{position:fixed;top:env(safe-area-inset-top);left:4px;min-height:44px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:14px;text-decoration:none;z-index:4;text-shadow:0 1px 4px #000}
 #mT{position:fixed;top:calc(4px + env(safe-area-inset-top));right:6px;z-index:4}
-#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:900}
-.pgj-mute{background:var(--paper)!important;border:3px solid var(--ink)!important}
-.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center;background:rgba(10,16,40,.66);z-index:3}
+#pause{position:fixed;top:calc(4px + env(safe-area-inset-top));right:58px;width:44px;height:44px;z-index:4;background:rgba(20,17,24,.8);color:var(--paper);border:1px solid var(--line);border-radius:4px;font-weight:900}
+.pgj-mute{background:rgba(20,17,24,.8)!important;border:1px solid var(--line)!important;border-radius:4px!important;box-shadow:none!important}
+.scr{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(52px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));text-align:center;background:rgba(10,8,13,.78);z-index:3}
 .in{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
-h1{margin:0;font-size:46px;line-height:1.15;font-weight:900;letter-spacing:3px;color:var(--acc);text-shadow:3px 3px 0 var(--ink)}
+#title{background:none}
+#title .in{margin:auto 0 0}
+h1{margin:0;font-size:min(50px,14vw);line-height:1.1;font-weight:900;font-style:italic;letter-spacing:1px;color:#fff;background:linear-gradient(#fffaf0 30%,#f6c15a 62%,#d8642a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #3a0c06) drop-shadow(0 4px 8px rgba(0,0,0,.8))}
 .scr p{margin:0;font-size:15px}
-#modes{display:flex;flex-direction:column;gap:9px}
-.rule{background:rgba(0,0,0,.5);border:3px solid var(--ink);padding:9px 12px;text-align:left;font-size:14px;line-height:1.6}
+#modes{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+#modes .btn{min-height:54px}
+details.rule{background:rgba(14,12,18,.82);border:1px solid var(--line);border-radius:4px;text-align:left;font-size:14px;line-height:1.65}
+details.rule summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;list-style:none}
+details.rule summary::-webkit-details-marker{display:none}
+details.rule div{padding:0 12px 10px}
 .rule b{color:var(--acc)}
-h2{margin:0;font-size:28px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.two details[open]{grid-column:1/-1}
+h2{margin:0;font-size:28px;font-weight:900}
 #od{font-size:42px;font-weight:900;color:var(--acc);line-height:1.1}
-@media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
-#pick{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#pick .pl{color:#fff;font-weight:900;font-size:14px;text-align:left}#pick .hs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pick .h{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border:3px solid #101830;border-radius:8px;background:#3a5ab8;color:#fff;box-shadow:none;min-height:44px}#pick .h canvas{width:72px;height:84px;margin:-2px -4px 0}#pick .h b{font-size:15px}#pick .h i{font-style:normal;font-size:10.5px;line-height:1.25;opacity:.9}#pick .h.on{background:#ffd040;color:#101830}#pick .vs{display:flex;gap:6px;align-items:center;color:#fff;font-weight:900;font-size:14px}#pick .vs button{flex:1;min-height:40px;border:3px solid #101830;border-radius:8px;background:#eef2ff;color:#101830;font-weight:900;box-shadow:none}#pick .vs button.on{background:#ffd040}
+#pick{display:flex;flex-direction:column;gap:7px}
+#pick .hs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pick .h{display:flex;flex-direction:column;align-items:center;padding:0 0 4px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(#4a4650,#1a171e);overflow:hidden;min-height:44px}
+#pick .h canvas{width:100%;height:62px;object-fit:cover;display:block}
+#pick .h b{font-size:15px;line-height:1.3}
+#pick .h.on{border-color:#ffc060;background:linear-gradient(#a84a22,#3a140c);box-shadow:0 0 0 1px #ffc060,0 0 14px rgba(255,140,50,.45)}
+#pick .ds{font-size:14px;color:#f2e4cc;text-shadow:0 1px 3px #000}
+#pick .vs{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;text-shadow:0 1px 3px #000}
+#pick .vs button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:4px;background:rgba(20,17,24,.82);font-weight:700}
+#pick .vs button.on{border-color:#ffc060;color:#ffd890;background:#4a2012}
+@media (max-height:600px){.in{gap:6px}h1{font-size:34px}#pick .h canvas{height:46px}}
+@media (min-aspect-ratio:115/100){#title{align-items:flex-end;padding-right:max(24px,7vw)}#title .in{margin:auto 0}}
 </style>
 </head>
 <body>
@@ -50,10 +69,9 @@ h2{margin:0;font-size:28px}
 <a class="home" href="../" id="home">← 回 Playground</a>
 <div id="title" class="scr"><div class="in">
   <h1>街頭小英雄</h1>
-  <p>選一個英雄，一波波打進去</p>
   <div id="modes"><button class="btn main" data-o='{"free": true}'>自由模式</button><button class="btn" data-o='{"vs": 1}'>對戰</button></div>
-  <button class="btn" id="rank">排行榜</button>
-  <div class="rule"><b>左邊搖桿</b> 走路，可以往上下走；推到底會自己<b>跑</b>。<br><b>攻</b> 按住就連打，會自動轉向、靠近旁邊的敵人；把人打暈後再打一下就倒。<br><b>跳</b> 跳起來按攻＝飛踢。<b>防</b> 擋正面；推著方向按防＝<b>翻滾</b>閃開。跑步按攻＝衝拳。<br><b>招式</b> 按上排的鈕，用藍色的氣，氣會慢慢回；飛的招式會自動瞄準。<br><b>抓人</b> 走進暈眩的人就抓住，按攻揍、方向＋攻 摔出去。<br><b>撿東西</b> 站在木棍、牛奶、酒瓶上按攻：木棍打人、牛奶回血、酒回氣。<br><b>自由模式</b> 每關 5 波，第 5 波有魔王，一路打到倒下；<b>對戰</b> 選 1 打 1～3。<br><b>鍵盤</b> 方向鍵走、Z 攻 X 跳 C 防、1 2 3 招式。</div>
+  <div class="two"><button class="btn" id="rank">排行榜</button>
+  <details class="rule"><summary>怎麼玩</summary><div><b>左邊搖桿</b> 走路，可以往上下走；推到底會自己<b>跑</b>。<br><b>攻</b> 按住就連打，會自動轉向、靠近旁邊的敵人；把人打暈後再打一下就倒。<br><b>跳</b> 跳起來按攻＝飛踢。<b>防</b> 擋正面；推著方向按防＝<b>翻滾</b>閃開。跑步按攻＝衝拳。<br><b>招式</b> 按上排的鈕，用藍色的氣，氣會慢慢回；飛的招式會自動瞄準。<br><b>抓人</b> 走進暈眩的人就抓住，按攻揍、方向＋攻 摔出去。<br><b>撿東西</b> 站在木棍、牛奶、酒瓶上按攻：木棍打人、牛奶回血、酒回氣。<br><b>自由模式</b> 每關 5 波，第 5 波有魔王，一路打到倒下；<b>對戰</b> 選 1 打 1～3。<br><b>鍵盤</b> 方向鍵走、Z 攻 X 跳 C 防、1 2 3 招式。</div></details></div>
 </div></div>
 <div id="pz" class="scr" hidden><div class="in">
   <h2>暫停</h2>
@@ -73,8 +91,9 @@ h2{margin:0;font-size:28px}
 <script src="../pg-arcade.js?v=1"></script>
 <script src="core.js?v=2"></script>
 <script src="../pg-board.js" defer></script>
-<script src="art.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="art.js?v=3"></script>
+<script src="real.js?v=1"></script>
+<script src="app.js?v=3"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

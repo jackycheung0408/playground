@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#77808c"><canvas id=c width=1400 height=900></canvas>
+<script src="../core.js"></script><script src="../art.js"></script><script src="../real.js"></script><script>
+// 畫風檢查表：?stage=1～5 看場景，預設看全部角色
+const B=BR,g=c.getContext('2d'),q=new URLSearchParams(location.search);const f=(ch,o)=>Object.assign({ch,c:B.CH[ch],t:4,face:1,y:0,hp:100,inv:0},o);
+const d=(ch,o,x,y,s)=>BRArt.fighter(g,f(ch,o),.5,x,y,s);
+if(q.get('stage'))BRArt.scene(g,+q.get('stage'),0,1400,0,620,900,2.1,1);
+else{g.fillStyle='#8a8078';g.fillRect(0,0,1400,900);['huo','bing','xiong','gong','wang'].forEach((h,i)=>{d(h,{st:'stand'},130+i*280,440,3.4);d(h,{st:'atk',atk:B.ATK.p1,t:4},110+i*280,690,1.9);d(h,{st:'run',t:5},220+i*280,690,1.7);d(h,{st:'hurt'},80+i*280,870,1.3);d(h,{st:'jump'},160+i*280,870,1.3);d(h,{st:'lie'},235+i*280,870,1.1)})}
+</script>

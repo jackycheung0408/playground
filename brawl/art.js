@@ -132,7 +132,7 @@
       arm(nx - cos(p.lean) * sx * .6, ny + 3 - sin(p.lean) * sx * .5, p.af, K, 0, hold) }) }, s, s);
     FL = 0; g.restore() }
   // 外框：依體型放大（big）後呼叫，避免各處重算
-  const draw = (ctx, f, t, x, y, s) => { const b = (f.c.big ? 1.2 : f.ch === 'xiong' ? 1.1 : f.ch === 'bing' ? .95 : 1) * ART; const yy = f.dy == null ? f.y : f.dy, o = f.dy; f.dy = yy / b; fighter(ctx, f, t, x, y, s * b); f.dy = o;
+  const draw = (ctx, f, t, x, y, s) => { const real = G.BRReal && G.BRReal.fighter(ctx, f, t, x, y, s, { pose, ease }); const b = (f.c.big ? 1.2 : f.ch === 'xiong' ? 1.1 : f.ch === 'bing' ? .95 : 1) * ART; const yy = f.dy == null ? f.y : f.dy, o = f.dy; f.dy = yy / b; if (!real) fighter(ctx, f, t, x, y, s * b); f.dy = o;
     g = ctx; if (f.st === 'frozen') { g.save(); g.globalAlpha = .5; P('#a8e0ff', () => pl(x - 30 * s, y + 3 * s, x - 34 * s, y - 60 * s, x - 14 * s, y - 112 * s, x + 16 * s, y - 108 * s, x + 34 * s, y - 56 * s, x + 28 * s, y + 3 * s), 2.4, '#ffffff'); g.globalAlpha = .8; P(null, () => { pl(x - 20 * s, y - 60 * s, x - 6 * s, y - 92 * s); pl(x + 12 * s, y - 30 * s, x + 22 * s, y - 58 * s) }, 2.4, '#fff'); g.restore() }
     if (f.st === 'dizzy') for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.1, px = x + cos(a) * 19 * s, py = y + (-116 * b / ART + sin(a) * 5) * s; P('#ffe040', () => { for (let j = 0; j < 10; j++) { const r = (j % 2 ? 2.6 : 6) * s, q = j * .628 - 1.57; g[j ? 'lineTo' : 'moveTo'](px + cos(q) * r, py + sin(q) * r) } g.closePath() }, 1.3) } };
   // ---------- 場景 ----------
@@ -168,10 +168,10 @@
     hall(D) { slabs(D, ['#8a7ca0', '#b4a8c4', '#8c80a4'], 'rgba(40,28,60,.4)'); g.fillStyle = gr(D * .2, D * .86, '#a01c30', '#cc2c40', '#98182c'); g.fillRect(0, D * .2, TW, D * .66); for (const y of [.2, .82]) { g.fillStyle = '#e8c460'; g.fillRect(0, D * y, TW, D * .04) } for (let i = 0; i < 12; i++) P(null, () => pl(i * 80 + 40, D * .4, i * 80 + 66, D * .53, i * 80 + 40, D * .66, i * 80 + 14, D * .53, i * 80 + 40, D * .4), 2, 'rgba(240,200,100,.5)') }
   };
   function tile(h, k, f) { const c = document.createElement('canvas'), q = g; c.width = Math.ceil(TW * k); c.height = Math.ceil(h * k); g = c.getContext('2d'); g.scale(c.width / TW, k); f(); g = q; return c }
-  function scene(ctx, stage, cam, W, top, FT, FB, K, dpr) { g = ctx; FL = 0; const kind = KIND[(stage - 1) % 5], H = (FT - top) / K, D = (FB - FT) / K, k = K * Math.min(2, dpr), key = [kind, K.toFixed(3), H | 0, D | 0, dpr].join();
+  function scene(ctx, stage, cam, W, top, FT, FB, K, dpr) { if (G.BRReal && G.BRReal.scene(ctx, stage, cam, W, top, FT, FB, K, dpr)) return; g = ctx; FL = 0; const kind = KIND[(stage - 1) % 5], H = (FT - top) / K, D = (FB - FT) / K, k = K * Math.min(2, dpr), key = [kind, K.toFixed(3), H | 0, D | 0, dpr].join();
     if (cache.key !== key) { cache.key = key; const up = f => () => { g.translate(0, H); f(H, rnd(77 + stage)) }; cache.s = tile(H, k, up(SKY[kind])); cache.m = tile(H, k, up(MID[kind])); cache.f = tile(D, k, () => FLOOR[kind](D, rnd(31 + stage))) }
     const lay = (c, p, y, h) => { const w = TW * K; let x = -(((cam * p) % TW) + TW) % TW * K; for (; x < W; x += w) g.drawImage(c, x, y, w + .5, h) };
     lay(cache.s, kind === 'wall' || kind === 'hall' ? .6 : .18, top, FT - top + .5); lay(cache.m, kind === 'tree' || kind === 'ice' ? .75 : .9, top, FT - top + .5); lay(cache.f, 1, FT, FB - FT + 1);
     g.fillStyle = gr(FT, FT + 12 * K, 'rgba(0,0,0,.28)', 'rgba(0,0,0,0)'); g.fillRect(0, FT, W, 12 * K) }
-  G.BRArt = { fighter: draw, head: (ctx, ch, x, y, s) => { g = ctx; FL = 0; at(x, y, 0, () => head(ch, { ch, st: 'stand', hp: 1 }, 0, null), s) }, scene, LOOK };
+  G.BRArt = { fighter: draw, head: (ctx, ch, x, y, s) => { if (G.BRReal && G.BRReal.head(ctx, ch, x, y, s)) return; g = ctx; FL = 0; at(x, y, 0, () => head(ch, { ch, st: 'stand', hp: 1 }, 0, null), s) }, scene, LOOK };
 })(window);
