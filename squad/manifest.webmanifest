@@ -1,13 +1,13 @@
 {
   "name": "路人戰隊",
   "short_name": "路人戰隊",
-  "description": "三個灰灰的路人組隊打魔王，再開公車機器人打巨大魔王。",
+  "description": "三個普通路人組隊打魔王，再開公車機器人打巨大魔王。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#2a2738",
-  "theme_color": "#2a2738",
+  "background_color": "#f6f9ff",
+  "theme_color": "#f6f9ff",
   "lang": "zh-Hant",
   "icons": [
     {
