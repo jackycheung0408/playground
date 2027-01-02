@@ -170,3 +170,15 @@ for (const [L, need] of [[1, 28], [6, 38]]) {
   for (const f of ['index.html', 'core.js', 'icon-192.png']) assert(sw.includes(f));
 }
 console.log('bomber OK');
+// 闖關 12 關：地圖與電腦加成照關卡設定，每關都會結束
+{
+  assert.equal(BM.STAGES.length, 12);
+  for (const s of BM.STAGES) {
+    const S = BM.newRound({ ...s, seed: 3, n: s.ai + 1 }), m = S.players.map(() => ({}));
+    if (s.items === false) assert(S.item.every(v => !v), '沒道具的關不能有道具');
+    assert.equal(S.players[0].pow, 2, '加成不能給玩家');
+    if (s.foe) for (const k in s.foe) assert.equal(S.players[1][k], s.foe[k]);
+    while (!S.over) BM.step(S, S.players.map((p, i) => BM.aiThink(S, i, m[i], s.lv)));
+  }
+  console.log('闖關 12 關都跑得完');
+}

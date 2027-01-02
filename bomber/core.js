@@ -39,15 +39,32 @@
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = idx(x, y);
       if (x % 2 === 1 && y % 2 === 1) g[i] = WALL;
-      else if (!safe.has(i) && R() < 0.74) { g[i] = BRICK; if (R() < 0.42) item[i] = bag[Math.floor(R() * bag.length)] }
+      else if (!safe.has(i) && R() < (opt.brick || 0.74)) { g[i] = BRICK; if (R() < 0.42 && opt.items !== false) item[i] = bag[Math.floor(R() * bag.length)] }
     }
     const players = [];
     for (let i = 0; i < n; i++) {
       const [sx, sy] = SPAWN[i];
       players.push({ id: i, x: mid(sx), y: mid(sy), alive: true, pow: 2, max: 1, spd: 0, kick: false, pierce: false, shield: false, inv: 0, used: 0, dir: 0, face: 3, walk: 0, remote: false, killer: -2, diedAt: -1 });
+      if (i && opt.foe) Object.assign(players[i], opt.foe);   // 闖關：電腦開場加成
     }
     return { t: 0, g, item, fl: new Uint8Array(W * H), flOwner: new Int8Array(W * H).fill(-1), players, bombs: [], bid: 0, shrink: 0, endT: -1, over: false, winner: -1, events: [] };
   }
+
+  // 闖關 12 關：ai 電腦數、lv 電腦等級、brick 木箱密度、items 有沒有道具、foe 電腦開場加成
+  const STAGES = [
+    { n: '開張第一天', ai: 1, lv: 0 },
+    { n: '隔壁攤來踢館', ai: 1, lv: 2 },
+    { n: '兩個一起上', ai: 2, lv: 1 },
+    { n: '空曠廣場', ai: 1, lv: 3, brick: 0.3, t: '木箱很少，沒什麼地方躲' },
+    { n: '夜市大混戰', ai: 3, lv: 2 },
+    { n: '倉庫塞爆', ai: 2, lv: 3, brick: 0.95, t: '木箱超多，先開路' },
+    { n: '辣椒吃太多', ai: 2, lv: 3, foe: { pow: 4 }, t: '電腦一開始火力就很大' },
+    { n: '三面包圍', ai: 3, lv: 3 },
+    { n: '什麼都沒有', ai: 2, lv: 4, items: false, t: '整場沒有道具' },
+    { n: '拖鞋快手', ai: 3, lv: 4, foe: { spd: 1 }, t: '電腦走得比較快' },
+    { n: '老攤主出馬', ai: 3, lv: 5 },
+    { n: '夜市霸王', ai: 3, lv: 6, foe: { shield: true }, t: '電腦有鍋蓋盾' },
+  ];
 
   const bombAt = (S, x, y) => S.bombs.find(b => b.x === x && b.y === y);
   function passable(S, x, y, p) {
@@ -362,6 +379,6 @@
     return { d: (mem.d = d) };
   }
 
-  const api = { W, H, U, TPS, FUSE, FLAME, SHRINK_AT, END_AT, SPIRAL, E, WALL, BRICK, ITEMS, DX, DY, SPAWN, idx, cellOf, mid, rng, newRound, step, moveP, placeBomb, passable, blastCells, dangerMap, aiThink, aiParams, bombAt, speedOf, tryKick };
+  const api = { W, H, U, TPS, FUSE, FLAME, SHRINK_AT, END_AT, SPIRAL, E, WALL, BRICK, ITEMS, DX, DY, SPAWN, idx, cellOf, mid, rng, newRound, step, moveP, placeBomb, passable, blastCells, dangerMap, aiThink, STAGES, aiParams, bombAt, speedOf, tryKick };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BM = api;
 })(typeof window !== 'undefined' ? window : globalThis);
