@@ -3,7 +3,7 @@
  * 前半段是不碰畫面的房間規則（node 可測），後半段是房間畫面與連線。畫面端的接口在 app.js 的 ESApp。 */
 (function (root) {
   'use strict';
-  const SEATS = 8, ASK_LIMIT = 90e3, PRE_LIMIT = 34e3, GRACE = 6e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
+  const SEATS = 8, ASK_LIMIT = 90e3, PRE_LIMIT = 34e3, GRACE = 6e3, HOST_WAIT = 180e3, KEEP = 30 * 60e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
 
   // 房間名單（真人，第 0 個是房主）→ 四個座位；空位給電腦。暱稱最多 6 個字、重複的加編號
   function seats(list) {
@@ -19,6 +19,8 @@
     if (s.over || !s.q || E.actor(s) !== seat || s.pl[seat].ai || m.qn !== qn) return false;
     E.answer(s, m.a); return true;
   }
+  // 上一場的紀錄還能不能回去（關掉 app 再開用）
+  const usable = (r, now) => !!(r && r.code && r.me && now - r.at < KEEP && (!r.host || r.s));
   const note = (s, t) => { s.log.push(t); s.ev.push({ k: 'msg', t }) };
   // 有人離開：電腦接手。回來了再還給他
   function takeover(s, seat) { const P = s.pl[seat]; if (!P || P.ai) return false; P.ai = CPU_STYLE[seat]; note(s, `${P.n}離開了，電腦接手`); return true }
@@ -28,7 +30,7 @@
   // 傳給客人的狀態：亂數不給（免得能先算骰子）、訊息只留最後幾則
   const pack = s => Object.assign({}, s, { ev: [], rs: 0, log: s.log.slice(-4) });
 
-  const N = root.ESOnline = { SEATS, ASK_LIMIT, seats, accept, takeover, giveBack, auto, pack };
+  const N = root.ESOnline = { SEATS, ASK_LIMIT, usable, seats, accept, takeover, giveBack, auto, pack };
   if (!root.document) return;
 
   // ===== 以下是瀏覽器 ===== //
@@ -44,9 +46,20 @@
   // 客人用
   let queue = [], gotN = 0, sent = null, hostGone = 0, next = null;
 
+  const back = document.createElement('button'); back.id = 'rejoin'; back.className = 'btn main'; back.hidden = true; $('#netbtn').after(back);
   const app = () => root.ESApp, S = () => app().A.S, live = () => playing && S() && S().pl && S().online;
   const send = m => { if (ch) { m.from = me; ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => { }) } };
   const nick = () => (store('pg.nick') || '').trim();
+
+  // ---------- 回到上一場 ----------
+  const KEY = 'es.room';
+  const saved = () => { try { const r = JSON.parse(store(KEY)); return usable(r, Date.now()) ? r : null } catch (e) { return null } };
+  const forget = () => { try { localStorage.removeItem(KEY) } catch (e) { } };
+  // 房主存整局（含亂數）；客人只要房號和身分
+  function remember(s) {
+    if (!playing || !code) return; if (s && s.over) return forget();
+    store(KEY, JSON.stringify(host ? { code, me, host: true, at: Date.now(), list, map, rounds, want, seq, qn, gid, s: E.save(s) } : { code, me, at: Date.now() }));
+  }
 
   // ---------- 房間畫面 ----------
   const box = document.createElement('div'); box.id = 'net'; box.className = 'scr'; box.hidden = true;
@@ -111,26 +124,29 @@
     if (!ch) return; const ids = Object.keys(ch.presenceState()), now = Date.now();
     if (host) {
       if (!playing) { const n = list.length; list = list.filter(p => p.id === me || ids.includes(p.id)); if (list.length !== n) { roster(); if (!box.hidden) roomDraw() } }
-      else list.forEach((p, i) => { if (!i) return; if (ids.includes(p.id)) delete away[i]; else away[i] = away[i] || now });
+      else list.forEach((p, i) => { if (!i) return; if (!ids.includes(p.id)) { away[i] = away[i] || now; return } delete away[i]; if (live() && giveBack(S(), i)) app().fx() });
     } else if (hostId) { if (ids.includes(hostId)) hostGone = 0; else hostGone = hostGone || now }
   }
   // 每 2 秒：房主補送最新狀態（漏接、重新整理都救得回）、處理離開和想太久；客人重送還沒被收到的答案
+  const WAITING = '房主斷線了，等他回來（最多 3 分鐘）';
   function beat() {
     const now = Date.now();
     if (host) {
       if (!live()) return; const s = S();
+      remember(s);
       for (const i in away) if (now - away[i] > GRACE && takeover(s, +i)) app().fx();
       const w = E.actor(s);   // 房主自己（0）有畫面倒數，不代答
       if (!s.over && s.q && w && !s.pl[w].ai && now - asked > (s.q.k === 'pre' || s.q.k === 'reply' ? PRE_LIMIT : ASK_LIMIT) && auto(E, s)) app().fx();
       send({ k: 's', gid, n: seq, qn, s: pack(s), ev: [] });
     } else {
-      if (hostGone && now - hostGone > GRACE) return ended('房主離線了，這局結束');
+      if (hostGone && now - hostGone > HOST_WAIT) return ended('房主離線太久，這局結束');
+      if (hostGone && now - hostGone > GRACE && live() && !S().log.includes(WAITING)) S().log.push(WAITING);
       if (!hostId && helloAt && now - helloAt > 5000) hint('找不到這個房間（房主要先開房）');
       if (!hostId) send({ k: 'hello', nick: nick() || '玩家' });
       if (sent && sent.qn === qn) send(sent);
     }
   }
-  function ended(t) { const A = app().A; quit(); A.menu(); A.S = null; screen(); hint(t) }
+  function ended(t) { const A = app().A; forget(); quit(); A.menu(); A.S = null; screen(); hint(t) }
   function recv(m) {
     if (!m || m.from === me) return;
     if (host) {
@@ -145,13 +161,14 @@
       else if (m.k === 'leave' && i > 0) { if (!playing) { list.splice(i, 1); roster(); if (!box.hidden) roomDraw() } else away[i] = 1 }
       return;
     }
-    if (m.k === 'full') { if (m.to === me) ended(m.busy ? '這間正在對戰中' : '房間滿了（最多 4 人）'); return }
+    if (m.k === 'full') { if (m.to === me) ended(m.busy ? '這間正在對戰中' : '房間滿了（最多 8 人）'); return }
     if (m.k === 'room') { hostId = m.from; list = m.list; map = m.map; rounds = m.rounds; if (m.want != null) want = m.want; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
     if (m.k === 'bye') { if (m.from === hostId) ended('房主離開了，這局結束'); return }
     if (m.k === 's') {
       hostId = m.from;
-      if (m.gid !== gid) { const seat = m.s.seatIds.indexOf(me); if (seat < 0 || m.s.over) return; gid = m.gid; N.seat = seat; gotN = m.n; qn = m.qn; sent = null; queue = []; next = m; playing = true; box.hidden = true; app().A.start({ net: 1 }) }
+      if (m.gid !== gid) { const seat = m.s.seatIds.indexOf(me); if (m.s.over) forget(); if (seat < 0 || m.s.over) return; gid = m.gid; N.seat = seat; gotN = m.n; qn = m.qn; sent = null; queue = []; next = m; playing = true; box.hidden = true; app().A.start({ net: 1 }) }
       else if (m.n > gotN) { gotN = m.n; queue.push(m) }
+      remember(m.s);
     }
   }
 
@@ -167,6 +184,7 @@
     if (!host || !playing || !s.online) return;
     if (s.q !== lastQ) { lastQ = s.q; qn++; asked = Date.now() }
     send({ k: 's', gid, n: ++seq, qn, s: pack(s), ev });
+    remember(s);
   };
   // A.start({net:1}) 之後：有要開的局就開，沒有（按了「再玩一次」）就回房間
   N.begin = () => {
@@ -176,7 +194,19 @@
     if (host) { app().fx() }
   };
   // 回選單＝離開房間
-  N.menu = () => { if (playing) { if (!host) send({ k: 'leave' }); quit() } };
+  N.menu = () => { if (playing) { if (host) forget(); else send({ k: 'leave' }); quit() } };   // 房主按回選單＝這局結束
+  N.titleSync = () => { const r = saved(); back.hidden = !r; if (r) back.textContent = `回到上一場（房號 ${r.code}）` };
+  async function rejoin() {
+    const r = saved(); if (!r) return N.titleSync();
+    me = r.me; try { sessionStorage.setItem('es.netid', me) } catch (e) { }
+    await join(r.code, !!r.host); if (code !== r.code) return;
+    if (!r.host) return hint('正在回到上一場…（房主要在線上）');
+    let s; try { s = E.load(r.s) } catch (e) { forget(); quit(); screen(); return hint('上一場的資料壞了') }
+    // 題號、序號往後跳，客人手上舊的答案不會被當成新的
+    list = r.list; map = r.map; rounds = r.rounds; want = r.want; gid = r.gid; seq = r.seq + 1000; qn = r.qn + 1000; lastQ = null; N.seat = 0;
+    next = { s }; playing = true; box.hidden = true; app().A.start({ net: 1 });
+  }
+  back.onclick = rejoin;
 
   function startGame() {
     const s = E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map, seats: seats(list), foes: Math.max(list.length, want) - 1 });
@@ -209,5 +239,6 @@
   $('#pause').addEventListener('click', run);
   addEventListener('pagehide', () => { if (code && !host) send({ k: 'leave' }) });
   const q = new URLSearchParams(location.search).get('room');
-  if (q && /^[A-Z0-9]{4}$/i.test(q)) { open(); $('#nCode').value = q.toUpperCase(); hint('填暱稱，按「加入房間」') }
+  N.titleSync();
+  if (q && /^[A-Z0-9]{4}$/i.test(q) && !(saved() && saved().code === q.toUpperCase())) { open(); $('#nCode').value = q.toUpperCase(); hint('填暱稱，按「加入房間」') }
 })(typeof window === 'undefined' ? globalThis : window);

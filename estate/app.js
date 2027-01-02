@@ -427,7 +427,7 @@
     const cw = (w - 32 - 18) / 4;
     Object.keys(E.MAPS).forEach((id, i) => btn(x + 16 + (i % 4) * (cw + 6), y + 50 + Math.floor(i / 4) * 52, cw, 44, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 15 })) }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
-  function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has) }
+  function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has); if (net() && net().titleSync) net().titleSync() }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
   function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
   function go(s) { E.use(s.map || 'tw'); geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); ME = s.online ? net().seat : 0; const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
