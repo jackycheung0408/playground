@@ -1,0 +1,206 @@
+/* 寶島地產王：連線（Supabase Realtime broadcast＋presence，頻道 es:<房號>，不用資料表）。
+ * 房主跑唯一一份規則（core.js），每一步廣播整份狀態＋事件；客人只畫畫面、把答案傳給房主。
+ * 前半段是不碰畫面的房間規則（node 可測），後半段是房間畫面與連線。畫面端的接口在 app.js 的 ESApp。 */
+(function (root) {
+  'use strict';
+  const SEATS = 4, ASK_LIMIT = 90e3, GRACE = 6e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆'], CPU_STYLE = ['card', 'land', 'safe', 'card'];
+
+  // 房間名單（真人，第 0 個是房主）→ 四個座位；空位給電腦。暱稱最多 6 個字、重複的加編號
+  function seats(list) {
+    const used = new Set();
+    return Array.from({ length: SEATS }, (_, i) => {
+      const p = list[i], base = p ? Array.from(String(p.nick || '').trim() || '玩家').slice(0, 6).join('') : CPU[i];
+      let n = base, k = 2; while (used.has(n)) n = base + k++; used.add(n);
+      return { n, ai: p ? null : CPU_STYLE[i] };
+    });
+  }
+  // 房主收到客人的答案：要輪到他、而且是回答「現在這一題」（qn）才算
+  function accept(E, s, seat, qn, m) {
+    if (s.over || !s.q || s.cur !== seat || s.pl[seat].ai || m.qn !== qn) return false;
+    E.answer(s, m.a); return true;
+  }
+  const note = (s, t) => { s.log.push(t); s.ev.push({ k: 'msg', t }) };
+  // 有人離開：電腦接手。回來了再還給他
+  function takeover(s, seat) { const P = s.pl[seat]; if (!P || P.ai) return false; P.ai = CPU_STYLE[seat]; note(s, `${P.n}離開了，電腦接手`); return true }
+  function giveBack(s, seat) { const P = s.pl[seat]; if (!P || !P.ai) return false; P.ai = null; note(s, `${P.n}回來了`); return true }
+  // 想太久：這一題電腦代答，之後還是他自己玩
+  function auto(E, s) { const P = s.pl[s.cur]; if (s.over || !s.q || P.ai) return false; P.ai = 'safe'; E.ai(s); P.ai = null; return true }
+  // 傳給客人的狀態：亂數不給（免得能先算骰子）、訊息只留最後幾則
+  const pack = s => Object.assign({}, s, { ev: [], rs: 0, log: s.log.slice(-4) });
+
+  const N = root.ESOnline = { SEATS, ASK_LIMIT, seats, accept, takeover, giveBack, auto, pack };
+  if (!root.document) return;
+
+  // ===== 以下是瀏覽器 ===== //
+  const $ = q => document.querySelector(q), E = root.ES;
+  const SB_URL = 'https://gerqdagicybtyilihvvm.supabase.co', SB_KEY = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y', CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch (e) { return null } };
+  let me; try { me = sessionStorage.getItem('es.netid') } catch (e) { }
+  if (!me) { me = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('es.netid', me) } catch (e) { } }
+
+  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 30, playing = false, timer = 0, helloAt = 0;
+  // 房主用
+  let seq = 0, qn = 0, lastQ = null, asked = 0, gid = 0, away = {};
+  // 客人用
+  let queue = [], gotN = 0, sent = null, hostGone = 0, next = null;
+
+  const app = () => root.ESApp, S = () => app().A.S, live = () => playing && S() && S().pl && S().online;
+  const send = m => { if (ch) { m.from = me; ch.send({ type: 'broadcast', event: 'm', payload: m }).catch(() => { }) } };
+  const nick = () => (store('pg.nick') || '').trim();
+
+  // ---------- 房間畫面 ----------
+  const box = document.createElement('div'); box.id = 'net'; box.className = 'scr'; box.hidden = true;
+  box.innerHTML = `<div class="in"><h2>找朋友一起玩</h2>
+    <div id="nJoin" class="in"><input id="nNick" maxlength="12" placeholder="你的暱稱" aria-label="你的暱稱">
+      <button class="btn main" id="nMake">開房間</button>
+      <input id="nCode" maxlength="4" placeholder="4 碼房號" aria-label="房號" autocapitalize="characters" autocomplete="off">
+      <button class="btn" id="nGo">加入房間</button></div>
+    <div id="nRoom" class="in" hidden><div class="code">房號 <b id="nShow"></b></div>
+      <div id="nList" class="rule"></div>
+      <div id="nLen" class="pair"><button class="btn" data-r="30">短局 30 天</button><button class="btn" data-r="0">打到剩一人</button></div>
+      <button class="btn main" id="nStart">開始</button>
+      <button class="btn" id="nShare">傳給朋友</button></div>
+    <p id="nHint"></p>
+    <button class="btn" id="nBack">← 返回</button></div>`;
+  document.body.append(box);
+  const css = document.createElement('style');
+  css.textContent = '#net input{width:100%;min-height:48px;padding:8px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:18px;text-align:center;user-select:text;-webkit-user-select:text}#net .code b{font-size:38px;letter-spacing:6px;color:var(--acc);user-select:text;-webkit-user-select:text}#net .pair{display:flex;gap:8px}#net .pair .on{background:var(--acc)}#net .btn:disabled{opacity:.5}#net{background:rgba(30,20,10,.85)}';
+  document.head.append(css);
+  const hint = t => { $('#nHint').textContent = t };
+  function screen() {
+    for (const k of ['title', 'over', 'pz']) $('#' + k).hidden = true;
+    box.hidden = false; $('#nJoin').hidden = !!code; $('#nRoom').hidden = !code; if (code) roomDraw();
+  }
+  function roomDraw() {
+    $('#nShow').textContent = code;
+    const el = $('#nList'); el.textContent = '';
+    for (let i = 0; i < SEATS; i++) { const p = list[i], d = document.createElement('div'); d.textContent = `${i + 1}. ` + (p ? p.nick + (p.id === me ? '（你）' : '') + (i === 0 ? '・房主' : '') : `電腦 ${CPU[i]}`); el.append(d) }
+    $('#nLen').hidden = $('#nStart').hidden = !host; $('#nStart').disabled = list.length < 2;
+    for (const b of $('#nLen').children) b.classList.toggle('on', +b.dataset.r === rounds);
+    if (host) hint(list.length < 2 ? '等朋友加入…（至少 2 個人）' : '人到齊就按開始，空位由電腦補');
+  }
+  // 回到房間畫面（這局的地圖收掉，背景換回示範地圖）
+  function lobby() { playing = false; const A = app().A; A.menu(); A.S = null; screen(); if (!host && code) hint('等房主按開始…') }
+
+  // ---------- 連線 ----------
+  const lib = () => root.supabase ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'; s.onload = ok; s.onerror = no; document.head.append(s) });
+  async function join(c, asHost) {
+    quit(); code = c; host = asHost; hostId = asHost ? me : null; list = asHost ? [{ id: me, nick: nick() || '房主' }] : [];
+    screen(); hint('連線中…');
+    try { await lib() } catch (e) { if (code === c) { quit(); screen(); hint('連不上，檢查網路後再試') } return }
+    if (code !== c) return;
+    sb = sb || root.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 40 } } });
+    const mine = ch = sb.channel('es:' + c, { config: { broadcast: { self: false, ack: false }, presence: { key: me } } });
+    mine.on('broadcast', { event: 'm' }, ({ payload }) => { if (ch === mine) recv(payload) });
+    mine.on('presence', { event: 'sync' }, () => { if (ch === mine) presence() });
+    mine.subscribe(st => {
+      if (ch !== mine || st !== 'SUBSCRIBED') return;
+      mine.track({ id: me });
+      if (host) roomDraw(); else { helloAt = Date.now(); send({ k: 'hello', nick: nick() || '玩家' }) }
+    });
+    timer = setInterval(beat, 2000);
+  }
+  function quit() {
+    if (ch) { if (host) send({ k: 'bye' }); const c = ch; ch = null; setTimeout(() => sb.removeChannel(c), 300) }
+    clearInterval(timer); code = null; host = false; list = []; playing = false; queue = []; sent = null; next = null; away = {}; hostGone = 0; gotN = 0; gid = 0; lastQ = null;
+    box.hidden = true;
+  }
+  function roster() { send({ k: 'room', list, map, rounds }) }
+  function presence() {
+    if (!ch) return; const ids = Object.keys(ch.presenceState()), now = Date.now();
+    if (host) {
+      if (!playing) { const n = list.length; list = list.filter(p => p.id === me || ids.includes(p.id)); if (list.length !== n) { roster(); if (!box.hidden) roomDraw() } }
+      else list.forEach((p, i) => { if (!i) return; if (ids.includes(p.id)) delete away[i]; else away[i] = away[i] || now });
+    } else if (hostId) { if (ids.includes(hostId)) hostGone = 0; else hostGone = hostGone || now }
+  }
+  // 每 2 秒：房主補送最新狀態（漏接、重新整理都救得回）、處理離開和想太久；客人重送還沒被收到的答案
+  function beat() {
+    const now = Date.now();
+    if (host) {
+      if (!live()) return; const s = S();
+      for (const i in away) if (now - away[i] > GRACE && takeover(s, +i)) app().fx();
+      if (!s.over && s.q && s.cur && !s.pl[s.cur].ai && now - asked > ASK_LIMIT && auto(E, s)) app().fx();
+      send({ k: 's', gid, n: seq, qn, s: pack(s), ev: [] });
+    } else {
+      if (hostGone && now - hostGone > GRACE) return ended('房主離線了，這局結束');
+      if (!hostId && helloAt && now - helloAt > 5000) hint('找不到這個房間（房主要先開房）');
+      if (!hostId) send({ k: 'hello', nick: nick() || '玩家' });
+      if (sent && sent.qn === qn) send(sent);
+    }
+  }
+  function ended(t) { const A = app().A; quit(); A.menu(); A.S = null; screen(); hint(t) }
+  function recv(m) {
+    if (!m || m.from === me) return;
+    if (host) {
+      const i = list.findIndex(p => p.id === m.from);
+      if (m.k === 'hello') {
+        if (i < 0) {
+          if (playing || list.length >= SEATS) return send({ k: 'full', to: m.from, busy: playing });
+          list.push({ id: m.from, nick: String(m.nick || '玩家').slice(0, 12) });
+        } else if (playing && live()) { delete away[i]; giveBack(S(), i); app().fx(); return }
+        roster(); if (!box.hidden) roomDraw();
+      } else if (m.k === 'a' && i > 0 && live() && accept(E, S(), i, qn, m)) { lastQ = null; app().fx() }
+      else if (m.k === 'leave' && i > 0) { if (!playing) { list.splice(i, 1); roster(); if (!box.hidden) roomDraw() } else away[i] = 1 }
+      return;
+    }
+    if (m.k === 'full') { if (m.to === me) ended(m.busy ? '這間正在對戰中' : '房間滿了（最多 4 人）'); return }
+    if (m.k === 'room') { hostId = m.from; list = m.list; map = m.map; rounds = m.rounds; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
+    if (m.k === 'bye') { if (m.from === hostId) ended('房主離開了，這局結束'); return }
+    if (m.k === 's') {
+      hostId = m.from;
+      if (m.gid !== gid) { const seat = m.s.seatIds.indexOf(me); if (seat < 0 || m.s.over) return; gid = m.gid; N.seat = seat; gotN = m.n; qn = m.qn; sent = null; queue = []; next = m; playing = true; box.hidden = true; app().A.start({ net: 1 }) }
+      else if (m.n > gotN) { gotN = m.n; queue.push(m) }
+    }
+  }
+
+  // ---------- 給 app.js 用 ----------
+  N.seat = 0;
+  N.guest = () => playing && !host;
+  N.pending = () => !host && !!sent && sent.qn === qn;
+  N.queued = () => queue.length;
+  N.answer = a => { sent = { k: 'a', a, qn }; send(sent) };
+  N.pull = () => { const m = queue.shift(); if (m) qn = m.qn; return m };
+  // 房主每走一步就廣播（app.js 的 fx 呼叫）
+  N.push = (s, ev) => {
+    if (!host || !playing || !s.online) return;
+    if (s.q !== lastQ) { lastQ = s.q; qn++; asked = Date.now() }
+    send({ k: 's', gid, n: ++seq, qn, s: pack(s), ev });
+  };
+  // A.start({net:1}) 之後：有要開的局就開，沒有（按了「再玩一次」）就回房間
+  N.begin = () => {
+    if (!next) { if (code) lobby(); else { app().A.menu(); app().A.S = null } return }
+    const m = next; next = null;
+    app().go(m.s);
+    if (host) { app().fx() }
+  };
+  // 回選單＝離開房間
+  N.menu = () => { if (playing) { if (!host) send({ k: 'leave' }); quit() } };
+
+  function startGame() {
+    const s = E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map, seats: seats(list) });
+    s.seatIds = list.map(p => p.id); N.seat = 0; gid = 1 + (Math.random() * 1e9 | 0); seq = 0; qn = 0; lastQ = null; away = {};
+    next = { s }; playing = true; box.hidden = true; app().A.start({ net: 1 });
+  }
+
+  // ---------- 按鈕 ----------
+  const named = () => { const v = $('#nNick').value.trim(); if (!v) { hint('先取個暱稱'); $('#nNick').focus(); return false } store('pg.nick', v); return true };
+  const open = () => { $('#nNick').value = nick(); hint(''); screen() };
+  $('#netbtn').onclick = open;
+  $('#nMake').onclick = () => { if (named()) join(Array.from({ length: 4 }, () => CH[Math.random() * CH.length | 0]).join(''), true) };
+  $('#nGo').onclick = () => { const c = $('#nCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return hint('房號是 4 碼'); if (named()) join(c, false) };
+  $('#nStart').onclick = () => { if (host && list.length >= 2) startGame() };
+  $('#nLen').onclick = e => { const b = e.target.closest('button'); if (b) { rounds = +b.dataset.r; roomDraw(); roster() } };
+  $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); quit(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
+  $('#nShare').onclick = async () => {
+    const url = location.origin + location.pathname + '?room=' + code + '&openExternalBrowser=1', text = '來寶島地產王一起玩！房號 ' + code;
+    try { if (navigator.share) { await navigator.share({ title: '寶島地產王', text, url }); return } } catch (e) { return }
+    try { await navigator.clipboard.writeText(text + ' ' + url); hint('已複製邀請連結') } catch (e) { hint(url) }
+  };
+  // 連線中不能暫停（別人在等）：暫停畫面照開，規則不停
+  const run = () => { if (playing) app().A.paused = false };
+  document.addEventListener('visibilitychange', run); addEventListener('keydown', run);
+  $('#pause').addEventListener('click', run);
+  addEventListener('pagehide', () => { if (code && !host) send({ k: 'leave' }) });
+  const q = new URLSearchParams(location.search).get('room');
+  if (q && /^[A-Z0-9]{4}$/i.test(q)) { open(); $('#nCode').value = q.toUpperCase(); hint('填暱稱，按「加入房間」') }
+})(typeof window === 'undefined' ? globalThis : window);
