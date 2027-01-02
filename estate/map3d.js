@@ -143,7 +143,7 @@ function create() {
       sun.position.set(target.x - 3, 10, target.z + 6); sun.target.position.copy(target);
       const mine = look();
       o.pl.forEach((p, i) => { const name = i === o.me ? mine.c : CPU[i] || 'female-f', st = seat(i, name, i === o.me ? mine.d : 'none'), f = st.fig; if (!f) return;
-        f.g.visible = st.ring.visible = p.alive; const x = p.x + OFF[i][0], z = p.y + OFF[i][1]; f.g.position.set(x, .06, z); st.ring.position.set(x, .075, z);
+        f.g.visible = st.ring.visible = p.alive; const o2 = p.off || OFF[i], x = p.x + o2[0], z = p.y + o2[1]; f.g.position.set(x, .06, z); st.ring.position.set(x, .075, z);
         if (f.emo > 0 && (f.emo -= dt) <= 0) f.play('idle');
         if (p.moving) { f.play('walk'); f.g.rotation.y = Math.atan2(p.dx, p.dy) } else if (f.clip === 'walk') { f.play('idle'); f.g.rotation.y = Math.PI / 4 } else if (!p.dx && !p.dy && f.g.rotation.y === 0) f.g.rotation.y = Math.PI / 4;
         f.mx.update(dt) });
