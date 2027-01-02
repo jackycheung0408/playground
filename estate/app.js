@@ -70,7 +70,23 @@
   }
 
   // ===== 地圖 =====
+  // 3D（map3d.js）準備好就畫 3D：主畫布這一塊挖空透出底下的 WebGL，地名、神明、飄字仍畫在這裡
+  function draw3D(s, t) {
+    const D = window.ES3D; if (!D || !D.ready) return false;
+    const pos = s.pl.map((p, i) => fig[i] || { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }), f = s === demo ? { x: E.POS[(t * 1.2 | 0) % E.N][0], y: E.POS[(t * 1.2 | 0) % E.N][1] } : pos[s.cur];
+    D.render({ E: ES, island: ISLAND, s, rect: { x: L.mx, y: L.my, w: L.mw, h: L.mh }, focus: f, me: ME, pl: s.pl.map((p, i) => { const mv = !!hop && hop.p === i && s !== demo; return { x: pos[i].x, y: pos[i].y, alive: p.alive && s !== demo, moving: mv, dx: mv ? hop.b[0] - hop.a[0] : 0, dy: mv ? hop.b[1] - hop.a[1] : 0 } }) });
+    g.clearRect(L.mx, L.my, L.mw, L.mh); g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip();
+    const seen = (a, b) => a > L.mx - 40 && a < L.mx + L.mw + 40 && b > L.my - 40 && b < L.my + L.mh + 40;
+    E.TILES.forEach((tile, i) => { if (tile[0] !== 'land') return; const T0 = s.tiles[i], [px, py] = PLOT[i], [a, b] = D.at(px, py, .1); if (!seen(a, b)) return;
+      if (!T0.lv) { T(tile[1], a, b - 3, 11, '#4a2a10', 'center', 900, 3, 'rgba(255,250,236,.92)'); if (T0.o < 0) T(short(E.price(s, i)), a, b + 10, 10, '#8a5a20', 'center', 700, 3, 'rgba(255,250,236,.92)') }
+      else for (let n = 0; n < T0.lv; n++) el(a - (T0.lv - 1) * 3.5 + n * 7, b + 14, 3, 3, '#ffd23a', 1, '#6a4008') });
+    s.gods.forEach(G => { if (G.i < 0) return; const [a, b] = D.at(E.POS[G.i][0], E.POS[G.i][1], 1.25 + sin(t * 3) * .07), good = E.GODS[G.k][1]; if (!seen(a, b)) return; el(a, b, 15, 15, good ? '#ffe07a' : '#a8a0b8', 2, good ? '#c88a10' : '#5a5070'); T(E.GODS[G.k][0][0], a, b, 15, good ? '#b01010' : '#3a3050', 'center', 900); T(E.GODS[G.k][0], a, b - 23, 11, '#fff', 'center', 900, 3, 'rgba(0,0,0,.6)') });
+    if (s !== demo && !s.over && s.pl[s.cur] && s.pl[s.cur].alive) { const [a, b] = D.at(pos[s.cur].x, pos[s.cur].y, 1.35 + sin(t * 5) * .05); poly(COL[s.cur], [a - 8, b - 10, a + 8, b - 10, a, b + 2], 2, '#fff') }
+    for (const q of pops) { const [a, b] = D.at(q.x, q.y, .9); g.globalAlpha = Math.min(1, q.t * 2); T(q.s, a, b - (1.4 - q.t) * 40, 19, q.c, 'center', 900, 4); g.globalAlpha = 1 }
+    g.restore(); return true;
+  }
   function drawMap(s, t) {
+    if (draw3D(s, t)) return;
     g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip();
     const sea = g.createLinearGradient(0, L.my, 0, L.my + L.mh); const inland = ES.map === 'taipei'; sea.addColorStop(0, inland ? '#4a8a3a' : '#2a8ad8'); sea.addColorStop(1, inland ? '#356a2c' : '#1c64b0'); g.fillStyle = sea; g.fillRect(L.mx, L.my, L.mw, L.mh);
     if (!inland) for (let i = 0; i < 18; i++) { const [a, b] = scr(hash(i, 1) * 40 - 12, hash(i, 2) * 60 - 12); T('～', a + sin(t + i) * 4, b, 16, 'rgba(255,255,255,.35)') }
@@ -176,15 +192,18 @@
   }
 
   // ===== 事件動畫 =====
+  // 累積玩過幾天（解鎖角色裝扮用，map3d.js 讀）
+  let seenDay = null;
+  function countDay(s) { if (seenDay && seenDay.s === s && s.day > seenDay.d) try { localStorage.setItem('es.days', (+localStorage.getItem('es.days') || 0) + Math.min(5, s.day - seenDay.d)) } catch (e) { } seenDay = { s, d: s.day } }
   function fx(s) {
-    const ev = s.ev.splice(0); if (s.online) net().push(s, ev);
+    countDay(s); const ev = s.ev.splice(0); if (s.online) net().push(s, ev);
     for (const e of ev) {
       if (e.k === 'step') { const f = fig[e.p] || (fig[e.p] = { x: 0, y: 0 }); hop = { p: e.p, a: [f.x, f.y], b: E.POS[e.i], u: 0 }; J.tone(300 + (e.i % 4) * 40, .04, 'triangle', .05) }
       else if (e.k === 'dice') { diceT = 1.1; dice = e.d; J.tone(200, .15, 'square', .05, 0, 500) }
       else if (e.k === 'msg') banner = { t: e.t, t2: 2.4 };
-      else if (e.k === 'buy') { const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '買下！', c: COL[e.p], t: 1.4 }); J.tone(660, .1, 'square', .07); J.tone(990, .12, 'square', .06, .1) }
-      else if (e.k === 'up') { const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '加蓋！', c: COL[e.p], t: 1.4 }); J.tone(520, .08, 'square', .06); J.tone(780, .1, 'square', .06, .08) }
-      else if (e.k === 'toll') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '-' + short(e.a), c: '#e8281c', t: 1.4 }); J.tone(260, .2, 'sawtooth', .06, 0, 120); if (e.p === ME) J.buzz(30) }
+      else if (e.k === 'buy') { window.ES3D && ES3D.emote(e.p, 'emote-yes'); const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '買下！', c: COL[e.p], t: 1.4 }); J.tone(660, .1, 'square', .07); J.tone(990, .12, 'square', .06, .1) }
+      else if (e.k === 'up') { window.ES3D && ES3D.emote(e.p, 'emote-yes'); const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '加蓋！', c: COL[e.p], t: 1.4 }); J.tone(520, .08, 'square', .06); J.tone(780, .1, 'square', .06, .08) }
+      else if (e.k === 'toll') { if (window.ES3D) { ES3D.emote(e.p, 'emote-no'); ES3D.emote(e.o, 'emote-yes') } const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '-' + short(e.a), c: '#e8281c', t: 1.4 }); J.tone(260, .2, 'sawtooth', .06, 0, 120); if (e.p === ME) J.buzz(30) }
       else if (e.k === 'card') { modal = { t: e.t, d: e.d, mine: s.cur === ME, ph: 'in', u: 0 }; J.tone(240, .3, 'sine', .06, 0, 900) }
       else if (e.k === 'god') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: E.GODS[e.g][0] + '附身', c: E.GODS[e.g][1] ? '#d89a10' : '#6a5a8a', t: 1.6 }); J.tone(E.GODS[e.g][1] ? 880 : 220, .3, 'sine', .08, 0, E.GODS[e.g][1] ? 1320 : 140) }
       else if (e.k === 'broke') J.tone(180, .5, 'sawtooth', .08, 0, 60);
