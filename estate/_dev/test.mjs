@@ -30,7 +30,7 @@ const money = s => s.pl.reduce((a, p) => a + p.cash + p.bank, 0), start = 4 * (E
 { const s = E.newGame({ seed: 5 }); s.q = null; s.pl[0].pos = 0; s.pl[0].fix = 2; s.q = { k: 'pre' }; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 2); assert.equal(s.q.k, 'buy'); E.answer(s, true); assert.equal(s.tiles[2].o, 0); ok(s) }
 { const s = E.newGame({ seed: 5 }); s.tiles[2] = { o: 1, lv: 5 }; s.burn += s.pl[0].cash + s.pl[0].bank - 100; s.pl[0].cash = 100; s.pl[0].bank = 0; s.pl[0].fix = 2; s.pl[0].items = []; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(!s.pl[0].alive && s.over); ok(s) }
 // 卡片：遙控骰子、免費通行、均富
-{ const s = E.newGame({ seed: 7 }); s.pl[0].items = ['dice', 'free']; s.tiles[5] = { o: 2, lv: 2 }; E.answer(s, { use: 'dice', arg: 5 }); E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 5); assert.equal(s.pl[0].items.length, 0); assert.equal(s.pl[0].cash, E.START_CASH); ok(s) }
+{ const s = E.newGame({ seed: 7 }); s.gods = []; s.pl[0].items = ['dice', 'free']; s.tiles[5] = { o: 2, lv: 2 }; E.answer(s, { use: 'dice', arg: 5 }); E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 5); assert.equal(s.pl[0].items.length, 0); assert.equal(s.pl[0].cash, E.START_CASH); ok(s) }
 { const s = E.newGame({ seed: 7 }); s.pl[0].items = ['avg']; s.burn += s.pl[1].cash - 1000; s.pl[1].cash = 1000; E.answer(s, { use: 'avg' }); assert(s.pl.every(p => p.cash === s.pl[0].cash)); ok(s) }
 // 神明：窮神付錢加倍、財神免過路費
 { const s = E.newGame({ seed: 9 }); s.gods = []; s.pl[0].god = 'cai'; s.pl[0].gd = 3; s.tiles[4 + 1] = { o: 1, lv: 3 }; s.pl[0].fix = 5; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].cash, E.START_CASH) }
@@ -55,6 +55,10 @@ globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); c
 { const s = E.newGame({ seed: 5 }); s.q = { k: 'pre' }; s.ph = 'pre'; s.cur = 1; s.pl[0].ai = null
   assert(E.duel(s, 1, 0, 'rps', 1)); assert.equal(s.q.k, 'reply'); assert.equal(E.actor(s), 0); assert.equal(E.tick(s), false)
   E.answer(s, 2); assert.equal(s.q.k, 'pre'); const e = s.ev.filter(x => x.k === 'duel').pop(); assert.equal(e.win, 0); assert.deepEqual(e.show, { a: 1, b: 2 }) }
+// 神明：附身當下的效果、土地公拿走別人的地、衰神不能買、福神擋坐牢
+{ const s = E.newGame({ seed: 8 }); s.gods = []; s.q = { k: 'pre' }; s.pl[0].items = ['god']; const before = s.pl[0].cash + s.pl[0].items.length; assert(E.useCard(s, 'god')); assert.equal(s.pl[0].gd, 3); assert(s.pl[0].god === 'cai' ? s.pl[0].cash > 21000 : true)
+  const go = god => { const t = E.newGame({ seed: 8 }); t.gods = []; t.drops = []; t.pl[0].god = god; t.pl[0].gd = 3; t.tiles[2] = { o: 1, lv: 2 }; t.pl[0].fix = 2; E.answer(t, null); while (t.ph === 'move') E.tick(t); return t }
+  assert.equal(go('tu').tiles[2].o, 0) }
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上

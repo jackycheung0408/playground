@@ -32,8 +32,9 @@
     free: [30, '免費通行', '下一次過路費免付（自動使用）'], avg: [50, '均富', '所有人的現金平分'], wreck: [40, '拆除', '附近 8 格內別人最高的房子降一級'],
     turn: [20, '迴轉', '換方向走'], tax: [40, '查稅', '最有錢的對手繳現金三成給國庫'], god: [50, '請神', '馬上請一位好神明附身'], frame: [50, '陷害', '把身價最高的對手送進派出所兩天'], bye: [30, '送神', '送走身上的神明']
   };
-  const GODS = { cai: ['財神', 1, '過路費免付'], fu: ['福神', 1, '買地蓋房半價'], tu: ['土地公', 1, '走到空地免費占地'], qiong: ['窮神', 0, '付錢都要加倍'], shuai: ['衰神', 0, '每天掉一成現金'] };
-  const START_CASH = 21000, START_BANK = 14000, MAXLV = 5, GOD_DAYS = 5, HAND = 6;
+  // 效果參考大富翁4（萌娘百科條目）；原作多數附身 7 天，這裡使用者嫌久縮成 3 天
+  const GODS = { cai: ['財神', 1, '送一筆錢、過路費免付'], fu: ['福神', 1, '送一張卡、蓋房多一層、不會坐牢住院'], tu: ['土地公', 1, '停在誰的地就免費拿走'], qiong: ['窮神', 0, '掉一筆錢、付錢加倍'], shuai: ['衰神', 0, '掉一張卡、不能買地蓋房、坐牢住院多一天'] };
+  const START_CASH = 21000, START_BANK = 14000, MAXLV = 5, GOD_DAYS = 3, HAND = 6;
   const NAMES = ['你', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], STYLE = [null, 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'], MAXP = NAMES.length;
 
   // 亂數：狀態存在 s.rs，存檔後可接著用
@@ -119,18 +120,25 @@
     let i; do i = 1 + ri(s, N - 1); while (s.gods.some(g => g && g.i === i) || TILES[i][0] === 'start');
     const g = { k, i, wait: 0 }; if (slot == null) s.gods.push(g); else s.gods[slot] = g;
   }
-  function possess(s, p, k) { const P = s.pl[p]; P.god = k; P.gd = GOD_DAYS; say(s, `${GODS[k][0]}附身在${P.n}身上！（${GODS[k][2]}）`, p); s.ev.push({ k: 'god', p, g: k }) }
+  function possess(s, p, k) { const P = s.pl[p]; P.god = k; P.gd = GOD_DAYS; say(s, `${GODS[k][0]}附身在${P.n}身上！（${GODS[k][2]}）`, p); s.ev.push({ k: 'god', p, g: k });
+    const money = (lo, hi) => Math.round((lo + R(s) * (hi - lo)) * s.idx / 100) * 100;   // 附身當下的效果
+    if (k === 'cai') { const a = money(1000, 5000); P.cash += a; s.mint += a; say(s, `財神送${P.n} ${a.toLocaleString()} 元`, p) }
+    else if (k === 'qiong') { const a = Math.min(P.cash, money(500, 3000)); P.cash -= a; s.burn += a; say(s, `窮神上身，${P.n}掉了 ${a.toLocaleString()} 元`, p) }
+    else if (k === 'fu') { if (P.items.length < HAND) { const c = pick(s, Object.keys(CARDS)); P.items.push(c); say(s, `福神送${P.n}一張「${CARDS[c][1]}」`, p) } }
+    else if (k === 'shuai' && P.items.length) { const c = P.items.splice(ri(s, P.items.length), 1)[0]; say(s, `衰神作祟，${P.n}掉了「${CARDS[c][1]}」`, p) }
+  }
 
   // 送進派出所／醫院：人移到最近的那一格，停幾天；這段時間收不到過路費
   const AT = { jail: '派出所', clinic: '醫院' };
   function sendTo(s, p, kind, days) {
-    const P = s.pl[p], d = i => Math.min(wrap(i - P.pos), wrap(P.pos - i)), to = TILES.map((t, i) => i).filter(i => TILES[i][0] === kind).sort((a, b) => d(a) - d(b))[0];
-    P.pos = to; P.skip = days; P.at = kind; say(s, `${P.n}被送進${AT[kind]}，${days} 天不能動、也收不到過路費`, p); s.ev.push({ k: 'warp' });
+    const P = s.pl[p]; if (P.god === 'fu') { say(s, `福神保佑，${P.n}躲過一劫`, p); return false } if (P.god === 'shuai') days++;
+    const d = i => Math.min(wrap(i - P.pos), wrap(P.pos - i)), to = TILES.map((t, i) => i).filter(i => TILES[i][0] === kind).sort((a, b) => d(a) - d(b))[0];
+    P.pos = to; P.skip = days; P.at = kind; say(s, `${P.n}被送進${AT[kind]}，${days} 天不能動、也收不到過路費`, p); s.ev.push({ k: 'warp' }); return true;
   }
   // 一個人回合開始
   function begin(s) {
     if (s.over) return; const P = s.pl[s.cur]; s.ph = 'pre'; s.q = null; s.dice = [];
-    if (P.god) { if (P.god === 'shuai') { const l = Math.round(P.cash * .1); if (l) { P.cash -= l; s.burn += l; say(s, `衰神作祟，${P.n}掉了 ${l.toLocaleString()} 元`, s.cur) } } if (--P.gd <= 0) { say(s, `${GODS[P.god][0]}離開了${P.n}`, s.cur); P.god = null } }
+    if (P.god) { if (--P.gd <= 0) { say(s, `${GODS[P.god][0]}離開了${P.n}`, s.cur); P.god = null } }
     if (P.skip > 0) { P.skip--; say(s, `${P.n}${P.at ? '還在' + AT[P.at] : '在休息'}，停一天`, s.cur); s.ph = 'end'; return }
     P.at = null;
     s.q = { k: 'pre' };
@@ -150,16 +158,17 @@
     const bi = s.blocks.indexOf(P.pos); if (bi >= 0 && s.left > 0) { s.blocks.splice(bi, 1); s.left = 0; say(s, `${P.n}被路障擋下來了`, s.cur); s.ev.push({ k: 'blocked', i: P.pos }) }
     if (s.left <= 0) { s.ph = 'land'; land(s) }
     // 經過起點：可以挑自己一塊地加蓋一層（移動會停在這裡等回答）
-    if (lap) { const o = lapOpts(s, s.cur); if (o.length) s.q = { k: 'lap', o } }
+    if (lap && s.pl[s.cur].god !== 'shuai') { const o = lapOpts(s, s.cur); if (o.length) s.q = { k: 'lap', o } }
   }
-  const lapOpts = (s, p, d = 1) => s.tiles.map((T, i) => i).filter(i => s.tiles[i].o === p && s.tiles[i].lv < MAXLV && s.pl[p].cash + s.pl[p].bank >= cost(s, p, upCost(s, i)) * d);
+  const lapOpts = (s, p, d = 1) => s.tiles.map((T, i) => i).filter(i => s.tiles[i].o === p && s.tiles[i].lv < MAXLV && s.pl[p].cash + s.pl[p].bank >= (upCost(s, i)) * d);
   function land(s) {
     const p = s.cur, P = s.pl[p], i = P.pos, t = TILES[i], T = s.tiles[i];
     s.ph = 'end'; s.q = null;
     if (t[0] === 'land') localEvent(s, p, t[1]);
     if (t[0] === 'land') {
-      if (T.o < 0) { const c = cost(s, p, price(s, i)); if (P.god === 'tu') { T.o = p; say(s, `土地公保佑，${P.n}免費得到${t[1]}`, p); s.ev.push({ k: 'buy', i, p }) } else if (P.cash + P.bank >= c) s.q = { k: 'buy', i, c } }
-      else if (T.o === p) { if (T.lv < MAXLV) { const c = cost(s, p, upCost(s, i)); if (P.cash + P.bank >= c) s.q = { k: 'up', i, c } } }
+      if (P.god === 'tu' && T.o !== p && !T.big) { const was = T.o; T.o = p; say(s, was < 0 ? `土地公保佑，${P.n}免費得到${t[1]}` : `土地公出手，${s.pl[was].n}的${t[1]}歸${P.n}了`, p); s.ev.push({ k: 'buy', i, p }) }
+      else if (T.o < 0) { const c = price(s, i); if (P.god === 'shuai') say(s, `衰神纏身，${P.n}不能買地`, p); else if (P.cash + P.bank >= c) s.q = { k: 'buy', i, c } }
+      else if (T.o === p) { if (T.lv < MAXLV && P.god !== 'shuai') { const c = upCost(s, i); if (P.cash + P.bank >= c) s.q = { k: 'up', i, c } } }
       else if (s.pl[T.o].alive) {
         const f = toll(s, i), O = s.pl[T.o];
         if (O.at && O.skip >= 0) { say(s, `${O.n}在${AT[O.at]}，收不到過路費`, p); return }
@@ -168,7 +177,7 @@
       }
     } else if (t[0] === 'bank') s.q = { k: 'bank' };
     else if (t[0] === 'shop') s.q = { k: 'shop' };
-    else if (t[0] === 'build') { const o = lapOpts(s, p, .5); if (o.length) s.q = { k: 'lap', o, d: .5 }; else say(s, `${P.n}路過建設公司，沒有可蓋的地`, p) }
+    else if (t[0] === 'build') { const o = P.god === 'shuai' ? [] : lapOpts(s, p, .5); if (o.length) s.q = { k: 'lap', o, d: .5 }; else say(s, `${P.n}路過建設公司，沒有可蓋的地`, p) }
     else if (t[0] === 'fate') fate(s, p);
     else if (t[0] === 'news') news(s);
     else if (t[0] === 'point') { const n = pick(s, [10, 20, 30]); P.pts += n; say(s, `${P.n}得到點數 ${n}`, p) }
@@ -210,7 +219,7 @@
     for (let i = 0; i < 3; i++) { const x = R(s), v = x < .55 ? 0 : x < .8 ? 5 : x < .95 ? 10 : 20, at = left.indexOf(v); if (at >= 0) { left.splice(at, 1); n += v } }
     return n;
   }
-  const cost = (s, p, c) => s.pl[p].god === 'fu' ? Math.round(c / 2) : c;
+  const floors = (s, p, i) => Math.min(MAXLV - s.tiles[i].lv, s.pl[p].god === 'fu' ? 2 : 1);   // 福神：多蓋一層
   function payToll(s, p, i, f) {
     const P = s.pl[p], o = s.tiles[i].o, O = s.pl[o];
     if (P.god === 'cai') { say(s, `財神保佑，${P.n}免付過路費`, p); return }
@@ -224,7 +233,7 @@
   const lose = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); pay(s, p, -1, a); return `${text}，花了 ${a.toLocaleString()} 元` };
   const points = (text, n) => (s, p) => { s.pl[p].pts += n; return `${text}，得到點數 ${n}` };
   const rest = (text, n) => (s, p) => { s.pl[p].skip = n; return `${text}，休息 ${n} 天` };
-  const admit = (text, kind, days) => (s, p) => { sendTo(s, p, kind, days); return `${text}，進${AT[kind]} ${days} 天` };
+  const admit = (text, kind, days) => (s, p) => { return sendTo(s, p, kind, days) ? `${text}，進${AT[kind]}` : `${text}，但有福神罩著` };
   const fromAll = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); for (const q of alive(s)) if (q !== p) pay(s, q, p, a); return `${text}，每人給 ${a.toLocaleString()} 元` };
   const toAll = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); for (const q of alive(s)) if (q !== p && s.pl[p].alive) pay(s, p, q, a); return `${text}，每人 ${a.toLocaleString()} 元` };
   const card = text => (s, p) => { const P = s.pl[p]; if (P.items.length >= HAND) { P.pts += 20; return `${text}，手上滿了，換點數 20` } const k = pick(s, Object.keys(CARDS)); P.items.push(k); return `${text}，抽到「${CARDS[k][1]}」` };
@@ -279,9 +288,9 @@
     if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } if (a && a.duel) { duel(s, p, a.duel.q, a.duel.game, a.duel.pick); return } if (a && a.stock) { trade(s, p, a.stock.k, a.stock.n); return } if (a && a.merge) { merge(s, p, a.merge.i, a.merge.kind); return } roll(s); return }
     s.q = null;
     if (q.k === 'ring') { ringPay(s, p, a); return }
-    if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, cost(s, p, upCost(s, a)) * (q.d || 1)); if (P.alive) { s.tiles[a].lv++; say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
+    if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, upCost(s, a) * (q.d || 1)); if (P.alive) { s.tiles[a].lv += floors(s, p, a); say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
     if (q.k === 'buy' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].o = p; say(s, `${P.n}買下${TILES[q.i][1]}`, p); s.ev.push({ k: 'buy', i: q.i, p }) } }
-    else if (q.k === 'up' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].lv++; say(s, `${P.n}在${TILES[q.i][1]}蓋到 ${s.tiles[q.i].lv} 層`, p); s.ev.push({ k: 'up', i: q.i, p }) } }
+    else if (q.k === 'up' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].lv += floors(s, p, q.i); say(s, `${P.n}在${TILES[q.i][1]}蓋到 ${s.tiles[q.i].lv} 層`, p); s.ev.push({ k: 'up', i: q.i, p }) } }
     else if (q.k === 'force') { const o = s.tiles[q.i].o; if (a) { P.items.splice(P.items.indexOf('buy'), 1); pay(s, p, o, q.c); if (P.alive) { s.tiles[q.i].o = p; say(s, `${P.n}用強制購地買下${s.pl[o].n}的${TILES[q.i][1]}`, p); s.ev.push({ k: 'buy', i: q.i, p }) } } else payToll(s, p, q.i, q.f), stay(s, p, q.i) }
     else if (q.k === 'bank' && a) { const d = Math.max(0, Math.min(P.cash, a.dep | 0)), w = Math.max(0, Math.min(P.bank, a.wd | 0)); P.cash += w - d; P.bank += d - w; if (d) say(s, `${P.n}存了 ${d.toLocaleString()} 元`, p); if (w) say(s, `${P.n}領了 ${w.toLocaleString()} 元`, p) }
     else if (q.k === 'shop' && a && CARDS[a]) { const c = CARDS[a][0]; if (P.pts >= c && P.items.length < HAND) { P.pts -= c; P.items.push(a); say(s, `${P.n}用 ${c} 點買了${CARDS[a][1]}`, p); s.q = { k: 'shop' } } }
@@ -331,7 +340,7 @@
     const will = { land: [AIW.lb, AIW.lu], safe: [AIW.sb, AIW.su], card: [AIW.cb, AIW.cu], smart: [1, 1] }[st];
     if (q.k === 'buy') return answer(s, rnd ? R(s) < .55 : tot - q.c > reserve * (st === 'land' ? .5 : 1) && R(s) < will[0]);
     if (q.k === 'lap') {   // 挑加蓋後過路費最高的那塊
-      const keep = reserve * (st === 'safe' ? 1.6 : st === 'smart' ? .8 : 1.1), best = q.o.filter(i => tot - cost(s, p, upCost(s, i)) > keep).sort((a, b) => run(s, b).length * price(s, b) - run(s, a).length * price(s, a) || s.tiles[b].lv - s.tiles[a].lv)[0];
+      const keep = reserve * (st === 'safe' ? 1.6 : st === 'smart' ? .8 : 1.1), best = q.o.filter(i => tot - (upCost(s, i)) > keep).sort((a, b) => run(s, b).length * price(s, b) - run(s, a).length * price(s, a) || s.tiles[b].lv - s.tiles[a].lv)[0];
       return answer(s, rnd ? (R(s) < .45 && q.o.length ? pick(s, q.o) : null) : best != null && R(s) < Math.min(1, will[1] * 2) ? best : null);
     }
     if (q.k === 'up') return answer(s, rnd ? R(s) < .45 : tot - q.c > reserve * (st === 'safe' ? 1.6 : st === 'smart' ? .8 : 1.1) && R(s) < will[1]);

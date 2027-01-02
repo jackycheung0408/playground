@@ -278,7 +278,7 @@
       const q = s.q; if (!q || q.k !== 'lap') { sheet = null; return }
       const opts = q.o.slice().sort((a, b) => E.price(s, b) - E.price(s, a)).slice(0, 10), at = open(q.d ? '建設公司！半價挑一塊地加蓋' : '經過起點！挑一塊地加蓋', opts.length, L.land ? 4 : 2, 74);
       opts.forEach((i, j) => { const lv = s.tiles[i].lv, now = E.toll(s, i); s.tiles[i].lv++; const nxt = E.toll(s, i); s.tiles[i].lv--;
-        tile(at(j), `${E.TILES[i][1]} ${lv}→${lv + 1}層`, [`花 ${short(Math.round(E.upCost(s, i) * (me.god === 'fu' ? .5 : 1) * (q.d || 1)))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
+        tile(at(j), `${E.TILES[i][1]} ${lv}→${Math.min(E.MAXLV, lv + (me.god === 'fu' ? 2 : 1))}層`, [`花 ${short(Math.round(E.upCost(s, i) * (q.d || 1)))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
       btn(ix, by, iw, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
     }
     if (k === 'duel') {   // 挑戰：選對手 → 選玩法 → 出招
