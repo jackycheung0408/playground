@@ -674,7 +674,6 @@ function watermark(ctx,W,H){if(unlocked())return;const f=Math.max(24,Math.min(W,
   ctx.font=`700 ${f}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=f*.07;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.fillStyle='rgba(255,255,255,.42)';
   const t='PLAYGROUND · playgroundtw.com',step=ctx.measureText(t).width+f*2;
   for(let y=-d/2,r=0;y<d/2;y+=f*4,r++)for(let x=-d/2-(r%2)*step/2;x<d/2+step;x+=step){ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}ctx.restore()}
-function marked(cv){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);watermark(x,c.width,c.height);return c}
 function unlockSync(){$$('.unlockBtn').forEach(b=>b.hidden=unlocked())}
 function unlockOpen(){$('#ulMsg').textContent='';const b=$('#ulPay');b.textContent=PAY_URL?'付款 NT$29':'付款：即將開放';b.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
 $$('.unlockBtn').forEach(b=>b.onclick=unlockOpen);unlockSync();
@@ -683,7 +682,7 @@ $('#ulGo').onclick=async()=>{const code=$('#ulCode').value.trim(),m=$('#ulMsg');
   let dev=localStorage.getItem('pg.dev');if(!dev){dev=crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('pg.dev',dev)}
   try{const r=await fetch('https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/cl_unlock',{method:'POST',headers:{apikey:'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y','Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_device:dev})});
     if(!r.ok)throw 0;if(await r.json()!==true){m.textContent='解鎖碼不對，或已用在 3 台裝置。';return}
-    ls.set('cl.unlock',code);prFiles=[];unlockSync();$('#unlockOv').classList.remove('on');if($('#printOv').classList.contains('on'))prRender();toast('解鎖好了，浮水印拿掉了','good')}
+    ls.set('cl.unlock',code);prFiles=[];unlockSync();$('#unlockOv').classList.remove('on');if($('#printOv').classList.contains('on'))prRender();if($('#view').classList.contains('on'))viewDraw();if($('#m2').classList.contains('on'))genDraw();toast('解鎖好了，浮水印拿掉了','good')}
   catch(e){m.textContent='連不上，等一下再試。'}};
 
 /* ---------- 玩法一：手寫春聯 ---------- */
@@ -803,6 +802,7 @@ function pasteAnim(cv,P,sign){pasteStop();const ctx=cv.getContext('2d'),W=cv.wid
     while(landed<list.length&&t>=landed*GAP+DROP){landed++;PGJuice.sfx('put');PGJuice.shake(cv)}
     if(t>=BOOM){if(!boom){boom=true;beep('fire')}for(const b of bits){const u=t-BOOM-b.d*.6;if(u<0)continue;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(END-t)/300));ctx.translate(b.x+b.vx*u,b.y+b.vy*u+.0006*u*u);ctx.rotate(b.a+u*.01);ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);ctx.restore()}
       if(u0(t))for(const x of [W*.065,W*.935]){ctx.fillStyle='rgba(255,230,150,.85)';ctx.beginPath();ctx.arc(x+(R()-.5)*90,H*.22+(R()-.5)*90,8+R()*22,0,7);ctx.fill()}}
+    watermark(ctx,W,H);
     if(t<END)raf=requestAnimationFrame(frame);else pasteStop()};
   const u0=t=>t-BOOM<800&&(t/90|0)%2===0;
   ctx.drawImage(bg,0,0);raf=requestAnimationFrame(frame)}
@@ -812,12 +812,13 @@ async function viewDraw(){pasteStop();const seq=++viewSeq,cv=$('#viewCv'),W=1080
   const sign=x=>{x.fillStyle=VIEW.mode==='door'?'rgba(60,30,20,.55)':'rgba(120,70,40,.6)';x.font='28px "LXGW WenKai TC"';x.textAlign='right';x.fillText(mine?`春聯小舖 · 「${TR.chars.join('')}」是我寫的`:'春聯小舖 · 我親手寫的',W-28,H-24)};
   if(VIEW.mode==='door')drawDoor(ctx,W,H,P);else drawFlat(ctx,W,H,P);sign(ctx);
   if(VIEW.save){VIEW.save=false;const t=document.createElement('canvas');t.width=216;t.height=270;t.getContext('2d').drawImage(cv,0,0,216,270);workSave(t.toDataURL('image/jpeg',.72))}
+  watermark(ctx,W,H);
   if(VIEW.paste){VIEW.paste=false;if(VIEW.mode==='door'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)pasteAnim(cv,P,sign)}}
 // 離開成品頁＝這副已存進作品集，手寫狀態清乾淨；要改就按「回去改」
 const viewLeave=to=>{pasteStop();viewSeq++;if(VIEW.from!=='tres')m1Reset();show(to)};
 $('#viewCv').onclick=pasteStop;
 $('#viewBack').onclick=()=>viewLeave(VIEW.from==='tres'?'tres':'m1');$('#viewHome').onclick=()=>viewLeave('home');$('#viewEdit').onclick=()=>{pasteStop();m1Order();show('pad');padOpen()};
-$('#viewSave').onclick=()=>{pasteStop();saveCanvas(marked($('#viewCv')),'我的春聯')};$('#viewShare').onclick=()=>{pasteStop();shareCanvas(marked($('#viewCv')),'我的春聯','我親手寫的春聯，新年快樂！')};
+$('#viewSave').onclick=()=>{pasteStop();saveCanvas($('#viewCv'),'我的春聯')};$('#viewShare').onclick=()=>{pasteStop();shareCanvas($('#viewCv'),'我的春聯','我親手寫的春聯，新年快樂！')};
 
 /* ---------- 玩法二：選字生成 ---------- */
 const G=ls.get('cl.m2',{pi:0,font:'brush',paper:'flake',ink:'black',dao:false,rtl:true,view:'door'});
@@ -836,9 +837,9 @@ async function genDraw(){if(gBusy){gAgain=true;return}gBusy=1;ls.set('cl.m2',G);
   if(G.view!=='fu'){const top=[...t.top];P.top=await makeStrip(G.rtl?top.reverse():top,'h',pp,ink,G.font,U,31);P.up=await makeStrip([...t.up],'v',pp,ink,G.font,U,33);P.down=await makeStrip([...t.down],'v',pp,ink,G.font,U,35)}
   if(t.fu)P.fu=await makeFu(t.fu,pp,ink,G.font,U,G.dao,37);
   const ctx=cv.getContext('2d');if(G.view==='door'){P.fu2=true;drawDoor(ctx,W,H,P)}else if(G.view==='fu'){drawFlat(ctx,W,H,{fu:P.fu},'#f4ead8')}else drawFlat(ctx,W,H,P);
-  ctx.fillStyle='rgba(60,30,20,.5)';ctx.font='26px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖',W-24,H-20);
+  ctx.fillStyle='rgba(60,30,20,.5)';ctx.font='26px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖',W-24,H-20);watermark(ctx,W,H);
   gBusy=0;if(gAgain){gAgain=false;genDraw()}}
-$('#genSave').onclick=()=>saveCanvas(marked($('#genCv')),'春聯');$('#genShare').onclick=()=>shareCanvas(marked($('#genCv')),'春聯','送你一副春聯，新年快樂！');
+$('#genSave').onclick=()=>saveCanvas($('#genCv'),'春聯');$('#genShare').onclick=()=>shareCanvas($('#genCv'),'春聯','送你一副春聯，新年快樂！');
 
 
 /* ---------- 列印版（分開的高解析 PNG） ---------- */
@@ -855,7 +856,7 @@ function prDemoDraw(){const cv=$('#prDemo'),x=cv.getContext('2d');cv.width=1080;
   prDoor.list.forEach((r,i)=>{const k=prDoor.keys[i],q=plan.find(v=>v.key===k);if(!q||(k==='fu'&&fu))return;if(k==='fu')fu=true;
     const lines=[q.label.replace('（福）',''),`${q.wcm}×${q.hcm}`],cx=Math.max(130,Math.min(950,k==='fu'?(prDoor.keys.filter(v=>v==='fu').length>1?540:r.x+r.w/2):r.x+r.w/2)),
       cy=k==='top'?r.y-62:r.y+r.h+(k==='fu'?70:62);
-    x.fillStyle='#1c0a08';x.fillRect(cx-115,cy-54,230,108);x.fillStyle='#ffd36b';x.font='700 44px "LXGW WenKai TC",sans-serif';x.fillText(lines[0],cx,cy-22);x.fillStyle='#fff';x.fillText(lines[1],cx,cy+26)})}
+    x.fillStyle='#1c0a08';x.fillRect(cx-115,cy-54,230,108);x.fillStyle='#ffd36b';x.font='700 44px "LXGW WenKai TC",sans-serif';x.fillText(lines[0],cx,cy-22);x.fillStyle='#fff';x.fillText(lines[1],cx,cy+26)});watermark(x,1080,1350)}
 function openPrint(src){PRINT=src;prFiles=[];$('#printOv').classList.add('on');
   const pair=src.pieces.some(p=>p.key==='up'),fu=src.pieces.some(p=>p.dir==='fu');
   $('#prHow').textContent='公分（寬×高）。'+(pair?'面對門：上聯右、下聯左。':'')+(fu?'斗方轉 45 度貼'+(pair?'，印 2 張':'')+'。':'');
