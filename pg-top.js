@@ -6,7 +6,7 @@
   const C = document.currentScript.dataset, $ = s => s ? document.querySelector(s) : null;
   const st = document.createElement('style');
   st.textContent = '.pgt{position:fixed;left:0;right:0;top:0;z-index:900;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none}.pgt[hidden],.pgt-sheet[hidden]{display:none}' +
-    '.pgt>*{pointer-events:auto}.pgt .sp{flex:1;pointer-events:none}.pgt button,.pgt-sheet button{appearance:none;min-width:44px;min-height:44px;padding:0 12px;border:3px solid #2a2320;border-radius:0;background:#fffaf3;color:#2a2320;box-shadow:3px 3px 0 #2a2320;font:700 15px Cubic11,"PingFang TC",sans-serif;cursor:pointer}' +
+    '.pgt>*{pointer-events:auto}.pgt button{width:auto!important;flex:0 0 auto!important;margin:0!important}.pgt .sp{flex:1!important;pointer-events:none}.pgt button,.pgt-sheet button{appearance:none;min-width:44px;min-height:44px;padding:0 12px;border:3px solid #2a2320;border-radius:0;background:#fffaf3;color:#2a2320;box-shadow:3px 3px 0 #2a2320;font:700 15px Cubic11,"PingFang TC",sans-serif;cursor:pointer}' +
     '.pgt-off{display:none!important}.pgt-sheet{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:16px;background:#000a}' +
     '.pgt-box{box-sizing:border-box;width:100%;max-width:360px;max-height:100%;overflow:auto;padding:16px;border:3px solid #2a2320;background:#fffaf3;color:#2a2320;box-shadow:4px 4px 0 #2a2320;font:15px/1.7 Cubic11,"PingFang TC",sans-serif;text-align:left}.pgt-box h2{margin:0 0 8px;font-size:20px;text-align:center}.pgt-box button{width:100%;margin-top:12px}';
   document.head.append(st);
@@ -31,10 +31,11 @@
   function sync() {
     const on = shown($(C.menu)) && !shown($('#help'));
     if (bar.hidden === on) bar.hidden = !on;
-    if (!on) { if (!shown($(C.menu))) sheet.hidden = true; return }
-    for (const s of [C.back, C.snd, C.how]) { const o = $(s); if (!o) continue; o.classList.add('pgt-off');
+    // 原本的按鈕只在頂列出現時藏起來（有些放在開始畫面外面，遊戲中還要用）
+    for (const s of [C.back, C.snd, C.how]) { const o = $(s); if (!o) continue; o.classList.toggle('pgt-off', on);
       // 藏掉後整張卡片空了，卡片也藏
-      const p = o.parentElement; if (p && p.matches('.card') && p.children.length === 1) p.classList.add('pgt-off') }
+      const p = o.parentElement; if (p && p.matches('.card') && p.children.length === 1) p.classList.toggle('pgt-off', on) }
+    if (!on) { if (!shown($(C.menu))) sheet.hidden = true; return }
     how.hidden = !$(C.how); snd.hidden = !(C.snd === 'juice' || $(C.snd)); label();
   }
   // 頂列壓到開始畫面的內容時，把開始畫面往下推
