@@ -26,8 +26,8 @@
     const st = f.st, k = f.t, br = sin(t * 3.4 + (f.id || 0)) * .05, p = { lean: .1, head: 0, af: [GF[0] + br, GF[1]], ab: [GB[0] + br, GB[1]], lf: [.38, -.42], lb: [-.3, -.34], rot: 0, air: 0 };
     const gait = (ph, amp, kn) => { const l = q => [sin(q) * amp + .06, -.14 - Math.max(0, cos(q)) * kn]; p.lf = l(ph); p.lb = l(ph + Math.PI) };
     switch (st) {
-      case 'walk': { const q = k * .42; gait(q, .55, .95); p.af = [.3 - sin(q) * .35, 1.5]; p.ab = [.45 + sin(q) * .35, 1.5]; p.lean = .12; break }
-      case 'run': { const q = k * .62; gait(q, 1, 1.6); p.af = [-sin(q) * 1.1, 1.6]; p.ab = [sin(q) * 1.1, 1.6]; p.lean = .42; break }
+      case 'walk': { const q = k * Math.PI * 2 / 15; gait(q, .55, .95); p.af = [.3 - sin(q) * .35, 1.5]; p.ab = [.45 + sin(q) * .35, 1.5]; p.lean = .12; break }
+      case 'run': { const q = k * Math.PI / 5; gait(q, 1, 1.6); p.af = [-sin(q) * 1.1, 1.6]; p.ab = [sin(q) * 1.1, 1.6]; p.lean = .42; break }
       case 'jump': p.air = 1; if (f.jh) { p.lf = [.15, -.05]; p.lb = [1.2, -2.1]; p.af = [2.6, .3]; p.ab = [-2.2, .3]; p.lean = .1 } else if (f.ja && f.jt < 14) { p.lf = [1.5, -.04]; p.lb = [.7, -2]; p.af = [-.5, 1.1]; p.ab = [.9, 1.5]; p.lean = -.3 } else { p.lf = [1.15, -1.6]; p.lb = [.15, -1.2]; p.af = [2.1, .5]; p.ab = [-.7, .9]; p.lean = .15 } break;
       case 'land': p.lf = [1, -1.6]; p.lb = [.1, -1.3]; p.lean = .35; break;
       case 'atk': { const h = f.atk, e = k <= h.a ? k / h.a : k <= h.b ? 1 : Math.max(0, 1 - (k - h.b) / (h.d - h.b));
@@ -181,5 +181,5 @@
     const lay = (c, p, y, h) => { const w = TW * K; let x = -(((cam * p) % TW) + TW) % TW * K; for (; x < W; x += w) g.drawImage(c, x, y, w + .5, h) };
     lay(cache.s, kind === 'wall' || kind === 'hall' ? .6 : .18, top, FT - top + .5); lay(cache.m, kind === 'tree' || kind === 'ice' ? .75 : .9, top, FT - top + .5); lay(cache.f, 1, FT, FB - FT + 1);
     g.fillStyle = gr(FT, FT + 12 * K, 'rgba(0,0,0,.28)', 'rgba(0,0,0,0)'); g.fillRect(0, FT, W, 12 * K) }
-  G.BRArt = { fighter: draw, head: (ctx, ch, x, y, s) => { if (G.BRReal && G.BRReal.head(ctx, ch, x, y, s)) return; g = ctx; FL = 0; at(x, y, 0, () => head(ch, { ch, st: 'stand', hp: 1 }, 0, null), s) }, scene, LOOK };
+  G.BRArt = { api: { pose, ease }, fighter: draw, head: (ctx, ch, x, y, s) => { if (G.BRReal && G.BRReal.head(ctx, ch, x, y, s)) return; g = ctx; FL = 0; at(x, y, 0, () => head(ch, { ch, st: 'stand', hp: 1 }, 0, null), s) }, scene, LOOK };
 })(window);
