@@ -39,6 +39,7 @@ a{color:var(--gold)}
 .btn.main:active{transform:translate(2px,2px)}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:0}
 .btn[hidden]{display:none}
+#prDemo{width:min(100%,260px);height:auto;align-self:center;flex:none}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>.btn{flex:1}
 .lbl{font-size:13px;color:var(--mut);margin:2px 0 -4px}
@@ -274,6 +275,8 @@ details[open] summary{margin-bottom:8px}
   <h3 id="pTitle">下載列印版春聯</h3>
   <p>上聯、下聯、橫批、斗方各存一張高解析 PNG，圖檔已設好實際尺寸，拿去影印店或文具店照原尺寸印就好。斗方的字是斜的，印出來轉 45 度貼成菱形。</p>
   <p class="lbl">尺寸</p><div class="chips" id="prSize"></div>
+  <canvas id="prDemo" role="img" aria-label="貼法示意圖"></canvas>
+  <p class="note" id="prHow"></p>
   <ul class="board" id="prList"></ul>
   <button class="btn main" id="prMake">產生列印檔</button>
   <p class="note" id="prMsg"></p>
@@ -743,12 +746,28 @@ $('#genSave').onclick=()=>saveCanvas($('#genCv'),'春聯');$('#genShare').onclic
 /* ---------- 列印版（分開的高解析 PNG） ---------- */
 // PRINT.pieces：[{key,label,dir,items(字或{hand}),dao}]；pp、ink、style、seed
 let PRINT=null,prSize=ls.get('cl.psize','m'),prFiles=[];
-function openPrint(src){PRINT=src;prFiles=[];$('#printOv').classList.add('on');prRender()}
+// 貼法示意圖：用這次要印的紙貼在門口，每張旁邊標公分
+let prDoor=null;
+async function prDemoBuild(){const src=PRINT,P={};prDoor=null;
+  for(const p of src.pieces){if(p.dir==='fu'){P.fu=await makeFu(p.items[0],src.pp,src.ink,src.style,120,p.dao,src.seed);P.fu2=src.pieces.length>1}
+    else P[p.key]=await makeStrip(p.items,p.dir,src.pp,src.ink,src.style,150,src.seed)}
+  if(src!==PRINT)return;const c=document.createElement('canvas');c.width=1080;c.height=1350;prDoor={c,list:drawDoor(c.getContext('2d'),1080,1350,P),keys:['up','down','top','fu','fu'].filter(k=>P[k])};prDemoDraw()}
+function prDemoDraw(){const cv=$('#prDemo'),x=cv.getContext('2d');cv.width=1080;cv.height=1350;if(!prDoor)return;x.drawImage(prDoor.c,0,0);
+  const plan=printPlan(prSize,PRINT.pieces.map(p=>({key:p.key,label:p.label,dir:p.dir,n:p.items.length})));x.textAlign='center';x.textBaseline='middle';let fu=false;
+  prDoor.list.forEach((r,i)=>{const k=prDoor.keys[i],q=plan.find(v=>v.key===k);if(!q||(k==='fu'&&fu))return;if(k==='fu')fu=true;
+    const lines=[q.label.replace('（福）',''),`${q.wcm}×${q.hcm}`],cx=Math.max(130,Math.min(950,k==='fu'?(prDoor.keys.filter(v=>v==='fu').length>1?540:r.x+r.w/2):r.x+r.w/2)),
+      cy=k==='top'?r.y-62:r.y+r.h+(k==='fu'?70:62);
+    x.fillStyle='#1c0a08';x.fillRect(cx-115,cy-54,230,108);x.fillStyle='#ffd36b';x.font='700 44px "LXGW WenKai TC",sans-serif';x.fillText(lines[0],cx,cy-22);x.fillStyle='#fff';x.fillText(lines[1],cx,cy+26)})}
+function openPrint(src){PRINT=src;prFiles=[];$('#printOv').classList.add('on');
+  const pair=src.pieces.some(p=>p.key==='up'),fu=src.pieces.some(p=>p.dir==='fu');
+  $('#prHow').textContent='單位公分（寬×高），示意圖不照實際比例。'+(pair?'面對門：上聯貼右邊、下聯貼左邊。':'')+(fu&&pair?'兩扇門要貼一對福，斗方印 2 張。':'');
+  prDemoBuild();prRender()}
 function prRender(){chips($('#prSize'),PRINT_SIZES,prSize,v=>{prSize=v;ls.set('cl.psize',v);prFiles=[];prRender()});
   const plan=printPlan(prSize,PRINT.pieces.map(p=>({key:p.key,label:p.label,dir:p.dir,n:p.items.length}))),el=$('#prList');el.innerHTML='';
   plan.forEach((q,i)=>{const li=document.createElement('li');li.innerHTML='<span class="rk"></span><span><span class="nm"></span><small></small></span><span></span>';
     li.querySelector('.rk').textContent=q.dir==='fu'?'◆':q.dir==='h'?'━':'┃';li.querySelector('.nm').textContent=q.label;li.querySelector('small').textContent=`寬 ${q.wcm}×高 ${q.hcm} 公分 · ${q.dpi} dpi`;
     const f=prFiles[i];if(f){const b=document.createElement('button');b.className='btn sm';b.textContent='存這張';b.onclick=()=>saveFile(f);li.lastChild.append(b)}el.append(li)});
+  prDemoDraw();
   const can=prFiles.length&&navigator.canShare&&navigator.canShare({files:prFiles});
   $('#prMake').textContent=prFiles.length?(can?`全部存到相簿／分享（${prFiles.length} 張）`:`全部下載（${prFiles.length} 張）`):'產生列印檔';$('#prMake').disabled=false;$('#prMsg').textContent=''}
 function saveFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
