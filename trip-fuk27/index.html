@@ -1262,7 +1262,7 @@ async function weather(force){
   try{localStorage.setItem(KEY+'-wx3',JSON.stringify(wx));localStorage.removeItem(KEY+'-wx2')}catch(e){}
   if(!dragging)render();
 }
-const wxT=w=>[w.lo,w.hi].filter(x=>x!=null).join('～'),wxBy=w=>'氣象廳 '+(+w.at.slice(5,7))+'/'+(+w.at.slice(8,10))+' '+w.at.slice(11,16);
+const wxT=w=>[w.lo,w.hi].filter(x=>x!=null).join('～'),wxBy=w=>{const d=new Date(w.at),z=n=>String(n).padStart(2,'0');return'氣象廳 '+(d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())};   // 發布時間照手機時區顯示
 function place(z){if(sel)act('mv',sel,z,null)}
 // 沒手動選分類的，用名稱猜
 const CATS=['景點','美食','購物','其他'];
