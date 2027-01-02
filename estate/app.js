@@ -534,7 +534,7 @@
   let ringOn = false;
   function openRing(s) {
     ringOn = true; save(s);
-    window.ESRing.play(s.q.seed, n => { ringOn = false; if (A.S !== s || !s.q || s.q.k !== 'ring') return; E.answer(s, n); fx(s); save(s) });
+    const kind = s.q.seed % 6, play = kind ? done => window.ESMini.play(kind, s.q.seed, done) : done => window.ESRing.play(s.q.seed, done); play(n => { ringOn = false; if (A.S !== s || !s.q || s.q.k !== 'ring') return; E.answer(s, n); fx(s); save(s) });
   }
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) {

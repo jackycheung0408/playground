@@ -197,7 +197,7 @@
     else if (t[0] === 'fate') fate(s, p);
     else if (t[0] === 'news') news(s);
     else if (t[0] === 'point') { const n = pick(s, [10, 20, 30]); P.pts += n; say(s, `${P.n}得到點數 ${n}`, p) }
-    else if (t[0] === 'game') { if (P.ai) ringPay(s, p, ringAuto(s)); else s.q = { k: 'ring', seed: ri(s, 1e6) } }
+    else if (t[0] === 'game') { const seed = ri(s, 1e6); if (P.ai) ringPay(s, p, ringAuto(s), seed % 6); else s.q = { k: 'ring', seed } }
     else if (t[0] === 'jail') { if (P.god !== 'cai' && R(s) < .35) sendTo(s, p, 'jail', 2); else say(s, `${P.n}路過派出所，打聲招呼`, p) }
     else if (t[0] === 'clinic') { const a = Math.min(P.cash + P.bank, Math.round(800 * s.idx / 10) * 10); if (a) fee(s, p, -1, a); say(s, `${P.n}到醫院健檢，花了 ${a.toLocaleString()} 元`, p) }
     else if (t[0] === 'temple') { if (R(s) < .6) possess(s, p, pick(s, ['cai', 'fu', 'tu'])); else say(s, `${P.n}拜了土地公，求個平安`, p) }
@@ -250,7 +250,8 @@
     say(s, `${name}：${P.n}${d}`, p); if (!P.ai) s.ev.push({ k: 'card', t: '在地', d }); else s.ev.push({ k: 'local', p, m, pts });
   }
   // 夜市套圈圈：玩家在畫面上丟（ring.js），電腦抽分。獎品同一個只能套一次，最多 20＋10＋10＝40 點
-  const ringPay = (s, p, n) => { n = Math.max(0, Math.min(40, n | 0)); s.pl[p].pts += n; say(s, n ? `${s.pl[p].n}套圈圈贏到點數 ${n}` : `${s.pl[p].n}套圈圈三個都沒中`, p) };
+  const MINI = ['套圈圈', '射氣球', '打地鼠', '撈金魚', '刮刮樂', '大力槌'];   // 畫面：0 在 ring.js，其他在 mini.js
+  const ringPay = (s, p, n, g = 0) => { n = Math.max(0, Math.min(40, n | 0)); s.pl[p].pts += n; say(s, n ? `${s.pl[p].n}玩${MINI[g]}贏到點數 ${n}` : `${s.pl[p].n}玩${MINI[g]}槓龜了`, p) };
   function ringAuto(s) {
     const left = [20, 10, 10, 5, 5, 5]; let n = 0;
     for (let i = 0; i < 3; i++) { const x = R(s), v = x < .55 ? 0 : x < .8 ? 5 : x < .95 ? 10 : 20, at = left.indexOf(v); if (at >= 0) { left.splice(at, 1); n += v } }
@@ -326,7 +327,7 @@
     if (q.k === 'reply') { s.q = q.back; settle(s, p, q.who, q.game, q.c, Number.isInteger(a) ? a : ri(s, root.ESDuel.REPLY[q.game].length)); return }
     if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } if (a && a.duel) { duel(s, p, a.duel.q, a.duel.game, a.duel.pick); return } if (a && a.stock) { trade(s, p, a.stock.k, a.stock.n); return } if (a && a.merge) { merge(s, p, a.merge.i, a.merge.kind); return } roll(s); return }
     s.q = null;
-    if (q.k === 'ring') { ringPay(s, p, a); return }
+    if (q.k === 'ring') { ringPay(s, p, a, q.seed % 6); return }
     if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, upCost(s, a) * (q.d || 1)); if (P.alive) { s.tiles[a].lv += floors(s, p, a); say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
     if (q.k === 'buy' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].o = p; say(s, `${P.n}買下${TILES[q.i][1]}`, p); s.ev.push({ k: 'buy', i: q.i, p }) } }
     else if (q.k === 'up' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].lv += floors(s, p, q.i); say(s, `${P.n}在${TILES[q.i][1]}蓋到 ${s.tiles[q.i].lv} 層`, p); s.ev.push({ k: 'up', i: q.i, p }) } }
