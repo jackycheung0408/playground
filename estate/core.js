@@ -3,18 +3,27 @@
  * 人要決定的事放在 s.q（{k, …}），用 answer(s, 選項) 回答；電腦由 ai() 自己答。所有錢都經過 pay()，s.mint／s.burn 記錄銀行進出，測試拿來對帳。 */
 (function (root) {
   'use strict';
-  // 地圖：台灣環島一圈 50 格。路線用方向字串畫（R 右 D 下 L 左 U 上），起點在北邊。
-  const PATH = 'RRRDDRDDDDDDDDLDDDDDDLLDDDLUUUULLUUUUUUURUUUUUURUU';
+  // 地圖：台灣環島一圈 100 格。路線用方向字串畫（R 右 D 下 L 左 U 上），起點在北邊。
+  const PATH = 'RRRRRRDDDDRRDDDDDDDDDDDDDDDDLLDDDDDDDDDDDDLLLLDDDDDDLLUUUUUUUULLLLUUUUUUUUUUUUUURRUUUUUUUUUUUURRUUUU';
   const GROUP = { // 路段：名稱、地價
     tp: ['台北', 4000], kl: ['基隆', 1800], yl: ['宜蘭', 2000], hl: ['花蓮', 1600], rv: ['縱谷', 1200], tt: ['台東', 1400], pt: ['屏東', 2200],
     kh: ['高雄', 3200], tn: ['台南', 2800], cy: ['嘉義', 1800], cw: ['彰雲', 1600], tc: ['台中', 3400], th: ['桃竹苗', 2400]
   };
   // 格子：[種類, 名稱, 路段]
-  const TILES = [['start', '起點'], ['land', '信義', 'tp'], ['land', '大稻埕', 'tp'], ['land', '北投', 'tp'], ['news', '新聞'], ['land', '和平島', 'kl'], ['land', '八斗子', 'kl'], ['bank', '銀行'],
-    ['land', '礁溪', 'yl'], ['land', '冬山', 'yl'], ['land', '蘇澳', 'yl'], ['fate', '命運'], ['point', '點數'], ['land', '太魯閣', 'hl'], ['land', '七星潭', 'hl'], ['land', '鯉魚潭', 'hl'], ['temple', '土地廟'], ['shop', '道具店'],
-    ['land', '瑞穗', 'rv'], ['land', '玉里', 'rv'], ['fate', '命運'], ['land', '池上', 'tt'], ['land', '鹿野', 'tt'], ['land', '知本', 'tt'], ['point', '點數'], ['news', '新聞'], ['land', '墾丁', 'pt'], ['land', '恆春', 'pt'], ['bank', '銀行'],
-    ['land', '旗津', 'kh'], ['land', '鹽埕', 'kh'], ['land', '美濃', 'kh'], ['fate', '命運'], ['land', '安平', 'tn'], ['land', '赤崁', 'tn'], ['shop', '道具店'], ['point', '點數'], ['land', '阿里山', 'cy'], ['land', '檜意村', 'cy'], ['temple', '土地廟'],
-    ['land', '鹿港', 'cw'], ['land', '西螺', 'cw'], ['news', '新聞'], ['land', '逢甲', 'tc'], ['land', '勤美', 'tc'], ['land', '高美', 'tc'], ['fate', '命運'], ['land', '大溪', 'th'], ['land', '內灣', 'th'], ['land', '南庄', 'th']];
+  const TILES = [
+    ['start', '起點'], ['land', '信義', 'tp'], ['land', '大稻埕', 'tp'], ['land', '北投', 'tp'], ['news', '新聞'], ['land', '士林', 'tp'], ['land', '艋舺', 'tp'], ['land', '天母', 'tp'],
+    ['fate', '命運'], ['point', '點數'], ['land', '和平島', 'kl'], ['land', '八斗子', 'kl'], ['land', '正濱', 'kl'], ['land', '暖暖', 'kl'], ['bank', '銀行'], ['shop', '道具店'],
+    ['land', '頭城', 'yl'], ['land', '礁溪', 'yl'], ['land', '羅東', 'yl'], ['fate', '命運'], ['land', '冬山', 'yl'], ['land', '蘇澳', 'yl'], ['build', '建設公司'], ['point', '點數'],
+    ['land', '太魯閣', 'hl'], ['land', '七星潭', 'hl'], ['land', '鯉魚潭', 'hl'], ['news', '新聞'], ['land', '吉安', 'hl'], ['land', '壽豐', 'hl'], ['temple', '土地廟'], ['shop', '道具店'],
+    ['land', '光復', 'rv'], ['land', '瑞穗', 'rv'], ['fate', '命運'], ['land', '玉里', 'rv'], ['land', '富里', 'rv'], ['temple', '土地廟'], ['point', '點數'], ['fate', '命運'],
+    ['land', '池上', 'tt'], ['land', '鹿野', 'tt'], ['news', '新聞'], ['land', '都蘭', 'tt'], ['land', '成功', 'tt'], ['land', '知本', 'tt'], ['bank', '銀行'], ['point', '點數'],
+    ['land', '墾丁', 'pt'], ['land', '恆春', 'pt'], ['fate', '命運'], ['land', '東港', 'pt'], ['land', '小琉球', 'pt'], ['build', '建設公司'], ['temple', '土地廟'], ['land', '旗津', 'kh'],
+    ['land', '鹽埕', 'kh'], ['news', '新聞'], ['land', '左營', 'kh'], ['land', '旗山', 'kh'], ['land', '美濃', 'kh'], ['bank', '銀行'], ['fate', '命運'], ['land', '安平', 'tn'],
+    ['land', '赤崁', 'tn'], ['point', '點數'], ['land', '新化', 'tn'], ['land', '鹽水', 'tn'], ['shop', '道具店'], ['temple', '土地廟'], ['land', '阿里山', 'cy'], ['land', '奮起湖', 'cy'],
+    ['fate', '命運'], ['land', '檜意村', 'cy'], ['land', '布袋', 'cy'], ['news', '新聞'], ['point', '點數'], ['land', '鹿港', 'cw'], ['land', '田尾', 'cw'], ['fate', '命運'],
+    ['land', '西螺', 'cw'], ['land', '北港', 'cw'], ['bank', '銀行'], ['build', '建設公司'], ['land', '逢甲', 'tc'], ['land', '勤美', 'tc'], ['news', '新聞'], ['land', '高美', 'tc'],
+    ['land', '后里', 'tc'], ['land', '大甲', 'tc'], ['temple', '土地廟'], ['shop', '道具店'], ['land', '大溪', 'th'], ['land', '龍潭', 'th'], ['fate', '命運'], ['land', '內灣', 'th'],
+    ['land', '北埔', 'th'], ['point', '點數'], ['land', '南庄', 'th'], ['land', '三義', 'th']];
   const N = TILES.length, POS = []; { let x = 2, y = 0; for (const c of PATH) { POS.push([x, y]); x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } }
   const CARDS = { // 點數價格、說明
     dice: [30, '遙控骰子', '下一次擲出你指定的點數'], block: [20, '路障', '放在前方 1～6 格，有人經過會被擋下'], buy: [60, '強制購地', '停在別人的地上時，照地價買下來'],
@@ -30,7 +39,7 @@
   const ri = (s, n) => Math.floor(R(s) * n), pick = (s, a) => a[ri(s, a.length)];
 
   function newGame(o = {}) {
-    const s = { rs: (o.seed || 1) | 0, mode: o.rounds == null ? 20 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
+    const s = { rs: (o.seed || 1) | 0, mode: o.rounds == null ? 30 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
       tiles: TILES.map(t => ({ o: -1, lv: 0 })), pl: NAMES.map((n, i) => ({ n, ai: i ? STYLE[i] : (o.me || null), cash: START_CASH, bank: START_BANK, pts: 50, items: [], pos: 0, dir: 1, god: null, gd: 0, skip: 0, fix: 0, alive: true })) };
     for (let i = 0; i < 2; i++) placeGod(s, i ? 'qiong' : 'cai');
     s.gods[0].k = pick(s, ['cai', 'fu', 'tu']); s.gods[1].k = pick(s, ['qiong', 'shuai']); begin(s); return s;
@@ -98,7 +107,7 @@
     // 經過起點：可以挑自己一塊地加蓋一層（移動會停在這裡等回答）
     if (lap) { const o = lapOpts(s, s.cur); if (o.length) s.q = { k: 'lap', o } }
   }
-  const lapOpts = (s, p) => s.tiles.map((T, i) => i).filter(i => s.tiles[i].o === p && s.tiles[i].lv < MAXLV && s.pl[p].cash + s.pl[p].bank >= cost(s, p, upCost(s, i)));
+  const lapOpts = (s, p, d = 1) => s.tiles.map((T, i) => i).filter(i => s.tiles[i].o === p && s.tiles[i].lv < MAXLV && s.pl[p].cash + s.pl[p].bank >= cost(s, p, upCost(s, i)) * d);
   function land(s) {
     const p = s.cur, P = s.pl[p], i = P.pos, t = TILES[i], T = s.tiles[i];
     s.ph = 'end'; s.q = null;
@@ -112,6 +121,7 @@
       }
     } else if (t[0] === 'bank') s.q = { k: 'bank' };
     else if (t[0] === 'shop') s.q = { k: 'shop' };
+    else if (t[0] === 'build') { const o = lapOpts(s, p, .5); if (o.length) s.q = { k: 'lap', o, d: .5 }; else say(s, `${P.n}路過建設公司，沒有可蓋的地`, p) }
     else if (t[0] === 'fate') fate(s, p);
     else if (t[0] === 'news') news(s);
     else if (t[0] === 'point') { const n = pick(s, [10, 20, 30]); P.pts += n; say(s, `${P.n}得到點數 ${n}`, p) }
@@ -181,7 +191,7 @@
     const q = s.q, p = s.cur, P = s.pl[p]; if (!q) return;
     if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } roll(s); return }
     s.q = null;
-    if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, cost(s, p, upCost(s, a))); if (P.alive) { s.tiles[a].lv++; say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
+    if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, cost(s, p, upCost(s, a)) * (q.d || 1)); if (P.alive) { s.tiles[a].lv++; say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
     if (q.k === 'buy' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].o = p; say(s, `${P.n}買下${TILES[q.i][1]}`, p); s.ev.push({ k: 'buy', i: q.i, p }) } }
     else if (q.k === 'up' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].lv++; say(s, `${P.n}在${TILES[q.i][1]}蓋到 ${s.tiles[q.i].lv} 層`, p); s.ev.push({ k: 'up', i: q.i, p }) } }
     else if (q.k === 'force') { const o = s.tiles[q.i].o; if (a) { P.items.splice(P.items.indexOf('buy'), 1); pay(s, p, o, q.c); if (P.alive) { s.tiles[q.i].o = p; say(s, `${P.n}用強制購地買下${s.pl[o].n}的${TILES[q.i][1]}`, p); s.ev.push({ k: 'buy', i: q.i, p }) } } else payToll(s, p, q.i, q.f) }
@@ -248,6 +258,6 @@
   }
   // 排行榜分數：總資產每 100 元 1 分（上限 3000）＋名次獎勵（1000／400／150／0）；不滿 10 天或你破產＝不上榜
   function score(s) { if (!s.over || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + [1000, 400, 150, 0][r] }
-  const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.ev = []; return s };
+  const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
   root.ES = { N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
 })(typeof window === 'undefined' ? globalThis : window);

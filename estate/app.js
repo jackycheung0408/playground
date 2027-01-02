@@ -57,7 +57,7 @@
     else { poly(c, [x - w - 2, top, x, top - w * .9 - (lv > 2 ? 4 * k : 0), x + w + 2, top, x, top + w * .5 + 2], 1.2, '#5a2a10'); g.fillStyle = 'rgba(80,140,200,.8)'; g.fillRect(x - w * .6, top + w * .7, w * .35, w * .4); g.fillRect(x + w * .3, top + w * .5, w * .35, w * .4) }
     for (let i = 0; i < lv; i++) el(x - w + 4 * k + i * 5 * k, y + 5 * k, 2 * k, 2 * k, '#ffd23a', .8, '#8a5a10');
   }
-  const ICON = { start: ['起', '#ff8a2a'], bank: ['$', '#2aa858'], fate: ['?', '#c84ae0'], news: ['報', '#2a90e8'], shop: ['店', '#e84a8a'], point: ['點', '#f0b820'], temple: ['廟', '#c8302a'] };
+  const ICON = { build: ['建', '#8a6a40'], start: ['起', '#ff8a2a'], bank: ['$', '#2aa858'], fate: ['?', '#c84ae0'], news: ['報', '#2a90e8'], shop: ['店', '#e84a8a'], point: ['點', '#f0b820'], temple: ['廟', '#c8302a'] };
   function token(i, x, y, t) {
     const ty = E.TILES[i][0], ic = ICON[ty]; if (!ic) return; const k = TW / 64;
     el(x, y + 2 * k, 22 * k, 11 * k, 'rgba(0,0,0,.2)'); el(x, y - 4 * k, 22 * k, 11 * k, ic[1], 2.5, '#fff'); el(x, y - 6 * k, 15 * k, 7 * k, 'rgba(255,255,255,.25)');
@@ -68,7 +68,7 @@
   function drawMap(s, t) {
     g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip();
     const sea = g.createLinearGradient(0, L.my, 0, L.my + L.mh); sea.addColorStop(0, '#2a8ad8'); sea.addColorStop(1, '#1c64b0'); g.fillStyle = sea; g.fillRect(L.mx, L.my, L.mw, L.mh);
-    for (let i = 0; i < 18; i++) { const [a, b] = scr(hash(i, 1) * 20 - 6, hash(i, 2) * 30 - 6); T('～', a + sin(t + i) * 4, b, 16, 'rgba(255,255,255,.35)') }
+    for (let i = 0; i < 18; i++) { const [a, b] = scr(hash(i, 1) * 40 - 12, hash(i, 2) * 60 - 12); T('～', a + sin(t + i) * 4, b, 16, 'rgba(255,255,255,.35)') }
     for (const [x, y] of ISLAND) { dia(x, y, '#e8d8a0', 0, 0, 1.12) } for (const [x, y] of ISLAND) dia(x, y, hash(x, y) > .5 ? '#7cc850' : '#72be48');
     // 中央山脈：島中間一排小山（台灣味）
     const items = [];
@@ -157,9 +157,9 @@
     if (k === 'pick') { const n = sheet.c === 'dice' ? [2, 12] : [1, 6], cnt = n[1] - n[0] + 1, at = open(sheet.c === 'dice' ? '要擲出幾點？' : '路障放在前面第幾格？', cnt, L.land ? 6 : Math.min(cnt, 4), 56); for (let v = n[0]; v <= n[1]; v++) btn(...at(v - n[0]), v + '', () => { E.answer(s, { use: sheet.c, arg: v }); sheet = null }, { z: 22 }); btn(ix, by, iw, bh, '取消', () => { sheet = null }, { c: '#ffd23a' }); return }
     if (k === 'lap') {   // 經過起點：挑一塊地加蓋
       const q = s.q; if (!q || q.k !== 'lap') { sheet = null; return }
-      const opts = q.o.slice().sort((a, b) => E.price(s, b) - E.price(s, a)).slice(0, 10), at = open('經過起點！挑一塊地加蓋', opts.length, L.land ? 4 : 2, 74);
+      const opts = q.o.slice().sort((a, b) => E.price(s, b) - E.price(s, a)).slice(0, 10), at = open(q.d ? '建設公司！半價挑一塊地加蓋' : '經過起點！挑一塊地加蓋', opts.length, L.land ? 4 : 2, 74);
       opts.forEach((i, j) => { const lv = s.tiles[i].lv, now = E.toll(s, i); s.tiles[i].lv++; const nxt = E.toll(s, i); s.tiles[i].lv--;
-        tile(at(j), `${E.TILES[i][1]} ${lv}→${lv + 1}層`, [`花 ${short(me.god === 'fu' ? Math.round(E.upCost(s, i) / 2) : E.upCost(s, i))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
+        tile(at(j), `${E.TILES[i][1]} ${lv}→${lv + 1}層`, [`花 ${short(Math.round(E.upCost(s, i) * (me.god === 'fu' ? .5 : 1) * (q.d || 1)))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
       btn(ix, by, iw, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
     }
     const list = k === 'shop' ? Object.keys(E.CARDS) : me.items, at = open(k === 'shop' ? `道具店　點數 ${me.pts}（手上 ${me.items.length}／${E.HAND} 張）` : '要用哪張卡？', list.length, L.land ? (list.length > 4 ? 5 : 3) : 2, 74);
@@ -222,7 +222,7 @@
 
   // ===== 開局選單（存檔續玩、回合數） =====
   function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 254, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010'); T('開新局：要玩多久？', x + w / 2, y + 32, 20, '#3a1a08', 'center', 900); const yy = y + 62, start = rounds => () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds }));
-    btn(x + 16, yy, w - 32, 56, '短局 20 天', start(20), { c: '#ffd23a', sub: '約 10～15 分鐘' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 }) }
+    btn(x + 16, yy, w - 32, 56, '短局 30 天', start(30), { c: '#ffd23a', sub: '大約繞台灣兩圈' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 }) }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
   function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has) }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
@@ -257,6 +257,7 @@
   }
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) { const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (modal && (modal.mine || !b)) { cardTap(); return } if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } }
+  view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1];   // 開始畫面的鏡頭直接放在地圖上
   const demo = E.newGame({ seed: 7 }); demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
   const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync() }, start(opt) { if (opt.c) queueMicrotask(resume); menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
     tick, draw, down, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
