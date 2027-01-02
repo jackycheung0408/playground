@@ -1,3 +1,3 @@
 // 珍奶搖搖杯：自己的檔案網路優先（離線用上次的）；字型先用快取；排行榜（supabase）一律不快取（離線邏輯在 ../pg-sw-core.js）
-const C="shake-v4",SHELL=["../pg-top.js","./","index.html","../pg-juice.js","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="shake-v5",SHELL=["../pg-top.js","./","index.html","../pg-juice.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 importScripts("../pg-sw-core.js");

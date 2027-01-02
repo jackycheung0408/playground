@@ -122,7 +122,7 @@ const today=()=>dayKeyAt(Date.now());
 function setG(p){g=Math.min(R.hi,Math.max(R.lo,p));$("vfd").innerHTML=segs(g);$("rg").setAttribute("aria-valuetext",g+" 元")}
 function show(){
  const q=G.qs[G.i];R=range(q);$("page").hidden=true;$("app").inert=false;
- $("hd").textContent=(G.mode=="day"?"今日挑戰　":"練習　")+(G.i+1)+" / 5";
+ $("hd").textContent=(G.mode=="day"?"今日挑戰　":"練習　")+(G.i+1)+" / "+G.qs.length;
  $("pic").textContent=q.e;$("nm").textContent=q.n;$("ds").textContent=q.d;$("burst").textContent="$ ? ? ?";$("burst").className="";
  $("mid").classList.remove("pop");void $("mid").offsetWidth;$("mid").classList.add("pop");
  $("lo").textContent="$"+fmt(R.lo);$("hi").textContent="$"+fmt(R.hi);$("rg").value=500;setG(toPrice(R,.5));
@@ -145,35 +145,36 @@ function done(q){
  if(k==0)PGJuice.shake($("mid"));const say=s==100?SAY.p:k>=2?SAY.g:k==1?SAY["m"+way]:SAY[way];
  const a=$("ans");a.innerHTML='<div class="pt"></div><div class="cmp"></div><div class="sn"></div><div class="qp"></div><button class="btn"></button>';
  const[pt,cmp,sn,qp,b]=a.children;pt.innerHTML="+"+s+" <small>分 "+SQ[k]+"</small>";cmp.textContent=d==0?"一塊都沒差":Math.abs(d)>=1&&("你猜"+(d<0?"低":"高")+"了 "+fmt(Math.abs(d))+" 元");
- sn.textContent=pick(say);qp.textContent=q.q;b.textContent=G.i<4?"下一個":"看結果";b.onclick=()=>{G.i++;G.i<5?show():end()};
+ sn.textContent=pick(say);qp.textContent=q.q;b.textContent=G.i<G.qs.length-1?"下一個":"看結果";b.onclick=()=>{G.i++;G.i<G.qs.length?show():end()};
  $("ask").style.display="none";a.hidden=false;PGJuice.pop(pt);PGJuice.float(pt,"+"+s,k==0?"#ff8a8a":"#ffd91a");if(s==100)PGJuice.sfx("win");
 }
 const ssOf=()=>G.qs.map((q,i)=>score(q,G.gs[i]));
 const RANK=s=>s==500?"收銀機之神":s>=430?"物價通":s>=350?"精打細算王":s>=260?"普通消費者":s>=160?"衝動購物派":"盤子俱樂部";
 function page(h){cancelAnimationFrame(T);$("page").innerHTML='<div class="in">'+h+"</div>";$("page").hidden=false;$("page").scrollTop=0;$("app").inert=true}
-function resHtml(ss){const t=ss.reduce((a,b)=>a+b,0);return'<p>'+(G.mode=="day"?"今日成績":"練習成績")+'</p><div class="sc">'+t+' <small>/ 500</small></div><h2 style="margin:0;font-size:26px;font-weight:900">'+RANK(t)+'</h2><div class="sq">'+ss.map(s=>SQ[grade(s)]).join("")+'</div><div class="ls">'+G.qs.map((q,i)=>"<div><span>"+q.e+" "+q.n+'</span><b>$'+fmt(q.p)+"</b><small>你猜 $"+fmt(G.gs[i])+"</small><small>"+ss[i]+" 分</small></div>").join("")+"</div>"}
+function resHtml(ss){const t=ss.reduce((a,b)=>a+b,0);return'<p>'+(G.mode=="day"?"今日成績":"練習成績")+'</p><div class="sc">'+t+' <small>/ '+ss.length*100+'</small></div><h2 style="margin:0;font-size:26px;font-weight:900">'+RANK(t*5/ss.length)+'</h2><div class="sq">'+ss.map(s=>SQ[grade(s)]).join("")+'</div><div class="ls">'+G.qs.map((q,i)=>"<div><span>"+q.e+" "+q.n+'</span><b>$'+fmt(q.p)+"</b><small>你猜 $"+fmt(G.gs[i])+"</small><small>"+ss[i]+" 分</small></div>").join("")+"</div>"}
 function end(){
  const ss=ssOf(),t=ss.reduce((a,b)=>a+b,0);
  if(G.mode=="day"){const D=ls.get('pr.daily',{}),first=!D[G.key];if(first){D[G.key]={s:t,g:G.gs};for(const k of Object.keys(D).sort().slice(0,-60))delete D[k];ls.set('pr.daily',D)}ls.set('pr.now',null);
   page(resHtml(ss)+'<button class="btn" id="pP">再玩一次</button><div class="row"><button id="pM">選單</button></div>');
   LAST={ss,t,day:1};window.PGBoard&&(first?PGBoard.submitDaily('price',t,$("pP")):PGBoard.shareRow('price',t,$("pP")))}
- else{LAST={ss,t};const b=ls.get('pr.best',0),nw=t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 5 題</button><div class="row"><button id="pM">選單</button></div>');window.PGBoard&&PGBoard.submit('price',t,$("pP"))}
+ else{LAST={ss,t};const five=ss.length==5,b=ls.get('pr.best',0),nw=five&&t>b;if(nw)ls.set('pr.best',t);page(resHtml(ss)+"<p>"+(!five?"只有 5 題的成績記紀錄、上榜":nw?"🎉 練習新紀錄！":"最佳 "+b+" 分")+'</p><button class="btn" id="pP">再來 '+ss.length+' 題</button><div class="row"><button id="pM">選單</button></div>');window.PGBoard&&PGBoard.submit('price',five?t:null,$("pP"))}
  $("pP").onclick=practice;$("pM").onclick=menu;
- PGJuice.pop(document.querySelector("#page .sc"));if(t==500)PGJuice.sfx("win")
+ PGJuice.pop(document.querySelector("#page .sc"));if(t==ss.length*100)PGJuice.sfx("win")
 }
 let LAST=null;
 function shPic(){if(!LAST||!G)return null;const c=document.createElement("canvas");c.width=540;c.height=540;const x=c.getContext("2d");
  x.fillStyle="#ffd91a";x.fillRect(0,0,540,540);x.fillStyle="#e0142b";x.fillRect(0,0,540,86);x.fillStyle="#fff";x.font="900 40px sans-serif";x.textAlign="center";x.fillText("猜多少錢"+(LAST.day?" "+G.key.slice(5).replace("-","/"):""),270,58);
- x.fillStyle="#e0142b";x.font="900 120px sans-serif";x.fillText(LAST.t,270,230);x.fillStyle="#1b1712";x.font="900 34px sans-serif";x.fillText("/ 500　"+RANK(LAST.t),270,280);
- x.font="52px sans-serif";x.fillText(LAST.ss.map(s=>SQ[grade(s)]).join(" "),270,360);x.font="46px sans-serif";x.fillText(G.qs.map(q=>q.e).join(" "),270,440);x.font="700 26px sans-serif";x.fillStyle="#5c4a00";x.fillText("你猜得比我準嗎？",270,500);return c}
+ x.fillStyle="#e0142b";x.font="900 120px sans-serif";x.fillText(LAST.t,270,230);x.fillStyle="#1b1712";x.font="900 34px sans-serif";x.fillText("/ "+LAST.ss.length*100+"　"+RANK(LAST.t*5/LAST.ss.length),270,280);
+ x.font="52px sans-serif";x.fillText(LAST.ss.slice(0,10).map(s=>SQ[grade(s)]).join(" "),270,360);x.font="46px sans-serif";x.fillText(G.qs.slice(0,10).map(q=>q.e).join(" "),270,440);x.font="700 26px sans-serif";x.fillStyle="#5c4a00";x.fillText("你猜得比我準嗎？",270,500);return c}
 const setPic=()=>{if(window.PGBoard)PGBoard.pics.price=shPic};setPic();addEventListener("load",setPic);
 function day(){const key=today(),qs=daily(key),D=ls.get('pr.daily',{})[key],n=ls.get('pr.now',null);
  G={mode:"day",key,qs,gs:D?D.g:n&&n.d==key?n.g.slice(0,5):[],i:0};G.i=G.gs.length;G.i>=5?end():show()}
-function practice(){const seen=ls.get('pr.seen',[]),left=BANK.filter(q=>!seen.includes(q.id)),qs=shuffle(left,Math.random).slice(0,5);ls.set('pr.seen',[...seen,...qs.map(q=>q.id)].slice(-90));G={mode:"fun",qs,gs:[],i:0};show()}
+function practice(){const seen=ls.get('pr.seen',[]),left=BANK.filter(q=>!seen.includes(q.id)),qs=shuffle(left.length<qN()?BANK.slice():left,Math.random).slice(0,qN());ls.set('pr.seen',[...seen,...qs.map(q=>q.id)].slice(-90));G={mode:"fun",qs,gs:[],i:0};show()}
+const qN=()=>{const n=+ls.get('pr.n',5);return [5,10,20,50].includes(n)?n:5};
 function streak(){const D=ls.get('pr.daily',{});let n=0,t=Date.now();if(!D[dayKeyAt(t)])t-=864e5;while(D[dayKeyAt(t)]){n++;t-=864e5}return n}
 function menu(){G=null;const d=ls.get('pr.daily',{})[today()],b=ls.get('pr.best',0),n=streak(),now=ls.get('pr.now',null),mid=now&&now.d==today()&&now.g.length;
- page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pP">自由模式'+(b?"<small>最佳 "+b+" 分</small>":"")+'</button>'+'<button class="btn sub" id="pD">'+(d?"今日挑戰　"+d.s+" 分<small>看結果、分享</small>":"今日挑戰<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button>'+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">← 回 Playground</a><button id="pQ">'+(PGJuice.muted?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
- $("pD").onclick=day;$("pP").onclick=practice;$("pQ").onclick=()=>{snd();menu()}}
+ page('<div class="em">🧋🚕🪪</div><h1>猜多少錢</h1><p>滑一滑，猜猜台灣現在賣多少</p><button class="btn" id="pP">自由模式'+(b?"<small>最佳 "+b+" 分</small>":"")+'</button>'+'<button class="btn sub" id="pN">自由模式題數：'+qN()+' 題<small>'+(qN()==5?"成績會上榜":"不上榜，點一下切換")+'</small></button>'+'<button class="btn sub" id="pD">'+(d?"今日挑戰　"+d.s+" 分<small>看結果、分享</small>":"今日挑戰<small>"+(mid?"繼續上次的":"大家都同一組")+"</small>")+'</button>'+(n?"<p>🔥 連續 "+n+" 天</p>":"")+'<div class="row"><a href="../">← 回 Playground</a><button id="pQ">'+(PGJuice.muted?"🔇 聲音關":"🔊 聲音開")+"</button></div>");
+ $("pD").onclick=day;$("pN").onclick=()=>{const L=[5,10,20,50];ls.set('pr.n',L[(L.indexOf(qN())+1)%4]);menu()};$("pP").onclick=practice;$("pQ").onclick=()=>{snd();menu()}}
 function snd(){PGJuice.setMuted(!PGJuice.muted);$("bSnd").textContent=PGJuice.muted?"🔇":"🔊";if(!PGJuice.muted)PGJuice.sfx("tap")}
 $("bSnd").textContent=PGJuice.muted?"🔇":"🔊";$("bSnd").onclick=snd;$("bHome").onclick=menu;
 menu();
