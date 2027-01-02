@@ -60,7 +60,7 @@ for (const g of ['rps', 'look', 'fist', 'dice', 'coin', 'odd', 'hand', 'palm', '
 { let multi = 0; for (let k = 0; k < 60; k++) { const s = E.newGame({ size: 100, seed: 300 + k }); s.gods = []; s.q = { k: 'pre' }; s.ph = 'pre'; E.duel(s, 0, 1, 'look', 1); const seen = []; let n = 0
   while (s.q && s.q.k === 'reply') { assert(n++ < 40); seen.push(s.q.lk.st); E.answer(s, n % 3) } const e = s.ev.filter(x => x.k === 'duel').pop(); assert(e && (e.win === 0 || e.win === 1)); assert.equal(s.q.k, 'pre'); if (seen.filter(x => x === 'dir').length > 1) multi++ } assert(multi > 10, '黑白切沒有重來') }
 // 狹路相逢：不用按，回合開始自己遇上
-{ let hit = 0; for (let k = 0; k < 40; k++) { const s = E.newGame({ seed: 500 + k, me: 'smart' }); let i = 0; while (!s.over && i++ < 400) { if (!E.tick(s)) E.ai(s); s.ev = [] } if (s.log.some(l => l.includes('找'))) hit++ } assert(hit > 20, '沒有隨機挑戰 ' + hit)
+{ let hit = 0; for (let k = 0; k < 40; k++) { const s = E.newGame({ seed: 500 + k, me: 'smart' }); let i = 0; while (!s.over && i++ < 400) { if (!E.tick(s)) E.ai(s); s.ev = [] } if (s.log.some(l => l.includes('找'))) hit++ } assert(hit > 10, '沒有隨機挑戰 ' + hit)
   const s = E.newGame({ seed: 9 }); s.q = { k: 'reply', who: 0, game: 'rps', first: 1, back: { k: 'pre' } }; E.answer(s, 0); assert.equal(s.q.k, 'pre'); assert(s.pl[0].duel) }
 // 挑戰：被挑戰的是真人就由他自己選（電腦找他也一樣），想太久才隨機
 { const s = E.newGame({ size: 100, seed: 5 }); s.q = { k: 'pre' }; s.ph = 'pre'; s.cur = 1; s.pl[0].ai = null

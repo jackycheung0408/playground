@@ -411,13 +411,31 @@
   function cardTap() { if (modal.ph === 'duel') { if (modal.u > 2.4) modal = null } else if (modal.ph === 'back') cardNext(); else if (modal.ph === 'front' && modal.u > .25) modal = null }
   // 挑戰演出：前 1.6 秒蓄力，之後亮結果
   function drawDuel(m, t) {
-    const e = m.duel, h = e.show, s = A.S, u = m.u, done = u > 1.6, w = Math.min(W - 24, 360), ht = 400, x = (W - w) / 2, y = Math.max(54, (H - ht) / 2), cx = W / 2;
-    g.fillStyle = 'rgba(20,8,0,.72)'; g.fillRect(0, 0, W, H);
-    rr('#fff8e6', x, y, w, ht, 16, 4, '#e0702a'); rr('#e0702a', x + 10, y + 10, w - 20, 40, 10); T(ESDuel.GAMES[e.game][0], cx, y + 31, 20, '#fff', 'center', 900);
-    const lx = x + w * .23, rx = x + w * .77, fy = y + 150, jump = i => done && e.win === i ? -Math.abs(sin(t * 7)) * 14 : 0, emo = (c, ex, ey, z) => ic(c, ex, ey, z * 1.15);
-    [[e.p, lx], [e.q, rx]].forEach(([i, px]) => { walker(i, px, fy + jump(i), 1.5, t, false); rr(COL[i], px - 42, fy + 14, 84, 22, 11); T(s.pl[i].n, px, fy + 26, 13, '#fff', 'center', 900); if (done && e.win === i) emo('crown', px, fy - 96 + jump(i), 26) });
-    T('VS', cx, fy - 40, 28, '#e0702a', 'center', 900, 4);
-    const my = y + 235, shake = done ? 0 : sin(u * 16) * 12;
+    const e = m.duel, h = e.show, s = A.S, u = m.u, done = u > 1.6, w = Math.min(W - 24, 360), ht = 430, x = (W - w) / 2, y = Math.max(28, Math.min((H - ht) / 2, H - 215 - ht)), cx = W / 2;
+    const grad = (y0, y1, a, b) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q };
+    const poly = (c, pts) => { g.fillStyle = c; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); g.fill() };
+    g.fillStyle = 'rgba(12,4,24,.82)'; g.fillRect(0, 0, W, H);
+    rr(grad(y, y + ht, '#3a1c5c', '#7a1f3a'), x, y, w, ht, 20, 5, '#ffd23a');
+    // 擂台：兩邊各自的顏色＋轉動的光芒
+    g.save(); g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, 222, 17); g.clip();
+    poly(COL[e.p], [x, y, cx + 24, y, cx - 24, y + 230, x, y + 230]); poly(COL[e.q], [cx + 24, y, x + w, y, x + w, y + 230, cx - 24, y + 230]);
+    g.globalAlpha = .16; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + t * .35; poly('#fff', [cx, y + 130, cx + cos(a) * 320, y + 130 + sin(a) * 320, cx + cos(a + .19) * 320, y + 130 + sin(a + .19) * 320]) } g.globalAlpha = 1;
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, y + 190, w, 40); g.restore();
+    const lx = x + w * .22, rx = x + w * .78, fy = y + 160, jump = i => done && e.win === i ? -Math.abs(sin(t * 7)) * 16 : 0, emo = (c, ex, ey, z) => ic(c, ex, ey, z * 1.15);
+    const slide = Math.max(0, 1 - u * 3) * 120;
+    [[e.p, lx - slide], [e.q, rx + slide]].forEach(([i, px]) => {
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(px, fy + 6, 40, 10, 0, 0, Math.PI * 2); g.fill();
+      if (done && e.win != null && e.win !== i) g.globalAlpha = .55;
+      walker(i, px, fy + jump(i), 1.9, t, false); g.globalAlpha = 1; rr('#fff', px - 46, fy + 18, 92, 26, 13, 3, COL[i]); T(s.pl[i].n, px, fy + 32, 14, '#3a1a08', 'center', 900);
+      if (done && e.win === i) emo('crown', px, y + 66 + jump(i) * .4, 34);
+    });
+    rr('#ffd23a', cx - 70, y - 18, 140, 40, 20, 4, '#7a1f1f'); fit(ESDuel.GAMES[e.game][0], cx, y + 3, 20, '#7a1f1f', 128, 'center');
+    const vs = 1 + Math.max(0, .5 - u) * 1.6 + (done ? 0 : sin(t * 12) * .06);
+    poly('#ffd23a', [cx + 6, y + 40, cx - 20, y + 106, cx - 4, y + 106, cx - 12, y + 168, cx + 22, y + 88, cx + 4, y + 88, cx + 22, y + 40]);
+    T('VS', cx, y + 104, 34 * vs, '#fff', 'center', 900, 6, '#b0181c');
+    rr('#fff8e6', x + 12, y + 232, w - 24, 100, 16, 3, '#ffd23a');
+    if (done && e.win != null) for (let i = 0; i < 44; i++) { const k = (u - 1.6) * (.35 + hash(i, 3) * .5) + hash(i, 7); g.fillStyle = ['#ffd23a', '#ff6a7a', '#6ad8ff', '#8aff9a'][i % 4]; g.save(); g.translate(x + hash(i, 1) * w, y + (k % 1) * ht); g.rotate(t * 4 + i); g.fillRect(-3, -2, 7, 4); g.restore() }
+    const my = y + 278, shake = done ? 0 : sin(u * 16) * 12;
     if (e.game === 'rps') { const H3 = ['scissors', 'rock', 'paper']; emo(done ? H3[h.a] : 'rock', lx, my + shake, 54); emo(done ? H3[h.b] : 'rock', rx, my + shake, 54); if (!done) T(['剪刀…', '石頭…', '布！'][Math.min(2, u * 2 | 0)], cx, my, 20, '#3a1a08', 'center', 900) }
     else if (e.game === 'look') { const A4 = ['up', 'down', 'left', 'right'], spin = (u * 10 | 0) % 4; emo(A4[h.a], lx, my, 54); emo(done ? A4[h.b] : A4[spin], rx, my, 54); T(done ? (h.a === h.b ? '猜中了！' : '沒猜中') : '黑白切…', cx, my, 18, '#3a1a08', 'center', 900) }
     else if (e.game === 'fist') { [[h.a, h.ca, lx], [h.b, h.cb, rx]].forEach(([n, c, px]) => { emo(done ? (n ? 'paper' : 'rock') : 'rock', px, my + shake, 54); if (done) T(`喊 ${c}`, px, my + 44, 16, '#b01010', 'center', 900) }); T(done ? `一共 ${h.a + h.b}` : '喝啊！', cx, my, 20, '#3a1a08', 'center', 900) }
@@ -425,7 +443,7 @@
     else if (h.ta != null) { [[h.ta, lx], [h.tb, rx]].forEach(([v, px]) => { rr('#fff', px - 46, my - 32 + shake, 92, 64, 12, 3, '#3a1a08'); fit(done ? v : '？', px, my + 2 + shake, v.length > 2 && done ? 22 : 30, '#3a1a08', 84, 'center') }); if (!done) T('開！', cx, my, 20, '#3a1a08', 'center', 900) }
     else if (e.game === 'treat') { const k = Math.min(1, u / 1.4); emo('tea', lx + (rx - lx) * k, my - sin(k * Math.PI) * 60, 54); if (done) emo('heart', cx, my - 40 - (u - 1.6) * 8, 30) }
     else { const k = Math.min(1, u / 1.5); emo('banana', lx + (rx - lx) * k, my - sin(k * Math.PI) * 50, 44); if (done) emo(e.win === e.p ? 'boom' : 'siren', e.win === e.p ? rx : lx, my, 56) }
-    if (done) { wrapText(e.d, w - 36, 16, 900).slice(0, 4).forEach((l, i) => T(l, cx, y + 310 + i * 22, 16, '#3a1a08', 'center', 900)); if (u > 2.4) T('點一下繼續', cx, y + ht - 14, 13, '#a07040', 'center', 700) }
+    if (done) { wrapText(e.d, w - 36, 16, 900).slice(0, 4).forEach((l, i) => T(l, cx, y + 352 + i * 21, 16, '#fff', 'center', 900)); if (u > 2.4) T('點一下繼續', cx, y + ht - 12, 13, '#ffd23a', 'center', 700) }
   }
   function drawModal(t) {
     if (modal && modal.ph === 'duel') return drawDuel(modal, t);

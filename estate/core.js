@@ -148,7 +148,7 @@
     if (P.skip > 0) { P.skip--; say(s, `${P.n}${P.at ? '還在' + AT[P.at] : '在休息'}，停一天`, s.cur); s.ph = 'end'; return }
     P.at = null;
     s.q = { k: 'pre' };
-    if (s.day > 0 && canDuel(s, s.cur) && R(s) < .22) meet(s, s.cur);   // 挑戰不是按出來的，是突然遇上
+    if (s.day > 0 && canDuel(s, s.cur) && R(s) < .1) meet(s, s.cur);   // 挑戰不是按出來的，是突然遇上
   }
   // 狹路相逢：隨機找一個人、隨機一種要分勝負的比賽。真人先出招（s.q.first＝對手）
   const MEET = ['rps', 'look', 'fist', 'dice', 'coin', 'odd', 'hand', 'palm', 'card', 'wheel', 'red', 'ghost'];
