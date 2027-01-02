@@ -296,7 +296,7 @@ details[open] summary{margin-bottom:8px}
   <p style="text-align:center">NT$60 解鎖 3 副春聯</p>
   <button class="btn main" id="ulUse"></button>
   <button class="btn main" id="ulPay"></button>
-  <input type="text" id="ulCode" placeholder="輸入解鎖碼" maxlength="20" autocapitalize="characters" autocomplete="off">
+  <input type="text" id="ulCode" placeholder="貼上購買連結" maxlength="200" autocapitalize="off" autocomplete="off">
   <button class="btn" id="ulGo">解鎖</button>
   <p class="note" id="ulMsg"></p>
   <button class="btn sm" data-close>關閉</button>
@@ -670,7 +670,7 @@ async function shareCanvas(c,name,text){const b=await canvasBlob(c);if(!b)return
 function fitCanvas(cv,w,h){cv.width=w;cv.height=h;cv.style.width='100%';cv.style.maxWidth=w/2+'px';cv.style.aspectRatio=w+'/'+h;cv.style.height='auto'}
 
 /* ---------- 浮水印與解鎖（NT$60，存圖／分享／列印檔；玩、評分、排行榜分享免費） ---------- */
-const PAY_URL='';// 使用者的收款頁網址；空字串＝還沒開賣
+const PAY_URL=''; // 開賣時填 https://portaly.cc/playgroundtw/product/qaBqWKhJsffXsQ8A2KnT// 使用者的收款頁網址；空字串＝還沒開賣
 // 一組碼解鎖 3 副；解過的那副之後重複下載免費。cl.unlock={code,left,done:[作品代號]}
 const UL=()=>ls.get('cl.unlock',null)||{code:'',left:0,done:[]};
 const unlocked=k=>!!k&&UL().done.includes(k);
@@ -705,7 +705,14 @@ async function redeem(code){const m=$('#ulMsg');if(!code||!ulKey)return;m.textCo
     prFiles=[];if($('#printOv').classList.contains('on')){prRender();prDemoDraw()}if($('#view').classList.contains('on'))viewDraw();if($('#m2').classList.contains('on'))genDraw();unlockSync();
     toast(`解鎖好了，還剩 ${left} 副`,'good')}
   catch(e){m.textContent='連不上，等一下再試。'}}
-$('#ulGo').onclick=()=>redeem($('#ulCode').value.trim());$('#ulUse').onclick=()=>redeem(UL().code);
+// 貼購買連結：先請 cl-order 驗證，換成解鎖碼；直接打碼也可以
+async function useInput(v){const m=$('#ulMsg');if(!v)return;
+  if(v.includes('portaly.cc/')){m.textContent='確認中…';
+    try{const r=await fetch('https://gerqdagicybtyilihvvm.supabase.co/functions/v1/cl-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:v})});
+      if(!r.ok)throw 0;v=(await r.json()).code;if(!v){m.textContent='這個連結查不到付款紀錄。';return}}
+    catch(e){m.textContent='連不上，等一下再試。';return}}
+  redeem(v)}
+$('#ulGo').onclick=()=>useInput($('#ulCode').value.trim());$('#ulUse').onclick=()=>redeem(UL().code);
 
 /* ---------- 玩法一：手寫春聯 ---------- */
 const FMTS=[{id:'fu',label:'斗方 1 字'},{id:'top',label:'橫批 4 字'},{id:'five',label:'五言春聯'},{id:'seven',label:'七言春聯'}];

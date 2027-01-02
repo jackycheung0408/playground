@@ -50,3 +50,4 @@
 - 筆法修飾（`cl.fix` 0～3，預設中；只有毛筆筆頭）：放開手指後，像字帖某筆的就換成楷書筆形（`matchStroke`／`fixedShape`），每筆存 `st.g=[字,第幾筆]`、`st.lv`。不像的維持毛筆筆觸。
 - **解鎖改次數制（2027-01-02 使用者定，取代上面的永久解鎖）**：NT$60 一組碼解鎖 3 副；解過的作品重複下載免費（手寫以 `workId`、生成以四段文字辨認）。RPC `cl_use`（`supabase/cl_credits.sql`）。
 - 手寫作品改超過 2 個字（只有 1 字的改了就算）視為新的一副：`handKey()` 比對解鎖當時的筆畫指紋（`cl.unlock.fp`）。只在前端判斷。
+- **收款改用購買連結（2027-01-03，取代人工寄碼）**：Portaly 付款後寄獨立訂單連結，玩家貼進遊戲 → Edge Function `cl-order`（`supabase/functions/cl-order/`）確認 `status=paid` 且商品編號相符 → 登記進 `cl_codes`。依賴 Portaly 訂單頁的 `__NEXT_DATA__`，對方改版會解不開（只會拒絕，不會誤放）。
