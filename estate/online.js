@@ -222,7 +222,10 @@
   function setHold(name) { const s = S(); if (!live() || s.over) return; s.hold = name; lastQ = null; app().fx() }
   N.hold = on => { if (!playing) return; if (host) setHold(on ? list[0].nick : ''); else send({ k: 'hold', on }) };
   N.end = () => { unbackup(); forget(); quit(); app().A.menu(); app().A.S = null };
-  N.titleSync = () => { const r = saved(); back.hidden = !r; if (r) back.textContent = `回到上一場（房號 ${r.code}）` };
+  N.titleSync = () => { const r = saved(); back.hidden = !r; if (!r) return;
+    const A = root.ESApp, mins = Math.max(1, Math.round((Date.now() - r.at) / 60e3)), ago = mins < 60 ? `${mins} 分鐘前` : `${Math.round(mins / 60)} 小時前`;
+    const info = r.s ? A.about(r.s) : r.lobby ? '房間還沒開始' : '加入朋友的房間';
+    A.label(back, `回到上一場（房號 ${r.code}）`, `${info}・${ago}`) };
   async function rejoin() {
     const r = saved(); if (!r) return N.titleSync();
     me = r.me; try { sessionStorage.setItem('es.netid', me) } catch (e) { }

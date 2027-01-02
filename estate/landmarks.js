@@ -1,6 +1,7 @@
 /* 寶島地產王：在地地標（原創的簡化造型），map3d.js 用。KINDS 依序比對地名，越前面越優先。 */
 import * as THREE from 'three';
 export const KINDS = [
+  ['redfort', /紅毛城/], ['lotus', /蓮花園/], ['opera', /歌劇院/], ['chikan', /赤崁樓/], ['pagoda', /蓮池潭/],
   ['plane', /機場/], ['light', /燈塔|鵝鑾鼻|富貴角|三貂/], ['ferris', /美麗華|義大|夢時代|遊樂|劍湖山|麗寶/], ['sky', /85|新板|副都|特區|高鐵|軟體|園區/],
   ['hall', /紀念堂|故宮|總統府|博物|美術|文化中心|孔廟|城/], ['train', /車站|鐵道|舊城|糖廠/], ['stall', /夜市|廟口|老街|商圈|西門|大街/], ['boat', /港|漁|碼頭|渡|左岸|旗津/],
   ['spring', /溫泉|礁溪|北投|地熱|知本|谷關|關子嶺/], ['mount', /山|嶺|峰|坪|崙|太魯閣|清境/], ['lake', /湖|潭|埤|水庫|濕地/], ['windmill', /高美|風|草原|農場|牧場/], ['temple', /廟|宮|寺|祠|巖|壇/], ['balloon', /鹿野|熱氣球|台東/]
@@ -24,5 +25,11 @@ export function landmark(kind) {
   if (kind === 'temple') { box(1, .14, .8, '#d9c7a8', 0, .07, 0); box(.7, .45, .5, '#d8503c', 0, .36, 0); for (const x of [-.3, .3]) cyl(.045, .045, .45, '#f7c65a', x, .36, .28); const r = cone(.65, .32, '#ef8f3c', 0, .76, 0, 4); r.rotation.y = Math.PI / 4; const r2 = cone(.38, .26, '#ef8f3c', 0, 1.04, 0, 4); r2.rotation.y = Math.PI / 4; ball(.06, '#f7c65a', 0, 1.22, 0) }
   if (kind === 'plane') { box(1.6, .04, .6, '#6a6a74', 0, .02, 0); const body = cyl(.14, .14, 1, '#ffffff', 0, .5, 0); body.rotation.z = Math.PI / 2; const nose = cone(.14, .25, '#2f6fd8', .62, .5, 0); nose.rotation.z = -Math.PI / 2; box(.26, .04, 1.2, '#dfe8f4', 0, .48, 0); box(.18, .34, .04, '#2f6fd8', -.44, .72, 0); box(.14, .03, .5, '#dfe8f4', -.44, .52, 0); cyl(.02, .02, .4, '#8a9ab0', 0, .2, 0) }
   if (kind === 'balloon') { ball(.42, '#e8503c', 0, 1.55, 0); const band = add(new THREE.TorusGeometry(.4, .06, 6, 20), '#ffd23a', 0, 1.55, 0); band.rotation.x = Math.PI / 2; cone(.24, .34, '#e8503c', 0, 1.05, 0).rotation.x = Math.PI; box(.2, .16, .2, '#a8743c', 0, .7, 0); for (const d of [-.09, .09]) cyl(.008, .008, .35, '#6a4a2a', d, .92, d) }
+  // 招牌地標（各都一座）
+  if (kind === 'redfort') { box(1.3, .16, 1, '#d9c7a8', 0, .08, 0); box(1, .8, .7, '#c8402c', 0, .56, 0); for (const y of [.42, .72]) for (const x of [-.3, 0, .3]) box(.16, .18, .04, '#fffaf0', x, y, .36); for (const x of [-.45, -.15, .15, .45]) for (const z of [-.32, .32]) box(.12, .14, .12, '#c8402c', x, 1.03, z); cyl(.02, .02, .45, '#6a4a2a', 0, 1.18, 0); box(.24, .14, .02, '#ffffff', .12, 1.33, 0) }
+  if (kind === 'lotus') { cyl(.8, .8, .06, '#3aa8c0', 0, .03, 0, 16); for (const [x, z] of [[-.35, .25], [.3, -.3], [.38, .32], [-.4, -.28]]) { cyl(.18, .18, .03, '#4a9a48', x, .08, z); cyl(.02, .02, .25, '#4a9a48', x * .8, .2, z * .8); cone(.12, .18, '#ff8ab0', x * .8, .4, z * .8, 6).rotation.x = Math.PI } cyl(.03, .03, .5, '#4a9a48', 0, .3, 0); cone(.26, .34, '#ff6a98', 0, .68, 0, 8).rotation.x = Math.PI; ball(.09, '#ffd23a', 0, .84, 0) }
+  if (kind === 'opera') { box(1.4, .1, 1, '#d8d4cc', 0, .05, 0); box(1.2, .9, .8, '#f4f1ea', 0, .55, 0); for (const [x, y, r] of [[-.32, .38, .2], [.05, .68, .24], [.38, .36, .16], [-.28, .82, .11], [.4, .78, .12]]) { const w = cyl(r, r, .05, '#3a5a78', x, y, .4, 14); w.rotation.x = Math.PI / 2 } box(1.26, .06, .86, '#c8c4bc', 0, 1.03, 0) }
+  if (kind === 'chikan') { box(1.5, .35, 1, '#b8583c', 0, .18, 0); for (const x of [-.4, .4]) { box(.55, .4, .55, '#d8503c', x, .55, 0); const r = cone(.55, .22, '#e8822c', x, .86, 0, 4); r.rotation.y = Math.PI / 4; box(.32, .25, .32, '#d8503c', x, 1.03, 0); const r2 = cone(.36, .24, '#e8822c', x, 1.27, 0, 4); r2.rotation.y = Math.PI / 4; ball(.05, '#ffd23a', x, 1.42, 0) } }
+  if (kind === 'pagoda') { cyl(.85, .85, .06, '#3aa8e0', 0, .03, 0, 16); for (const [x, c] of [[-.34, '#4a9a48'], [.34, '#e8a02c']]) { for (let i = 0; i < 5; i++) { cyl(.18 - i * .018, .19 - i * .018, .2, '#fff0d8', x, .18 + i * .3, 0, 8); cone(.28 - i * .025, .11, c, x, .33 + i * .3, 0, 8) } ball(.06, '#ffd23a', x, 1.68, 0) } box(.5, .06, .16, '#d8503c', 0, .12, .25) }
   return g;
 }

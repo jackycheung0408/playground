@@ -472,7 +472,10 @@
       o[2].forEach((v, i) => btn(rx + i * (bw + gap), ty + 18, bw, two ? 44 : 36, v[1], () => { opts[o[0]] = v[0]; try { localStorage.setItem('es.opt', JSON.stringify(opts)) } catch (e) { } }, { c: v === cur ? '#ff8a2a' : '#fff4d8', z: 15 })) });
   }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
-  function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has); if (net() && net().titleSync) net().titleSync() }
+  // 按鈕下面寫清楚是哪一局：地圖、第幾天、幾個人、自己的名次和資產
+  function about(text, me = 0) { try { const s = JSON.parse(text), money = v => v >= 1e4 ? (v / 1e4).toFixed(1) + ' 萬' : v; const order = E.rank(s); return `${E.MAPS[s.map || 'tw'].n}・第 ${s.round} 天・${s.pl.length} 人・你第 ${order.indexOf(me) + 1} 名 ${money(E.assets(s, me))}` } catch (e) { return '' } }
+  function label(b, title, sub) { b.textContent = title; if (sub) { const d = document.createElement('small'); d.textContent = sub; d.style.cssText = 'display:block;font-size:13px;opacity:.75;margin-top:2px'; b.append(d) } }
+  function titleSync() { const save = localStorage.getItem('es.save'), has = !!save; document.querySelector('#cont').hidden = !has; if (has) label(document.querySelector('#cont'), '繼續上一局', about(save)); document.querySelector('#fresh').classList.toggle('main', !has); if (net() && net().titleSync) net().titleSync() }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
   function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
   function go(s) { E.use(s.map || 'tw'); geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); ME = s.online ? net().seat : 0; const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
@@ -548,7 +551,7 @@
         const table = () => s.rank.filter(i => !s.pl[i].out).map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n');
         if (s.online) return { t: s.pl[ME].alive ? ['你贏了！', '第二名', '第三名', '最後一名'][r] : '破產了…', d: `${s.pl[s.rank[0]].n} 第一`, p: table() + '\n連線對戰不計入排行榜' };
       return { t: !s.pl || !s.pl[0].alive ? '破產了…' : [s.map === 'tw' ? '你是環島首富！' : `你是${E.MAPS[s.map].n}首富！`, '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? table() + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : s.custom ? '自訂開局不計排行榜' : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
-  window.ESApp = { A, go, fx: () => fx(A.S) };
+  window.ESApp = { about, label, A, go, fx: () => fx(A.S) };
   titleSync();
   // 離開時存檔
   addEventListener('pagehide', () => { if (A.S && A.S.pl && !A.S.over) save(A.S) });

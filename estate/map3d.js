@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from './3d/lib/loaders/GLTFLoader.js';
 import { clone } from './3d/lib/utils/SkeletonUtils.js';
 import { mergeGeometries } from './3d/lib/utils/BufferGeometryUtils.js';
-import { KINDS, landmark } from './landmarks.js?v=1';
+import { KINDS, landmark } from './landmarks.js?v=2';
 
 const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818', '#8a4ac8', '#e85a9a', '#12a0a8', '#7a5230'], OFF = [[-.2, -.14], [.2, -.14], [-.2, .18], [.2, .18]];
 const CPU = [null, 'male-b', 'female-c', 'male-e', 'female-e', 'male-d', 'male-f', 'female-a'];
