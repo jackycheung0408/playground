@@ -55,12 +55,22 @@
   const KEY = 'es.room';
   const saved = () => { try { const r = JSON.parse(store(KEY)); return usable(r, Date.now()) ? r : null } catch (e) { return null } };
   const forget = () => { try { localStorage.removeItem(KEY) } catch (e) { } };
+  // 伺服器備份（_dev/supabase/es_rooms.sql）：房主手機的紀錄沒了，用房號＋房主暱稱取回。失敗就算了，不影響遊戲
+  const rpc = (fn, body) => fetch(SB_URL + '/rest/v1/rpc/es_room_' + fn, { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, authorization: 'Bearer ' + SB_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.ok ? r.text() : '').then(t => t ? JSON.parse(t) : null).catch(() => null);
+  let upAt = 0, upData = '';
+  function backup(data, now) {
+    if (data === upData || !now && Date.now() - upAt < 10e3) return; upAt = Date.now(); upData = data;
+    rpc('save', { p_code: code, p_nick: list[0].nick, p_data: data });
+  }
+  const unbackup = () => { if (host && code && list[0]) { upData = ''; rpc('del', { p_code: code, p_nick: list[0].nick }) } };
   // 房主存整局（含亂數）；客人只要房號和身分
   // 還在房間等人也要記：房主切去傳邀請時最容易被系統關掉
-  function remember(s) {
-    if (!code) return; if (s && s.over) return forget();
+  function remember(s, now) {
+    if (!code) return; if (s && s.over) { unbackup(); return forget() }
     if (!playing) return store(KEY, JSON.stringify({ code, me, host, lobby: true, at: Date.now(), map, rounds, want, opt }));
-    store(KEY, JSON.stringify(host ? { code, me, host: true, at: Date.now(), list, map, rounds, want, seq, qn, gid, s: E.save(s) } : { code, me, at: Date.now() }));
+    if (!host) return store(KEY, JSON.stringify({ code, me, at: Date.now() }));
+    const r = { code, me, host: true, list, map, rounds, want, seq, qn, gid, s: E.save(s) };
+    store(KEY, JSON.stringify({ ...r, at: Date.now() })); backup(JSON.stringify(r), now);
   }
 
   // ---------- 房間畫面 ----------
@@ -206,12 +216,12 @@
   // 回選單＝離開房間
   N.menu = () => {   // 回主畫面不等於結束：紀錄留著，按「回到上一場」接回來
     if (!playing) return;
-    if (host) { const s = S(); if (live() && !s.over) { setHold(list[0].nick); remember(s) } quit(true) } else { send({ k: 'leave' }); quit() }
+    if (host) { const s = S(); if (live() && !s.over) { setHold(list[0].nick); remember(s, true) } quit(true) } else { send({ k: 'leave' }); quit() }
   };
   // 暫停：誰按都算，大家一起停
   function setHold(name) { const s = S(); if (!live() || s.over) return; s.hold = name; lastQ = null; app().fx() }
   N.hold = on => { if (!playing) return; if (host) setHold(on ? list[0].nick : ''); else send({ k: 'hold', on }) };
-  N.end = () => { forget(); quit(); app().A.menu(); app().A.S = null };
+  N.end = () => { unbackup(); forget(); quit(); app().A.menu(); app().A.S = null };
   N.titleSync = () => { const r = saved(); back.hidden = !r; if (r) back.textContent = `回到上一場（房號 ${r.code}）` };
   async function rejoin() {
     const r = saved(); if (!r) return N.titleSync();
@@ -238,12 +248,18 @@
   $('#netbtn').onclick = open;
   $('#nMake').onclick = () => { if (named()) join(Array.from({ length: 4 }, () => CH[Math.random() * CH.length | 0]).join(''), true) };
   $('#nGo').onclick = () => { const c = $('#nCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return hint('房號是 4 碼'); if (!named()) return; const r = saved(); if (r && r.host && r.code === c) return rejoin(); join(c, false) };
-  $('#nHost').onclick = () => { const c = code; if (!c) return; quit(); screen(); hint('重開中…'); setTimeout(() => join(c, true), 700) };   // 舊頻道收掉再開
+  $('#nHost').onclick = async () => {
+    const c = code; if (!c) return; quit(); screen(); hint('重開中…');
+    const data = await rpc('load', { p_code: c, p_nick: nick() || '房主' });
+    if (code) return;   // 等的時間改去做別的了
+    if (data) { store(KEY, JSON.stringify({ ...JSON.parse(data), at: Date.now() })); return rejoin() }
+    setTimeout(() => join(c, true), 700);   // 沒有備份：舊頻道收掉再用同房號開新房
+  };
   $('#nStart').onclick = () => { if (host && list.length >= 2) startGame() };
   $('#nCpu').onchange = e => { if (host) { want = +e.target.value; roster(); roomDraw() } };
   for (const [k, id] of OPT_IDS) $(id).onchange = e => { if (host) { opt = { ...opt, [k]: +e.target.value }; roster(); remember() } };
   $('#nMap').onchange = e => { if (host) { map = e.target.value; roster() } };
-  $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); forget(); quit(); N.titleSync(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
+  $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); unbackup(); forget(); quit(); N.titleSync(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
   // 邀請訊息整段自己寫（分享時只傳 text，手機才不會自己拼標題和網址）
   const invite = () => `${nick() || '我'}邀你玩《寶島地產王》！\n買地蓋房收過路費，看誰先當首富。\n房號 ${code}，點這裡直接加入：\n${location.origin + location.pathname}?room=${code}&openExternalBrowser=1`;
   const copy = async t => { try { await navigator.clipboard.writeText(t); hint('已複製，貼到聊天室就能傳') } catch (e) { hint('複製不了，請朋友輸入房號 ' + code) } };
@@ -260,6 +276,8 @@
   document.addEventListener('visibilitychange', run); addEventListener('keydown', run);
   $('#pause').addEventListener('click', run);
   addEventListener('pagehide', () => { if (code && !host) send({ k: 'leave' }) });
+  // 切走的瞬間把最新進度送上去
+  document.addEventListener('visibilitychange', () => { if (document.hidden && host && live()) remember(S(), true) });
   const q = new URLSearchParams(location.search).get('room');
   N.titleSync();
   const mine = saved();
