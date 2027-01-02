@@ -674,7 +674,14 @@ const PAY_URL='';// 使用者的收款頁網址；空字串＝還沒開賣
 // 一組碼解鎖 3 副；解過的那副之後重複下載免費。cl.unlock={code,left,done:[作品代號]}
 const UL=()=>ls.get('cl.unlock',null)||{code:'',left:0,done:[]};
 const unlocked=k=>!!k&&UL().done.includes(k);
-const viewKey=()=>VIEW.from==='tres'?(TR?'t:'+TR.chars.join(''):''):M1.workId?'h:'+M1.workId:'';
+// 手寫作品：記住解鎖當時每個字的筆畫，之後改超過 2 個字（只有 1 字的作品改了就算）當新的一副
+const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+const handFp=()=>Object.fromEntries(Object.entries(M1.hand).map(([k,v])=>[k,hash(JSON.stringify(v.strokes.map(st=>Array.from(st))))]));
+const fpDiff=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]).length;
+function handKey(){const base='h:'+M1.workId,fp=handFp(),rec=(UL().fp||{})[base];
+  if(rec&&fpDiff(rec.fp,fp)<=(Object.keys(rec.fp).length>1?2:0))return rec.k;
+  return base+':'+hash(JSON.stringify(Object.keys(fp).sort().map(k=>k+fp[k])))}
+const viewKey=()=>VIEW.from==='tres'?(TR?'t:'+TR.chars.join(''):''):M1.workId?handKey():'';
 const genKey=()=>{const t=genTexts();return ('g:'+[t.up,t.down,t.top,t.fu].join('|')).slice(0,80)};
 function watermark(ctx,W,H,key){if(unlocked(key))return;const f=Math.max(24,Math.min(W,H)*.075),d=Math.hypot(W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
   ctx.font=`700 ${f}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=f*.07;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.fillStyle='rgba(255,255,255,.42)';
@@ -693,7 +700,8 @@ async function redeem(code){const m=$('#ulMsg');if(!code||!ulKey)return;m.textCo
   try{const r=await fetch('https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/cl_use',{method:'POST',headers:{apikey:'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y','Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_device:dev,p_work:ulKey})});
     if(!r.ok)throw 0;const left=await r.json(),u=UL();
     if(left<0){if(left===-2){ls.set('cl.unlock',{...u,left:0});unlockOpen(ulKey)}m.textContent=left===-2?'這組碼的 3 副用完了。':'解鎖碼不對，或已用在 3 台裝置。';return}
-    ls.set('cl.unlock',{code,left,done:[...new Set([...u.done,ulKey])]});$('#ulCode').value='';$('#unlockOv').classList.remove('on');
+    const rec=ulKey.startsWith('h:')&&ulKey===handKey()?{['h:'+M1.workId]:{k:ulKey,fp:handFp()}}:{};
+    ls.set('cl.unlock',{code,left,done:[...new Set([...u.done,ulKey])],fp:{...u.fp,...rec}});$('#ulCode').value='';$('#unlockOv').classList.remove('on');
     prFiles=[];if($('#printOv').classList.contains('on')){prRender();prDemoDraw()}if($('#view').classList.contains('on'))viewDraw();if($('#m2').classList.contains('on'))genDraw();unlockSync();
     toast(`解鎖好了，還剩 ${left} 副`,'good')}
   catch(e){m.textContent='連不上，等一下再試。'}}
