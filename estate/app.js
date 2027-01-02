@@ -37,7 +37,7 @@
   function layout() {
     const land = W > H * 1.15; TW = Math.max(64, Math.min(96, Math.min(W, H) / 4.3)); TH = TW / 2;
     if (land) { const pw = Math.min(300, W * .36); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw } }
-    else { const top = SA + (np > 4 ? 180 : 126); L = { land, mx: 0, my: top, mw: W, mh: H - top - 164, px: 0, pw: W } }
+    else { const top = SA + (np > 4 ? 180 : 126); L = { land, mx: 0, my: top, mw: W, mh: H - top - 212, px: 0, pw: W } }
   }
 
   // ===== 角色（原創）：小方塊身體＋大頭 =====
@@ -231,18 +231,18 @@
     else if (!E.useCard(s, c)) banner = { t: '現在用不了這張', t2: 1.4 };
   }
   function handPanel(s, bx, bw, by, bh) {
-    const me = s.pl[ME], n = me.items.length, ch = 66, cy = by - ch - 8, gap = 6, cw = Math.min(76, (bw - gap * (n - 1)) / Math.max(1, n));
-    // 擲骰子放最前面（鍵盤空白鍵＝第一顆）
-    const dw = Math.round(bw * .4), sw = (bw - dw - 18) / 3;
-    btn(bx + bw - dw, by, dw, bh, `🎲 擲骰子`, () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 18, sub: `${Math.max(0, Math.ceil(TURN - used))} 秒後自動擲` });
-    [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME), z: 15 }], ['地產', () => { sheet = { k: 'mine' } }, { z: 15 }], ['股票', () => { sheet = { k: 'stock' } }, { z: 15 }]].forEach((b, i) => btn(bx + i * (sw + 6), by, sw, bh, b[0], b[1], b[2]));
+    const me = s.pl[ME], n = me.items.length, low = L.land && H < 500, ch = low ? 60 : 66, dh = low ? 56 : 76, dy = H - 12 - dh, sh = low ? 34 : 40, sy = dy - 8 - sh, cy = sy - ch - 8, gap = 6, cw = Math.min(76, (bw - gap * (n - 1)) / Math.max(1, n));
+    // 擲骰子是主角：整排大鈕放最下面（放第一顆＝鍵盤空白鍵）；其他三顆縮成上面一排
+    btn(bx, dy, bw, dh, '🎲 擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 28, sub: `${Math.max(0, Math.ceil(TURN - used))} 秒後自動擲` });
+    const sw = (bw - 12) / 3;
+    [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME), z: 14 }], ['地產', () => { sheet = { k: 'mine' } }, { z: 14 }], ['股票', () => { sheet = { k: 'stock' } }, { z: 14 }]].forEach((b, i) => btn(bx + i * (sw + 6), sy, sw, sh, b[0], b[1], b[2]));
     const sel = picked >= 0 && picked < n ? E.CARDS[me.items[picked]] : null, note = sel ? `${sel[1]}：${sel[2]}（再點一次使用）` : banner ? banner.t : '';
-    if (note) { const y = (n ? cy - 30 : by - 34); rr('rgba(255,246,216,.96)', bx, y, bw, 24, 8, 1.5, '#8a4a10'); fit(note, bx + bw / 2, y + 12.5, 12.5, sel ? '#b0281c' : '#3a1a08', bw - 12, 'center') }
+    if (note) { const y = (n ? cy - 30 : sy - 30); rr('rgba(255,246,216,.96)', bx, y, bw, 24, 8, 1.5, '#8a4a10'); fit(note, bx + bw / 2, y + 12.5, 12.5, sel ? '#b0281c' : '#3a1a08', bw - 12, 'center') }
     for (let i = 0; i < n; i++) {
       const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked ? 6 : 0), [art, col] = ART[c] || ['🃏', '#6a5a4a'];
       if (i === picked) rr('#ffd23a', x - 3, y - 3, cw + 6, ch + 6, 11);
       rr('#fff6d8', x, y, cw, ch, 9, 2, '#7a4a10'); rr(col, x + 2, y + 2, cw - 4, 18, 7); fit(E.CARDS[c][1], x + cw / 2, y + 11.5, 11.5, '#fff', cw - 6, 'center');
-      T(art, x + cw / 2, y + 44, Math.min(30, cw * .55), '#000', 'center', 400);
+      T(art, x + cw / 2, y + ch - 22, Math.min(30, cw * .55), '#000', 'center', 400);
       btns.push({ x, y, w: cw, h: ch, f: () => { if (picked === i) { picked = -1; useHand(s, c) } else picked = i } });
     }
   }
