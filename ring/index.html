@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script src="../pg-mini.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>夜市套圈圈</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -214,7 +215,7 @@ function shadow(r){const q=cam.p(r.x,0,r.z),k=1+r.y*.25;cx.strokeStyle='#0a3a3a'
 function drawHand(){if(!game||game.ring||game.over||game.left<=0)return;let o=cam.p(START.x,START.y,START.z),x=o.x,y=o.y;if(drag){const dx=Math.max(-50,Math.min(50,drag.x-drag.x0)),dy=Math.max(-70,Math.min(60,drag.y-drag.y0));x+=dx*.6;y+=dy*.6}
   cx.strokeStyle='#0a3a3a';cx.lineWidth=10;cx.beginPath();cx.ellipse(x,y+24,o.s*R,o.s*R*.6,0,0,7);cx.stroke();
   for(const[c,w]of[['#5a3a10',o.s*T*2+3],['#ffd23f',o.s*T*2]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.ellipse(x,y,o.s*R,o.s*R*.72,0,0,7);cx.stroke()}
-  if(game.left===RINGS&&!drag){const k=(time%1.5)/1.5,hy=y-Math.max(0,(k-.2)/.8)**2*120;cx.globalAlpha=k<.85?1:(1-k)/.15;RingPix.hand(cx,x+6,hy+16,4);cx.globalAlpha=1}}
+  if(game.left===RINGS&&!drag){const k=(time%1.5)/1.5,hy=y-Math.max(0,(k-.2)/.8)**2*120;cx.globalAlpha=k<.85?1:(1-k)/.15;window.RingPix&&RingPix.hand(cx,x+6,hy+16,4);cx.globalAlpha=1}}
 function meter(){if(!game)return;cx.textAlign='right';const x=W-22,y1=H*.9,y0=H*.5,h=y1-y0,pY=p=>y1-Math.min(1.15,p)/1.15*h;cx.fillStyle='#2a2320';cx.fillRect(x-8,y0-6,16,h+12);cx.fillStyle='#05181e';cx.fillRect(x-6,y0-4,12,h+8);
   const live=drag&&drag.pts.length>1?gesture(drag.pts,set.sens).p:null,v=live??last?.p;
   if(v!=null){cx.fillStyle=live!=null?'#ffd23f':'#ff7d5c';cx.fillRect(x-4,pY(v),8,y1-pY(v))}

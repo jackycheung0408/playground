@@ -250,7 +250,7 @@
     say(s, `${name}：${P.n}${d}`, p); if (!P.ai) s.ev.push({ k: 'card', t: '在地', d }); else s.ev.push({ k: 'local', p, m, pts });
   }
   // 夜市套圈圈：玩家在畫面上丟（ring.js），電腦抽分。獎品同一個只能套一次，最多 20＋10＋10＝40 點
-  const MINI = ['套圈圈', '射氣球', '打地鼠', '撈金魚', '刮刮樂', '大力槌'];   // 畫面：0 在 ring.js，其他在 mini.js
+  const MINI = ['套圈圈', '射氣球', '打蚊子', '撈金魚', '彈珠台', '黃金礦坑'];   // 畫面是 Playground 那幾款的 15 秒短局（../pg-mini.js）
   const ringPay = (s, p, n, g = 0) => { n = Math.max(0, Math.min(40, n | 0)); s.pl[p].pts += n; say(s, n ? `${s.pl[p].n}玩${MINI[g]}贏到點數 ${n}` : `${s.pl[p].n}玩${MINI[g]}槓龜了`, p) };
   function ringAuto(s) {
     const left = [20, 10, 10, 5, 5, 5]; let n = 0;

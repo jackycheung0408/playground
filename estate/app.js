@@ -550,9 +550,23 @@
   }
   // 夜市格：開套圈圈小畫面，玩完把點數交給規則
   let ringOn = false;
+  // 夜市格：開 Playground 那款遊戲的 15 秒短局（../pg-mini.js）；開不起來（離線、舊快取）就改玩套圈圈
+  const STALLS = ['ring', 'balloon', 'mosquito', 'goldfish', 'pachi', 'miner'];
+  function openStall(kind, seed, done) {
+    const box = document.createElement('iframe'); box.id = 'esstall'; box.src = `../${STALLS[kind]}/?es=15`;
+    box.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#241634';
+    let wait = setTimeout(() => { close(); window.ESRing.play(seed, done) }, 8000);
+    const close = () => { clearTimeout(wait); removeEventListener('message', on); box.remove() };
+    const on = e => {
+      if (e.source !== box.contentWindow || e.origin !== location.origin || !e.data || !e.data.pgMini) return;
+      if (e.data.ready) { clearTimeout(wait); wait = setTimeout(() => { close(); done(0) }, 90000); box.focus() }
+      else if (Number.isFinite(e.data.pts)) { close(); done(e.data.pts) }
+    };
+    addEventListener('message', on); document.body.appendChild(box);
+  }
   function openRing(s) {
     ringOn = true; save(s);
-    const kind = s.q.seed % 6, play = kind ? done => window.ESMini.play(kind, s.q.seed, done) : done => window.ESRing.play(s.q.seed, done); play(n => { ringOn = false; if (A.S !== s || !s.q || s.q.k !== 'ring') return; E.answer(s, n); fx(s); save(s) });
+    openStall(s.q.seed % 6, s.q.seed, n => { ringOn = false; if (A.S !== s || !s.q || s.q.k !== 'ring') return; E.answer(s, n); fx(s); save(s) });
   }
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) {
