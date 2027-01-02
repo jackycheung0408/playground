@@ -99,18 +99,19 @@
   }
   // 路段顏色與地名小圖示：空地不再只有名字
   const DIST = ['#e8574a', '#f08a2e', '#d9a400', '#7cab2a', '#2fa36b', '#17a3a3', '#2f8fd8', '#4a6fd8', '#7a5fd0', '#a855c0', '#d0508a', '#a8713c', '#6b7f8f'];
-  const EMO = [[/夜市|小吃|饒河|寧夏|華西|臨江|樂華|湳雅|三和|花園|六合|逢甲|忠孝/, '🍢'], [/廟|宮|寺|祠|巖|壇/, '⛩️'], [/港|漁|碼頭|渡船|海|灣|沙|左岸/, '⚓'], [/機場/, '✈️'], [/車站|高鐵|捷運/, '🚉'], [/山|坪|嶺|岳|峰|崙|坑/, '⛰️'], [/湖|潭|溪|河|水|泉/, '💧'], [/老街|街|大稻埕|府中/, '🏮'], [/公園|森林|農場|竹|花|樹/, '🌳'], [/博物|美術|紀念|故宮|館|堂|府/, '🏛️'], [/大學|研究|科|園區|軟體/, '🔬'], [/燈塔/, '🗼'], [/101|新板|副都|特區|中心/, '🏙️']];
-  const emo = n => (EMO.find(e => e[0].test(n)) || [0, '🏡'])[1];
+  const EMO = [[/夜市|小吃|饒河|寧夏|華西|臨江|樂華|湳雅|三和|花園|六合|逢甲|忠孝/, 'food'], [/廟|宮|寺|祠|巖|壇/, 'temple'], [/港|漁|碼頭|渡船|海|灣|沙|左岸/, 'anchor'], [/機場/, 'plane'], [/車站|高鐵|捷運/, 'train'], [/山|坪|嶺|岳|峰|崙|坑/, 'mountain'], [/湖|潭|溪|河|水|泉/, 'water'], [/老街|街|大稻埕|府中/, 'lantern'], [/公園|森林|農場|竹|花|樹/, 'tree'], [/博物|美術|紀念|故宮|館|堂|府/, 'museum'], [/大學|研究|科|園區|軟體/, 'lab'], [/燈塔/, 'tower'], [/101|新板|副都|特區|中心/, 'city']];
+  const emo = n => (EMO.find(e => e[0].test(n)) || [0, 'home'])[1];
+  const ic = (n, x, y, z) => ESIcon.draw(g, n, x, y, z);
   const distOf = i => Object.keys(E.GROUP).indexOf(E.TILES[i][2]) % DIST.length;
   function plotCard(s, i, a, b) {
-    const T0 = s.tiles[i], o = T0.o, name = (E.big(s, i) ? (E.big(s, i) === 'mall' ? '🏬' : '🏨') : '') + E.TILES[i][1], c = DIST[distOf(i)];
+    const T0 = s.tiles[i], o = T0.o, name = E.TILES[i][1], c = DIST[distOf(i)];
     if (T0.lv) { // 蓋了房子：房子下面一條小牌（地名＋過路費），樓層用點
-      g.font = `900 10px ${F}`; const w = Math.max(40, g.measureText(name).width + 12); rr('#fffaf0', a - w / 2, b + 9, w, 25, 6, 2, COL[o] || '#8a6a40'); T(name, a, b + 16, 10, '#3a1a08', 'center', 900); T(short(E.toll(s, i)), a, b + 27, 9.5, '#b0281c', 'center', 900);
+      g.font = `900 10px ${F}`; const w = Math.max(40, g.measureText(name).width + 12); rr('#fffaf0', a - w / 2, b + 9, w, 25, 6, 2, COL[o] || '#8a6a40'); T(name, a, b + 16, 10, '#3a1a08', 'center', 900); if (E.big(s, i)) ic(E.big(s, i), a - w / 2, b + 9, 15); T(short(E.toll(s, i)), a, b + 27, 9.5, '#b0281c', 'center', 900);
       for (let n = 0; n < T0.lv; n++) el(a - (T0.lv - 1) * 3.5 + n * 7, b + 38, 3, 3, '#ffd23a', 1, '#6a4008'); return }
     if (o < 0) { g.font = `900 10px ${F}`; const w = Math.max(38, g.measureText(name).width + 10); rr('rgba(255,250,240,.94)', a - w / 2, b - 4, w, 26, 6, 1.5, c); T(name, a, b + 4, 10, '#3a1a08', 'center', 900); T('$' + short(E.price(s, i)), a, b + 15, 9.5, '#8a5a10', 'center', 900); return }
     g.font = `900 11px ${F}`; const w = Math.max(46, g.measureText(name).width + 12), y = b - 20;
     rr('rgba(0,0,0,.18)', a - w / 2 + 2, y + 3, w, 44, 7); rr(o >= 0 ? LIGHT[o] : '#fffaf0', a - w / 2, y, w, 44, 7, o >= 0 ? 2.5 : 1.5, o >= 0 ? COL[o] : c); rr(c, a - w / 2 + 2, y + 2, w - 4, 13, 5);
-    T(E.GROUP[E.TILES[i][2]][0], a, y + 9, 9, '#fff', 'center', 900); T(emo(name), a, y - 6, 16, '#000'); T(name, a, y + 24, 11, '#3a1a08', 'center', 900); T(o < 0 ? '$' + short(E.price(s, i)) : '過路 ' + short(E.toll(s, i)), a, y + 36, 10, o < 0 ? '#8a5a10' : '#b0281c', 'center', 900);
+    T(E.GROUP[E.TILES[i][2]][0], a, y + 9, 9, '#fff', 'center', 900); ic(E.big(s, i) || emo(name), a, y - 7, 18); T(name, a, y + 24, 11, '#3a1a08', 'center', 900); T(o < 0 ? '$' + short(E.price(s, i)) : '過路 ' + short(E.toll(s, i)), a, y + 36, 10, o < 0 ? '#8a5a10' : '#b0281c', 'center', 900);
   }
   function dropIcon(a, b) { g.save(); g.translate(a, b); g.rotate(-.18); rr('#7a4ac8', -10, -14, 20, 28, 4, 2, '#fff'); T('卡', 0, 1, 12, '#fff', 'center', 900); g.restore() }
   // 每個人頭上掛名牌；同一格的人往上疊
@@ -176,15 +177,16 @@
     const p = s.pl[i], on = i === s.cur && !s.over, all = s.pl.map((q, j) => E.assets(s, j)), rank = 1 + all.filter(v => v > all[i]).length;
     if (on) rr('rgba(255,210,58,.9)', x - 3, y - 3, w + 6, h + 6, 11);
     rr(p.alive ? (on ? '#fffbe8' : '#f4ead4') : '#9a9488', x, y, w, h, 9, 1.5, '#5a3010'); rr(p.alive ? COL[i] : '#6a6460', x + 1, y + 1, w - 2, 18, 8);
-    fit((p.alive ? (rank === 1 && all.filter(v => v === all[i]).length === 1 ? '👑' : rank + ' ') : '') + p.n, x + w / 2, y + 10.5, 11.5, '#fff', w - 8, 'center');
+    fit((p.alive ? (rank === 1 && all.filter(v => v === all[i]).length === 1 ? '' : rank + ' ') : '') + p.n, x + w / 2, y + 10.5, 11.5, '#fff', w - 8, 'center');
+    if (p.alive && rank === 1 && all.filter(v => v === all[i]).length === 1) ic('crown', x + 11, y + 10, 14);
     const D = window.ES3D, face = D && D.ready && D.portrait(i, i === ME), r = h >= 60 ? 22 : 18, px = x + 2, py = y + 20;
     if (face) g.drawImage(face, px, py, r, r); else avatar(i, px + r / 2, py + r / 2, r / 2 - 2);
     if (!p.alive) { T(p.out ? '沒參加' : '破產', x + (w + r) / 2, py + r / 2, 14, '#8a1a10', 'center', 900); return }
     fit(short(all[i]), x + r + 3, py + r / 2, 16, '#3a1a08', w - r - 5);
-    const st = p.skip > 0 && p.at ? [`${p.at === 'jail' ? '🚔' : '🏥'}${p.skip}天`, '#b0281c'] : p.skip > 0 ? [`💤${p.skip}天`, '#6a5a4a'] : p.god ? [`${E.GODS[p.god][0][0]}${p.gd}天`, E.GODS[p.god][1] ? '#b07a10' : '#6a3a8a'] : null;
+    const st = p.skip > 0 ? [p.at === 'jail' ? 'police' : p.at ? 'hospital' : 'sleep', `${p.skip}天`, p.at ? '#b0281c' : '#6a5a4a'] : p.god ? [null, `${E.GODS[p.god][0][0]}${p.gd}天`, E.GODS[p.god][1] ? '#b07a10' : '#6a3a8a'] : null;
     const yy = y + h - 9, cw = p.items.length ? 17 : 0;
-    fit(`💵${short(p.cash)}`, x + 3, yy, 11, '#2a7a3a', w - 6 - (st ? 30 : 0) - (st ? 0 : cw));
-    if (st) { rr(st[1], x + w - 32, yy - 7.5, 29, 15, 4); fit(st[0], x + w - 17.5, yy + .5, 10, '#fff', 27, 'center') }
+    ic('cash', x + 9, yy, 13); fit(short(p.cash), x + 17, yy, 11, '#2a7a3a', w - 20 - (st ? 34 : 0) - (st ? 0 : cw));
+    if (st) { const sw = st[0] ? 35 : 29; rr(st[2], x + w - sw - 3, yy - 7.5, sw, 15, 4); if (st[0]) ic(st[0], x + w - sw + 4, yy, 12); fit(st[1], x + w - (st[0] ? 13 : 17.5), yy + .5, 10, '#fff', st[0] ? 21 : 27, 'center') }
     if (cw) { const cx = x + w - 18, cy = st ? py + 1 : yy - 6.5; rr('#7a4ac8', cx, cy, 15, 13, 3); T(p.items.length, cx + 7.5, cy + 7, 9.5, '#fff', 'center', 900) }
   }
 
@@ -216,7 +218,7 @@
   }
 
   // ===== 手牌：卡片直接攤在下面，GO 鈕擲骰子 =====
-  const ART = { dice: ['🎲', '#d8402c'], block: ['🚧', '#e8801c'], free: ['🎟️', '#2a9a5a'], turn: ['🔄', '#2a6ad8'], buy: ['🏠', '#8a4ac8'], avg: ['⚖️', '#1f8a8a'], wreck: ['💥', '#b0281c'], tax: ['🧾', '#6a5a4a'], god: ['🙏', '#d89a10'], frame: ['🚔', '#3a4a7a'], bye: ['👋', '#5a7a2a'] };
+  const ART = { dice: ['die', '#d8402c'], block: ['block', '#e8801c'], free: ['ticket', '#2a9a5a'], turn: ['turn', '#2a6ad8'], buy: ['house', '#8a4ac8'], avg: ['scales', '#1f8a8a'], wreck: ['boom', '#b0281c'], tax: ['bill', '#6a5a4a'], god: ['incense', '#d89a10'], frame: ['police', '#3a4a7a'], bye: ['wave', '#5a7a2a'] };
   let picked = -1;
   const TURN = 30; let used = 0, turnKey = '';   // 自己回合最多想 30 秒，超過自動擲
   function countdown(s, dt) {
@@ -233,16 +235,17 @@
   function handPanel(s, bx, bw, by, bh) {
     const me = s.pl[ME], n = me.items.length, low = L.land && H < 500, ch = low ? 60 : 66, dh = low ? 56 : 76, dy = H - 12 - dh, sh = low ? 34 : 40, sy = dy - 8 - sh, cy = sy - ch - 8, gap = 6, cw = Math.min(76, (bw - gap * (n - 1)) / Math.max(1, n));
     // 擲骰子是主角：整排大鈕放最下面（放第一顆＝鍵盤空白鍵）；其他三顆縮成上面一排
-    btn(bx, dy, bw, dh, '🎲 擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 28, sub: `${Math.max(0, Math.ceil(TURN - used))} 秒後自動擲` });
+    btn(bx, dy, bw, dh, '擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 28, sub: `${Math.max(0, Math.ceil(TURN - used))} 秒後自動擲` });
+    ic('die', bx + bw / 2 - 82, dy + dh / 2 - 2, 40);
     const sw = (bw - 12) / 3;
     [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME), z: 14 }], ['地產', () => { sheet = { k: 'mine' } }, { z: 14 }], ['股票', () => { sheet = { k: 'stock' } }, { z: 14 }]].forEach((b, i) => btn(bx + i * (sw + 6), sy, sw, sh, b[0], b[1], b[2]));
     const sel = picked >= 0 && picked < n ? E.CARDS[me.items[picked]] : null, note = sel ? `${sel[1]}：${sel[2]}（再點一次使用）` : banner ? banner.t : '';
     if (note) { const y = (n ? cy - 30 : sy - 30); rr('rgba(255,246,216,.96)', bx, y, bw, 24, 8, 1.5, '#8a4a10'); fit(note, bx + bw / 2, y + 12.5, 12.5, sel ? '#b0281c' : '#3a1a08', bw - 12, 'center') }
     for (let i = 0; i < n; i++) {
-      const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked ? 6 : 0), [art, col] = ART[c] || ['🃏', '#6a5a4a'];
+      const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked ? 6 : 0), [art, col] = ART[c] || ['card', '#6a5a4a'];
       if (i === picked) rr('#ffd23a', x - 3, y - 3, cw + 6, ch + 6, 11);
       rr('#fff6d8', x, y, cw, ch, 9, 2, '#7a4a10'); rr(col, x + 2, y + 2, cw - 4, 18, 7); fit(E.CARDS[c][1], x + cw / 2, y + 11.5, 11.5, '#fff', cw - 6, 'center');
-      T(art, x + cw / 2, y + ch - 22, Math.min(30, cw * .55), '#000', 'center', 400);
+      ic(art, x + cw / 2, y + ch - 22, Math.min(32, cw * .6));
       btns.push({ x, y, w: cw, h: ch, f: () => { if (picked === i) { picked = -1; useHand(s, c) } else picked = i } });
     }
   }
@@ -394,16 +397,16 @@
     const e = m.duel, h = e.show, s = A.S, u = m.u, done = u > 1.6, w = Math.min(W - 24, 360), ht = 400, x = (W - w) / 2, y = Math.max(54, (H - ht) / 2), cx = W / 2;
     g.fillStyle = 'rgba(20,8,0,.72)'; g.fillRect(0, 0, W, H);
     rr('#fff8e6', x, y, w, ht, 16, 4, '#e0702a'); rr('#e0702a', x + 10, y + 10, w - 20, 40, 10); T(ESDuel.GAMES[e.game][0], cx, y + 31, 20, '#fff', 'center', 900);
-    const lx = x + w * .23, rx = x + w * .77, fy = y + 150, jump = i => done && e.win === i ? -Math.abs(sin(t * 7)) * 14 : 0, emo = (c, ex, ey, z) => { g.font = `${z}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(c, ex, ey) };
-    [[e.p, lx], [e.q, rx]].forEach(([i, px]) => { walker(i, px, fy + jump(i), 1.5, t, false); rr(COL[i], px - 42, fy + 14, 84, 22, 11); T(s.pl[i].n, px, fy + 26, 13, '#fff', 'center', 900); if (done && e.win === i) emo('👑', px, fy - 96 + jump(i), 26) });
+    const lx = x + w * .23, rx = x + w * .77, fy = y + 150, jump = i => done && e.win === i ? -Math.abs(sin(t * 7)) * 14 : 0, emo = (c, ex, ey, z) => ic(c, ex, ey, z * 1.15);
+    [[e.p, lx], [e.q, rx]].forEach(([i, px]) => { walker(i, px, fy + jump(i), 1.5, t, false); rr(COL[i], px - 42, fy + 14, 84, 22, 11); T(s.pl[i].n, px, fy + 26, 13, '#fff', 'center', 900); if (done && e.win === i) emo('crown', px, fy - 96 + jump(i), 26) });
     T('VS', cx, fy - 40, 28, '#e0702a', 'center', 900, 4);
     const my = y + 235, shake = done ? 0 : sin(u * 16) * 12;
-    if (e.game === 'rps') { const H3 = ['✌️', '✊', '✋']; emo(done ? H3[h.a] : '✊', lx, my + shake, 54); emo(done ? H3[h.b] : '✊', rx, my + shake, 54); if (!done) T(['剪刀…', '石頭…', '布！'][Math.min(2, u * 2 | 0)], cx, my, 20, '#3a1a08', 'center', 900) }
-    else if (e.game === 'look') { const A4 = ['👆', '👇', '👈', '👉'], spin = (u * 10 | 0) % 4; emo(A4[h.a], lx, my, 54); emo(done ? A4[h.b] : A4[spin], rx, my, 54); T(done ? (h.a === h.b ? '猜中了！' : '沒猜中') : '黑白切…', cx, my, 18, '#3a1a08', 'center', 900) }
-    else if (e.game === 'fist') { [[h.a, h.ca, lx], [h.b, h.cb, rx]].forEach(([n, c, px]) => { emo(done ? (n ? '🖐️' : '✊') : '✊', px, my + shake, 54); if (done) T(`喊 ${c}`, px, my + 44, 16, '#b01010', 'center', 900) }); T(done ? `一共 ${h.a + h.b}` : '喝啊！', cx, my, 20, '#3a1a08', 'center', 900) }
+    if (e.game === 'rps') { const H3 = ['scissors', 'rock', 'paper']; emo(done ? H3[h.a] : 'rock', lx, my + shake, 54); emo(done ? H3[h.b] : 'rock', rx, my + shake, 54); if (!done) T(['剪刀…', '石頭…', '布！'][Math.min(2, u * 2 | 0)], cx, my, 20, '#3a1a08', 'center', 900) }
+    else if (e.game === 'look') { const A4 = ['up', 'down', 'left', 'right'], spin = (u * 10 | 0) % 4; emo(A4[h.a], lx, my, 54); emo(done ? A4[h.b] : A4[spin], rx, my, 54); T(done ? (h.a === h.b ? '猜中了！' : '沒猜中') : '黑白切…', cx, my, 18, '#3a1a08', 'center', 900) }
+    else if (e.game === 'fist') { [[h.a, h.ca, lx], [h.b, h.cb, rx]].forEach(([n, c, px]) => { emo(done ? (n ? 'paper' : 'rock') : 'rock', px, my + shake, 54); if (done) T(`喊 ${c}`, px, my + 44, 16, '#b01010', 'center', 900) }); T(done ? `一共 ${h.a + h.b}` : '喝啊！', cx, my, 20, '#3a1a08', 'center', 900) }
     else if (e.game === 'dice') { [[h.a, lx], [h.b, rx]].forEach(([d, px], side) => { d.forEach((v, i) => { const dx = px + (i ? 23 : -23), n = done ? v : 1 + Math.floor(hash(u * 12 | 0, side * 2 + i) * 6); rr('#fff', dx - 20, my - 20 + shake, 40, 40, 8, 2.5, '#3a1a08'); T(String(n), dx, my + 2 + shake, 23, '#3a1a08', 'center', 900) }); T(done ? `${d[0] + d[1]} 點` : '？ 點', px, my + 44, 20, '#b01010', 'center', 900) }) }
-    else if (e.game === 'treat') { const k = Math.min(1, u / 1.4); emo('🧋', lx + (rx - lx) * k, my - sin(k * Math.PI) * 60, 54); if (done) emo('💖', cx, my - 40 - (u - 1.6) * 8, 30) }
-    else { const k = Math.min(1, u / 1.5); emo('🍌', lx + (rx - lx) * k, my - sin(k * Math.PI) * 50, 44); if (done) emo(e.win === e.p ? '💥' : '🚨', e.win === e.p ? rx : lx, my, 56) }
+    else if (e.game === 'treat') { const k = Math.min(1, u / 1.4); emo('tea', lx + (rx - lx) * k, my - sin(k * Math.PI) * 60, 54); if (done) emo('heart', cx, my - 40 - (u - 1.6) * 8, 30) }
+    else { const k = Math.min(1, u / 1.5); emo('banana', lx + (rx - lx) * k, my - sin(k * Math.PI) * 50, 44); if (done) emo(e.win === e.p ? 'boom' : 'siren', e.win === e.p ? rx : lx, my, 56) }
     if (done) { wrapText(e.d, w - 36, 16, 900).slice(0, 4).forEach((l, i) => T(l, cx, y + 310 + i * 22, 16, '#3a1a08', 'center', 900)); if (u > 2.4) T('點一下繼續', cx, y + ht - 14, 13, '#a07040', 'center', 700) }
   }
   function drawModal(t) {

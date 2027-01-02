@@ -225,7 +225,7 @@
   $('#nMap').onchange = e => { if (host) { map = e.target.value; roster() } };
   $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); quit(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
   // 邀請訊息整段自己寫（分享時只傳 text，手機才不會自己拼標題和網址）
-  const invite = () => `🎲 ${nick() || '我'}邀你玩《寶島地產王》！\n買地蓋房收過路費，看誰先當首富。\n房號 ${code}，點這裡直接加入 👇\n${location.origin + location.pathname}?room=${code}&openExternalBrowser=1`;
+  const invite = () => `${nick() || '我'}邀你玩《寶島地產王》！\n買地蓋房收過路費，看誰先當首富。\n房號 ${code}，點這裡直接加入：\n${location.origin + location.pathname}?room=${code}&openExternalBrowser=1`;
   const copy = async t => { try { await navigator.clipboard.writeText(t); hint('已複製，貼到聊天室就能傳') } catch (e) { hint('複製不了，請朋友輸入房號 ' + code) } };
   $('#nCopy').onclick = () => copy(invite());
   $('#nShare').onclick = async () => {

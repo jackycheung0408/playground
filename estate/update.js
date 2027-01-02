@@ -3,7 +3,7 @@
   'use strict';
   const vers = html => (html.match(/[\w.-]+\.js\?v=\d+/g) || []).sort().join();
   const mine = vers([...document.scripts].map(s => s.getAttribute('src') || '').join(' '));
-  const b = document.createElement('button'); b.id = 'upd'; b.hidden = true; b.textContent = '🔄 有新版，點我更新';
+  const b = document.createElement('button'); b.id = 'upd'; b.hidden = true; b.textContent = '有新版，點我更新';
   b.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 190px);z-index:30;min-height:40px;padding:6px 12px;border:3px solid #5a3010;border-radius:20px;background:#ffd23a;color:#3a1a08;font:900 14px/1.2 inherit;font-family:inherit';
   document.body.append(b);
   async function check() {

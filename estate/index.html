@@ -43,6 +43,7 @@ h2{margin:0;font-size:28px}
 @media (max-height:600px){h1{font-size:36px}.in{gap:7px}}
 
 </style>
+<style>.pgj-mute{font-size:0!important}.pgj-mute::after{content:'';display:block;width:24px;height:24px;margin:auto;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232a2320%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209h4l5-4v14l-5-4H4z%27%20fill%3D%27%232a2320%27/%3E%3Cpath%20d%3D%27M16%209q2%203%200%206M19%206q4%206%200%2012%27/%3E%3C/svg%3E") center/contain no-repeat}.pgj-mute[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232a2320%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209h4l5-4v14l-5-4H4z%27%20fill%3D%27%232a2320%27/%3E%3Cpath%20d%3D%27M16%209l6%206M22%209l-6%206%27/%3E%3C/svg%3E")}</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -79,11 +80,12 @@ h2{margin:0;font-size:28px}
 <script src="core.js?v=19"></script>
 <script src="maps.js?v=1"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=30"></script>
+<script src="icons.js?v=1"></script>
+<script src="app.js?v=31"></script>
 <script type="importmap">{"imports":{"three":"./3d/lib/three.module.js"}}</script>
-<script type="module" src="map3d.js?v=7"></script>
-<script src="online.js?v=9"></script>
-<script src="update.js?v=1"></script>
+<script type="module" src="map3d.js?v=8"></script>
+<script src="online.js?v=10"></script>
+<script src="update.js?v=2"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script src="../pg-top.js" data-menu='#title' data-back='#home' data-snd='.pgj-mute' data-how='#title .rule' defer></script>
 </body>

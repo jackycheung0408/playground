@@ -218,7 +218,7 @@ function wardrobe() {
   function fill() {
     const d = days(), k = look(), next = [...CHARS, ...DECO].map(x => x[2]).filter(n => n > d).sort((a, b) => a - b)[0];
     $('#wDays').textContent = `累積玩了 ${d} 天` + (next ? `・再 ${next - d} 天解鎖下一樣` : '・全部解鎖了');
-    for (const [el, list, key, cur] of [['#wChar', CHARS, 'es.char', k.c], ['#wDeco', DECO, 'es.deco', k.d]]) { const g = $(el); g.textContent = ''; for (const [id, name, need] of list) { const b = document.createElement('button'); b.textContent = name; b.disabled = need > d; b.classList.toggle('on', id === cur); if (need > d) { const s = document.createElement('small'); s.textContent = `🔒 ${need} 天`; b.append(s) } b.onclick = () => { ls.set(key, id); fill() }; g.append(b) } }
+    for (const [el, list, key, cur] of [['#wChar', CHARS, 'es.char', k.c], ['#wDeco', DECO, 'es.deco', k.d]]) { const g = $(el); g.textContent = ''; for (const [id, name, need] of list) { const b = document.createElement('button'); b.textContent = name; b.disabled = need > d; b.classList.toggle('on', id === cur); if (need > d) { const s = document.createElement('small'); s.textContent = `玩 ${need} 天解鎖`; b.append(s) } b.onclick = () => { ls.set(key, id); fill() }; g.append(b) } }
     $('#w2d').textContent = ls.get('es.2d') ? '畫面：2D（手機卡的話用這個）' : '畫面：3D（卡的話點這裡換 2D）';
     preview();
   }
