@@ -237,9 +237,9 @@
     // 先畫回合數按鈕：鍵盤空白鍵按的是第一顆
     btn(x + 16, yy, w - 32, 56, '短局 30 天', start(30), { c: '#ffd23a', sub: '大約繞地圖兩圈' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
     T('選地圖', x + w / 2, y + 26, 20, '#3a1a08', 'center', 900);
-    // 全台灣一整排，六都 3×2
-    const cw = (w - 32 - 16) / 3;
-    Object.keys(E.MAPS).forEach((id, i) => { const j = i - 1; btn(i ? x + 16 + (j % 3) * (cw + 8) : x + 16, i ? y + 84 + Math.floor(j / 3) * 40 : y + 44, i ? cw : w - 32, 34, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 16 }) }) }
+    // 七張地圖同樣大小、4＋3 排列（全台灣獨佔一整排會被看成表頭）
+    const cw = (w - 32 - 18) / 4;
+    Object.keys(E.MAPS).forEach((id, i) => btn(x + 16 + (i % 4) * (cw + 6), y + 50 + Math.floor(i / 4) * 52, cw, 44, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 15 })) }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
   function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has) }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
