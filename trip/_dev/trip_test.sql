@@ -1,0 +1,33 @@
+do $t$
+declare d jsonb := '{"items":[],"todo":[],"info":[],"name":"A"}'; a jsonb; b jsonb; e jsonb; v jsonb; x jsonb; r text := ''; i int; n int;
+begin
+  a := tg_create(d, '小明', '1234'); b := tg_create(d, '阿華', '9999');
+  r := r || case when a->>'role' = 'admin' and a->>'t' is not null and a ? 'key_edit' then '✓' else '❌' end || ' 建群';
+  r := r || case when tg_create(d, '', '1234')->>'err' = 'bad' and tg_create(d, 'x', '12a4')->>'err' = 'bad' and tg_create('{}', 'x', '1234')->>'err' = 'bad' then ' ✓' else ' ❌' end || ' 擋壞資料';
+  e := tg_login(a->>'g', a->>'key_edit', '媽媽', '1111', false);
+  r := r || case when e->>'err' = 'new' then ' ✓' else ' ❌' end || ' 新名字先確認';
+  e := tg_login(a->>'g', a->>'key_edit', '媽媽', '1111', true); v := tg_login(a->>'g', a->>'key_view', '朋友', '2222', true);
+  r := r || case when e->>'role' = 'edit' and v->>'role' = 'view' and not e ? 'key_edit' and not e ? 'members' then ' ✓' else ' ❌' end || ' 邀請權限';
+  r := r || case when tg_login(a->>'g', null, '路人', '1111', true)->>'err' = 'pin' and tg_login(a->>'g', b->>'key_edit', '路人', '1111', true)->>'err' = 'pin' then ' ✓' else ' ❌' end || ' 沒邀請進不來';
+  r := r || case when tg_login(a->>'g', null, '媽媽', '1111', false)->>'role' = 'edit' then ' ✓' else ' ❌' end || ' 再登入';
+  r := r || case when tg_get('xx')->>'err' = 'auth' and tg_get(null)->>'err' = 'auth' and tg_put('xx', 0, d)->>'err' = 'auth' then ' ✓' else ' ❌' end || ' 沒登入看不到';
+  r := r || case when tg_put(v->>'t', 0, d)->>'err' = 'view' then ' ✓' else ' ❌' end || ' 只能看不能改';
+  x := tg_put(e->>'t', 0, d || '{"name":"改過"}');
+  r := r || case when (x->>'ok')::bool and (x->>'ver')::int = 1 and not (tg_put(a->>'t', 0, d)->>'ok')::bool then ' ✓' else ' ❌' end || ' 改與衝突';
+  r := r || case when tg_get(b->>'t')->'data'->>'name' = 'A' and tg_get(a->>'t')->'data'->>'name' = '改過' then ' ✓' else ' ❌' end || ' 兩群互不影響';
+  r := r || case when tg_admin(e->>'t', 'keys', null, null)->>'err' = 'view' and tg_admin(b->>'t', 'del', (e->>'mid')::uuid, null)->>'err' = 'bad' then ' ✓' else ' ❌' end || ' 管理權限不外溢';
+  r := r || case when tg_admin(a->>'t', 'role', (a->>'mid')::uuid, 'view')->>'err' = 'last' and tg_admin(a->>'t', 'del', (a->>'mid')::uuid, null)->>'err' = 'last' then ' ✓' else ' ❌' end || ' 最後管理員';
+  x := tg_pass(e->>'t'); r := r || case when tg_get(x->>'p')->>'err' = 'auth' and tg_use(x->>'p')->>'me' = '媽媽' and tg_use(x->>'p')->>'err' = 'auth' then ' ✓' else ' ❌' end || ' 通行證一次';
+  for i in 1..5 loop x := tg_login(a->>'g', null, '小明', '0000', false); end loop;
+  r := r || case when x->>'err' = 'lock' and tg_login(a->>'g', null, '小明', '1234', false)->>'err' = 'lock' and tg_get(a->>'t')->>'role' = 'admin' then ' ✓' else ' ❌' end || ' 輸錯鎖住';
+  x := tg_admin(a->>'t', 'reset', (e->>'mid')::uuid, null);
+  r := r || case when tg_get(e->>'t')->>'err' = 'auth' and tg_login(a->>'g', null, '媽媽', '3333', false)->>'err' = 'invite' and tg_login(a->>'g', a->>'key_edit', '媽媽', '3333', false)->>'role' = 'edit' then ' ✓' else ' ❌' end || ' 重設密碼';
+  x := tg_admin(a->>'t', 'del', (v->>'mid')::uuid, null); r := r || case when tg_get(v->>'t')->>'err' = 'auth' then ' ✓' else ' ❌' end || ' 移除成員';
+  x := tg_admin(a->>'t', 'keys', null, null); r := r || case when x->>'key_edit' <> a->>'key_edit' and tg_login(a->>'g', a->>'key_edit', '新人', '1111', true)->>'err' = 'pin' then ' ✓' else ' ❌' end || ' 換邀請連結';
+  for i in 1..100 loop perform tg_photo(a->>'t'); end loop;
+  r := r || case when not tg_photo(a->>'t') and tg_photo(b->>'t') and not tg_photo('xx') then ' ✓' else ' ❌' end || ' 每群拍照上限';
+  perform tg_out(a->>'t'); r := r || case when tg_get(a->>'t')->>'err' = 'auth' then ' ✓' else ' ❌' end || ' 登出';
+  select count(*) into n from unnest(array['tg_group','tg_member','tg_session']) q where has_table_privilege('anon', 'public.'||q, 'select,insert,update,delete');
+  r := r || case when n = 0 and not has_function_privilege('anon','public.tg_issue(uuid, timestamptz)','execute') and not has_function_privilege('anon','public.tg_who(text)','execute') and has_function_privilege('anon','public.tg_get(text)','execute') then ' ✓' else ' ❌' end || ' 表不能直接讀';
+  raise exception 'REPORT %', r;
+end $t$;
