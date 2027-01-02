@@ -37,7 +37,7 @@
   function layout() {
     const land = W > H * 1.15; TW = Math.max(64, Math.min(96, Math.min(W, H) / 4.3)); TH = TW / 2;
     if (land) { const pw = Math.min(300, W * .36); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw } }
-    else { const top = SA + (np > 4 ? 156 : 116); L = { land, mx: 0, my: top, mw: W, mh: H - top - 164, px: 0, pw: W } }
+    else { const top = SA + (np > 4 ? 180 : 126); L = { land, mx: 0, my: top, mw: W, mh: H - top - 164, px: 0, pw: W } }
   }
 
   // ===== 角色（原創）：小方塊身體＋大頭 =====
@@ -171,16 +171,21 @@
   const fit = (t, x, y, z, c, max, al = 'left') => { g.font = `900 ${z}px ${F}`; while (z > 9 && g.measureText(t).width > max) g.font = `900 ${--z}px ${F}`; T(t, x, y, z, c, al, 900) };
   const godDot = (p, x, y) => { const gd = E.GODS[p.god]; el(x, y, 8, 8, gd[1] ? '#ffe07a' : '#b0a8c0', 1, '#6a4a10'); T(gd[0][0], x, y, 10, gd[1] ? '#b01010' : '#3a3050', 'center', 900) };
   // 一個人的資產卡：上面是自己的顏色和名字、中間頭像＋總資產、下面現金／存款，底下一條跟首富比的長條
+  // 一張卡四樣：名次＋總資產、現金（買地只收現金）、狀態（派出所／醫院／神明剩幾天）、手牌數
   function card4(s, i, x, y, w, h) {
-    const p = s.pl[i], on = i === s.cur && !s.over, tall = h >= 70, all = s.pl.map((q, j) => E.assets(s, j)), top = Math.max(1, ...all), lead = p.alive && all[i] === top && all.filter(v => v === top).length === 1;
+    const p = s.pl[i], on = i === s.cur && !s.over, all = s.pl.map((q, j) => E.assets(s, j)), rank = 1 + all.filter(v => v > all[i]).length;
     if (on) rr('rgba(255,210,58,.9)', x - 3, y - 3, w + 6, h + 6, 11);
     rr(p.alive ? (on ? '#fffbe8' : '#f4ead4') : '#9a9488', x, y, w, h, 9, 1.5, '#5a3010'); rr(p.alive ? COL[i] : '#6a6460', x + 1, y + 1, w - 2, 18, 8);
-    fit((lead ? '👑' : '') + p.n, x + w / 2, y + 10.5, 11.5, '#fff', w - (p.god ? 30 : 8), 'center'); if (p.god) godDot(p, x + w - 10, y + 10);
-    const D = window.ES3D, face = D && D.ready && D.portrait(i, i === ME), r = tall ? 30 : 24, px = x + 2, py = y + 20;
-    if (face) g.drawImage(face, px, py, r, r); else avatar(i, px + r / 2, py + r / 2, r / 2 - 3);
+    fit((p.alive ? (rank === 1 && all.filter(v => v === all[i]).length === 1 ? '👑' : rank + ' ') : '') + p.n, x + w / 2, y + 10.5, 11.5, '#fff', w - 8, 'center');
+    const D = window.ES3D, face = D && D.ready && D.portrait(i, i === ME), r = h >= 60 ? 22 : 18, px = x + 2, py = y + 20;
+    if (face) g.drawImage(face, px, py, r, r); else avatar(i, px + r / 2, py + r / 2, r / 2 - 2);
     if (!p.alive) { T(p.out ? '沒參加' : '破產', x + (w + r) / 2, py + r / 2, 14, '#8a1a10', 'center', 900); return }
-    fit(short(all[i]), x + r + 3, py + r / 2 - 1, 16, '#3a1a08', w - r - 5);
-    if (p.items.length) { rr('#7a4ac8', x + w - 18, y + 20, 15, 12, 3); T(p.items.length, x + w - 10.5, y + 26.5, 9.5, '#fff', 'center', 900) }
+    fit(short(all[i]), x + r + 3, py + r / 2, 16, '#3a1a08', w - r - 5);
+    const st = p.skip > 0 && p.at ? [`${p.at === 'jail' ? '🚔' : '🏥'}${p.skip}天`, '#b0281c'] : p.skip > 0 ? [`💤${p.skip}天`, '#6a5a4a'] : p.god ? [`${E.GODS[p.god][0][0]}${p.gd}天`, E.GODS[p.god][1] ? '#b07a10' : '#6a3a8a'] : null;
+    const yy = y + h - 9, cw = p.items.length ? 17 : 0;
+    fit(`💵${short(p.cash)}`, x + 3, yy, 11, '#2a7a3a', w - 6 - (st ? 30 : 0) - (st ? 0 : cw));
+    if (st) { rr(st[1], x + w - 32, yy - 7.5, 29, 15, 4); fit(st[0], x + w - 17.5, yy + .5, 10, '#fff', 27, 'center') }
+    if (cw) { const cx = x + w - 18, cy = st ? py + 1 : yy - 6.5; rr('#7a4ac8', cx, cy, 15, 13, 3); T(p.items.length, cx + 7.5, cy + 7, 9.5, '#fff', 'center', 900) }
   }
 
   // 銀行：拉桿決定身上要留多少現金，往右＝多領、往左＝多存
@@ -459,7 +464,7 @@
     const f = fig[s.cur] || { x: 0, y: 0 }, [a, b] = aim(pan.x || pan.y ? { x: f.x + pan.x, y: f.y + pan.y } : f); view.x += (a - view.x) * .12; view.y += (b - view.y) * .12;
     g.fillStyle = '#5a3a1c'; g.fillRect(0, 0, W, H); drawMap(s, t);
     if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, cw = (L.pw - 26) / 2; calendar(s, x, SA + 4, L.pw - 118); for (let i = 0; i < np; i++) card4(s, i, x + (i % (np > 4 ? 4 : 2)) * ((np > 4 ? (L.pw - 38) / 4 : cw) + 6), SA + 56 + Math.floor(i / (np > 4 ? 4 : 2)) * (np > 4 ? 58 : 64), np > 4 ? (L.pw - 38) / 4 : cw, np > 4 ? 54 : 60) }
-    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < np; i++) card4(s, i, 6 + (i % 4) * (cw + 4), SA + 54 + Math.floor(i / 4) * 50, cw, np > 4 ? 46 : 56) }
+    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < np; i++) card4(s, i, 6 + (i % 4) * (cw + 4), SA + 54 + Math.floor(i / 4) * 62, cw, np > 4 ? 58 : 66) }
     if (!world && L.land) minimap(s, 6, L.my + 6, 68, 100);
     if (world) drawWorld(s); else { drawDice(t); drawModal(t) } panel(s, t); if (!modal && !sheet && !s.over) mapButtons();
     if (s.over && A.run) { const r = s.rank.indexOf(ME); T(r === 0 ? '你拿第一！' : r === s.pl.length - 1 ? '最後一名' : `第 ${r + 1} 名`, W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
