@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="寶島地產王">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="重溫電腦課最愛的擲骰子買地遊戲：台灣環島一圈，買地蓋房收過路費，存款、卡片、神明附身、物價上漲，對三個個性不同的電腦拚當首富。">
+<meta name="description" content="重溫電腦課最愛的擲骰子買地遊戲：全台灣或六都地圖，買地蓋房收過路費，存款、卡片、神明附身、物價上漲，對三個個性不同的電腦拚當首富。">
 <script data-goatcounter="https://jacky-playground.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="../pg-pixel.css">
 <style>
@@ -52,10 +52,10 @@ h2{margin:0;font-size:28px}
 <a class="home" href="../" id="home">← 回 Playground</a>
 <div id="title" class="scr"><div class="in">
   <h1>寶島地產王</h1>
-  <p>擲骰子環島買地蓋房，收過路費當首富</p>
+  <p>擲骰子買地蓋房，收過路費當首富</p>
   <div id="modes"><h3>單機</h3><button class="btn main" id="cont" data-o='{"c": 1}' hidden>繼續上一局</button><button class="btn main" id="fresh" data-o='{"m": "free"}'>開新局</button></div>
   <button class="btn" id="rank">排行榜</button>
-  <div class="rule"><b>四人環島</b> 你對三個電腦（愛買地的旺伯、保守的珍珠妹、愛用卡片的胖老闆），輪流擲兩顆骰子。<br><b>空地</b> 可以買；再走到自己的地可以加蓋，最多 5 層；每次經過起點，還能挑自己一塊地加蓋一層。別人踩到要付過路費，同一縣市連在一起的地過路費加總。<br><b>建設公司</b> 停到這格，可以半價挑自己一塊地加蓋。<br><b>現金和存款分開</b> 停在銀行可以存提款，存款每天 1% 利息；錢不夠付會先動存款，再賤賣房子，還不夠就破產。<br><b>命運、新聞</b> 隨機好事壞事；<b>點數</b> 可在道具店買卡片：遙控骰子、路障、強制購地、免費通行、均富、拆除、迴轉、查稅、請神、送神。<br><b>神明</b> 地圖上有財神、福神、土地公、窮神、衰神在晃，碰到就附身 5 天。<br><b>物價</b> 每 5 天漲一成。可選短局 30 天或打到剩一人，中途離開會存在手機。<br><b>排行榜</b> 分數＝總資產每 100 元 1 分（最多 3000）＋名次（第一 1000、第二 400、第三 150）；要玩滿 10 天、沒破產。</div>
+  <div class="rule"><b>地圖</b> 全台灣，或台北、新北、桃園、台中、台南、高雄各一張。<br><b>四人對戰</b> 你對三個電腦（愛買地的旺伯、保守的珍珠妹、愛用卡片的胖老闆），輪流擲兩顆骰子。<br><b>空地</b> 可以買；再走到自己的地可以加蓋，最多 5 層；每次經過起點，還能挑自己一塊地加蓋一層。別人踩到要付過路費，同一區塊（縣市或行政區）連在一起的地過路費加總。<br><b>建設公司</b> 停到這格，可以半價挑自己一塊地加蓋。<br><b>現金和存款分開</b> 停在銀行可以存提款，存款每天 1% 利息；錢不夠付會先動存款，再賤賣房子，還不夠就破產。<br><b>命運、新聞</b> 隨機好事壞事；<b>點數</b> 可在道具店買卡片：遙控骰子、路障、強制購地、免費通行、均富、拆除、迴轉、查稅、請神、送神。<br><b>神明</b> 地圖上有財神、福神、土地公、窮神、衰神在晃，碰到就附身 5 天。<br><b>物價</b> 每 5 天漲一成。可選短局 30 天或打到剩一人，中途離開會存在手機。<br><b>排行榜</b> 分數＝總資產每 100 元 1 分（最多 3000）＋名次（第一 1000、第二 400、第三 150）；要玩滿 10 天、沒破產。</div>
 </div></div>
 <div id="pz" class="scr" hidden><div class="in">
   <h2>暫停</h2>
@@ -74,9 +74,10 @@ h2{margin:0;font-size:28px}
 <script src="../pg-juice.js"></script>
 <script src="../pg-arcade.js?v=1"></script>
 <script src="ring.js?v=1"></script>
-<script src="core.js?v=5"></script>
+<script src="core.js?v=6"></script>
+<script src="maps.js?v=1"></script>
 <script src="../pg-board.js" defer></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script src="../pg-top.js" data-menu='#title' data-back='#home' data-snd='.pgj-mute' data-how='#title .rule' defer></script>
 </body>

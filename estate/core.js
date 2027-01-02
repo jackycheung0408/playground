@@ -39,7 +39,8 @@
   const ri = (s, n) => Math.floor(R(s) * n), pick = (s, a) => a[ri(s, a.length)];
 
   function newGame(o = {}) {
-    const s = { rs: (o.seed || 1) | 0, mode: o.rounds == null ? 30 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
+    const map = o.map || 'tw'; if (root.ES.use) root.ES.use(map);   // 地圖在 maps.js
+    const s = { map, rs: (o.seed || 1) | 0, mode: o.rounds == null ? 30 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
       tiles: TILES.map(t => ({ o: -1, lv: 0 })), pl: NAMES.map((n, i) => ({ n, ai: i ? STYLE[i] : (o.me || null), cash: START_CASH, bank: START_BANK, pts: 50, items: [], pos: 0, dir: 1, god: null, gd: 0, skip: 0, fix: 0, alive: true })) };
     for (let i = 0; i < 2; i++) placeGod(s, i ? 'qiong' : 'cai');
     s.gods[0].k = pick(s, ['cai', 'fu', 'tu']); s.gods[1].k = pick(s, ['qiong', 'shuai']); begin(s); return s;
@@ -267,6 +268,6 @@
   }
   // 排行榜分數：總資產每 100 元 1 分（上限 3000）＋名次獎勵（1000／400／150／0）；不滿 10 天或你破產＝不上榜
   function score(s) { if (!s.over || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + [1000, 400, 150, 0][r] }
-  const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
+  const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.map = s.map || 'tw'; if (root.ES.use) root.ES.use(s.map); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
   root.ES = { N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -1,7 +1,24 @@
 // node estate/_dev/test.mjs：規則＋機器人（亂玩／認真玩各 120 局）＋200 局不卡死、錢對得起來
-import assert from 'assert'; import '../core.js'; const E = globalThis.ES;
+import assert from 'assert'; import '../core.js'; import '../maps.js'; const E = globalThis.ES;
 // 地圖：100 格、繞一圈回到起點、不重疊
 { assert.equal(E.PATH.length, E.N); let x = 0, y = 0; for (const c of E.PATH) { x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } assert(x === 0 && y === 0); assert.equal(new Set(E.POS.map(p => p + '')).size, E.N) }
+// 每張地圖：格數、地名不重複、路線是一圈、房子位置不壓到路或別塊地、存檔記得地圖、跑得完
+const SIZES = '6,4,5,5,4,5,4,5,4,4,4,5,6', TYPES = E.TILES.map(t => t[0] + (t[2] || '')).join();
+assert.deepEqual(Object.keys(E.MAPS), ['tw', 'taipei', 'newtaipei', 'taoyuan', 'taichung', 'tainan', 'kaohsiung']);
+for (const id of Object.keys(E.MAPS)) {
+  const M = E.MAPS[id]; assert.equal(M.g.map(g => g[1].length).join(), SIZES, id + ' 路段格數');
+  const s = E.newGame({ seed: 2, map: id, me: 'smart' }); assert.equal(E.map, id);
+  assert.equal(E.TILES.map(t => t[0] + (t[2] || '')).join(), TYPES);
+  const names = E.TILES.filter(t => t[0] === 'land').map(t => t[1]); assert.equal(new Set(names).size, 61, id + ' 地名重複：' + names.filter((n, i) => names.indexOf(n) !== i)); assert(names.every(n => n && n.length <= 7), id + ' 地名太長');
+  assert.equal(E.PATH.length, E.N, id); let x = 0, y = 0; for (const c of E.PATH) { x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } assert(x === 0 && y === 0, id + ' 沒繞回起點');
+  const road = new Set(E.POS.map(String)); assert.equal(road.size, E.N, id + ' 路重疊');
+  const plots = E.PLOT.filter(Boolean).map(String); assert.equal(plots.length, 61); assert.equal(new Set(plots).size, 61, id + ' 房子重疊'); assert(plots.every(p => !road.has(p)), id + ' 房子壓到路');
+  for (let i = 0; i < 400; i++) { if (!E.tick(s)) E.ai(s); s.ev = [] } const t = E.save(s); E.use(id === 'tw' ? 'taipei' : 'tw'); const b = E.load(t); assert.equal(b.map, id); assert.equal(E.map, id);
+  let i = 0; while (!b.over && i++ < 2e5) { if (!E.tick(b)) E.ai(b); b.ev = [] } assert(b.over, id + ' 卡住');
+}
+// 舊存檔沒有 map＝全台灣
+{ const s = E.newGame({ seed: 4 }); delete s.map; E.use('taipei'); assert.equal(E.load(E.save(s)).map, 'tw'); assert.equal(E.TILES[1][1], '信義'); assert.equal(E.GROUP.tp[0], '台北') }
+E.use('tw');
 const money = s => s.pl.reduce((a, p) => a + p.cash + p.bank, 0), start = 4 * (E.START_CASH + E.START_BANK), ok = s => assert.equal(money(s), start + s.mint - s.burn);
 // 過路費：同路段連在一起要加總
 { const s = E.newGame({ seed: 3 }); s.tiles[1].o = 1; s.tiles[2].o = 1; s.tiles[3].o = 2; assert.equal(E.toll(s, 1), E.toll1(s, 1) + E.toll1(s, 2)); assert.equal(E.toll(s, 3), E.toll1(s, 3)); s.tiles[2].lv = 3; assert(E.toll1(s, 2) > E.toll1(s, 1) * 5) }

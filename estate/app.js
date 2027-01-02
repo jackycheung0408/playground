@@ -16,13 +16,15 @@
   const hash = (a, b) => { const q = sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q) };
   const btn = (x, y, w, h, label, f, o = {}) => { const on = !o.off; rr(on ? (o.c || '#fff4d8') : '#b8b0a0', x, y, w, h, 10, 3, '#5a3010'); if (on) rr('rgba(255,255,255,.5)', x + 4, y + 3, w - 8, h * .3, 6); T(label, x + w / 2, y + h / 2 + (o.sub ? -7 : 1), o.z || Math.min(20, h * .42), on ? '#3a1a08' : '#6a6050', 'center', 900); if (o.sub) T(o.sub, x + w / 2, y + h / 2 + 12, 12, '#6a4020', 'center', 700); if (on) btns.push({ x, y, w, h, f }) };
 
-  // ===== 地圖幾何 =====
-  const cx0 = E.POS.reduce((a, p) => a + p[0], 0) / E.N, cy0 = E.POS.reduce((a, p) => a + p[1], 0) / E.N;
-  const OUT = E.POS.map((p, i) => { const a = E.POS[(i + E.N - 1) % E.N], b = E.POS[(i + 1) % E.N], dx = b[0] - a[0], dy = b[1] - a[1]; let n = [dy, -dx]; const l = Math.hypot(n[0], n[1]) || 1; n = [n[0] / l, n[1] / l]; if (Math.hypot(p[0] + n[0] - cx0, p[1] + n[1] - cy0) < Math.hypot(p[0] - cx0, p[1] - cy0)) n = [-n[0], -n[1]]; return n.map(v => Math.round(v)) });
-  const PLOT = E.POS.map((p, i) => [p[0] + OUT[i][0], p[1] + OUT[i][1]]);
-  const roadSet = new Set(E.POS.map(p => p + ''));
-  // 島：每一列把路線左右各多鋪 2 格草地
-  const ISLAND = []; { const ys = E.POS.map(p => p[1]), y0 = Math.min(...ys) - 2, y1 = Math.max(...ys) + 2; for (let y = y0; y <= y1; y++) { const xs = E.POS.filter(p => Math.abs(p[1] - y) <= 1).map(p => p[0]); if (!xs.length) continue; for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 2; x++) ISLAND.push([x, y]) } }
+  // ===== 地圖幾何 =====（換地圖後呼叫 geo() 重算；座標本身在 maps.js 的 E.use）
+  let cx0, cy0, PLOT, roadSet, ISLAND;
+  function geo() {
+    cx0 = E.POS.reduce((a, p) => a + p[0], 0) / E.N; cy0 = E.POS.reduce((a, p) => a + p[1], 0) / E.N;
+    PLOT = E.PLOT; roadSet = new Set(E.POS.map(p => p + ''));
+    // 陸地：每一列把路線左右各多鋪 2 格草地
+    ISLAND = []; const ys = E.POS.map(p => p[1]), y0 = Math.min(...ys) - 2, y1 = Math.max(...ys) + 2; for (let y = y0; y <= y1; y++) { const xs = E.POS.filter(p => Math.abs(p[1] - y) <= 1).map(p => p[0]); if (!xs.length) continue; for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 2; x++) ISLAND.push([x, y]) }
+  }
+  geo();
   let TW = 64, TH = 32;
   const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
   const scr = (x, y) => { const [a, b] = iso(x, y); return [a - view.x + L.mx + L.mw / 2, b - view.y + L.my + L.mh / 2] };
@@ -67,12 +69,12 @@
   // ===== 地圖 =====
   function drawMap(s, t) {
     g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip();
-    const sea = g.createLinearGradient(0, L.my, 0, L.my + L.mh); sea.addColorStop(0, '#2a8ad8'); sea.addColorStop(1, '#1c64b0'); g.fillStyle = sea; g.fillRect(L.mx, L.my, L.mw, L.mh);
-    for (let i = 0; i < 18; i++) { const [a, b] = scr(hash(i, 1) * 40 - 12, hash(i, 2) * 60 - 12); T('～', a + sin(t + i) * 4, b, 16, 'rgba(255,255,255,.35)') }
+    const sea = g.createLinearGradient(0, L.my, 0, L.my + L.mh); const inland = E.map === 'taipei'; sea.addColorStop(0, inland ? '#4a8a3a' : '#2a8ad8'); sea.addColorStop(1, inland ? '#356a2c' : '#1c64b0'); g.fillStyle = sea; g.fillRect(L.mx, L.my, L.mw, L.mh);
+    if (!inland) for (let i = 0; i < 18; i++) { const [a, b] = scr(hash(i, 1) * 40 - 12, hash(i, 2) * 60 - 12); T('～', a + sin(t + i) * 4, b, 16, 'rgba(255,255,255,.35)') }
     for (const [x, y] of ISLAND) { dia(x, y, '#e8d8a0', 0, 0, 1.12) } for (const [x, y] of ISLAND) dia(x, y, hash(x, y) > .5 ? '#7cc850' : '#72be48');
     // 中央山脈：島中間一排小山（台灣味）
     const items = [];
-    for (const [x, y] of ISLAND) { if (roadSet.has(x + ',' + y) || PLOT.some(p => p[0] === x && p[1] === y)) continue; const hh = hash(x * 3, y * 7); if (Math.abs(x - (cx0 + (y - cy0) * -.15)) < 1.2 && hh > .3) items.push({ d: x + y, f: () => { const [a, b] = scr(x, y), k = TW / 64; poly('#5a9a48', [a - 24 * k, b + 6 * k, a, b - 34 * k - hh * 20 * k, a + 24 * k, b + 6 * k], 1.5, '#3a6a30'); poly('#f4f8f0', [a - 6 * k, b - 24 * k - hh * 15 * k, a, b - 34 * k - hh * 20 * k, a + 6 * k, b - 24 * k - hh * 15 * k], 0) } }); else if (hh > .72) items.push({ d: x + y, f: () => { const [a, b] = scr(x, y), k = TW / 64; g.fillStyle = '#7a5030'; g.fillRect(a - 2 * k, b - 12 * k, 4 * k, 12 * k); el(a, b - 18 * k, 10 * k, 11 * k, '#3a9a3a', 1.2, '#2a6a2a') } }) }
+    for (const [x, y] of ISLAND) { if (roadSet.has(x + ',' + y) || PLOT.some(p => p && p[0] === x && p[1] === y)) continue; const hh = hash(x * 3, y * 7); if (E.map === 'tw' && Math.abs(x - (cx0 + (y - cy0) * -.15)) < 1.2 && hh > .3) items.push({ d: x + y, f: () => { const [a, b] = scr(x, y), k = TW / 64; poly('#5a9a48', [a - 24 * k, b + 6 * k, a, b - 34 * k - hh * 20 * k, a + 24 * k, b + 6 * k], 1.5, '#3a6a30'); poly('#f4f8f0', [a - 6 * k, b - 24 * k - hh * 15 * k, a, b - 34 * k - hh * 20 * k, a + 6 * k, b - 24 * k - hh * 15 * k], 0) } }); else if (hh > .72) items.push({ d: x + y, f: () => { const [a, b] = scr(x, y), k = TW / 64; g.fillStyle = '#7a5030'; g.fillRect(a - 2 * k, b - 12 * k, 4 * k, 12 * k); el(a, b - 18 * k, 10 * k, 11 * k, '#3a9a3a', 1.2, '#2a6a2a') } }) }
     E.POS.forEach(([x, y], i) => {
       items.push({ d: x + y - .01, f: () => { dia(x, y, '#9a9aa4', 1.5, '#6a6a78'); dia(x, y, '#b4b4bc', 0, 0, .82); const [a, b] = scr(x, y); if (E.TILES[i][0] === 'land') { const T0 = s.tiles[i]; dia(x, y, T0.o >= 0 ? COL[T0.o] : '#d8d0b8', 0, 0, .28) } token(i, a, b, t); if (s.blocks.includes(i)) { const k = TW / 64; rr('#ff8a1a', a - 14 * k, b - 16 * k, 28 * k, 9 * k, 2, 1.5, '#5a2a08'); for (let j = 0; j < 3; j++) { g.fillStyle = '#fff'; g.fillRect(a - 12 * k + j * 9 * k, b - 15 * k, 4 * k, 7 * k) } } } });
       if (E.TILES[i][0] === 'land') { const [px, py] = PLOT[i]; items.push({ d: px + py, f: () => { const T0 = s.tiles[i], o = T0.o; dia(px, py, o >= 0 ? LIGHT[o] : '#e8dcb8', 3, o >= 0 ? COL[o] : 'rgba(120,90,40,.5)', .86); const [a, b] = scr(px, py); if (!T0.lv) { const k = TW / 64; T(E.TILES[i][1], a, b - 2 * k, 10 * k, '#5a3a18', 'center', 700, 2.5, 'rgba(255,255,255,.8)'); if (o < 0) T(short(E.price(s, i)), a, b + 9 * k, 9 * k, '#8a5a20', 'center', 700) } house(a, b + 4, T0.lv, o >= 0 ? COL[o] : '#a8a8a8', TW / 64) } }) }
@@ -220,14 +222,23 @@
     if (m.mine && (m.ph === 'back' || front && m.ph === 'front')) T(front ? '點一下繼續' : '點一下翻開', cx, Math.min(L.my + L.mh - 14, cy + h / 2 + 20), 16, '#fff', 'center', 900, 4, 'rgba(0,0,0,.6)');
   }
 
-  // ===== 開局選單（存檔續玩、回合數） =====
-  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 254, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010'); T('開新局：要玩多久？', x + w / 2, y + 32, 20, '#3a1a08', 'center', 900); const yy = y + 62, start = rounds => () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds }));
-    btn(x + 16, yy, w - 32, 56, '短局 30 天', start(30), { c: '#ffd23a', sub: '大約繞台灣兩圈' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 }) }
+  // ===== 開局選單（地圖、回合數） =====
+  let mapSel = localStorage.getItem('es.map'); if (!E.MAPS[mapSel]) mapSel = 'tw';
+  function useMap(id) { E.use(id); geo(); view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1] }
+  function pickMap(id) { mapSel = id; try { localStorage.setItem('es.map', id) } catch (e) { } useMap(id) }
+  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 362, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
+    const start = rounds => () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map: mapSel })), yy = y + 170;
+    // 先畫回合數按鈕：鍵盤空白鍵按的是第一顆
+    btn(x + 16, yy, w - 32, 56, '短局 30 天', start(30), { c: '#ffd23a', sub: '大約繞地圖兩圈' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
+    T('選地圖', x + w / 2, y + 26, 20, '#3a1a08', 'center', 900);
+    // 全台灣一整排，六都 3×2
+    const cw = (w - 32 - 16) / 3;
+    Object.keys(E.MAPS).forEach((id, i) => { const j = i - 1; btn(i ? x + 16 + (j % 3) * (cw + 8) : x + 16, i ? y + 84 + Math.floor(j / 3) * 40 : y + 44, i ? cw : w - 32, 34, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 16 }) }) }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
   function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has) }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
   function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
-  function go(s) { Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
+  function go(s) { geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
   function save(s) { try { if (s.over) localStorage.removeItem('es.save'); else localStorage.setItem('es.save', E.save(s)) } catch (e) { } }
 
   // ===== 主畫面 =====
@@ -264,11 +275,12 @@
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) { const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (modal && (modal.mine || !b)) { cardTap(); return } if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } }
   view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1];   // 開始畫面的鏡頭直接放在地圖上
-  const demo = E.newGame({ seed: 7 }); demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
-  const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync() }, start(opt) { if (opt.c) queueMicrotask(resume); menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
+  const demo = E.newGame({ seed: 7 });   // 背景示範局：只用擁有者和樓層，哪張地圖都能畫
+  demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
+  const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync() }, start(opt) { if (opt.c) queueMicrotask(resume); else useMap(mapSel); menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
     tick, draw, down, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
     over(s) { const r = s.rank ? s.rank.indexOf(0) : 3, v = E.score(s), a = s.pl ? E.assets(s, 0) : 0, [b, nw] = PGArcade.best('es', v || 0);
-      return { t: !s.pl || !s.pl[0].alive ? '破產了…' : ['你是環島首富！', '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? s.rank.map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n') + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
+      return { t: !s.pl || !s.pl[0].alive ? '破產了…' : [s.map === 'tw' ? '你是環島首富！' : `你是${E.MAPS[s.map].n}首富！`, '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? s.rank.map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n') + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
   titleSync();
   // 離開時存檔
   addEventListener('pagehide', () => { if (A.S && A.S.pl && !A.S.over) save(A.S) });
