@@ -168,6 +168,7 @@ details[open] summary{margin-bottom:8px}
   <div class="row"><button class="btn sm" id="m1Shuffle">換一組吉祥話</button><button class="btn sm" id="m1Guide" aria-pressed="true">底稿：開</button></div>
   <p class="lbl">紅紙</p>
   <div class="chips" id="m1Paper"></div>
+  <div class="deco" data-demo="1" style="display:grid;gap:6px"></div>
   <p class="lbl">墨色</p>
   <div class="chips" id="m1Ink"></div>
   <button class="btn main" id="m1Start">開始寫新的一副</button>
@@ -220,6 +221,8 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="genFont"></div>
   <p class="lbl">紅紙</p>
   <div class="chips" id="genPaper"></div>
+  <div class="deco"></div>
+  <input type="file" id="decoFile" accept="image/*" hidden>
   <p class="lbl">墨色</p>
   <div class="chips" id="genInk"></div>
   <div class="chips"><button class="chip" id="genDao" aria-pressed="false">倒貼福</button><button class="chip" id="genRtl" aria-pressed="true">橫批由右往左</button></div>
@@ -439,6 +442,11 @@ function brushStroke(ctx,pts,o){
   for(let i=1;i<sm.length;i++){const a=sm[i-1],b=sm[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(L===0)continue;let d=ds-acc;
     while(d<=L){const t=d/L;S.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,t:a.t+(b.t-a.t)*t,p:a.p+(b.p-a.p)*t,s:S[S.length-1].s+ds});d+=ds}acc=L-(d-ds)}
   const last=sm[sm.length-1],lp=S[S.length-1];if(Math.hypot(last.x-lp.x,last.y-lp.y)>.3)S.push({...last,s:lp.s+Math.hypot(last.x-lp.x,last.y-lp.y)});
+  // 修邊：手指寫的抖動磨掉（轉折大的地方保留、頭尾不動）
+  if(!o.syn&&S.length>4){const k=Math.ceil(size*.45/ds),n0=S.length;for(let pass=0;pass<3;pass++){const X=S.map(p=>p.x),Y=S.map(p=>p.y),sx=[0],sy=[0];for(let i=0;i<n0;i++){sx.push(sx[i]+X[i]);sy.push(sy[i]+Y[i])}
+    for(let i=1;i<n0-1;i++){const r=Math.min(k,i,n0-1-i),n=2*r+1,R2=Math.min(r*3,i,n0-1-i),ux=X[i]-X[i-R2],uy=Y[i]-Y[i-R2],vx=X[i+R2]-X[i],vy=Y[i+R2]-Y[i],cos=(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy)||1),f=Math.max(0,Math.min(1,(cos-.1)/.5));
+      S[i].x=X[i]+((sx[i+r+1]-sx[i-r])/n-X[i])*f;S[i].y=Y[i]+((sy[i+r+1]-sy[i-r])/n-Y[i])*f}}
+    for(let i=1;i<S.length;i++)S[i].s=S[i-1].s+Math.hypot(S[i].x-S[i-1].x,S[i].y-S[i-1].y)}
   const N=S.length,total=S[N-1].s;
   // 速度（平滑）
   let v=0;for(let i=0;i<N;i++){const j=Math.max(0,i-3),dt=Math.max(4,S[i].t-S[j].t),vv=(S[i].s-S[j].s)/dt;v=i?v+(vv-v)*.3:0;S[i].v=v}
@@ -482,8 +490,8 @@ function brushStroke(ctx,pts,o){
     let vx=MIX*NX*sg+(1-MIX)*nx,vy=MIX*NY*sg+(1-MIX)*ny;const vl=Math.hypot(vx,vy)||1;S[i].nx=vx/vl;S[i].ny=vy/vl;S[i].w*=1.15}
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=o.color;ctx.fillStyle=o.color;
   if(mao){// 毛邊＋暈染：邊緣不規則，外圈淡淡滲進紙裡
-    for(const p of S)p.w*=1+(noise1((o.seed||1)*7.3+p.s/(size*.2))-.5)*.16;
-    ctx.globalAlpha=.16;ctx.beginPath();for(let i=0;i<M;i++){const p=S[i],a=p.w*(.53+.08*noise1(i*.37+5));ctx[i?'lineTo':'moveTo'](p.x+p.nx*a,p.y+p.ny*a)}for(let i=M-1;i>=0;i--){const p=S[i],a=p.w*(.53+.08*noise1(i*.41+31));ctx.lineTo(p.x-p.nx*a,p.y-p.ny*a)}ctx.closePath();ctx.fill()}
+    for(const p of S)p.w*=1+(noise1((o.seed||1)*7.3+p.s/(size*.6))-.5)*.05;
+    ctx.globalAlpha=.16;ctx.beginPath();for(let i=0;i<M;i++){const p=S[i],a=p.w*(.53+.03*noise1(i*.06+5));ctx[i?'lineTo':'moveTo'](p.x+p.nx*a,p.y+p.ny*a)}for(let i=M-1;i>=0;i--){const p=S[i],a=p.w*(.53+.03*noise1(i*.06+31));ctx.lineTo(p.x-p.nx*a,p.y-p.ny*a)}ctx.closePath();ctx.fill()}
   // 實心芯：濕的地方不會有縫
   for(let i=0;i<M-1;i++){const p=S[i],q=S[i+1];if(p.dry<.35){const a=p.w*.4,b=q.w*.4;ctx.globalAlpha=Math.min(1,1.6-p.dry*4);ctx.beginPath();ctx.moveTo(p.x+p.nx*a,p.y+p.ny*a);ctx.lineTo(q.x+q.nx*b,q.y+q.ny*b);ctx.lineTo(q.x-q.nx*b,q.y-q.ny*b);ctx.lineTo(p.x-p.nx*a,p.y-p.ny*a);ctx.closePath();ctx.fill()}}
   const K=22;
@@ -514,7 +522,29 @@ const inkOf=id=>INKS.find(i=>i.id===id)||INKS[0],paperOf=id=>PAPERS.find(p=>p.id
 function inkFill(ctx,ink,x,y,s){if(ink.c!=='gold')return ink.c;const g=ctx.createLinearGradient(x,y,x+s,y+s);g.addColorStop(0,'#fbe08a');g.addColorStop(.45,'#e3ae35');g.addColorStop(.55,'#f7d66e');g.addColorStop(1,'#b88317');return g}
 
 // 紙：底色漸層＋纖維＋灑金。diamond＝斗方（轉 45 度的正方形）
-function drawPaper(ctx,x,y,w,h,pp,seed,diamond){const R=mulberry(seed);ctx.save();
+// 紙上放自己的圖（只存在這台裝置）：tint 淡底紋／corner 四角／full 鋪滿
+let DECO=ls.get('cl.deco',null),decoImg=null;
+function decoLoad(){decoImg=null;if(!DECO)return Promise.resolve();const i=new Image();i.src=DECO.src;return i.decode().then(()=>{decoImg=i}).catch(()=>{})}
+function drawDeco(ctx,x,y,w,h,diamond,noCorner){if(!decoImg)return;const m=DECO.mode,W=decoImg.width,H=decoImg.height;ctx.save();
+  if(diamond){ctx.translate(x+w/2,y+h/2);ctx.rotate(-Math.PI/4);const d=w*Math.SQRT2;x=-d/2;y=-d/2;w=h=d}
+  const cover=(bx,by,bw,bh)=>{const k=Math.max(bw/W,bh/H),sw=bw/k,sh=bh/k;ctx.drawImage(decoImg,(W-sw)/2,(H-sh)/2,sw,sh,bx,by,bw,bh)};
+  if(m==='full'){ctx.globalAlpha=.92;cover(x,y,w,h)}
+  else if(m==='tint'){const t=Math.min(w,h)*(diamond?.3:.5),cols=Math.max(1,Math.round(w/t)),cw=w/cols,rows=Math.ceil(h/cw);ctx.globalAlpha=.2;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cover(x+c*cw,y+r*cw,cw,cw)}
+  else if(!noCorner){const t=Math.min(w,h)*(diamond?.16:.22),g=t*.2,at=diamond?[[w/2-t/2,h*.17],[w/2-t/2,h*.83-t],[w*.17,h/2-t/2],[w*.83-t,h/2-t/2]]:[[g,g],[w-t-g,g],[g,h-t-g],[w-t-g,h-t-g]];
+    for(const [ax,ay] of at){ctx.save();ctx.beginPath();ctx.arc(x+ax+t/2,y+ay+t/2,t/2,0,7);ctx.clip();cover(x+ax,y+ay,t,t);ctx.restore()}}
+  ctx.restore()}
+const DECO_MODES=[{id:'tint',label:'淡底紋'},{id:'corner',label:'四角'},{id:'full',label:'鋪滿'},{id:'off',label:'拿掉'}];
+function decoSet(d){DECO=d;try{d?localStorage.setItem('cl.deco',JSON.stringify(d)):localStorage.removeItem('cl.deco')}catch(e){toast('空間不夠，這張圖只用到關掉網頁為止','bad')}decoLoad().then(decoRender)}
+function decoRender(){$$('.deco').forEach(el=>{el.innerHTML='';const row=document.createElement('div');row.className='chips';el.append(row);
+    const add=document.createElement('button');add.className='chip';add.textContent=DECO?'換圖片':'＋放自己的圖片';add.onclick=()=>$('#decoFile').click();row.append(add);
+    if(DECO)DECO_MODES.forEach(m=>{const b=document.createElement('button');b.className='chip';b.textContent=m.label;b.setAttribute('aria-pressed',DECO.mode===m.id);b.onclick=()=>decoSet(m.id==='off'?null:{...DECO,mode:m.id});row.append(b)});
+    if(DECO&&el.dataset.demo){const c=document.createElement('canvas');c.width=600;c.height=160;c.style.cssText='width:100%;max-width:300px;align-self:center';drawPaper(c.getContext('2d'),0,0,600,160,paperOf(W1.paper),5);el.append(c)}});
+  if($('#m2').classList.contains('on'))genDraw()}
+$('#decoFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),i=new Image();i.src=url;
+  try{await i.decode();const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    decoSet({src:c.toDataURL('image/webp',.85),mode:DECO?DECO.mode:'corner'})}catch(err){toast('這張圖讀不了，換一張','bad')}finally{URL.revokeObjectURL(url)}};
+
+function drawPaper(ctx,x,y,w,h,pp,seed,diamond,noCorner){const R=mulberry(seed);ctx.save();
   if(diamond){ctx.translate(x+w/2,y+h/2);ctx.rotate(Math.PI/4);const s=w/Math.SQRT2;x=-s/2;y=-s/2;w=h=s}
   ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=Math.max(4,w*.03);ctx.shadowOffsetY=Math.max(2,w*.012);
   const g=ctx.createLinearGradient(x,y,x+w*.3,y+h);g.addColorStop(0,pp.c[0]);g.addColorStop(1,pp.c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.shadowColor='transparent';
@@ -526,6 +556,7 @@ function drawPaper(ctx,x,y,w,h,pp,seed,diamond){const R=mulberry(seed);ctx.save(
   if(pp.flake){const u=Math.max(.6,Math.min(w,h)/220),m=Math.round(w*h/(700*u*u)*pp.flake);for(let i=0;i<m;i++){const px=x+R()*w,py=y+R()*h,r=(1+R()*R()*5)*u,k=3+(R()*3|0);
     const gg=ctx.createLinearGradient(px-r,py-r,px+r,py+r);gg.addColorStop(0,'#fff1b0');gg.addColorStop(.5,'#e9b947');gg.addColorStop(1,'#a87412');ctx.fillStyle=gg;ctx.globalAlpha=.65+R()*.35;ctx.beginPath();
     for(let j=0;j<k;j++){const a=j/k*Math.PI*2+R(),rr=r*(.5+R()*.7);j?ctx.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr):ctx.moveTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}ctx.fill()}ctx.globalAlpha=1}
+  drawDeco(ctx,x,y,w,h,diamond,noCorner);
   ctx.restore()}
 
 // 畫一個字在 (x,y) 大小 s 的方格內。style：brush｜kai｜f:字體名｜{hand:筆畫資料}
@@ -664,7 +695,7 @@ function m1Parts(){return W1.fmt==='fu'?[['fu','斗方',1]]:W1.fmt==='top'?[['to
 function m1Defaults(){const list=W1.fmt==='five'?PRESETS5:PRESETS,p=list[W1.pi%list.length];return {up:p.up,down:p.down,top:p.top,fu:p.fu||'福'}}
 function m1Render(){chips($('#m1Fmt'),FMTS,W1.fmt,v=>{W1.fmt=v;W1.pi=0;M1.texts=m1Defaults();m1Render()});
   const el=$('#m1Texts');el.innerHTML='';for(const [k,label,n] of m1Parts()){const l=document.createElement('label');l.className='inrow';l.innerHTML=`<span>${label}</span><input type="text" maxlength="${n}" placeholder="${n} 個字">`;const inp=l.querySelector('input');inp.value=(M1.texts[k]||'').slice(0,n);inp.oninput=()=>M1.texts[k]=inp.value;el.append(l)}
-  chips($('#m1Paper'),PAPERS,W1.paper,v=>W1.paper=v);chips($('#m1Ink'),INKS,W1.ink,v=>W1.ink=v);
+  chips($('#m1Paper'),PAPERS,W1.paper,v=>{W1.paper=v;decoRender()});chips($('#m1Ink'),INKS,W1.ink,v=>W1.ink=v);
   $('#m1Guide').textContent='底稿：'+(W1.guide?'開':'關');$('#m1Guide').setAttribute('aria-pressed',W1.guide)}
 SCREENS.m1=()=>{if(!M1.texts.top)M1.texts=m1Defaults();m1Render();resumeRender();worksRender()};
 $('#m1Cont').onclick=()=>{const d=ls.get('cl.draft',null);if(!d)return;m1Apply(d);show('pad');padOpen()};
@@ -678,7 +709,7 @@ const pad={cv:$('#padCv'),strokes:[],cur:null,size:ls.get('cl.brush',.075),tip:l
 function padLayout(){const w=Math.min($('#pad').clientWidth-32,window.innerHeight-420,560),px=Math.max(240,Math.round(w));pad.px=px;pad.cv.width=px*DPR;pad.cv.height=px*DPR;pad.cv.style.width=px+'px';pad.cv.style.height=px+'px'}
 function padItem(){return M1.order[M1.idx]}
 function guideChar(){const it=padItem();return ((M1.texts[it.k]||'')[it.i]||'').trim()}
-async function padBg(){const S=pad.cv.width,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');drawPaper(x,0,0,S,S,paperOf(W1.paper),11+M1.idx);
+async function padBg(){const S=pad.cv.width,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');drawPaper(x,0,0,S,S,paperOf(W1.paper),11+M1.idx,false,true);
   x.strokeStyle='rgba(255,215,140,.45)';x.lineWidth=Math.max(1,S/300);x.setLineDash([S/60,S/80]);x.beginPath();x.moveTo(S/2,0);x.lineTo(S/2,S);x.moveTo(0,S/2);x.lineTo(S,S/2);x.moveTo(0,0);x.lineTo(S,S);x.moveTo(S,0);x.lineTo(0,S);x.stroke();x.setLineDash([]);x.strokeRect(S*.04,S*.04,S*.92,S*.92);
   const ch=guideChar();if(W1.guide&&ch){x.globalAlpha=.2;await drawChar(x,ch,S*.06,S*.06,S*.88,'kai',{c:'#2a0a05',bleed:'transparent'});x.globalAlpha=1}
   pad.base=c;padDraw()}
@@ -688,7 +719,7 @@ function padDraw(live){const x=pad.cv.getContext('2d'),S=pad.cv.width;x.setTrans
   x.drawImage(pad.committed,0,0);
   if(live&&pad.cur&&pad.cur.length){const L=inkLayer(S,S);brushStroke(L,pad.cur.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:pad.curSize*S,tip:pad.tip,color:inkFill(L,inkOf(W1.ink),0,0,S),seed:5+pad.strokes.length*13});compositeInk(x,TMP,{bleed:inkOf(W1.ink).bleed,blur:Math.max(1,S*.012)})}}
 // 筆粗預覽：用同樣比例畫一橫一撇
-function padPreview(){const c=$('#padDemo'),x=c.getContext('2d'),W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);drawPaper(x,0,0,W,H,paperOf(W1.paper),3);
+function padPreview(){const c=$('#padDemo'),x=c.getContext('2d'),W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);drawPaper(x,0,0,W,H,paperOf(W1.paper),3,false,true);
   const sz=pad.size*(pad.px||300)*(W/160),L=inkLayer(W,H),ink=inkOf(W1.ink);
   const line=(a,b,ms,dw)=>{const o=[{x:a[0],y:a[1],t:0,p:-1},{x:a[0],y:a[1],t:dw,p:-1}];for(let i=1;i<=12;i++){const f=i/12;o.push({x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,t:dw+ms*f,p:-1})}return o};
   brushStroke(L,line([W*.08,H*.45],[W*.55,H*.4],260,150),{size:sz,tip:pad.tip,color:inkFill(L,ink,0,0,W),seed:3});compositeInk(x,TMP,{bleed:ink.bleed});
@@ -836,6 +867,8 @@ $('#genPrint').onclick=()=>{const t=genTexts(),P=[];const top=[...t.top];
   if(t.top)P.push({key:'top',label:'橫批',dir:'h',items:G.rtl?top.reverse():top});if(t.fu)P.push({key:'fu',label:'斗方',dir:'fu',items:[t.fu],dao:G.dao});
   if(!P.length){toast('先打字或選一組吉祥話','bad');return}
   openPrint({pieces:P,pp:paperOf(G.paper),ink:inkOf(G.ink),style:G.font,seed:61})};
+
+decoLoad().then(decoRender);
 
 /* ---------- 玩法三：寫字評分 ---------- */
 const twNow=()=>new Date(Date.now()+8*3600e3);
