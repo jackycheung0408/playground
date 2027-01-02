@@ -228,14 +228,14 @@
     if (m.mine && (m.ph === 'back' || front && m.ph === 'front')) T(front ? '點一下繼續' : '點一下翻開', cx, Math.min(L.my + L.mh - 14, cy + h / 2 + 20), 16, '#fff', 'center', 900, 4, 'rgba(0,0,0,.6)');
   }
 
-  // ===== 開局選單（地圖、回合數） =====
+  // ===== 開局選單（只選地圖；一律玩到只剩一人） =====
   let mapSel = localStorage.getItem('es.map'); if (!E.MAPS[mapSel]) mapSel = 'tw';
   function useMap(id) { E.use(id); geo(); view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1] }
   function pickMap(id) { mapSel = id; try { localStorage.setItem('es.map', id) } catch (e) { } useMap(id) }
-  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 362, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
-    const start = rounds => () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map: mapSel })), yy = y + 170;
-    // 先畫回合數按鈕：鍵盤空白鍵按的是第一顆
-    btn(x + 16, yy, w - 32, 56, '短局 30 天', start(30), { c: '#ffd23a', sub: '大約繞地圖兩圈' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
+  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 300, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
+    const start = () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0, map: mapSel })), yy = y + 162;
+    // 先畫開始按鈕：鍵盤空白鍵按的是第一顆
+    btn(x + 16, yy, w - 32, 60, '開始遊戲', start, { c: '#ffd23a', sub: '玩到只剩一人' }); btn(x + 16, yy + 72, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
     T('選地圖', x + w / 2, y + 26, 20, '#3a1a08', 'center', 900);
     // 七張地圖同樣大小、4＋3 排列（全台灣獨佔一整排會被看成表頭）
     const cw = (w - 32 - 18) / 4;

@@ -38,7 +38,7 @@
   let me; try { me = sessionStorage.getItem('es.netid') } catch (e) { }
   if (!me) { me = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('es.netid', me) } catch (e) { } }
 
-  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 30, playing = false, timer = 0, helloAt = 0;
+  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 0, playing = false, timer = 0, helloAt = 0;
   // 房主用
   let seq = 0, qn = 0, lastQ = null, asked = 0, gid = 0, away = {};
   // 客人用
@@ -58,7 +58,6 @@
     <div id="nRoom" class="in" hidden><div class="code">房號 <b id="nShow"></b></div>
       <div id="nList" class="rule"></div>
       <select id="nMap" aria-label="地圖"></select>
-      <div id="nLen" class="pair"><button class="btn" data-r="30">短局 30 天</button><button class="btn" data-r="0">打到剩一人</button></div>
       <button class="btn main" id="nStart">開始</button>
       <button class="btn" id="nShare">傳給朋友</button></div>
     <p id="nHint"></p>
@@ -77,8 +76,6 @@
     $('#nShow').textContent = code;
     const el = $('#nList'); el.textContent = '';
     for (let i = 0; i < SEATS; i++) { const p = list[i], d = document.createElement('div'); d.textContent = `${i + 1}. ` + (p ? p.nick + (p.id === me ? '（你）' : '') + (i === 0 ? '・房主' : '') : `電腦 ${CPU[i]}`); el.append(d) }
-    $('#nLen').hidden = $('#nStart').hidden = !host; $('#nMap').value = map; $('#nMap').disabled = !host; $('#nStart').disabled = list.length < 2;
-    for (const b of $('#nLen').children) b.classList.toggle('on', +b.dataset.r === rounds);
     if (host) hint(list.length < 2 ? '等朋友加入…（至少 2 個人）' : '人到齊就按開始，空位由電腦補');
   }
   // 回到房間畫面（這局的地圖收掉，背景換回示範地圖）
@@ -192,7 +189,6 @@
   $('#nGo').onclick = () => { const c = $('#nCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return hint('房號是 4 碼'); if (named()) join(c, false) };
   $('#nStart').onclick = () => { if (host && list.length >= 2) startGame() };
   $('#nMap').onchange = e => { if (host) { map = e.target.value; roster() } };
-  $('#nLen').onclick = e => { const b = e.target.closest('button'); if (b) { rounds = +b.dataset.r; roomDraw(); roster() } };
   $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); quit(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
   $('#nShare').onclick = async () => {
     const url = location.origin + location.pathname + '?room=' + code + '&openExternalBrowser=1', text = '來寶島地產王一起玩！房號 ' + code;
