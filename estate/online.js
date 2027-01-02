@@ -20,7 +20,7 @@
     E.answer(s, m.a); return true;
   }
   // 上一場的紀錄還能不能回去（關掉 app 再開用）
-  const usable = (r, now) => !!(r && r.code && r.me && now - r.at < KEEP && (!r.host || r.s));
+  const usable = (r, now) => !!(r && r.code && r.me && now - r.at < KEEP && (!r.host || r.s || r.lobby));
   const note = (s, t) => { s.log.push(t); s.ev.push({ k: 'msg', t }) };
   // 有人離開：電腦接手。回來了再還給他
   function takeover(s, seat) { const P = s.pl[seat]; if (!P || P.ai) return false; P.ai = CPU_STYLE[seat]; note(s, `${P.n}離開了，電腦接手`); return true }
@@ -56,8 +56,10 @@
   const saved = () => { try { const r = JSON.parse(store(KEY)); return usable(r, Date.now()) ? r : null } catch (e) { return null } };
   const forget = () => { try { localStorage.removeItem(KEY) } catch (e) { } };
   // 房主存整局（含亂數）；客人只要房號和身分
+  // 還在房間等人也要記：房主切去傳邀請時最容易被系統關掉
   function remember(s) {
-    if (!playing || !code) return; if (s && s.over) return forget();
+    if (!code) return; if (s && s.over) return forget();
+    if (!playing) return store(KEY, JSON.stringify({ code, me, host, lobby: true, at: Date.now(), map, rounds, want }));
     store(KEY, JSON.stringify(host ? { code, me, host: true, at: Date.now(), list, map, rounds, want, seq, qn, gid, s: E.save(s) } : { code, me, at: Date.now() }));
   }
 
@@ -110,7 +112,7 @@
     mine.subscribe(st => {
       if (ch !== mine || st !== 'SUBSCRIBED') return;
       mine.track({ id: me });
-      if (host) roomDraw(); else { helloAt = Date.now(); send({ k: 'hello', nick: nick() || '玩家' }) }
+      if (host) { roster(); roomDraw(); remember() } else { helloAt = Date.now(); send({ k: 'hello', nick: nick() || '玩家' }) }
     });
     timer = setInterval(beat, 2000);
   }
@@ -132,6 +134,7 @@
   function beat() {
     const now = Date.now();
     if (host) {
+      if (!playing) return remember();
       if (!live()) return; const s = S();
       remember(s);
       for (const i in away) if (now - away[i] > GRACE && takeover(s, +i)) app().fx();
@@ -162,7 +165,7 @@
       return;
     }
     if (m.k === 'full') { if (m.to === me) ended(m.busy ? '這間正在對戰中' : '房間滿了（最多 8 人）'); return }
-    if (m.k === 'room') { hostId = m.from; list = m.list; map = m.map; rounds = m.rounds; if (m.want != null) want = m.want; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
+    if (m.k === 'room') { hostId = m.from; remember(); list = m.list; map = m.map; rounds = m.rounds; if (m.want != null) want = m.want; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
     if (m.k === 'bye') { if (m.from === hostId) ended('房主離開了，這局結束'); return }
     if (m.k === 's') {
       hostId = m.from;
@@ -199,7 +202,8 @@
   async function rejoin() {
     const r = saved(); if (!r) return N.titleSync();
     me = r.me; try { sessionStorage.setItem('es.netid', me) } catch (e) { }
-    await join(r.code, !!r.host); if (code !== r.code) return;
+    if (r.host && r.lobby) { map = r.map; rounds = r.rounds; want = r.want }
+    await join(r.code, !!r.host); if (code !== r.code || r.lobby && r.host) return;   // 房間：還在的朋友收到名單會自己補報到
     if (!r.host) return hint('正在回到上一場…（房主要在線上）');
     let s; try { s = E.load(r.s) } catch (e) { forget(); quit(); screen(); return hint('上一場的資料壞了') }
     // 題號、序號往後跳，客人手上舊的答案不會被當成新的
@@ -223,7 +227,7 @@
   $('#nStart').onclick = () => { if (host && list.length >= 2) startGame() };
   $('#nCpu').onchange = e => { if (host) { want = +e.target.value; roster(); roomDraw() } };
   $('#nMap').onchange = e => { if (host) { map = e.target.value; roster() } };
-  $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); quit(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
+  $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); forget(); quit(); N.titleSync(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
   // 邀請訊息整段自己寫（分享時只傳 text，手機才不會自己拼標題和網址）
   const invite = () => `${nick() || '我'}邀你玩《寶島地產王》！\n買地蓋房收過路費，看誰先當首富。\n房號 ${code}，點這裡直接加入：\n${location.origin + location.pathname}?room=${code}&openExternalBrowser=1`;
   const copy = async t => { try { await navigator.clipboard.writeText(t); hint('已複製，貼到聊天室就能傳') } catch (e) { hint('複製不了，請朋友輸入房號 ' + code) } };

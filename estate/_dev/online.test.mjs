@@ -16,6 +16,7 @@ const two = () => E.newGame({ seed: 4, map: 'tw', seats: O.seats([{ nick: '阿�
 { const r = { code: 'ABCD', me: 'x', at: 1e6 }; assert(O.usable(r, 1e6 + 60e3)); assert(!O.usable(r, 1e6 + 31 * 60e3)); assert(!O.usable({ ...r, host: true }, 1e6)); assert(O.usable({ ...r, host: true, s: '{}' }, 1e6)); assert(!O.usable(null, 0)) }
 // 房主存檔讀回來還是連線局
 { const s = two(); s.seatIds = ['a', 'b']; const t = E.load(E.save(s)); assert(t.online && t.rs === s.rs); assert.deepEqual(t.seatIds, ['a', 'b']) }
+{ assert(O.usable({ code: 'ABCD', me: 'x', host: true, lobby: true, at: 0 }, 1000)) }
 // 30 局全員代打跑得完
 // 房間可選電腦人數：兩個真人、不要電腦＝只有兩家
 { const s = E.newGame({ seed: 5, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), foes: 1 }); assert.deepEqual(s.pl.map(p => p.alive), [true, true]); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over) }
