@@ -25,3 +25,4 @@ assert(r0[0] >= .17 && r0[0] <= .3, '亂玩勝率'); assert(r1[0] >= .4, '認真
 // 經過起點可挑一塊地加蓋：付錢、升一層；不蓋就照走
 { const s = E.newGame({ seed: 5 }); s.gods = []; s.tiles[1].o = 0; s.q = { k: 'pre' }; s.pl[0].pos = E.N - 1; s.pl[0].fix = 4; E.answer(s, null); E.tick(s); assert.equal(s.q.k, 'lap'); const c = s.pl[0].cash; E.answer(s, 1); assert.equal(s.tiles[1].lv, 1); assert.equal(s.pl[0].cash, c - E.upCost(s, 1)); ok0(s) }
 function ok0(s) { while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 3) }
+await import('./ring.test.mjs');

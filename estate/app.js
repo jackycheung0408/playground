@@ -57,7 +57,7 @@
     else { poly(c, [x - w - 2, top, x, top - w * .9 - (lv > 2 ? 4 * k : 0), x + w + 2, top, x, top + w * .5 + 2], 1.2, '#5a2a10'); g.fillStyle = 'rgba(80,140,200,.8)'; g.fillRect(x - w * .6, top + w * .7, w * .35, w * .4); g.fillRect(x + w * .3, top + w * .5, w * .35, w * .4) }
     for (let i = 0; i < lv; i++) el(x - w + 4 * k + i * 5 * k, y + 5 * k, 2 * k, 2 * k, '#ffd23a', .8, '#8a5a10');
   }
-  const ICON = { build: ['建', '#8a6a40'], start: ['起', '#ff8a2a'], bank: ['$', '#2aa858'], fate: ['?', '#c84ae0'], news: ['報', '#2a90e8'], shop: ['店', '#e84a8a'], point: ['點', '#f0b820'], temple: ['廟', '#c8302a'] };
+  const ICON = { build: ['建', '#8a6a40'], start: ['起', '#ff8a2a'], bank: ['$', '#2aa858'], fate: ['?', '#c84ae0'], news: ['報', '#2a90e8'], shop: ['店', '#e84a8a'], point: ['點', '#f0b820'], game: ['套', '#7a4ac8'], temple: ['廟', '#c8302a'] };
   function token(i, x, y, t) {
     const ty = E.TILES[i][0], ic = ICON[ty]; if (!ic) return; const k = TW / 64;
     el(x, y + 2 * k, 22 * k, 11 * k, 'rgba(0,0,0,.2)'); el(x, y - 4 * k, 22 * k, 11 * k, ic[1], 2.5, '#fff'); el(x, y - 6 * k, 15 * k, 7 * k, 'rgba(255,255,255,.25)');
@@ -249,11 +249,17 @@
     if (modal) { modal.u += dt * sp; if (modal.u >= cardDur(modal)) cardNext(); return }
     if (s.q && s.q.k === 'lap' && s.cur === 0 && !hop) return; if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
-    if (s.q && s.cur === 0 && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } return }
+    if (s.q && s.cur === 0 && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } if (s.q.k === 'ring' && !ringOn) openRing(s); return }
     if ((wait -= dt * sp) > 0) return;
     if (s.over) { save(s); A.end(1.6); return }
     const ph = s.ph, cur = s.cur; E.tick(s); fx(s);
     wait = ph === 'move' ? 0 : ph === 'end' ? .35 : s.cur !== 0 ? .55 : .1; if (s.cur !== cur) { lastCur = -1; save(s) }
+  }
+  // 夜市格：開套圈圈小畫面，玩完把點數交給規則
+  let ringOn = false;
+  function openRing(s) {
+    ringOn = true; save(s);
+    window.ESRing.play(s.q.seed, n => { ringOn = false; if (A.S !== s || !s.q || s.q.k !== 'ring') return; E.answer(s, n); fx(s); save(s) });
   }
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) { const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (modal && (modal.mine || !b)) { cardTap(); return } if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } }

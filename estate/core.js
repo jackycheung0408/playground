@@ -12,15 +12,15 @@
   // 格子：[種類, 名稱, 路段]
   const TILES = [
     ['start', '起點'], ['land', '信義', 'tp'], ['land', '大稻埕', 'tp'], ['land', '北投', 'tp'], ['news', '新聞'], ['land', '士林', 'tp'], ['land', '艋舺', 'tp'], ['land', '天母', 'tp'],
-    ['fate', '命運'], ['point', '點數'], ['land', '和平島', 'kl'], ['land', '八斗子', 'kl'], ['land', '正濱', 'kl'], ['land', '暖暖', 'kl'], ['bank', '銀行'], ['shop', '道具店'],
-    ['land', '頭城', 'yl'], ['land', '礁溪', 'yl'], ['land', '羅東', 'yl'], ['fate', '命運'], ['land', '冬山', 'yl'], ['land', '蘇澳', 'yl'], ['build', '建設公司'], ['point', '點數'],
+    ['fate', '命運'], ['game', '夜市'], ['land', '和平島', 'kl'], ['land', '八斗子', 'kl'], ['land', '正濱', 'kl'], ['land', '暖暖', 'kl'], ['bank', '銀行'], ['shop', '道具店'],
+    ['land', '頭城', 'yl'], ['land', '礁溪', 'yl'], ['land', '羅東', 'yl'], ['fate', '命運'], ['land', '冬山', 'yl'], ['land', '蘇澳', 'yl'], ['build', '建設公司'], ['game', '夜市'],
     ['land', '太魯閣', 'hl'], ['land', '七星潭', 'hl'], ['land', '鯉魚潭', 'hl'], ['news', '新聞'], ['land', '吉安', 'hl'], ['land', '壽豐', 'hl'], ['temple', '土地廟'], ['shop', '道具店'],
     ['land', '光復', 'rv'], ['land', '瑞穗', 'rv'], ['fate', '命運'], ['land', '玉里', 'rv'], ['land', '富里', 'rv'], ['temple', '土地廟'], ['point', '點數'], ['fate', '命運'],
-    ['land', '池上', 'tt'], ['land', '鹿野', 'tt'], ['news', '新聞'], ['land', '都蘭', 'tt'], ['land', '成功', 'tt'], ['land', '知本', 'tt'], ['bank', '銀行'], ['point', '點數'],
+    ['land', '池上', 'tt'], ['land', '鹿野', 'tt'], ['news', '新聞'], ['land', '都蘭', 'tt'], ['land', '成功', 'tt'], ['land', '知本', 'tt'], ['bank', '銀行'], ['game', '夜市'],
     ['land', '墾丁', 'pt'], ['land', '恆春', 'pt'], ['fate', '命運'], ['land', '東港', 'pt'], ['land', '小琉球', 'pt'], ['build', '建設公司'], ['temple', '土地廟'], ['land', '旗津', 'kh'],
     ['land', '鹽埕', 'kh'], ['news', '新聞'], ['land', '左營', 'kh'], ['land', '旗山', 'kh'], ['land', '美濃', 'kh'], ['bank', '銀行'], ['fate', '命運'], ['land', '安平', 'tn'],
     ['land', '赤崁', 'tn'], ['point', '點數'], ['land', '新化', 'tn'], ['land', '鹽水', 'tn'], ['shop', '道具店'], ['temple', '土地廟'], ['land', '阿里山', 'cy'], ['land', '奮起湖', 'cy'],
-    ['fate', '命運'], ['land', '檜意村', 'cy'], ['land', '布袋', 'cy'], ['news', '新聞'], ['point', '點數'], ['land', '鹿港', 'cw'], ['land', '田尾', 'cw'], ['fate', '命運'],
+    ['fate', '命運'], ['land', '檜意村', 'cy'], ['land', '布袋', 'cy'], ['news', '新聞'], ['game', '夜市'], ['land', '鹿港', 'cw'], ['land', '田尾', 'cw'], ['fate', '命運'],
     ['land', '西螺', 'cw'], ['land', '北港', 'cw'], ['bank', '銀行'], ['build', '建設公司'], ['land', '逢甲', 'tc'], ['land', '勤美', 'tc'], ['news', '新聞'], ['land', '高美', 'tc'],
     ['land', '后里', 'tc'], ['land', '大甲', 'tc'], ['temple', '土地廟'], ['shop', '道具店'], ['land', '大溪', 'th'], ['land', '龍潭', 'th'], ['fate', '命運'], ['land', '內灣', 'th'],
     ['land', '北埔', 'th'], ['point', '點數'], ['land', '南庄', 'th'], ['land', '三義', 'th']];
@@ -125,7 +125,15 @@
     else if (t[0] === 'fate') fate(s, p);
     else if (t[0] === 'news') news(s);
     else if (t[0] === 'point') { const n = pick(s, [10, 20, 30]); P.pts += n; say(s, `${P.n}得到點數 ${n}`, p) }
+    else if (t[0] === 'game') { if (P.ai) ringPay(s, p, ringAuto(s)); else s.q = { k: 'ring', seed: ri(s, 1e6) } }
     else if (t[0] === 'temple') { if (R(s) < .6) possess(s, p, pick(s, ['cai', 'fu', 'tu'])); else say(s, `${P.n}拜了土地公，求個平安`, p) }
+  }
+  // 夜市套圈圈：玩家在畫面上丟（ring.js），電腦抽分。獎品同一個只能套一次，最多 20＋10＋10＝40 點
+  const ringPay = (s, p, n) => { n = Math.max(0, Math.min(40, n | 0)); s.pl[p].pts += n; say(s, n ? `${s.pl[p].n}套圈圈贏到點數 ${n}` : `${s.pl[p].n}套圈圈三個都沒中`, p) };
+  function ringAuto(s) {
+    const left = [20, 10, 10, 5, 5, 5]; let n = 0;
+    for (let i = 0; i < 3; i++) { const x = R(s), v = x < .55 ? 0 : x < .8 ? 5 : x < .95 ? 10 : 20, at = left.indexOf(v); if (at >= 0) { left.splice(at, 1); n += v } }
+    return n;
   }
   const cost = (s, p, c) => s.pl[p].god === 'fu' ? Math.round(c / 2) : c;
   function payToll(s, p, i, f) {
@@ -191,6 +199,7 @@
     const q = s.q, p = s.cur, P = s.pl[p]; if (!q) return;
     if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } roll(s); return }
     s.q = null;
+    if (q.k === 'ring') { ringPay(s, p, a); return }
     if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, cost(s, p, upCost(s, a)) * (q.d || 1)); if (P.alive) { s.tiles[a].lv++; say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
     if (q.k === 'buy' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].o = p; say(s, `${P.n}買下${TILES[q.i][1]}`, p); s.ev.push({ k: 'buy', i: q.i, p }) } }
     else if (q.k === 'up' && a) { pay(s, p, -1, q.c); if (P.alive) { s.tiles[q.i].lv++; say(s, `${P.n}在${TILES[q.i][1]}蓋到 ${s.tiles[q.i].lv} 層`, p); s.ev.push({ k: 'up', i: q.i, p }) } }
@@ -241,7 +250,7 @@
     if (q.k === 'force') return answer(s, rnd ? R(s) < .5 : tot - q.c > reserve);
     if (q.k === 'bank') { if (rnd) return answer(s, R(s) < .5 ? { dep: Math.floor(P.cash / 2) } : { wd: Math.floor(P.bank / 2) }); const keep = (st === 'safe' ? 6000 : 9000) * s.idx; return answer(s, P.cash > keep ? { dep: P.cash - keep } : { wd: Math.min(P.bank, keep - P.cash) }) }
     if (q.k === 'shop') { const k = rnd ? (R(s) < .5 ? pick(s, Object.keys(CARDS)) : null) : shopPick(s, p); return answer(s, k && P.pts >= CARDS[k][0] && P.items.length < HAND ? k : null) }
-    answer(s, null);
+    answer(s, q.k === 'ring' ? ringAuto(s) : null);
   }
   function shopPick(s, p) { const P = s.pl[p], want = P.ai === 'card' ? ['free', 'wreck', 'tax', 'dice', 'avg', 'buy', 'block', 'god'] : P.ai === 'smart' ? ['free', 'dice', 'wreck', 'god', 'buy'] : ['free', 'dice']; for (const k of want) if (P.pts >= CARDS[k][0] && P.items.filter(x => x === k).length < 2) return k; return null }
   function pickCard(s, p) {
@@ -249,7 +258,7 @@
     if (P.god && !GODS[P.god][1] && has('bye')) return 'bye';
     if (has('god') && !P.god) return 'god';
     if (st === 'land' && P.items.length < 2 && R(s) < .5) return null;
-    if (has('dice')) { let b = 0, bv = -1; for (let n = 2; n <= 12; n++) { const i = wrap(P.pos + P.dir * n), T = s.tiles[i], t = TILES[i]; let v = 0; if (t[0] === 'land') v = T.o < 0 ? 3 : T.o === p ? 2 : -toll(s, i) / 1000; else if (t[0] === 'fate' || t[0] === 'news') v = .5; else if (t[0] === 'point' || t[0] === 'shop') v = 1; if (v > bv) { bv = v; b = n } } let danger = 0; for (let n = 2; n <= 12; n++) { const i = wrap(P.pos + P.dir * n), T = s.tiles[i]; if (T.o >= 0 && T.o !== p) danger++ } if (danger >= 4 || st === 'card') return { k: 'dice', arg: b } }
+    if (has('dice')) { let b = 0, bv = -1; for (let n = 2; n <= 12; n++) { const i = wrap(P.pos + P.dir * n), T = s.tiles[i], t = TILES[i]; let v = 0; if (t[0] === 'land') v = T.o < 0 ? 3 : T.o === p ? 2 : -toll(s, i) / 1000; else if (t[0] === 'fate' || t[0] === 'news') v = .5; else if (t[0] === 'point' || t[0] === 'shop' || t[0] === 'game') v = 1; if (v > bv) { bv = v; b = n } } let danger = 0; for (let n = 2; n <= 12; n++) { const i = wrap(P.pos + P.dir * n), T = s.tiles[i]; if (T.o >= 0 && T.o !== p) danger++ } if (danger >= 4 || st === 'card') return { k: 'dice', arg: b } }
     if (has('wreck') && (st === 'card' || st === 'smart')) { for (let d = -8; d <= 8; d++) { const T = s.tiles[wrap(P.pos + d)]; if (T.o >= 0 && T.o !== p && T.lv >= 2) return 'wreck' } }
     if (has('tax') && st !== 'land') return 'tax';
     if (has('avg')) { const a = alive(s), m = a.reduce((x, q) => x + s.pl[q].cash, 0) / a.length; if (P.cash < m * .6) return 'avg' }

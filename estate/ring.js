@@ -1,6 +1,6 @@
 /* 寶島地產王「夜市套圈圈」格：3 個圈，套中拿點數（0～60）。獨立檔，core 只需要收最後的點數。
  * ESRing.play(seed, done)：蓋一層全螢幕小畫面，玩完呼叫 done(點數)。
- * ESRing.auto(r)：電腦角色的成績，r 是回傳 0～1 的亂數（接遊戲的固定亂數）。
+ * 電腦角色不開畫面，成績在 core.js 抽（ringAuto）。
  * 座標：攤位寬 100、高 130，丟圈的手在 (50,122)。 */
 (function (root) {
   'use strict';
@@ -21,12 +21,6 @@
     ps.forEach((p, i) => { const d = Math.hypot(p.x - at.x, p.y - at.y); if (!p.got && d <= bd) { b = i; bd = d } });
     return b;
   }
-  function auto(r) {
-    let t = 0;
-    for (let i = 0; i < RINGS; i++) { const x = r(); t += x < .55 ? 0 : x < .8 ? 5 : x < .95 ? 10 : 20 }
-    return t;
-  }
-
   function play(seed, done) {
     const doc = root.document, ps = layout(seed), J = root.PGJuice;
     const box = doc.createElement('div'); box.id = 'esring';
@@ -88,5 +82,5 @@
     box.addEventListener('pointercancel', () => { from = aim = null; draw() });
     root.addEventListener('resize', size); size();
   }
-  root.ESRing = { RINGS, SPOTS, layout, land, hit, auto, play };
+  root.ESRing = { RINGS, SPOTS, layout, land, hit, play };
 })(typeof window === 'undefined' ? globalThis : window);
