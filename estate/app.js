@@ -123,12 +123,23 @@
     if (sheet) return drawSheet(s, bx, bw, by, bh);
     if (!mine) { const a = s.pl[s.cur]; T(`${a.n}的回合`, bx + bw / 2, by - 14, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([[speed > 1 ? `加速 ×${speed}` : '加速', () => { speed = speed >= 4 ? 1 : speed * 2 }, { c: speed > 1 ? '#ffe07a' : '#fff4d8' }]]); return }
     if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 22 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }]]);
-    else if (q.k === 'buy') { T(`${E.TILES[q.i][1]}（${E.GROUP[E.TILES[q.i][2]][0]}）空地`, bx + bw / 2, by - 14, 14, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
-    else if (q.k === 'up') { T(`${E.TILES[q.i][1]} 目前 ${s.tiles[q.i].lv} 層，過路費 ${short(E.toll(s, q.i))}`, bx + bw / 2, by - 14, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
+    else if (q.k === 'buy') { info(s, q.i, bx, bw, by, false); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
+    else if (q.k === 'up') { info(s, q.i, bx, bw, by, true); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
     else if (q.k === 'lap') { sheet = { k: 'lap' } }
     else if (q.k === 'force') row([[`強制購地 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], [`付過路費 ${short(q.f)}`, () => E.answer(s, false)]]);
     else if (q.k === 'bank') { T(`銀行：現金 ${short(me.cash)}，存款 ${short(me.bank)}（每天 1% 利息）`, bx + bw / 2, by - bh - 22, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
     else if (q.k === 'shop') sheet = { k: 'shop' };
+  }
+  // 決定前的資訊卡（蓋住訊息列）：過路費現在→蓋了之後、同縣市誰有地
+  function info(s, i, bx, bw, by, up) {
+    const gid = E.TILES[i][2], T0 = s.tiles[i], keep = { o: T0.o, lv: T0.lv }, at = lv => { T0.o = 0; T0.lv = lv; const v = E.toll(s, i); T0.o = keep.o; T0.lv = keep.lv; return v };
+    const own = [0, 0, 0, 0]; let free = 0, total = 0; E.TILES.forEach((t, j) => { if (t[2] !== gid) return; total++; const o = s.tiles[j].o; if (o < 0) free++; else own[o]++ });
+    const y = by - 74; rr('rgba(255,250,236,.98)', bx, y, bw, 68, 8, 2, '#8a5a20');
+    const line = (t, yy, z, c) => { let k = z; g.font = `900 ${k}px ${F}`; while (k > 10 && g.measureText(t).width > bw - 16) g.font = `900 ${--k}px ${F}`; T(t, bx + bw / 2, yy, k, c, 'center', 900) };
+    line(up ? `${E.TILES[i][1]} ${keep.lv} → ${keep.lv + 1} 層` : `${E.TILES[i][1]}（${E.GROUP[gid][0]}）空地`, y + 14, 15, '#3a1a08');
+    line(up ? `過路費 ${short(at(keep.lv))} → ${short(at(keep.lv + 1))}` : `過路費 ${short(at(0))}，蓋 1 層 ${short(at(1))}，3 層 ${short(at(3))}`, y + 34, 14, '#b0281c');
+    const who = own.map((n, p) => n ? `${s.pl[p].n} ${n}` : '').filter(Boolean).concat(free ? `空地 ${free}` : []).join('、');
+    line(`${E.GROUP[gid][0]} ${total} 塊：${who}（相連的過路費加總）`, y + 54, 12, '#5a3a18');
   }
   function drawSheet(s, bx, bw, by, bh) {
     const me = s.pl[0], k = sheet.k, top = L.land ? 60 : L.my + 6, h = by - top - 52; rr('rgba(255,248,230,.98)', bx, top, bw, h + bh + 46, 10, 3, '#8a5a20');

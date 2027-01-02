@@ -124,29 +124,44 @@
     const k = P.items.indexOf('free'); if (k >= 0) { P.items.splice(k, 1); say(s, `${P.n}用了免費通行，不用付${O.n}過路費`, p); return }
     const g = pay(s, p, o, f); say(s, `${P.n}付給${O.n}過路費 ${g.toLocaleString()} 元`, p); s.ev.push({ k: 'toll', p, o, a: g });
   }
+  // 命運：台灣日常。金額在範圍內隨機（乘物價指數）
+  const amt = (s, lo, hi) => Math.round((lo + R(s) * (hi - lo)) * s.idx / 100) * 100;
+  const gain = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); pay(s, -1, p, a); return `${text}，拿到 ${a.toLocaleString()} 元` };
+  const lose = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); pay(s, p, -1, a); return `${text}，花了 ${a.toLocaleString()} 元` };
+  const points = (text, n) => (s, p) => { s.pl[p].pts += n; return `${text}，得到點數 ${n}` };
+  const rest = (text, n) => (s, p) => { s.pl[p].skip = n; return `${text}，休息 ${n} 天` };
+  const fromAll = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); for (const q of alive(s)) if (q !== p) pay(s, q, p, a); return `${text}，每人給 ${a.toLocaleString()} 元` };
+  const toAll = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); for (const q of alive(s)) if (q !== p && s.pl[p].alive) pay(s, p, q, a); return `${text}，每人 ${a.toLocaleString()} 元` };
+  const card = text => (s, p) => { const P = s.pl[p]; if (P.items.length >= HAND) { P.pts += 20; return `${text}，手上滿了，換點數 20` } const k = pick(s, Object.keys(CARDS)); P.items.push(k); return `${text}，抽到「${CARDS[k][1]}」` };
+  const bless = text => (s, p) => { possess(s, p, pick(s, ['cai', 'fu', 'tu'])); return text };
   const FATE = [
-    [(s, p) => { const a = Math.round(2000 * s.idx); pay(s, -1, p, a); return `撿到錢包，送警局拿到謝禮 ${a.toLocaleString()} 元` }],
-    [(s, p) => { const a = Math.round(1500 * s.idx); pay(s, p, -1, a); return `手機摔壞，修理花了 ${a.toLocaleString()} 元` }],
-    [(s, p) => { let n = 0; s.tiles.forEach(t => { if (t.o === p) n += t.lv }); const a = Math.round(300 * s.idx * n); pay(s, p, -1, a); return `房屋稅單來了，每棟 ${Math.round(300 * s.idx)} 元，共 ${a.toLocaleString()} 元` }],
-    [(s, p) => { s.pl[p].skip = 2; return '吃壞肚子住院，休息兩天' }],
-    [(s, p) => { s.pl[p].pts += 30; return '幫忙推車，得到點數 30' }],
-    [(s, p) => { const a = Math.round(5000 * s.idx); pay(s, -1, p, a); return `發票中獎！拿到 ${a.toLocaleString()} 元` }],
-    [(s, p) => { const a = Math.round(800 * s.idx); pay(s, p, -1, a); return `超速被開罰單 ${a.toLocaleString()} 元` }],
-    [(s, p) => { const a = Math.round(500 * s.idx); let n = 0; for (const q of alive(s)) if (q !== p) { pay(s, q, p, a); n++ } return `過生日，每個人送 ${a} 元紅包` }],
-    [(s, p) => { const a = Math.round(500 * s.idx); for (const q of alive(s)) if (q !== p && s.pl[p].alive) pay(s, p, q, a); return `請大家喝飲料，每人 ${a} 元` }],
-    [(s, p) => { const P = s.pl[p], a = Math.round(P.bank * .1); pay(s, -1, p, 0); P.bank += a; s.mint += a; return `銀行週年慶，存款加一成 ${a.toLocaleString()} 元` }]
+    gain('統一發票中獎', 1000, 10000), gain('撿到錢包送派出所，領謝禮', 1000, 3000), gain('尾牙摸彩中獎', 3000, 8000), gain('老家頂樓出租給基地台', 2000, 4000), gain('排隊名店代買賺跑腿費', 1000, 2000),
+    gain('夜市套圈圈套中大獎轉賣', 1000, 2500), gain('阿嬤偷偷塞給你零用錢', 1500, 3500),
+    lose('機車違停被拖吊', 600, 1500), lose('手機掉進火鍋', 1500, 3000), lose('冷氣開整個夏天，電費單來了', 1000, 3000), lose('喜帖一次收到三張', 1800, 3600), lose('超速被測速照相拍到', 800, 2000), lose('手搖飲揪團，結果你付錢', 300, 900),
+    (s, p) => { let n = 0; s.tiles.forEach(t => { if (t.o === p) n += t.lv }); const each = Math.round(300 * s.idx), a = each * n; pay(s, p, -1, a); return `房屋稅單來了，每層 ${each} 元，共 ${a.toLocaleString()} 元` },
+    rest('吃壞肚子掛急診', 2), rest('颱風假睡過頭', 1), rest('追垃圾車扭到腳', 1),
+    points('幫忙推攤車', 30), points('捷運上讓座被讚美', 20), points('淨灘一整天', 40),
+    fromAll('生日到了收紅包', 300, 1000), toAll('請大家喝珍奶', 200, 600), toAll('中秋烤肉你出肉錢', 300, 700),
+    card('廟口摸彩'), card('超商集點換到好東西'),
+    bless('過年搶到頭香，好神明跟著你'), bless('媽祖遶境幫忙扛轎，神明保佑'),
+    (s, p) => { const P = s.pl[p], a = Math.round(P.bank * .1); P.bank += a; s.mint += a; return `銀行週年慶，存款加一成 ${a.toLocaleString()} 元` }
   ];
-  function fate(s, p) { const f = pick(s, FATE), t = f[0](s, p); say(s, `命運：${s.pl[p].n}${t}`, p); s.ev.push({ k: 'card', t: '命運', d: t }) }
-  function news(s) {
-    const n = ri(s, 6), gs = Object.keys(GROUP); let t;
-    if (n === 0) { const g = pick(s, gs); s.boom[g] = 6; t = `${GROUP[g][0]}要蓋捷運，地價漲五成`; }
-    else if (n === 1) { const g = pick(s, gs); let c = 0; s.tiles.forEach((T, i) => { if (tile(i)[2] === g && T.lv > 0) { T.lv--; c++ } }); t = `颱風掃過${GROUP[g][0]}，${c ? c + ' 間房子各少一層' : '還好沒有災情'}`; }
-    else if (n === 2) { const a = Math.round(1000 * s.idx); for (const q of alive(s)) pay(s, -1, q, a); t = `政府發消費券，每人 ${a.toLocaleString()} 元`; }
-    else if (n === 3) { for (const q of alive(s)) { const P = s.pl[q], a = Math.round(P.bank * .05); P.bank += a; s.mint += a } t = '央行升息，大家存款多半成'; }
-    else if (n === 4) { s.idx = Math.round((s.idx + .1) * 10) / 10; t = `物價上漲，物價指數變成 ${s.idx}`; }
-    else { for (const q of alive(s)) { const P = s.pl[q]; if (P.items.length < HAND) P.items.push(pick(s, Object.keys(CARDS))) } t = '百貨公司抽獎，每人送一張卡片'; }
-    say(s, '新聞：' + t); s.ev.push({ k: 'card', t: '新聞', d: t });
-  }
+  function fate(s, p) { const f = pick(s, FATE), t = f(s, p); say(s, `命運：${s.pl[p].n}${t}`, p); s.ev.push({ k: 'card', t: '命運', d: t }) }
+  // 新聞：影響全部人或某個縣市
+  const floorDown = (s, g) => { let c = 0; s.tiles.forEach((T, i) => { if (tile(i)[2] === g && T.lv > 0) { T.lv--; c++ } }); return c };
+  const boom = (s, text, days) => { const g = pick(s, Object.keys(GROUP)); s.boom[g] = days; return `${GROUP[g][0]}${text}，地價和過路費漲五成（${days} 天）` };
+  const everyone = (s, text, lo, hi, sign) => { const a = amt(s, lo, hi); for (const q of alive(s)) { if (sign > 0) pay(s, -1, q, a); else if (!s.over && s.pl[q].alive) pay(s, q, -1, a) } return `${text}，每人${sign > 0 ? '領' : '付'} ${a.toLocaleString()} 元` };
+  const NEWS = [
+    s => boom(s, '要蓋捷運', 6), s => boom(s, '辦燈會，人擠人', 3), s => boom(s, '夜市上美食節目', 4), s => boom(s, '媽祖遶境經過，香客塞爆', 3),
+    s => { const g = pick(s, Object.keys(GROUP)), c = floorDown(s, g); return `颱風掃過${GROUP[g][0]}，${c ? c + ' 間房子各少一層' : '還好沒有災情'}` },
+    s => { const g = pick(s, Object.keys(GROUP)), c = floorDown(s, g); return `${GROUP[g][0]}地震，${c ? c + ' 間房子各少一層' : '虛驚一場'}` },
+    s => everyone(s, '政府發消費券', 600, 2000, 1), s => everyone(s, '普發現金', 1000, 3000, 1), s => everyone(s, '油電雙漲', 500, 1500, -1),
+    s => { for (const q of alive(s)) { const P = s.pl[q], a = Math.round(P.bank * .05); P.bank += a; s.mint += a } return '央行升息，大家存款多半成' },
+    s => { s.idx = Math.round((s.idx + .1) * 10) / 10; return `菜價飆漲，物價指數變成 ${s.idx}` },
+    s => { for (const q of alive(s)) { const P = s.pl[q]; if (P.items.length < HAND) P.items.push(pick(s, Object.keys(CARDS))) } return '百貨週年慶抽獎，每人送一張卡片' },
+    s => { for (const q of alive(s)) s.pl[q].pts += 20; return '全民集點活動，每人點數 20' }
+  ];
+  function news(s) { const t = pick(s, NEWS)(s); say(s, '新聞：' + t); s.ev.push({ k: 'card', t: '新聞', d: t }) }
   // 用卡（擲骰前）。arg：遙控骰子＝點數 2～12、路障＝前方幾格
   function useCard(s, k, arg) {
     const p = s.cur, P = s.pl[p], at = P.items.indexOf(k); if (at < 0 || s.ph !== 'pre') return false; let t = '';
