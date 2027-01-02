@@ -1236,11 +1236,11 @@ function chip(it){
   return c;
 }
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
-// 天氣：日本氣象廳（福岡地方）為主，每天 5、11、17 點發布；還沒發布的日子先用 Open-Meteo，標「暫估」。存在手機，沒網路看上次的
+// 天氣：日本氣象廳（福岡地方）為主，每天 5、11、17 點發布，由網站伺服器抓（functions/api/trip-weather.js），讀不到才由手機直接抓。沒發布的日子不顯示數字。存在手機，沒網路看上次的
 let wx={};try{wx=JSON.parse(localStorage.getItem(KEY+'-wx3'))||{}}catch(e){}
+for(const k in wx)if(!wx[k]?.at)delete wx[k];   // 清掉舊版存的暫估
 const SKY={'cloud-lightning':'140 240 250 350 450','snowflake':'104 105 115 116 117 160 170 181 204 205 215 216 217 228 229 230 260 270 281 303 309 314 315 322 326 327 340 361 371','cloud-rain':'102 103 106 107 108 112 113 114 118 119 120 121 122 125 126 127 128 202 203 206 207 208 212 213 214 218 219 220 221 222 224 225 226','cloud-sun':'101 110 111 132 201 210 211 223'};
 const jsky=c=>Object.keys(SKY).find(k=>SKY[k].includes(c))||{1:'sun',2:'cloud',3:'cloud-rain',4:'snowflake'}[c[0]];
-const sky=c=>c===0?'sun':c<3?'cloud-sun':c<49?'cloud':c<70||(c>79&&c<83)?'cloud-rain':c<87?'snowflake':'cloud-lightning';
 function jma(d){
   const o={},has=x=>x!=null&&x!=='',at=(t,k,v)=>{if(has(v))(o[t.slice(0,10)]??={})[k]=v},own=(ts,c)=>ts.areas.find(a=>a.area.code===c)||ts.areas[0],[s,w]=d,on=s.reportDatetime.slice(0,10);
   if(w){const [x,y]=w.timeSeries,a=own(x,'400000'),b=own(y,'82182');
@@ -1256,16 +1256,13 @@ const getJ=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.
 let wxAt=0;
 async function weather(force){
   if(!force&&Date.now()-wxAt<600000)return;let ok=false;
-  try{const o=jma(await getJ('https://www.jma.go.jp/bosai/forecast/data/forecast/400000.json'));
-    for(const k in o)wx[k]=wx[k]?.at?{...wx[k],...o[k]}:o[k];ok=true}catch(e){}
-  if(DAYS.some((x,d)=>isoOf(d)>=today()&&!wx[isoOf(d)]?.at))try{
-    const y=(await getJ('https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16')).daily;
-    y.time.forEach((t,i)=>{if(y.temperature_2m_max[i]!=null&&!wx[t]?.at)wx[t]={i:sky(y.weather_code[i]),lo:Math.round(y.temperature_2m_min[i]),hi:Math.round(y.temperature_2m_max[i]),p:y.precipitation_probability_max[i]}})}catch(e){ok=false}
-  if(ok)wxAt=Date.now();
+  try{const o=jma(await getJ('/api/trip-weather').catch(()=>getJ('https://www.jma.go.jp/bosai/forecast/data/forecast/400000.json')));
+    for(const k in o)wx[k]={...wx[k],...o[k]};ok=true}catch(e){}
+  if(ok)wxAt=Date.now();else if(!wxAt)wxAt=-1;
   try{localStorage.setItem(KEY+'-wx3',JSON.stringify(wx));localStorage.removeItem(KEY+'-wx2')}catch(e){}
   if(!dragging)render();
 }
-const wxT=w=>[w.lo,w.hi].filter(x=>x!=null).join('～'),wxBy=w=>w.at?'氣象廳 '+(+w.at.slice(5,7))+'/'+(+w.at.slice(8,10))+' '+w.at.slice(11,16):'暫估';
+const wxT=w=>[w.lo,w.hi].filter(x=>x!=null).join('～'),wxBy=w=>'氣象廳 '+(+w.at.slice(5,7))+'/'+(+w.at.slice(8,10))+' '+w.at.slice(11,16);
 function place(z){if(sel)act('mv',sel,z,null)}
 // 沒手動選分類的，用名稱猜
 const CATS=['景點','美食','購物','其他'];
@@ -1289,7 +1286,7 @@ function render(){
   const pk=S.items.find(x=>x[0]===sel);$('picked').hidden=!pk;if(pk){$('pickT').textContent=pk[2].split('\n')[0];$('stash').hidden=!pk[1]}
   $('days').replaceChildren(...DAYS.map(([day,date],d)=>{
     const iso=isoOf(d),past=iso<today(),box=el('section',past?'day past':'day'),h=el('h2','',day),body=el('div'),w=wx[iso],top=el('p','wx',date.replace(' ','（')+'）');box.hidden=d!==cur;
-    const e=el('span');if(past)e.textContent='已結束';else if(w){e.append(ic(w.i));if(wxT(w))e.append(wxT(w)+'°');if(w.p!=null)e.append(ic('umbrella'),w.p+'%');e.append(el('small','',wxBy(w)))}top.append(e);body.append(top);box.append(h,body);
+    const e=el('span');if(past)e.textContent='已結束';else if(w){e.append(ic(w.i));if(wxT(w))e.append(wxT(w)+'°');if(w.p!=null)e.append(ic('umbrella'),w.p+'%');e.append(el('small','',wxBy(w)))}else e.append(el('small','',Object.keys(wx).length?'氣象廳還沒發布':wxAt<0?'讀不到天氣':''));top.append(e);body.append(top);box.append(h,body);
     SLOTS.forEach((name,k)=>{
       const z=1+d*4+k,list=S.items.filter(x=>x[1]===z),row=el('div','slot'),zone=el('div','zone');
       row.dataset.z=z;zone.append(...list.map(chip));row.onclick=()=>place(z);
