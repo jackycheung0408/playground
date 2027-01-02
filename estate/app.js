@@ -37,7 +37,7 @@
   function layout() {
     const land = W > H * 1.15; TW = Math.max(64, Math.min(96, Math.min(W, H) / 4.3)); TH = TW / 2;
     if (land) { const pw = Math.min(300, W * .36); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw } }
-    else { const top = SA + (np > 4 ? 172 : 136); L = { land, mx: 0, my: top, mw: W, mh: H - top - 196, px: 0, pw: W } }
+    else { const top = SA + (np > 4 ? 156 : 116); L = { land, mx: 0, my: top, mw: W, mh: H - top - 164, px: 0, pw: W } }
   }
 
   // ===== 角色（原創）：小方塊身體＋大頭 =====
@@ -63,7 +63,7 @@
     else { poly(c, [x - w - 2, top, x, top - w * .9 - (lv > 2 ? 4 * k : 0), x + w + 2, top, x, top + w * .5 + 2], 1.2, '#5a2a10'); g.fillStyle = 'rgba(80,140,200,.8)'; g.fillRect(x - w * .6, top + w * .7, w * .35, w * .4); g.fillRect(x + w * .3, top + w * .5, w * .35, w * .4) }
     for (let i = 0; i < lv; i++) el(x - w + 4 * k + i * 5 * k, y + 5 * k, 2 * k, 2 * k, '#ffd23a', .8, '#8a5a10');
   }
-  const ICON = { build: ['建', '#8a6a40'], start: ['起', '#ff8a2a'], bank: ['$', '#2aa858'], fate: ['?', '#c84ae0'], news: ['報', '#2a90e8'], shop: ['店', '#e84a8a'], point: ['點', '#f0b820'], game: ['套', '#7a4ac8'], temple: ['廟', '#c8302a'] };
+  const ICON = { build: ['建', '#8a6a40'], start: ['起', '#ff8a2a'], bank: ['$', '#2aa858'], fate: ['?', '#c84ae0'], news: ['報', '#2a90e8'], shop: ['店', '#e84a8a'], point: ['點', '#f0b820'], game: ['套', '#7a4ac8'], temple: ['廟', '#c8302a'], jail: ['警', '#3a4a7a'], clinic: ['醫', '#e0402c'] };
   function token(i, x, y, t) {
     const ty = E.TILES[i][0], ic = ICON[ty]; if (!ic) return; const k = TW / 64;
     el(x, y + 2 * k, 22 * k, 11 * k, 'rgba(0,0,0,.2)'); el(x, y - 4 * k, 22 * k, 11 * k, ic[1], 2.5, '#fff'); el(x, y - 6 * k, 15 * k, 7 * k, 'rgba(255,255,255,.25)');
@@ -107,6 +107,7 @@
     if (T0.lv) { // 蓋了房子：房子下面一條小牌（地名＋過路費），樓層用點
       g.font = `900 10px ${F}`; const w = Math.max(40, g.measureText(name).width + 12); rr('#fffaf0', a - w / 2, b + 9, w, 25, 6, 2, COL[o] || '#8a6a40'); T(name, a, b + 16, 10, '#3a1a08', 'center', 900); T(short(E.toll(s, i)), a, b + 27, 9.5, '#b0281c', 'center', 900);
       for (let n = 0; n < T0.lv; n++) el(a - (T0.lv - 1) * 3.5 + n * 7, b + 38, 3, 3, '#ffd23a', 1, '#6a4008'); return }
+    if (o < 0) { g.font = `900 10px ${F}`; const w = Math.max(38, g.measureText(name).width + 10); rr('rgba(255,250,240,.94)', a - w / 2, b - 4, w, 26, 6, 1.5, c); T(name, a, b + 4, 10, '#3a1a08', 'center', 900); T('$' + short(E.price(s, i)), a, b + 15, 9.5, '#8a5a10', 'center', 900); return }
     g.font = `900 11px ${F}`; const w = Math.max(46, g.measureText(name).width + 12), y = b - 20;
     rr('rgba(0,0,0,.18)', a - w / 2 + 2, y + 3, w, 44, 7); rr(o >= 0 ? LIGHT[o] : '#fffaf0', a - w / 2, y, w, 44, 7, o >= 0 ? 2.5 : 1.5, o >= 0 ? COL[o] : c); rr(c, a - w / 2 + 2, y + 2, w - 4, 13, 5);
     T(E.GROUP[E.TILES[i][2]][0], a, y + 9, 9, '#fff', 'center', 900); T(emo(name), a, y - 6, 16, '#000'); T(name, a, y + 24, 11, '#3a1a08', 'center', 900); T(o < 0 ? '$' + short(E.price(s, i)) : '過路 ' + short(E.toll(s, i)), a, y + 36, 10, o < 0 ? '#8a5a10' : '#b0281c', 'center', 900);
@@ -179,45 +180,39 @@
     if (face) g.drawImage(face, px, py, r, r); else avatar(i, px + r / 2, py + r / 2, r / 2 - 3);
     if (!p.alive) { T(p.out ? '沒參加' : '破產', x + (w + r) / 2, py + r / 2, 14, '#8a1a10', 'center', 900); return }
     fit(short(all[i]), x + r + 3, py + r / 2 - 1, 16, '#3a1a08', w - r - 5);
-    if (tall) { fit('💵' + short(p.cash), x + 4, y + 57, 10.5, '#5a3a18', w - 8); fit('🏦' + short(p.bank), x + 4, y + 69, 10.5, '#2a7a3a', w - 8); rr('rgba(0,0,0,.12)', x + 4, y + h - 5, w - 8, 3, 1.5); rr(COL[i], x + 4, y + h - 5, (w - 8) * all[i] / top, 3, 1.5) }
-    else fit(`💵${short(p.cash)} 🏦${short(p.bank)}`, x + 4, y + h - 9, 10, '#5a3a18', w - 8);
     if (p.items.length) { rr('#7a4ac8', x + w - 18, y + 20, 15, 12, 3); T(p.items.length, x + w - 10.5, y + 26.5, 9.5, '#fff', 'center', 900) }
   }
 
   // ===== 手牌：卡片直接攤在下面，GO 鈕擲骰子 =====
-  const ART = { dice: ['🎲', '#d8402c'], block: ['🚧', '#e8801c'], free: ['🎟️', '#2a9a5a'], turn: ['🔄', '#2a6ad8'], buy: ['🏠', '#8a4ac8'], avg: ['⚖️', '#1f8a8a'], wreck: ['💥', '#b0281c'], tax: ['🧾', '#6a5a4a'], god: ['🙏', '#d89a10'], bye: ['👋', '#5a7a2a'] };
+  const ART = { dice: ['🎲', '#d8402c'], block: ['🚧', '#e8801c'], free: ['🎟️', '#2a9a5a'], turn: ['🔄', '#2a6ad8'], buy: ['🏠', '#8a4ac8'], avg: ['⚖️', '#1f8a8a'], wreck: ['💥', '#b0281c'], tax: ['🧾', '#6a5a4a'], god: ['🙏', '#d89a10'], frame: ['🚔', '#3a4a7a'], bye: ['👋', '#5a7a2a'] };
   let picked = -1;
+  const TURN = 30; let used = 0, turnKey = '';   // 自己回合最多想 30 秒，超過自動擲
+  function countdown(s, dt) {
+    const mine = s.q && s.q.k === 'pre' && s.cur === ME && !s.over && !(s.online && net().pending()), key = s.day + ':' + s.cur;
+    if (key !== turnKey) { turnKey = key; used = 0 }
+    if (!mine || (used += dt) < TURN) return;
+    used = 0; sheet = null; picked = -1; E.answer(s, null); fx(s); save(s);
+  }
   function useHand(s, c) {
     if (c === 'dice' || c === 'block') sheet = { k: 'pick', c };
     else if (c === 'buy' || c === 'free') banner = { t: '這張會在需要時自己生效', t2: 1.8 };
     else if (!E.useCard(s, c)) banner = { t: '現在用不了這張', t2: 1.4 };
   }
   function handPanel(s, bx, bw, by, bh) {
-    const me = s.pl[ME], ch = 106, cy = by - ch - 10, top = cy - 30, n = me.items.length, gap = 6, slots = Math.max(4, n), cw = (bw - gap * (slots - 1)) / slots;
-    // GO 放最前面（鍵盤空白鍵＝第一顆）
-    const gx = L.mx + L.mw - 50, gy = L.land ? L.my + L.mh - 56 : top - 42, r = 38;
-    el(gx, gy + 4, r, r, '#0a3a6a'); const gr = g.createRadialGradient(gx - 12, gy - 14, 4, gx, gy, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#4ad0ee'); gr.addColorStop(1, '#1a6ab8'); el(gx, gy, r, r, gr, 4, '#fff'); T('GO', gx, gy + 1, 30, '#fff', 'center', 900, 4, '#0a3a6a');
-    btns.push({ x: gx - r, y: gy - r, w: r * 2, h: r * 2, f: () => { E.answer(s, null); J.tone(520, .06, 'square', .06) } });
-    rr('rgba(255,232,180,.97)', bx - 6, top, bw + 12, by - top - 2, 10, 2, '#8a4a10');
-    const sel = picked >= 0 && picked < n ? E.CARDS[me.items[picked]] : null;
-    fit(sel ? `${sel[1]}：${sel[2]}（再點一次使用）` : banner ? banner.t : n ? (s.log[s.log.length - 1] || '輪到你了！點卡片或按 GO') : '手上沒有卡片，按 GO 擲骰子', bx + bw / 2, top + 16, 13, sel ? '#b0281c' : '#3a1a08', bw, 'center');
-    for (let i = 0; i < slots; i++) {
-      const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked && c ? 8 : 0);
-      if (!c) { rr('rgba(138,74,16,.12)', x, cy, cw, ch, 9, 1.5, 'rgba(138,74,16,.35)'); continue }
-      const [art, col] = ART[c] || ['🃏', '#6a5a4a'];
+    const me = s.pl[ME], n = me.items.length, ch = 66, cy = by - ch - 8, gap = 6, cw = Math.min(76, (bw - gap * (n - 1)) / Math.max(1, n));
+    // 擲骰子放最前面（鍵盤空白鍵＝第一顆）
+    const dw = Math.round(bw * .4), sw = (bw - dw - 18) / 3;
+    btn(bx + bw - dw, by, dw, bh, `🎲 擲骰子`, () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 18, sub: `${Math.max(0, Math.ceil(TURN - used))} 秒後自動擲` });
+    [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME), z: 15 }], ['地產', () => { sheet = { k: 'mine' } }, { z: 15 }], ['股票', () => { sheet = { k: 'stock' } }, { z: 15 }]].forEach((b, i) => btn(bx + i * (sw + 6), by, sw, bh, b[0], b[1], b[2]));
+    const sel = picked >= 0 && picked < n ? E.CARDS[me.items[picked]] : null, note = sel ? `${sel[1]}：${sel[2]}（再點一次使用）` : banner ? banner.t : '';
+    if (note) { const y = (n ? cy - 30 : by - 34); rr('rgba(255,246,216,.96)', bx, y, bw, 24, 8, 1.5, '#8a4a10'); fit(note, bx + bw / 2, y + 12.5, 12.5, sel ? '#b0281c' : '#3a1a08', bw - 12, 'center') }
+    for (let i = 0; i < n; i++) {
+      const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked ? 6 : 0), [art, col] = ART[c] || ['🃏', '#6a5a4a'];
       if (i === picked) rr('#ffd23a', x - 3, y - 3, cw + 6, ch + 6, 11);
-      rr('#fff6d8', x, y, cw, ch, 9, 2, '#7a4a10'); rr(col, x + 2, y + 2, cw - 4, 19, 7); fit(E.CARDS[c][1], x + cw / 2, y + 12, 12, '#fff', cw - 6, 'center');
-      T(art, x + cw / 2, y + 56, Math.min(40, cw * .58), '#000', 'center', 400);
-      wrapText(E.CARDS[c][2], cw - 6, 9.5).slice(0, 2).forEach((l, j) => T(l, x + cw / 2, y + ch - 20 + j * 11, 9.5, '#5a3a18', 'center', 700));
+      rr('#fff6d8', x, y, cw, ch, 9, 2, '#7a4a10'); rr(col, x + 2, y + 2, cw - 4, 18, 7); fit(E.CARDS[c][1], x + cw / 2, y + 11.5, 11.5, '#fff', cw - 6, 'center');
+      T(art, x + cw / 2, y + 44, Math.min(30, cw * .55), '#000', 'center', 400);
       btns.push({ x, y, w: cw, h: ch, f: () => { if (picked === i) { picked = -1; useHand(s, c) } else picked = i } });
     }
-    const list = [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME) }], ['地產', () => { sheet = { k: 'mine' } }], ['股票', () => { sheet = { k: 'stock' } }]], bw3 = (bw - 16) / 3;
-    list.forEach((b, i) => btn(bx + i * (bw3 + 8), by, bw3, bh, b[0], b[1], b[2] || {}));
-  }
-  // 股價小看板（小地圖下面）
-  function ticker(s, x, y) {
-    const m = E.market(s); rr('rgba(22,56,110,.88)', x, y, 112, 64, 8, 1.5, '#9cc4ff');
-    E.STOCKS.forEach((n, i) => { const d = Math.round((m.px[i] / m.last[i] - 1) * 100); T(n, x + 6, y + 10 + i * 15, 10.5, '#fff', 'left', 700); T(d > 0 ? `▲${d}%` : d < 0 ? `▼${-d}%` : '－', x + 106, y + 10 + i * 15, 10.5, d > 0 ? '#ff8a7a' : d < 0 ? '#7af09a' : '#cfe0ff', 'right', 800) });
   }
 
   // ===== 對話與按鈕 =====
@@ -436,8 +431,8 @@
     const f = fig[s.cur] || { x: 0, y: 0 }, [a, b] = aim(pan.x || pan.y ? { x: f.x + pan.x, y: f.y + pan.y } : f); view.x += (a - view.x) * .12; view.y += (b - view.y) * .12;
     g.fillStyle = '#5a3a1c'; g.fillRect(0, 0, W, H); drawMap(s, t);
     if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, cw = (L.pw - 26) / 2; calendar(s, x, SA + 4, L.pw - 118); for (let i = 0; i < np; i++) card4(s, i, x + (i % (np > 4 ? 4 : 2)) * ((np > 4 ? (L.pw - 38) / 4 : cw) + 6), SA + 56 + Math.floor(i / (np > 4 ? 4 : 2)) * (np > 4 ? 58 : 64), np > 4 ? (L.pw - 38) / 4 : cw, np > 4 ? 54 : 60) }
-    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < np; i++) card4(s, i, 6 + (i % 4) * (cw + 4), SA + 54 + Math.floor(i / 4) * 58, cw, np > 4 ? 54 : 76) }
-    if (!world) { minimap(s, 6, L.my + 6, 68, 100); ticker(s, 6, L.my + 112) }
+    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < np; i++) card4(s, i, 6 + (i % 4) * (cw + 4), SA + 54 + Math.floor(i / 4) * 50, cw, np > 4 ? 46 : 56) }
+    if (!world && L.land) minimap(s, 6, L.my + 6, 68, 100);
     if (world) drawWorld(s); else { drawDice(t); drawModal(t) } panel(s, t); if (!modal && !sheet && !s.over) mapButtons();
     if (s.over && A.run) { const r = s.rank.indexOf(ME); T(r === 0 ? '你拿第一！' : r === s.pl.length - 1 ? '最後一名' : `第 ${r + 1} 名`, W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
   }
@@ -448,6 +443,7 @@
     if (modal) { modal.u += dt * sp; if (modal.u >= cardDur(modal)) cardNext(); return }
     if (s.q && s.q.k === 'lap' && !s.pl[s.cur].ai && !hop) return; if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
+    countdown(s, dt);
     if (s.q && !s.pl[s.cur].ai && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } if (s.q.k === 'ring' && s.cur === ME && !ringOn) openRing(s); return }
     if ((wait -= dt * sp) > 0) return;
     if (s.over) { save(s); A.end(1.6); return }
@@ -460,6 +456,7 @@
     if (modal) { modal.u += dt * sp; if (modal.u >= cardDur(modal)) cardNext(); return }
     if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p], u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
+    countdown(s, dt);
     const m = net().pull();
     if (m) { Object.assign(s, m.s, { ev: m.ev }); s.pl.forEach((p, i) => { if (!m.ev.some(e => e.k === 'step' && e.p === i)) fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] } }); fx(s); return }
     if (s.over) { A.end(1.6); return }

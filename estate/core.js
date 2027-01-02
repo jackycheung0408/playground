@@ -24,11 +24,13 @@
     ['land', '西螺', 'cw'], ['land', '北港', 'cw'], ['bank', '銀行'], ['build', '建設公司'], ['land', '逢甲', 'tc'], ['land', '勤美', 'tc'], ['news', '新聞'], ['land', '高美', 'tc'],
     ['land', '后里', 'tc'], ['land', '大甲', 'tc'], ['temple', '土地廟'], ['shop', '道具店'], ['land', '大溪', 'th'], ['land', '龍潭', 'th'], ['fate', '命運'], ['land', '內灣', 'th'],
     ['land', '北埔', 'th'], ['point', '點數'], ['land', '南庄', 'th'], ['land', '三義', 'th']];
+  // 設施格：兩間派出所、兩間醫院
+  for (const [i, k, n] of [[37, 'jail', '派出所'], [69, 'jail', '派出所'], [39, 'clinic', '醫院'], [79, 'clinic', '醫院']]) TILES[i] = [k, n];
   const N = TILES.length, POS = []; { let x = 2, y = 0; for (const c of PATH) { POS.push([x, y]); x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } }
   const CARDS = { // 點數價格、說明
     dice: [30, '遙控骰子', '下一次擲出你指定的點數'], block: [20, '路障', '放在前方 1～6 格，有人經過會被擋下'], buy: [60, '強制購地', '停在別人的地上時，照地價買下來'],
     free: [30, '免費通行', '下一次過路費免付（自動使用）'], avg: [50, '均富', '所有人的現金平分'], wreck: [40, '拆除', '附近 8 格內別人最高的房子降一級'],
-    turn: [20, '迴轉', '換方向走'], tax: [40, '查稅', '最有錢的對手繳現金三成給國庫'], god: [50, '請神', '馬上請一位好神明附身'], bye: [30, '送神', '送走身上的神明']
+    turn: [20, '迴轉', '換方向走'], tax: [40, '查稅', '最有錢的對手繳現金三成給國庫'], god: [50, '請神', '馬上請一位好神明附身'], frame: [50, '陷害', '把身價最高的對手送進派出所兩天'], bye: [30, '送神', '送走身上的神明']
   };
   const GODS = { cai: ['財神', 1, '過路費免付'], fu: ['福神', 1, '買地蓋房半價'], tu: ['土地公', 1, '走到空地免費占地'], qiong: ['窮神', 0, '付錢都要加倍'], shuai: ['衰神', 0, '每天掉一成現金'] };
   const START_CASH = 21000, START_BANK = 14000, MAXLV = 5, GOD_DAYS = 5, HAND = 6;
@@ -119,11 +121,18 @@
   }
   function possess(s, p, k) { const P = s.pl[p]; P.god = k; P.gd = GOD_DAYS; say(s, `${GODS[k][0]}附身在${P.n}身上！（${GODS[k][2]}）`, p); s.ev.push({ k: 'god', p, g: k }) }
 
+  // 送進派出所／醫院：人移到最近的那一格，停幾天；這段時間收不到過路費
+  const AT = { jail: '派出所', clinic: '醫院' };
+  function sendTo(s, p, kind, days) {
+    const P = s.pl[p], d = i => Math.min(wrap(i - P.pos), wrap(P.pos - i)), to = TILES.map((t, i) => i).filter(i => TILES[i][0] === kind).sort((a, b) => d(a) - d(b))[0];
+    P.pos = to; P.skip = days; P.at = kind; say(s, `${P.n}被送進${AT[kind]}，${days} 天不能動、也收不到過路費`, p); s.ev.push({ k: 'warp' });
+  }
   // 一個人回合開始
   function begin(s) {
     if (s.over) return; const P = s.pl[s.cur]; s.ph = 'pre'; s.q = null; s.dice = [];
     if (P.god) { if (P.god === 'shuai') { const l = Math.round(P.cash * .1); if (l) { P.cash -= l; s.burn += l; say(s, `衰神作祟，${P.n}掉了 ${l.toLocaleString()} 元`, s.cur) } } if (--P.gd <= 0) { say(s, `${GODS[P.god][0]}離開了${P.n}`, s.cur); P.god = null } }
-    if (P.skip > 0) { P.skip--; say(s, `${P.n}還在住院，休息一天`, s.cur); s.ph = 'end'; return }
+    if (P.skip > 0) { P.skip--; say(s, `${P.n}${P.at ? '還在' + AT[P.at] : '在休息'}，停一天`, s.cur); s.ph = 'end'; return }
+    P.at = null;
     s.q = { k: 'pre' };
   }
   function roll(s) {
@@ -153,6 +162,7 @@
       else if (T.o === p) { if (T.lv < MAXLV) { const c = cost(s, p, upCost(s, i)); if (P.cash + P.bank >= c) s.q = { k: 'up', i, c } } }
       else if (s.pl[T.o].alive) {
         const f = toll(s, i), O = s.pl[T.o];
+        if (O.at && O.skip >= 0) { say(s, `${O.n}在${AT[O.at]}，收不到過路費`, p); return }
         if (P.items.includes('buy') && P.cash + P.bank >= value(s, i)) { s.q = { k: 'force', i, c: value(s, i), f }; return }
         payToll(s, p, i, f); stay(s, p, i);
       }
@@ -163,6 +173,8 @@
     else if (t[0] === 'news') news(s);
     else if (t[0] === 'point') { const n = pick(s, [10, 20, 30]); P.pts += n; say(s, `${P.n}得到點數 ${n}`, p) }
     else if (t[0] === 'game') { if (P.ai) ringPay(s, p, ringAuto(s)); else s.q = { k: 'ring', seed: ri(s, 1e6) } }
+    else if (t[0] === 'jail') { if (P.god !== 'cai' && R(s) < .35) sendTo(s, p, 'jail', 2); else say(s, `${P.n}路過派出所，打聲招呼`, p) }
+    else if (t[0] === 'clinic') { const a = Math.min(P.cash, Math.round(800 * s.idx / 10) * 10); if (a) pay(s, p, -1, a); say(s, `${P.n}到醫院健檢，花了 ${a.toLocaleString()} 元`, p) }
     else if (t[0] === 'temple') { if (R(s) < .6) possess(s, p, pick(s, ['cai', 'fu', 'tu'])); else say(s, `${P.n}拜了土地公，求個平安`, p) }
   }
   // 挑戰（duel.js）：一天一次
@@ -204,6 +216,7 @@
   const lose = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); pay(s, p, -1, a); return `${text}，花了 ${a.toLocaleString()} 元` };
   const points = (text, n) => (s, p) => { s.pl[p].pts += n; return `${text}，得到點數 ${n}` };
   const rest = (text, n) => (s, p) => { s.pl[p].skip = n; return `${text}，休息 ${n} 天` };
+  const admit = (text, kind, days) => (s, p) => { sendTo(s, p, kind, days); return `${text}，進${AT[kind]} ${days} 天` };
   const fromAll = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); for (const q of alive(s)) if (q !== p) pay(s, q, p, a); return `${text}，每人給 ${a.toLocaleString()} 元` };
   const toAll = (text, lo, hi) => (s, p) => { const a = amt(s, lo, hi); for (const q of alive(s)) if (q !== p && s.pl[p].alive) pay(s, p, q, a); return `${text}，每人 ${a.toLocaleString()} 元` };
   const card = text => (s, p) => { const P = s.pl[p]; if (P.items.length >= HAND) { P.pts += 20; return `${text}，手上滿了，換點數 20` } const k = pick(s, Object.keys(CARDS)); P.items.push(k); return `${text}，抽到「${CARDS[k][1]}」` };
@@ -213,7 +226,7 @@
     gain('夜市套圈圈套中大獎轉賣', 1000, 2500), gain('阿嬤偷偷塞給你零用錢', 1500, 3500),
     lose('機車違停被拖吊', 600, 1500), lose('手機掉進火鍋', 1500, 3000), lose('冷氣開整個夏天，電費單來了', 1000, 3000), lose('喜帖一次收到三張', 1800, 3600), lose('超速被測速照相拍到', 800, 2000), lose('手搖飲揪團，結果你付錢', 300, 900),
     (s, p) => { let n = 0; s.tiles.forEach(t => { if (t.o === p) n += t.lv }); const each = Math.round(300 * s.idx), a = each * n; pay(s, p, -1, a); return `房屋稅單來了，每層 ${each} 元，共 ${a.toLocaleString()} 元` },
-    rest('吃壞肚子掛急診', 2), rest('颱風假睡過頭', 1), rest('追垃圾車扭到腳', 1),
+    admit('吃壞肚子掛急診', 'clinic', 2), rest('颱風假睡過頭', 1), admit('追垃圾車扭到腳', 'clinic', 1), admit('闖紅燈還拒絕臨檢', 'jail', 2),
     points('幫忙推攤車', 30), points('捷運上讓座被讚美', 20), points('淨灘一整天', 40),
     fromAll('生日到了收紅包', 300, 1000), toAll('請大家喝珍奶', 200, 600), toAll('中秋烤肉你出肉錢', 300, 700),
     card('廟口摸彩'), card('超商集點換到好東西'),
@@ -245,6 +258,7 @@
     else if (k === 'wreck') { let b = -1; for (let d = -8; d <= 8; d++) { const i = wrap(P.pos + d), T = s.tiles[i]; if (T.o >= 0 && T.o !== p && T.lv > 0 && (b < 0 || T.lv > s.tiles[b].lv || T.lv === s.tiles[b].lv && price(s, i) > price(s, b))) b = i } if (b < 0) return false; s.tiles[b].lv--; t = `拆了${s.pl[s.tiles[b].o].n}在${TILES[b][1]}的房子一層`; s.ev.push({ k: 'wreck', i: b }) }
     else if (k === 'turn') { P.dir = -P.dir; t = '用迴轉卡，換方向走' }
     else if (k === 'tax') { const q = alive(s).filter(x => x !== p).sort((x, y) => s.pl[y].cash - s.pl[x].cash)[0]; if (q == null) return false; const a = Math.round(s.pl[q].cash * .3); s.pl[q].cash -= a; s.burn += a; t = `查${s.pl[q].n}的稅，罰了 ${a.toLocaleString()} 元` }
+    else if (k === 'frame') { const q = alive(s).filter(x => x !== p && !s.pl[x].at).sort((x, y) => assets(s, y) - assets(s, x))[0]; if (q == null) return false; sendTo(s, q, 'jail', 2); t = `檢舉${s.pl[q].n}` }
     else if (k === 'god') { possess(s, p, pick(s, ['cai', 'fu', 'tu'])); t = '用請神卡' }
     else if (k === 'bye') { if (!P.god) return false; t = `把${GODS[P.god][0]}送走了`; P.god = null }
     else return false;
@@ -325,6 +339,7 @@
     if (has('dice')) { let b = 0, bv = -1; for (let n = 2; n <= 12; n++) { const i = wrap(P.pos + P.dir * n), T = s.tiles[i], t = TILES[i]; let v = 0; if (t[0] === 'land') v = T.o < 0 ? 3 : T.o === p ? 2 : -toll(s, i) / 1000; else if (t[0] === 'fate' || t[0] === 'news') v = .5; else if (t[0] === 'point' || t[0] === 'shop' || t[0] === 'game') v = 1; if (v > bv) { bv = v; b = n } } let danger = 0; for (let n = 2; n <= 12; n++) { const i = wrap(P.pos + P.dir * n), T = s.tiles[i]; if (T.o >= 0 && T.o !== p) danger++ } if (danger >= 4 || st === 'card') return { k: 'dice', arg: b } }
     if (has('wreck') && (st === 'card' || st === 'smart')) { for (let d = -8; d <= 8; d++) { const T = s.tiles[wrap(P.pos + d)]; if (T.o >= 0 && T.o !== p && T.lv >= 2) return 'wreck' } }
     if (has('tax') && st !== 'land') return 'tax';
+    if (has('frame') && st !== 'land') return 'frame';
     if (has('avg')) { const a = alive(s), m = a.reduce((x, q) => x + s.pl[q].cash, 0) / a.length; if (P.cash < m * .6) return 'avg' }
     if (has('block') && st === 'card') return { k: 'block', arg: 2 + ri(s, 4) };
     return null;

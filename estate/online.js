@@ -3,7 +3,7 @@
  * 前半段是不碰畫面的房間規則（node 可測），後半段是房間畫面與連線。畫面端的接口在 app.js 的 ESApp。 */
 (function (root) {
   'use strict';
-  const SEATS = 8, ASK_LIMIT = 90e3, GRACE = 6e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
+  const SEATS = 8, ASK_LIMIT = 90e3, PRE_LIMIT = 34e3, GRACE = 6e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
 
   // 房間名單（真人，第 0 個是房主）→ 四個座位；空位給電腦。暱稱最多 6 個字、重複的加編號
   function seats(list) {
@@ -24,7 +24,7 @@
   function takeover(s, seat) { const P = s.pl[seat]; if (!P || P.ai) return false; P.ai = CPU_STYLE[seat]; note(s, `${P.n}離開了，電腦接手`); return true }
   function giveBack(s, seat) { const P = s.pl[seat]; if (!P || !P.ai) return false; P.ai = null; note(s, `${P.n}回來了`); return true }
   // 想太久：這一題電腦代答，之後還是他自己玩
-  function auto(E, s) { const P = s.pl[s.cur]; if (s.over || !s.q || P.ai) return false; P.ai = 'safe'; E.ai(s); P.ai = null; return true }
+  function auto(E, s) { const P = s.pl[s.cur]; if (s.over || !s.q || P.ai) return false; if (s.q.k === 'pre') { E.answer(s, null); return true } P.ai = 'safe'; E.ai(s); P.ai = null; return true }
   // 傳給客人的狀態：亂數不給（免得能先算骰子）、訊息只留最後幾則
   const pack = s => Object.assign({}, s, { ev: [], rs: 0, log: s.log.slice(-4) });
 
@@ -120,7 +120,7 @@
     if (host) {
       if (!live()) return; const s = S();
       for (const i in away) if (now - away[i] > GRACE && takeover(s, +i)) app().fx();
-      if (!s.over && s.q && s.cur && !s.pl[s.cur].ai && now - asked > ASK_LIMIT && auto(E, s)) app().fx();
+      if (!s.over && s.q && s.cur && !s.pl[s.cur].ai && now - asked > (s.q.k === 'pre' ? PRE_LIMIT : ASK_LIMIT) && auto(E, s)) app().fx();
       send({ k: 's', gid, n: seq, qn, s: pack(s), ev: [] });
     } else {
       if (hostGone && now - hostGone > GRACE) return ended('房主離線了，這局結束');

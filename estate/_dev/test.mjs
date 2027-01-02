@@ -48,6 +48,9 @@ globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); c
 // 股票與合併：錢對得起來、賣得回來、身價算得到、換主人大樓失效
 { const s = E.newGame({ seed: 4 }), m = money(s) - s.mint + s.burn, v = E.assets(s, 0); s.q = { k: 'pre' }; E.answer(s, { stock: { k: 1, n: 5 } }); assert.equal(E.shares(s.pl[0])[1], 5); assert.equal(E.assets(s, 0), v); E.answer(s, { stock: { k: 1, n: -9 } }); assert.equal(E.shares(s.pl[0])[1], 0); assert.equal(money(s) - s.mint + s.burn, m)
   const [a, b] = [1, 2]; s.tiles[a] = { o: 0, lv: 1 }; s.tiles[b] = { o: 0, lv: 1 }; const t0 = E.toll(s, a); E.answer(s, { merge: { i: a, kind: 'mall' } }); assert.equal(E.big(s, a), 'mall'); assert(E.toll(s, a) > t0 * 1.5); assert.equal(E.mergeOpts(s, 0).length, 0); s.tiles[b].o = 1; assert.equal(E.big(s, a), null) }
+// 派出所／醫院：陷害卡把人送進去，停兩天、期間收不到過路費，之後照常
+{ const s = E.newGame({ seed: 3 }); assert.equal(E.TILES.filter(t => t[0] === 'jail').length, 2); assert.equal(E.TILES.filter(t => t[0] === 'clinic').length, 2)
+  s.q = { k: 'pre' }; s.pl[0].items = ['frame']; s.pl[2].cash += 9999; assert(E.useCard(s, 'frame')); assert.equal(s.pl[2].at, 'jail'); assert.equal(s.pl[2].skip, 2); assert.equal(E.TILES[s.pl[2].pos][0], 'jail') }
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上
