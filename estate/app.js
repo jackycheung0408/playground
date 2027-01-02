@@ -183,6 +183,25 @@
     if (p.items.length) { rr('#7a4ac8', x + w - 18, y + 20, 15, 12, 3); T(p.items.length, x + w - 10.5, y + 26.5, 9.5, '#fff', 'center', 900) }
   }
 
+  // 銀行：拉桿決定身上要留多少現金，往右＝多領、往左＝多存
+  let slider = null, sliding = false, bankCash = 0, bankKey = '';
+  function bankPanel(s, bx, bw, by, bh) {
+    const me = s.pl[ME], total = me.cash + me.bank, key = s.day + ':' + s.cur + ':' + me.pos + ':' + me.cash;
+    if (key !== bankKey) { bankKey = key; bankCash = me.cash }
+    const d = bankCash - me.cash, y = by - bh - 8 - 128;
+    rr('rgba(255,250,236,.97)', bx, y, bw, 128, 10, 2, '#8a5a20');
+    fit('銀行　買地收現金，過路費先扣存款', bx + bw / 2, y + 18, 13.5, '#3a1a08', bw - 16, 'center');
+    fit(`現金 ${short(bankCash)}`, bx + bw * .73, y + 46, 20, '#b06a10', bw * .46, 'center'); fit(`存款 ${short(total - bankCash)}`, bx + bw * .27, y + 46, 20, '#2a7a3a', bw * .46, 'center');
+    const tx = bx + 22, tw = bw - 44, ty = y + 88, k = total ? bankCash / total : 0;
+    rr('#2aa858', tx, ty - 7, tw, 14, 7); if (k > 0) rr('#f0a020', tx, ty - 7, Math.max(14, tw * k), 14, 7); el(tx + tw * k, ty, 17, 17, '#fffaf0', 4, '#8a4a10');
+    T('← 多存', tx, y + 116, 12, '#2a7a3a', 'left', 900); T('多領 →', tx + tw, y + 116, 12, '#b06a10', 'right', 900);
+    slider = { x: tx, w: tw, y: ty - 26, h: 52, total };
+    const hw = (bw - 8) / 2, done = () => { E.answer(s, d > 0 ? { wd: d } : d < 0 ? { dep: -d } : null); J.tone(520, .06, 'square', .06) };
+    btn(bx, by - bh - 8, hw, bh, '全部存', () => { bankCash = 0 }, { z: 17 }); btn(bx + hw + 8, by - bh - 8, hw, bh, '全部領', () => { bankCash = total }, { z: 17 });
+    btn(bx, by, bw, bh, d > 0 ? `領 ${d.toLocaleString()} 元` : d < 0 ? `存 ${(-d).toLocaleString()} 元` : '不存不領，離開', done, { c: '#ffd23a', z: 18 });
+  }
+  function slide(x) { const k = Math.max(0, Math.min(1, (x - slider.x) / slider.w)); bankCash = k >= 1 ? slider.total : Math.round(k * slider.total / 100) * 100 }
+
   // 被挑戰：自己出招（看不到對方選了什麼）
   function replyPanel(s, bx, bw, by, bh) {
     const q = s.q, G = ESDuel.GAMES[q.game], list = ESDuel.REPLY[q.game], cols = Math.min(list.length, list.length === 4 ? 2 : 3), rows = Math.ceil(list.length / cols), w = (bw - (cols - 1) * 8) / cols, y0 = by - (rows - 1) * (bh + 8);
@@ -233,9 +252,9 @@
     picked = -1;
     if (mine && q.k === 'reply') return replyPanel(s, bx, bw, by, bh);
     const asking = mine && (q.k === 'buy' || q.k === 'up'), bank = mine && q.k === 'bank', tall = !land && !bank ? Math.max(68, by - L.my - L.mh - 12) : 68, my = by - 6 - tall - (bank ? bh + 8 : 0);
+    slider = null; if (bank && !sheet && !s.over) return bankPanel(s, bx, bw, by, bh); bankKey = '';
     if (!asking && !sheet) { rr('rgba(255,250,236,.97)', bx, my, bw, tall, 8, 2, '#8a5a20');
-      if (bank) { fit(`銀行　買地只收現金，股票只用存款`, bx + bw / 2, my + 20, 15, '#3a1a08', bw - 16, 'center'); fit(`現金 ${short(me.cash)}　存款 ${short(me.bank)}`, bx + bw / 2, my + 47, 19, '#2a7a3a', bw - 16, 'center') }
-      else { const hide = modal && modal.ph !== 'front', now = hide ? (modal.duel ? '挑戰中…' : `抽到${modal.t}卡…`) : banner ? banner.t : (s.log[s.log.length - 1] || '輪到你了，擲骰子吧'), lines = wrapText(now, bw - 20, 16);
+      { const hide = modal && modal.ph !== 'front', now = hide ? (modal.duel ? '挑戰中…' : `抽到${modal.t}卡…`) : banner ? banner.t : (s.log[s.log.length - 1] || '輪到你了，擲骰子吧'), lines = wrapText(now, bw - 20, 16);
         if (lines.length > 1) lines.slice(0, 2).forEach((l, i) => T(l, bx + 10, my + 22 + i * 24, 16, '#3a1a08', 'left', 900));
         else { const old = !hide && s.log[s.log.length - (s.log[s.log.length - 1] === now ? 2 : 1)]; T(now, bx + 10, my + (old ? 22 : 34), 16, '#3a1a08', 'left', 900); if (old) fit(old, bx + 10, my + 48, 13, '#8a7050', bw - 20) } } }
     const row = (list, y = by) => { const n = list.length, gap = 8, w = (bw - gap * (n - 1)) / n; list.forEach((b, i) => b && btn(bx + i * (w + gap), y, w, bh, b[0], b[1], b[2] || {})) };
@@ -248,7 +267,6 @@
     else if (q.k === 'up') { info(s, q.i, bx, bw, by, true); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
     else if (q.k === 'lap') { sheet = { k: 'lap' } }
     else if (q.k === 'force') row([[`強制購地 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], [`付過路費 ${short(q.f)}`, () => E.answer(s, false)]]);
-    else if (q.k === 'bank') { row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })], ['全部領', () => E.answer(s, { wd: me.bank })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
     else if (q.k === 'shop') sheet = { k: 'shop' };
   }
   // 決定前的資訊卡（蓋住訊息列）：過路費現在→蓋了之後、同縣市誰有地
@@ -480,12 +498,14 @@
   }
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) {
+    if (slider && !modal && x >= slider.x - 20 && x <= slider.x + slider.w + 20 && y >= slider.y && y <= slider.y + slider.h) { sliding = true; slide(x); return }
     const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (modal && (modal.mine || !b)) { cardTap(); return } if (b) { b.f(); if (A.S && A.S.pl) fx(A.S); return }
     const s = A.S, inMap = x >= L.mx && x <= L.mx + L.mw && y >= L.my && y <= L.my + L.mh; if (!s || !s.pl || menu || sheet || !inMap) return;
     if (world) { world = false; return } if (x < L.mx + 78 && y < L.my + 110) { world = true; return }   // 點小地圖＝全境圖
     drag = { x, y };
   }
   function move(x, y) {
+    if (sliding) { if (slider) slide(x); return }
     if (!drag) return; const dx = x - drag.x, dy = y - drag.y; drag = { x, y };
     const D = window.ES3D; if (D && D.ready) { const [mx, my] = D.drag(dx, dy); pan.x += mx; pan.y += my } else { const a = dx / (TW / 2), b = dy / (TH / 2); pan.x -= (a + b) / 2; pan.y -= (b - a) / 2 }
     pan.x = Math.max(-30, Math.min(30, pan.x)); pan.y = Math.max(-40, Math.min(40, pan.y));
@@ -494,7 +514,7 @@
   const demo = E.newGame({ seed: 7 });   // 背景示範局：只用擁有者和樓層，哪張地圖都能畫
   demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
   const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync(); if (net()) net().menu() }, start(opt) { if (opt.c) queueMicrotask(resume); else if (!opt.net) useMap(mapSel); if (opt.net) queueMicrotask(net().begin); menu = 1; pan = { x: 0, y: 0 }; world = false; drag = null; meets = []; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
-    tick, draw, down, move, up() { drag = null }, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
+    tick, draw, down, move, up() { drag = null; sliding = false }, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
     over(s) { const r = s.rank ? s.rank.indexOf(ME) : 3, v = E.score(s), [b, nw] = PGArcade.best('es', v || 0);
         const table = () => s.rank.filter(i => !s.pl[i].out).map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n');
         if (s.online) return { t: s.pl[ME].alive ? ['你贏了！', '第二名', '第三名', '最後一名'][r] : '破產了…', d: `${s.pl[s.rank[0]].n} 第一`, p: table() + '\n連線對戰不計入排行榜' };

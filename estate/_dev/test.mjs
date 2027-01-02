@@ -64,6 +64,8 @@ for (let k = 0; k < 40; k++) { const s = E.newGame({ seed: 100 + k }); s.gods = 
 // 銀行：買地只收現金、股票只用存款
 { const s = E.newGame({ seed: 8 }); s.gods = []; s.drops = []; s.pl[0].cash = 0; s.pl[0].bank = 90000; s.pl[0].fix = 2; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.notEqual(s.q && s.q.k, 'buy')
   const t = E.newGame({ seed: 8 }); const c = t.pl[0].cash; assert(E.trade(t, 0, 0, 2)); assert.equal(t.pl[0].cash, c); assert(t.pl[0].bank < 14000); assert(E.trade(t, 0, 0, -2)); assert.equal(t.pl[0].cash, c); t.pl[0].bank = 0; assert.equal(E.trade(t, 0, 0, 1), false) }
+// 過路費先扣存款，現金留著
+{ const s = E.newGame({ seed: 8 }); s.gods = []; s.drops = []; s.tiles[2] = { o: 1, lv: 1 }; s.pl[0].items = []; const c = s.pl[0].cash, b = s.pl[0].bank; s.pl[0].fix = 2; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(s.pl[0].bank < b); assert(s.pl[0].cash >= c, s.log.join()) }
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上
