@@ -3,9 +3,20 @@ import assert from 'assert'; import { SQ, play } from './bot.mjs';
 const run = (s, n, f = () => ({})) => { for (let i = 0; i < n; i++) SQ.step(s, f(i, s)) };
 const until = (s, cond, f, max = 60 * 400) => { let i = 0; while (!cond(s) && i++ < max) SQ.step(s, f(i, s)); assert(cond(s), '等不到：' + cond + '，停在 ' + s.phase) };
 const god = (i, s) => { s.hp = 100; if (s.rb) s.rb.hp = 100; const f = s.boss || s.foes[0], d = f ? f.x - s.p.x : 99; return s.phase === 'robo' ? { r: 1, atk: i % 9 === 0 } : { r: d > 30, l: d < -30, atk: i % 9 === 0 } };
-// 三人九招都放得出來、能量會扣、能量不夠放不出來
-for (let h = 0; h < 3; h++) for (const k of ['n', 'u', 'd']) { const s = SQ.newGame({ seed: 1 }); until(s, s => s.foes.length, god); s.hero = h; s.en = 100; s.hp = 50; s.p.act = null; s.p.stun = 0; const o = { sp: 1, u: k === 'u', d: k === 'd' }; SQ.step(s, o); const id = SQ.HEROES[h].s[k]; assert.equal(s.p.act.id, id); assert.equal(s.en, 100 - SQ.SP[id].cost); run(s, 80); if (id === 'heal') assert(s.hp > 50); s.en = 5; s.p.act = null; s.p.stun = 0; SQ.step(s, o); assert(!s.p.act || s.p.act.k !== 'sp', id) }
-assert.equal(new Set(SQ.HEROES.flatMap(h => Object.values(h.s))).size, 9);
+// 六人、每人四招（第四招在空中放）都放得出來、能量會扣、能量不夠放不出來
+assert.equal(SQ.HEROES.length, 6); for (let h = 0; h < 6; h++) for (const k of ['n', 'u', 'd', 'j']) { const s = SQ.newGame({ seed: 1 }); until(s, s => s.foes.length, god); s.hero = h; s.en = 100; s.hp = 50; s.p.act = null; s.p.stun = 0; s.p.y = k === 'j' ? 40 : 0; s.p.vy = 0; const f0 = s.foes[0], hp0 = f0.hp = f0.max = 400; const far = ['cards', 'beads', 'ram'].includes(SQ.HEROES[h].s[k]) ? 60 : 34; s.foes = [f0]; f0.st = 'rest'; f0.t = 9; s.p.x = 150; s.p.f = 1; f0.x = s.p.x + far; f0.y = 0; f0.k = 'grunt'; f0.h = 40; f0.vx = f0.vy = 0; const o = { sp: 1, u: k === 'u', d: k === 'd' }; SQ.step(s, o); const id = SQ.HEROES[h].s[k]; assert.equal(s.p.act.id, id); assert.equal(s.en, 100 - SQ.SP[id].cost); run(s, 80); if (id === 'heal' || id === 'aid') assert(s.hp > 50); else assert(f0.hp < hp0, id + ' 打不到人'); s.p.y = 0; s.en = 5; s.p.act = null; s.p.stun = 0; SQ.step(s, o); assert(!s.p.act || s.p.act.k !== 'sp', id) }
+assert.equal(new Set(SQ.HEROES.flatMap(h => Object.values(h.s))).size, 24); assert(Object.values(SQ.SP).every(q => q.n.length <= 4), '招式名要放得進按鈕');
+// 選隊：只在選的三個人之間換；選錯的資料退回紅黃藍
+{ const s = SQ.newGame({ seed: 1, team: [5, 3, 4] }); assert.equal(s.hero, 5); run(s, 70); const seen = []; for (let i = 0; i < 3; i++) { SQ.step(s, { sw: 1 }); seen.push(s.hero); run(s, 40) } assert.deepEqual(seen, [3, 4, 5]); for (const t of [[1, 1, 2], [0, 9, 1], 'x', [0, 1]]) assert.deepEqual([...SQ.newGame({ seed: 1, team: t }).team], [0, 1, 2]) }
+// 八種道具：走過去就拿，效果對；沒撿會消失；打雜兵會掉、打魔王會從天上掉
+{ const get = (k, f) => { const s = SQ.newGame({ seed: 1 }); run(s, 90); s.hp = 50; s.en = 10; s.p.inv = 9; if (f) f(s); s.items = [{ k, x: s.p.x, y: 0, vy: 0, t: 1 }]; SQ.step(s, {}); assert.equal(s.items.length, 0, k); return s };
+  assert.equal(get('bento').hp, 70); assert(get('coffee').en >= 50); assert(get('tonic').pow > 7); assert(get('card').fast > 9); { let b; const s = get('bonus', s => { b = s.score }); assert(s.score >= b + 2000) } { let b; const s = get('alarm', s => { b = s.time }); assert(s.time > b + 7) }
+  { const s = get('memo', s => { s.foes[0].hp = s.foes[0].max = 90 }); assert(s.foes[0].hp < 70) }
+  { const s = get('brolly'); s.p.inv = 0; const h = s.hp; s.shots.push({ k: 'junk', x: s.p.x, y: 24, vx: 0, vy: 0, dmg: 9, r: 8, t: 0 }); SQ.step(s, {}); assert.equal(s.hp, h); assert.equal(s.guard, 0) }
+  const s = SQ.newGame({ seed: 1 }); SQ.drop(s, 300, 0, 'bento'); run(s, 60 * 11, () => ({ l: 1 })); assert(!s.items.some(q => q.k === 'bento' && q.x === 300));
+  let n = 0; play({ seed: 3, max: 400, stop: s => { n = Math.max(n, s.got || 0) } }); assert(n >= 2, '整局幾乎撿不到道具') }
+// 新三人隊也打得過，不比原本三人難
+{ const r = Array.from({ length: 9 }, (_, i) => play({ seed: i + 1, react: .5, miss: .75, team: [3, 4, 5] }).s.cleared).sort((a, b) => a - b); assert(r[4] >= 3, '新三人太弱 ' + r[4]) }
 // 換人、快衝無敵
 { const s = SQ.newGame({ seed: 1 }); run(s, 70); SQ.step(s, { sw: 1 }); assert.equal(s.hero, 1); s.p.inv = 0; for (const o of [{ r: 1 }, {}, { r: 1 }]) SQ.step(s, o); assert(s.p.dash > 0); s.shots.push({ k: 'junk', x: s.p.x + 6, y: 24, vx: 0, vy: 0, dmg: 9, r: 8, t: 0 }); run(s, 3); assert.equal(s.hp, 100) }
 // 魔王沒血 → 連按兩下換人才放終結技；不按會站起來；連按 → 變大 → 機器人 → 必殺 → 過關

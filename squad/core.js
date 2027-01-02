@@ -5,14 +5,26 @@
   'use strict';
   const DT = 1 / 60, G = 900, ARENA = 380, LIVES = 3;
   const HEROES = [
-    { id: 'a', n: '紅業務', job: '上班族', sp: 116, dmg: 10, rg: 40, tm: .28, s: { n: 'cards', u: 'upper', d: 'slam' } },
-    { id: 'b', n: '黃店員', job: '店員', sp: 102, dmg: 13, rg: 58, tm: .36, s: { n: 'spin', u: 'heat', d: 'heal' } },
-    { id: 'c', n: '藍外送', job: '外送員', sp: 142, dmg: 7, rg: 34, tm: .19, s: { n: 'ram', u: 'drop', d: 'freeze' } }
+    { id: 'a', n: '紅業務', job: '上班族', sp: 116, dmg: 10, rg: 40, tm: .28, s: { n: 'cards', u: 'upper', d: 'slam', j: 'dive' } },
+    { id: 'b', n: '黃店員', job: '店員', sp: 102, dmg: 13, rg: 58, tm: .36, s: { n: 'spin', u: 'heat', d: 'heal', j: 'crate' } },
+    { id: 'c', n: '藍外送', job: '外送員', sp: 142, dmg: 7, rg: 34, tm: .19, s: { n: 'ram', u: 'drop', d: 'freeze', j: 'parcel' } },
+    { id: 'd', n: '綠會計', job: '會計', sp: 110, dmg: 9, rg: 46, tm: .26, s: { n: 'beads', u: 'bills', d: 'audit', j: 'ledger' } },
+    { id: 'e', n: '粉護理', job: '護理師', sp: 124, dmg: 8, rg: 42, tm: .23, s: { n: 'shot', u: 'bed', d: 'aid', j: 'drip' } },
+    { id: 'f', n: '黑保全', job: '保全', sp: 98, dmg: 13, rg: 50, tm: .36, s: { n: 'shield', u: 'baton', d: 'torch', j: 'quake' } }
   ];
   const SP = {
     cards: { n: '名片連發', cost: 30, tm: .5 }, upper: { n: '加班衝天', cost: 35, tm: .6 }, slam: { n: '影印重壓', cost: 35, tm: .7 },
     spin: { n: '拖地旋風', cost: 35, tm: .8 }, heat: { n: '微波加熱', cost: 35, tm: .7 }, heal: { n: '全店八折', cost: 50, tm: .6 },
-    ram: { n: '準時送達', cost: 30, tm: .5 }, drop: { n: '空投便當', cost: 35, tm: .6 }, freeze: { n: '紅燈停', cost: 40, tm: .5 }
+    ram: { n: '準時送達', cost: 30, tm: .5 }, drop: { n: '空投便當', cost: 35, tm: .6 }, freeze: { n: '紅燈停', cost: 40, tm: .5 },
+    dive: { n: '早退飛踢', cost: 30, tm: .7 }, crate: { n: '整箱砸下', cost: 35, tm: .4 }, parcel: { n: '急件連丟', cost: 30, tm: .45 },
+    beads: { n: '算盤飛珠', cost: 30, tm: .55 }, bills: { n: '發票風暴', cost: 35, tm: .8 }, audit: { n: '年底結算', cost: 40, tm: .6 }, ledger: { n: '帳本空投', cost: 30, tm: .4 },
+    shot: { n: '打一針', cost: 30, tm: .45 }, bed: { n: '推床快跑', cost: 35, tm: .5 }, aid: { n: '急救箱', cost: 50, tm: .6 }, drip: { n: '點滴迴旋', cost: 30, tm: .7 },
+    shield: { n: '盾牌推進', cost: 30, tm: .6 }, baton: { n: '甩棍連打', cost: 35, tm: .7 }, torch: { n: '巡邏強光', cost: 40, tm: .6 }, quake: { n: '重踩落地', cost: 35, tm: .9 }
+  };
+  // 道具：打倒戰鬥員會掉、打魔王時天上會掉；走過去就拿。w＝出現的比重
+  const ITEMS = {
+    bento: { n: '便當', d: '回血', w: 4 }, coffee: { n: '咖啡', d: '能量', w: 4 }, tonic: { n: '提神飲', d: '攻擊變強', w: 3 }, card: { n: '悠遊卡', d: '跑更快', w: 2 },
+    brolly: { n: '雨傘', d: '擋一次', w: 3 }, memo: { n: '緊急公文', d: '全場受傷', w: 2 }, bonus: { n: '獎金袋', d: '+2000', w: 2 }, alarm: { n: '鬧鐘', d: '時間 +8 秒', w: 2 }
   };
   const FOES = {
     grunt: { hp: 26, sp: 52, rg: 30, dmg: 7, wind: .5, h: 40 },
@@ -37,11 +49,11 @@
   const TW = [
     { id: 'normal', n: '平常日', d: '', w: 2 },
     { id: 'rush', n: '月底趕工', d: '雜兵變多，能量補很快', mob: 1, enK: 1.7, mul: .82 },
-    { id: 'makeup', n: '補班日', d: '時間變短，分數加成', tK: .8, mul: 1.05 },
-    { id: 'trip', n: '老闆出差', d: '魔王血少但出招快', bossHp: .75, bossSpd: .7, mul: .72 },
-    { id: 'tea', n: '下午茶', d: '過關回滿血，雜兵耐打', heal: 100, gruntHp: 1.5, mul: .85 },
-    { id: 'payday', n: '發薪日', d: '每關能量全滿，挨打更痛', en0: 100, dmg: 1.25, mul: 1.15 },
-    { id: 'nap', n: '午睡時間', d: '雜兵變少，魔王起床氣', mob: -1, bossDmg: 1.3, mul: 1.15 }
+    { id: 'makeup', n: '補班日', d: '時間變短，分數加成', tK: .8, mul: 1.25 },
+    { id: 'trip', n: '老闆出差', d: '魔王血少但出招快', bossHp: .75, bossSpd: .7, mul: .78 },
+    { id: 'tea', n: '下午茶', d: '過關回滿血，雜兵耐打', heal: 100, gruntHp: 1.5, mul: .96 },
+    { id: 'payday', n: '發薪日', d: '每關能量全滿，挨打更痛', en0: 100, dmg: 1.25, mul: 1.33 },
+    { id: 'nap', n: '午睡時間', d: '雜兵變少，魔王起床氣', mob: -1, bossDmg: 1.3, mul: 1.38 }
   ];
   const twOf = id => TW.find(t => t.id === id) || TW[0];
   function pickTw(s, last) { const all = TW.reduce((a, t) => a + (t.w || 1), 0); for (let k = 0; k < 20; k++) { let q = rnd(s) * all; for (const t of TW) { q -= t.w || 1; if (q < 0) { if (t.id !== last) return t; break } } } return TW.find(t => t.id !== last) }
@@ -52,7 +64,8 @@
 
   function newGame(o) {
     o = o || {};
-    const s = { rs: (o.seed == null ? Date.now() : o.seed) | 0, free: !!o.free, stage: o.stage || 0, loop: 0, score: 0, lives: LIVES, hp: 100, en: 30, hero: 0, t: 0, combo: 0, comboT: 0, best: 0, kills: 0, cleared: 0, ev: [], lastL: -9, lastR: -9, lastSw: -9, pl: 0, pr: 0 };
+    const s = { rs: (o.seed == null ? Date.now() : o.seed) | 0, free: !!o.free, stage: o.stage || 0, loop: 0, score: 0, lives: LIVES, hp: 100, en: 30, hero: 0, t: 0, combo: 0, comboT: 0, best: 0, kills: 0, cleared: 0, items: [], pow: 0, fast: 0, guard: 0, drop: 0, ev: [], lastL: -9, lastR: -9, lastSw: -9, pl: 0, pr: 0 };
+    s.team = Array.isArray(o.team) && o.team.length === 3 && new Set(o.team).size === 3 && o.team.every(i => HEROES[i]) ? o.team.slice() : [0, 1, 2]; s.hero = s.team[0];
     s.tw = o.twist ? twOf(o.twist) : s.free ? pickTw(s, o.last) : TW[0]; s.mul = s.tw.mul || 1; deal(s); if (s.tw.en0) s.en = s.tw.en0;
     enter(s); return s;
   }
@@ -69,7 +82,7 @@
     return Array.from({ length: 16 }, (_, i) => i < 2 && L < 1 ? 'grunt' : pool[Math.floor(rnd(s) * pool.length)]);
   }
   function enter(s) {
-    s.phase = 'walk'; s.pt = 0; s.wave = 0; s.x0 = 0; s.lock = true; s.spawn = 1.2; s.time = MOB_T * (s.tw.tK || 1); s.mix = mixOf(s); if (s.tw.en0) s.en = s.tw.en0; s.foes = []; s.shots = []; s.boss = null; s.hurt = 0;
+    s.phase = 'walk'; s.pt = 0; s.wave = 0; s.x0 = 0; s.lock = true; s.spawn = 1.2; s.time = MOB_T * (s.tw.tK || 1); s.mix = mixOf(s); if (s.tw.en0) s.en = s.tw.en0; s.foes = []; s.shots = []; s.items = []; s.drop = 9; s.boss = null; s.hurt = 0;
     s.p = { x: 110, y: 0, vy: 0, f: 1, act: null, inv: 1, stun: 0, dash: 0, swc: 0, run: 0, buf: 0 };
     ev(s, 'stage', { n: s.stage });
   }
@@ -78,14 +91,14 @@
   const add = (s, n) => { s.score += Math.round(n * s.mul) };
 
   function hitFoe(s, f, dmg, dir, o) {
-    o = o || {}; if (f.hp <= 0) return;
+    o = o || {}; if (f.hp <= 0) return; if (s.pow > 0) dmg *= 1.4;
     f.hp -= dmg; f.fl = .12; s.combo++; s.comboT = 2; s.best = Math.max(s.best, s.combo);
     if (!o.sp) s.en = Math.min(100, s.en + 4 * (s.tw.enK || 1));
     add(s, 10 + Math.min(40, s.combo)); ev(s, 'hit', { x: f.x, y: f.y + f.h * .55, d: Math.round(dmg), big: !!o.big });
     if (!f.boss) { f.vx = dir * (o.big ? 210 : 70); if (o.big) f.vy = 150; if (f.k !== 'tank' || o.big) { f.st = 'ow'; f.t = o.big ? .5 : .26 } }
     if (f.hp <= 0) {
       if (f.boss) { f.hp = 0; f.st = 'down'; f.t = 0; f.y = 0; s.phase = 'stun'; s.pt = 0; s.shots = []; ev(s, 'stun'); }
-      else { s.kills++; add(s, f.k === 'toss' ? 1200 : 1000); ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }) }
+      else { s.kills++; add(s, f.k === 'toss' ? 1200 : 1000); ev(s, 'kill', { x: f.x, y: f.y + 20, t: f.k }); if (rnd(s) < .16 && s.items.length < 3) drop(s, f.x, f.y + 20) }
     }
   }
   function area(s, x0, x1, y0, y1, dmg, dir, seen, o) {
@@ -94,6 +107,13 @@
       if (f.x + w < x0 || f.x - w > x1 || f.y + f.h < y0 || f.y > y1) continue; if (seen) seen.push(f); hitFoe(s, f, dmg, dir || Math.sign(f.x - s.p.x) || 1, o); n++ }
     return n;
   }
+  function drop(s, x, y, k) { if (!k) { const L = Object.keys(ITEMS).filter(q => q !== 'alarm' || s.phase === 'boss'); let w = rnd(s) * L.reduce((a, q) => a + ITEMS[q].w, 0); k = L.find(q => (w -= ITEMS[q].w) < 0) || L[0] } s.items.push({ k, x: clamp(x, s.x0 + 24, s.x0 + ARENA - 24), y, vy: 150, t: 0 }) }
+  function take(s, q) { s.got = (s.got || 0) + 1; const k = q.k; ev(s, 'item', { id: k, n: ITEMS[k].n, d: ITEMS[k].d, x: q.x, y: q.y + 20 });
+    if (k === 'bento') s.hp = Math.min(100, s.hp + 20); if (k === 'coffee') s.en = Math.min(100, s.en + 40); if (k === 'tonic') s.pow = 8; if (k === 'card') s.fast = 10; if (k === 'brolly') s.guard = 1; if (k === 'bonus') add(s, 2000); if (k === 'alarm') s.time += 8;
+    if (k === 'memo') for (const f of targets(s)) hitFoe(s, f, 26, Math.sign(f.x - s.p.x) || 1, { sp: 1, big: !f.boss }) }
+  function stepItems(s) { const p = s.p; s.pow = Math.max(0, s.pow - DT); s.fast = Math.max(0, s.fast - DT);
+    if (s.phase === 'boss' && (s.drop -= DT) <= 0) { s.drop = 15 + rnd(s) * 5; if (s.items.length < 2) { drop(s, s.x0 + 40 + rnd(s) * (ARENA - 80), 230); s.items[s.items.length - 1].vy = 0 } }
+    s.items = s.items.filter(q => { q.t += DT; if (q.y > 0 || q.vy > 0) { q.vy = Math.max(-170, q.vy - G * .6 * DT); q.y = Math.max(0, q.y + q.vy * DT) } if (q.t > .25 && Math.abs(q.x - p.x) < 20 && Math.abs(q.y - p.y) < 40) { take(s, q); return false } return q.t < 10 }) }
   function loseLife(s, why) {
     s.lives--; ev(s, 'life', { why });
     if (s.lives <= 0) { s.phase = 'over'; s.why = why; ev(s, 'over'); return true }
@@ -101,16 +121,18 @@
   }
   function hurt(s, dmg, dir) {
     const p = s.p; if (p.inv > 0 || p.dash > 0 || s.phase === 'over') return false;
+    if (s.guard > 0) { s.guard = 0; p.inv = 1; ev(s, 'guard', { x: p.x, y: p.y + 30 }); return false }
     dmg *= dmK(s); s.hp -= dmg; s.hurt += dmg; p.inv = .9; p.stun = .22; p.act = null; p.kx = dir * 130; s.combo = 0; s.en = Math.min(100, s.en + 5); ev(s, 'hurt', { x: p.x, y: p.y + 24, d: Math.round(dmg) });
     if (s.hp <= 0) loseLife(s, 'hp'); return true;
   }
 
   function useSp(s, inp) {
-    const p = s.p, id = hero(s).s[inp.u ? 'u' : inp.d ? 'd' : 'n'], q = SP[id];
+    const p = s.p, id = hero(s).s[p.y > 4 ? 'j' : inp.u ? 'u' : inp.d ? 'd' : 'n'], q = SP[id];
     if (s.en < q.cost) { ev(s, 'noen'); return }
-    s.en -= q.cost; p.act = { k: 'sp', id, t: 0, n: 0, seen: [] }; p.inv = Math.max(p.inv, id === 'cards' || id === 'heat' || id === 'drop' ? .25 : q.tm); ev(s, 'sp', { id, n: q.n, x: p.x, y: p.y });
-    if (id === 'upper') p.vy = 330;
+    s.en -= q.cost; p.act = { k: 'sp', id, t: 0, n: 0, seen: [] }; p.inv = Math.max(p.inv, ['cards', 'heat', 'drop', 'beads', 'bills', 'bed', 'torch', 'crate', 'parcel', 'ledger'].includes(id) ? .25 : q.tm); ev(s, 'sp', { id, n: q.n, x: p.x, y: p.y });
+    if (id === 'upper') p.vy = 330; if (id === 'dive') p.vy = Math.min(p.vy, 40); if (id === 'drip') p.vy = 190; if (id === 'quake') p.vy = -520; if (['crate', 'parcel', 'ledger'].includes(id)) p.vy = Math.max(p.vy, 130);
   }
+  const own = (s, k, x, y, vx, vy, dmg, r, o) => { s.shots.push(Object.assign({ own: 1, k, x, y, vx, vy, dmg, r, t: 0 }, o)); ev(s, 'throw') };
   function runSp(s, a) {
     const p = s.p, d = p.f, at = t => a.t >= t && a.t - DT < t;
     switch (a.id) {
@@ -123,6 +145,25 @@
       case 'ram': if (a.t < .42) { p.x += d * 430 * DT; area(s, p.x - 24, p.x + 24, p.y - 6, p.y + 50, 42, d, a.seen, { sp: 1, big: 1 }) } break;
       case 'drop': if (at(.12)) for (let i = 0; i < 5; i++) s.shots.push({ own: 1, k: 'lunch', x: p.x + d * (20 + i * 26), y: 150 + i * 26, vx: 0, vy: -330, dmg: 17, r: 17, t: 0 }); break;
       case 'freeze': if (at(.15)) { for (const f of targets(s)) { f.fr = f.boss ? 1.6 : 2.6; hitFoe(s, f, 14, 0, { sp: 1 }) } ev(s, 'freeze') } break;
+      // 空中必殺
+      case 'dive': if (p.y > 0) { p.x += d * 300 * DT; p.vy = Math.min(p.vy, -130); area(s, p.x - 20, p.x + 30, p.y - 14, p.y + 46, 40, d, a.seen, { sp: 1, big: 1 }) } else a.t = Math.max(a.t, .62); break;
+      case 'crate': if (at(.08)) own(s, 'crate', p.x + d * 26, p.y + 34, d * 90, -60, 44, 20, { g: 700, boom: 54 }); break;
+      case 'parcel': for (const t of [.06, .16, .26]) if (at(t)) { own(s, 'parcel', p.x + d * 14, p.y + 22, d * (150 + a.n * 90), -170, 19, 11, { big: 1 }); a.n++ } break;
+      case 'ledger': if (at(.08)) for (let i = -1; i <= 1; i++) own(s, 'ledger', p.x + d * 40 + i * 46, p.y + 60 + Math.abs(i) * 14, 0, -260, 21, 14, { big: 1 }); break;
+      case 'drip': if (Math.floor(a.t / .13) > a.n) { a.n++; p.x += d * 7; area(s, p.x - 50, p.x + 50, p.y - 34, p.y + 52, 11, 0, null, { sp: 1 }) } break;
+      case 'quake': if (p.y <= 0 && !a.n) { a.n = 1; a.t = .68; area(s, p.x - 92, p.x + 92, 0, 46, 46, 0, null, { sp: 1, big: 1 }); ev(s, 'boom', { x: p.x, r: 92 }) } break;
+      // 會計
+      case 'beads': for (let i = 0; i < 5; i++) if (at(.07 + i * .08)) own(s, 'bead', p.x + d * 16, p.y + 14 + i % 3 * 12, d * 360, 0, 13, 7); break;
+      case 'bills': if (Math.floor(a.t / .14) > a.n) { a.n++; area(s, p.x - 72, p.x + 72, p.y, p.y + 110, 12, 0, null, { sp: 1, big: a.n === 5 }) } break;
+      case 'audit': if (at(.3)) { const n = Math.min(30, s.combo); area(s, p.x - 110, p.x + 110, 0, 90, 30 + n, 0, null, { sp: 1, big: 1 }); ev(s, 'boom', { x: p.x, r: 110 }); ev(s, 'audit', { x: p.x, y: 96, d: n }) } break;
+      // 護理師
+      case 'shot': if (a.t > .1 && a.t < .3) { p.x += d * 150 * DT; area(s, d > 0 ? p.x : p.x - 78, d > 0 ? p.x + 78 : p.x, p.y + 4, p.y + 50, 50, d, a.seen, { sp: 1, big: 1 }) } break;
+      case 'bed': if (at(.12)) own(s, 'bed', p.x + d * 30, 16, d * 250, 0, 38, 22, { big: 1, pierce: [] }); break;
+      case 'aid': if (at(.3)) { s.hp = Math.min(100, s.hp + 16); p.inv = Math.max(p.inv, 2); ev(s, 'heal', { x: p.x, y: p.y + 40 }) } break;
+      // 保全
+      case 'shield': if (a.t < .5) { p.x += d * 230 * DT; if (Math.floor(a.t / .12) > a.n) { a.n++; area(s, d > 0 ? p.x : p.x - 40, d > 0 ? p.x + 40 : p.x, p.y - 4, p.y + 54, a.n === 4 ? 20 : 11, d, null, { sp: 1, big: a.n === 4 }) } s.shots = s.shots.filter(b => b.own || Math.abs(b.x - p.x) > 46) } break;
+      case 'baton': if (Math.floor(a.t / .1) > a.n) { a.n++; p.x += d * 4; area(s, d > 0 ? p.x - 6 : p.x - 62, d > 0 ? p.x + 62 : p.x + 6, p.y - 4, p.y + 64, 11, d, null, { sp: 1, big: a.n === 6 }) } break;
+      case 'torch': if (a.t > .14 && Math.floor((a.t - .14) / .13) >= a.n && a.n < 3) { a.n++; for (const f of targets(s)) if ((f.x - p.x) * d > -10 && f.y < 70) { f.fr = Math.max(f.fr, f.boss ? .5 : 1.3); hitFoe(s, f, 14, d, { sp: 1 }) } } break;
     }
   }
   function stepHero(s, inp, fight) {
@@ -131,14 +172,14 @@
     let dash = 0; if (inp.l && !s.pl) { if (s.t - s.lastL < .28) dash = -1; s.lastL = s.t } if (inp.r && !s.pr) { if (s.t - s.lastR < .28) dash = 1; s.lastR = s.t }
     if (p.stun > 0) { p.stun -= DT; p.x += p.kx * DT }
     else {
-      if (inp.sw && fight && p.swc <= 0 && !(p.act && p.act.k === 'sp')) { s.hero = (s.hero + 1) % 3; p.swc = .3; p.act = null; p.inv = Math.max(p.inv, .2); ev(s, 'swap', { x: p.x, y: p.y }) }
+      if (inp.sw && fight && p.swc <= 0 && !(p.act && p.act.k === 'sp')) { s.hero = s.team[(s.team.indexOf(s.hero) + 1) % 3]; p.swc = .3; p.act = null; p.inv = Math.max(p.inv, .2); ev(s, 'swap', { x: p.x, y: p.y }) }
       if (dash && !(p.act && p.act.k === 'sp') && p.dash <= 0) { p.dash = .2; p.dd = dash; p.f = dash; p.act = null; ev(s, 'dash', { x: p.x, y: p.y }) }
       if (inp.atk) p.buf = .18;
       if (inp.sp && fight && !(p.act && p.act.k === 'sp')) useSp(s, inp);
       if (!p.act && p.buf > 0 && fight) { p.act = { k: 'atk', i: 0, t: 0, seen: [] }; p.buf = 0; ev(s, 'swing', { i: 0 }) }
       const mv = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), a = p.act;
       if (p.dash > 0) { p.dash -= DT; p.x += p.dd * 330 * DT }
-      else if (!a || a.k === 'atk' && p.y > 0) { if (mv) { p.f = mv; p.x += mv * hero(s).sp * DT } p.run = mv ? p.run + DT : 0 }
+      else if (!a || a.k === 'atk' && p.y > 0) { if (mv) { p.f = mv; p.x += mv * hero(s).sp * (s.fast > 0 ? 1.3 : 1) * DT } p.run = mv ? p.run + DT : 0 }
       if (inp.jump && p.y <= 0 && !(a && a.k === 'sp')) { p.vy = 330; ev(s, 'jump') }
       if (a) {
         a.t += DT;
@@ -190,13 +231,14 @@
     } else if (b.t <= 0) { b.st = 'go'; b.t = (rage ? .35 : .7) + rnd(s) * .5 }
     b.x = clamp(b.x, s.x0 + 30, s.x0 + ARENA - 30);
   }
+  function burst(s, b, hit) { area(s, b.x - b.boom, b.x + b.boom, 0, 60, b.dmg * .6, 0, hit ? [hit] : null, { sp: 1, big: 1 }); ev(s, 'boom', { x: b.x, r: b.boom }) }
   function stepShots(s) {
     const p = s.p;
     s.shots = s.shots.filter(b => {
-      b.t += DT; b.x += b.vx * DT; b.y += b.vy * DT;
-      if (b.own) { for (const f of targets(s)) if (f.hp > 0 && Math.abs(f.x - b.x) < b.r + (f.boss ? 26 : 11) && b.y > f.y - b.r && b.y < f.y + f.h + b.r) { hitFoe(s, f, b.dmg, Math.sign(b.vx) || s.p.f, { sp: 1, big: b.k === 'lunch' }); return false } }
+      b.t += DT; if (b.g) b.vy -= b.g * DT; b.x += b.vx * DT; b.y += b.vy * DT;
+      if (b.own) { for (const f of targets(s)) if (f.hp > 0 && !(b.pierce && b.pierce.includes(f)) && Math.abs(f.x - b.x) < b.r + (f.boss ? 26 : 11) && b.y > f.y - b.r && b.y < f.y + f.h + b.r) { hitFoe(s, f, b.dmg, Math.sign(b.vx) || s.p.f, { sp: 1, big: b.big || b.k === 'lunch' }); if (b.pierce) { b.pierce.push(f); continue } if (b.boom) burst(s, b, f); return false } }
       else if (Math.abs(p.x - b.x) < b.r + 8 && b.y > p.y - b.r && b.y < p.y + 40 + b.r * .4) { if (p.dash > 0 || p.inv > 0) return true; hurt(s, b.dmg, Math.sign(b.vx) || 1); return false }
-      if (b.y <= 0) { ev(s, 'splat', { x: b.x, own: b.own }); return false }
+      if (b.y <= 0) { if (b.boom) burst(s, b); ev(s, 'splat', { x: b.x, own: b.own }); return false }
       return b.t < 3 && b.x > s.x0 - 60 && b.x < s.x0 + ARENA + 60;
     });
   }
@@ -237,7 +279,7 @@
     const p = s.p, d2 = dbl(s, inp);
     switch (s.phase) {
       case 'walk': {
-        stepHero(s, inp, true); for (const f of s.foes) stepFoe(s, f); stepShots(s); s.foes = s.foes.filter(f => f.hp > 0);
+        stepHero(s, inp, true); for (const f of s.foes) stepFoe(s, f); stepShots(s); stepItems(s); s.foes = s.foes.filter(f => f.hp > 0);
         p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14); for (const f of s.foes) if (f.x > s.x0 + 8 && f.x < s.x0 + ARENA - 8) f.x = clamp(f.x, s.x0 + 10, s.x0 + ARENA - 10);
         s.time -= DT; s.spawn -= DT;
         if (s.time > 0 && s.spawn <= 0 && s.foes.length < MOB_MAX + (s.loop ? 1 : 0) + (s.tw.mob || 0)) { const w = s.mix; foe(s, w[s.wave++ % w.length], rnd(s) < .5 ? s.x0 - 10 : s.x0 + ARENA + 10); s.spawn = 1.6 + rnd(s) * 1.4 - Math.min(.6, s.stage * .08) }
@@ -247,10 +289,10 @@
       }
       case 'intro': if (s.pt > 1.5) { s.phase = 'boss'; s.pt = 0; s.time = BOSS_T * (s.tw.tK || 1) } break;
       case 'boss':
-        s.time -= DT; stepHero(s, inp, true); if (s.phase === 'boss') { for (const f of s.foes) stepFoe(s, f); stepBoss(s, s.boss) } if (s.phase === 'boss') stepShots(s);
+        s.time -= DT; stepHero(s, inp, true); if (s.phase === 'boss') { for (const f of s.foes) stepFoe(s, f); stepBoss(s, s.boss) } if (s.phase === 'boss') stepShots(s); if (s.phase === 'boss') stepItems(s);
         s.foes = s.foes.filter(f => f.hp > 0); p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14);
         if (s.phase === 'boss' && s.time <= 0 && !loseLife(s, 'time')) s.time = BOSS_T * (s.tw.tK || 1);
-        if (s.phase === 'stun') { s.foes = []; s.lastSw = -9 }
+        if (s.phase === 'stun') { s.foes = []; s.items = []; s.lastSw = -9 }
         break;
       case 'stun':
         stepHero(s, Object.assign({}, inp, { sp: 0 }), true); p.x = clamp(p.x, s.x0 + 14, s.x0 + ARENA - 14);
@@ -270,5 +312,5 @@
     }
     s.pl = inp.l; s.pr = inp.r; return s;
   }
-  root.SQ = { MOB_T, MOB_MAX, DT, ARENA, LIVES, HEROES, SP, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, sk, hero, TW };
+  root.SQ = { MOB_T, MOB_MAX, DT, ARENA, LIVES, HEROES, SP, ITEMS, drop, FOES, STAGES, MV, GM, BOSS_T, ROBO_T, STUN_T, newGame, step, st, sk, hero, TW };
 })(typeof window !== 'undefined' ? window : globalThis);
