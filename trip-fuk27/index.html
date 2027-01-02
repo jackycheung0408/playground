@@ -66,7 +66,7 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .day h2{writing-mode:vertical-rl;padding:16px 0;display:flex;align-items:center;font-size:21px;letter-spacing:.28em;color:#f6efdd;background:var(--ai) var(--sei)}
 .day.past{filter:grayscale(1);opacity:.6}
 .day>div{padding:0 9px 9px}
-.wx{display:flex;align-items:center;justify-content:space-between;margin:0;padding:9px 6px 7px 0;font-size:13px;color:var(--sub)}.wx span{display:inline-flex;align-items:center;gap:4px}.wx .ic{width:16px;height:16px}
+.wx{display:flex;align-items:center;justify-content:space-between;margin:0;padding:9px 6px 7px 0;font-size:13px;color:var(--sub)}.wx span{display:inline-flex;align-items:center;gap:4px}.wx .ic{width:16px;height:16px}.wx small{margin-left:6px;font-size:.85em}
 .planbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
 .slot{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid #a9b2ba;background:#fffdf6}.slot+.slot{margin-top:12px}
 .lab{display:flex;align-items:center;padding-left:11px;font:700 1.06em var(--min);letter-spacing:.06em;color:var(--ai);background:#d9e0e4}
@@ -1236,15 +1236,36 @@ function chip(it){
   return c;
 }
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
-let wx={};try{wx=JSON.parse(localStorage.getItem(KEY+'-wx2'))||{}}catch(e){}
+// 天氣：日本氣象廳（福岡地方）為主，每天 5、11、17 點發布；還沒發布的日子先用 Open-Meteo，標「暫估」。存在手機，沒網路看上次的
+let wx={};try{wx=JSON.parse(localStorage.getItem(KEY+'-wx3'))||{}}catch(e){}
+const SKY={'cloud-lightning':'140 240 250 350 450','snowflake':'104 105 115 116 117 160 170 181 204 205 215 216 217 228 229 230 260 270 281 303 309 314 315 322 326 327 340 361 371','cloud-rain':'102 103 106 107 108 112 113 114 118 119 120 121 122 125 126 127 128 202 203 206 207 208 212 213 214 218 219 220 221 222 224 225 226','cloud-sun':'101 110 111 132 201 210 211 223'};
+const jsky=c=>Object.keys(SKY).find(k=>SKY[k].includes(c))||{1:'sun',2:'cloud',3:'cloud-rain',4:'snowflake'}[c[0]];
 const sky=c=>c===0?'sun':c<3?'cloud-sun':c<49?'cloud':c<70||(c>79&&c<83)?'cloud-rain':c<87?'snowflake':'cloud-lightning';
-async function weather(){
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16',{signal:AbortSignal.timeout(8000)});
-    const y=(await r.json()).daily;
-    y.time.forEach((t,i)=>{if(y.temperature_2m_max[i]!=null)wx[t]=[sky(y.weather_code[i]),Math.round(y.temperature_2m_min[i])+'～'+Math.round(y.temperature_2m_max[i])+'°',(y.precipitation_probability_max[i]??'–')+'%']});
-    localStorage.setItem(KEY+'-wx2',JSON.stringify(wx));if(!dragging)render();
-  }catch(e){}
+function jma(d){
+  const o={},has=x=>x!=null&&x!=='',at=(t,k,v)=>{if(has(v))(o[t.slice(0,10)]??={})[k]=v},own=(ts,c)=>ts.areas.find(a=>a.area.code===c)||ts.areas[0],[s,w]=d,on=s.reportDatetime.slice(0,10);
+  if(w){const [x,y]=w.timeSeries,a=own(x,'400000'),b=own(y,'82182');
+    x.timeDefines.forEach((t,i)=>{at(t,'i',jsky(a.weatherCodes[i]));at(t,'p',a.pops[i])});y.timeDefines.forEach((t,i)=>{at(t,'lo',b.tempsMin[i]);at(t,'hi',b.tempsMax[i])})}
+  const [x,y,z]=s.timeSeries,a=own(x,'400010'),b=own(y,'400010'),c=own(z,'82182'),p={};
+  x.timeDefines.forEach((t,i)=>at(t,'i',jsky(a.weatherCodes[i])));
+  y.timeDefines.forEach((t,i)=>{const k=t.slice(0,10);if(has(b.pops[i]))p[k]=Math.max(p[k]??0,+b.pops[i])});for(const k in p)at(k,'p',String(p[k]));
+  // 當天的最低溫氣象廳不再發布（欄位會填成最高溫），沿用前一天存的
+  z.timeDefines.forEach((t,i)=>{const h=t.slice(11,13);if(h==='09')at(t,'hi',c.temps[i]);else if(t.slice(0,10)>on)at(t,'lo',c.temps[i])});
+  for(const k in o)o[k].at=s.reportDatetime;return o;
 }
+const getJ=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;return r.json()};
+let wxAt=0;
+async function weather(force){
+  if(!force&&Date.now()-wxAt<600000)return;let ok=false;
+  try{const o=jma(await getJ('https://www.jma.go.jp/bosai/forecast/data/forecast/400000.json'));
+    for(const k in o)wx[k]=wx[k]?.at?{...wx[k],...o[k]}:o[k];ok=true}catch(e){}
+  if(DAYS.some((x,d)=>isoOf(d)>=today()&&!wx[isoOf(d)]?.at))try{
+    const y=(await getJ('https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16')).daily;
+    y.time.forEach((t,i)=>{if(y.temperature_2m_max[i]!=null&&!wx[t]?.at)wx[t]={i:sky(y.weather_code[i]),lo:Math.round(y.temperature_2m_min[i]),hi:Math.round(y.temperature_2m_max[i]),p:y.precipitation_probability_max[i]}})}catch(e){ok=false}
+  if(ok)wxAt=Date.now();
+  try{localStorage.setItem(KEY+'-wx3',JSON.stringify(wx));localStorage.removeItem(KEY+'-wx2')}catch(e){}
+  if(!dragging)render();
+}
+const wxT=w=>[w.lo,w.hi].filter(x=>x!=null).join('～'),wxBy=w=>w.at?'氣象廳 '+(+w.at.slice(5,7))+'/'+(+w.at.slice(8,10))+' '+w.at.slice(11,16):'暫估';
 function place(z){if(sel)act('mv',sel,z,null)}
 // 沒手動選分類的，用名稱猜
 const CATS=['景點','美食','購物','其他'];
@@ -1268,7 +1289,7 @@ function render(){
   const pk=S.items.find(x=>x[0]===sel);$('picked').hidden=!pk;if(pk){$('pickT').textContent=pk[2].split('\n')[0];$('stash').hidden=!pk[1]}
   $('days').replaceChildren(...DAYS.map(([day,date],d)=>{
     const iso=isoOf(d),past=iso<today(),box=el('section',past?'day past':'day'),h=el('h2','',day),body=el('div'),w=wx[iso],top=el('p','wx',date.replace(' ','（')+'）');box.hidden=d!==cur;
-    const e=el('span');if(past)e.textContent='已結束';else if(w)e.append(ic(w[0]),w[1],ic('umbrella'),w[2]);top.append(e);body.append(top);box.append(h,body);
+    const e=el('span');if(past)e.textContent='已結束';else if(w){e.append(ic(w.i));if(wxT(w))e.append(wxT(w)+'°');if(w.p!=null)e.append(ic('umbrella'),w.p+'%');e.append(el('small','',wxBy(w)))}top.append(e);body.append(top);box.append(h,body);
     SLOTS.forEach((name,k)=>{
       const z=1+d*4+k,list=S.items.filter(x=>x[1]===z),row=el('div','slot'),zone=el('div','zone');
       row.dataset.z=z;zone.append(...list.map(chip));row.onclick=()=>place(z);
@@ -1620,7 +1641,7 @@ $('jump').append(...DAYS.map(([,date],d)=>{const iso=isoOf(d),[md,wk]=date.split
   setTimeout(()=>{if(ok)scrollTo(0,+at.y||0);atReady=true},300);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)keepAt()});addEventListener('pagehide',keepAt);
 }
-setInterval(weather,3600000);
+setInterval(()=>{if(!document.hidden)weather()},900000);
 setInterval(()=>{if(!document.hidden&&!dragging)sync()},5000);
 // 桌面 App 沒有重新整理鈕：回到畫面就抓資料並檢查頁面有沒有改版
 const MINE=[document.currentScript.textContent,document.querySelector('style').textContent];
@@ -1632,14 +1653,14 @@ const checkVer=async()=>{const old=await isOld();if(old)$('newVer').hidden=false
 $('newVer').onclick=()=>{keep();location.reload()};
 $('fresh').onclick=async()=>{
   $('fresh').disabled=true;$('fresh').classList.add('spin');$('freshT').textContent='更新中';
-  const [,old]=await Promise.all([sync(),checkVer(),weather(),fxLoad()]);
+  const [,old]=await Promise.all([sync(),checkVer(),weather(true),fxLoad()]);
   if(old){keep();location.reload();return}
   $('fresh').disabled=false;$('fresh').classList.remove('spin');$('freshT').textContent=$('msg').textContent.startsWith('離線')?'沒有網路':'已是最新';
   setTimeout(()=>{$('freshT').textContent='重新整理'},2500);
 };
-addEventListener('visibilitychange',()=>{if(!document.hidden){sync();checkVer()}});
-addEventListener('pageshow',e=>{if(e.persisted){sync();checkVer()}});
-addEventListener('online',sync);
+addEventListener('visibilitychange',()=>{if(!document.hidden){sync();checkVer();weather()}});
+addEventListener('pageshow',e=>{if(e.persisted){sync();checkVer();weather()}});
+addEventListener('online',()=>{sync();weather(true)});
 // iPhone 會忽略 user-scalable=no，兩指縮放要自己擋
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
