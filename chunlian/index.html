@@ -150,20 +150,20 @@ details[open] summary{margin-bottom:8px}
 <section class="scr on" id="home">
   <div class="hero"><h1>春聯小舖</h1><p>寫一副自己的春聯，貼在門口過好年</p></div>
   <div class="modes">
-    <button class="mode" data-go="m1"><div class="fu"><span>寫</span></div><div><b>手寫春聯</b><small>手指當毛筆，在紅紙上一字一字寫，自動有毛筆的頓筆和出鋒。寫完貼到門口，或下載實際尺寸去印。</small></div></button>
-    <button class="mode" data-go="m2"><div class="fu"><span>選</span></div><div><b>選字生成</b><small>挑吉祥話、字體、灑金紙，一鍵生成整副春聯圖。也能自己打字。</small></div></button>
-    <button class="mode" data-go="m3"><div class="fu"><span>描</span></div><div><b>寫字評分</b><small>照字帖描字，依筆順和準確度打分。<em id="homeDaily">今日挑戰</em>，和大家比分數。</small></div></button>
+    <button class="mode" data-go="m1"><div class="fu"><span>寫</span></div><div><b>自己寫春聯</b><small>用手指寫，貼到你家門口</small></div></button>
+    <button class="mode" data-go="m2"><div class="fu"><span>選</span></div><div><b>挑字做春聯</b><small>不用寫，挑吉祥話就出圖</small></div></button>
+    <button class="mode" data-go="m3"><div class="fu"><span>描</span></div><div><b>描字比分數</b><small><em id="homeDaily">今日挑戰</em></small></div></button>
   </div>
   <div class="foot"><a href="../" style="color:inherit">← 回 Playground</a><button id="aboutBtn">字體與資料授權</button><button id="sndBtn">音效：開</button></div>
 </section>
 
 <!-- 手寫：設定 -->
 <section class="scr" id="m1">
-  <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>手寫春聯</h2><span class="tsp"></span></div>
+  <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>自己寫春聯</h2><span class="tsp"></span></div>
   <div class="resume" id="m1Resume" hidden><b id="m1ResumeT">上次寫到一半</b><div class="row"><button class="btn main sm" id="m1Cont">繼續上次</button><button class="btn sm" id="m1New">寫新的</button></div></div>
   <p class="lbl">要寫什麼？</p>
   <div class="chips" id="m1Fmt"></div>
-  <p class="lbl">字帖（打你想寫的字，寫的時候會淡淡墊在底下；也可以不照著寫）</p>
+  <p class="lbl">要寫的字（可以改）</p>
   <div id="m1Texts" style="display:grid;gap:6px"></div>
   <div class="row"><button class="btn sm" id="m1Shuffle">換一組吉祥話</button><button class="btn sm" id="m1Guide" aria-pressed="true">底稿：開</button></div>
   <p class="lbl">紅紙</p>
@@ -187,7 +187,6 @@ details[open] summary{margin-bottom:8px}
     <button class="btn sm" id="padClear">重寫這字</button>
   </div>
   <div class="row"><button class="btn" id="padPrev">‹ 上一字</button><button class="btn main" id="padNext">下一字 ›</button></div>
-  <p class="note">按住拖曳寫字。「毛筆」會自動頓筆、出鋒；圓頭、扁頭粗細固定；飛白有乾筆紋。</p>
 </section>
 
 <!-- 成品（手寫與生成共用） -->
@@ -203,7 +202,7 @@ details[open] summary{margin-bottom:8px}
 
 <!-- 選字生成 -->
 <section class="scr" id="m2">
-  <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>選字生成</h2><span class="tsp"></span></div>
+  <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>挑字做春聯</h2><span class="tsp"></span></div>
   <div class="cvwrap"><canvas id="genCv"></canvas></div>
   <div class="chips" id="genView" style="justify-content:center"></div>
   <p class="lbl">吉祥話</p>
@@ -229,8 +228,8 @@ details[open] summary{margin-bottom:8px}
 
 <!-- 寫字評分：選單 -->
 <section class="scr" id="m3">
-  <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>寫字評分</h2><button class="back" id="m3Board" aria-label="排行榜">🏆</button></div>
-  <div class="today"><small id="m3Date">今日挑戰</small><div class="ph" id="m3Phrase">吉祥如意</div><small>每天台灣時間午夜換一組，大家寫同樣四個字</small></div>
+  <div class="top"><button class="back" data-go="home" aria-label="回首頁">‹</button><h2>描字比分數</h2><button class="back" id="m3Board" aria-label="排行榜">🏆</button></div>
+  <div class="today"><small id="m3Date">今日挑戰</small><div class="ph" id="m3Phrase">吉祥如意</div><small>每天換一組</small></div>
   <div class="stats" id="m3Stats"></div>
   <button class="btn main" id="m3Free">自由模式</button>
   <button class="btn" id="m3Go">今日挑戰</button>
@@ -238,7 +237,7 @@ details[open] summary{margin-bottom:8px}
   <div class="phlist" id="m3Phr"></div>
   <p class="lbl">單字練習</p>
   <div class="pickgrid" id="m3Chars"></div>
-  <p class="note">怎麼算分：每個字 100 分＝筆順與下筆 40 分（寫錯一筆扣 10）＋準確度 60 分（每一筆和字帖的貼合程度）。<br>字帖只收兩岸筆順相同的字。</p>
+  <p class="note">每字 100 分：筆順 40（錯一筆扣 10）＋準確度 60</p>
 </section>
 
 <!-- 寫字評分：描字 -->
@@ -247,7 +246,7 @@ details[open] summary{margin-bottom:8px}
   <div class="hud"><div><small>第幾字</small><b id="trK">1/4</b></div><div class="c"><small>這個字第幾筆</small><b id="trS">1/9</b></div><div class="r"><small>時間</small><b id="trT">0:00</b></div></div>
   <div class="cvwrap"><canvas id="trCv"></canvas></div>
   <div class="row"><button class="btn" id="trHint">看這一筆（扣 10 分）</button><button class="btn" id="trRedo">這字重來</button></div>
-  <p class="note">照紅色字帖一筆一筆描。寫錯筆順、方向或歪太多，那一筆不算，會扣分；同一筆錯 3 次就直接幫你補上。</p>
+  <p class="note">照紅色字帖一筆一筆描</p>
 </section>
 
 <!-- 寫字評分：結果 -->
@@ -273,7 +272,7 @@ details[open] summary{margin-bottom:8px}
 <!-- 列印版 -->
 <div class="ov" id="printOv" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="card">
   <h3 id="pTitle">下載列印版春聯</h3>
-  <p>上聯、下聯、橫批、斗方各存一張高解析 PNG，圖檔已設好實際尺寸，拿去影印店或文具店照原尺寸印就好。斗方的字是斜的，印出來轉 45 度貼成菱形。</p>
+  <p>每張紙存一個圖檔，拿去影印店照原尺寸印。</p>
   <p class="lbl">尺寸</p><div class="chips" id="prSize"></div>
   <canvas id="prDemo" role="img" aria-label="貼法示意圖"></canvas>
   <p class="note" id="prHow"></p>
@@ -432,30 +431,36 @@ function brushStroke(ctx,pts,o){
   let v=0;for(let i=0;i<N;i++){const j=Math.max(0,i-3),dt=Math.max(4,S[i].t-S[j].t),vv=(S[i].s-S[j].s)/dt;v=i?v+(vv-v)*.3:0;S[i].v=v}
   // 起筆停留＝頓筆
   let dwell=0;for(let i=0;i<N;i++){if(S[i].s>size*.3){dwell=S[i].t-S[0].t;break}}if(N&&total<=size*.3)dwell=S[N-1].t-S[0].t;
-  const pen=S.some(p=>p.p>=0&&p.p!==.5&&p.p!==0),auto=!o.syn&&!pen,tip=o.tip||'mao',even=tip==='round'||tip==='flat';
+  const pen=S.some(p=>p.p>=0&&p.p!==.5&&p.p!==0),auto=!o.syn&&!pen,tip=o.tip||'mao',even=tip==='round'||tip==='flat',mao=auto&&tip==='mao';// mao＝手寫毛筆：提按、藏鋒、毛邊、暈染
   // 自動書法筆形（手機沒有壓力感應）：起筆一定有頓，寫快寫慢只小幅影響粗細
   const boost=auto?Math.max(.55,Math.min(1,dwell/260)):Math.min(1,dwell/260);
   let w=0;for(let i=0;i<N;i++){const p=S[i];let tw=auto?size*Math.min(1.05,Math.max(.78,1.02-.12*p.v/vn)):size*Math.min(1.12,Math.max(.3,1.12-.5*p.v/vn));
     if(pen&&p.p>=0)tw=size*(.22+.98*p.p)*Math.min(1.1,Math.max(.6,1.05-.15*p.v/vn));
     const st=Math.min(1,p.s/(size*.7)),w0=size*(.82+.38*boost);tw=w0+(tw-w0)*(st*st*(3-2*st));
     if(even)tw=size*(tip==='flat'?1.25:1);
-    w=i?w+(tw-w)*.22:tw;p.w=w}
+    if(mao){// 提按：慢＝按下去變粗，快＝提起來變細；轉折處頓一下
+      tw=size*Math.min(1.3,Math.max(.52,1.3-.78*p.v/vn));
+      const k=Math.ceil(size*.5/ds),a=S[Math.max(0,i-k)],c=S[Math.min(N-1,i+k)],ux=p.x-a.x,uy=p.y-a.y,vx=c.x-p.x,vy=c.y-p.y,m=Math.hypot(ux,uy)*Math.hypot(vx,vy);
+      if(m>size*size*.08)tw*=1+.34*Math.max(0,Math.min(1,(.8-(ux*vx+uy*vy)/m)/.8))}
+    w=i?w+(tw-w)*(mao?.14:.22):tw;p.w=w}
+  // 起筆藏鋒：尖入、按下、再提起來走
+  if(mao&&total>size)for(const p of S){const u=p.s/size;if(u<.3)p.w*=.62+1.9*u;else if(u<1)p.w*=1.19-.27*(u-.3)}
   // 收筆：撇＝越寫越細再出鋒；捺＝先壓粗再出鋒；橫豎慢收＝頓一下；寫很快也會出鋒
   const ve=N>3?(S[N-1].v+S[N-2].v+S[N-3].v)/3:0,ea=S[Math.max(0,N-1-Math.ceil(size*.6/ds))],eb=S[N-1],eL=Math.hypot(eb.x-ea.x,eb.y-ea.y)||1,edx=(eb.x-ea.x)/eL,edy=(eb.y-ea.y)/eL,
     diag=auto&&edy>.35&&Math.abs(edx)>.3&&total>size*1.5,fromEnd=i=>S[N-1].s-S[i].s;
   if(N>2&&!o.noTail&&!even&&(diag||ve>vn*(auto?1.1:.55))){
     if(diag&&edx>0){const L0=size*1.2;for(let i=N-1;i>=0&&fromEnd(i)<L0;i--)S[i].w*=1+.35*(1-fromEnd(i)/L0)}
     else if(diag){const L0=Math.min(total*.55,size*3);for(let i=N-1;i>=0&&fromEnd(i)<L0;i--)S[i].w*=1-.45*(1-fromEnd(i)/L0)}
-    const tl=auto?size*(diag?(edx>0?1.3:1):.6):Math.min(size*2,Math.max(size*.3,ve*26)),k=Math.ceil(tl/ds),w1=eb.w;
-    for(let i=1;i<=k;i++){const f=i/k;S.push({x:eb.x+edx*tl*f,y:eb.y+edy*tl*f,t:eb.t,v:ve,s:eb.s+tl*f,w:w1*Math.pow(1-f,1.3)+size*.03,tail:f})}}
+    const tl=mao?size*(diag?(edx>0?1.8:1.6):1):auto?size*(diag?(edx>0?1.3:1):.6):Math.min(size*2,Math.max(size*.3,ve*26)),k=Math.ceil(tl/ds),w1=eb.w;
+    for(let i=1;i<=k;i++){const f=i/k;S.push({x:eb.x+edx*tl*f,y:eb.y+edy*tl*f,t:eb.t,v:ve,s:eb.s+tl*f,w:w1*Math.pow(1-f,mao?1.6:1.3)+size*(mao?.015:.03),tail:f})}}
   else if(even){}
   else if(N>2&&auto){const L0=size*.45;for(let i=N-1;i>=0&&fromEnd(i)<L0;i--)S[i].w*=1+.12*(1-fromEnd(i)/L0)}
   else if(N>2){for(let i=N-1,c=0;i>=0&&c<4;i--,c++)S[i].w*=1-.08*(4-c)/4}
   const M=S.length,end=S[M-1].s;
   // 墨量→乾筆程度
-  for(const p of S){const ink=1-p.s/(size*4.6),sp=Math.max(0,p.v/vn-1.25)*.2;
+  for(const p of S){const ink=1-p.s/(size*4.6),sp=mao?Math.min(.46,Math.max(0,p.v/vn-.8)*.5):Math.max(0,p.v/vn-1.25)*.2;// 毛筆快速帶過露飛白
     // 手寫的筆不會沒墨（乾度上限低於 .35，實心芯一直在）；只有程式寫的毛筆字照舊
-    const d=o.syn?Math.max(0,(.62-ink)/.5)+Math.min(.4,sp):even?0:tip==='dry'?.54+Math.min(.12,sp):Math.min(.2,p.s/(size*60)+sp);
+    const d=o.syn?Math.max(0,(.62-ink)/.5)+Math.min(.4,sp):even?0:tip==='dry'?.54+Math.min(.12,sp):mao?Math.min(.48,p.s/(size*70)+sp):Math.min(.2,p.s/(size*60)+sp);
     p.dry=Math.min(.9,d+(p.tail||0)*.45+(o.dry||0))}
   // 法線
   // 筆毛排列方向：斜放的筆鋒（往右上 35 度）混一點法線 → 橫細豎粗、起收筆是斜的
@@ -463,6 +468,9 @@ function brushStroke(ctx,pts,o){
   for(let i=0;i<M;i++){const a=S[Math.max(0,i-2)],b=S[Math.min(M-1,i+2)],L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,sg=nx*NX+ny*NY<0?-1:1;
     let vx=MIX*NX*sg+(1-MIX)*nx,vy=MIX*NY*sg+(1-MIX)*ny;const vl=Math.hypot(vx,vy)||1;S[i].nx=vx/vl;S[i].ny=vy/vl;S[i].w*=1.15}
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=o.color;ctx.fillStyle=o.color;
+  if(mao){// 毛邊＋暈染：邊緣不規則，外圈淡淡滲進紙裡
+    for(const p of S)p.w*=1+(noise1((o.seed||1)*7.3+p.s/(size*.2))-.5)*.16;
+    ctx.globalAlpha=.16;ctx.beginPath();for(let i=0;i<M;i++){const p=S[i],a=p.w*(.53+.08*noise1(i*.37+5));ctx[i?'lineTo':'moveTo'](p.x+p.nx*a,p.y+p.ny*a)}for(let i=M-1;i>=0;i--){const p=S[i],a=p.w*(.53+.08*noise1(i*.41+31));ctx.lineTo(p.x-p.nx*a,p.y-p.ny*a)}ctx.closePath();ctx.fill()}
   // 實心芯：濕的地方不會有縫
   for(let i=0;i<M-1;i++){const p=S[i],q=S[i+1];if(p.dry<.35){const a=p.w*.4,b=q.w*.4;ctx.globalAlpha=Math.min(1,1.6-p.dry*4);ctx.beginPath();ctx.moveTo(p.x+p.nx*a,p.y+p.ny*a);ctx.lineTo(q.x+q.nx*b,q.y+q.ny*b);ctx.lineTo(q.x-q.nx*b,q.y-q.ny*b);ctx.lineTo(p.x-p.nx*a,p.y-p.ny*a);ctx.closePath();ctx.fill()}}
   const K=22;
@@ -609,7 +617,7 @@ function worksGet(){return ls.get('cl.works',[])}
 function worksSet(list){try{localStorage.setItem('cl.works',JSON.stringify(list));return true}catch(e){toast('這台裝置空間不夠，作品沒存到；刪幾件舊作品再試','bad');return false}}
 function workSave(thumb){const list=worksGet(),w={...m1Snap(),id:M1.workId||('w'+Date.now().toString(36)),t:Date.now(),thumb};delete w.workId;delete w.idx;
   const i=list.findIndex(x=>x.id===w.id);if(i>=0)list.splice(i,1);list.unshift(w);if(list.length>40)list.length=40;
-  if(worksSet(list)){M1.workId=w.id;draftClear();$('#viewSaved').textContent='已存進「我的作品」（手寫春聯頁最下面）'}}
+  if(worksSet(list)){M1.workId=w.id;draftClear();$('#viewSaved').textContent='已存進「我的作品」（自己寫春聯頁最下面）'}}
 function worksRender(){const list=worksGet(),el=$('#m1Works');el.innerHTML='';$('#m1WorksL').hidden=!list.length;
   list.forEach(w=>{const d=new Date(w.t),c=document.createElement('div');c.className='work';
     c.innerHTML='<img alt=""><b></b><small></small><div class="row"><button class="btn">打開</button><button class="btn">刪除</button></div>';
@@ -760,7 +768,7 @@ function prDemoDraw(){const cv=$('#prDemo'),x=cv.getContext('2d');cv.width=1080;
     x.fillStyle='#1c0a08';x.fillRect(cx-115,cy-54,230,108);x.fillStyle='#ffd36b';x.font='700 44px "LXGW WenKai TC",sans-serif';x.fillText(lines[0],cx,cy-22);x.fillStyle='#fff';x.fillText(lines[1],cx,cy+26)})}
 function openPrint(src){PRINT=src;prFiles=[];$('#printOv').classList.add('on');
   const pair=src.pieces.some(p=>p.key==='up'),fu=src.pieces.some(p=>p.dir==='fu');
-  $('#prHow').textContent='單位公分（寬×高），示意圖不照實際比例。'+(pair?'面對門：上聯貼右邊、下聯貼左邊。':'')+(fu&&pair?'兩扇門要貼一對福，斗方印 2 張。':'');
+  $('#prHow').textContent='公分（寬×高）。'+(pair?'面對門：上聯右、下聯左。':'')+(fu?'斗方轉 45 度貼'+(pair?'，印 2 張':'')+'。':'');
   prDemoBuild();prRender()}
 function prRender(){chips($('#prSize'),PRINT_SIZES,prSize,v=>{prSize=v;ls.set('cl.psize',v);prFiles=[];prRender()});
   const plan=printPlan(prSize,PRINT.pieces.map(p=>({key:p.key,label:p.label,dir:p.dir,n:p.items.length}))),el=$('#prList');el.innerHTML='';
