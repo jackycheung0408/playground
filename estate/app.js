@@ -1,6 +1,6 @@
 /* 寶島地產王：畫面、操作、聲音。規則在 core.js（ES），外殼在 ../pg-arcade.js。
  * 構圖照原作：斜角俯視的地圖跟著目前的人走，地產用主人顏色框起來、房子一層層長高；資訊欄有頭像、現金、存款、總資產、物價指數、小地圖和日曆。
- * 直式：上面四人資產列＋日曆，中間地圖，下面對話與按鈕（拇指範圍）；橫式：右邊資訊欄像原作。 */
+ * 直式：上面日期列＋四人資產列，中間大地圖，下面訊息格（也放決定前的資訊卡）與按鈕；橫式：右邊資訊欄像原作。 */
 (function () {
   'use strict';
   const E = ES, J = window.PGJuice, F = 'Arial,"PingFang TC","Noto Sans TC",sans-serif', TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
@@ -29,9 +29,9 @@
   const dia = (x, y, c, o, s, k = 1) => { const [a, b] = scr(x, y), w = TW / 2 * k, h = TH / 2 * k; poly(c, [a, b - h, a + w, b, a, b + h, a - w, b], o, s) };
   let L = {};
   function layout() {
-    const land = W > H * 1.15; TW = Math.max(52, Math.min(84, Math.min(W, H) / 6.2)); TH = TW / 2;
-    if (land) { const pw = Math.min(300, W * .34); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw, by: H - 12 } }
-    else { const top = SA + 52 + 64; L = { land, mx: 0, my: top, mw: W, mh: H - top - 150, px: 0, pw: W, by: H - 12 } }
+    const land = W > H * 1.15; TW = Math.max(64, Math.min(96, Math.min(W, H) / 4.3)); TH = TW / 2;
+    if (land) { const pw = Math.min(300, W * .36); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw } }
+    else { const top = SA + 136; L = { land, mx: 0, my: top, mw: W, mh: H - top - 152, px: 0, pw: W } }
   }
 
   // ===== 角色（原創）：小方塊身體＋大頭 =====
@@ -88,46 +88,48 @@
     E.POS.forEach(([a, b], i) => { const T0 = s.tiles[i]; g.fillStyle = T0 && T0.o >= 0 ? COL[T0.o] : E.TILES[i][0] === 'land' ? '#e8e0c8' : '#9adf7a'; g.fillRect(ox + a * k, oy + b * k, k - 1, k - 1) });
     s.pl.forEach((p, i) => { if (!p.alive) return; const f = fig[i] || { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }; el(ox + (f.x + .5) * k, oy + (f.y + .5) * k, k * .7 + 1, k * .7 + 1, COL[i], 1.2, '#fff') });
   }
+  // 日期列（放在暫停鈕左邊，不蓋地圖）
   function calendar(s, x, y, w) {
-    const d = new Date(2026, 0, 1 + s.day), h = 52; rr('#fffaf0', x, y, w, h, 6, 2, '#8a5a20'); rr('#e83a2a', x, y, w, 16, 6); T(`${d.getFullYear()} 年`, x + w / 2, y + 8, 11, '#fff', 'center', 900);
-    T(`${d.getMonth() + 1}月${d.getDate()}日`, x + 6, y + 30, 15, '#3a1a08', 'left', 900); T(`星期${WD[d.getDay()]}`, x + 6, y + 44, 11, '#6a4020', 'left', 700);
-    T(s.mode ? `第 ${Math.min(s.round, s.mode)}/${s.mode} 天` : `第 ${s.round} 天`, x + w - 6, y + 30, 12, '#3a1a08', 'right', 900); T('物價 ' + s.idx.toFixed(1), x + w - 6, y + 44, 11, '#c8302a', 'right', 900);
+    const d = new Date(2026, 0, 1 + s.day); rr('#fffaf0', x, y, w, 44, 7, 2, '#8a5a20'); rr('#e83a2a', x, y, 58, 44, 7);
+    T(`${d.getMonth() + 1}/${d.getDate()}`, x + 29, y + 16, 17, '#fff', 'center', 900); T(`星期${WD[d.getDay()]}`, x + 29, y + 33, 11, '#fff', 'center', 700);
+    fit(s.mode ? `第 ${Math.min(s.round, s.mode)}／${s.mode} 天` : `第 ${s.round} 天`, x + 66, y + 14, 15, '#3a1a08', w - 72);
+    fit(`物價 ${s.idx.toFixed(1)}　點數 ${s.pl[0].pts}`, x + 66, y + 32, 12, '#8a3a20', w - 72);
   }
-  function card4(s, i, x, y, w, h, big) {
-    const p = s.pl[i], on = i === s.cur && !s.over; rr(p.alive ? (on ? '#fff8d0' : '#f4ead4') : '#9a9488', x, y, w, h, 8, on ? 3 : 1.5, on ? COL[i] : '#8a6a40');
-    if (w < 110) {   // 手機四格並排：小頭像和名字一排，錢用整個寬度，字才不會疊在一起
-      avatar(i, x + 13, y + 13, 9); T(p.n, x + 25, y + 13, 11, '#3a1a08', 'left', 900);
-      if (!p.alive) { T('破產', x + 6, y + h - 14, 13, '#8a1a10', 'left', 900); return }
-      T(short(p.cash), x + 6, y + h - 20, 12, '#3a1a08', 'left', 700); T('存 ' + short(p.bank), x + 6, y + h - 8, 11, '#2a7a3a', 'left', 700);
-      if (p.god) { const gd = E.GODS[p.god]; el(x + w - 9, y + 11, 7, 7, gd[1] ? '#ffe07a' : '#b0a8c0', 1, '#6a4a10'); T(gd[0][0], x + w - 9, y + 11, 9, gd[1] ? '#b01010' : '#3a3050', 'center', 900) }
-      if (p.items.length) T('卡' + p.items.length, x + w - 5, y + h - 20, 10, '#8a3aa8', 'right', 900);
-      return;
-    }
-    avatar(i, x + h / 2, y + h / 2, h * .36); T(p.n, x + h - 2, y + 13, w < 86 ? 11 : 13, '#3a1a08', 'left', 900);
-    if (!p.alive) { T('破產', x + h - 2, y + h - 14, 13, '#8a1a10', 'left', 900); return }
-    T(short(p.cash), x + h - 2, y + h - 22, 12, '#3a1a08', 'left', 700); T('存 ' + short(p.bank), x + h - 2, y + h - 9, 11, '#2a7a3a', 'left', 700);
-    if (p.god) { const gd = E.GODS[p.god]; el(x + w - 11, y + 12, 9, 9, gd[1] ? '#ffe07a' : '#b0a8c0', 1.2, '#6a4a10'); T(gd[0][0], x + w - 11, y + 12, 10, gd[1] ? '#b01010' : '#3a3050', 'center', 900) }
-    if (p.items.length) T('卡' + p.items.length, x + w - 6, y + h - 10, 10, '#8a3aa8', 'right', 900);
-    if (big) { T('總資產 ' + money(E.assets(s, i)), x + 8, y + h + 14, 13, '#3a1a08', 'left', 900); T('點數 ' + p.pts, x + w - 8, y + h + 14, 12, '#6a3a90', 'right', 900) }
+  const fit = (t, x, y, z, c, max, al = 'left') => { g.font = `900 ${z}px ${F}`; while (z > 9 && g.measureText(t).width > max) g.font = `900 ${--z}px ${F}`; T(t, x, y, z, c, al, 900) };
+  const godDot = (p, x, y) => { const gd = E.GODS[p.god]; el(x, y, 8, 8, gd[1] ? '#ffe07a' : '#b0a8c0', 1, '#6a4a10'); T(gd[0][0], x, y, 10, gd[1] ? '#b01010' : '#3a3050', 'center', 900) };
+  // 一個人的資產卡：大字是總資產，下面現金、存款
+  function card4(s, i, x, y, w, h) {
+    const p = s.pl[i], on = i === s.cur && !s.over, tall = h >= 70; rr(p.alive ? (on ? '#fff8d0' : '#f4ead4') : '#9a9488', x, y, w, h, 8, on ? 3.5 : 1.5, on ? COL[i] : '#8a6a40');
+    avatar(i, x + 13, y + 13, 9); T(p.n, x + 25, y + 13, 11.5, '#3a1a08', 'left', 900);
+    if (p.god) godDot(p, x + w - 10, y + 12);
+    if (!p.alive) { T('破產', x + w / 2, y + h / 2 + 6, 16, '#8a1a10', 'center', 900); return }
+    fit(short(E.assets(s, i)), x + 6, y + (tall ? 34 : 32), 17, '#3a1a08', w - 12);
+    if (tall) { fit('現 ' + short(p.cash), x + 6, y + 52, 11, '#5a3a18', w - 12); fit('存 ' + short(p.bank), x + 6, y + 66, 11, '#2a7a3a', w - 12) }
+    else fit(`現 ${short(p.cash)}　存 ${short(p.bank)}`, x + 6, y + h - 10, 11, '#5a3a18', w - 12);
+    if (p.items.length) T('卡' + p.items.length, x + w - 5, y + (tall ? 34 : 32), 10, '#8a3aa8', 'right', 900);
   }
 
   // ===== 對話與按鈕 =====
   function panel(s, t) {
     btns = []; const me = s.pl[0], q = s.q, mine = q && s.cur === 0 && !modal, land = L.land;
-    const bx = land ? L.px + 10 : 12, bw = land ? L.pw - 20 : W - 24, bh = Math.min(58, H * .085), by = H - Math.max(12, SA * 0) - 12 - bh;
-    // 訊息列
-    const msg = banner ? banner.t : (s.log[s.log.length - 1] || ''), my = land ? by - 72 - (q && q.k === 'bank' && s.cur === 0 ? bh + 8 : 0) : L.my + L.mh + 8;
-    rr('rgba(255,250,236,.96)', bx, my, bw, 40, 8, 2, '#8a5a20'); g.save(); g.beginPath(); g.rect(bx + 4, my, bw - 8, 40); g.clip(); T(msg, bx + 10, my + 20, msg.length > bw / 15 ? 13 : 15, '#3a1a08', 'left', 700); g.restore();
+    const bx = land ? L.px + 10 : 12, bw = land ? L.pw - 20 : W - 24, bh = Math.max(48, Math.min(58, H * .085)), by = H - 12 - bh;
+    // 訊息格：固定在按鈕正上方（銀行多一排按鈕就往上讓）；買地、加蓋時這格讓給提示
+    const asking = mine && (q.k === 'buy' || q.k === 'up'), bank = mine && q.k === 'bank', my = by - 74 - (bank ? bh + 8 : 0);
+    if (!asking && !sheet) { rr('rgba(255,250,236,.97)', bx, my, bw, 68, 8, 2, '#8a5a20');
+      if (bank) { fit(`銀行　存款每天 1% 利息`, bx + bw / 2, my + 20, 15, '#3a1a08', bw - 16, 'center'); fit(`現金 ${short(me.cash)}　存款 ${short(me.bank)}`, bx + bw / 2, my + 47, 19, '#2a7a3a', bw - 16, 'center') }
+      else { const hide = modal && modal.ph !== 'front', now = hide ? `抽到${modal.t}卡…` : banner ? banner.t : (s.log[s.log.length - 1] || '輪到你了，擲骰子吧'), lines = wrapText(now, bw - 20, 16);
+        if (lines.length > 1) lines.slice(0, 2).forEach((l, i) => T(l, bx + 10, my + 22 + i * 24, 16, '#3a1a08', 'left', 900));
+        else { const old = !hide && s.log[s.log.length - (s.log[s.log.length - 1] === now ? 2 : 1)]; T(now, bx + 10, my + (old ? 22 : 34), 16, '#3a1a08', 'left', 900); if (old) fit(old, bx + 10, my + 48, 13, '#8a7050', bw - 20) } } }
     const row = (list, y = by) => { const n = list.length, gap = 8, w = (bw - gap * (n - 1)) / n; list.forEach((b, i) => b && btn(bx + i * (w + gap), y, w, bh, b[0], b[1], b[2] || {})) };
     if (s.over) return;
     if (sheet) return drawSheet(s, bx, bw, by, bh);
-    if (!mine) { const a = s.pl[s.cur]; T(`${a.n}的回合`, bx + bw / 2, by - 14, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([[speed > 1 ? `加速 ×${speed}` : '加速', () => { speed = speed >= 4 ? 1 : speed * 2 }, { c: speed > 1 ? '#ffe07a' : '#fff4d8' }]]); return }
+    if (!mine) { row([[speed > 1 ? `加速 ×${speed}` : '加速', () => { speed = speed >= 4 ? 1 : speed * 2 }, { c: speed > 1 ? '#ffe07a' : '#fff4d8', sub: s.cur ? `${s.pl[s.cur].n}的回合` : '移動中' }]]); return }
     if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 22 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }]]);
     else if (q.k === 'buy') { info(s, q.i, bx, bw, by, false); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
     else if (q.k === 'up') { info(s, q.i, bx, bw, by, true); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
     else if (q.k === 'lap') { sheet = { k: 'lap' } }
     else if (q.k === 'force') row([[`強制購地 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], [`付過路費 ${short(q.f)}`, () => E.answer(s, false)]]);
-    else if (q.k === 'bank') { T(`銀行：現金 ${short(me.cash)}，存款 ${short(me.bank)}（每天 1% 利息）`, bx + bw / 2, by - bh - 22, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
+    else if (q.k === 'bank') { row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
     else if (q.k === 'shop') sheet = { k: 'shop' };
   }
   // 決定前的資訊卡（蓋住訊息列）：過路費現在→蓋了之後、同縣市誰有地
@@ -142,22 +144,28 @@
     line(`${E.GROUP[gid][0]} ${total} 塊：${who}（相連的過路費加總）`, y + 54, 12, '#5a3a18');
   }
   function drawSheet(s, bx, bw, by, bh) {
-    const me = s.pl[0], k = sheet.k, top = L.land ? 60 : L.my + 6, h = by - top - 52; rr('rgba(255,248,230,.98)', bx, top, bw, h + bh + 46, 10, 3, '#8a5a20');
+    const me = s.pl[0], k = sheet.k, sw = L.land ? Math.min(660, W - 24) : W - 16, sx = (W - sw) / 2, ix = sx + 10, iw = sw - 20;
     const close = () => { if (k === 'shop' && s.q && s.q.k === 'shop') E.answer(s, null); sheet = null };
-    if (k === 'pick') { const n = sheet.c === 'dice' ? [2, 12] : [1, 6]; T(sheet.c === 'dice' ? '要擲出幾點？' : '路障放在前面第幾格？', bx + bw / 2, top + 22, 16, '#3a1a08', 'center', 900); const cnt = n[1] - n[0] + 1, cols = Math.min(cnt, bw > 360 ? 6 : 4), cw = (bw - 20 - 8 * (cols - 1)) / cols; for (let v = n[0]; v <= n[1]; v++) { const j = v - n[0], r2 = Math.floor(j / cols); btn(bx + 10 + (j % cols) * (cw + 8), top + 44 + r2 * (bh + 8), cw, bh, v + '', () => { E.answer(s, { use: sheet.c, arg: v }); sheet = null }) } btn(bx + 10, by, bw - 20, bh, '取消', () => { sheet = null }); return }
+    // 開一張面板：n 格、cols 欄、每格想要的高度 want；回傳第 j 格的位置
+    const open = (title, n, cols, want) => { const rows = Math.max(1, Math.ceil(n / cols)), ch = Math.min(want, (H - SA - 60 - 46 - bh - 24) / rows - 8), top = by - 46 - rows * (ch + 8), cw = (iw - 8 * (cols - 1)) / cols;
+      rr('rgba(255,248,230,.98)', sx, top, sw, H - top + 20, 14, 3, '#8a5a20'); fit(title, W / 2, top + 22, 17, '#3a1a08', iw, 'center');
+      return j => [ix + (j % cols) * (cw + 8), top + 44 + Math.floor(j / cols) * (ch + 8), cw, ch] };
+    // 大按鈕格：標題＋兩行小字（不裁字）
+    const tile = (r, label, lines, f, off) => { const [x, y, w, h] = r; btn(x, y, w, h, '', f, { off }); const c = off ? '#6a6050' : '#3a1a08', tight = h < 60;
+      fit(label, x + w / 2, y + (tight ? 13 : 18), 16, c, w - 10, 'center');
+      const room = h - (tight ? 24 : 32), ls = lines.flatMap(t => wrapText(t, w - 14, 12)).slice(0, Math.max(1, Math.floor(room / 14))); ls.forEach((t, i) => T(t, x + w / 2, y + h - 10 - (ls.length - 1 - i) * 14, 12, off ? '#6a6050' : '#6a4020', 'center', 700)) };
+    if (k === 'pick') { const n = sheet.c === 'dice' ? [2, 12] : [1, 6], cnt = n[1] - n[0] + 1, at = open(sheet.c === 'dice' ? '要擲出幾點？' : '路障放在前面第幾格？', cnt, L.land ? 6 : Math.min(cnt, 4), 56); for (let v = n[0]; v <= n[1]; v++) btn(...at(v - n[0]), v + '', () => { E.answer(s, { use: sheet.c, arg: v }); sheet = null }, { z: 22 }); btn(ix, by, iw, bh, '取消', () => { sheet = null }, { c: '#ffd23a' }); return }
     if (k === 'lap') {   // 經過起點：挑一塊地加蓋
       const q = s.q; if (!q || q.k !== 'lap') { sheet = null; return }
-      T('經過起點！挑一塊地加蓋', bx + bw / 2, top + 22, 16, '#3a1a08', 'center', 900);
-      const opts = q.o.slice().sort((a, b) => E.price(s, b) - E.price(s, a)).slice(0, 10), cols = 2, cw = (bw - 28) / cols, ch = Math.min(bh, (h - 40) / Math.ceil(opts.length / cols) - 8);
+      const opts = q.o.slice().sort((a, b) => E.price(s, b) - E.price(s, a)).slice(0, 10), at = open('經過起點！挑一塊地加蓋', opts.length, L.land ? 4 : 2, 74);
       opts.forEach((i, j) => { const lv = s.tiles[i].lv, now = E.toll(s, i); s.tiles[i].lv++; const nxt = E.toll(s, i); s.tiles[i].lv--;
-        btn(bx + 10 + (j % cols) * (cw + 8), top + 42 + Math.floor(j / cols) * (ch + 8), cw, ch, `${E.TILES[i][1]} ${lv}→${lv + 1}層`, () => { E.answer(s, i); sheet = null }, { z: 15, sub: `花${short(me.god === 'fu' ? Math.round(E.upCost(s, i) / 2) : E.upCost(s, i))}・收${short(now)}→${short(nxt)}` }) });
-      btn(bx + 10, by, bw - 20, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
+        tile(at(j), `${E.TILES[i][1]} ${lv}→${lv + 1}層`, [`花 ${short(me.god === 'fu' ? Math.round(E.upCost(s, i) / 2) : E.upCost(s, i))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
+      btn(ix, by, iw, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
     }
-    const list = k === 'shop' ? Object.keys(E.CARDS) : me.items; T(k === 'shop' ? `道具店　點數 ${me.pts}（手上最多 ${E.HAND} 張）` : '要用哪張卡？', bx + bw / 2, top + 22, 15, '#3a1a08', 'center', 900);
-    const cols = bw > 420 ? 3 : 2, cw = (bw - 20 - 8 * (cols - 1)) / cols, ch = Math.min(bh, (h - 40) / Math.ceil(list.length / cols) - 8);
-    list.forEach((c, j) => { const C = E.CARDS[c], x = bx + 10 + (j % cols) * (cw + 8), y = top + 42 + Math.floor(j / cols) * (ch + 8), can = k === 'shop' ? me.pts >= C[0] && me.items.length < E.HAND : !(c === 'buy' || c === 'free');
-      btn(x, y, cw, ch, C[1], () => { if (k === 'shop') { E.answer(s, c); J.tone(880, .06, 'square', .05) } else if (c === 'dice' || c === 'block') sheet = { k: 'pick', c }; else { if (!E.useCard(s, c)) banner = { t: '現在用不了這張', t2: 1.4 }; sheet = null } }, { off: !can, sub: k === 'shop' ? C[0] + ' 點' : C[2].slice(0, 12), z: 15 }) });
-    btn(bx + 10, by, bw - 20, bh, k === 'shop' ? '離開' : '取消', close, { c: '#ffd23a' });
+    const list = k === 'shop' ? Object.keys(E.CARDS) : me.items, at = open(k === 'shop' ? `道具店　點數 ${me.pts}（手上 ${me.items.length}／${E.HAND} 張）` : '要用哪張卡？', list.length, L.land ? (list.length > 4 ? 5 : 3) : 2, 74);
+    list.forEach((c, j) => { const C = E.CARDS[c], can = k === 'shop' ? me.pts >= C[0] && me.items.length < E.HAND : !(c === 'buy' || c === 'free');
+      tile(at(j), k === 'shop' ? `${C[1]} ${C[0]}點` : C[1], [C[2]], () => { if (k === 'shop') { E.answer(s, c); J.tone(880, .06, 'square', .05) } else if (c === 'dice' || c === 'block') sheet = { k: 'pick', c }; else { if (!E.useCard(s, c)) banner = { t: '現在用不了這張', t2: 1.4 }; sheet = null } }, !can) });
+    btn(ix, by, iw, bh, k === 'shop' ? '離開' : '取消', close, { c: '#ffd23a' });
   }
 
   // ===== 事件動畫 =====
@@ -169,7 +177,7 @@
       else if (e.k === 'buy') { const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '買下！', c: COL[e.p], t: 1.4 }); J.tone(660, .1, 'square', .07); J.tone(990, .12, 'square', .06, .1) }
       else if (e.k === 'up') { const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '加蓋！', c: COL[e.p], t: 1.4 }); J.tone(520, .08, 'square', .06); J.tone(780, .1, 'square', .06, .08) }
       else if (e.k === 'toll') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '-' + short(e.a), c: '#e8281c', t: 1.4 }); J.tone(260, .2, 'sawtooth', .06, 0, 120); if (e.p === 0) J.buzz(30) }
-      else if (e.k === 'card') { modal = { t: e.t, d: e.d, t2: 1.8 / Math.sqrt(speed) }; J.tone(700, .08, 'triangle', .07); J.tone(1050, .1, 'triangle', .06, .1) }
+      else if (e.k === 'card') { modal = { t: e.t, d: e.d, mine: s.cur === 0, ph: 'in', u: 0 }; J.tone(240, .3, 'sine', .06, 0, 900) }
       else if (e.k === 'god') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: E.GODS[e.g][0] + '附身', c: E.GODS[e.g][1] ? '#d89a10' : '#6a5a8a', t: 1.6 }); J.tone(E.GODS[e.g][1] ? 880 : 220, .3, 'sine', .08, 0, E.GODS[e.g][1] ? 1320 : 140) }
       else if (e.k === 'broke') J.tone(180, .5, 'sawtooth', .08, 0, 60);
       else if (e.k === 'use') J.tone(600, .08, 'square', .06, 0, 900);
@@ -177,14 +185,49 @@
   }
   let dice = [1, 1];
   function drawDice(t) { if (diceT <= 0) return; const k = Math.min(1, diceT * 3), cx = L.mx + L.mw / 2, cy = L.my + L.mh * .4; dice.forEach((v, i) => { const x = cx + (i ? 34 : -34), y = cy - (diceT > .7 ? sin(t * 30) * 8 : 0); g.globalAlpha = k; rr('#fff', x - 24, y - 24, 48, 48, 9, 3, '#3a1a08'); const pip = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[diceT > .7 ? 1 + Math.floor(hash(t * 10 | 0, i) * 6) : v]; for (const [a, b] of pip) el(x + a * 12, y + b * 12, 4.5, 4.5, v === 1 && diceT <= .7 ? '#e8281c' : '#3a1a08'); g.globalAlpha = 1 }) }
-  function drawModal() { if (!modal) return; const w = Math.min(320, W - 40), h = 150, x = (W - w) / 2, y = L.my + Math.max(10, L.mh * .25); rr('rgba(0,0,0,.3)', x + 5, y + 6, w, h, 14); rr(modal.t === '命運' ? '#f8e8ff' : '#e8f4ff', x, y, w, h, 14, 4, modal.t === '命運' ? '#a83ad0' : '#2a7ad8'); rr(modal.t === '命運' ? '#a83ad0' : '#2a7ad8', x, y, w, 36, 14); T(modal.t, x + w / 2, y + 19, 20, '#fff', 'center', 900);
-    g.font = `700 16px ${F}`; const words = [...modal.d], lines = []; let cur = ''; for (const c of words) { if (g.measureText(cur + c).width > w - 30) { lines.push(cur); cur = c } else cur += c } lines.push(cur); lines.slice(0, 4).forEach((l, i) => T(l, x + w / 2, y + 62 + i * 22, 16, '#2a1a10', 'center', 700)) }
+  function wrapText(t, max, z, wt = 700) { g.font = `${wt} ${z}px ${F}`; const out = []; let cur = ''; for (const c of t.match(/[0-9][0-9,.]*|[^]/gu) || []) { if (cur && g.measureText(cur + c).width > max) { out.push(cur); cur = c } else cur += c } out.push(cur); return out }
+  // 命運／新聞卡：牌背飛入 → 翻牌 → 攤開給人看。自己抽到的等你點（不點也會自己走），電腦的很快帶過
+  const cardDur = m => ({ in: m.mine ? .4 : .2, back: m.mine ? 2.5 : .15, flip: m.mine ? .45 : .25, front: m.mine ? 5 : 1.2 })[m.ph];
+  function cardNext() {
+    const m = modal, ph = { in: 'back', back: 'flip', flip: 'front' }[m.ph]; if (!ph) { modal = null; return } m.ph = ph; m.u = 0;
+    if (ph === 'flip') J.tone(420, .18, 'triangle', .07, 0, 1200);
+    if (ph === 'front') { (m.t === '命運' ? [660, 880, 1320] : [523, 659, 1047]).forEach((f, i) => J.tone(f, .16, 'square', .05, i * .08)); if (m.mine) J.buzz([40, 40, 60]) }
+  }
+  // 玩家點一下：牌背→翻開；攤開→收掉；動畫中不理，免得連點跳過
+  function cardTap() { if (modal.ph === 'back') cardNext(); else if (modal.ph === 'front' && modal.u > .25) modal = null }
+  function drawModal(t) {
+    if (!modal) return; const m = modal, fate = m.t === '命運', c = fate ? '#a83ad0' : '#2a7ad8', dark = fate ? '#52186a' : '#123e74', k = Math.min(1, m.u / cardDur(m));
+    rr('rgba(10,6,20,.55)', L.mx, L.my, L.mw, L.mh, 0);
+    const h = Math.min(340, L.mh - 56), w = Math.min(250, L.mw - 48, h * .74), cx = L.mx + L.mw / 2; let cy = L.my + (L.mh - 30) / 2, sx = 1, rot = 0, front = m.ph === 'front';
+    if (m.ph === 'in') { const e = 1 - (1 - k) ** 3; cy += (1 - e) * (H - L.my); rot = (1 - e) * -.5 }
+    else if (m.ph === 'back') cy += sin(t * 4) * 5;
+    else if (m.ph === 'flip') { sx = Math.max(.03, Math.abs(cos(Math.PI * k))); front = k > .5 }
+    if (m.ph === 'front') { g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * .25; poly('rgba(255,224,120,.16)', [cx, cy, cx + cos(a - .11) * h, cy + sin(a - .11) * h, cx + cos(a + .11) * h, cy + sin(a + .11) * h]) } g.restore() }
+    g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(sx, 1);
+    rr('rgba(0,0,0,.35)', -w / 2 + 6, -h / 2 + 8, w, h, 16);
+    if (!front) {
+      rr(dark, -w / 2, -h / 2, w, h, 16, 5, '#ffd23a'); rr(null, -w / 2 + 11, -h / 2 + 11, w - 22, h - 22, 10, 2, 'rgba(255,210,58,.7)');
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; el(cos(a) * w * .3, sin(a) * w * .3, 4, 4, 'rgba(255,210,58,.7)') }
+      el(0, 0, w * .22, w * .22, c, 3, '#ffd23a'); T(m.t[0], 0, 2, w * .24, '#fff', 'center', 900); T(m.t, 0, -h / 2 + 38, 20, '#ffd23a', 'center', 900); T('寶島地產王', 0, h / 2 - 32, 13, 'rgba(255,230,160,.8)', 'center', 900);
+    } else {
+      rr('#fffaf0', -w / 2, -h / 2, w, h, 16, 5, c); rr(c, -w / 2 + 9, -h / 2 + 9, w - 18, 44, 9); T(m.t, 0, -h / 2 + 32, 23, '#fff', 'center', 900);
+      const er = Math.min(30, h * .1), ey = -h / 2 + 66 + er; el(0, ey, er, er, c, 3, '#ffd23a'); T(fate ? '?' : '報', 0, ey + 1, er, '#fff', 'center', 900);
+      // 內文最多四行，放不下就縮字
+      let z = 20, lines = wrapText(m.d, w - 32, z); while (lines.length > 4 && z > 13) lines = wrapText(m.d, w - 32, --z);
+      const top = ey + er, mid = (top + h / 2) / 2; lines.forEach((l, i) => T(l, 0, mid + (i - (lines.length - 1) / 2) * (z + 8), z, '#2a1a10', 'center', 700));
+    }
+    g.restore();
+    if (m.mine && (m.ph === 'back' || front && m.ph === 'front')) T(front ? '點一下繼續' : '點一下翻開', cx, Math.min(L.my + L.mh - 14, cy + h / 2 + 20), 16, '#fff', 'center', 900, 4, 'rgba(0,0,0,.6)');
+  }
 
   // ===== 開局選單（存檔續玩、回合數） =====
-  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, has = !!localStorage.getItem('es.save'), n = has ? 3 : 2, h = 70 + n * 66, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010'); T('要玩多久？', x + w / 2, y + 32, 20, '#3a1a08', 'center', 900); let yy = y + 62;
-    if (has) { btn(x + 16, yy, w - 32, 56, '繼續上一局', () => { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }, { c: '#ffd23a', sub: '存在這支手機上' }); yy += 66 }
-    btn(x + 16, yy, w - 32, 56, '短局 20 天', () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 20 })), { c: has ? '#fff4d8' : '#ffd23a', sub: '約 10～15 分鐘' }); yy += 66; btn(x + 16, yy, w - 32, 56, '打到只剩一人', () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0 })), { sub: '比較久' }) }
-  function go(s) { Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); const f = fig[s.cur]; const [a, b] = iso(f.x, f.y); view = { x: a, y: b }; wait = .4; lastCur = -1 }
+  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 254, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010'); T('開新局：要玩多久？', x + w / 2, y + 32, 20, '#3a1a08', 'center', 900); const yy = y + 62, start = rounds => () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds }));
+    btn(x + 16, yy, w - 32, 56, '短局 20 天', start(20), { c: '#ffd23a', sub: '約 10～15 分鐘' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 }) }
+  // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
+  function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has) }
+  function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
+  function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
+  function go(s) { Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
   function save(s) { try { if (s.over) localStorage.removeItem('es.save'); else localStorage.setItem('es.save', E.save(s)) } catch (e) { } }
 
   // ===== 主畫面 =====
@@ -192,17 +235,18 @@
     g = q; W = w; H = h; SA = safe; layout();
     if (!s || menu || !s.pl) { const d = demo; view.x += (iso(...E.POS[(t * 1.2 | 0) % E.N])[0] - view.x) * .02; view.y += (iso(...E.POS[(t * 1.2 | 0) % E.N])[1] - view.y) * .02; const L0 = L; L = { mx: 0, my: 0, mw: W, mh: H }; drawMap(d, t); L = L0; if (s && menu) drawMenu(); return }
     // 鏡頭跟著目前的人
-    const f = fig[s.cur] || { x: 0, y: 0 }, [a, b] = iso(f.x, f.y); view.x += (a - view.x) * .12; view.y += (b - view.y) * .12;
+    const f = fig[s.cur] || { x: 0, y: 0 }, [a, b] = aim(f); view.x += (a - view.x) * .12; view.y += (b - view.y) * .12;
     g.fillStyle = '#5a3a1c'; g.fillRect(0, 0, W, H); drawMap(s, t);
-    if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, w2 = L.pw - 20; card4(s, s.cur, x, SA + 54, w2, 64, 1); let y = SA + 54 + 92; const others = [0, 1, 2, 3].filter(i => i !== s.cur), cw = (w2 - 8) / 3; others.forEach((i, j) => { const p = s.pl[i], xx = x + j * (cw + 4); rr(i === 0 ? '#fff8d0' : '#f4ead4', xx, y, cw, 46, 6, 1.5, COL[i]); avatar(i, xx + 16, y + 23, 13); T(p.alive ? short(E.assets(s, i)) : '破產', xx + 32, y + 23, 11, '#3a1a08', 'left', 900) }); y += 54; const bh = Math.min(58, H * .085), room = H - 24 - bh * (s.q && s.q.k === 'bank' && s.cur === 0 ? 2 : 1) - 80 - y; if (room >= 54) { minimap(s, x, y, w2 * .5, Math.min(150, room)); calendar(s, x + w2 * .5 + 6, y, w2 * .5 - 6) } }
-    else { const y = SA + 52, cw = (W - 12 - 3 * 4) / 4; for (let i = 0; i < 4; i++) card4(s, i, 6 + i * (cw + 4), y, cw, 58); calendar(s, W - 150, L.my + 6, 144); minimap(s, 6, L.my + 6, 64, 92); if (W >= 360) T('總資產 ' + short(E.assets(s, 0)) + '　點數 ' + s.pl[0].pts, 76, L.my + 16, 12, '#fff', 'left', 900, 3, 'rgba(0,0,0,.55)') }
-    drawDice(t); drawModal(); panel(s, t);
-    if (s.over) { const r = s.rank.indexOf(0); T(['你拿第一！', '第二名', '第三名', '最後一名'][r] || '', W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
+    if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, cw = (L.pw - 26) / 2; calendar(s, x, SA + 4, L.pw - 118); for (let i = 0; i < 4; i++) card4(s, i, x + (i % 2) * (cw + 6), SA + 56 + Math.floor(i / 2) * 64, cw, 60) }
+    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < 4; i++) card4(s, i, 6 + i * (cw + 4), SA + 54, cw, 76) }
+    minimap(s, 6, L.my + 6, 68, 100);
+    drawDice(t); drawModal(t); panel(s, t);
+    if (s.over && A.run) { const r = s.rank.indexOf(0); T(['你拿第一！', '第二名', '第三名', '最後一名'][r] || '', W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
   }
   function tick(dt, s) {
     if (menu || !s.pl) return; const sp = speed;
     for (const q of pops) q.t -= dt; pops = pops.filter(q => q.t > 0); if (banner && (banner.t2 -= dt) <= 0) banner = null; if (diceT > 0) diceT -= dt * sp;
-    if (modal) { if ((modal.t2 -= dt) <= 0) modal = null; return }
+    if (modal) { modal.u += dt * sp; if (modal.u >= cardDur(modal)) cardNext(); return }
     if (s.q && s.q.k === 'lap' && s.cur === 0 && !hop) return; if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
     if (s.q && s.cur === 0 && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } return }
@@ -212,12 +256,13 @@
     wait = ph === 'move' ? 0 : ph === 'end' ? .35 : s.cur !== 0 ? .55 : .1; if (s.cur !== cur) { lastCur = -1; save(s) }
   }
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
-  function down(x, y) { const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } }
+  function down(x, y) { const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (modal && (modal.mine || !b)) { cardTap(); return } if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } }
   const demo = E.newGame({ seed: 7 }); demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
-  const A = PGArcade({ id: 'estate', start() { menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
-    tick, draw, down, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
+  const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync() }, start(opt) { if (opt.c) queueMicrotask(resume); menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
+    tick, draw, down, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
     over(s) { const r = s.rank ? s.rank.indexOf(0) : 3, v = E.score(s), a = s.pl ? E.assets(s, 0) : 0, [b, nw] = PGArcade.best('es', v || 0);
-      return { t: !s.pl || !s.pl[0].alive ? '破產了…' : ['你是環島首富！', '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: `總資產 ${money(a)}・玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
+      return { t: !s.pl || !s.pl[0].alive ? '破產了…' : ['你是環島首富！', '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? s.rank.map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n') + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
+  titleSync();
   // 離開時存檔
   addEventListener('pagehide', () => { if (A.S && A.S.pl && !A.S.over) save(A.S) });
   window.__icon = (c, m) => { g = c; const k = m ? .8 : 1; rr('#2a8ad8', 0, 0, 512, 512, 0); g.save(); g.translate(256, 256); g.scale(k, k); g.translate(-256, -256); poly('#7cc850', [256, 90, 470, 250, 256, 410, 42, 250], 6, '#3a6a20'); poly('#f4e8d0', [170, 300, 256, 345, 256, 200, 170, 160], 5, '#5a3a20'); poly('#e0ccb0', [256, 345, 342, 300, 342, 160, 256, 200], 5, '#5a3a20'); poly('#e8402c', [150, 165, 256, 90, 362, 165, 256, 215], 5, '#5a2a10'); el(380, 380, 70, 70, '#ffd23a', 8, '#8a5a10'); T('$', 380, 384, 90, '#8a5a10', 'center', 900); g.restore() };
