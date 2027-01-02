@@ -43,7 +43,7 @@ function play(seed, me, n = 1e5) { const s = E.newGame({ seed, me, rounds: 30 })
 // 在地事件：每張地圖都有不少地點對得到，錢對得起來
 globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); const n = E.TILES.filter(t => t[0] === 'land' && LOCAL.some(e => e[0].test(t[1]))).length; assert(n >= 20, id + ' 在地事件太少：' + n) } E.use('tw');
 // 挑戰：一天一次、每種玩法都跑得完、錢對得起來
-{ for (let k = 0; k < 300; k++) { const s = E.newGame({ size: 100, seed: 900 + k }), m = money(s) - s.mint + s.burn, g = Object.keys(globalThis.ESDuel.GAMES)[k % 6]; s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1 + k % 3, game: g, pick: k % 4 } }); assert(s.log.some(l => l.includes(globalThis.ESDuel.GAMES[g][0]))); assert(!E.canDuel(s, 0)); assert.equal(money(s) - s.mint + s.burn, m) } }
+{ for (let k = 0; k < 300; k++) { const s = E.newGame({ size: 100, seed: 900 + k }), m = money(s) - s.mint + s.burn, g = Object.keys(globalThis.ESDuel.GAMES)[k % 6]; s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1 + k % 3, game: g, pick: k % 3 } }); let n = 0; while (s.q && s.q.k === 'reply') { assert(n++ < 40, '挑戰停不下來'); E.answer(s, (k + n) % 3) } assert(s.log.some(l => l.includes(globalThis.ESDuel.GAMES[g][0]))); assert(!E.canDuel(s, 0)); assert.equal(money(s) - s.mint + s.burn, m) } }
 // 剪刀石頭布輸贏：石頭贏剪刀、布贏石頭、剪刀贏布
 { const BEAT = { 石頭: '剪刀', 布: '石頭', 剪刀: '布' }; for (let k = 0; k < 120; k++) { const s = E.newGame({ size: 100, seed: 40 + k }); s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1, game: 'rps', pick: k % 3 } }); const t = s.log.find(l => l.includes('剪刀石頭布：')), m = t.match(/你出(剪刀|石頭|布)、旺伯出(剪刀|石頭|布)/); assert(m, t); if (m[1] === m[2]) assert(t.includes('平手'), t); else assert(t.includes(BEAT[m[1]] === m[2] ? '你贏' : '旺伯贏'), t) } }
 // 開局選項：對手少、錢加倍、物價不漲；自訂不上榜，預設照舊
@@ -54,6 +54,12 @@ globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); c
 // 派出所／醫院：陷害卡把人送進去，停兩天、期間收不到過路費，之後照常
 { const s = E.newGame({ size: 100, seed: 3 }); assert.equal(E.TILES.filter(t => t[0] === 'jail').length, 2); assert.equal(E.TILES.filter(t => t[0] === 'clinic').length, 2)
   s.q = { k: 'pre' }; s.pl[0].items = ['frame']; s.pl[2].cash += 9999; assert(E.useCard(s, 'frame')); assert.equal(s.pl[2].at, 'jail'); assert.equal(s.pl[2].skip, 2); assert.equal(E.TILES[s.pl[2].pos][0], 'jail') }
+// 黑白切：先猜拳再指方向，沒中就重來，比到分出勝負
+{ let multi = 0; for (let k = 0; k < 60; k++) { const s = E.newGame({ size: 100, seed: 300 + k }); s.gods = []; s.q = { k: 'pre' }; s.ph = 'pre'; E.duel(s, 0, 1, 'look', 1); const seen = []; let n = 0
+  while (s.q && s.q.k === 'reply') { assert(n++ < 40); seen.push(s.q.lk.st); E.answer(s, n % 3) } const e = s.ev.filter(x => x.k === 'duel').pop(); assert(e && (e.win === 0 || e.win === 1)); assert.equal(s.q.k, 'pre'); if (seen.filter(x => x === 'dir').length > 1) multi++ } assert(multi > 10, '黑白切沒有重來') }
+// 狹路相逢：不用按，回合開始自己遇上
+{ let hit = 0; for (let k = 0; k < 40; k++) { const s = E.newGame({ seed: 500 + k, me: 'smart' }); let i = 0; while (!s.over && i++ < 400) { if (!E.tick(s)) E.ai(s); s.ev = [] } if (s.log.some(l => l.includes('找'))) hit++ } assert(hit > 20, '沒有隨機挑戰 ' + hit)
+  const s = E.newGame({ seed: 9 }); s.q = { k: 'reply', who: 0, game: 'rps', first: 1, back: { k: 'pre' } }; E.answer(s, 0); assert.equal(s.q.k, 'pre'); assert(s.pl[0].duel) }
 // 挑戰：被挑戰的是真人就由他自己選（電腦找他也一樣），想太久才隨機
 { const s = E.newGame({ size: 100, seed: 5 }); s.q = { k: 'pre' }; s.ph = 'pre'; s.cur = 1; s.pl[0].ai = null
   assert(E.duel(s, 1, 0, 'rps', 1)); assert.equal(s.q.k, 'reply'); assert.equal(E.actor(s), 0); assert.equal(E.tick(s), false)

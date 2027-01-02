@@ -6,14 +6,14 @@
   // 代號: 名稱、一句說明、選項
   const GAMES = {
     rps: ['剪刀石頭布', '贏了抽一個效果', HAND_N],
-    look: ['黑白切', '猜對方轉頭方向，猜中效果加倍', DIR],
+    look: ['黑白切', '先猜拳再比方向，指中為止，效果加倍', HAND_N],
     fist: ['台灣酒拳', '喊中兩人手指總數的贏', FIST],
     dice: ['骰子比大小', '各擲兩顆，點數大的贏', ['擲骰！']],
     treat: ['請喝珍奶', '花 500 請客，交個朋友拿點數', ['請了！']],
     prank: ['惡作劇', '對方猜中方向就抓包你', ['從左邊', '從右邊']]
   };
   // 被挑戰的人的選項（電腦或想太久＝隨機；請客是收下）
-  const REPLY = { rps: HAND_N, look: DIR, fist: FIST, dice: ['換我擲！'], treat: ['收下', '不用了'], prank: ['提防左邊', '提防右邊'] };
+  const REPLY = { rps: HAND_N, look: HAND_N, fist: FIST, dice: ['換我擲！'], treat: ['收下', '不用了'], prank: ['提防左邊', '提防右邊'] };
   const money = n => Math.round(n).toLocaleString() + ' 元';
   // T＝core 給的工具：R 亂數、ri、pick、pay、possess、HAND
   function play(T, s, p, q, game, pick, reply) {
@@ -43,5 +43,5 @@
     for (let n = 0; n < 20; n++) { const t = T.pick(s, list)(); if (t) return t }
     return '';
   }
-  root.ESDuel = { GAMES, REPLY, play };
+  root.ESDuel = { GAMES, REPLY, HAND_N, DIR, effect, play };
 })(typeof window === 'undefined' ? globalThis : window);

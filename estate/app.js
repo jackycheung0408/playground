@@ -221,9 +221,9 @@
 
   // 被挑戰：自己出招（看不到對方選了什麼）
   function replyPanel(s, bx, bw, by, bh) {
-    const q = s.q, G = ESDuel.GAMES[q.game], list = ESDuel.REPLY[q.game], cols = Math.min(list.length, list.length === 4 ? 2 : 3), rows = Math.ceil(list.length / cols), w = (bw - (cols - 1) * 8) / cols, y0 = by - (rows - 1) * (bh + 8);
+    const q = s.q, G = ESDuel.GAMES[q.game], lk = q.lk, list = q.first != null ? G[2] : lk ? (lk.st === 'rps' ? ESDuel.HAND_N : ESDuel.DIR) : ESDuel.REPLY[q.game], cols = Math.min(list.length, list.length === 4 ? 2 : 3), rows = Math.ceil(list.length / cols), w = (bw - (cols - 1) * 8) / cols, y0 = by - (rows - 1) * (bh + 8);
     rr('rgba(255,246,216,.97)', bx, y0 - 66, bw, 58, 10, 2.5, '#e0702a');
-    fit(`${s.pl[s.cur].n}找你玩${G[0]}！`, bx + bw / 2, y0 - 47, 18, '#b0281c', bw - 16, 'center'); fit(`${G[1]}　換你選（${Math.max(0, Math.ceil(TURN - used))} 秒）`, bx + bw / 2, y0 - 23, 13, '#5a3a18', bw - 16, 'center');
+    const foe = q.first != null ? q.first : lk ? (lk.p === q.who ? lk.q : lk.p) : s.cur; fit(q.first != null ? `狹路相逢！跟${s.pl[foe].n}比${G[0]}` : lk ? `黑白切第 ${lk.n} 回合・${lk.st === 'rps' ? '猜拳' : lk.pt === q.who ? '你指方向' : '你轉頭'}` : `${s.pl[foe].n}找你玩${G[0]}！`, bx + bw / 2, y0 - 47, 18, '#b0281c', bw - 16, 'center'); fit(`${lk && lk.msg || G[1]}（${Math.max(0, Math.ceil(TURN - used))} 秒）`, bx + bw / 2, y0 - 23, 13, '#5a3a18', bw - 16, 'center');
     list.forEach((label, j) => btn(bx + (j % cols) * (w + 8), y0 + Math.floor(j / cols) * (bh + 8), w, bh, label, () => { E.answer(s, j); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 17 }));
   }
 
@@ -232,7 +232,7 @@
   let picked = -1;
   const TURN = 30; let used = 0, turnKey = '';   // 自己回合最多想 30 秒，超過自動擲
   function countdown(s, dt) {
-    const mine = s.q && (s.q.k === 'pre' || s.q.k === 'reply') && E.actor(s) === ME && !s.over && !(s.online && net().pending()), key = s.day + ':' + s.cur + ':' + (s.q && s.q.k === 'reply');
+    const mine = s.q && (s.q.k === 'pre' || s.q.k === 'reply') && E.actor(s) === ME && !s.over && !(s.online && net().pending()), key = s.day + ':' + s.cur + ':' + (s.q && s.q.k === 'reply' ? s.q.lk ? s.q.lk.n + s.q.lk.st + (s.q.lk.msg || '') : 'r' : '');
     if (key !== turnKey) { turnKey = key; used = 0 }
     if (!mine || (used += dt) < TURN) return;
     used = 0; sheet = null; picked = -1; E.answer(s, null); fx(s); save(s);
@@ -242,15 +242,24 @@
     else if (c === 'buy' || c === 'free') banner = { t: '這張會在需要時自己生效', t2: 1.8 };
     else if (!E.useCard(s, c)) banner = { t: '現在用不了這張', t2: 1.4 };
   }
+  function recap(s, bx, bw, bottom) {
+    if (newsOff || base == null || !news.length) return;
+    const lines = news.slice(-5), h = 30 + lines.length * 19, y = bottom - h, d = E.assets(s, ME) - base;
+    rr('rgba(255,246,216,.97)', bx, y, bw, h, 10, 2, '#8a4a10');
+    fit(`上次擲骰到現在：總資產 ${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString()}`, bx + 10, y + 15, 14, d < 0 ? '#b0281c' : '#1f6a3a', bw - 50); T('✕', bx + bw - 16, y + 15, 15, '#7a4a10', 'center', 900);
+    lines.forEach((t, i) => fit(t, bx + 10, y + 36 + i * 19, 12.5, '#3a1a08', bw - 20));
+    btns.push({ x: bx, y, w: bw, h, f: () => { newsOff = true } });
+  }
   function handPanel(s, bx, bw, by, bh) {
     const me = s.pl[ME], n = me.items.length, low = L.land && H < 500, ch = low ? 60 : 66, dh = low ? 56 : 76, dy = H - 12 - dh, sh = low ? 34 : 40, sy = dy - 8 - sh, cy = sy - ch - 8, gap = 6, cw = Math.min(76, (bw - gap * (n - 1)) / Math.max(1, n));
     // 擲骰子是主角：整排大鈕放最下面（放第一顆＝鍵盤空白鍵）；其他三顆縮成上面一排
     btn(bx, dy, bw, dh, '擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 28, sub: `${Math.max(0, Math.ceil(TURN - used))} 秒後自動擲` });
     ic('die', bx + bw / 2 - 82, dy + dh / 2 - 2, 40);
-    const sw = (bw - 12) / 3;
-    [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME), z: 14 }], ['地產', () => { sheet = { k: 'mine' } }, { z: 14 }], ['股票', () => { sheet = { k: 'stock' } }, { z: 14 }]].forEach((b, i) => btn(bx + i * (sw + 6), sy, sw, sh, b[0], b[1], b[2]));
+    const sw = (bw - 6) / 2;
+    [['地產', () => { sheet = { k: 'mine' } }, { z: 14 }], ['股票', () => { sheet = { k: 'stock' } }, { z: 14 }]].forEach((b, i) => btn(bx + i * (sw + 6), sy, sw, sh, b[0], b[1], b[2]));
     const sel = picked >= 0 && picked < n ? E.CARDS[me.items[picked]] : null, note = sel ? `${sel[1]}：${sel[2]}（再點一次使用）` : banner ? banner.t : '';
     if (note) { const y = (n ? cy - 30 : sy - 30); rr('rgba(255,246,216,.96)', bx, y, bw, 24, 8, 1.5, '#8a4a10'); fit(note, bx + bw / 2, y + 12.5, 12.5, sel ? '#b0281c' : '#3a1a08', bw - 12, 'center') }
+    recap(s, bx, bw, (n ? cy : sy) - (note ? 36 : 8));
     for (let i = 0; i < n; i++) {
       const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked ? 6 : 0), [art, col] = ART[c] || ['card', '#6a5a4a'];
       if (i === picked) rr('#ffd23a', x - 3, y - 3, cw + 6, ch + 6, 11);
@@ -280,7 +289,7 @@
     if (sheet) return drawSheet(s, bx, bw, by, bh);
     if (!mine && s.online) { row([[E.actor(s) === ME ? '移動中' : `等${s.pl[E.actor(s)].n}…`, () => {}]]); return }
     if (!mine) { row([[speed > 1 ? `加速 ×${speed}` : '加速', () => { speed = speed >= 4 ? 1 : speed * 2 }, { c: speed > 1 ? '#ffe07a' : '#fff4d8', sub: s.cur ? `${s.pl[s.cur].n}的回合` : '移動中' }]]); return }
-    if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 17 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }], ['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME) }], ['地產', () => { sheet = { k: 'mine' } }], ['股票', () => { sheet = { k: 'stock' } }]]);
+    if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 17 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }], ['地產', () => { sheet = { k: 'mine' } }], ['股票', () => { sheet = { k: 'stock' } }]]);
     else if (q.k === 'buy') { info(s, q.i, bx, bw, by, false); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
     else if (q.k === 'up') { info(s, q.i, bx, bw, by, true); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
     else if (q.k === 'lap') { sheet = { k: 'lap' } }
@@ -317,13 +326,6 @@
         tile(at(j), `${E.TILES[i][1]} ${lv}→${Math.min(E.MAXLV, lv + (me.god === 'fu' ? 2 : 1))}層`, [`花 ${short(Math.round(E.upCost(s, i) * (q.d || 1)))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
       btn(ix, by, iw, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
     }
-    if (k === 'duel') {   // 挑戰：選對手 → 選玩法 → 出招
-      const D = ESDuel.GAMES;
-      if (sheet.q == null) { const others = s.pl.map((p, i) => i).filter(i => i !== ME && s.pl[i].alive), at = open('要找誰玩？', others.length, Math.min(4, others.length), 74); others.forEach((i, j) => tile(at(j), s.pl[i].n, [short(E.assets(s, i))], () => { sheet = { k: 'duel', q: i } })) }
-      else if (!sheet.game) { const ids = Object.keys(D), at = open(`跟${s.pl[sheet.q].n}玩什麼？`, ids.length, L.land ? 3 : 2, 70); ids.forEach((id, j) => tile(at(j), D[id][0], [D[id][1]], () => { sheet = { k: 'duel', q: sheet.q, game: id } })) }
-      else { const G = D[sheet.game], at = open(`${G[0]}：你要？`, G[2].length, Math.min(G[2].length, L.land ? 4 : G[2].length > 3 ? 2 : G[2].length), 64); G[2].forEach((label, j) => btn(...at(j), label, () => { const d = { q: sheet.q, game: sheet.game, pick: j }; sheet = null; E.answer(s, { duel: d }) }, { z: 20 })) }
-      btn(ix, by, iw, bh, '取消', () => { sheet = null }, { c: '#ffd23a' }); return;
-    }
     if (k === 'stock') {   // 股票：點一支 → 買賣
       const m = E.market(s), h = E.shares(me), pct = i => { const d = Math.round((m.px[i] / m.last[i] - 1) * 100); return d > 0 ? `▲${d}%` : d < 0 ? `▼${-d}%` : '－' };
       if (sheet.i == null) { const at = open(`股市（用存款 ${short(me.bank)}）持股 ${short(E.stockValue(s, ME))}`, 4, 2, 70); E.STOCKS.forEach((n, i) => tile(at(i), n, [`一張 ${short(m.px[i])}　${pct(i)}`, `你有 ${h[i]} 張`], () => { sheet = { k: 'stock', i } })); btn(ix, by, iw, bh, '關閉', () => { sheet = null }, { c: '#ffd23a' }); return }
@@ -353,8 +355,13 @@
   // 累積玩過幾天（解鎖角色裝扮用，map3d.js 讀）
   let seenDay = null;
   function countDay(s) { if (seenDay && seenDay.s === s && s.day > seenDay.d) try { localStorage.setItem('es.days', (+localStorage.getItem('es.days') || 0) + Math.min(5, s.day - seenDay.d)) } catch (e) { } seenDay = { s, d: s.day } }
+  let news = [], base = null, newsOff = false;
   function fx(s) {
     countDay(s); const ev = s.ev.splice(0); if (s.online) net().push(s, ev);
+    for (const e of ev) {
+      if (e.k === 'dice' && s.cur === ME) { news = []; base = E.assets(s, ME); newsOff = false }
+      if (e.k === 'msg' && (e.w === ME || e.t.includes(s.pl[ME].n) || /每人|所有人|物價/.test(e.t))) news.push(e.t);
+    }
     for (const e of ev) {
       if (e.k === 'step') { s.pl.forEach((q, i) => { if (i !== e.p && q.alive && q.pos === e.i) meet(s, e.p, i, e.i) }); const f = fig[e.p] || (fig[e.p] = { x: 0, y: 0 }); hop = { p: e.p, a: [f.x, f.y], b: E.POS[e.i], u: 0 }; J.tone(300 + (e.i % 4) * 40, .04, 'triangle', .05) }
       else if (e.k === 'dice') { pan = { x: 0, y: 0 }; world = false; diceT = 1.1; dice = e.d; J.tone(200, .15, 'square', .05, 0, 500) }
@@ -478,7 +485,7 @@
   function titleSync() { const save = localStorage.getItem('es.save'), has = !!save; document.querySelector('#cont').hidden = !has; if (has) label(document.querySelector('#cont'), '繼續上一局', about(save)); document.querySelector('#fresh').classList.toggle('main', !has); if (net() && net().titleSync) net().titleSync() }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
   function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
-  function go(s) { E.use(s.map || 'tw', s.size || 100); geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); ME = s.online ? net().seat : 0; const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
+  function go(s) { if (!s.online) { news = []; base = null } E.use(s.map || 'tw', s.size || 100); geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); ME = s.online ? net().seat : 0; const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
   function save(s) { if (s.online) return; try { if (s.over) localStorage.removeItem('es.save'); else localStorage.setItem('es.save', E.save(s)) } catch (e) { } }
 
   // ===== 主畫面 =====

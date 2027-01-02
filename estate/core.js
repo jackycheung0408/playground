@@ -148,6 +148,14 @@
     if (P.skip > 0) { P.skip--; say(s, `${P.n}${P.at ? '還在' + AT[P.at] : '在休息'}，停一天`, s.cur); s.ph = 'end'; return }
     P.at = null;
     s.q = { k: 'pre' };
+    if (s.day > 0 && canDuel(s, s.cur) && R(s) < .22) meet(s, s.cur);   // 挑戰不是按出來的，是突然遇上
+  }
+  // 狹路相逢：隨機找一個人、隨機一種要分勝負的比賽。真人先出招（s.q.first＝對手）
+  const MEET = ['rps', 'look', 'fist', 'dice'];
+  function meet(s, p) {
+    const q = pick(s, alive(s).filter(x => x !== p)), g = pick(s, MEET), G = root.ESDuel.GAMES[g];
+    if (s.pl[p].ai) return void duel(s, p, q, g, ri(s, G[2].length));
+    s.q = { k: 'reply', who: p, game: g, first: q, back: { k: 'pre' } }; say(s, `${s.pl[p].n}在路上遇到${s.pl[q].n}，比一場${G[0]}！`, p); s.ev.push({ k: 'ask', p, q: p });
   }
   function roll(s) {
     const P = s.pl[s.cur]; let d;
@@ -202,8 +210,29 @@
     const Q = s.pl[q], G = root.ESDuel && root.ESDuel.GAMES[game];
     if (!canDuel(s, p) || s.cur !== p || s.ph !== 'pre' || (s.q && s.q.k === 'reply') || !G || !Q || p === q || !Q.alive) return false;
     s.pl[p].duel = s.day + 1;
+    if (game === 'look') return look(s, { p, q, st: 'rps', a: choice == null ? null : choice % 3, b: null, n: 1 }, s.q);
     if (!Q.ai) { s.q = { k: 'reply', who: q, game, c: choice, back: s.q }; say(s, `${s.pl[p].n}找${Q.n}玩${G[0]}，等${Q.n}出招`, p); s.ev.push({ k: 'ask', p, q }); return true }
     return settle(s, p, q, game, choice);
+  }
+  // 黑白切：先猜拳，贏的人指方向；指中就贏，沒指中重新猜拳，比到分出勝負
+  function look(s, k, back) {
+    const D = root.ESDuel, P = s.pl[k.p], Q = s.pl[k.q];
+    for (;;) {
+      for (const [key, i] of [['a', k.p], ['b', k.q]]) if (k[key] == null) {
+        if (s.pl[i].ai) { k[key] = ri(s, k.st === 'rps' ? 3 : 4); continue }
+        s.q = { k: 'reply', who: i, game: 'look', back, lk: { ...k } }; s.ev.push({ k: 'ask', p: i === k.p ? k.q : k.p, q: i }); return true;
+      }
+      const { a, b } = k; k.a = k.b = null;
+      if (k.st === 'rps') {
+        const d = (a - b + 3) % 3, hands = `${P.n}出${D.HAND_N[a]}、${Q.n}出${D.HAND_N[b]}`;
+        if (!d) { k.msg = `${hands}，平手再猜`; continue }
+        k.pt = d === 1 ? k.p : k.q; k.st = 'dir'; k.msg = `${hands}，${s.pl[k.pt].n}指方向`; continue;
+      }
+      const head = k.pt === k.p ? k.q : k.p, dirs = `${s.pl[k.pt].n}指${D.DIR[k.pt === k.p ? a : b]}、${s.pl[head].n}轉${D.DIR[k.pt === k.p ? b : a]}`;
+      if (a !== b && k.n < 12) { k.n++; k.st = 'rps'; k.msg = `${dirs}，沒中，重新猜拳`; continue }
+      s.q = back; const text = `${dirs}，比了 ${k.n} 回合，${s.pl[k.pt].n}贏！${D.effect({ R, ri, pick, pay, fee, HAND, GODS }, s, k.pt, head, 2)}`, title = `${P.n}和${Q.n}玩黑白切`;
+      say(s, `${title}：${text}`, k.p); s.ev.push({ k: 'duel', p: k.p, q: k.q, win: k.pt, game: 'look', show: { a, b }, title, d: text }); return true;
+    }
   }
   function settle(s, p, q, game, choice, reply) {
     const r = root.ESDuel.play({ R, ri, pick, pay, fee, HAND, GODS }, s, p, q, game, choice, reply); if (!r) return false;
@@ -292,6 +321,8 @@
   // 回答問題。buy/up/force：true＝要；bank：{dep:存入金額, wd:領出金額}；shop：卡片代號或 null
   function answer(s, a) {
     const q = s.q, p = s.cur, P = s.pl[p]; if (!q) return;
+    if (q.k === 'reply' && q.first != null) { const n = root.ESDuel.GAMES[q.game][2].length; s.q = q.back; duel(s, p, q.first, q.game, Number.isInteger(a) ? a : ri(s, n)); return }
+    if (q.k === 'reply' && q.lk) { const k = { ...q.lk }, n = k.st === 'rps' ? 3 : 4; k[q.who === k.p ? 'a' : 'b'] = Number.isInteger(a) && a >= 0 && a < n ? a : ri(s, n); look(s, k, q.back); return }
     if (q.k === 'reply') { s.q = q.back; settle(s, p, q.who, q.game, q.c, Number.isInteger(a) ? a : ri(s, root.ESDuel.REPLY[q.game].length)); return }
     if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } if (a && a.duel) { duel(s, p, a.duel.q, a.duel.game, a.duel.pick); return } if (a && a.stock) { trade(s, p, a.stock.k, a.stock.n); return } if (a && a.merge) { merge(s, p, a.merge.i, a.merge.kind); return } roll(s); return }
     s.q = null;
@@ -332,7 +363,6 @@
   const AIW = { lb: .5, lu: .35, sb: .35, su: .2, cb: .45, cu: .2 };
   function ai(s) {
     if (s.q && s.q.k === 'reply') { answer(s); return }
-    if (s.q && s.q.k === 'pre' && canDuel(s, s.cur) && R(s) < .12) { const p = s.cur, others = alive(s).filter(x => x !== p), games = Object.keys(root.ESDuel.GAMES), g = pick(s, games); if (duel(s, p, pick(s, others), g, ri(s, root.ESDuel.GAMES[g][2].length))) return }
     if (s.q && s.q.k === 'pre' && s.pl[s.cur].ai !== 'rand') { const p = s.cur, P = s.pl[p], m = market(s), h = shares(P);
       const k = h.findIndex((n, i) => n && m.px[i] > BASE * 1.25); if (k >= 0) trade(s, p, k, -h[k]);
       else if (P.bank > 8000 * s.idx && R(s) < .08) trade(s, p, m.px.indexOf(Math.min(...m.px)), 2);
