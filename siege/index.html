@@ -99,7 +99,7 @@ h1{margin:4px 0 0;text-align:center;font-size:34px;font-weight:900;letter-spacin
     <h3>練習</h3>
     <div class="row"><button class="btn sm" data-p="0">簡單</button><button class="btn sm" data-p="3">普通</button><button class="btn sm" data-p="7">困難</button></div>
   </div>
-  <div class="card" id="how">
+  <div class="card pg-rules" id="how">
     <h3>怎麼玩</h3>
     <ul>
       <li>在畫面上<b>往後拉</b>再放開發射：拉越長越大力，虛線是前段軌跡（風越大，虛線越短）。</li>
@@ -442,5 +442,6 @@ loadRun();refreshMenu();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <link rel="stylesheet" href="../pg-pixel.css">
+<script src="../pg-top.js" data-menu='#menu' data-back='a.home' data-snd='' data-how='#menu .pg-rules' defer></script>
 </body>
 </html>
