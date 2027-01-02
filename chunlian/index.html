@@ -195,6 +195,7 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="viewMode" style="justify-content:center"></div>
   <div class="cvwrap"><canvas id="viewCv"></canvas></div>
   <div class="row"><button class="btn main" id="viewSave">存圖</button><button class="btn" id="viewShare">分享</button></div>
+  <button class="btn unlockBtn">去浮水印 NT$29</button>
   <button class="btn" id="viewPrint">下載列印版（每張分開、實際尺寸）</button>
   <div class="row"><button class="btn sm" id="viewEdit">回去改</button><button class="btn sm" id="viewHome">回首頁</button></div>
   <p class="note" id="viewSaved"></p>
@@ -223,6 +224,7 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="genInk"></div>
   <div class="chips"><button class="chip" id="genDao" aria-pressed="false">倒貼福</button><button class="chip" id="genRtl" aria-pressed="true">橫批由右往左</button></div>
   <div class="row"><button class="btn main" id="genSave">存圖</button><button class="btn" id="genShare">分享</button></div>
+  <button class="btn unlockBtn">去浮水印 NT$29</button>
   <button class="btn" id="genPrint">下載列印版（每張分開、實際尺寸）</button>
 </section>
 
@@ -277,9 +279,20 @@ details[open] summary{margin-bottom:8px}
   <canvas id="prDemo" role="img" aria-label="貼法示意圖"></canvas>
   <p class="note" id="prHow"></p>
   <ul class="board" id="prList"></ul>
+  <button class="btn unlockBtn">去浮水印 NT$29</button>
   <button class="btn main" id="prMake">產生列印檔</button>
   <p class="note" id="prMsg"></p>
   <button class="btn" data-close>關閉</button>
+</div></div>
+
+<div class="ov" id="unlockOv" role="dialog" aria-modal="true" aria-labelledby="uTitle" style="z-index:35"><div class="card">
+  <h3 id="uTitle">去浮水印 NT$29</h3>
+  <p style="text-align:center">付一次，存圖和列印檔都沒有浮水印</p>
+  <button class="btn main" id="ulPay"></button>
+  <input type="text" id="ulCode" placeholder="輸入解鎖碼" maxlength="20" autocapitalize="characters" autocomplete="off">
+  <button class="btn" id="ulGo">解鎖</button>
+  <p class="note" id="ulMsg"></p>
+  <button class="btn sm" data-close>關閉</button>
 </div></div>
 
 <!-- 授權 -->
@@ -598,6 +611,25 @@ async function shareCanvas(c,name,text){const b=await canvasBlob(c);if(!b)return
   saveCanvas(c,name);toast('這台裝置不能直接分享，已改成存圖')}
 function fitCanvas(cv,w,h){cv.width=w;cv.height=h;cv.style.width='100%';cv.style.maxWidth=w/2+'px';cv.style.aspectRatio=w+'/'+h;cv.style.height='auto'}
 
+/* ---------- 浮水印與解鎖（NT$29，存圖／分享／列印檔；玩、評分、排行榜分享免費） ---------- */
+const PAY_URL='';// 使用者的收款頁網址；空字串＝還沒開賣
+const unlocked=()=>!!ls.get('cl.unlock',null);
+function watermark(ctx,W,H){if(unlocked())return;const f=Math.max(24,Math.min(W,H)*.075),d=Math.hypot(W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
+  ctx.font=`700 ${f}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=f*.07;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.fillStyle='rgba(255,255,255,.42)';
+  const t='PLAYGROUND · playgroundtw.com',step=ctx.measureText(t).width+f*2;
+  for(let y=-d/2,r=0;y<d/2;y+=f*4,r++)for(let x=-d/2-(r%2)*step/2;x<d/2+step;x+=step){ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}ctx.restore()}
+function marked(cv){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);watermark(x,c.width,c.height);return c}
+function unlockSync(){$$('.unlockBtn').forEach(b=>b.hidden=unlocked())}
+function unlockOpen(){$('#ulMsg').textContent='';const b=$('#ulPay');b.textContent=PAY_URL?'付款 NT$29':'付款：即將開放';b.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
+$$('.unlockBtn').forEach(b=>b.onclick=unlockOpen);unlockSync();
+$('#ulPay').onclick=()=>{if(PAY_URL)window.open(PAY_URL,'_blank','noopener')};
+$('#ulGo').onclick=async()=>{const code=$('#ulCode').value.trim(),m=$('#ulMsg');if(!code)return;m.textContent='確認中…';
+  let dev=localStorage.getItem('pg.dev');if(!dev){dev=crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('pg.dev',dev)}
+  try{const r=await fetch('https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/cl_unlock',{method:'POST',headers:{apikey:'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y','Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_device:dev})});
+    if(!r.ok)throw 0;if(await r.json()!==true){m.textContent='解鎖碼不對，或已用在 3 台裝置。';return}
+    ls.set('cl.unlock',code);prFiles=[];unlockSync();$('#unlockOv').classList.remove('on');if($('#printOv').classList.contains('on'))prRender();toast('解鎖好了，浮水印拿掉了','good')}
+  catch(e){m.textContent='連不上，等一下再試。'}};
+
 /* ---------- 玩法一：手寫春聯 ---------- */
 const FMTS=[{id:'fu',label:'斗方 1 字'},{id:'top',label:'橫批 4 字'},{id:'five',label:'五言春聯'},{id:'seven',label:'七言春聯'}];
 const W1=ls.get('cl.m1',{fmt:'seven',paper:'flake',ink:'black',guide:true,pi:0});
@@ -727,7 +759,7 @@ async function viewDraw(){pasteStop();const seq=++viewSeq,cv=$('#viewCv'),W=1080
 const viewLeave=to=>{pasteStop();viewSeq++;if(VIEW.from!=='tres')m1Reset();show(to)};
 $('#viewCv').onclick=pasteStop;
 $('#viewBack').onclick=()=>viewLeave(VIEW.from==='tres'?'tres':'m1');$('#viewHome').onclick=()=>viewLeave('home');$('#viewEdit').onclick=()=>{pasteStop();m1Order();show('pad');padOpen()};
-$('#viewSave').onclick=()=>{pasteStop();saveCanvas($('#viewCv'),'我的春聯')};$('#viewShare').onclick=()=>{pasteStop();shareCanvas($('#viewCv'),'我的春聯','我親手寫的春聯，新年快樂！')};
+$('#viewSave').onclick=()=>{pasteStop();saveCanvas(marked($('#viewCv')),'我的春聯')};$('#viewShare').onclick=()=>{pasteStop();shareCanvas(marked($('#viewCv')),'我的春聯','我親手寫的春聯，新年快樂！')};
 
 /* ---------- 玩法二：選字生成 ---------- */
 const G=ls.get('cl.m2',{pi:0,font:'brush',paper:'flake',ink:'black',dao:false,rtl:true,view:'door'});
@@ -748,7 +780,7 @@ async function genDraw(){if(gBusy){gAgain=true;return}gBusy=1;ls.set('cl.m2',G);
   const ctx=cv.getContext('2d');if(G.view==='door'){P.fu2=true;drawDoor(ctx,W,H,P)}else if(G.view==='fu'){drawFlat(ctx,W,H,{fu:P.fu},'#f4ead8')}else drawFlat(ctx,W,H,P);
   ctx.fillStyle='rgba(60,30,20,.5)';ctx.font='26px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖',W-24,H-20);
   gBusy=0;if(gAgain){gAgain=false;genDraw()}}
-$('#genSave').onclick=()=>saveCanvas($('#genCv'),'春聯');$('#genShare').onclick=()=>shareCanvas($('#genCv'),'春聯','送你一副春聯，新年快樂！');
+$('#genSave').onclick=()=>saveCanvas(marked($('#genCv')),'春聯');$('#genShare').onclick=()=>shareCanvas(marked($('#genCv')),'春聯','送你一副春聯，新年快樂！');
 
 
 /* ---------- 列印版（分開的高解析 PNG） ---------- */
@@ -785,6 +817,7 @@ async function renderPrint(p,q){const c=document.createElement('canvas');c.width
   if(p.dir==='fu'){const s=W*.62;await put(p.items[0],(W-s)/2,(H-s)/2,s,-Math.PI/4+(p.dao?Math.PI:0))}
   else if(p.dir==='v'){const c1=Math.min(W*.74,(H-W*.3)/(n+(n-1)*.06)),gap=c1*.06,tot=n*c1+(n-1)*gap,y0=(H-tot)/2;for(let i=0;i<n;i++)await put(p.items[i],(W-c1)/2,y0+i*(c1+gap),c1)}
   else{const c1=Math.min(H*.74,(W-H*.3)/(n+(n-1)*.06)),gap=c1*.06,tot=n*c1+(n-1)*gap,x0=(W-tot)/2;for(let i=0;i<n;i++)await put(p.items[i],x0+i*(c1+gap),(H-c1)/2,c1)}
+  watermark(ctx,W,H);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=1;if(!blob)throw new Error('toBlob');
   return new File([pngWithDpi(new Uint8Array(await blob.arrayBuffer()),q.dpi)],`春聯_${p.label}_${q.wcm}x${q.hcm}cm.png`,{type:'image/png'})}
 $('#prMake').onclick=async()=>{if(prFiles.length){const can=navigator.canShare&&navigator.canShare({files:prFiles});
