@@ -125,6 +125,7 @@
     if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 22 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }]]);
     else if (q.k === 'buy') { T(`${E.TILES[q.i][1]}（${E.GROUP[E.TILES[q.i][2]][0]}）空地`, bx + bw / 2, by - 14, 14, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
     else if (q.k === 'up') { T(`${E.TILES[q.i][1]} 目前 ${s.tiles[q.i].lv} 層，過路費 ${short(E.toll(s, q.i))}`, bx + bw / 2, by - 14, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
+    else if (q.k === 'lap') { sheet = { k: 'lap' } }
     else if (q.k === 'force') row([[`強制購地 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], [`付過路費 ${short(q.f)}`, () => E.answer(s, false)]]);
     else if (q.k === 'bank') { T(`銀行：現金 ${short(me.cash)}，存款 ${short(me.bank)}（每天 1% 利息）`, bx + bw / 2, by - bh - 22, 13, '#fff', 'center', 900, 3, 'rgba(0,0,0,.5)'); row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
     else if (q.k === 'shop') sheet = { k: 'shop' };
@@ -133,6 +134,14 @@
     const me = s.pl[0], k = sheet.k, top = L.land ? 60 : L.my + 6, h = by - top - 52; rr('rgba(255,248,230,.98)', bx, top, bw, h + bh + 46, 10, 3, '#8a5a20');
     const close = () => { if (k === 'shop' && s.q && s.q.k === 'shop') E.answer(s, null); sheet = null };
     if (k === 'pick') { const n = sheet.c === 'dice' ? [2, 12] : [1, 6]; T(sheet.c === 'dice' ? '要擲出幾點？' : '路障放在前面第幾格？', bx + bw / 2, top + 22, 16, '#3a1a08', 'center', 900); const cnt = n[1] - n[0] + 1, cols = Math.min(cnt, bw > 360 ? 6 : 4), cw = (bw - 20 - 8 * (cols - 1)) / cols; for (let v = n[0]; v <= n[1]; v++) { const j = v - n[0], r2 = Math.floor(j / cols); btn(bx + 10 + (j % cols) * (cw + 8), top + 44 + r2 * (bh + 8), cw, bh, v + '', () => { E.answer(s, { use: sheet.c, arg: v }); sheet = null }) } btn(bx + 10, by, bw - 20, bh, '取消', () => { sheet = null }); return }
+    if (k === 'lap') {   // 經過起點：挑一塊地加蓋
+      const q = s.q; if (!q || q.k !== 'lap') { sheet = null; return }
+      T('經過起點！挑一塊地加蓋', bx + bw / 2, top + 22, 16, '#3a1a08', 'center', 900);
+      const opts = q.o.slice().sort((a, b) => E.price(s, b) - E.price(s, a)).slice(0, 10), cols = 2, cw = (bw - 28) / cols, ch = Math.min(bh, (h - 40) / Math.ceil(opts.length / cols) - 8);
+      opts.forEach((i, j) => { const lv = s.tiles[i].lv, now = E.toll(s, i); s.tiles[i].lv++; const nxt = E.toll(s, i); s.tiles[i].lv--;
+        btn(bx + 10 + (j % cols) * (cw + 8), top + 42 + Math.floor(j / cols) * (ch + 8), cw, ch, `${E.TILES[i][1]} ${lv}→${lv + 1}層`, () => { E.answer(s, i); sheet = null }, { z: 15, sub: `花${short(me.god === 'fu' ? Math.round(E.upCost(s, i) / 2) : E.upCost(s, i))}・收${short(now)}→${short(nxt)}` }) });
+      btn(bx + 10, by, bw - 20, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
+    }
     const list = k === 'shop' ? Object.keys(E.CARDS) : me.items; T(k === 'shop' ? `道具店　點數 ${me.pts}（手上最多 ${E.HAND} 張）` : '要用哪張卡？', bx + bw / 2, top + 22, 15, '#3a1a08', 'center', 900);
     const cols = bw > 420 ? 3 : 2, cw = (bw - 20 - 8 * (cols - 1)) / cols, ch = Math.min(bh, (h - 40) / Math.ceil(list.length / cols) - 8);
     list.forEach((c, j) => { const C = E.CARDS[c], x = bx + 10 + (j % cols) * (cw + 8), y = top + 42 + Math.floor(j / cols) * (ch + 8), can = k === 'shop' ? me.pts >= C[0] && me.items.length < E.HAND : !(c === 'buy' || c === 'free');
@@ -183,7 +192,7 @@
     if (menu || !s.pl) return; const sp = speed;
     for (const q of pops) q.t -= dt; pops = pops.filter(q => q.t > 0); if (banner && (banner.t2 -= dt) <= 0) banner = null; if (diceT > 0) diceT -= dt * sp;
     if (modal) { if ((modal.t2 -= dt) <= 0) modal = null; return }
-    if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
+    if (s.q && s.q.k === 'lap' && s.cur === 0 && !hop) return; if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
     if (s.q && s.cur === 0 && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } return }
     if ((wait -= dt * sp) > 0) return;

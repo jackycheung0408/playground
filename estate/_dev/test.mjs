@@ -22,3 +22,6 @@ let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 
 const rate = me => { let w = 0, sc = []; for (let k = 0; k < 120; k++) { const s = play(5000 + k, me); if (s.rank[0] === 0) w++; sc.push(E.score(s) || 0) } sc.sort((a, b) => a - b); return [w / 120, sc[60], sc[119]] };
 const r0 = rate('rand'), r1 = rate('smart'); console.log(`estate：亂玩 第一 ${(r0[0] * 100).toFixed(0)}%、分數中位 ${r0[1]}、最高 ${r0[2]}｜認真 第一 ${(r1[0] * 100).toFixed(0)}%、中位 ${r1[1]}、最高 ${r1[2]}｜200 局 ${steps} 步`);
 assert(r0[0] >= .17 && r0[0] <= .3, '亂玩勝率'); assert(r1[0] >= .4, '認真勝率'); assert(r1[2] <= 4000); console.log('estate ok');
+// 經過起點可挑一塊地加蓋：付錢、升一層；不蓋就照走
+{ const s = E.newGame({ seed: 5 }); s.gods = []; s.tiles[1].o = 0; s.q = { k: 'pre' }; s.pl[0].pos = E.N - 1; s.pl[0].fix = 4; E.answer(s, null); E.tick(s); assert.equal(s.q.k, 'lap'); const c = s.pl[0].cash; E.answer(s, 1); assert.equal(s.tiles[1].lv, 1); assert.equal(s.pl[0].cash, c - E.upCost(s, 1)); ok0(s) }
+function ok0(s) { while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 3) }
