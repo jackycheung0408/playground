@@ -1,0 +1,17 @@
+// node estate/_dev/online.test.mjs：連線房間規則（座位、回答驗證、離開接手、狀態傳送、整局跑得完）
+import assert from 'assert'; import '../core.js'; import '../online.js';
+const E = globalThis.ES, O = globalThis.ESOnline;
+const two = () => E.newGame({ seed: 4, map: 'tw', seats: O.seats([{ nick: '阿明' }, { nick: '阿明' }]) });
+{ const s = two(); assert.deepEqual(s.pl.map(p => p.n), ['阿明', '阿明2', '珍珠妹', '胖老闆']); assert.deepEqual(s.pl.map(p => p.ai), [null, null, 'safe', 'card']); assert(s.online && s.map === 'tw'); assert.equal(O.seats([{ nick: '一二三四五六七八' }])[0].n, '一二三四五六') }
+// 只收「輪到他、回答現在這一題」的答案
+{ const s = two(); assert(!O.accept(E, s, 1, 5, { qn: 5, a: null }), '還沒輪到'); s.cur = 1; assert(!O.accept(E, s, 1, 5, { qn: 4, a: null }), '舊題號'); assert(O.accept(E, s, 1, 5, { qn: 5, a: null })); assert.equal(s.ph, 'move') }
+// 離開→電腦接手、回來→還他；想太久代答一題後還是真人
+{ const s = two(); s.cur = 1; assert(O.takeover(s, 1) && s.pl[1].ai); assert(E.tick(s)); assert(O.giveBack(s, 1) && !s.pl[1].ai); s.q = { k: 'pre' }; s.ph = 'pre'; assert(O.auto(E, s)); assert.equal(s.pl[1].ai, null); assert.equal(s.ph, 'move') }
+// 房主破產但還有真人 → 繼續；真人全倒 → 結束
+{ const s = two(); s.gods = []; s.tiles[2] = { o: 2, lv: 5 }; s.pl[0].cash = 100; s.pl[0].bank = 0; s.pl[0].fix = 2; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(!s.pl[0].alive && !s.over);
+  E.tick(s); assert.equal(s.cur, 1); s.tiles[s.pl[1].pos + 2] = { o: 2, lv: 5 }; s.pl[1].cash = 100; s.pl[1].bank = 0; s.pl[1].fix = 2; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(s.over); assert.equal(E.score(s), null) }
+// 傳送：不帶亂數、事件清掉、大小在廣播限制內
+{ const s = two(), p = O.pack(s); assert.equal(p.rs, 0); assert.equal(p.ev.length, 0); assert(s.rs !== 0); assert(JSON.stringify(p).length < 2e4) }
+// 30 局全員代打跑得完
+for (let k = 0; k < 30; k++) { const s = E.newGame({ seed: 70 + k, rounds: 30, seats: O.seats([{ nick: 'a' }, { nick: 'b' }, { nick: 'c' }]) }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over, '卡住 ' + k) }
+console.log('estate online ok');
