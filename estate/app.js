@@ -440,18 +440,27 @@
   function useMap(id) { E.use(id); geo(); view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1] }
   function pickMap(id) { mapSel = id; try { localStorage.setItem('es.map', id) } catch (e) { } useMap(id) }
   // 開局選項：[鍵, 名稱, [[值, 顯示]…]]；預設是中間那個
-  const OPTS = [['money', '起始資金', [[1, '普通'], [2, '富裕 ×2'], [.5, '窮苦 ×½']]], ['foes', '對手', [[3, '3 個'], [4, '4 個'], [5, '5 個'], [6, '6 個'], [7, '7 個'], [1, '1 個'], [2, '2 個']]], ['cards', '開局卡片', [[2, '2 張'], [4, '4 張'], [0, '沒有']]], ['infl', '物價', [[4, '普通'], [2, '漲很快'], [0, '不漲']]]];
+  // 每項：鍵、名稱、全部選項、預設值。選項直接攤開點（不要「點了換」，看不到有什麼可選）
+  const OPTS = [['money', '起始資金', [[.5, '窮苦'], [1, '普通'], [2, '富裕']], 1], ['foes', '電腦對手幾個', [1, 2, 3, 4, 5, 6, 7].map(n => [n, String(n)]), 3],
+    ['cards', '開局卡片', [[0, '沒有'], [2, '2 張'], [4, '4 張']], 2], ['infl', '物價', [[0, '不漲'], [4, '普通'], [2, '漲很快']], 4]];
   let opts = {}; try { opts = JSON.parse(localStorage.getItem('es.opt')) || {} } catch (e) { }
-  const optOf = o => o[2].find(v => v[0] === opts[o[0]]) || o[2][0];
-  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 404, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
-    const start = () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0, map: mapSel, ...Object.fromEntries(OPTS.map(o => [o[0], optOf(o)[0]])) })), yy = y + 266;
+  const optOf = o => o[2].find(v => v[0] === opts[o[0]]) || o[2].find(v => v[0] === o[3]);
+  function drawMenu() {
+    btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0);
+    const two = W > H * 1.15, w = Math.min(two ? 700 : 360, W - 20), cw = two ? (w - 36) / 2 : w - 24, h = two ? 318 : 508, x = (W - w) / 2, y = Math.max(6, (H - h) / 2);
+    rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
+    const lx = x + 12, rx = two ? lx + cw + 12 : lx, oy = two ? y + 14 : y + 142, sy = two ? y + 174 : oy + 4 * 60 + 4;
+    const start = () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0, map: mapSel, ...Object.fromEntries(OPTS.map(o => [o[0], optOf(o)[0]])) }));
     // 先畫開始按鈕：鍵盤空白鍵按的是第一顆
-    btn(x + 16, yy, w - 32, 60, '開始遊戲', start, { c: '#ffd23a', sub: OPTS.every(o => optOf(o) === o[2][0]) ? '玩到只剩一人' : '自訂開局，不計排行榜' }); btn(x + 16, yy + 72, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
-    T('選地圖', x + w / 2, y + 26, 20, '#3a1a08', 'center', 900);
-    OPTS.forEach((o, i) => { const ow = (w - 38) / 2, cur = optOf(o); btn(x + 16 + (i % 2) * (ow + 6), y + 156 + Math.floor(i / 2) * 52, ow, 46, cur[1], () => { opts[o[0]] = o[2][(o[2].indexOf(cur) + 1) % o[2].length][0]; try { localStorage.setItem('es.opt', JSON.stringify(opts)) } catch (e) { } }, { z: 16, sub: o[1] + '（點了換）', c: cur === o[2][0] ? '#fff4d8' : '#ffb066' }) });
+    btn(lx, sy, cw, 58, '開始遊戲', start, { c: '#ffd23a', z: 24, sub: OPTS.every(o => optOf(o)[0] === o[3]) ? '玩到只剩一人' : '自訂開局，不計排行榜' }); btn(lx, sy + 66, cw, 40, '← 返回', () => { menu = null; A.menu() }, { z: 15 });
+    T('選地圖', lx + cw / 2, y + 22, 18, '#3a1a08', 'center', 900);
     // 七張地圖同樣大小、4＋3 排列（全台灣獨佔一整排會被看成表頭）
-    const cw = (w - 32 - 18) / 4;
-    Object.keys(E.MAPS).forEach((id, i) => btn(x + 16 + (i % 4) * (cw + 6), y + 50 + Math.floor(i / 4) * 52, cw, 44, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 15 })) }
+    const mw = (cw - 18) / 4;
+    Object.keys(E.MAPS).forEach((id, i) => btn(lx + (i % 4) * (mw + 6), y + 40 + Math.floor(i / 4) * 48, mw, 42, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 15 }));
+    OPTS.forEach((o, r) => { const ty = oy + r * (two ? 74 : 60), n = o[2].length, cur = optOf(o), gap = n > 4 ? 4 : 6, bw = (cw - gap * (n - 1)) / n;
+      T(o[1], rx + 2, ty + 8, 13.5, '#7a4a10', 'left', 900);
+      o[2].forEach((v, i) => btn(rx + i * (bw + gap), ty + 18, bw, two ? 44 : 36, v[1], () => { opts[o[0]] = v[0]; try { localStorage.setItem('es.opt', JSON.stringify(opts)) } catch (e) { } }, { c: v === cur ? '#ff8a2a' : '#fff4d8', z: 15 })) });
+  }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
   function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has); if (net() && net().titleSync) net().titleSync() }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }

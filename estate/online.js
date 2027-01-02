@@ -40,7 +40,7 @@
   let me; try { me = sessionStorage.getItem('es.netid') } catch (e) { }
   if (!me) { me = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('es.netid', me) } catch (e) { } }
 
-  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 0, want = 4, playing = false, timer = 0, helloAt = 0;
+  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 0, want = 4, opt = { money: 1, cards: 2, infl: 4 }, playing = false, timer = 0, helloAt = 0;
   // 房主用
   let seq = 0, qn = 0, lastQ = null, asked = 0, gid = 0, away = {};
   // 客人用
@@ -59,7 +59,7 @@
   // 還在房間等人也要記：房主切去傳邀請時最容易被系統關掉
   function remember(s) {
     if (!code) return; if (s && s.over) return forget();
-    if (!playing) return store(KEY, JSON.stringify({ code, me, host, lobby: true, at: Date.now(), map, rounds, want }));
+    if (!playing) return store(KEY, JSON.stringify({ code, me, host, lobby: true, at: Date.now(), map, rounds, want, opt }));
     store(KEY, JSON.stringify(host ? { code, me, host: true, at: Date.now(), list, map, rounds, want, seq, qn, gid, s: E.save(s) } : { code, me, at: Date.now() }));
   }
 
@@ -74,9 +74,13 @@
       <div id="nList" class="rule"></div>
       <select id="nMap" aria-label="地圖"></select>
       <select id="nCpu" aria-label="人數"><option value="4">共 4 人（空位電腦補）</option><option value="5">共 5 人（空位電腦補）</option><option value="6">共 6 人（空位電腦補）</option><option value="7">共 7 人（空位電腦補）</option><option value="8">共 8 人（空位電腦補）</option><option value="3">共 3 人（空位電腦補）</option><option value="2">共 2 人（空位電腦補）</option><option value="0">不要電腦</option></select>
+      <select id="nMoney" aria-label="起始資金"><option value="1">起始資金：普通</option><option value="2">起始資金：富裕 ×2</option><option value="0.5">起始資金：窮苦 ×½</option></select>
+      <select id="nCards" aria-label="開局卡片"><option value="2">開局卡片：2 張</option><option value="4">開局卡片：4 張</option><option value="0">開局卡片：沒有</option></select>
+      <select id="nInfl" aria-label="物價"><option value="4">物價：普通</option><option value="2">物價：飛漲</option><option value="0">物價：不漲</option></select>
       <button class="btn main" id="nStart">開始</button>
       <button class="btn" id="nShare">傳邀請給朋友</button><button class="btn" id="nCopy">複製邀請訊息</button></div>
     <p id="nHint"></p>
+    <button class="btn main" id="nHost" hidden></button>
     <button class="btn" id="nBack">← 返回</button></div>`;
   document.body.append(box);
   for (const id in E.MAPS || {}) box.querySelector('#nMap').add(new Option('地圖：' + E.MAPS[id].n, id));
@@ -88,10 +92,11 @@
     for (const k of ['title', 'over', 'pz']) $('#' + k).hidden = true;
     box.hidden = false; $('#nJoin').hidden = !!code; $('#nRoom').hidden = !code; if (code) roomDraw();
   }
+  const OPT_IDS = [['money', '#nMoney'], ['cards', '#nCards'], ['infl', '#nInfl']];
   function roomDraw() {
     $('#nShow').textContent = code;
     const el = $('#nList'); el.textContent = '';
-    $('#nCpu').value = want; const total = Math.max(list.length, want); $('#nCpu').disabled = !host;
+    $('#nCpu').value = want; for (const [k, id] of OPT_IDS) { $(id).value = String(opt[k]); $(id).disabled = !host } const total = Math.max(list.length, want); $('#nCpu').disabled = !host;
     for (let i = 0; i < total; i++) { const p = list[i], d = document.createElement('div'); d.textContent = `${i + 1}. ` + (p ? p.nick + (p.id === me ? '（你）' : '') + (i === 0 ? '・房主' : '') : `電腦 ${CPU[i]}`); el.append(d) }
     if (host) hint(list.length < 2 ? '等朋友加入…（至少 2 個人）' : '人到齊就按開始');
   }
@@ -119,9 +124,9 @@
   function quit() {
     if (ch) { if (host) send({ k: 'bye' }); const c = ch; ch = null; setTimeout(() => sb.removeChannel(c), 300) }
     clearInterval(timer); code = null; host = false; list = []; playing = false; queue = []; sent = null; next = null; away = {}; hostGone = 0; gotN = 0; gid = 0; lastQ = null;
-    box.hidden = true;
+    box.hidden = true; $('#nHost').hidden = true; helloAt = 0;
   }
-  function roster() { send({ k: 'room', list, map, rounds, want }) }
+  function roster() { send({ k: 'room', list, map, rounds, want, opt }) }
   function presence() {
     if (!ch) return; const ids = Object.keys(ch.presenceState()), now = Date.now();
     if (host) {
@@ -144,8 +149,9 @@
     } else {
       if (hostGone && now - hostGone > HOST_WAIT) return ended('房主離線太久，這局結束');
       if (hostGone && now - hostGone > GRACE && live() && !S().log.includes(WAITING)) S().log.push(WAITING);
-      if (!hostId && helloAt && now - helloAt > 5000) hint('找不到這個房間（房主要先開房）');
+      if (!hostId && helloAt && now - helloAt > 5000) { hint('找不到房主'); const b = $('#nHost'); b.hidden = false; b.textContent = `我是房主，用房號 ${code} 重開` }
       if (!hostId) send({ k: 'hello', nick: nick() || '玩家' });
+      if (hostId && !playing && !list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' });
       if (sent && sent.qn === qn) send(sent);
     }
   }
@@ -165,7 +171,7 @@
       return;
     }
     if (m.k === 'full') { if (m.to === me) ended(m.busy ? '這間正在對戰中' : '房間滿了（最多 8 人）'); return }
-    if (m.k === 'room') { hostId = m.from; remember(); list = m.list; map = m.map; rounds = m.rounds; if (m.want != null) want = m.want; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
+    if (m.k === 'room') { hostId = m.from; hostGone = 0; $('#nHost').hidden = true; remember(); list = m.list; map = m.map; rounds = m.rounds; if (m.want != null) want = m.want; if (m.opt) opt = m.opt; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
     if (m.k === 'bye') { if (m.from === hostId) ended('房主離開了，這局結束'); return }
     if (m.k === 's') {
       hostId = m.from;
@@ -202,7 +208,7 @@
   async function rejoin() {
     const r = saved(); if (!r) return N.titleSync();
     me = r.me; try { sessionStorage.setItem('es.netid', me) } catch (e) { }
-    if (r.host && r.lobby) { map = r.map; rounds = r.rounds; want = r.want }
+    if (r.host && r.lobby) { map = r.map; rounds = r.rounds; want = r.want; if (r.opt) opt = r.opt }
     await join(r.code, !!r.host); if (code !== r.code || r.lobby && r.host) return;   // 房間：還在的朋友收到名單會自己補報到
     if (!r.host) return hint('正在回到上一場…（房主要在線上）');
     let s; try { s = E.load(r.s) } catch (e) { forget(); quit(); screen(); return hint('上一場的資料壞了') }
@@ -213,7 +219,7 @@
   back.onclick = rejoin;
 
   function startGame() {
-    const s = E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map, seats: seats(list), foes: Math.max(list.length, want) - 1 });
+    const s = E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map, seats: seats(list), foes: Math.max(list.length, want) - 1, ...opt });
     s.seatIds = list.map(p => p.id); N.seat = 0; gid = 1 + (Math.random() * 1e9 | 0); seq = 0; qn = 0; lastQ = null; away = {};
     next = { s }; playing = true; box.hidden = true; app().A.start({ net: 1 });
   }
@@ -223,9 +229,11 @@
   const open = () => { $('#nNick').value = nick(); hint(''); screen() };
   $('#netbtn').onclick = open;
   $('#nMake').onclick = () => { if (named()) join(Array.from({ length: 4 }, () => CH[Math.random() * CH.length | 0]).join(''), true) };
-  $('#nGo').onclick = () => { const c = $('#nCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return hint('房號是 4 碼'); if (named()) join(c, false) };
+  $('#nGo').onclick = () => { const c = $('#nCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return hint('房號是 4 碼'); if (!named()) return; const r = saved(); if (r && r.host && r.code === c) return rejoin(); join(c, false) };
+  $('#nHost').onclick = () => { const c = code; if (!c) return; quit(); screen(); hint('重開中…'); setTimeout(() => join(c, true), 700) };   // 舊頻道收掉再開
   $('#nStart').onclick = () => { if (host && list.length >= 2) startGame() };
   $('#nCpu').onchange = e => { if (host) { want = +e.target.value; roster(); roomDraw() } };
+  for (const [k, id] of OPT_IDS) $(id).onchange = e => { if (host) { opt = { ...opt, [k]: +e.target.value }; roster(); remember() } };
   $('#nMap').onchange = e => { if (host) { map = e.target.value; roster() } };
   $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); forget(); quit(); N.titleSync(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
   // 邀請訊息整段自己寫（分享時只傳 text，手機才不會自己拼標題和網址）
@@ -244,5 +252,7 @@
   addEventListener('pagehide', () => { if (code && !host) send({ k: 'leave' }) });
   const q = new URLSearchParams(location.search).get('room');
   N.titleSync();
-  if (q && /^[A-Z0-9]{4}$/i.test(q) && !(saved() && saved().code === q.toUpperCase())) { open(); $('#nCode').value = q.toUpperCase(); hint('填暱稱，按「加入房間」') }
+  const mine = saved();
+  if (q && mine && mine.host && mine.code === q.toUpperCase()) addEventListener('load', () => { open(); rejoin() });
+  else if (q && /^[A-Z0-9]{4}$/i.test(q) && !(mine && mine.code === q.toUpperCase())) { open(); $('#nCode').value = q.toUpperCase(); hint('填暱稱，按「加入房間」') }
 })(typeof window === 'undefined' ? globalThis : window);
