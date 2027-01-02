@@ -40,6 +40,7 @@ a{color:var(--gold)}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:0}
 .btn[hidden]{display:none}
 #padFixRow[hidden]{display:none!important}
+#ulCode[hidden]{display:none}
 #prDemo{width:min(100%,260px);height:auto;align-self:center;flex:none}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>.btn{flex:1}
@@ -198,7 +199,7 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="viewMode" style="justify-content:center"></div>
   <div class="cvwrap"><canvas id="viewCv"></canvas></div>
   <div class="row"><button class="btn main" id="viewSave">存圖</button><button class="btn" id="viewShare">分享</button></div>
-  <button class="btn unlockBtn">去浮水印 NT$60</button>
+  <button class="btn unlockBtn">去浮水印</button>
   <button class="btn" id="viewPrint">下載列印版（每張分開、實際尺寸）</button>
   <div class="row"><button class="btn sm" id="viewEdit">回去改</button><button class="btn sm" id="viewHome">回首頁</button></div>
   <p class="note" id="viewSaved"></p>
@@ -229,7 +230,7 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="genInk"></div>
   <div class="chips"><button class="chip" id="genDao" aria-pressed="false">倒貼福</button><button class="chip" id="genRtl" aria-pressed="true">橫批由右往左</button></div>
   <div class="row"><button class="btn main" id="genSave">存圖</button><button class="btn" id="genShare">分享</button></div>
-  <button class="btn unlockBtn">去浮水印 NT$60</button>
+  <button class="btn unlockBtn">去浮水印</button>
   <button class="btn" id="genPrint">下載列印版（每張分開、實際尺寸）</button>
 </section>
 
@@ -284,15 +285,16 @@ details[open] summary{margin-bottom:8px}
   <canvas id="prDemo" role="img" aria-label="貼法示意圖"></canvas>
   <p class="note" id="prHow"></p>
   <ul class="board" id="prList"></ul>
-  <button class="btn unlockBtn">去浮水印 NT$60</button>
+  <button class="btn unlockBtn">去浮水印</button>
   <button class="btn main" id="prMake">產生列印檔</button>
   <p class="note" id="prMsg"></p>
   <button class="btn" data-close>關閉</button>
 </div></div>
 
 <div class="ov" id="unlockOv" role="dialog" aria-modal="true" aria-labelledby="uTitle" style="z-index:35"><div class="card">
-  <h3 id="uTitle">去浮水印 NT$60</h3>
-  <p style="text-align:center">付一次，存圖和列印檔都沒有浮水印</p>
+  <h3 id="uTitle">去浮水印</h3>
+  <p style="text-align:center">NT$60 解鎖 3 副春聯</p>
+  <button class="btn main" id="ulUse"></button>
   <button class="btn main" id="ulPay"></button>
   <input type="text" id="ulCode" placeholder="輸入解鎖碼" maxlength="20" autocapitalize="characters" autocomplete="off">
   <button class="btn" id="ulGo">解鎖</button>
@@ -669,21 +671,33 @@ function fitCanvas(cv,w,h){cv.width=w;cv.height=h;cv.style.width='100%';cv.style
 
 /* ---------- 浮水印與解鎖（NT$60，存圖／分享／列印檔；玩、評分、排行榜分享免費） ---------- */
 const PAY_URL='';// 使用者的收款頁網址；空字串＝還沒開賣
-const unlocked=()=>!!ls.get('cl.unlock',null);
-function watermark(ctx,W,H){if(unlocked())return;const f=Math.max(24,Math.min(W,H)*.075),d=Math.hypot(W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
+// 一組碼解鎖 3 副；解過的那副之後重複下載免費。cl.unlock={code,left,done:[作品代號]}
+const UL=()=>ls.get('cl.unlock',null)||{code:'',left:0,done:[]};
+const unlocked=k=>!!k&&UL().done.includes(k);
+const viewKey=()=>VIEW.from==='tres'?(TR?'t:'+TR.chars.join(''):''):M1.workId?'h:'+M1.workId:'';
+const genKey=()=>{const t=genTexts();return ('g:'+[t.up,t.down,t.top,t.fu].join('|')).slice(0,80)};
+function watermark(ctx,W,H,key){if(unlocked(key))return;const f=Math.max(24,Math.min(W,H)*.075),d=Math.hypot(W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
   ctx.font=`700 ${f}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=f*.07;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.fillStyle='rgba(255,255,255,.42)';
   const t='PLAYGROUND · playgroundtw.com',step=ctx.measureText(t).width+f*2;
   for(let y=-d/2,r=0;y<d/2;y+=f*4,r++)for(let x=-d/2-(r%2)*step/2;x<d/2+step;x+=step){ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}ctx.restore()}
-function unlockSync(){$$('.unlockBtn').forEach(b=>b.hidden=unlocked())}
-function unlockOpen(){$('#ulMsg').textContent='';const b=$('#ulPay');b.textContent=PAY_URL?'付款 NT$60':'付款：即將開放';b.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
-$$('.unlockBtn').forEach(b=>b.onclick=unlockOpen);unlockSync();
+let ulKey='';
+const keyOf=b=>b.closest('#printOv')?PRINT&&PRINT.key:b.closest('#m2')?genKey():viewKey();
+function unlockSync(){$$('.unlockBtn').forEach(b=>{if(b.closest('.scr.on,.ov.on'))b.hidden=unlocked(keyOf(b))})}
+function unlockOpen(k){ulKey=k;const u=UL(),has=u.left>0;$('#ulMsg').textContent='';
+  $('#ulUse').hidden=!has;$('#ulUse').textContent=`解鎖這一副（剩 ${u.left} 副）`;
+  const p=$('#ulPay');p.hidden=$('#ulCode').hidden=$('#ulGo').hidden=has;p.textContent=PAY_URL?'付款 NT$60':'付款：即將開放';p.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
+$$('.unlockBtn').forEach(b=>b.onclick=()=>unlockOpen(keyOf(b)));
 $('#ulPay').onclick=()=>{if(PAY_URL)window.open(PAY_URL,'_blank','noopener')};
-$('#ulGo').onclick=async()=>{const code=$('#ulCode').value.trim(),m=$('#ulMsg');if(!code)return;m.textContent='確認中…';
+async function redeem(code){const m=$('#ulMsg');if(!code||!ulKey)return;m.textContent='確認中…';
   let dev=localStorage.getItem('pg.dev');if(!dev){dev=crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('pg.dev',dev)}
-  try{const r=await fetch('https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/cl_unlock',{method:'POST',headers:{apikey:'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y','Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_device:dev})});
-    if(!r.ok)throw 0;if(await r.json()!==true){m.textContent='解鎖碼不對，或已用在 3 台裝置。';return}
-    ls.set('cl.unlock',code);prFiles=[];unlockSync();$('#unlockOv').classList.remove('on');if($('#printOv').classList.contains('on'))prRender();if($('#view').classList.contains('on'))viewDraw();if($('#m2').classList.contains('on'))genDraw();toast('解鎖好了，浮水印拿掉了','good')}
-  catch(e){m.textContent='連不上，等一下再試。'}};
+  try{const r=await fetch('https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/cl_use',{method:'POST',headers:{apikey:'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y','Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_device:dev,p_work:ulKey})});
+    if(!r.ok)throw 0;const left=await r.json(),u=UL();
+    if(left<0){if(left===-2){ls.set('cl.unlock',{...u,left:0});unlockOpen(ulKey)}m.textContent=left===-2?'這組碼的 3 副用完了。':'解鎖碼不對，或已用在 3 台裝置。';return}
+    ls.set('cl.unlock',{code,left,done:[...new Set([...u.done,ulKey])]});$('#ulCode').value='';$('#unlockOv').classList.remove('on');
+    prFiles=[];if($('#printOv').classList.contains('on')){prRender();prDemoDraw()}if($('#view').classList.contains('on'))viewDraw();if($('#m2').classList.contains('on'))genDraw();unlockSync();
+    toast(`解鎖好了，還剩 ${left} 副`,'good')}
+  catch(e){m.textContent='連不上，等一下再試。'}}
+$('#ulGo').onclick=()=>redeem($('#ulCode').value.trim());$('#ulUse').onclick=()=>redeem(UL().code);
 
 /* ---------- 玩法一：手寫春聯 ---------- */
 const FMTS=[{id:'fu',label:'斗方 1 字'},{id:'top',label:'橫批 4 字'},{id:'five',label:'五言春聯'},{id:'seven',label:'七言春聯'}];
@@ -802,7 +816,7 @@ function pasteAnim(cv,P,sign){pasteStop();const ctx=cv.getContext('2d'),W=cv.wid
     while(landed<list.length&&t>=landed*GAP+DROP){landed++;PGJuice.sfx('put');PGJuice.shake(cv)}
     if(t>=BOOM){if(!boom){boom=true;beep('fire')}for(const b of bits){const u=t-BOOM-b.d*.6;if(u<0)continue;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(END-t)/300));ctx.translate(b.x+b.vx*u,b.y+b.vy*u+.0006*u*u);ctx.rotate(b.a+u*.01);ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);ctx.restore()}
       if(u0(t))for(const x of [W*.065,W*.935]){ctx.fillStyle='rgba(255,230,150,.85)';ctx.beginPath();ctx.arc(x+(R()-.5)*90,H*.22+(R()-.5)*90,8+R()*22,0,7);ctx.fill()}}
-    watermark(ctx,W,H);
+    watermark(ctx,W,H,viewKey());
     if(t<END)raf=requestAnimationFrame(frame);else pasteStop()};
   const u0=t=>t-BOOM<800&&(t/90|0)%2===0;
   ctx.drawImage(bg,0,0);raf=requestAnimationFrame(frame)}
@@ -812,7 +826,7 @@ async function viewDraw(){pasteStop();const seq=++viewSeq,cv=$('#viewCv'),W=1080
   const sign=x=>{x.fillStyle=VIEW.mode==='door'?'rgba(60,30,20,.55)':'rgba(120,70,40,.6)';x.font='28px "LXGW WenKai TC"';x.textAlign='right';x.fillText(mine?`春聯小舖 · 「${TR.chars.join('')}」是我寫的`:'春聯小舖 · 我親手寫的',W-28,H-24)};
   if(VIEW.mode==='door')drawDoor(ctx,W,H,P);else drawFlat(ctx,W,H,P);sign(ctx);
   if(VIEW.save){VIEW.save=false;const t=document.createElement('canvas');t.width=216;t.height=270;t.getContext('2d').drawImage(cv,0,0,216,270);workSave(t.toDataURL('image/jpeg',.72))}
-  watermark(ctx,W,H);
+  watermark(ctx,W,H,viewKey());unlockSync();
   if(VIEW.paste){VIEW.paste=false;if(VIEW.mode==='door'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)pasteAnim(cv,P,sign)}}
 // 離開成品頁＝這副已存進作品集，手寫狀態清乾淨；要改就按「回去改」
 const viewLeave=to=>{pasteStop();viewSeq++;if(VIEW.from!=='tres')m1Reset();show(to)};
@@ -837,7 +851,7 @@ async function genDraw(){if(gBusy){gAgain=true;return}gBusy=1;ls.set('cl.m2',G);
   if(G.view!=='fu'){const top=[...t.top];P.top=await makeStrip(G.rtl?top.reverse():top,'h',pp,ink,G.font,U,31);P.up=await makeStrip([...t.up],'v',pp,ink,G.font,U,33);P.down=await makeStrip([...t.down],'v',pp,ink,G.font,U,35)}
   if(t.fu)P.fu=await makeFu(t.fu,pp,ink,G.font,U,G.dao,37);
   const ctx=cv.getContext('2d');if(G.view==='door'){P.fu2=true;drawDoor(ctx,W,H,P)}else if(G.view==='fu'){drawFlat(ctx,W,H,{fu:P.fu},'#f4ead8')}else drawFlat(ctx,W,H,P);
-  ctx.fillStyle='rgba(60,30,20,.5)';ctx.font='26px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖',W-24,H-20);watermark(ctx,W,H);
+  ctx.fillStyle='rgba(60,30,20,.5)';ctx.font='26px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖',W-24,H-20);watermark(ctx,W,H,genKey());unlockSync();
   gBusy=0;if(gAgain){gAgain=false;genDraw()}}
 $('#genSave').onclick=()=>saveCanvas($('#genCv'),'春聯');$('#genShare').onclick=()=>shareCanvas($('#genCv'),'春聯','送你一副春聯，新年快樂！');
 
@@ -856,7 +870,7 @@ function prDemoDraw(){const cv=$('#prDemo'),x=cv.getContext('2d');cv.width=1080;
   prDoor.list.forEach((r,i)=>{const k=prDoor.keys[i],q=plan.find(v=>v.key===k);if(!q||(k==='fu'&&fu))return;if(k==='fu')fu=true;
     const lines=[q.label.replace('（福）',''),`${q.wcm}×${q.hcm}`],cx=Math.max(130,Math.min(950,k==='fu'?(prDoor.keys.filter(v=>v==='fu').length>1?540:r.x+r.w/2):r.x+r.w/2)),
       cy=k==='top'?r.y-62:r.y+r.h+(k==='fu'?70:62);
-    x.fillStyle='#1c0a08';x.fillRect(cx-115,cy-54,230,108);x.fillStyle='#ffd36b';x.font='700 44px "LXGW WenKai TC",sans-serif';x.fillText(lines[0],cx,cy-22);x.fillStyle='#fff';x.fillText(lines[1],cx,cy+26)});watermark(x,1080,1350)}
+    x.fillStyle='#1c0a08';x.fillRect(cx-115,cy-54,230,108);x.fillStyle='#ffd36b';x.font='700 44px "LXGW WenKai TC",sans-serif';x.fillText(lines[0],cx,cy-22);x.fillStyle='#fff';x.fillText(lines[1],cx,cy+26)});watermark(x,1080,1350,PRINT.key);unlockSync()}
 function openPrint(src){PRINT=src;prFiles=[];$('#printOv').classList.add('on');
   const pair=src.pieces.some(p=>p.key==='up'),fu=src.pieces.some(p=>p.dir==='fu');
   $('#prHow').textContent='公分（寬×高）。'+(pair?'面對門：上聯右、下聯左。':'')+(fu?'斗方轉 45 度貼'+(pair?'，印 2 張':'')+'。':'');
@@ -876,7 +890,7 @@ async function renderPrint(p,q){const c=document.createElement('canvas');c.width
   if(p.dir==='fu'){const s=W*.62;await put(p.items[0],(W-s)/2,(H-s)/2,s,-Math.PI/4+(p.dao?Math.PI:0))}
   else if(p.dir==='v'){const c1=Math.min(W*.74,(H-W*.3)/(n+(n-1)*.06)),gap=c1*.06,tot=n*c1+(n-1)*gap,y0=(H-tot)/2;for(let i=0;i<n;i++)await put(p.items[i],(W-c1)/2,y0+i*(c1+gap),c1)}
   else{const c1=Math.min(H*.74,(W-H*.3)/(n+(n-1)*.06)),gap=c1*.06,tot=n*c1+(n-1)*gap,x0=(W-tot)/2;for(let i=0;i<n;i++)await put(p.items[i],x0+i*(c1+gap),(H-c1)/2,c1)}
-  watermark(ctx,W,H);
+  watermark(ctx,W,H,PRINT.key);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=1;if(!blob)throw new Error('toBlob');
   return new File([pngWithDpi(new Uint8Array(await blob.arrayBuffer()),q.dpi)],`春聯_${p.label}_${q.wcm}x${q.hcm}cm.png`,{type:'image/png'})}
 $('#prMake').onclick=async()=>{if(prFiles.length){const can=navigator.canShare&&navigator.canShare({files:prFiles});
@@ -889,12 +903,12 @@ $('#viewPrint').onclick=()=>{const it=k=>M1.order.filter(o=>o.k===k).map(o=>M1.h
   if(W1.fmt==='fu')P.push({key:'fu',label:'斗方',dir:'fu',items:it('fu')});
   else{if(W1.fmt!=='top'){P.push({key:'up',label:'上聯',dir:'v',items:it('up')},{key:'down',label:'下聯',dir:'v',items:it('down')})}P.push({key:'top',label:'橫批',dir:'h',items:it('top').reverse()});
     if(W1.fmt!=='top')P.push({key:'fu',label:'斗方（福）',dir:'fu',items:['福'],dao:true})}
-  openPrint({pieces:P,pp:paperOf(W1.paper),ink:inkOf(W1.ink),style:'brush',seed:51})};
+  openPrint({key:viewKey(),pieces:P,pp:paperOf(W1.paper),ink:inkOf(W1.ink),style:'brush',seed:51})};
 $('#genPrint').onclick=()=>{const t=genTexts(),P=[];const top=[...t.top];
   if(t.up)P.push({key:'up',label:'上聯',dir:'v',items:[...t.up]});if(t.down)P.push({key:'down',label:'下聯',dir:'v',items:[...t.down]});
   if(t.top)P.push({key:'top',label:'橫批',dir:'h',items:G.rtl?top.reverse():top});if(t.fu)P.push({key:'fu',label:'斗方',dir:'fu',items:[t.fu],dao:G.dao});
   if(!P.length){toast('先打字或選一組吉祥話','bad');return}
-  openPrint({pieces:P,pp:paperOf(G.paper),ink:inkOf(G.ink),style:G.font,seed:61})};
+  openPrint({key:genKey(),pieces:P,pp:paperOf(G.paper),ink:inkOf(G.ink),style:G.font,seed:61})};
 
 decoLoad().then(decoRender);
 
