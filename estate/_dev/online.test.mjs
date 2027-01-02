@@ -21,6 +21,9 @@ const two = () => E.newGame({ seed: 4, size: 100, map: 'tw', seats: O.seats([{ n
 { const s = E.newGame({ seed: 6, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), money: 2, cards: 4, infl: 0 }); assert.equal(s.pl[0].cash, E.START_CASH * 2); assert.equal(s.pl[1].items.length, 4); assert.equal(s.infl, 0) }
 // 暫停中不收答案
 { const s = two(); s.cur = 1; s.hold = 'a'; assert(!O.accept(E, s, 1, 1, { qn: 1, a: null })); s.hold = ''; assert(O.accept(E, s, 1, 1, { qn: 1, a: null })) }
+// 換房主順位與任期
+{ const ids = ['h', 'a', 'b']; assert.equal(O.waitFor(ids, 'h', 'a'), O.SILENT); assert(O.waitFor(ids, 'h', 'b') > O.waitFor(ids, 'h', 'a')); assert.equal(O.waitFor(ids, 'h', 'x'), Infinity)
+  assert(O.newer(1, 'z', 0, 'a')); assert(!O.newer(0, 'a', 1, 'z')); assert(O.newer(1, 'a', 1, 'b')); assert(!O.newer(1, 'c', 1, 'b')) }
 // 30 局全員代打跑得完
 // 房間可選電腦人數：兩個真人、不要電腦＝只有兩家
 { const s = E.newGame({ seed: 5, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), foes: 1 }); assert.deepEqual(s.pl.map(p => p.alive), [true, true]); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over) }
