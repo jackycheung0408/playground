@@ -7,7 +7,8 @@
   const net = () => window.ESOnline, E = Object.assign({}, ES, { answer: (s, a) => s.online && net().guest() ? net().answer(a) : ES.answer(s, a), useCard: (s, k, a) => s.online && net().guest() ? (net().answer({ use: k, arg: a }), true) : ES.useCard(s, k, a) });
   let ME = 0;
   const J = window.PGJuice, F = 'Arial,"PingFang TC","Noto Sans TC",sans-serif', TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
-  const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818'], LIGHT = ['#ffd4cc', '#cce0ff', '#ccf0d4', '#fff0c0'];
+  const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818', '#8a4ac8', '#e85a9a', '#12a0a8', '#7a5230'], LIGHT = ['#ffd4cc', '#cce0ff', '#ccf0d4', '#fff0c0', '#e6d4ff', '#ffd6e8', '#c8f0f0', '#ecdcc8'];
+  let np = 4;   // 這局幾個人（超過 4 個，上方玩家卡排兩排）
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   let g, W = 0, H = 0, SA = 0, btns = [], view = { x: 0, y: 0 }, fig = [], hop = null, pops = [], banner = null, modal = null, wait = 0, speed = 1, menu = null, sheet = null, lastCur = -1, saveT = 0, diceT = 0, pan = { x: 0, y: 0 }, drag = null, world = false, meets = [];
   const P = (c, f, w = 0, s = '#2a1a10') => { g.beginPath(); f(); if (c) { g.fillStyle = c; g.fill() } if (w) { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = 'round'; g.stroke() } };
@@ -36,16 +37,16 @@
   function layout() {
     const land = W > H * 1.15; TW = Math.max(64, Math.min(96, Math.min(W, H) / 4.3)); TH = TW / 2;
     if (land) { const pw = Math.min(300, W * .36); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw } }
-    else { const top = SA + 136; L = { land, mx: 0, my: top, mw: W, mh: H - top - 196, px: 0, pw: W } }
+    else { const top = SA + (np > 4 ? 172 : 136); L = { land, mx: 0, my: top, mw: W, mh: H - top - 196, px: 0, pw: W } }
   }
 
   // ===== 角色（原創）：小方塊身體＋大頭 =====
   function avatar(p, x, y, r) {
     el(x, y, r, r, LIGHT[p], 2, COL[p]); g.save(); g.beginPath(); g.arc(x, y, r - 1, 0, TAU); g.clip();
-    const sk = '#ffd8b4', k = r / 20; el(x, y + 4 * k, 12 * k, 12 * k, sk);
-    if (p === 0) { P('#f0c020', () => { g.arc(x, y - 1 * k, 13 * k, Math.PI, 0); g.closePath() }, 1.5); rr('#f0c020', x - 2 * k, y - 2 * k, 18 * k, 4 * k, 2) }
-    else if (p === 1) { P('#e8e8e8', () => { g.ellipse(x, y - 6 * k, 13 * k, 6 * k, 0, Math.PI, 0) }); rr('#8a5a30', x - 14 * k, y - 10 * k, 28 * k, 4 * k, 2); el(x, y + 12 * k, 7 * k, 3 * k, '#e8e8e8') }
-    else if (p === 2) { P('#2a1a1a', () => { g.ellipse(x, y - 2 * k, 14 * k, 12 * k, 0, Math.PI * .95, Math.PI * 2.05) }); el(x - 13 * k, y + 6 * k, 5 * k, 9 * k, '#2a1a1a'); el(x + 13 * k, y + 6 * k, 5 * k, 9 * k, '#2a1a1a'); el(x + 9 * k, y - 9 * k, 4 * k, 4 * k, '#ff5a8a') }
+    const sk = '#ffd8b4', k = r / 20, face = p % 4; el(x, y + 4 * k, 12 * k, 12 * k, sk);
+    if (face === 0) { P('#f0c020', () => { g.arc(x, y - 1 * k, 13 * k, Math.PI, 0); g.closePath() }, 1.5); rr('#f0c020', x - 2 * k, y - 2 * k, 18 * k, 4 * k, 2) }
+    else if (face === 1) { P('#e8e8e8', () => { g.ellipse(x, y - 6 * k, 13 * k, 6 * k, 0, Math.PI, 0) }); rr('#8a5a30', x - 14 * k, y - 10 * k, 28 * k, 4 * k, 2); el(x, y + 12 * k, 7 * k, 3 * k, '#e8e8e8') }
+    else if (face === 2) { P('#2a1a1a', () => { g.ellipse(x, y - 2 * k, 14 * k, 12 * k, 0, Math.PI * .95, Math.PI * 2.05) }); el(x - 13 * k, y + 6 * k, 5 * k, 9 * k, '#2a1a1a'); el(x + 13 * k, y + 6 * k, 5 * k, 9 * k, '#2a1a1a'); el(x + 9 * k, y - 9 * k, 4 * k, 4 * k, '#ff5a8a') }
     else { rr('#2a2a3a', x - 11 * k, y - 16 * k, 22 * k, 10 * k, 3); rr('#2a2a3a', x - 15 * k, y - 7 * k, 30 * k, 3 * k, 1); P(null, () => { g.moveTo(x - 6 * k, y + 10 * k); g.quadraticCurveTo(x, y + 13 * k, x + 6 * k, y + 10 * k) }, 1.5) }
     for (const d of [-5, 5]) el(x + d * k, y + 3 * k, 1.8 * k, 2.4 * k, '#2a1a10'); el(x - 8 * k, y + 8 * k, 2.4 * k, 1.5 * k, 'rgba(255,90,90,.45)'); el(x + 8 * k, y + 8 * k, 2.4 * k, 1.5 * k, 'rgba(255,90,90,.45)');
     g.restore();
@@ -75,7 +76,11 @@
   let spread = [[0, 0], [0, 0], [0, 0], [0, 0]];
   function offsets(s) {
     const at = s.pl.map((p, i) => fig[i] || { x: E.POS[p.pos][0], y: E.POS[p.pos][1] });
-    s.pl.forEach((p, i) => { const same = s.pl.map((q, j) => j).filter(j => s.pl[j].alive && Math.abs(at[j].x - at[i].x) < .5 && Math.abs(at[j].y - at[i].y) < .5), k = same.length > 1 ? (same.indexOf(i) - (same.length - 1) / 2) * .36 : 0; spread[i] = [spread[i][0] + (k - spread[i][0]) * .15, spread[i][1] + (-k - spread[i][1]) * .15] });
+    s.pl.forEach((p, i) => {
+      const same = s.pl.map((q, j) => j).filter(j => s.pl[j].alive && Math.abs(at[j].x - at[i].x) < .5 && Math.abs(at[j].y - at[i].y) < .5), n = Math.max(0, same.indexOf(i)), row = n >> 2, inRow = Math.min(4, same.length - row * 4);
+      const k = same.length > 1 ? (n % 4 - (inRow - 1) / 2) * .36 : 0, v = same.length > 4 ? (row - .5) * .42 : 0, o = spread[i] || (spread[i] = [0, 0]);   // k＝左右、v＝前後兩列
+      spread[i] = [o[0] + (k + v - o[0]) * .15, o[1] + (v - k - o[1]) * .15];
+    });
     return spread;
   }
   function draw3D(s, t) {
@@ -274,7 +279,7 @@
     }
     if (k === 'duel') {   // 挑戰：選對手 → 選玩法 → 出招
       const D = ESDuel.GAMES;
-      if (sheet.q == null) { const others = s.pl.map((p, i) => i).filter(i => i !== ME && s.pl[i].alive), at = open('要找誰玩？', others.length, others.length, 74); others.forEach((i, j) => tile(at(j), s.pl[i].n, [short(E.assets(s, i))], () => { sheet = { k: 'duel', q: i } })) }
+      if (sheet.q == null) { const others = s.pl.map((p, i) => i).filter(i => i !== ME && s.pl[i].alive), at = open('要找誰玩？', others.length, Math.min(4, others.length), 74); others.forEach((i, j) => tile(at(j), s.pl[i].n, [short(E.assets(s, i))], () => { sheet = { k: 'duel', q: i } })) }
       else if (!sheet.game) { const ids = Object.keys(D), at = open(`跟${s.pl[sheet.q].n}玩什麼？`, ids.length, L.land ? 3 : 2, 70); ids.forEach((id, j) => tile(at(j), D[id][0], [D[id][1]], () => { sheet = { k: 'duel', q: sheet.q, game: id } })) }
       else { const G = D[sheet.game], at = open(`${G[0]}：你要？`, G[2].length, Math.min(G[2].length, L.land ? 4 : G[2].length > 3 ? 2 : G[2].length), 64); G[2].forEach((label, j) => btn(...at(j), label, () => { const d = { q: sheet.q, game: sheet.game, pick: j }; sheet = null; E.answer(s, { duel: d }) }, { z: 20 })) }
       btn(ix, by, iw, bh, '取消', () => { sheet = null }, { c: '#ffd23a' }); return;
@@ -404,7 +409,7 @@
   function useMap(id) { E.use(id); geo(); view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1] }
   function pickMap(id) { mapSel = id; try { localStorage.setItem('es.map', id) } catch (e) { } useMap(id) }
   // 開局選項：[鍵, 名稱, [[值, 顯示]…]]；預設是中間那個
-  const OPTS = [['money', '起始資金', [[1, '普通'], [2, '富裕 ×2'], [.5, '窮苦 ×½']]], ['foes', '對手', [[3, '3 個'], [2, '2 個'], [1, '1 個']]], ['cards', '開局卡片', [[2, '2 張'], [4, '4 張'], [0, '沒有']]], ['infl', '物價', [[4, '普通'], [2, '漲很快'], [0, '不漲']]]];
+  const OPTS = [['money', '起始資金', [[1, '普通'], [2, '富裕 ×2'], [.5, '窮苦 ×½']]], ['foes', '對手', [[3, '3 個'], [4, '4 個'], [5, '5 個'], [6, '6 個'], [7, '7 個'], [1, '1 個'], [2, '2 個']]], ['cards', '開局卡片', [[2, '2 張'], [4, '4 張'], [0, '沒有']]], ['infl', '物價', [[4, '普通'], [2, '漲很快'], [0, '不漲']]]];
   let opts = {}; try { opts = JSON.parse(localStorage.getItem('es.opt')) || {} } catch (e) { }
   const optOf = o => o[2].find(v => v[0] === opts[o[0]]) || o[2][0];
   function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 404, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
@@ -425,16 +430,16 @@
 
   // ===== 主畫面 =====
   function draw(q, w, h, s, t, safe) {
-    g = q; W = w; H = h; SA = safe; layout();
+    g = q; W = w; H = h; SA = safe; np = s && s.pl && !menu ? s.pl.length : 4; layout();
     if (!s || menu || !s.pl) { const d = demo; view.x += (iso(...E.POS[(t * 1.2 | 0) % E.N])[0] - view.x) * .02; view.y += (iso(...E.POS[(t * 1.2 | 0) % E.N])[1] - view.y) * .02; const L0 = L; L = { mx: 0, my: 0, mw: W, mh: H }; drawMap(d, t); L = L0; if (s && menu) drawMenu(); return }
     // 鏡頭跟著目前的人
     const f = fig[s.cur] || { x: 0, y: 0 }, [a, b] = aim(pan.x || pan.y ? { x: f.x + pan.x, y: f.y + pan.y } : f); view.x += (a - view.x) * .12; view.y += (b - view.y) * .12;
     g.fillStyle = '#5a3a1c'; g.fillRect(0, 0, W, H); drawMap(s, t);
-    if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, cw = (L.pw - 26) / 2; calendar(s, x, SA + 4, L.pw - 118); for (let i = 0; i < 4; i++) card4(s, i, x + (i % 2) * (cw + 6), SA + 56 + Math.floor(i / 2) * 64, cw, 60) }
-    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < 4; i++) card4(s, i, 6 + i * (cw + 4), SA + 54, cw, 76) }
+    if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, cw = (L.pw - 26) / 2; calendar(s, x, SA + 4, L.pw - 118); for (let i = 0; i < np; i++) card4(s, i, x + (i % (np > 4 ? 4 : 2)) * ((np > 4 ? (L.pw - 38) / 4 : cw) + 6), SA + 56 + Math.floor(i / (np > 4 ? 4 : 2)) * (np > 4 ? 58 : 64), np > 4 ? (L.pw - 38) / 4 : cw, np > 4 ? 54 : 60) }
+    else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < np; i++) card4(s, i, 6 + (i % 4) * (cw + 4), SA + 54 + Math.floor(i / 4) * 58, cw, np > 4 ? 54 : 76) }
     if (!world) { minimap(s, 6, L.my + 6, 68, 100); ticker(s, 6, L.my + 112) }
     if (world) drawWorld(s); else { drawDice(t); drawModal(t) } panel(s, t); if (!modal && !sheet && !s.over) mapButtons();
-    if (s.over && A.run) { const r = s.rank.indexOf(ME); T(['你拿第一！', '第二名', '第三名', '最後一名'][r] || '', W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
+    if (s.over && A.run) { const r = s.rank.indexOf(ME); T(r === 0 ? '你拿第一！' : r === s.pl.length - 1 ? '最後一名' : `第 ${r + 1} 名`, W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
   }
   function tick(dt, s) {
     if (menu || !s.pl) return; const sp = speed;

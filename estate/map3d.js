@@ -7,8 +7,8 @@ import { clone } from './3d/lib/utils/SkeletonUtils.js';
 import { mergeGeometries } from './3d/lib/utils/BufferGeometryUtils.js';
 import { KINDS, landmark } from './landmarks.js?v=1';
 
-const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818'], OFF = [[-.2, -.14], [.2, -.14], [-.2, .18], [.2, .18]];
-const CPU = [null, 'male-b', 'female-c', 'male-e'];
+const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818', '#8a4ac8', '#e85a9a', '#12a0a8', '#7a5230'], OFF = [[-.2, -.14], [.2, -.14], [-.2, .18], [.2, .18]];
+const CPU = [null, 'male-b', 'female-c', 'male-e', 'female-e', 'male-d', 'male-f', 'female-a'];
 // [代號, 名稱, 需要玩過幾天]
 const CHARS = [['worker', '工地阿弟', 0], ['female-f', '長髮妹', 0], ['male-a', '眼鏡哥', 20], ['female-b', '丸子頭', 50], ['male-f', '平頭弟', 90], ['female-a', '馬尾姊', 140], ['male-c', '波麗士', 200], ['female-d', '上班族', 280], ['male-d', '西裝老董', 380], ['female-e', '白袍醫師', 500]];
 const DECO = [['none', '不戴', 0], ['bow', '蝴蝶結', 10], ['bamboo', '斗笠', 35], ['party', '派對帽', 70], ['shades', '墨鏡', 120], ['chef', '廚師帽', 180], ['halo', '天使光環', 300], ['crown', '金皇冠', 450]];
@@ -173,8 +173,9 @@ function create() {
       const d = Math.max(5.7 / (.5 * cam.aspect), 13.5); cam.position.set(target.x + d * .52, d * .66, target.z + d * .52); cam.lookAt(target.x, .2, target.z); sc.fog.near = d * 1.25; sc.fog.far = d * 2.4;
       sun.position.set(target.x - 3, 10, target.z + 6); sun.target.position.copy(target);
       const mine = look();
+      seats.forEach((st, i) => { if (i >= o.pl.length && st.fig) { st.fig.g.visible = st.ring.visible = false; godFig(i, null) } });
       o.pl.forEach((p, i) => { const name = i === o.me ? mine.c : CPU[i] || 'female-f', st = seat(i, name, i === o.me ? mine.d : 'none'), f = st.fig; if (!f) return;
-        f.g.visible = st.ring.visible = p.alive; const o2 = p.off || OFF[i], x = p.x + o2[0], z = p.y + o2[1]; f.g.position.set(x, .06, z); st.ring.position.set(x, .075, z);
+        f.g.visible = st.ring.visible = p.alive; const o2 = p.off || OFF[i % 4], x = p.x + o2[0], z = p.y + o2[1]; f.g.position.set(x, .06, z); st.ring.position.set(x, .075, z);
         if (f.emo > 0 && (f.emo -= dt) <= 0) f.play('idle');
         if (p.moving) { f.play('walk'); f.g.rotation.y = Math.atan2(p.dx, p.dy) } else if (f.clip === 'walk') { f.play('idle'); f.g.rotation.y = Math.PI / 4 } else if (!p.dx && !p.dy && f.g.rotation.y === 0) f.g.rotation.y = Math.PI / 4;
         f.mx.update(dt);
@@ -187,7 +188,7 @@ function create() {
     at(x, y, h = 0) { V.set(x, h, y).project(cam); return [box2.x + (V.x + 1) / 2 * box2.w, box2.y + (1 - V.y) / 2 * box2.h] },
     emote(i, clip) { const f = seats[i] && seats[i].fig; if (f) { f.emo = 1.4; f.play(clip) } }
   };
-  Promise.all([Promise.all(['r', 'c', 'k', 'e', 'f'].map(n => proto(`city/building-type-${n}.glb`, 1.08))), Promise.all(['large', 'small'].map(n => proto(`city/tree-${n}.glb`, 1))), ...[look().c, ...CPU.slice(1)].map(n => load(`chars/character-${n}.glb`))])
+  Promise.all([Promise.all(['r', 'c', 'k', 'e', 'f'].map(n => proto(`city/building-type-${n}.glb`, 1.08))), Promise.all(['large', 'small'].map(n => proto(`city/tree-${n}.glb`, 1))), ...[look().c, ...CPU.slice(1, 4)].map(n => load(`chars/character-${n}.glb`))])
     .then(([h, t]) => { HOUSE = h; TREES = t; api.ready = true }).catch(e => console.warn('3D 載入失敗，改用 2D', e));
   cv.addEventListener('webglcontextlost', () => { api.ready = false; cv.style.display = 'none' });
   return api;

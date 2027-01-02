@@ -14,6 +14,8 @@ const two = () => E.newGame({ seed: 4, map: 'tw', seats: O.seats([{ nick: '阿�
 { const s = two(), p = O.pack(s); assert.equal(p.rs, 0); assert.equal(p.ev.length, 0); assert(s.rs !== 0); assert(JSON.stringify(p).length < 2e4) }
 // 30 局全員代打跑得完
 // 房間可選電腦人數：兩個真人、不要電腦＝只有兩家
-{ const s = E.newGame({ seed: 5, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), foes: 1 }); assert.deepEqual(s.pl.map(p => p.alive), [true, true, false, false]); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over) }
+{ const s = E.newGame({ seed: 5, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), foes: 1 }); assert.deepEqual(s.pl.map(p => p.alive), [true, true]); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over) }
+// 8 人滿桌：跑得完、每個人都輪得到
+{ const s = E.newGame({ seed: 12, rounds: 30, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), foes: 7 }); assert.equal(s.pl.length, 8); assert.equal(new Set(s.pl.map(p => p.n)).size, 8); const seen = new Set(); let i = 0; while (!s.over && i++ < 2e5) { seen.add(s.cur); if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over); assert.equal(seen.size, 8) }
 for (let k = 0; k < 30; k++) { const s = E.newGame({ seed: 70 + k, rounds: 30, seats: O.seats([{ nick: 'a' }, { nick: 'b' }, { nick: 'c' }]) }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over, '卡住 ' + k) }
 console.log('estate online ok');

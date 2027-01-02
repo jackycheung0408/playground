@@ -3,7 +3,7 @@
  * 前半段是不碰畫面的房間規則（node 可測），後半段是房間畫面與連線。畫面端的接口在 app.js 的 ESApp。 */
 (function (root) {
   'use strict';
-  const SEATS = 4, ASK_LIMIT = 90e3, GRACE = 6e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆'], CPU_STYLE = ['card', 'land', 'safe', 'card'];
+  const SEATS = 8, ASK_LIMIT = 90e3, GRACE = 6e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
 
   // 房間名單（真人，第 0 個是房主）→ 四個座位；空位給電腦。暱稱最多 6 個字、重複的加編號
   function seats(list) {
@@ -38,7 +38,7 @@
   let me; try { me = sessionStorage.getItem('es.netid') } catch (e) { }
   if (!me) { me = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('es.netid', me) } catch (e) { } }
 
-  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 0, cpus = 3, playing = false, timer = 0, helloAt = 0;
+  let sb = null, ch = null, code = null, host = false, list = [], hostId = null, map = 'tw', rounds = 0, want = 4, playing = false, timer = 0, helloAt = 0;
   // 房主用
   let seq = 0, qn = 0, lastQ = null, asked = 0, gid = 0, away = {};
   // 客人用
@@ -58,7 +58,7 @@
     <div id="nRoom" class="in" hidden><div class="code">房號 <b id="nShow"></b></div>
       <div id="nList" class="rule"></div>
       <select id="nMap" aria-label="地圖"></select>
-      <select id="nCpu" aria-label="電腦玩家"><option value="3">電腦玩家：空位補滿</option><option value="2">電腦玩家：最多 2 個</option><option value="1">電腦玩家：1 個</option><option value="0">電腦玩家：不要</option></select>
+      <select id="nCpu" aria-label="人數"><option value="4">共 4 人（空位電腦補）</option><option value="5">共 5 人（空位電腦補）</option><option value="6">共 6 人（空位電腦補）</option><option value="7">共 7 人（空位電腦補）</option><option value="8">共 8 人（空位電腦補）</option><option value="3">共 3 人（空位電腦補）</option><option value="2">共 2 人（空位電腦補）</option><option value="0">不要電腦</option></select>
       <button class="btn main" id="nStart">開始</button>
       <button class="btn" id="nShare">傳邀請給朋友</button><button class="btn" id="nCopy">複製邀請訊息</button></div>
     <p id="nHint"></p>
@@ -76,8 +76,8 @@
   function roomDraw() {
     $('#nShow').textContent = code;
     const el = $('#nList'); el.textContent = '';
-    $('#nCpu').value = cpus; $('#nCpu').disabled = !host;
-    for (let i = 0; i < SEATS; i++) { const p = list[i], d = document.createElement('div'); d.textContent = `${i + 1}. ` + (p ? p.nick + (p.id === me ? '（你）' : '') + (i === 0 ? '・房主' : '') : i < list.length + cpus ? `電腦 ${CPU[i]}` : '（沒有人）'); el.append(d) }
+    $('#nCpu').value = want; const total = Math.max(list.length, want); $('#nCpu').disabled = !host;
+    for (let i = 0; i < total; i++) { const p = list[i], d = document.createElement('div'); d.textContent = `${i + 1}. ` + (p ? p.nick + (p.id === me ? '（你）' : '') + (i === 0 ? '・房主' : '') : `電腦 ${CPU[i]}`); el.append(d) }
     if (host) hint(list.length < 2 ? '等朋友加入…（至少 2 個人）' : '人到齊就按開始');
   }
   // 回到房間畫面（這局的地圖收掉，背景換回示範地圖）
@@ -106,7 +106,7 @@
     clearInterval(timer); code = null; host = false; list = []; playing = false; queue = []; sent = null; next = null; away = {}; hostGone = 0; gotN = 0; gid = 0; lastQ = null;
     box.hidden = true;
   }
-  function roster() { send({ k: 'room', list, map, rounds, cpus }) }
+  function roster() { send({ k: 'room', list, map, rounds, want }) }
   function presence() {
     if (!ch) return; const ids = Object.keys(ch.presenceState()), now = Date.now();
     if (host) {
@@ -145,7 +145,7 @@
       return;
     }
     if (m.k === 'full') { if (m.to === me) ended(m.busy ? '這間正在對戰中' : '房間滿了（最多 4 人）'); return }
-    if (m.k === 'room') { hostId = m.from; list = m.list; map = m.map; rounds = m.rounds; if (m.cpus != null) cpus = m.cpus; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
+    if (m.k === 'room') { hostId = m.from; list = m.list; map = m.map; rounds = m.rounds; if (m.want != null) want = m.want; if (!box.hidden) { roomDraw(); hint(list.some(p => p.id === me) ? '等房主按開始…' : '') } if (!list.some(p => p.id === me)) send({ k: 'hello', nick: nick() || '玩家' }); return }
     if (m.k === 'bye') { if (m.from === hostId) ended('房主離開了，這局結束'); return }
     if (m.k === 's') {
       hostId = m.from;
@@ -178,7 +178,7 @@
   N.menu = () => { if (playing) { if (!host) send({ k: 'leave' }); quit() } };
 
   function startGame() {
-    const s = E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map, seats: seats(list), foes: Math.min(SEATS, list.length + cpus) - 1 });
+    const s = E.newGame({ seed: Math.random() * 1e9 | 0, rounds, map, seats: seats(list), foes: Math.max(list.length, want) - 1 });
     s.seatIds = list.map(p => p.id); N.seat = 0; gid = 1 + (Math.random() * 1e9 | 0); seq = 0; qn = 0; lastQ = null; away = {};
     next = { s }; playing = true; box.hidden = true; app().A.start({ net: 1 });
   }
@@ -190,7 +190,7 @@
   $('#nMake').onclick = () => { if (named()) join(Array.from({ length: 4 }, () => CH[Math.random() * CH.length | 0]).join(''), true) };
   $('#nGo').onclick = () => { const c = $('#nCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return hint('房號是 4 碼'); if (named()) join(c, false) };
   $('#nStart').onclick = () => { if (host && list.length >= 2) startGame() };
-  $('#nCpu').onchange = e => { if (host) { cpus = +e.target.value; roster(); roomDraw() } };
+  $('#nCpu').onchange = e => { if (host) { want = +e.target.value; roster(); roomDraw() } };
   $('#nMap').onchange = e => { if (host) { map = e.target.value; roster() } };
   $('#nBack').onclick = () => { if (code) { if (!host) send({ k: 'leave' }); quit(); screen(); hint('') } else { box.hidden = true; $('#title').hidden = false } };
   // 邀請訊息整段自己寫（分享時只傳 text，手機才不會自己拼標題和網址）

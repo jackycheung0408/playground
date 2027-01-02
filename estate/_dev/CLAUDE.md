@@ -15,3 +15,4 @@
 - 開局選項（`money/foes/cards/infl`，`es.opt`）只有單機；改過就 `s.custom`、不上榜。不要加長短局。
 - 股票（`answer(s,{stock:{k,n}})`、`s.stk`、身價含持股）、合併蓋大樓（`answer(s,{merge:{i,kind}})`、`tiles[i].big`，換主人自動失效）。挑戰演出在 `app.js` 的 `drawDuel`。
 - 2027-01-03 版面照大富翁6 樣張（`_dev/samples/d6/`）：3D 路和地分開、河與橋、樹林花、附身神明跟在旁邊；自己回合＝手牌＋GO 鈕（`handPanel`）。使用者要參考原作時，先看實況畫面再動手。
+- 一局 2～8 人（`E.MAXP`，`s.pl.length` 就是人數；不要寫死 4）。超過 4 人上方卡排兩排（`np`）。
