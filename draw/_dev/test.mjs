@@ -74,7 +74,7 @@ check(D.ranking(S)[0].id==="b","排名：小美第一");
  for(let k=0;k<200&&T.phase!=="end";k++){check(T.ver>=v,"版本號不能倒退");v=T.ver;if(T.phase==="choose"){turns++;T=D.pick(T,T.drawer,0,t)}else{t+=61000;T=D.tick(T,t,on,rand)}}
  check(T.phase==="end"&&turns===6,"3 人 2 圈＝畫 6 次："+turns);
  const T2=D.start(T,t,rand,on);check(T2.players.every(p=>p.score===0)&&T2.game===2&&T2.phase==="choose","再來一局分數歸零")}
-check(D.setOpts(D.create("a","A"),{time:100,rounds:3}).opts.time===100&&D.setOpts(D.create("a","A"),{time:7}).opts.time===80,"設定只接受 60/80/100 秒、1～3 圈");
+check(D.setOpts(D.create("a","A"),{time:100,rounds:3}).opts.time===100&&D.setOpts(D.create("a","A"),{time:7}).opts.time===80,"設定只接受 60/80/100 秒、1～10 圈");
 
 if(fails.length){console.error("你畫我猜：失敗 "+fails.length+" 項\n- "+fails.join("\n- "));process.exit(1)}
 console.log("你畫我猜：全部通過（題庫 "+W.LIST.length+" 題）");

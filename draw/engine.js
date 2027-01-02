@@ -2,7 +2,7 @@
 // 瀏覽器用 <script src>，測試用 require。時間一律用房主的毫秒時鐘（now 由外面傳進來）。
 (function(root){
 const W=(typeof module!=='undefined')?require('./words.js'):root.DrawWords;
-const MAX=8,CHOOSE=15000,REVEAL=6000,TIMES=[60,80,100],ROUNDS=[1,2,3],DRAWER_PTS=25;
+const MAX=8,CHOOSE=15000,REVEAL=6000,TIMES=[60,80,100],ROUNDS=[1,2,3,5,8,10],DRAWER_PTS=25;
 
 const clone=o=>JSON.parse(JSON.stringify(o));
 // 題目在狀態裡編碼一下（不是加密，只是不讓題目直接出現在畫面／訊息裡）
