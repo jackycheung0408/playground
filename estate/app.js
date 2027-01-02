@@ -179,9 +179,11 @@
     g.font = `700 16px ${F}`; const words = [...modal.d], lines = []; let cur = ''; for (const c of words) { if (g.measureText(cur + c).width > w - 30) { lines.push(cur); cur = c } else cur += c } lines.push(cur); lines.slice(0, 4).forEach((l, i) => T(l, x + w / 2, y + 62 + i * 22, 16, '#2a1a10', 'center', 700)) }
 
   // ===== 開局選單（存檔續玩、回合數） =====
-  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, has = !!localStorage.getItem('es.save'), n = has ? 3 : 2, h = 122 + n * 66, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010'); T('要玩多久？', x + w / 2, y + 32, 20, '#3a1a08', 'center', 900); let yy = y + 62;
-    if (has) { btn(x + 16, yy, w - 32, 56, '繼續上一局', () => { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }, { c: '#ffd23a', sub: '存在這支手機上' }); yy += 66 }
-    btn(x + 16, yy, w - 32, 56, '短局 20 天', () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 20 })), { c: has ? '#fff4d8' : '#ffd23a', sub: '約 10～15 分鐘' }); yy += 66; btn(x + 16, yy, w - 32, 56, '打到只剩一人', () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0 })), { sub: '比較久' }); btn(x + 16, yy + 66, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 }) }
+  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 254, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010'); T('開新局：要玩多久？', x + w / 2, y + 32, 20, '#3a1a08', 'center', 900); const yy = y + 62, start = rounds => () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds }));
+    btn(x + 16, yy, w - 32, 56, '短局 20 天', start(20), { c: '#ffd23a', sub: '約 10～15 分鐘' }); btn(x + 16, yy + 66, w - 32, 56, '打到只剩一人', start(0), { sub: '比較久' }); btn(x + 16, yy + 132, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 }) }
+  // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
+  function titleSync() { const has = !!localStorage.getItem('es.save'); document.querySelector('#cont').hidden = !has; document.querySelector('#fresh').classList.toggle('main', !has) }
+  function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
   function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
   function go(s) { Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
   function save(s) { try { if (s.over) localStorage.removeItem('es.save'); else localStorage.setItem('es.save', E.save(s)) } catch (e) { } }
@@ -214,10 +216,11 @@
   window.__esb = () => btns.map(b => [b.x + b.w / 2, b.y + b.h / 2]);
   function down(x, y) { const b = btns.slice().reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } }
   const demo = E.newGame({ seed: 7 }); demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
-  const A = PGArcade({ id: 'estate', start() { menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
+  const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync() }, start(opt) { if (opt.c) queueMicrotask(resume); menu = 1; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
     tick, draw, down, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
     over(s) { const r = s.rank ? s.rank.indexOf(0) : 3, v = E.score(s), a = s.pl ? E.assets(s, 0) : 0, [b, nw] = PGArcade.best('es', v || 0);
       return { t: !s.pl || !s.pl[0].alive ? '破產了…' : ['你是環島首富！', '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? s.rank.map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n') + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
+  titleSync();
   // 離開時存檔
   addEventListener('pagehide', () => { if (A.S && A.S.pl && !A.S.over) save(A.S) });
   window.__icon = (c, m) => { g = c; const k = m ? .8 : 1; rr('#2a8ad8', 0, 0, 512, 512, 0); g.save(); g.translate(256, 256); g.scale(k, k); g.translate(-256, -256); poly('#7cc850', [256, 90, 470, 250, 256, 410, 42, 250], 6, '#3a6a20'); poly('#f4e8d0', [170, 300, 256, 345, 256, 200, 170, 160], 5, '#5a3a20'); poly('#e0ccb0', [256, 345, 342, 300, 342, 160, 256, 200], 5, '#5a3a20'); poly('#e8402c', [150, 165, 256, 90, 362, 165, 256, 215], 5, '#5a2a10'); el(380, 380, 70, 70, '#ffd23a', 8, '#8a5a10'); T('$', 380, 384, 90, '#8a5a10', 'center', 900); g.restore() };
