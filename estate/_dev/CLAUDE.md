@@ -14,3 +14,4 @@
 - 挑戰 `duel.js`（`ESDuel`，6 種，一天一次，`answer(s,{duel:{q,game,pick}})`，電腦偶爾也發起；測試要 import）。
 - 開局選項（`money/foes/cards/infl`，`es.opt`）只有單機；改過就 `s.custom`、不上榜。不要加長短局。
 - 股票（`answer(s,{stock:{k,n}})`、`s.stk`、身價含持股）、合併蓋大樓（`answer(s,{merge:{i,kind}})`、`tiles[i].big`，換主人自動失效）。挑戰演出在 `app.js` 的 `drawDuel`。
+- 2027-01-03 版面照大富翁6 樣張（`_dev/samples/d6/`）：3D 路和地分開、河與橋、樹林花、附身神明跟在旁邊；自己回合＝手牌＋GO 鈕（`handPanel`）。使用者要參考原作時，先看實況畫面再動手。

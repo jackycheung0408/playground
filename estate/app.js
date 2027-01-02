@@ -36,7 +36,7 @@
   function layout() {
     const land = W > H * 1.15; TW = Math.max(64, Math.min(96, Math.min(W, H) / 4.3)); TH = TW / 2;
     if (land) { const pw = Math.min(300, W * .36); L = { land, mx: 0, my: 0, mw: W - pw, mh: H, px: W - pw, pw } }
-    else { const top = SA + 136; L = { land, mx: 0, my: top, mw: W, mh: H - top - 152, px: 0, pw: W } }
+    else { const top = SA + 136; L = { land, mx: 0, my: top, mw: W, mh: H - top - 196, px: 0, pw: W } }
   }
 
   // ===== 角色（原創）：小方塊身體＋大頭 =====
@@ -81,7 +81,7 @@
   function draw3D(s, t) {
     const D = window.ES3D; if (!D || !D.ready) return false;
     const pos = s.pl.map((p, i) => fig[i] || { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }), off = offsets(s), f = s === demo ? { x: E.POS[(t * 1.2 | 0) % E.N][0], y: E.POS[(t * 1.2 | 0) % E.N][1] } : { x: pos[s.cur].x + pan.x, y: pos[s.cur].y + pan.y };
-    D.render({ E: ES, island: ISLAND, s, rect: { x: L.mx, y: L.my, w: L.mw, h: L.mh }, focus: f, me: ME, pl: s.pl.map((p, i) => { const mv = !!hop && hop.p === i && s !== demo; return { off: off[i], x: pos[i].x, y: pos[i].y, alive: p.alive && s !== demo, moving: mv, dx: mv ? hop.b[0] - hop.a[0] : 0, dy: mv ? hop.b[1] - hop.a[1] : 0 } }) });
+    D.render({ E: ES, island: ISLAND, s, rect: { x: L.mx, y: L.my, w: L.mw, h: L.mh }, focus: f, me: ME, pl: s.pl.map((p, i) => { const mv = !!hop && hop.p === i && s !== demo; return { god: s !== demo && p.god, off: off[i], x: pos[i].x, y: pos[i].y, alive: p.alive && s !== demo, moving: mv, dx: mv ? hop.b[0] - hop.a[0] : 0, dy: mv ? hop.b[1] - hop.a[1] : 0 } }) });
     g.clearRect(L.mx, L.my, L.mw, L.mh); g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip();
     const seen = (a, b) => a > L.mx - 40 && a < L.mx + L.mw + 40 && b > L.my - 40 && b < L.my + L.mh + 40;
     E.TILES.forEach((tile, i) => { if (tile[0] !== 'land') return; const T0 = s.tiles[i], [px, py] = PLOT[i], [a, b] = D.at(px, py, .1); if (seen(a, b)) plotCard(s, i, a, b) });
@@ -179,14 +179,52 @@
     if (p.items.length) { rr('#7a4ac8', x + w - 18, y + 20, 15, 12, 3); T(p.items.length, x + w - 10.5, y + 26.5, 9.5, '#fff', 'center', 900) }
   }
 
+  // ===== 手牌：卡片直接攤在下面，GO 鈕擲骰子 =====
+  const ART = { dice: ['🎲', '#d8402c'], block: ['🚧', '#e8801c'], free: ['🎟️', '#2a9a5a'], turn: ['🔄', '#2a6ad8'], buy: ['🏠', '#8a4ac8'], avg: ['⚖️', '#1f8a8a'], wreck: ['💥', '#b0281c'], tax: ['🧾', '#6a5a4a'], god: ['🙏', '#d89a10'], bye: ['👋', '#5a7a2a'] };
+  let picked = -1;
+  function useHand(s, c) {
+    if (c === 'dice' || c === 'block') sheet = { k: 'pick', c };
+    else if (c === 'buy' || c === 'free') banner = { t: '這張會在需要時自己生效', t2: 1.8 };
+    else if (!E.useCard(s, c)) banner = { t: '現在用不了這張', t2: 1.4 };
+  }
+  function handPanel(s, bx, bw, by, bh) {
+    const me = s.pl[ME], ch = 106, cy = by - ch - 10, top = cy - 30, n = me.items.length, gap = 6, slots = Math.max(4, n), cw = (bw - gap * (slots - 1)) / slots;
+    // GO 放最前面（鍵盤空白鍵＝第一顆）
+    const gx = L.mx + L.mw - 50, gy = L.land ? L.my + L.mh - 56 : top - 42, r = 38;
+    el(gx, gy + 4, r, r, '#0a3a6a'); const gr = g.createRadialGradient(gx - 12, gy - 14, 4, gx, gy, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#4ad0ee'); gr.addColorStop(1, '#1a6ab8'); el(gx, gy, r, r, gr, 4, '#fff'); T('GO', gx, gy + 1, 30, '#fff', 'center', 900, 4, '#0a3a6a');
+    btns.push({ x: gx - r, y: gy - r, w: r * 2, h: r * 2, f: () => { E.answer(s, null); J.tone(520, .06, 'square', .06) } });
+    rr('rgba(255,232,180,.97)', bx - 6, top, bw + 12, by - top - 2, 10, 2, '#8a4a10');
+    const sel = picked >= 0 && picked < n ? E.CARDS[me.items[picked]] : null;
+    fit(sel ? `${sel[1]}：${sel[2]}（再點一次使用）` : banner ? banner.t : n ? (s.log[s.log.length - 1] || '輪到你了！點卡片或按 GO') : '手上沒有卡片，按 GO 擲骰子', bx + bw / 2, top + 16, 13, sel ? '#b0281c' : '#3a1a08', bw, 'center');
+    for (let i = 0; i < slots; i++) {
+      const x = bx + i * (cw + gap), c = me.items[i], y = cy - (i === picked && c ? 8 : 0);
+      if (!c) { rr('rgba(138,74,16,.12)', x, cy, cw, ch, 9, 1.5, 'rgba(138,74,16,.35)'); continue }
+      const [art, col] = ART[c] || ['🃏', '#6a5a4a'];
+      if (i === picked) rr('#ffd23a', x - 3, y - 3, cw + 6, ch + 6, 11);
+      rr('#fff6d8', x, y, cw, ch, 9, 2, '#7a4a10'); rr(col, x + 2, y + 2, cw - 4, 19, 7); fit(E.CARDS[c][1], x + cw / 2, y + 12, 12, '#fff', cw - 6, 'center');
+      T(art, x + cw / 2, y + 56, Math.min(40, cw * .58), '#000', 'center', 400);
+      wrapText(E.CARDS[c][2], cw - 6, 9.5).slice(0, 2).forEach((l, j) => T(l, x + cw / 2, y + ch - 20 + j * 11, 9.5, '#5a3a18', 'center', 700));
+      btns.push({ x, y, w: cw, h: ch, f: () => { if (picked === i) { picked = -1; useHand(s, c) } else picked = i } });
+    }
+    const list = [['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME) }], ['地產', () => { sheet = { k: 'mine' } }], ['股票', () => { sheet = { k: 'stock' } }]], bw3 = (bw - 16) / 3;
+    list.forEach((b, i) => btn(bx + i * (bw3 + 8), by, bw3, bh, b[0], b[1], b[2] || {}));
+  }
+  // 股價小看板（小地圖下面）
+  function ticker(s, x, y) {
+    const m = E.market(s); rr('rgba(22,56,110,.88)', x, y, 112, 64, 8, 1.5, '#9cc4ff');
+    E.STOCKS.forEach((n, i) => { const d = Math.round((m.px[i] / m.last[i] - 1) * 100); T(n, x + 6, y + 10 + i * 15, 10.5, '#fff', 'left', 700); T(d > 0 ? `▲${d}%` : d < 0 ? `▼${-d}%` : '－', x + 106, y + 10 + i * 15, 10.5, d > 0 ? '#ff8a7a' : d < 0 ? '#7af09a' : '#cfe0ff', 'right', 800) });
+  }
+
   // ===== 對話與按鈕 =====
   function panel(s, t) {
     btns = []; const me = s.pl[ME], q = s.q, mine = q && s.cur === ME && !modal && !(s.online && net().pending()), land = L.land;
     if (s.online && sheet && s.cur !== ME) sheet = null;   // 想太久被代答了
     const bx = land ? L.px + 10 : 12, bw = land ? L.pw - 20 : W - 24, bh = Math.max(48, Math.min(58, H * .085)), by = H - 12 - bh;
     // 訊息格：固定在按鈕正上方（銀行多一排按鈕就往上讓）；買地、加蓋時這格讓給提示
-    const asking = mine && (q.k === 'buy' || q.k === 'up'), bank = mine && q.k === 'bank', my = by - 74 - (bank ? bh + 8 : 0);
-    if (!asking && !sheet) { rr('rgba(255,250,236,.97)', bx, my, bw, 68, 8, 2, '#8a5a20');
+    if (mine && q.k === 'pre' && !sheet && !s.over) return handPanel(s, bx, bw, by, bh);
+    picked = -1;
+    const asking = mine && (q.k === 'buy' || q.k === 'up'), bank = mine && q.k === 'bank', tall = !land && !bank ? Math.max(68, by - L.my - L.mh - 12) : 68, my = by - 6 - tall - (bank ? bh + 8 : 0);
+    if (!asking && !sheet) { rr('rgba(255,250,236,.97)', bx, my, bw, tall, 8, 2, '#8a5a20');
       if (bank) { fit(`銀行　存款每天 1% 利息`, bx + bw / 2, my + 20, 15, '#3a1a08', bw - 16, 'center'); fit(`現金 ${short(me.cash)}　存款 ${short(me.bank)}`, bx + bw / 2, my + 47, 19, '#2a7a3a', bw - 16, 'center') }
       else { const hide = modal && modal.ph !== 'front', now = hide ? (modal.duel ? '挑戰中…' : `抽到${modal.t}卡…`) : banner ? banner.t : (s.log[s.log.length - 1] || '輪到你了，擲骰子吧'), lines = wrapText(now, bw - 20, 16);
         if (lines.length > 1) lines.slice(0, 2).forEach((l, i) => T(l, bx + 10, my + 22 + i * 24, 16, '#3a1a08', 'left', 900));
@@ -276,7 +314,7 @@
       if (e.k === 'step') { s.pl.forEach((q, i) => { if (i !== e.p && q.alive && q.pos === e.i) meet(s, e.p, i, e.i) }); const f = fig[e.p] || (fig[e.p] = { x: 0, y: 0 }); hop = { p: e.p, a: [f.x, f.y], b: E.POS[e.i], u: 0 }; J.tone(300 + (e.i % 4) * 40, .04, 'triangle', .05) }
       else if (e.k === 'dice') { pan = { x: 0, y: 0 }; world = false; diceT = 1.1; dice = e.d; J.tone(200, .15, 'square', .05, 0, 500) }
       else if (e.k === 'msg') banner = { t: e.t, t2: 2.4 };
-      else if (e.k === 'buy') { window.ES3D && ES3D.emote(e.p, 'emote-yes'); const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '買下！', c: COL[e.p], t: 1.4 }); J.tone(660, .1, 'square', .07); J.tone(990, .12, 'square', .06, .1) }
+      else if (e.k === 'buy') { meets.push({ x: E.POS[s.pl[e.p].pos][0], y: E.POS[s.pl[e.p].pos][1], a: e.p, b: e.p, line: [BOAST[(e.i + e.p) % BOAST.length]], t: 1.5 }); window.ES3D && ES3D.emote(e.p, 'emote-yes'); const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '買下！', c: COL[e.p], t: 1.4 }); J.tone(660, .1, 'square', .07); J.tone(990, .12, 'square', .06, .1) }
       else if (e.k === 'up') { window.ES3D && ES3D.emote(e.p, 'emote-yes'); const [x, y] = PLOT[e.i]; pops.push({ x, y, s: '加蓋！', c: COL[e.p], t: 1.4 }); J.tone(520, .08, 'square', .06); J.tone(780, .1, 'square', .06, .08) }
       else if (e.k === 'toll') { if (window.ES3D) { ES3D.emote(e.p, 'emote-no'); ES3D.emote(e.o, 'emote-yes') } const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '-' + short(e.a), c: '#e8281c', t: 1.4 }); J.tone(260, .2, 'sawtooth', .06, 0, 120); if (e.p === ME) J.buzz(30) }
       else if (e.k === 'card') { modal = { t: e.t, d: e.d, mine: s.cur === ME, ph: 'in', u: 0 }; J.tone(240, .3, 'sine', .06, 0, 900) }
@@ -289,6 +327,7 @@
       else if (e.k === 'pick') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '撿到卡片！', c: '#7a4ac8', t: 1.4 }); J.tone(700, .07, 'triangle', .07); J.tone(1050, .1, 'triangle', .06, .07) }
     }
   }
+  const BOAST = ['這塊我要了！', '起厝啦！', '包租公就是我', '先買先贏', '賺到了！'];
   // 兩個人擦身而過：火花、對話、表情
   const HI = [['借過借過！', '走路看路啦～'], ['哎呀，撞到了！', '我的珍奶！'], ['最近發財喔？', '哪有哪有'], ['要不要併一塊地？', '想得美'], ['呷飽未？', '還沒，你請？'], ['下一塊是我的！', '先搶先贏']];
   function meet(s, a, b, i) {
@@ -299,8 +338,8 @@
   function drawMeets(at) {
     for (const m of meets) {
       const [a, b] = at(m.x, m.y), age = 1.5 - m.t; g.globalAlpha = Math.min(1, m.t * 2.5);
-      for (let i = 0; i < 12; i++) { const an = i / 12 * TAU, r = 14 + Math.min(1, age * 2.5) * 40, z = Math.max(0, 7 - age * 6); if (z > 0) star(a + cos(an) * r, b - 18 + sin(an) * r * .7, z, i % 2 ? COL[m.a] : COL[m.b]) }
-      [[m.a, m.line[0], -1], [m.b, m.line[1], 1]].forEach(([p, text, side], n) => { if (n && age < .45) return; g.font = `900 12px ${F}`; const w = g.measureText(text).width + 14, x = Math.max(L.mx + w / 2 + 4, Math.min(L.mx + L.mw - w / 2 - 4, a + side * 52)), y = b - 96 - n * 28; rr('#fff', x - w / 2, y - 12, w, 24, 11, 2.5, COL[p]); T(text, x, y + 1, 12, '#2a1a10', 'center', 900) });
+      for (let i = 0; i < (m.line.length > 1 ? 12 : 0); i++) { const an = i / 12 * TAU, r = 14 + Math.min(1, age * 2.5) * 40, z = Math.max(0, 7 - age * 6); if (z > 0) star(a + cos(an) * r, b - 18 + sin(an) * r * .7, z, i % 2 ? COL[m.a] : COL[m.b]) }
+      [[m.a, m.line[0], m.line.length > 1 ? -1 : 0], [m.b, m.line[1], 1]].slice(0, m.line.length).forEach(([p, text, side], n) => { if (n && age < .45) return; g.font = `900 12px ${F}`; const w = g.measureText(text).width + 14, x = Math.max(L.mx + w / 2 + 4, Math.min(L.mx + L.mw - w / 2 - 4, a + side * 52)), y = b - 96 - n * 28; rr('#fff', x - w / 2, y - 12, w, 24, 11, 2.5, COL[p]); T(text, x, y + 1, 12, '#2a1a10', 'center', 900) });
       g.globalAlpha = 1;
     }
   }
@@ -393,7 +432,7 @@
     g.fillStyle = '#5a3a1c'; g.fillRect(0, 0, W, H); drawMap(s, t);
     if (L.land) { rr('#f8ecd0', L.px, 0, L.pw, H, 0); g.fillStyle = '#8a5a20'; g.fillRect(L.px, 0, 3, H); const x = L.px + 10, cw = (L.pw - 26) / 2; calendar(s, x, SA + 4, L.pw - 118); for (let i = 0; i < 4; i++) card4(s, i, x + (i % 2) * (cw + 6), SA + 56 + Math.floor(i / 2) * 64, cw, 60) }
     else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < 4; i++) card4(s, i, 6 + i * (cw + 4), SA + 54, cw, 76) }
-    if (!world) minimap(s, 6, L.my + 6, 68, 100);
+    if (!world) { minimap(s, 6, L.my + 6, 68, 100); ticker(s, 6, L.my + 112) }
     if (world) drawWorld(s); else { drawDice(t); drawModal(t) } panel(s, t); if (!modal && !sheet && !s.over) mapButtons();
     if (s.over && A.run) { const r = s.rank.indexOf(ME); T(['你拿第一！', '第二名', '第三名', '最後一名'][r] || '', W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
   }
