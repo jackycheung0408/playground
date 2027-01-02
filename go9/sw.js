@@ -1,3 +1,3 @@
 // 迷你圍棋：自己的檔案網路優先（離線用上次的）；字型先用快取；排行榜不快取（離線邏輯在 ../pg-sw-core.js；排行榜（supabase）一律不快取）
-const C="go9-v6",SHELL=["./","index.html","core.js","app.js","pic.js","pixel-icons.js","puzzles.js","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="go9-v7",SHELL=["../pg-top.js","./","index.html","core.js","app.js","pic.js","pixel-icons.js","puzzles.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 importScripts("../pg-sw-core.js");
