@@ -183,12 +183,20 @@
     if (p.items.length) { rr('#7a4ac8', x + w - 18, y + 20, 15, 12, 3); T(p.items.length, x + w - 10.5, y + 26.5, 9.5, '#fff', 'center', 900) }
   }
 
+  // 被挑戰：自己出招（看不到對方選了什麼）
+  function replyPanel(s, bx, bw, by, bh) {
+    const q = s.q, G = ESDuel.GAMES[q.game], list = ESDuel.REPLY[q.game], cols = Math.min(list.length, list.length === 4 ? 2 : 3), rows = Math.ceil(list.length / cols), w = (bw - (cols - 1) * 8) / cols, y0 = by - (rows - 1) * (bh + 8);
+    rr('rgba(255,246,216,.97)', bx, y0 - 66, bw, 58, 10, 2.5, '#e0702a');
+    fit(`${s.pl[s.cur].n}找你玩${G[0]}！`, bx + bw / 2, y0 - 47, 18, '#b0281c', bw - 16, 'center'); fit(`${G[1]}　換你選（${Math.max(0, Math.ceil(TURN - used))} 秒）`, bx + bw / 2, y0 - 23, 13, '#5a3a18', bw - 16, 'center');
+    list.forEach((label, j) => btn(bx + (j % cols) * (w + 8), y0 + Math.floor(j / cols) * (bh + 8), w, bh, label, () => { E.answer(s, j); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 17 }));
+  }
+
   // ===== 手牌：卡片直接攤在下面，GO 鈕擲骰子 =====
   const ART = { dice: ['🎲', '#d8402c'], block: ['🚧', '#e8801c'], free: ['🎟️', '#2a9a5a'], turn: ['🔄', '#2a6ad8'], buy: ['🏠', '#8a4ac8'], avg: ['⚖️', '#1f8a8a'], wreck: ['💥', '#b0281c'], tax: ['🧾', '#6a5a4a'], god: ['🙏', '#d89a10'], frame: ['🚔', '#3a4a7a'], bye: ['👋', '#5a7a2a'] };
   let picked = -1;
   const TURN = 30; let used = 0, turnKey = '';   // 自己回合最多想 30 秒，超過自動擲
   function countdown(s, dt) {
-    const mine = s.q && s.q.k === 'pre' && s.cur === ME && !s.over && !(s.online && net().pending()), key = s.day + ':' + s.cur;
+    const mine = s.q && (s.q.k === 'pre' || s.q.k === 'reply') && E.actor(s) === ME && !s.over && !(s.online && net().pending()), key = s.day + ':' + s.cur + ':' + (s.q && s.q.k === 'reply');
     if (key !== turnKey) { turnKey = key; used = 0 }
     if (!mine || (used += dt) < TURN) return;
     used = 0; sheet = null; picked = -1; E.answer(s, null); fx(s); save(s);
@@ -217,12 +225,13 @@
 
   // ===== 對話與按鈕 =====
   function panel(s, t) {
-    btns = []; const me = s.pl[ME], q = s.q, mine = q && s.cur === ME && !modal && !(s.online && net().pending()), land = L.land;
-    if (s.online && sheet && s.cur !== ME) sheet = null;   // 想太久被代答了
+    btns = []; const me = s.pl[ME], q = s.q, mine = q && E.actor(s) === ME && !modal && !(s.online && net().pending()), land = L.land;
+    if ((s.online && sheet && s.cur !== ME) || (q && q.k === 'reply' && q.who === ME)) sheet = null;   // 想太久被代答了
     const bx = land ? L.px + 10 : 12, bw = land ? L.pw - 20 : W - 24, bh = Math.max(48, Math.min(58, H * .085)), by = H - 12 - bh;
     // 訊息格：固定在按鈕正上方（銀行多一排按鈕就往上讓）；買地、加蓋時這格讓給提示
     if (mine && q.k === 'pre' && !sheet && !s.over) return handPanel(s, bx, bw, by, bh);
     picked = -1;
+    if (mine && q.k === 'reply') return replyPanel(s, bx, bw, by, bh);
     const asking = mine && (q.k === 'buy' || q.k === 'up'), bank = mine && q.k === 'bank', tall = !land && !bank ? Math.max(68, by - L.my - L.mh - 12) : 68, my = by - 6 - tall - (bank ? bh + 8 : 0);
     if (!asking && !sheet) { rr('rgba(255,250,236,.97)', bx, my, bw, tall, 8, 2, '#8a5a20');
       if (bank) { fit(`銀行　存款每天 1% 利息`, bx + bw / 2, my + 20, 15, '#3a1a08', bw - 16, 'center'); fit(`現金 ${short(me.cash)}　存款 ${short(me.bank)}`, bx + bw / 2, my + 47, 19, '#2a7a3a', bw - 16, 'center') }
@@ -232,7 +241,7 @@
     const row = (list, y = by) => { const n = list.length, gap = 8, w = (bw - gap * (n - 1)) / n; list.forEach((b, i) => b && btn(bx + i * (w + gap), y, w, bh, b[0], b[1], b[2] || {})) };
     if (s.over) return;
     if (sheet) return drawSheet(s, bx, bw, by, bh);
-    if (!mine && s.online) { row([[s.cur === ME ? '移動中' : `等${s.pl[s.cur].n}…`, () => {}]]); return }
+    if (!mine && s.online) { row([[E.actor(s) === ME ? '移動中' : `等${s.pl[E.actor(s)].n}…`, () => {}]]); return }
     if (!mine) { row([[speed > 1 ? `加速 ×${speed}` : '加速', () => { speed = speed >= 4 ? 1 : speed * 2 }, { c: speed > 1 ? '#ffe07a' : '#fff4d8', sub: s.cur ? `${s.pl[s.cur].n}的回合` : '移動中' }]]); return }
     if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 17 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }], ['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME) }], ['地產', () => { sheet = { k: 'mine' } }], ['股票', () => { sheet = { k: 'stock' } }]]);
     else if (q.k === 'buy') { info(s, q.i, bx, bw, by, false); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
@@ -321,7 +330,8 @@
       else if (e.k === 'god') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: E.GODS[e.g][0] + '附身', c: E.GODS[e.g][1] ? '#d89a10' : '#6a5a8a', t: 1.6 }); J.tone(E.GODS[e.g][1] ? 880 : 220, .3, 'sine', .08, 0, E.GODS[e.g][1] ? 1320 : 140) }
       else if (e.k === 'broke') J.tone(180, .5, 'sawtooth', .08, 0, 60);
       else if (e.k === 'local') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: e.m ? (e.m > 0 ? '+' : '−') + short(Math.abs(e.m)) : '點數 +' + e.pts, c: e.m < 0 ? '#e8281c' : '#1f8a4a', t: 1.4 }) }
-      else if (e.k === 'duel') { if (!s.pl[e.p].ai || !s.pl[e.q].ai) modal = { t: '挑戰', duel: e, mine: s.cur === ME, ph: 'duel', u: 0 }; const [x, y] = E.POS[s.pl[e.p].pos]; meets.push({ x, y, a: e.p, b: e.q, line: ['來一場！', '怕你喔！'], t: 1.5 }); if (window.ES3D) { ES3D.emote(e.win === e.q ? e.q : e.p, 'emote-yes'); ES3D.emote(e.win === e.q ? e.p : e.q, 'emote-no') } }
+      else if (e.k === 'ask') { if (e.q === ME) { sheet = null; J.tone(660, .1, 'square', .08); J.tone(990, .12, 'square', .08, .12); J.buzz(40) } }
+      else if (e.k === 'duel') { if (!s.pl[e.p].ai || !s.pl[e.q].ai) modal = { t: '挑戰', duel: e, mine: e.p === ME || e.q === ME, ph: 'duel', u: 0 }; const [x, y] = E.POS[s.pl[e.p].pos]; meets.push({ x, y, a: e.p, b: e.q, line: ['來一場！', '怕你喔！'], t: 1.5 }); if (window.ES3D) { ES3D.emote(e.win === e.q ? e.q : e.p, 'emote-yes'); ES3D.emote(e.win === e.q ? e.p : e.q, 'emote-no') } }
       else if (e.k === 'warp') s.pl.forEach((p, i) => { fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] } });
       else if (e.k === 'use') J.tone(600, .08, 'square', .06, 0, 900);
       else if (e.k === 'pick') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '撿到卡片！', c: '#7a4ac8', t: 1.4 }); J.tone(700, .07, 'triangle', .07); J.tone(1050, .1, 'triangle', .06, .07) }
@@ -444,7 +454,7 @@
     if (s.q && s.q.k === 'lap' && !s.pl[s.cur].ai && !hop) return; if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
     countdown(s, dt);
-    if (s.q && !s.pl[s.cur].ai && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } if (s.q.k === 'ring' && s.cur === ME && !ringOn) openRing(s); return }
+    if (s.q && !s.pl[E.actor(s)].ai && !s.over) { if (s.cur !== lastCur) { save(s); lastCur = s.cur } if (s.q.k === 'ring' && s.cur === ME && !ringOn) openRing(s); return }
     if ((wait -= dt * sp) > 0) return;
     if (s.over) { save(s); A.end(1.6); return }
     const ph = s.ph, cur = s.cur; E.tick(s); fx(s);

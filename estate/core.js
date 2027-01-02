@@ -179,10 +179,18 @@
   }
   // 挑戰（duel.js）：一天一次
   const canDuel = (s, p) => !!root.ESDuel && s.pl[p].duel !== s.day + 1 && alive(s).length > 1;
+  // 被挑戰的是真人：先問他（s.q.who＝現在要回答的人），選完才分勝負
+  const actor = s => s.q && s.q.who != null ? s.q.who : s.cur;
   function duel(s, p, q, game, choice) {
-    if (!canDuel(s, p) || s.cur !== p || s.ph !== 'pre') return false;
-    const r = root.ESDuel.play({ R, ri, pick, pay, HAND, GODS }, s, p, q, game, choice); if (!r) return false;
-    s.pl[p].duel = s.day + 1; const title = `${s.pl[p].n}找${s.pl[q].n}玩${root.ESDuel.GAMES[game][0]}`;
+    const Q = s.pl[q], G = root.ESDuel && root.ESDuel.GAMES[game];
+    if (!canDuel(s, p) || s.cur !== p || s.ph !== 'pre' || (s.q && s.q.k === 'reply') || !G || !Q || p === q || !Q.alive) return false;
+    s.pl[p].duel = s.day + 1;
+    if (!Q.ai) { s.q = { k: 'reply', who: q, game, c: choice, back: s.q }; say(s, `${s.pl[p].n}找${Q.n}玩${G[0]}，等${Q.n}出招`, p); s.ev.push({ k: 'ask', p, q }); return true }
+    return settle(s, p, q, game, choice);
+  }
+  function settle(s, p, q, game, choice, reply) {
+    const r = root.ESDuel.play({ R, ri, pick, pay, HAND, GODS }, s, p, q, game, choice, reply); if (!r) return false;
+    const title = `${s.pl[p].n}找${s.pl[q].n}玩${root.ESDuel.GAMES[game][0]}`;
     say(s, `${title}：${r.text}`, p); s.ev.push({ k: 'duel', p, q, win: r.win, game, show: r.show || {}, title, d: r.text });
     return true;
   }
@@ -267,6 +275,7 @@
   // 回答問題。buy/up/force：true＝要；bank：{dep:存入金額, wd:領出金額}；shop：卡片代號或 null
   function answer(s, a) {
     const q = s.q, p = s.cur, P = s.pl[p]; if (!q) return;
+    if (q.k === 'reply') { s.q = q.back; settle(s, p, q.who, q.game, q.c, Number.isInteger(a) ? a : ri(s, root.ESDuel.REPLY[q.game].length)); return }
     if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } if (a && a.duel) { duel(s, p, a.duel.q, a.duel.game, a.duel.pick); return } if (a && a.stock) { trade(s, p, a.stock.k, a.stock.n); return } if (a && a.merge) { merge(s, p, a.merge.i, a.merge.kind); return } roll(s); return }
     s.q = null;
     if (q.k === 'ring') { ringPay(s, p, a); return }
@@ -295,7 +304,7 @@
   // 推進一步（沒有要等人回答時）。回傳 true＝有動作
   function tick(s) {
     if (s.over) return false;
-    if (s.q) { if (s.pl[s.cur].ai) { ai(s); return true } return false }
+    if (s.q) { if (s.pl[actor(s)].ai) { ai(s); return true } return false }
     if (s.ph === 'move') { step1(s); return true }
     if (s.ph === 'end') { next(s); return true }
     return false;
@@ -305,6 +314,7 @@
   // land 愛買地、safe 保守（留現金、愛存錢）、card 愛用卡片；rand＝亂玩（測試用）、smart＝認真玩（測試用）
   const AIW = { lb: .5, lu: .35, sb: .35, su: .2, cb: .45, cu: .2 };
   function ai(s) {
+    if (s.q && s.q.k === 'reply') { answer(s); return }
     if (s.q && s.q.k === 'pre' && canDuel(s, s.cur) && R(s) < .12) { const p = s.cur, others = alive(s).filter(x => x !== p), games = Object.keys(root.ESDuel.GAMES), g = pick(s, games); if (duel(s, p, pick(s, others), g, ri(s, root.ESDuel.GAMES[g][2].length))) return }
     if (s.q && s.q.k === 'pre' && s.pl[s.cur].ai !== 'rand') { const p = s.cur, P = s.pl[p], m = market(s), h = shares(P);
       const k = h.findIndex((n, i) => n && m.px[i] > BASE * 1.25); if (k >= 0) trade(s, p, k, -h[k]);
@@ -347,5 +357,5 @@
   // 排行榜分數：總資產每 100 元 1 分（上限 3000）＋名次獎勵（1000／400／150／0）；不滿 10 天或你破產＝不上榜
   function score(s) { if (!s.over || s.online || s.custom || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + ([1000, 400, 150][r] || 0) }
   const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.map = s.map || 'tw'; if (root.ES.use) root.ES.use(s.map); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
-  root.ES = { BIG, big, merge, mergeOpts, mergeCost, STOCKS, market, shares, stockValue, trade, canDuel, duel, N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXP, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
+  root.ES = { BIG, big, merge, mergeOpts, mergeCost, STOCKS, market, shares, stockValue, trade, canDuel, duel, actor, N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXP, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
 })(typeof window === 'undefined' ? globalThis : window);

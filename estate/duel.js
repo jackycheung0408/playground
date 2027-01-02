@@ -10,20 +10,23 @@
     fist: ['台灣酒拳', '喊中兩人手指總數的贏', FIST],
     dice: ['骰子比大小', '押大(8 以上)或小(6 以下)', ['押大', '押小']],
     treat: ['請喝珍奶', '花 500 請客，交個朋友拿點數', ['請了！']],
-    prank: ['惡作劇', '一半成功一半被抓包', ['幹了！']]
+    prank: ['惡作劇', '對方猜中方向就抓包你', ['從左邊', '從右邊']]
   };
+  // 被挑戰的人的選項（電腦或想太久＝隨機；請客是收下）
+  const REPLY = { rps: HAND_N, look: DIR, fist: FIST, dice: ['換我搖！'], treat: ['收下', '不用了'], prank: ['提防左邊', '提防右邊'] };
   const money = n => Math.round(n).toLocaleString() + ' 元';
   // T＝core 給的工具：R 亂數、ri、pick、pay、possess、HAND
-  function play(T, s, p, q, game, pick) {
+  function play(T, s, p, q, game, pick, reply) {
     const P = s.pl[p], Q = s.pl[q], G = GAMES[game]; if (!G || !Q || p === q || !Q.alive) return null;
     const ri = n => T.ri(s, n); pick = Math.max(0, Math.min(G[2].length - 1, pick | 0));
+    const theirs = reply == null ? null : Math.max(0, Math.min(REPLY[game].length - 1, reply | 0));
     const out = (w, how, k = 1) => { if (w == null) return { text: `${how}，平手，沒事發生` }; const win = w ? p : q, lose = w ? q : p; return { win, text: `${how}，${s.pl[win].n}贏！${effect(T, s, win, lose, k)}` } };
-    if (game === 'rps') { const o = ri(3), d = (pick - o + 3) % 3; return Object.assign(out(d === 0 ? null : d === 1, `${P.n}出${HAND_N[pick]}、${Q.n}出${HAND_N[o]}`), { show: { a: pick, b: o } }) }
-    if (game === 'look') { const o = ri(4); const show = { a: pick, b: o }; if (o === pick) return Object.assign(out(true, `${Q.n}往${DIR[o]}轉，被${P.n}猜中`, 2), { show }); const a = Math.min(P.cash, Math.round(300 * s.idx)); if (a) T.pay(s, p, q, a); return { show, win: q, text: `${Q.n}往${DIR[o]}轉，沒猜中，${P.n}賠 ${money(a)}` } }
-    if (game === 'fist') { const mine = pick < 2 ? 0 : 5, call = [0, 5, 5, 10][pick], his = ri(2) * 5, calls = [his, his + 5], c = calls[ri(2)], sum = mine + his, how = `${P.n}喊${call}、${Q.n}喊${c}，兩人一共 ${sum}`; return Object.assign(out(call === sum && c !== sum ? true : c === sum && call !== sum ? false : null, how), { show: { a: mine, b: his, ca: call, cb: c } }) }
+    if (game === 'rps') { const o = theirs == null ? ri(3) : theirs, d = (pick - o + 3) % 3; return Object.assign(out(d === 0 ? null : d === 1, `${P.n}出${HAND_N[pick]}、${Q.n}出${HAND_N[o]}`), { show: { a: pick, b: o } }) }
+    if (game === 'look') { const o = theirs == null ? ri(4) : theirs; const show = { a: pick, b: o }; if (o === pick) return Object.assign(out(true, `${Q.n}往${DIR[o]}轉，被${P.n}猜中`, 2), { show }); const a = Math.min(P.cash, Math.round(300 * s.idx)); if (a) T.pay(s, p, q, a); return { show, win: q, text: `${Q.n}往${DIR[o]}轉，沒猜中，${P.n}賠 ${money(a)}` } }
+    if (game === 'fist') { const mine = pick < 2 ? 0 : 5, call = [0, 5, 5, 10][pick], his = theirs == null ? ri(2) * 5 : theirs < 2 ? 0 : 5, c = theirs == null ? [his, his + 5][ri(2)] : [0, 5, 5, 10][theirs], sum = mine + his, how = `${P.n}喊${call}、${Q.n}喊${c}，兩人一共 ${sum}`; return Object.assign(out(call === sum && c !== sum ? true : c === sum && call !== sum ? false : null, how), { show: { a: mine, b: his, ca: call, cb: c } }) }
     if (game === 'dice') { const a = 1 + ri(6), b = 1 + ri(6), n = a + b, how = `骰出 ${a}＋${b}＝${n}`; return Object.assign(n === 7 ? out(null, how) : out((n > 7) === (pick === 0), how), { show: { a, b } }) }
-    if (game === 'treat') { const a = Math.round(500 * s.idx); if (P.cash < a) return { text: `${P.n}想請客但現金不夠，超尷尬` }; T.pay(s, p, q, a); P.pts += 30; Q.pts += 10; let extra = ''; if (T.R(s) < .3 && Q.items.length && P.items.length < T.HAND) { P.items.push(Q.items.splice(ri(Q.items.length), 1)[0]); extra = `，${Q.n}回送一張卡片` } return { win: p, text: `${P.n}請${Q.n}喝珍奶（${money(a)}），點數 +30${extra}` } }
-    if (T.R(s) < .5) return { win: p, text: `${P.n}惡作劇成功！${effect(T, s, p, q, 1)}` };
+    if (game === 'treat') { const a = Math.round(500 * s.idx); if (theirs === 1) return { text: `${Q.n}婉拒了${P.n}的請客` }; if (P.cash < a) return { text: `${P.n}想請客但現金不夠，超尷尬` }; T.pay(s, p, q, a); P.pts += 30; Q.pts += 10; let extra = ''; if (T.R(s) < .3 && Q.items.length && P.items.length < T.HAND) { P.items.push(Q.items.splice(ri(Q.items.length), 1)[0]); extra = `，${Q.n}回送一張卡片` } return { win: p, text: `${P.n}請${Q.n}喝珍奶（${money(a)}），點數 +30${extra}` } }
+    if ((theirs == null ? ri(2) : theirs) !== pick) return { win: p, text: `${P.n}惡作劇成功！${effect(T, s, p, q, 1)}` };
     const a = Math.min(P.cash, Math.round(1500 * s.idx)); if (a) T.pay(s, p, q, a); return { win: q, text: `${P.n}惡作劇被${Q.n}抓包，賠 ${money(a)}` };
   }
   // 贏家抽一個效果
@@ -40,5 +43,5 @@
     for (let n = 0; n < 20; n++) { const t = T.pick(s, list)(); if (t) return t }
     return '';
   }
-  root.ESDuel = { GAMES, play };
+  root.ESDuel = { GAMES, REPLY, play };
 })(typeof window === 'undefined' ? globalThis : window);

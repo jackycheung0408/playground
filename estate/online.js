@@ -16,7 +16,7 @@
   }
   // 房主收到客人的答案：要輪到他、而且是回答「現在這一題」（qn）才算
   function accept(E, s, seat, qn, m) {
-    if (s.over || !s.q || s.cur !== seat || s.pl[seat].ai || m.qn !== qn) return false;
+    if (s.over || !s.q || E.actor(s) !== seat || s.pl[seat].ai || m.qn !== qn) return false;
     E.answer(s, m.a); return true;
   }
   const note = (s, t) => { s.log.push(t); s.ev.push({ k: 'msg', t }) };
@@ -24,7 +24,7 @@
   function takeover(s, seat) { const P = s.pl[seat]; if (!P || P.ai) return false; P.ai = CPU_STYLE[seat]; note(s, `${P.n}離開了，電腦接手`); return true }
   function giveBack(s, seat) { const P = s.pl[seat]; if (!P || !P.ai) return false; P.ai = null; note(s, `${P.n}回來了`); return true }
   // 想太久：這一題電腦代答，之後還是他自己玩
-  function auto(E, s) { const P = s.pl[s.cur]; if (s.over || !s.q || P.ai) return false; if (s.q.k === 'pre') { E.answer(s, null); return true } P.ai = 'safe'; E.ai(s); P.ai = null; return true }
+  function auto(E, s) { if (s.over || !s.q) return false; const P = s.pl[E.actor(s)]; if (P.ai) return false; if (s.q.k === 'pre' || s.q.k === 'reply') { E.answer(s, null); return true } P.ai = 'safe'; E.ai(s); P.ai = null; return true }
   // 傳給客人的狀態：亂數不給（免得能先算骰子）、訊息只留最後幾則
   const pack = s => Object.assign({}, s, { ev: [], rs: 0, log: s.log.slice(-4) });
 
@@ -120,7 +120,8 @@
     if (host) {
       if (!live()) return; const s = S();
       for (const i in away) if (now - away[i] > GRACE && takeover(s, +i)) app().fx();
-      if (!s.over && s.q && s.cur && !s.pl[s.cur].ai && now - asked > (s.q.k === 'pre' ? PRE_LIMIT : ASK_LIMIT) && auto(E, s)) app().fx();
+      const w = E.actor(s);   // 房主自己（0）有畫面倒數，不代答
+      if (!s.over && s.q && w && !s.pl[w].ai && now - asked > (s.q.k === 'pre' || s.q.k === 'reply' ? PRE_LIMIT : ASK_LIMIT) && auto(E, s)) app().fx();
       send({ k: 's', gid, n: seq, qn, s: pack(s), ev: [] });
     } else {
       if (hostGone && now - hostGone > GRACE) return ended('房主離線了，這局結束');

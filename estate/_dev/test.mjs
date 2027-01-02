@@ -51,6 +51,10 @@ globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); c
 // 派出所／醫院：陷害卡把人送進去，停兩天、期間收不到過路費，之後照常
 { const s = E.newGame({ seed: 3 }); assert.equal(E.TILES.filter(t => t[0] === 'jail').length, 2); assert.equal(E.TILES.filter(t => t[0] === 'clinic').length, 2)
   s.q = { k: 'pre' }; s.pl[0].items = ['frame']; s.pl[2].cash += 9999; assert(E.useCard(s, 'frame')); assert.equal(s.pl[2].at, 'jail'); assert.equal(s.pl[2].skip, 2); assert.equal(E.TILES[s.pl[2].pos][0], 'jail') }
+// 挑戰：被挑戰的是真人就由他自己選（電腦找他也一樣），想太久才隨機
+{ const s = E.newGame({ seed: 5 }); s.q = { k: 'pre' }; s.ph = 'pre'; s.cur = 1; s.pl[0].ai = null
+  assert(E.duel(s, 1, 0, 'rps', 1)); assert.equal(s.q.k, 'reply'); assert.equal(E.actor(s), 0); assert.equal(E.tick(s), false)
+  E.answer(s, 2); assert.equal(s.q.k, 'pre'); const e = s.ev.filter(x => x.k === 'duel').pop(); assert.equal(e.win, 0); assert.deepEqual(e.show, { a: 1, b: 2 }) }
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上
