@@ -30,4 +30,4 @@
 
 - 優化（2026-12-16）：接 `pg-juice.js`（音效／震動／靜音走全站 `pg.mute`，舊 `bm.mute` 會轉過去；首頁右上、遊戲上方列各一顆靜音鈕）、撿道具／被炸／回合結算回饋、`PGBoard.pics.bomber` 成品圖（共用分享鈕；線上房間的「傳給朋友」保留）、「← 回 Playground」、按鈕 ≥44px。
 - 像素風（2026-12-19）：套完整 pg-pixel.css（Cubic11，375×812 版面不破）、角色／道具／彈／爆風／場地 canvas 皆方塊像素（sprite()+blit() 整數倍放大），道具圖在 pixel-icons.js 的 BMPIX（canvas 與 emoji 共用）。
-- 闖關模式（2027-01-02）：`core.js` 的 `STAGES` 12 關（電腦數／等級／木箱密度／道具／電腦開場加成），一回合定勝負、自己出局就結束；進度 `bm.st`，不上榜、不動連勝。改關卡後用機器人量過關率（等級 6 機器人：第 1 關 85% → 第 12 關 10%）。
+- 闖關模式（2027-01-02）：`core.js` 的 `STAGES` 3 章 30 關，一回合定勝負、自己出局就結束；星星依秒數；地圖用根目錄 `pg-stages.js`（存檔 `bm.stars`），不上榜、不動連勝。改關卡用 `node bomber/_dev/tools/gen_stages.cjs` 重量（Candy Crush 式：產生候選、機器人量過關率、排成起伏曲線）。

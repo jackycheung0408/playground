@@ -172,7 +172,8 @@ for (const [L, need] of [[1, 28], [6, 38]]) {
 console.log('bomber OK');
 // 闖關 12 關：地圖與電腦加成照關卡設定，每關都會結束
 {
-  assert.equal(BM.STAGES.length, 12);
+  assert.equal(BM.STAGES.length, 30);
+  for (const s of BM.STAGES) assert(s.s[1] < s.s[0], '三星秒數要比二星短');
   for (const s of BM.STAGES) {
     const S = BM.newRound({ ...s, seed: 3, n: s.ai + 1 }), m = S.players.map(() => ({}));
     if (s.items === false) assert(S.item.every(v => !v), '沒道具的關不能有道具');
@@ -180,5 +181,15 @@ console.log('bomber OK');
     if (s.foe) for (const k in s.foe) assert.equal(S.players[1][k], s.foe[k]);
     while (!S.over) BM.step(S, S.players.map((p, i) => BM.aiThink(S, i, m[i], s.lv)));
   }
-  console.log('闖關 12 關都跑得完');
+  console.log('闖關 30 關都跑得完');
+}
+// 共用關卡地圖：解鎖、星星只升不降、舊進度轉換
+{
+  const mem = { 'bm.st': '3' };
+  globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v) } };
+  const st = createRequire(import.meta.url)('../../pg-stages.js')('bm', 30);
+  assert.equal(st.cleared(), 3); assert.equal(st.stars(0), 1);
+  st.win(3, 2); st.win(3, 1); assert.equal(st.stars(3), 2); assert.equal(st.cleared(), 4);
+  st.win(0, 9); assert.equal(st.stars(0), 3);
+  console.log('關卡地圖存檔正常');
 }

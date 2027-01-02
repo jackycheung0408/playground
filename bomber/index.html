@@ -17,6 +17,7 @@
 <script src="../pg-juice.js"></script>
 <script src="../pg-pixel-icons.js" defer></script>
 <script src="pixel-icons.js" defer></script>
+<script src="../pg-stages.js"></script>
 <script src="core.js"></script>
 <script src="../pg-board.js" defer></script>
 <style>
@@ -90,7 +91,7 @@ details li{margin:3px 0}
 #roster .r canvas{width:34px;height:34px}
 #roster .r.empty{opacity:.45}
 label.ck{display:flex;align-items:center;gap:8px;font-size:14px}
-#stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}#stages button{min-height:44px;font:inherit;font-size:13px;color:inherit;background:transparent;border:2px solid currentColor;padding:0;cursor:pointer}#stages button.on{background:#ffc94a;color:#2a1a33;border-color:#ffc94a}#stages button:disabled{opacity:.35;cursor:default}
+#stages p{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -103,9 +104,7 @@ label.ck{display:flex;align-items:center;gap:8px;font-size:14px}
   <canvas id="cast" width="600" height="168"></canvas>
   <div class="card">
     <h3>闖關模式</h3>
-    <p id="stInfo"></p>
     <div id="stages"></div>
-    <button class="btn main" id="goSt"></button>
   </div>
   <div class="card">
     <h3>單人：打電腦</h3>
@@ -130,7 +129,7 @@ label.ck{display:flex;align-items:center;gap:8px;font-size:14px}
         <li>🌶️ 火力＋1　🍿 同時可放的彈＋1　🩴 走更快</li>
         <li>👟 踢：走向彈把它踢滑出去　💥 穿箱：爆風穿過木箱　🛡️ 鍋蓋：擋一次爆風</li>
         <li>兩分鐘後鐵捲門從外圈往內拉下，被夾到就出局。</li>
-        <li>闖關模式：12 關，每關一回合，最後站著就過關。</li>
+        <li>闖關模式：3 章 30 關，每關一回合，最後站著就過關，越快星星越多。</li>
         <li>每回合最後活著的人拿一勝，先拿到設定的勝場數贏整場（預設 2 勝）。</li>
       </ul>
     </details>
@@ -363,29 +362,25 @@ let nAI=ls.get('bm.n',3),WN=ls.get('bm.wn',2);
 // 先拿幾勝：單人和開房（房主決定）共用
 function winSeg(){for(const id of ['#winT','#winR']){const el=$(id);el.replaceChildren(...[1,2,3,5].map(v=>{const b=document.createElement('button');b.type='button';b.textContent='先拿 '+v+' 勝';b.style.fontSize='13px';b.classList.toggle('on',v===WN);b.onclick=()=>{WN=v;ls.set('bm.wn',v);winSeg()};return b}))}}
 winSeg();
-// 闖關：bm.st＝已過關數；一回合定勝負，不上榜、不動連勝
-const cleared=()=>Math.max(0,Math.min(BM.STAGES.length,+ls.get('bm.st',0)||0));
-let stSel=null;
+// 闖關：星星依過關秒數；一回合定勝負，不上榜、不動連勝
+const ST=PGStages('bm',BM.STAGES.length,{chapters:['第一章 開張','第二章 熱鬧','第三章 收攤大戰']});
 function stRefresh(){
-  const L=BM.STAGES,done=cleared(),cur=stSel??Math.min(done,L.length-1),s=L[cur];
-  $('#stages').replaceChildren(...L.map((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i<done?i+1+' ✓':i+1;b.disabled=i>done;b.classList.toggle('on',i===cur);b.onclick=()=>{stSel=i;stRefresh()};return b}));
-  $('#stInfo').textContent=`第 ${cur+1} 關「${s.n}」・${s.ai} 個電腦${s.t?'・'+s.t:''}`;
-  $('#goSt').textContent=done>=L.length&&stSel===null?'全部過關！再打第 '+(cur+1)+' 關':'挑戰第 '+(cur+1)+' 關';
-  $('#goSt').onclick=()=>{unlockAudio();startStage(cur)};
+  ST.render($('#stages'),i=>{unlockAudio();startStage(i)},i=>{const s=BM.STAGES[i];return `「${s.n}」・${s.ai} 個電腦${s.t?'・'+s.t:''}\n★★ ${s.s[0]} 秒內・★★★ ${s.s[1]} 秒內`});
 }
 function startStage(i){const s=BM.STAGES[i];startMatch({mode:'ai',stage:i,n:s.ai+1,names:['你',...CAST.slice(1,s.ai+1).map(c=>c.n)],level:s.lv})}
 function endStage(win){
   const i=GM.stage,last=i===BM.STAGES.length-1;GM.phase='mend';
-  if(win&&i+1>cleared())ls.set('bm.st',i+1);
+  const sec=Math.round(GM.S.t/60),[t2,t3]=BM.STAGES[i].s,star=sec<=t3?3:sec<=t2?2:1;
+  if(win)ST.win(i,star);
   $('#ovT').textContent=win?(last?'🏆 全部過關！':`🎉 第 ${i+1} 關過了`):`第 ${i+1} 關沒過`;
-  $('#ovS').textContent=win?(last?'夜市霸王是你了。':'下一關：'+BM.STAGES[i+1].n):'最後站著才算過，再試一次。';
+  $('#ovS').textContent=win?'★'.repeat(star)+'☆'.repeat(3-star)+`　${sec} 秒\n`+(last?'夜市霸王是你了。':'下一關：'+BM.STAGES[i+1].n):'最後站著才算過，再試一次。';
   $('#ovPG').innerHTML='';
   const go=j=>()=>{$('#ov').hidden=true;startStage(j)},back=['回首頁',()=>{stopGame();home()}];
   btns(win&&!last?[['下一關',go(i+1),1],back]:[['再來一次',go(i),1],back]);
   $('#ov').hidden=false;snd(win?'win':'lose');
 }
 function titleRefresh(){
-  stSel=null;stRefresh();
+  ST.reset();stRefresh();
   for(const b of document.querySelectorAll('#nAI button'))b.classList.toggle('on',+b.dataset.n===nAI);
   const s=stat(nAI);$('#streak').textContent=`目前連勝 ${s.cur}・最佳 ${s.best}・電腦等級 ${aiLevel(nAI)}　（${s.w} 勝 ${s.l} 敗）`;
 }
@@ -411,7 +406,7 @@ function newRoundGM(){
   GM.phase='count';GM.cd=180;$('#banner').hidden=false;$('#banner').textContent=(GM.stage!=null?`第 ${GM.stage+1} 關`:'第 '+GM.round+' 回合');FX.length=0;
   if(GM.mode==='host')NET.bseq={};
 }
-function stopGame(){cancelAnimationFrame(raf);raf=0;GM=null;$('#banner').hidden=true}
+function stopGame(){cancelAnimationFrame(raf);raf=0;GM=null;$('#banner').hidden=true;$('#ov').hidden=true}
 function loop(now){
   raf=requestAnimationFrame(loop);if(!GM)return;
   {const w=$('#boardWrap');if(w.clientWidth+'x'+w.clientHeight!==fitKey)fit()}
