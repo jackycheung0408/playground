@@ -26,7 +26,7 @@
     ['land', '北埔', 'th'], ['point', '點數'], ['land', '南庄', 'th'], ['land', '三義', 'th']];
   // 設施格：兩間派出所、兩間醫院
   for (const [i, k, n] of [[37, 'jail', '派出所'], [69, 'jail', '派出所'], [39, 'clinic', '醫院'], [79, 'clinic', '醫院']]) TILES[i] = [k, n];
-  const N = TILES.length, POS = []; { let x = 2, y = 0; for (const c of PATH) { POS.push([x, y]); x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } }
+  const POS = []; { let x = 2, y = 0; for (const c of PATH) { POS.push([x, y]); x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } }
   const CARDS = { // 點數價格、說明
     dice: [30, '遙控骰子', '下一次擲出你指定的點數'], block: [20, '路障', '放在前方 1～6 格，有人經過會被擋下'], buy: [60, '強制購地', '停在別人的地上時，照地價買下來'],
     free: [30, '免費通行', '下一次過路費免付（自動使用）'], avg: [50, '均富', '所有人的現金平分'], wreck: [40, '拆除', '附近 8 格內別人最高的房子降一級'],
@@ -42,9 +42,10 @@
   const ri = (s, n) => Math.floor(R(s) * n), pick = (s, a) => a[ri(s, a.length)];
 
   function newGame(o = {}) {
-    const map = o.map || 'tw'; if (root.ES.use) root.ES.use(map);   // 地圖在 maps.js
-    const s = { map, rs: (o.seed || 1) | 0, mode: o.rounds == null ? 30 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
-      online: !!o.seats, tiles: TILES.map(t => ({ o: -1, lv: 0 })), pl: NAMES.slice(0, 1 + Math.max(1, Math.min(MAXP - 1, o.foes || 3))).map((n, i) => ({ n: o.seats ? o.seats[i].n : n, ai: o.seats ? o.seats[i].ai : i ? STYLE[i] : (o.me || null), cash: START_CASH, bank: START_BANK, pts: 50, items: [], pos: 0, dir: 1, god: null, gd: 0, skip: 0, fix: 0, alive: true })) };
+    const map = o.map || 'tw', players = 1 + Math.max(1, Math.min(MAXP - 1, o.foes || 3)), size = o.size || (players <= 3 ? 60 : players <= 5 ? 80 : 100);   // 人少地圖小，比較快碰到彼此
+    if (root.ES.use) root.ES.use(map, size);   // 地圖在 maps.js
+    const s = { map, size, rs: (o.seed || 1) | 0, mode: o.rounds == null ? 30 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
+      online: !!o.seats, tiles: TILES.map(t => ({ o: -1, lv: 0 })), pl: NAMES.slice(0, players).map((n, i) => ({ n: o.seats ? o.seats[i].n : n, ai: o.seats ? o.seats[i].ai : i ? STYLE[i] : (o.me || null), cash: START_CASH, bank: START_BANK, pts: 50, items: [], pos: 0, dir: 1, god: null, gd: 0, skip: 0, fix: 0, alive: true })) };
     for (let i = 0; i < 2; i++) placeGod(s, i ? 'qiong' : 'cai');
     s.gods[0].k = pick(s, ['cai', 'fu', 'tu']); s.gods[1].k = pick(s, ['qiong', 'shuai']);
     // 像大富翁6：開局每人先拿 2 張小卡，路上隨時有卡可以撿
@@ -56,10 +57,10 @@
     begin(s); return s;
   }
   const LIGHT_CARDS = ['dice', 'block', 'free', 'turn'], DROPS = 5;   // 路上同時最多幾張
-  function dropCards(s) { s.drops = s.drops || []; for (let tries = 0; s.drops.length < DROPS && tries < 40; tries++) { const i = ri(s, N); if (TILES[i][0] === 'start' || s.drops.some(d => d.i === i) || s.pl.some(P => P.alive && P.pos === i)) continue; s.drops.push({ i, k: pick(s, Object.keys(CARDS)) }) } }
+  function dropCards(s) { s.drops = s.drops || []; for (let tries = 0; s.drops.length < DROPS && tries < 40; tries++) { const i = ri(s, TILES.length); if (TILES[i][0] === 'start' || s.drops.some(d => d.i === i) || s.pl.some(P => P.alive && P.pos === i)) continue; s.drops.push({ i, k: pick(s, Object.keys(CARDS)) }) } }
   function grab(s, p) { const P = s.pl[p], at = (s.drops || []).findIndex(d => d.i === P.pos); if (at < 0 || P.items.length >= HAND) return; const k = s.drops.splice(at, 1)[0].k; P.items.push(k); say(s, `${P.n}撿到一張${CARDS[k][1]}`, p); s.ev.push({ k: 'pick', p }) }
   const say = (s, t, w) => { s.log.push(t); if (s.log.length > 40) s.log.shift(); s.ev.push({ k: 'msg', t, w }) };
-  const tile = i => TILES[(i % N + N) % N], wrap = i => (i % N + N) % N;
+  const tile = i => TILES[(i % TILES.length + TILES.length) % TILES.length], wrap = i => (i % TILES.length + TILES.length) % TILES.length;
   const price = (s, i) => Math.round(GROUP[tile(i)[2]][1] * s.idx * (s.boom[tile(i)[2]] ? 1.5 : 1) / 10) * 10;
   const upCost = (s, i) => Math.round(price(s, i) * .6 / 10) * 10;
   const value = (s, i) => price(s, i) + upCost(s, i) * s.tiles[i].lv;
@@ -122,7 +123,7 @@
   function rank(s) { const a = alive(s).sort((x, y) => assets(s, y) - assets(s, x)); return a.concat(s.outs.slice().reverse()) }
 
   function placeGod(s, k, slot) {
-    let i; do i = 1 + ri(s, N - 1); while (s.gods.some(g => g && g.i === i) || TILES[i][0] === 'start');
+    let i; do i = 1 + ri(s, TILES.length - 1); while (s.gods.some(g => g && g.i === i) || TILES[i][0] === 'start');
     const g = { k, i, wait: 0 }; if (slot == null) s.gods.push(g); else s.gods[slot] = g;
   }
   function possess(s, p, k) { const P = s.pl[p]; P.god = k; P.gd = GOD_DAYS; say(s, `${GODS[k][0]}附身在${P.n}身上！（${GODS[k][2]}）`, p); s.ev.push({ k: 'god', p, g: k });
@@ -372,6 +373,6 @@
   }
   // 排行榜分數：總資產每 100 元 1 分（上限 3000）＋名次獎勵（1000／400／150／0）；不滿 10 天或你破產＝不上榜
   function score(s) { if (!s.over || s.online || s.custom || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + ([1000, 400, 150][r] || 0) }
-  const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.map = s.map || 'tw'; if (root.ES.use) root.ES.use(s.map); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
-  root.ES = { BIG, big, merge, mergeOpts, mergeCost, STOCKS, market, shares, stockValue, trade, canDuel, duel, actor, N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXP, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
+  const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.map = s.map || 'tw'; s.size = s.size || 100; if (root.ES.use) root.ES.use(s.map, s.size); if (s.tiles.length !== TILES.length) throw new Error('舊地圖的存檔'); s.ev = []; return s };
+  root.ES = { BIG, big, merge, mergeOpts, mergeCost, STOCKS, market, shares, stockValue, trade, canDuel, duel, actor, N: TILES.length, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXP, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
 })(typeof window === 'undefined' ? globalThis : window);

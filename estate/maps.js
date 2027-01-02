@@ -1,6 +1,6 @@
 /* 寶島地產王：地圖。所有地圖共用同一套格子順序、路段大小和地價（平衡不變），只換地名、路段名、路線形狀。
  * E.use(id) 就地改寫 E.TILES／E.GROUP／E.POS／E.PLOT。地名 2027-01-02 逐一在該區中文維基條目查到過（老街、燈塔等加上區名）。
- * 路段格數依序是 6,4,5,5,4,5,4,5,4,4,4,5,6；路線是方向＋步數，順時針一圈剛好 100 格。 */
+ * 路段格數依序是 6,4,5,5,4,5,4,5,4,4,4,5,6；路線是方向＋步數，順時針一圈剛好 100 格；人少時 E.use(id, 60／80) 自動縮小。 */
 (function (E) {
   'use strict';
   const MAPS = {
@@ -52,11 +52,45 @@
     return { pos, plot };
   }
 
-  E.use = id => {
+  // ── 小地圖：按比例拿掉一些格子（每段至少留 2 塊地），路線跟著縮短 ──
+  const FULL = E.TILES.map(t => t.slice());
+  const SPECIAL = { 60: { news: 3, fate: 4, game: 2, bank: 2, shop: 2, build: 2, temple: 2, point: 2, jail: 1, clinic: 1 }, 80: { news: 5, fate: 6, game: 3, bank: 3, shop: 3, build: 2, temple: 3, point: 2, jail: 2, clinic: 2 } };
+  const spread = (list, n) => Array.from({ length: n }, (_, i) => list[Math.floor((i + .5) * list.length / n)]);
+  function keep(size) {
+    if (size >= 100) return FULL.map((t, i) => i);
+    const plan = SPECIAL[size], out = new Set([0]); let left = size - 1;
+    for (const k in plan) { spread(FULL.flatMap((t, i) => t[0] === k ? [i] : []), plan[k]).forEach(i => out.add(i)); left -= plan[k] }
+    const want = LAND.map(l => l.length * left / 61), num = want.map(w => Math.max(2, Math.floor(w)));
+    while (num.reduce((a, b) => a + b) < left) { let j = 0; num.forEach((n, i) => { if (want[i] - n > want[j] - num[j]) j = i }); num[j]++ }
+    LAND.forEach((l, j) => spread(l, num[j]).forEach(i => out.add(i)));
+    return [...out].sort((a, b) => a - b);
+  }
+  const walk = p => { let x = 0, y = 0; return [...p].map(c => { const at = [x, y]; x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0; return at }) };
+  // 路不能重疊，也不要貼在一起（看起來會像岔路）
+  const touches = p => { const at = walk(p), m = new Map(); at.forEach((c, i) => m.set(String(c), i)); if (m.size < p.length) return Infinity; let n = 0; at.forEach(([x, y], i) => { for (const q of [[x + 1, y], [x, y + 1]]) { const j = m.get(String(q)); if (j != null) { const d = Math.abs(i - j); if (d > 2 && d < p.length - 2) n++ } } }); return n };
+  function shrink(path, size) {
+    const runs = path.match(/(.)\1*/g).map(r => [r[0], r.length]), str = () => runs.map(([d, n]) => d.repeat(n)).join('');
+    let turn = 0;
+    while (str().length > size) {
+      let best = null;
+      for (const [a, b] of turn++ % 2 ? [['R', 'L'], ['D', 'U']] : [['D', 'U'], ['R', 'L']]) {
+        const A = runs.filter(r => r[0] === a && r[1] > 2), B = runs.filter(r => r[0] === b && r[1] > 2);
+        for (const x of A) for (const y of B) { x[1]--; y[1]--; const t = touches(str()), score = [t, -Math.min(x[1], y[1])]; x[1]++; y[1]++; if (t < Infinity && (!best || score[0] < best.score[0] || score[0] === best.score[0] && score[1] < best.score[1])) best = { x, y, score } }
+        if (best) break;
+      }
+      if (!best) throw new Error('路線縮不下去：' + size); best.x[1]--; best.y[1]--;
+    }
+    return str();
+  }
+  const cache = {};
+  E.use = (id, size = 100) => {
     const M = MAPS[id]; if (!M) throw new Error('沒有這張地圖：' + id);
-    if (E.map === id) return M;
-    KEYS.forEach((k, j) => { E.GROUP[k][0] = M.g[j][0]; LAND[j].forEach((i, n) => { E.TILES[i][1] = M.g[j][1][n] }) });
-    E.PATH = dirs(M.path); const geo = geometry(E.PATH, id === 'tw');
+    if (E.map === id && E.TILES.length === size) return M;
+    const full = FULL.map(t => t.slice()); KEYS.forEach((k, j) => LAND[j].forEach((i, n) => { full[i][1] = M.g[j][1][n] }));
+    KEYS.forEach((k, j) => { E.GROUP[k][0] = M.g[j][0] });
+    E.TILES.splice(0, E.TILES.length, ...keep(size).map(i => full[i])); E.N = E.TILES.length;
+    const c = cache[id + size] || (cache[id + size] = (() => { const path = size < 100 ? shrink(dirs(M.path), size) : dirs(M.path); return { path } })());
+    E.PATH = c.path; const geo = geometry(E.PATH, id === 'tw');
     E.POS.splice(0, E.POS.length, ...geo.pos); E.PLOT = geo.plot; E.map = id; return M;
   };
   E.MAPS = MAPS; E.use('tw');

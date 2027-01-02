@@ -23,7 +23,7 @@
   // ===== 地圖幾何 =====（換地圖後呼叫 geo() 重算；座標本身在 maps.js 的 E.use）
   let cx0, cy0, PLOT, roadSet, ISLAND;
   function geo() {
-    cx0 = E.POS.reduce((a, p) => a + p[0], 0) / E.N; cy0 = E.POS.reduce((a, p) => a + p[1], 0) / E.N;
+    cx0 = E.POS.reduce((a, p) => a + p[0], 0) / E.POS.length; cy0 = E.POS.reduce((a, p) => a + p[1], 0) / E.POS.length;
     PLOT = ES.PLOT; roadSet = new Set(E.POS.map(p => p + ''));
     // 陸地：每一列把路線左右各多鋪 2 格草地
     ISLAND = []; const ys = E.POS.map(p => p[1]), y0 = Math.min(...ys) - 2, y1 = Math.max(...ys) + 2; for (let y = y0; y <= y1; y++) { const xs = E.POS.filter(p => Math.abs(p[1] - y) <= 1).map(p => p[0]); if (!xs.length) continue; for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 2; x++) ISLAND.push([x, y]) }
@@ -85,7 +85,7 @@
   }
   function draw3D(s, t) {
     const D = window.ES3D; if (!D || !D.ready) return false;
-    const pos = s.pl.map((p, i) => fig[i] || { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }), off = offsets(s), f = s === demo ? { x: E.POS[(t * 1.2 | 0) % E.N][0], y: E.POS[(t * 1.2 | 0) % E.N][1] } : { x: pos[s.cur].x + pan.x, y: pos[s.cur].y + pan.y };
+    const pos = s.pl.map((p, i) => fig[i] || { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }), off = offsets(s), f = s === demo ? { x: E.POS[(t * 1.2 | 0) % E.POS.length][0], y: E.POS[(t * 1.2 | 0) % E.POS.length][1] } : { x: pos[s.cur].x + pan.x, y: pos[s.cur].y + pan.y };
     D.render({ E: ES, island: ISLAND, s, rect: { x: L.mx, y: L.my, w: L.mw, h: L.mh }, focus: f, me: ME, pl: s.pl.map((p, i) => { const mv = !!hop && hop.p === i && s !== demo; return { god: s !== demo && p.god, off: off[i], x: pos[i].x, y: pos[i].y, alive: p.alive && s !== demo, moving: mv, dx: mv ? hop.b[0] - hop.a[0] : 0, dy: mv ? hop.b[1] - hop.a[1] : 0 } }) });
     g.clearRect(L.mx, L.my, L.mw, L.mh); g.save(); g.beginPath(); g.rect(L.mx, L.my, L.mw, L.mh); g.clip();
     const seen = (a, b) => a > L.mx - 40 && a < L.mx + L.mw + 40 && b > L.my - 40 && b < L.my + L.mh + 40;
@@ -468,23 +468,23 @@
     const mw = (cw - 18) / 4;
     Object.keys(E.MAPS).forEach((id, i) => btn(lx + (i % 4) * (mw + 6), y + 40 + Math.floor(i / 4) * 48, mw, 42, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 15 }));
     OPTS.forEach((o, r) => { const ty = oy + r * (two ? 74 : 60), n = o[2].length, cur = optOf(o), gap = n > 4 ? 4 : 6, bw = (cw - gap * (n - 1)) / n;
-      T(o[1], rx + 2, ty + 8, 13.5, '#7a4a10', 'left', 900);
+      T(o[0] === 'foes' ? `${o[1]}（地圖 ${cur[0] <= 2 ? 60 : cur[0] <= 4 ? 80 : 100} 格）` : o[1], rx + 2, ty + 8, 13.5, '#7a4a10', 'left', 900);
       o[2].forEach((v, i) => btn(rx + i * (bw + gap), ty + 18, bw, two ? 44 : 36, v[1], () => { opts[o[0]] = v[0]; try { localStorage.setItem('es.opt', JSON.stringify(opts)) } catch (e) { } }, { c: v === cur ? '#ff8a2a' : '#fff4d8', z: 15 })) });
   }
   // 開始畫面：有存檔才出現「繼續上一局」，並讓它當主要按鈕
   // 按鈕下面寫清楚是哪一局：地圖、第幾天、幾個人、自己的名次和資產
-  function about(text, me = 0) { try { const s = JSON.parse(text), money = v => v >= 1e4 ? (v / 1e4).toFixed(1) + ' 萬' : v; const order = E.rank(s); return `${E.MAPS[s.map || 'tw'].n}・第 ${s.round} 天・${s.pl.length} 人・你第 ${order.indexOf(me) + 1} 名 ${money(E.assets(s, me))}` } catch (e) { return '' } }
+  function about(text, me = 0) { const was = [ES.map, E.TILES.length]; try { const s = JSON.parse(text), money = v => v >= 1e4 ? (v / 1e4).toFixed(1) + ' 萬' : v; E.use(s.map || 'tw', s.size || 100); const order = E.rank(s); return `${E.MAPS[s.map || 'tw'].n}・第 ${s.round} 天・${s.pl.length} 人・你第 ${order.indexOf(me) + 1} 名 ${money(E.assets(s, me))}` } catch (e) { return '' } finally { E.use(was[0] || 'tw', was[1]) } }
   function label(b, title, sub) { b.textContent = title; if (sub) { const d = document.createElement('small'); d.textContent = sub; d.style.cssText = 'display:block;font-size:13px;opacity:.75;margin-top:2px'; b.append(d) } }
   function titleSync() { const save = localStorage.getItem('es.save'), has = !!save; document.querySelector('#cont').hidden = !has; if (has) label(document.querySelector('#cont'), '繼續上一局', about(save)); document.querySelector('#fresh').classList.toggle('main', !has); if (net() && net().titleSync) net().titleSync() }
   function resume() { try { go(E.load(localStorage.getItem('es.save'))) } catch (e) { localStorage.removeItem('es.save') } }
   function aim(f) { const [a, b] = iso(f.x, f.y), [c, d] = iso(cx0, cy0), l = Math.hypot(c - a, d - b) || 1, k = Math.min(l, Math.min(L.mw, L.mh) * .25) / l; return [a + (c - a) * k, b + (d - b) * k] }
-  function go(s) { E.use(s.map || 'tw'); geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); ME = s.online ? net().seat : 0; const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
+  function go(s) { E.use(s.map || 'tw', s.size || 100); geo(); Object.keys(A.S).forEach(k => delete A.S[k]); Object.assign(A.S, s); menu = null; fig = []; s.pl.forEach((p, i) => fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] }); ME = s.online ? net().seat : 0; const f = fig[s.cur]; layout(); const [a, b] = aim(f); view = { x: a, y: b }; wait = .4; lastCur = -1 }
   function save(s) { if (s.online) return; try { if (s.over) localStorage.removeItem('es.save'); else localStorage.setItem('es.save', E.save(s)) } catch (e) { } }
 
   // ===== 主畫面 =====
   function draw(q, w, h, s, t, safe) {
     g = q; W = w; H = h; SA = safe; np = s && s.pl && !menu ? s.pl.length : 4; layout();
-    if (!s || menu || !s.pl) { const d = demo; view.x += (iso(...E.POS[(t * 1.2 | 0) % E.N])[0] - view.x) * .02; view.y += (iso(...E.POS[(t * 1.2 | 0) % E.N])[1] - view.y) * .02; const L0 = L; L = { mx: 0, my: 0, mw: W, mh: H }; drawMap(d, t); L = L0; if (s && menu) drawMenu(); return }
+    if (!s || menu || !s.pl) { const d = demo; view.x += (iso(...E.POS[(t * 1.2 | 0) % E.POS.length])[0] - view.x) * .02; view.y += (iso(...E.POS[(t * 1.2 | 0) % E.POS.length])[1] - view.y) * .02; const L0 = L; L = { mx: 0, my: 0, mw: W, mh: H }; drawMap(d, t); L = L0; if (s && menu) drawMenu(); return }
     // 鏡頭跟著目前的人
     const f = fig[s.cur] || { x: 0, y: 0 }, [a, b] = aim(pan.x || pan.y ? { x: f.x + pan.x, y: f.y + pan.y } : f); view.x += (a - view.x) * .12; view.y += (b - view.y) * .12;
     g.fillStyle = '#5a3a1c'; g.fillRect(0, 0, W, H); drawMap(s, t);
@@ -543,7 +543,7 @@
     pan.x = Math.max(-30, Math.min(30, pan.x)); pan.y = Math.max(-40, Math.min(40, pan.y));
   }
   view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1];   // 開始畫面的鏡頭直接放在地圖上
-  const demo = E.newGame({ seed: 7 });   // 背景示範局：只用擁有者和樓層，哪張地圖都能畫
+  const demo = E.newGame({ seed: 7, size: 100 });   // 背景示範局：只用擁有者和樓層，哪張地圖都能畫
   demo.tiles.forEach((T0, i) => { if (E.TILES[i][0] === 'land' && i % 3) { T0.o = i % 4; T0.lv = i % 6 } });
   const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync(); if (net()) net().menu() }, start(opt) { if (opt.c) queueMicrotask(resume); else if (!opt.net) useMap(mapSel); if (opt.net) queueMicrotask(net().begin); menu = 1; pan = { x: 0, y: 0 }; world = false; drag = null; meets = []; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
     tick, draw, down, move, up() { drag = null; sliding = false }, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },

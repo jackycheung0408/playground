@@ -7,6 +7,7 @@ import { clone } from './3d/lib/utils/SkeletonUtils.js';
 import { mergeGeometries } from './3d/lib/utils/BufferGeometryUtils.js';
 import { KINDS, landmark } from './landmarks.js?v=2';
 
+const CELL = { start: '#f8b060', bank: '#8fd0a0', fate: '#c8b0f0', news: '#a0c8f0', shop: '#f8b0c0', point: '#f8d878', temple: '#f0a098', jail: '#a8b4e0', clinic: '#f8a8a0', build: '#d8c098', game: '#f8c070' };
 const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818', '#8a4ac8', '#e85a9a', '#12a0a8', '#7a5230'], OFF = [[-.2, -.14], [.2, -.14], [-.2, .18], [.2, .18]];
 const CPU = [null, 'male-b', 'female-c', 'male-e', 'female-e', 'male-d', 'male-f', 'female-a'];
 // [代號, 名稱, 需要玩過幾天]
@@ -60,7 +61,7 @@ function create() {
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .5, 90); sc.fog = new THREE.Fog('#bfe3f5', 20, 45); sc.background = new THREE.Color('#bfe3f5');
   sc.add(new THREE.HemisphereLight('#ffffff', '#8a9a70', 1.6)); const sun = new THREE.DirectionalLight('#fff1d6', 2.1); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); sc.add(sun, sun.target);
   const dummy = new THREE.Object3D(), color = new THREE.Color();
-  let world = null, mapId = null, pads = [], padMesh, signs = [], houses, blockG, sig = '', E = null, HOUSE = null, TREES = null, rect = '';
+  let world = null, mapId = null, stepMesh, pads = [], padMesh, signs = [], houses, blockG, sig = '', E = null, HOUSE = null, TREES = null, rect = '';
   const inst = (geo, material, list, shadow) => { const m = new THREE.InstancedMesh(geo, material, Math.max(1, list.length)); m.count = list.length; list.forEach(([x, y, z, k = 1, ry = 0, c], i) => { dummy.position.set(x, y, z); dummy.scale.setScalar(k); dummy.rotation.set(0, ry, 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (c) m.setColorAt(i, color.set(c)) }); m.receiveShadow = true; m.castShadow = shadow; m.frustumCulled = false; world.add(m); return m };
   async function proto(url, want) { const g = (await load(url)).scene; g.updateMatrixWorld(true); const parts = []; g.traverse(o => { if (o.isMesh) parts.push([o.geometry.clone().applyMatrix4(o.matrixWorld), o.material]) }); const b = new THREE.Box3(); parts.forEach(([ge]) => { ge.computeBoundingBox(); b.union(ge.boundingBox) }); const s = b.getSize(new THREE.Vector3()), k = want / Math.max(s.x, s.z); parts.forEach(([ge]) => { ge.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); ge.scale(k, k, k) }); return parts }
   const STYLE = { start: ['起點', '#f08a30'], bank: ['銀行', '#3f9a5a'], fate: ['命運', '#9a74d8'], news: ['新聞', '#4f94dc'], shop: ['道具', '#e8607c'], point: ['點數', '#e0a020'], temple: ['土地廟', '#c8483a'], jail: ['派出所', '#3a4a7a'], clinic: ['醫院', '#e0402c'], build: ['建設', '#a87850'], game: ['套圈', '#d0508a'] };
@@ -87,7 +88,9 @@ function create() {
     // 一條連續的馬路（米色路肩＋土色路面），跟旁邊的地分開
     const mids = POS.map((p, i) => { const q = POS[(i + 1) % POS.length]; return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) === 1 ? [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] : null }).filter(Boolean), way = POS.concat(mids);
     inst(new THREE.BoxGeometry(.92, .05, .92), mat('#f4e4ba'), way.map(([x, y]) => [x, .025, y]), false);
-    inst(new THREE.BoxGeometry(.72, .06, .72), mat('#c09c70'), way.map(([x, y]) => [x, .035, y]), false);
+    // 一步一格：深色框＋淺色面，有主人的地格子塗主人的顏色
+    inst(new THREE.BoxGeometry(.9, .06, .9), mat('#7a5a3a'), POS.map(([x, y]) => [x, .035, y]), false);
+    stepMesh = inst(new THREE.BoxGeometry(.78, .07, .78), mat('#ffffff'), POS.map(([x, y], i) => [x, .04, y, 1, 0, CELL[E.TILES[i][0]] || '#fff3d4']), false);
     // 河：挑一排沒有地、馬路只會直直穿過的橫排，路過河的地方是橋
     const ys0 = POS.map(p => p[1]), ymin = Math.min(...ys0), ymax = Math.max(...ys0), mid = (ymin + ymax) / 2;
     const rows = []; for (let r = ymin + 2; r <= ymax - 2; r++) if (!PLOT.some(p => p && p[1] === r) && !POS.some((p, i) => p[1] === r && POS[(i + 1) % POS.length][1] === r)) rows.push(r);
@@ -134,13 +137,14 @@ function create() {
   }
   function sync(s) {
     const now = s.tiles.map(t => t.o + ':' + t.lv).join() + '|' + (s.blocks || []).join(); if (now === sig) return; sig = now; const count = [0, 0, 0, 0, 0], PLOT = E.PLOT;
-    pads.forEach((i, n) => { const t = s.tiles[i]; padMesh.setColorAt(n, color.set(t.o >= 0 ? COL[t.o] : '#e8dcb8')); if (!t.lv) return; const lv = t.lv - 1, [x, y] = PLOT[i]; dummy.position.set(x, .06, y); dummy.scale.setScalar(1 + lv * .07); dummy.rotation.set(0, Math.atan2(E.POS[i][0] - x, E.POS[i][1] - y), 0); dummy.updateMatrix(); houses[lv].forEach(m => m.setMatrixAt(count[lv], dummy.matrix)); count[lv]++ });
+    pads.forEach((i, n) => { const t = s.tiles[i]; padMesh.setColorAt(n, color.set(t.o >= 0 ? COL[t.o] : '#e8dcb8')); stepMesh.setColorAt(i, color.set(t.o >= 0 ? COL[t.o] : '#fff3d4')); stepMesh.instanceColor.needsUpdate = true; if (!t.lv) return; const lv = t.lv - 1, [x, y] = PLOT[i]; dummy.position.set(x, .06, y); dummy.scale.setScalar(1 + lv * .07); dummy.rotation.set(0, Math.atan2(E.POS[i][0] - x, E.POS[i][1] - y), 0); dummy.updateMatrix(); houses[lv].forEach(m => m.setMatrixAt(count[lv], dummy.matrix)); count[lv]++ });
     let sn = 0; pads.forEach(i => { if (s.tiles[i].o >= 0) return; const [x, y] = PLOT[i]; signs.forEach((m, k) => { dummy.position.set(x, [.26, .5, .5][k], y); dummy.scale.setScalar(1); dummy.rotation.set(0, Math.PI / 4, 0); dummy.updateMatrix(); m.setMatrixAt(sn, dummy.matrix) }); sn++ }); signs.forEach(m => { m.count = sn; m.instanceMatrix.needsUpdate = true });
     houses.forEach((ms, lv) => ms.forEach(m => { m.count = count[lv]; m.instanceMatrix.needsUpdate = true })); padMesh.instanceColor.needsUpdate = true;
     blockG.children.forEach((b, n) => { const i = (s.blocks || [])[n]; b.visible = i != null; if (b.visible) { b.position.set(E.POS[i][0], .05, E.POS[i][1]); b.rotation.y = Math.PI / 4 } });
   }
 
-  const seats = [];   // 每個座位的角色
+  const seats = [];
+  let cells = 0;   // 每個座位的角色
   function seat(i, name, deco) {
     const id = name + '/' + deco, st = seats[i] || (seats[i] = { id: '', fig: null });
     if (st.id !== id) { st.id = id; figure(name, deco).then(f => { if (st.id !== id) return; if (st.fig) sc.remove(st.fig.g, st.ring); f.ring = st.ring = st.ring || new THREE.Mesh(new THREE.RingGeometry(.28, .39, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: COL[i] })); st.fig = f; sc.add(f.g, st.ring) }).catch(() => { st.id = '' }) }
@@ -170,7 +174,7 @@ function create() {
     drag(dx, dy) { const d = cam.position.distanceTo(target) || 15, ppu = box2.h / 2 / (Math.tan(14 * Math.PI / 180) * d), u = dx / ppu, v = dy / (ppu * .667); return [-(u + v) * Math.SQRT1_2, (u - v) * Math.SQRT1_2] },
     // o = { E, island, s, rect:{x,y,w,h}, focus:{x,y}, pl:[{x,y,alive,moving,dx,dy}], me }
     render(o) {
-      if (o.E.map !== mapId) { build(o.E, o.island); has = false }
+      if (o.E.map !== mapId || o.E.POS.length !== cells) { cells = o.E.POS.length; build(o.E, o.island); has = false }
       const r = o.rect, id = [r.x, r.y, r.w, r.h].join(); box2 = r;
       if (id !== rect) { rect = id; R.setSize(r.w, r.h); cv.style.left = r.x + 'px'; cv.style.top = r.y + 'px'; cam.aspect = r.w / r.h; cam.updateProjectionMatrix() }
       cv.style.display = '';
