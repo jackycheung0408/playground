@@ -198,7 +198,7 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="viewMode" style="justify-content:center"></div>
   <div class="cvwrap"><canvas id="viewCv"></canvas></div>
   <div class="row"><button class="btn main" id="viewSave">存圖</button><button class="btn" id="viewShare">分享</button></div>
-  <button class="btn unlockBtn">去浮水印 NT$29</button>
+  <button class="btn unlockBtn">去浮水印 NT$60</button>
   <button class="btn" id="viewPrint">下載列印版（每張分開、實際尺寸）</button>
   <div class="row"><button class="btn sm" id="viewEdit">回去改</button><button class="btn sm" id="viewHome">回首頁</button></div>
   <p class="note" id="viewSaved"></p>
@@ -229,7 +229,7 @@ details[open] summary{margin-bottom:8px}
   <div class="chips" id="genInk"></div>
   <div class="chips"><button class="chip" id="genDao" aria-pressed="false">倒貼福</button><button class="chip" id="genRtl" aria-pressed="true">橫批由右往左</button></div>
   <div class="row"><button class="btn main" id="genSave">存圖</button><button class="btn" id="genShare">分享</button></div>
-  <button class="btn unlockBtn">去浮水印 NT$29</button>
+  <button class="btn unlockBtn">去浮水印 NT$60</button>
   <button class="btn" id="genPrint">下載列印版（每張分開、實際尺寸）</button>
 </section>
 
@@ -284,14 +284,14 @@ details[open] summary{margin-bottom:8px}
   <canvas id="prDemo" role="img" aria-label="貼法示意圖"></canvas>
   <p class="note" id="prHow"></p>
   <ul class="board" id="prList"></ul>
-  <button class="btn unlockBtn">去浮水印 NT$29</button>
+  <button class="btn unlockBtn">去浮水印 NT$60</button>
   <button class="btn main" id="prMake">產生列印檔</button>
   <p class="note" id="prMsg"></p>
   <button class="btn" data-close>關閉</button>
 </div></div>
 
 <div class="ov" id="unlockOv" role="dialog" aria-modal="true" aria-labelledby="uTitle" style="z-index:35"><div class="card">
-  <h3 id="uTitle">去浮水印 NT$29</h3>
+  <h3 id="uTitle">去浮水印 NT$60</h3>
   <p style="text-align:center">付一次，存圖和列印檔都沒有浮水印</p>
   <button class="btn main" id="ulPay"></button>
   <input type="text" id="ulCode" placeholder="輸入解鎖碼" maxlength="20" autocapitalize="characters" autocomplete="off">
@@ -667,7 +667,7 @@ async function shareCanvas(c,name,text){const b=await canvasBlob(c);if(!b)return
   saveCanvas(c,name);toast('這台裝置不能直接分享，已改成存圖')}
 function fitCanvas(cv,w,h){cv.width=w;cv.height=h;cv.style.width='100%';cv.style.maxWidth=w/2+'px';cv.style.aspectRatio=w+'/'+h;cv.style.height='auto'}
 
-/* ---------- 浮水印與解鎖（NT$29，存圖／分享／列印檔；玩、評分、排行榜分享免費） ---------- */
+/* ---------- 浮水印與解鎖（NT$60，存圖／分享／列印檔；玩、評分、排行榜分享免費） ---------- */
 const PAY_URL='';// 使用者的收款頁網址；空字串＝還沒開賣
 const unlocked=()=>!!ls.get('cl.unlock',null);
 function watermark(ctx,W,H){if(unlocked())return;const f=Math.max(24,Math.min(W,H)*.075),d=Math.hypot(W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
@@ -675,7 +675,7 @@ function watermark(ctx,W,H){if(unlocked())return;const f=Math.max(24,Math.min(W,
   const t='PLAYGROUND · playgroundtw.com',step=ctx.measureText(t).width+f*2;
   for(let y=-d/2,r=0;y<d/2;y+=f*4,r++)for(let x=-d/2-(r%2)*step/2;x<d/2+step;x+=step){ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}ctx.restore()}
 function unlockSync(){$$('.unlockBtn').forEach(b=>b.hidden=unlocked())}
-function unlockOpen(){$('#ulMsg').textContent='';const b=$('#ulPay');b.textContent=PAY_URL?'付款 NT$29':'付款：即將開放';b.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
+function unlockOpen(){$('#ulMsg').textContent='';const b=$('#ulPay');b.textContent=PAY_URL?'付款 NT$60':'付款：即將開放';b.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
 $$('.unlockBtn').forEach(b=>b.onclick=unlockOpen);unlockSync();
 $('#ulPay').onclick=()=>{if(PAY_URL)window.open(PAY_URL,'_blank','noopener')};
 $('#ulGo').onclick=async()=>{const code=$('#ulCode').value.trim(),m=$('#ulMsg');if(!code)return;m.textContent='確認中…';

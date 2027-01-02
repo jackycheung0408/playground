@@ -1,4 +1,4 @@
--- 春聯小舖：NT$29 解鎖碼（去浮水印）。套用要先問使用者。
+-- 春聯小舖：NT$60 解鎖碼（去浮水印）。套用要先問使用者。
 -- 前端只能呼叫 cl_unlock；資料表開 RLS 且不給任何 policy，讀不到碼。
 create table if not exists public.cl_codes (
   code text primary key,
