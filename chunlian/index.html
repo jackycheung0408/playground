@@ -38,6 +38,7 @@ a{color:var(--gold)}
 .btn.main{background:#f0c24a;color:#2a1a12}
 .btn.main:active{transform:translate(2px,2px)}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:0}
+.btn[hidden]{display:none}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>.btn{flex:1}
 .lbl{font-size:13px;color:var(--mut);margin:2px 0 -4px}
@@ -67,7 +68,7 @@ canvas{display:block;max-width:100%}
 .padbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
 .padbar b{font-size:18px;color:var(--gold)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-#padCv,#trCv{touch-action:none;border-radius:0;box-shadow:4px 4px 0 #2a2320}
+#padCv,#trCv{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:0;box-shadow:4px 4px 0 #2a2320}
 .szbox{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);width:100%;justify-content:center}.szbox input{flex:1;max-width:160px;accent-color:var(--gold)}#padDemo{width:160px;height:48px;border-radius:0}
 .resume{border:3px solid #2a2320;background:var(--paper);color:var(--ink);border-radius:0;padding:12px;display:grid;gap:8px;box-shadow:3px 3px 0 #2a2320}
 .resume[hidden]{display:none}
@@ -178,13 +179,14 @@ details[open] summary{margin-bottom:8px}
   <div class="top"><button class="back" id="padBack" aria-label="回設定">‹</button><h2 id="padTitle">上聯</h2><span class="tsp"></span></div>
   <div class="prog" id="padProg"></div>
   <div class="cvwrap"><canvas id="padCv"></canvas></div>
+  <div class="chips" id="padTip" style="justify-content:center"></div>
   <div class="tools">
     <label class="szbox"><span>筆粗</span><input type="range" id="padSize" min="0.04" max="0.12" step="0.005" aria-label="筆的粗細"><canvas id="padDemo" width="320" height="96" aria-label="筆觸預覽"></canvas></label>
     <button class="btn sm" id="padUndo">↶ 復原</button>
     <button class="btn sm" id="padClear">重寫這字</button>
   </div>
   <div class="row"><button class="btn" id="padPrev">‹ 上一字</button><button class="btn main" id="padNext">下一字 ›</button></div>
-  <p class="note">按住拖曳寫字，會自動寫出毛筆的頓筆、橫細豎粗、撇捺出鋒；用「筆粗」滑桿調粗細，右邊小框是實際大小。</p>
+  <p class="note">按住拖曳寫字。「毛筆」會自動頓筆、出鋒；圓頭、扁頭粗細固定；飛白有乾筆紋。</p>
 </section>
 
 <!-- 成品（手寫與生成共用） -->
@@ -252,10 +254,20 @@ details[open] summary{margin-bottom:8px}
   <div class="top"><button class="back" data-go="m3" aria-label="回字帖">‹</button><h2 id="tresTitle">成績</h2><span class="tsp"></span></div>
   <div class="cvwrap"><canvas id="tresCv"></canvas></div>
   <div class="res" id="tresChars"></div>
+  <button class="btn main" id="tresDoor">貼到我家門口 ›</button>
   <div id="tresRank"></div>
-  <div class="row"><button class="btn main" id="tresAgain">再寫一次</button><button class="btn" id="tresShare">分享成績</button></div>
+  <div class="row"><button class="btn" id="tresAgain">再寫一次</button><button class="btn" id="tresShare">分享成績</button></div>
   <div class="row"><button class="btn sm" id="tresSave">存圖</button><button class="btn sm" data-go="home">回首頁</button></div>
 </section>
+
+<!-- 還有字沒寫 -->
+<div class="ov" id="blankOv" role="dialog" aria-modal="true" aria-labelledby="bTitle"><div class="card">
+  <h3 id="bTitle">還有字沒寫</h3>
+  <p id="blankMsg" style="text-align:center"></p>
+  <button class="btn main" id="blankGo">去寫第一個空字</button>
+  <button class="btn" id="blankSkip">空著也貼上去</button>
+  <button class="btn sm" data-close>關閉</button>
+</div></div>
 
 <!-- 列印版 -->
 <div class="ov" id="printOv" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="card">
@@ -417,36 +429,41 @@ function brushStroke(ctx,pts,o){
   let v=0;for(let i=0;i<N;i++){const j=Math.max(0,i-3),dt=Math.max(4,S[i].t-S[j].t),vv=(S[i].s-S[j].s)/dt;v=i?v+(vv-v)*.3:0;S[i].v=v}
   // 起筆停留＝頓筆
   let dwell=0;for(let i=0;i<N;i++){if(S[i].s>size*.3){dwell=S[i].t-S[0].t;break}}if(N&&total<=size*.3)dwell=S[N-1].t-S[0].t;
-  const pen=S.some(p=>p.p>=0&&p.p!==.5&&p.p!==0),auto=!o.syn&&!pen;
+  const pen=S.some(p=>p.p>=0&&p.p!==.5&&p.p!==0),auto=!o.syn&&!pen,tip=o.tip||'mao',even=tip==='round'||tip==='flat';
   // 自動書法筆形（手機沒有壓力感應）：起筆一定有頓，寫快寫慢只小幅影響粗細
   const boost=auto?Math.max(.55,Math.min(1,dwell/260)):Math.min(1,dwell/260);
   let w=0;for(let i=0;i<N;i++){const p=S[i];let tw=auto?size*Math.min(1.05,Math.max(.78,1.02-.12*p.v/vn)):size*Math.min(1.12,Math.max(.3,1.12-.5*p.v/vn));
     if(pen&&p.p>=0)tw=size*(.22+.98*p.p)*Math.min(1.1,Math.max(.6,1.05-.15*p.v/vn));
     const st=Math.min(1,p.s/(size*.7)),w0=size*(.82+.38*boost);tw=w0+(tw-w0)*(st*st*(3-2*st));
+    if(even)tw=size*(tip==='flat'?1.25:1);
     w=i?w+(tw-w)*.22:tw;p.w=w}
   // 收筆：撇＝越寫越細再出鋒；捺＝先壓粗再出鋒；橫豎慢收＝頓一下；寫很快也會出鋒
   const ve=N>3?(S[N-1].v+S[N-2].v+S[N-3].v)/3:0,ea=S[Math.max(0,N-1-Math.ceil(size*.6/ds))],eb=S[N-1],eL=Math.hypot(eb.x-ea.x,eb.y-ea.y)||1,edx=(eb.x-ea.x)/eL,edy=(eb.y-ea.y)/eL,
     diag=auto&&edy>.35&&Math.abs(edx)>.3&&total>size*1.5,fromEnd=i=>S[N-1].s-S[i].s;
-  if(N>2&&!o.noTail&&(diag||ve>vn*(auto?1.1:.55))){
+  if(N>2&&!o.noTail&&!even&&(diag||ve>vn*(auto?1.1:.55))){
     if(diag&&edx>0){const L0=size*1.2;for(let i=N-1;i>=0&&fromEnd(i)<L0;i--)S[i].w*=1+.35*(1-fromEnd(i)/L0)}
     else if(diag){const L0=Math.min(total*.55,size*3);for(let i=N-1;i>=0&&fromEnd(i)<L0;i--)S[i].w*=1-.45*(1-fromEnd(i)/L0)}
     const tl=auto?size*(diag?(edx>0?1.3:1):.6):Math.min(size*2,Math.max(size*.3,ve*26)),k=Math.ceil(tl/ds),w1=eb.w;
     for(let i=1;i<=k;i++){const f=i/k;S.push({x:eb.x+edx*tl*f,y:eb.y+edy*tl*f,t:eb.t,v:ve,s:eb.s+tl*f,w:w1*Math.pow(1-f,1.3)+size*.03,tail:f})}}
+  else if(even){}
   else if(N>2&&auto){const L0=size*.45;for(let i=N-1;i>=0&&fromEnd(i)<L0;i--)S[i].w*=1+.12*(1-fromEnd(i)/L0)}
   else if(N>2){for(let i=N-1,c=0;i>=0&&c<4;i--,c++)S[i].w*=1-.08*(4-c)/4}
   const M=S.length,end=S[M-1].s;
   // 墨量→乾筆程度
-  for(const p of S){const ink=1-p.s/(size*(o.syn?4.6:11)),sp=Math.max(0,p.v/vn-1.25)*.2;p.dry=Math.min(.9,Math.max(0,(.62-ink)/.5)+Math.min(.4,sp)+(p.tail||0)*.45+(o.dry||0))}
+  for(const p of S){const ink=1-p.s/(size*4.6),sp=Math.max(0,p.v/vn-1.25)*.2;
+    // 手寫的筆不會沒墨（乾度上限低於 .35，實心芯一直在）；只有程式寫的毛筆字照舊
+    const d=o.syn?Math.max(0,(.62-ink)/.5)+Math.min(.4,sp):even?0:tip==='dry'?.54+Math.min(.12,sp):Math.min(.2,p.s/(size*60)+sp);
+    p.dry=Math.min(.9,d+(p.tail||0)*.45+(o.dry||0))}
   // 法線
   // 筆毛排列方向：斜放的筆鋒（往右上 35 度）混一點法線 → 橫細豎粗、起收筆是斜的
-  const NX=.82,NY=-.57;
+  const NX=.82,NY=-.57,MIX=tip==='round'?0:tip==='flat'?1:.7;
   for(let i=0;i<M;i++){const a=S[Math.max(0,i-2)],b=S[Math.min(M-1,i+2)],L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,sg=nx*NX+ny*NY<0?-1:1;
-    let vx=.7*NX*sg+.3*nx,vy=.7*NY*sg+.3*ny;const vl=Math.hypot(vx,vy)||1;S[i].nx=vx/vl;S[i].ny=vy/vl;S[i].w*=1.15}
+    let vx=MIX*NX*sg+(1-MIX)*nx,vy=MIX*NY*sg+(1-MIX)*ny;const vl=Math.hypot(vx,vy)||1;S[i].nx=vx/vl;S[i].ny=vy/vl;S[i].w*=1.15}
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=o.color;ctx.fillStyle=o.color;
   // 實心芯：濕的地方不會有縫
   for(let i=0;i<M-1;i++){const p=S[i],q=S[i+1];if(p.dry<.35){const a=p.w*.4,b=q.w*.4;ctx.globalAlpha=Math.min(1,1.6-p.dry*4);ctx.beginPath();ctx.moveTo(p.x+p.nx*a,p.y+p.ny*a);ctx.lineTo(q.x+q.nx*b,q.y+q.ny*b);ctx.lineTo(q.x-q.nx*b,q.y-q.ny*b);ctx.lineTo(p.x-p.nx*a,p.y-p.ny*a);ctx.closePath();ctx.fill()}}
   const K=22;
-  for(let b=0;b<K;b++){const off=(b/(K-1)-.5)*(.94+R()*.08)+(R()-.5)*.03,edge=Math.abs(off)*2,ph=R()*100,hw=.13+R()*.05;ctx.globalAlpha=.78+R()*.22;
+  for(let b=0;b<K;b++){const off=(b/(K-1)-.5)*(.94+R()*.08)+(R()-.5)*.03,edge=Math.abs(off)*2,ph=R()*100,hw=(.13+R()*.05)*(tip==='dry'?.55:1);ctx.globalAlpha=.78+R()*.22;
     let on=false,cw=-1;ctx.beginPath();
     for(let i=0;i<M;i++){const p=S[i],n=noise1(ph+p.s/(size*.45)),thr=Math.max(p.dry*(1.05+edge*.5)-.04,(edge-.8)*1.1);
       const vis=n>thr,x=p.x+p.nx*off*p.w,y=p.y+p.ny*off*p.w,lw=Math.max(.7,p.w*hw);
@@ -510,7 +527,7 @@ function synthTimes(m,s){const out=[];let t=0;for(let i=0;i<m.length;i++){if(i){
 // 每個字先畫在自己的方格畫布（大圖也不會吃光記憶體），再貼上去
 function cellCanvas(S){const c=document.createElement('canvas');c.width=c.height=S;return c}
 function drawHand(ctx,h,x,y,s,ink){const S=Math.max(8,Math.ceil(s)),cell=cellCanvas(S),cc=cell.getContext('2d');
-  h.strokes.forEach((st,i)=>{const L=inkLayer(S,S);brushStroke(L,st.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:(st.sz||h.size)*S,color:inkFill(L,ink,0,0,S),seed:(h.seed||1)+i*13});compositeInk(cc,TMP,{bleed:ink.bleed,blur:Math.max(1,S*.012)})});
+  h.strokes.forEach((st,i)=>{const L=inkLayer(S,S);brushStroke(L,st.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:(st.sz||h.size)*S,tip:st.tip,color:inkFill(L,ink,0,0,S),seed:(h.seed||1)+i*13});compositeInk(cc,TMP,{bleed:ink.bleed,blur:Math.max(1,S*.012)})});
   ctx.drawImage(cell,x,y,s,s)}
 
 /* ---------- 春聯排版與門口場景 ---------- */
@@ -519,14 +536,14 @@ async function makeStrip(items,dir,pp,ink,style,U,seed){const n=Math.max(1,items
   w=dir==='v'?U+pad*2:n*step-step+U+pad*2,h=dir==='v'?n*step-step+U+pad*2:U+pad*2,c=document.createElement('canvas');c.width=Math.ceil(w+U*.2);c.height=Math.ceil(h+U*.2);
   const ctx=c.getContext('2d'),m=U*.1;drawPaper(ctx,m,m*.6,w,h,pp,seed);
   for(let i=0;i<items.length;i++){const it=items[i],cx=dir==='v'?m+pad:m+pad+i*step,cy=dir==='v'?m*.6+pad+i*step:m*.6+pad;
-    if(it&&it.hand)await drawChar(ctx,'',cx,cy,U,{hand:it.hand},ink);else if(it&&it.trim())await drawChar(ctx,it,cx,cy,U,style,ink,{seed})}
+    if(it&&it.cv)ctx.drawImage(it.cv,cx,cy,U,U);else if(it&&it.hand)await drawChar(ctx,'',cx,cy,U,{hand:it.hand},ink);else if(it&&it.trim())await drawChar(ctx,it,cx,cy,U,style,ink,{seed})}
   return c}
 async function makeFu(item,pp,ink,style,U,dao,seed){const D=U*2.3,c=document.createElement('canvas');c.width=c.height=Math.ceil(D*1.08);const ctx=c.getContext('2d'),o=(c.width-D)/2;
   drawPaper(ctx,o,o,D,D,pp,seed,true);const s=U*1.3,x=c.width/2-s/2,y=c.height/2-s/2;
-  if(item&&item.hand)await drawChar(ctx,'',x,y,s,{hand:item.hand},ink,{rot:dao?Math.PI:0});else if(item)await drawChar(ctx,item,x,y,s,style,ink,{rot:dao?Math.PI:0,seed});return c}
+  if(item&&item.cv)ctx.drawImage(item.cv,x,y,s,s);else if(item&&item.hand)await drawChar(ctx,'',x,y,s,{hand:item.hand},ink,{rot:dao?Math.PI:0});else if(item)await drawChar(ctx,item,x,y,s,style,ink,{rot:dao?Math.PI:0,seed});return c}
 
 // 門口：磚牆、屋簷、兩扇紅門、燈籠；春聯貼在門框兩側、橫批在門楣、斗方在門上
-function drawDoor(ctx,W,H,P){const R=mulberry(7);
+function drawDoor(ctx,W,H,P,bare){const R=mulberry(7),out=[];// bare＝只畫門口，回傳每張紙要貼的位置
   // 牆
   ctx.fillStyle='#e9dcc6';ctx.fillRect(0,0,W,H);
   for(let y=0,r=0;y<H;y+=34,r++)for(let x=-(r%2)*40;x<W;x+=80){ctx.fillStyle=`rgba(${150+R()*30|0},${70+R()*20|0},${50+R()*15|0},.14)`;ctx.fillRect(x+2,y+2,76,30)}
@@ -551,11 +568,12 @@ function drawDoor(ctx,W,H,P){const R=mulberry(7);
     ctx.fillStyle='#e8b84a';ctx.fillRect(lx-lw*.22,ly-4,lw*.44,10);ctx.fillRect(lx-lw*.22,ly+lh-6,lw*.44,10);
     ctx.strokeStyle='#e8b84a';ctx.lineWidth=2;for(let j=-3;j<=3;j++){ctx.beginPath();ctx.moveTo(lx+j*lw*.05,ly+lh+4);ctx.lineTo(lx+j*lw*.05,ly+lh+lh*.35);ctx.stroke()}}
   // 貼上去
-  const put=(c,cx,top,maxW,maxH)=>{if(!c)return;const k=Math.min(maxW/c.width,maxH/c.height);ctx.drawImage(c,cx-c.width*k/2,top,c.width*k,c.height*k)};
+  const put=(c,cx,top,maxW,maxH)=>{if(!c)return;const k=Math.min(maxW/c.width,maxH/c.height);const r={c,x:cx-c.width*k/2,y:top,w:c.width*k,h:c.height*k};out.push(r);if(!bare)ctx.drawImage(c,r.x,r.y,r.w,r.h)};
   const colW=W*.15;
   put(P.up,dx+dw+fw+W*.012+colW/2,dy-fw*.4,colW,dh*.97);put(P.down,dx-fw-W*.012-colW/2,dy-fw*.4,colW,dh*.97);
   put(P.top,W/2,dy-fw*1.6-H*.115,dw*1.25,H*.1);
-  if(P.fu){const s=dw*.34;if(P.fu2){put(P.fu,dx+dw*.25,dy+dh*.18,s,s);put(P.fu,dx+dw*.75,dy+dh*.18,s,s)}else put(P.fu,W/2,dy+dh*.16,s*1.2,s*1.2)}}
+  if(P.fu){const s=dw*.34;if(P.fu2){put(P.fu,dx+dw*.25,dy+dh*.18,s,s);put(P.fu,dx+dw*.75,dy+dh*.18,s,s)}else put(P.fu,W/2,dy+dh*.16,s*1.2,s*1.2)}
+  return out}
 function drawFlat(ctx,W,H,P,bg){ctx.fillStyle=bg||'#f4ead8';ctx.fillRect(0,0,W,H);const R=mulberry(3);for(let i=0;i<500;i++){ctx.fillStyle=`rgba(120,80,40,${R()*.05})`;ctx.fillRect(R()*W,R()*H,2,2)}
   const put=(c,cx,cy,maxW,maxH)=>{if(!c)return;const k=Math.min(maxW/c.width,maxH/c.height);ctx.drawImage(c,cx-c.width*k/2,cy-c.height*k/2,c.width*k,c.height*k)};
   const hasV=P.up||P.down;if(!hasV){put(P.top,W/2,H*.3,W*.9,H*.25);put(P.fu,W/2,P.top?H*.66:H/2,W*.7,W*.7);return}
@@ -576,8 +594,8 @@ let M1={texts:{},hand:{},order:[],idx:0,fmt:null,workId:null};
 function m1Reset(){Object.assign(M1,{texts:m1Defaults(),hand:{},order:[],idx:0,fmt:null,workId:null});pad.strokes=[];pad.dirty=true}
 function m1Order(){M1.order=[];for(const [k,label,n] of m1Parts())for(let i=0;i<n;i++)M1.order.push({k,label,i,n,key:k+i});M1.fmt=W1.fmt;M1.idx=Math.max(0,Math.min(M1.idx,M1.order.length-1))}
 /* 草稿與作品集（localStorage）：筆畫陣列另存筆粗 sz */
-const serHand=h=>Object.fromEntries(Object.entries(h).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(st=>({sz:st.sz,p:st}))}]));
-const deHand=h=>Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(o=>{const a=o.p.slice();a.sz=o.sz;return a})}]));
+const serHand=h=>Object.fromEntries(Object.entries(h).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(st=>({sz:st.sz,tip:st.tip,p:st}))}]));
+const deHand=h=>Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(o=>{const a=o.p.slice();a.sz=o.sz;a.tip=o.tip;return a})}]));
 const m1Snap=()=>({fmt:W1.fmt,paper:W1.paper,ink:W1.ink,texts:{...M1.texts},hand:serHand(M1.hand),idx:M1.idx,workId:M1.workId});
 function m1Apply(d){Object.assign(W1,{fmt:d.fmt,paper:d.paper,ink:d.ink});Object.assign(M1,{texts:{...d.texts},hand:deHand(d.hand),idx:d.idx||0,workId:d.workId||null});m1Order()}
 function draftSave(){if(Object.keys(M1.hand).length)ls.set('cl.draft',m1Snap());else localStorage.removeItem('cl.draft')}
@@ -613,8 +631,8 @@ $('#m1Guide').onclick=()=>{W1.guide=!W1.guide;m1Render()};
 $('#m1Start').onclick=()=>{ls.set('cl.m1',W1);draftClear();Object.assign(M1,{hand:{},idx:0,workId:null});m1Order();show('pad');padOpen()};
 
 // 寫字板
-const pad={cv:$('#padCv'),strokes:[],cur:null,size:ls.get('cl.brush',.075),base:null};
-function padLayout(){const w=Math.min($('#pad').clientWidth-32,window.innerHeight-370,560),px=Math.max(240,Math.round(w));pad.px=px;pad.cv.width=px*DPR;pad.cv.height=px*DPR;pad.cv.style.width=px+'px';pad.cv.style.height=px+'px'}
+const pad={cv:$('#padCv'),strokes:[],cur:null,size:ls.get('cl.brush',.075),tip:ls.get('cl.tip','mao'),base:null};
+function padLayout(){const w=Math.min($('#pad').clientWidth-32,window.innerHeight-420,560),px=Math.max(240,Math.round(w));pad.px=px;pad.cv.width=px*DPR;pad.cv.height=px*DPR;pad.cv.style.width=px+'px';pad.cv.style.height=px+'px'}
 function padItem(){return M1.order[M1.idx]}
 function guideChar(){const it=padItem();return ((M1.texts[it.k]||'')[it.i]||'').trim()}
 async function padBg(){const S=pad.cv.width,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');drawPaper(x,0,0,S,S,paperOf(W1.paper),11+M1.idx);
@@ -625,33 +643,39 @@ function padDraw(live){const x=pad.cv.getContext('2d'),S=pad.cv.width;x.setTrans
   if(!pad.committed||pad.dirty){pad.committed=pad.committed||document.createElement('canvas');pad.committed.width=pad.committed.height=S;const cx=pad.committed.getContext('2d');cx.clearRect(0,0,S,S);
     if(pad.strokes.length)drawHand(cx,{strokes:pad.strokes,size:pad.size,seed:5},0,0,S,inkOf(W1.ink));pad.dirty=false}
   x.drawImage(pad.committed,0,0);
-  if(live&&pad.cur&&pad.cur.length){const L=inkLayer(S,S);brushStroke(L,pad.cur.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:pad.curSize*S,color:inkFill(L,inkOf(W1.ink),0,0,S),seed:5+pad.strokes.length*13});compositeInk(x,TMP,{bleed:inkOf(W1.ink).bleed,blur:Math.max(1,S*.012)})}}
+  if(live&&pad.cur&&pad.cur.length){const L=inkLayer(S,S);brushStroke(L,pad.cur.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:pad.curSize*S,tip:pad.tip,color:inkFill(L,inkOf(W1.ink),0,0,S),seed:5+pad.strokes.length*13});compositeInk(x,TMP,{bleed:inkOf(W1.ink).bleed,blur:Math.max(1,S*.012)})}}
 // 筆粗預覽：用同樣比例畫一橫一撇
 function padPreview(){const c=$('#padDemo'),x=c.getContext('2d'),W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);drawPaper(x,0,0,W,H,paperOf(W1.paper),3);
   const sz=pad.size*(pad.px||300)*(W/160),L=inkLayer(W,H),ink=inkOf(W1.ink);
   const line=(a,b,ms,dw)=>{const o=[{x:a[0],y:a[1],t:0,p:-1},{x:a[0],y:a[1],t:dw,p:-1}];for(let i=1;i<=12;i++){const f=i/12;o.push({x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,t:dw+ms*f,p:-1})}return o};
-  brushStroke(L,line([W*.08,H*.45],[W*.55,H*.4],260,150),{size:sz,color:inkFill(L,ink,0,0,W),seed:3});compositeInk(x,TMP,{bleed:ink.bleed});
-  const L2=inkLayer(W,H);brushStroke(L2,line([W*.86,H*.15],[W*.62,H*.85],200,120),{size:sz,color:inkFill(L2,ink,0,0,W),seed:5});compositeInk(x,TMP,{bleed:ink.bleed})}
+  brushStroke(L,line([W*.08,H*.45],[W*.55,H*.4],260,150),{size:sz,tip:pad.tip,color:inkFill(L,ink,0,0,W),seed:3});compositeInk(x,TMP,{bleed:ink.bleed});
+  const L2=inkLayer(W,H);brushStroke(L2,line([W*.86,H*.15],[W*.62,H*.85],200,120),{size:sz,tip:pad.tip,color:inkFill(L2,ink,0,0,W),seed:5});compositeInk(x,TMP,{bleed:ink.bleed})}
 $('#padSize').addEventListener('input',e=>{pad.size=+e.target.value;ls.set('cl.brush',pad.size);padPreview()});
 function padSave(){const it=padItem();if(!it)return;if(pad.strokes.length)M1.hand[it.key]={strokes:pad.strokes.slice(),size:pad.size,seed:5};else delete M1.hand[it.key];draftSave()}
 function padLoad(){const h=M1.hand[padItem().key];pad.strokes=h?h.strokes.slice():[];pad.dirty=true}
 function padOpen(){padLayout();padLoad();const it=padItem();$('#padTitle').textContent=`${it.label} 第 ${it.i+1}／${it.n} 字`+(guideChar()?`「${guideChar()}」`:'');
-  $('#padSize').value=pad.size;padPreview();
+  $('#padSize').value=pad.size;padTips();padPreview();
   const pr=$('#padProg');pr.innerHTML='';let lastK=null;M1.order.forEach((o,i)=>{if(lastK&&o.k!==lastK){const g=document.createElement('i');g.className='gap';pr.append(g)}lastK=o.k;const b=document.createElement('i');b.textContent=((M1.texts[o.k]||'')[o.i]||'').trim()||'·';b.className=(i===M1.idx?'on ':'')+(M1.hand[o.key]?'done':'');b.onclick=()=>{padSave();M1.idx=i;padOpen()};pr.append(b)});
-  $('#padPrev').disabled=M1.idx===0;$('#padNext').textContent=M1.idx===M1.order.length-1?'寫好了，貼門口 ›':'下一字 ›';padBg()}
+  $('#padPrev').disabled=M1.idx===0;$('#padNext').textContent=M1.idx===M1.order.length-1?'貼到門口 ›':'下一字 ›';padBg()}
+const TIPS=[{id:'mao',label:'毛筆'},{id:'round',label:'圓頭'},{id:'flat',label:'扁頭'},{id:'dry',label:'飛白'}];
+function padTips(){chips($('#padTip'),TIPS,pad.tip,v=>{pad.tip=v;ls.set('cl.tip',v);padPreview()})}
 // 每一筆存 [x,y,t,p]，x、y 是 0～1；時間毫秒（從這筆開始算）
 function padPt(e,t0){const r=pad.cv.getBoundingClientRect();const p=e.pointerType==='pen'||(e.pointerType==='touch'&&e.pressure>0&&e.pressure!==.5&&e.pressure!==1)?e.pressure:-1;return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.timeStamp-t0,p]}
 // 合併的移動事件（有些瀏覽器或合成事件會回傳空陣列）
 const coal=e=>{const c=e.getCoalescedEvents?e.getCoalescedEvents():[];return c.length?c:[e]};
 let padRaf=0;
-pad.cv.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.cv.setPointerCapture(e.pointerId)}catch(_){}pad.t0=e.timeStamp;pad.pid=e.pointerId;pad.cur=[padPt(e,pad.t0)];pad.curSize=pad.size;padDraw(true)});
+pad.cv.addEventListener('pointerdown',e=>{e.preventDefault();if(pad.cur&&e.pointerType!=='pen')return;try{pad.cv.setPointerCapture(e.pointerId)}catch(_){}pad.t0=e.timeStamp;pad.pid=e.pointerId;pad.cur=[padPt(e,pad.t0)];pad.curSize=pad.size;padDraw(true)});
 pad.cv.addEventListener('pointermove',e=>{if(!pad.cur||e.pointerId!==pad.pid)return;const evs=coal(e);for(const ev of evs)pad.cur.push(padPt(ev,pad.t0));if(!padRaf)padRaf=requestAnimationFrame(()=>{padRaf=0;padDraw(true)})});
-function padUp(e){if(!pad.cur||e.pointerId!==pad.pid)return;pad.cur.push(padPt(e,pad.t0));{const st=pad.cur.map(p=>p.map(v=>Math.round(v*1000)/1000));st.sz=pad.curSize;pad.strokes.push(st)}pad.cur=null;pad.dirty=true;padDraw();padSave()}
-pad.cv.addEventListener('pointerup',padUp);pad.cv.addEventListener('pointercancel',padUp);
+function padUp(e){if(!pad.cur||e.pointerId!==pad.pid)return;pad.cur.push(padPt(e,pad.t0));{const st=pad.cur.map(p=>p.map(v=>Math.round(v*1000)/1000));st.sz=pad.curSize;st.tip=pad.tip;pad.strokes.push(st)}pad.cur=null;pad.dirty=true;padDraw();padSave()}
+pad.cv.addEventListener('lostpointercapture',padUp);pad.cv.addEventListener('pointerup',padUp);pad.cv.addEventListener('pointercancel',padUp);
 $('#padUndo').onclick=()=>{pad.strokes.pop();pad.dirty=true;padDraw();padSave()};
 $('#padClear').onclick=()=>{pad.strokes=[];pad.dirty=true;padDraw();padSave()};
 $('#padPrev').onclick=()=>{padSave();if(M1.idx>0){M1.idx--;padOpen()}};
-$('#padNext').onclick=()=>{padSave();if(M1.idx<M1.order.length-1){M1.idx++;padOpen()}else{VIEW.from='m1';VIEW.mode='door';VIEW.save=true;$('#viewSaved').textContent='';show('view')}};
+$('#padNext').onclick=()=>{padSave();if(M1.idx<M1.order.length-1){M1.idx++;padOpen()}else{const miss=M1.order.filter(o=>!M1.hand[o.key]);if(!miss.length)return m1Finish();
+  const some=miss.length<M1.order.length;$('#blankMsg').textContent=some?`還有 ${miss.length} 個字是空的，貼上去那幾格會是空白紅紙。`:'一個字都還沒寫呢。';$('#blankSkip').hidden=!some;$('#blankOv').classList.add('on')}};
+function m1Finish(){VIEW.from='m1';VIEW.mode='door';VIEW.save=true;VIEW.paste=true;$('#viewSaved').textContent='';show('view')}
+$('#blankGo').onclick=()=>{$('#blankOv').classList.remove('on');const i=M1.order.findIndex(o=>!M1.hand[o.key]);if(i>=0){M1.idx=i;padOpen()}};
+$('#blankSkip').onclick=()=>{$('#blankOv').classList.remove('on');m1Finish()};
 $('#padBack').onclick=()=>{padSave();show('m1')};
 addEventListener('resize',()=>{if($('#pad').classList.contains('on')){padLayout();pad.dirty=true;padBg()}});
 
@@ -663,16 +687,36 @@ async function m1Pieces(U){const pp=paperOf(W1.paper),ink=inkOf(W1.ink),P={};
   else{const rtl=true;let t=items('top');if(rtl)t=t.reverse();P.top=await makeStrip(t,'h',pp,ink,'brush',U,23);
     if(W1.fmt!=='top'){P.up=await makeStrip(items('up'),'v',pp,ink,'brush',U,25);P.down=await makeStrip(items('down'),'v',pp,ink,'brush',U,27);P.fu=await makeFu('福',pp,ink,'brush',U*.8,true,29);P.fu2=true}}
   return P}
-SCREENS.view=async()=>{chips($('#viewMode'),[{id:'door',label:'貼在門口'},{id:'flat',label:'只看紅紙'}],VIEW.mode,v=>{VIEW.mode=v;viewDraw()});viewDraw()};
-async function viewDraw(){const cv=$('#viewCv'),W=1080,H=1350;fitCanvas(cv,W,H);const ctx=cv.getContext('2d');ctx.fillStyle='#f4ead8';ctx.fillRect(0,0,W,H);
+SCREENS.view=async()=>{$('#viewPrint').hidden=$('#viewEdit').hidden=VIEW.from==='tres';chips($('#viewMode'),[{id:'door',label:'貼在門口'},{id:'flat',label:'只看紅紙'}],VIEW.mode,v=>{VIEW.mode=v;viewDraw()});viewDraw()};
+// 貼春聯：上聯→下聯→橫批→斗方一張張拍上去，最後放鞭炮。動畫中按一下畫面、存圖或分享會直接跳到完成
+let pasteEnd=null,viewSeq=0;
+function pasteStop(){if(pasteEnd)pasteEnd()}
+function pasteAnim(cv,P,sign){pasteStop();const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,copy=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+  const done=copy();done.getContext('2d').drawImage(cv,0,0);const bg=copy(),bx=bg.getContext('2d'),list=drawDoor(bx,W,H,P,true);sign(bx);
+  const GAP=420,DROP=260,BOOM=list.length*GAP+150,END=BOOM+1300,R=mulberry(Date.now()&0xffff);
+  const bits=Array.from({length:130},(_,i)=>({x:i%2?W*.065:W*.935,y:H*.22,vx:(i%2?1:-1)*R()*.55,vy:-R()*.5,s:6+R()*12,d:R()*500,c:R()<.75?'#d3201f':'#ffd36b',a:R()*6}));
+  let t0=0,raf=0,landed=0,boom=false;
+  pasteEnd=()=>{pasteEnd=null;cancelAnimationFrame(raf);ctx.globalAlpha=1;ctx.drawImage(done,0,0)};
+  const frame=now=>{t0=t0||now;const t=now-t0;ctx.drawImage(bg,0,0);
+    list.forEach((r,i)=>{const f=Math.min(1,(t-i*GAP)/DROP);if(f<=0)return;const k=1+.35*(1-f*f);ctx.save();ctx.globalAlpha=Math.min(1,f*2);ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=(1-f)*40;ctx.drawImage(r.c,r.x+r.w*(1-k)/2,r.y+r.h*(1-k)/2,r.w*k,r.h*k);ctx.restore()});
+    while(landed<list.length&&t>=landed*GAP+DROP){landed++;PGJuice.sfx('put');PGJuice.shake(cv)}
+    if(t>=BOOM){if(!boom){boom=true;beep('fire')}for(const b of bits){const u=t-BOOM-b.d*.6;if(u<0)continue;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,(END-t)/300));ctx.translate(b.x+b.vx*u,b.y+b.vy*u+.0006*u*u);ctx.rotate(b.a+u*.01);ctx.fillStyle=b.c;ctx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);ctx.restore()}
+      if(u0(t))for(const x of [W*.065,W*.935]){ctx.fillStyle='rgba(255,230,150,.85)';ctx.beginPath();ctx.arc(x+(R()-.5)*90,H*.22+(R()-.5)*90,8+R()*22,0,7);ctx.fill()}}
+    if(t<END)raf=requestAnimationFrame(frame);else pasteStop()};
+  const u0=t=>t-BOOM<800&&(t/90|0)%2===0;
+  ctx.drawImage(bg,0,0);raf=requestAnimationFrame(frame)}
+async function viewDraw(){pasteStop();const seq=++viewSeq,cv=$('#viewCv'),W=1080,H=1350,mine=VIEW.from==='tres';fitCanvas(cv,W,H);const ctx=cv.getContext('2d');ctx.fillStyle='#f4ead8';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#8a5a3a';ctx.font='40px "LXGW WenKai TC"';ctx.textAlign='center';ctx.fillText('磨墨中…',W/2,H/2);
-  const P=await m1Pieces(150);if(VIEW.mode==='door')drawDoor(ctx,W,H,P);else drawFlat(ctx,W,H,P);
-  ctx.fillStyle=VIEW.mode==='door'?'rgba(60,30,20,.55)':'rgba(120,70,40,.6)';ctx.font='28px "LXGW WenKai TC"';ctx.textAlign='right';ctx.fillText('春聯小舖 · 我親手寫的',W-28,H-24);
-  if(VIEW.save){VIEW.save=false;const t=document.createElement('canvas');t.width=216;t.height=270;t.getContext('2d').drawImage(cv,0,0,216,270);workSave(t.toDataURL('image/jpeg',.72))}}
+  const P=mine?await trPieces(150):await m1Pieces(150);if(seq!==viewSeq)return;
+  const sign=x=>{x.fillStyle=VIEW.mode==='door'?'rgba(60,30,20,.55)':'rgba(120,70,40,.6)';x.font='28px "LXGW WenKai TC"';x.textAlign='right';x.fillText(mine?`春聯小舖 · 「${TR.chars.join('')}」是我寫的`:'春聯小舖 · 我親手寫的',W-28,H-24)};
+  if(VIEW.mode==='door')drawDoor(ctx,W,H,P);else drawFlat(ctx,W,H,P);sign(ctx);
+  if(VIEW.save){VIEW.save=false;const t=document.createElement('canvas');t.width=216;t.height=270;t.getContext('2d').drawImage(cv,0,0,216,270);workSave(t.toDataURL('image/jpeg',.72))}
+  if(VIEW.paste){VIEW.paste=false;if(VIEW.mode==='door'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)pasteAnim(cv,P,sign)}}
 // 離開成品頁＝這副已存進作品集，手寫狀態清乾淨；要改就按「回去改」
-const viewLeave=to=>{m1Reset();show(to)};
-$('#viewBack').onclick=()=>viewLeave('m1');$('#viewHome').onclick=()=>viewLeave('home');$('#viewEdit').onclick=()=>{m1Order();show('pad');padOpen()};
-$('#viewSave').onclick=()=>saveCanvas($('#viewCv'),'我的春聯');$('#viewShare').onclick=()=>shareCanvas($('#viewCv'),'我的春聯','我親手寫的春聯，新年快樂！');
+const viewLeave=to=>{pasteStop();viewSeq++;if(VIEW.from!=='tres')m1Reset();show(to)};
+$('#viewCv').onclick=pasteStop;
+$('#viewBack').onclick=()=>viewLeave(VIEW.from==='tres'?'tres':'m1');$('#viewHome').onclick=()=>viewLeave('home');$('#viewEdit').onclick=()=>{pasteStop();m1Order();show('pad');padOpen()};
+$('#viewSave').onclick=()=>{pasteStop();saveCanvas($('#viewCv'),'我的春聯')};$('#viewShare').onclick=()=>{pasteStop();shareCanvas($('#viewCv'),'我的春聯','我親手寫的春聯，新年快樂！')};
 
 /* ---------- 玩法二：選字生成 ---------- */
 const G=ls.get('cl.m2',{pi:0,font:'brush',paper:'flake',ink:'black',dao:false,rtl:true,view:'door'});
@@ -772,12 +816,12 @@ function trDraw(live){const x=tr.cv.getContext('2d'),S=tr.cv.width,t=trT(),g=TR.
     x.fillStyle='rgba(30,120,220,.9)';x.beginPath();x.arc(P[0][0],P[0][1],S*.025,0,7);x.fill();const a=P[P.length-1],b=P[Math.max(0,P.length-2)],an=Math.atan2(a[1]-b[1],a[0]-b[0]);x.beginPath();x.moveTo(a[0]+Math.cos(an)*S*.03,a[1]+Math.sin(an)*S*.03);x.lineTo(a[0]+Math.cos(an+2.4)*S*.03,a[1]+Math.sin(an+2.4)*S*.03);x.lineTo(a[0]+Math.cos(an-2.4)*S*.03,a[1]+Math.sin(an-2.4)*S*.03);x.fill();x.restore()}}
 function trPt(e,t0){const r=tr.cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.timeStamp-t0,e.pointerType==='pen'?e.pressure:-1]}
 let trRaf=0,trBusy=false;
-tr.cv.addEventListener('pointerdown',e=>{if(!TR||trBusy)return;e.preventDefault();try{tr.cv.setPointerCapture(e.pointerId)}catch(_){}tr.pid=e.pointerId;tr.t0=e.timeStamp;tr.cur=[trPt(e,tr.t0)];trDraw(true)});
+tr.cv.addEventListener('pointerdown',e=>{if(!TR||trBusy)return;e.preventDefault();if(tr.cur&&e.pointerType!=='pen')return;try{tr.cv.setPointerCapture(e.pointerId)}catch(_){}tr.pid=e.pointerId;tr.t0=e.timeStamp;tr.cur=[trPt(e,tr.t0)];trDraw(true)});
 tr.cv.addEventListener('pointermove',e=>{if(!tr.cur||e.pointerId!==tr.pid)return;const evs=coal(e);for(const ev of evs)tr.cur.push(trPt(ev,tr.t0));if(!trRaf)trRaf=requestAnimationFrame(()=>{trRaf=0;trDraw(true)})});
 function trUp(e){if(!tr.cur||e.pointerId!==tr.pid)return;tr.cur.push(trPt(e,tr.t0));const st=tr.cur;tr.cur=null;
   // 畫面座標 → 字形 1024 格（y 朝下）
   const S=tr.cv.width,k=TK(),o=TO(),U=st.map(p=>[(p[0]*S-o)/k,(p[1]*S-o)/k]);trJudge(U,st)}
-tr.cv.addEventListener('pointerup',trUp);tr.cv.addEventListener('pointercancel',trUp);
+tr.cv.addEventListener('lostpointercapture',trUp);tr.cv.addEventListener('pointerup',trUp);tr.cv.addEventListener('pointercancel',trUp);
 function trJudge(U,st){const t=trT(),r=t.add(U);
   if(r.r==='ok'){TR.hands[TR.idx].push(st.map(p=>p.map(v=>Math.round(v*1000)/1000)));tr.hint=null;beep('ok');PGJuice.pop($('#trCv'));toast(r.q>.85?'漂亮！':r.q>.6?'好':'可以，再貼近一點','good')}
   else{beep('bad');const msg=r.r==='order'?`筆順不對：這是第 ${r.j+1} 筆，先寫第 ${r.i+1} 筆`:r.r==='reverse'?'方向反了':'這一筆不太像，照紅色字帖描';toast(r.auto?msg+'，幫你補上了':msg,'bad');tr.hint=r.auto?null:1}
@@ -815,6 +859,16 @@ async function tresDraw(score,n){const cv=$('#tresCv'),W=1080,H=1080;fitCanvas(c
 $('#tresAgain').onclick=()=>{if(!TR)return show('m3');trStart(TR.free?[...freePhrase()]:TR.chars,TR.daily,TR.free)};
 $('#tresSave').onclick=()=>saveCanvas($('#tresCv'),'寫字成績');
 $('#tresShare').onclick=()=>{const s=sumScore(TR.tracers).score;shareCanvas($('#tresCv'),'寫字成績',`春聯小舖${TR.daily?'今日挑戰「'+TR.chars.join('')+'」':''}：我拿了 ${s} 分！`)};
+
+// 描好的字貼門口：四字當橫批（單字練習當斗方），兩側配一副現成對聯
+async function trPieces(U){const pp=paperOf('flake'),ink=inkOf('black'),p=PRESETS[0];
+  const mine=TR.tracers.map((t,i)=>{const S=U*2,c=cellCanvas(S),x=c.getContext('2d'),k=S/1024*.92;x.save();x.translate(S*.04,S*.04+900*k);x.scale(k,-k);x.fillStyle=ink.c;t.auto.forEach((a,j)=>{if(a)x.fill(strokePath(t.ch,TR.data[i],j))});x.restore();
+    if(TR.hands[i].length)drawHand(x,{strokes:TR.hands[i],size:.07,seed:9},0,0,S,ink);return {cv:c}});
+  const one=mine.length===1,P={};
+  P.top=await makeStrip(one?[...p.top].reverse():mine.slice().reverse(),'h',pp,ink,'brush',U,23);
+  P.up=await makeStrip([...p.up],'v',pp,ink,'brush',U,25);P.down=await makeStrip([...p.down],'v',pp,ink,'brush',U,27);
+  P.fu=await makeFu(one?mine[0]:'福',pp,ink,'brush',U*.8,!one,29);P.fu2=true;return P}
+$('#tresDoor').onclick=()=>{if(!TR)return;Object.assign(VIEW,{from:'tres',mode:'door',save:false,paste:true});$('#viewSaved').textContent='';show('view')};
 
 /* ---------- 排行榜：全站共用 pg-board.js（主榜＝自由模式 chunlian，今日挑戰小榜＝chunlian_d） ---------- */
 // 舊版暱稱／裝置編號搬到全站共用的 pg.nick／pg.dev
