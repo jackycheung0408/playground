@@ -72,7 +72,7 @@
   const mergeOpts = (s, p) => s.tiles.map((t, i) => [i, wrap(i + 1)]).filter(([i, j]) => tile(i)[0] === 'land' && tile(j)[0] === 'land' && tile(i)[2] === tile(j)[2] && [i, j].every(x => s.tiles[x].o === p && s.tiles[x].lv > 0 && !big(s, x)));
   function merge(s, p, i, kind) {
     const pair = mergeOpts(s, p).find(o => o[0] === i), P = s.pl[p]; if (!pair || !BIG[kind] || s.cur !== p || s.ph !== 'pre') return false;
-    const [a, b] = pair, c = mergeCost(s, a, b); if (P.cash + P.bank < c) return false; pay(s, p, -1, c); if (!P.alive) return false;
+    const [a, b] = pair, c = mergeCost(s, a, b); if (P.cash < c) return false; pay(s, p, -1, c); if (!P.alive) return false;
     s.tiles[a].big = { k: kind, with: b }; s.tiles[b].big = { k: kind, with: a }; say(s, `${P.n}把${tile(a)[1]}和${tile(b)[1]}合併蓋成${BIG[kind][0]}！`, p); s.ev.push({ k: 'up', i: a, p }); return true;
   }
   // 股票：四家虛構公司，每天漲跌，自己回合擲骰前買賣（以「張」為單位）
@@ -82,8 +82,8 @@
   const stockValue = (s, p) => shares(s.pl[p]).reduce((a, n, k) => a + n * market(s).px[k], 0);
   function trade(s, p, k, n) {
     const P = s.pl[p], h = shares(P), px = market(s).px[k]; n |= 0; if (!px || !n) return false;
-    if (n > 0) { const c = px * n; if (P.cash + P.bank < c) return false; raise(s, p, c); P.cash -= c; s.burn += c; h[k] += n; say(s, `${P.n}買了 ${n} 張${STOCKS[k]}`, p) }
-    else { n = Math.min(-n, h[k]); if (!n) return false; h[k] -= n; P.cash += px * n; s.mint += px * n; say(s, `${P.n}賣掉 ${n} 張${STOCKS[k]}，收回 ${(px * n).toLocaleString()} 元`, p) }
+    if (n > 0) { const c = px * n; if (P.bank < c) return false; P.bank -= c; s.burn += c; h[k] += n; say(s, `${P.n}買了 ${n} 張${STOCKS[k]}`, p) }
+    else { n = Math.min(-n, h[k]); if (!n) return false; h[k] -= n; P.bank += px * n; s.mint += px * n; say(s, `${P.n}賣掉 ${n} 張${STOCKS[k]}，存回 ${(px * n).toLocaleString()} 元`, p) }
     return true;
   }
   function moveMarket(s) { const m = market(s); m.last = m.px.slice(); m.px = m.px.map(v => Math.max(200, Math.min(5000, Math.round(v * (1 + (R(s) - .49) * .16 + (BASE - v) / BASE * .02) / 10) * 10))) }
@@ -159,20 +159,22 @@
     if (s.left <= 0) { s.ph = 'land'; land(s) }
     // 經過起點：可以挑自己一塊地加蓋一層（移動會停在這裡等回答）
     if (lap && s.pl[s.cur].god !== 'shuai') { const o = lapOpts(s, s.cur); if (o.length) s.q = { k: 'lap', o } }
+    // 經過銀行也能存提（買地只收現金，不能只靠剛好停在銀行）
+    else if (t[0] === 'bank' && s.left > 0 && s.ph === 'move') s.q = { k: 'bank' };
   }
-  const lapOpts = (s, p, d = 1) => s.tiles.map((T, i) => i).filter(i => s.tiles[i].o === p && s.tiles[i].lv < MAXLV && s.pl[p].cash + s.pl[p].bank >= (upCost(s, i)) * d);
+  const lapOpts = (s, p, d = 1) => s.tiles.map((T, i) => i).filter(i => s.tiles[i].o === p && s.tiles[i].lv < MAXLV && s.pl[p].cash >= (upCost(s, i)) * d);
   function land(s) {
     const p = s.cur, P = s.pl[p], i = P.pos, t = TILES[i], T = s.tiles[i];
     s.ph = 'end'; s.q = null;
     if (t[0] === 'land') localEvent(s, p, t[1]);
     if (t[0] === 'land') {
       if (P.god === 'tu' && T.o !== p && !T.big) { const was = T.o; T.o = p; say(s, was < 0 ? `土地公保佑，${P.n}免費得到${t[1]}` : `土地公出手，${s.pl[was].n}的${t[1]}歸${P.n}了`, p); s.ev.push({ k: 'buy', i, p }) }
-      else if (T.o < 0) { const c = price(s, i); if (P.god === 'shuai') say(s, `衰神纏身，${P.n}不能買地`, p); else if (P.cash + P.bank >= c) s.q = { k: 'buy', i, c } }
-      else if (T.o === p) { if (T.lv < MAXLV && P.god !== 'shuai') { const c = upCost(s, i); if (P.cash + P.bank >= c) s.q = { k: 'up', i, c } } }
+      else if (T.o < 0) { const c = price(s, i); if (P.god === 'shuai') say(s, `衰神纏身，${P.n}不能買地`, p); else if (P.cash >= c) s.q = { k: 'buy', i, c }; else say(s, `${P.n}現金不夠買${t[1]}，先去銀行領`, p) }
+      else if (T.o === p) { if (T.lv < MAXLV && P.god !== 'shuai') { const c = upCost(s, i); if (P.cash >= c) s.q = { k: 'up', i, c } } }
       else if (s.pl[T.o].alive) {
         const f = toll(s, i), O = s.pl[T.o];
         if (O.at && O.skip >= 0) { say(s, `${O.n}在${AT[O.at]}，收不到過路費`, p); return }
-        if (P.items.includes('buy') && P.cash + P.bank >= value(s, i)) { s.q = { k: 'force', i, c: value(s, i), f }; return }
+        if (P.items.includes('buy') && P.cash >= value(s, i)) { s.q = { k: 'force', i, c: value(s, i), f }; return }
         payToll(s, p, i, f); stay(s, p, i);
       }
     } else if (t[0] === 'bank') s.q = { k: 'bank' };
@@ -327,8 +329,8 @@
     if (s.q && s.q.k === 'pre' && canDuel(s, s.cur) && R(s) < .12) { const p = s.cur, others = alive(s).filter(x => x !== p), games = Object.keys(root.ESDuel.GAMES), g = pick(s, games); if (duel(s, p, pick(s, others), g, ri(s, root.ESDuel.GAMES[g][2].length))) return }
     if (s.q && s.q.k === 'pre' && s.pl[s.cur].ai !== 'rand') { const p = s.cur, P = s.pl[p], m = market(s), h = shares(P);
       const k = h.findIndex((n, i) => n && m.px[i] > BASE * 1.25); if (k >= 0) trade(s, p, k, -h[k]);
-      else if (P.cash > 12000 * s.idx && R(s) < .08) trade(s, p, m.px.indexOf(Math.min(...m.px)), 2);
-      const o = mergeOpts(s, p)[0]; if (o && P.cash + P.bank > mergeCost(s, ...o) * 2.5) merge(s, p, o[0], R(s) < .6 ? 'mall' : 'hotel');
+      else if (P.bank > 8000 * s.idx && R(s) < .08) trade(s, p, m.px.indexOf(Math.min(...m.px)), 2);
+      const o = mergeOpts(s, p)[0]; if (o && P.cash >= mergeCost(s, ...o) && P.cash + P.bank > mergeCost(s, ...o) * 2.5) merge(s, p, o[0], R(s) < .6 ? 'mall' : 'hotel');
     }
     const p = s.cur, P = s.pl[p], q = s.q, st = P.ai, tot = P.cash + P.bank, rnd = st === 'rand';
     const reserve = { land: 1750, safe: 6300, card: 3500, smart: 2800, rand: 0 }[st] * s.idx;
@@ -345,7 +347,7 @@
     }
     if (q.k === 'up') return answer(s, rnd ? R(s) < .45 : tot - q.c > reserve * (st === 'safe' ? 1.6 : st === 'smart' ? .8 : 1.1) && R(s) < will[1]);
     if (q.k === 'force') return answer(s, rnd ? R(s) < .5 : tot - q.c > reserve);
-    if (q.k === 'bank') { if (rnd) return answer(s, R(s) < .5 ? { dep: Math.floor(P.cash / 2) } : { wd: Math.floor(P.bank / 2) }); const keep = (st === 'safe' ? 6000 : 9000) * s.idx; return answer(s, P.cash > keep ? { dep: P.cash - keep } : { wd: Math.min(P.bank, keep - P.cash) }) }
+    if (q.k === 'bank') { if (rnd) return answer(s, R(s) < .5 ? { dep: Math.floor(P.cash / 2) } : { wd: Math.floor(P.bank / 2) }); const keep = (st === 'safe' ? 9000 : 13500) * s.idx; return answer(s, P.cash > keep ? { dep: P.cash - keep } : { wd: Math.min(P.bank, keep - P.cash) }) }
     if (q.k === 'shop') { const k = rnd ? (R(s) < .5 ? pick(s, Object.keys(CARDS)) : null) : shopPick(s, p); return answer(s, k && P.pts >= CARDS[k][0] && P.items.length < HAND ? k : null) }
     answer(s, q.k === 'ring' ? ringAuto(s) : null);
   }

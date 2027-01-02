@@ -234,7 +234,7 @@
     if (mine && q.k === 'reply') return replyPanel(s, bx, bw, by, bh);
     const asking = mine && (q.k === 'buy' || q.k === 'up'), bank = mine && q.k === 'bank', tall = !land && !bank ? Math.max(68, by - L.my - L.mh - 12) : 68, my = by - 6 - tall - (bank ? bh + 8 : 0);
     if (!asking && !sheet) { rr('rgba(255,250,236,.97)', bx, my, bw, tall, 8, 2, '#8a5a20');
-      if (bank) { fit(`銀行　存款每天 1% 利息`, bx + bw / 2, my + 20, 15, '#3a1a08', bw - 16, 'center'); fit(`現金 ${short(me.cash)}　存款 ${short(me.bank)}`, bx + bw / 2, my + 47, 19, '#2a7a3a', bw - 16, 'center') }
+      if (bank) { fit(`銀行　買地只收現金，股票只用存款`, bx + bw / 2, my + 20, 15, '#3a1a08', bw - 16, 'center'); fit(`現金 ${short(me.cash)}　存款 ${short(me.bank)}`, bx + bw / 2, my + 47, 19, '#2a7a3a', bw - 16, 'center') }
       else { const hide = modal && modal.ph !== 'front', now = hide ? (modal.duel ? '挑戰中…' : `抽到${modal.t}卡…`) : banner ? banner.t : (s.log[s.log.length - 1] || '輪到你了，擲骰子吧'), lines = wrapText(now, bw - 20, 16);
         if (lines.length > 1) lines.slice(0, 2).forEach((l, i) => T(l, bx + 10, my + 22 + i * 24, 16, '#3a1a08', 'left', 900));
         else { const old = !hide && s.log[s.log.length - (s.log[s.log.length - 1] === now ? 2 : 1)]; T(now, bx + 10, my + (old ? 22 : 34), 16, '#3a1a08', 'left', 900); if (old) fit(old, bx + 10, my + 48, 13, '#8a7050', bw - 20) } } }
@@ -248,7 +248,7 @@
     else if (q.k === 'up') { info(s, q.i, bx, bw, by, true); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
     else if (q.k === 'lap') { sheet = { k: 'lap' } }
     else if (q.k === 'force') row([[`強制購地 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], [`付過路費 ${short(q.f)}`, () => E.answer(s, false)]]);
-    else if (q.k === 'bank') { row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
+    else if (q.k === 'bank') { row([['存一半', () => E.answer(s, { dep: Math.floor(me.cash / 2) })], ['領一半', () => E.answer(s, { wd: Math.floor(me.bank / 2) })], ['全部領', () => E.answer(s, { wd: me.bank })]], by - bh - 8); row([['全部存', () => E.answer(s, { dep: me.cash })], ['離開', () => E.answer(s, null), { c: '#ffd23a' }]]) }
     else if (q.k === 'shop') sheet = { k: 'shop' };
   }
   // 決定前的資訊卡（蓋住訊息列）：過路費現在→蓋了之後、同縣市誰有地
@@ -290,14 +290,14 @@
     }
     if (k === 'stock') {   // 股票：點一支 → 買賣
       const m = E.market(s), h = E.shares(me), pct = i => { const d = Math.round((m.px[i] / m.last[i] - 1) * 100); return d > 0 ? `▲${d}%` : d < 0 ? `▼${-d}%` : '－' };
-      if (sheet.i == null) { const at = open(`股市　持股市值 ${short(E.stockValue(s, ME))}`, 4, 2, 70); E.STOCKS.forEach((n, i) => tile(at(i), n, [`一張 ${short(m.px[i])}　${pct(i)}`, `你有 ${h[i]} 張`], () => { sheet = { k: 'stock', i } })); btn(ix, by, iw, bh, '關閉', () => { sheet = null }, { c: '#ffd23a' }); return }
+      if (sheet.i == null) { const at = open(`股市（用存款 ${short(me.bank)}）持股 ${short(E.stockValue(s, ME))}`, 4, 2, 70); E.STOCKS.forEach((n, i) => tile(at(i), n, [`一張 ${short(m.px[i])}　${pct(i)}`, `你有 ${h[i]} 張`], () => { sheet = { k: 'stock', i } })); btn(ix, by, iw, bh, '關閉', () => { sheet = null }, { c: '#ffd23a' }); return }
       const i = sheet.i, have = me.cash + me.bank, at = open(`${E.STOCKS[i]}　${short(m.px[i])}　${pct(i)}（你有 ${h[i]} 張）`, 4, 2, 56);
-      [['買 1 張', 1], ['買 5 張', 5], ['賣 1 張', -1], ['全部賣掉', -h[i]]].forEach(([label, n], j) => btn(...at(j), label, () => { E.answer(s, { stock: { k: i, n } }); J.tone(880, .06, 'square', .05) }, { off: n > 0 ? have < m.px[i] * n : !h[i] }));
+      [['買 1 張', 1], ['買 5 張', 5], ['賣 1 張', -1], ['全部賣掉', -h[i]]].forEach(([label, n], j) => btn(...at(j), label, () => { E.answer(s, { stock: { k: i, n } }); J.tone(880, .06, 'square', .05) }, { off: n > 0 ? me.bank < m.px[i] * n : !h[i] }));
       btn(ix, by, iw, bh, '返回', () => { sheet = { k: 'stock' } }, { c: '#ffd23a' }); return;
     }
     if (k === 'merge') {   // 合併蓋大樓
       const o = E.mergeOpts(s, ME).slice(0, 4), at = open('合併蓋大樓（相鄰兩塊、都蓋過房子）', o.length * 2, 2, 66);
-      o.forEach(([a, b], r) => Object.keys(E.BIG).forEach((id, c) => { const cost = E.mergeCost(s, a, b); tile(at(r * 2 + c), `${E.BIG[id][0]} ${short(cost)}`, [`${E.TILES[a][1]}＋${E.TILES[b][1]}`, E.BIG[id][2]], () => { E.answer(s, { merge: { i: a, kind: id } }); sheet = null }, me.cash + me.bank < cost) }));
+      o.forEach(([a, b], r) => Object.keys(E.BIG).forEach((id, c) => { const cost = E.mergeCost(s, a, b); tile(at(r * 2 + c), `${E.BIG[id][0]} ${short(cost)}`, [`${E.TILES[a][1]}＋${E.TILES[b][1]}`, E.BIG[id][2]], () => { E.answer(s, { merge: { i: a, kind: id } }); sheet = null }, me.cash < cost) }));
       btn(ix, by, iw, bh, '返回', () => { sheet = { k: 'mine' } }, { c: '#ffd23a' }); return;
     }
     if (k === 'mine') {   // 地產表：四個人各有幾塊地、身價多少、我的地在哪
