@@ -151,7 +151,7 @@
     if (s.day > 0 && canDuel(s, s.cur) && R(s) < .22) meet(s, s.cur);   // 挑戰不是按出來的，是突然遇上
   }
   // 狹路相逢：隨機找一個人、隨機一種要分勝負的比賽。真人先出招（s.q.first＝對手）
-  const MEET = ['rps', 'look', 'fist', 'dice'];
+  const MEET = ['rps', 'look', 'fist', 'dice', 'coin', 'odd', 'hand', 'palm', 'card', 'wheel', 'red', 'ghost'];
   function meet(s, p) {
     const q = pick(s, alive(s).filter(x => x !== p)), g = pick(s, MEET), G = root.ESDuel.GAMES[g];
     if (s.pl[p].ai) return void duel(s, p, q, g, ri(s, G[2].length));
