@@ -56,7 +56,7 @@
   const price = (s, i) => Math.round(GROUP[tile(i)[2]][1] * s.idx * (s.boom[tile(i)[2]] ? 1.5 : 1) / 10) * 10;
   const upCost = (s, i) => Math.round(price(s, i) * .6 / 10) * 10;
   const value = (s, i) => price(s, i) + upCost(s, i) * s.tiles[i].lv;
-  const toll1 = (s, i) => Math.round(price(s, i) * (.3 + 2 * s.tiles[i].lv) / 10) * 10;
+  const toll1 = (s, i) => Math.round(price(s, i) * (.5 + 1.4 * s.tiles[i].lv) / 10) * 10;
   // 同一路段、同一個主人、連在一起的地，過路費加總
   function run(s, i) { const o = s.tiles[i].o, g = tile(i)[2], r = [i]; for (const d of [-1, 1]) for (let j = wrap(i + d); s.tiles[j].o === o && tile(j)[2] === g && !r.includes(j); j = wrap(j + d)) r.push(j); return r }
   const toll = (s, i) => run(s, i).reduce((a, j) => a + toll1(s, j), 0);
@@ -107,7 +107,7 @@
   function step1(s) {
     const P = s.pl[s.cur]; P.pos = wrap(P.pos + P.dir); s.left--; s.ev.push({ k: 'step', p: s.cur, i: P.pos });
     const t = TILES[P.pos]; let lap = false;
-    if (t[0] === 'start') { const w = Math.round(1000 * s.idx); pay(s, -1, s.cur, w); P.pts += 10; lap = true; say(s, `${P.n}經過起點，領薪水 ${w.toLocaleString()} 元、點數 10`, s.cur) }
+    if (t[0] === 'start') { const w = Math.round(2500 * s.idx); pay(s, -1, s.cur, w); P.pts += 10; lap = true; say(s, `${P.n}經過起點，領薪水 ${w.toLocaleString()} 元、點數 10`, s.cur) }
     grab(s, s.cur);
     const gi = s.gods.findIndex(g => g && g.wait <= 0 && g.i === P.pos); if (gi >= 0) { possess(s, s.cur, s.gods[gi].k); s.gods[gi].wait = 3; s.gods[gi].i = -1 }
     const bi = s.blocks.indexOf(P.pos); if (bi >= 0 && s.left > 0) { s.blocks.splice(bi, 1); s.left = 0; say(s, `${P.n}被路障擋下來了`, s.cur); s.ev.push({ k: 'blocked', i: P.pos }) }
@@ -137,10 +137,20 @@
     else if (t[0] === 'game') { if (P.ai) ringPay(s, p, ringAuto(s)); else s.q = { k: 'ring', seed: ri(s, 1e6) } }
     else if (t[0] === 'temple') { if (R(s) < .6) possess(s, p, pick(s, ['cai', 'fu', 'tu'])); else say(s, `${P.n}拜了土地公，求個平安`, p) }
   }
+  // 挑戰（duel.js）：一天一次
+  const canDuel = (s, p) => !!root.ESDuel && s.pl[p].duel !== s.day + 1 && alive(s).length > 1;
+  function duel(s, p, q, game, choice) {
+    if (!canDuel(s, p) || s.cur !== p || s.ph !== 'pre') return false;
+    const r = root.ESDuel.play({ R, ri, pick, pay, HAND, GODS }, s, p, q, game, choice); if (!r) return false;
+    s.pl[p].duel = s.day + 1; const title = `${s.pl[p].n}找${s.pl[q].n}玩${root.ESDuel.GAMES[game][0]}`;
+    say(s, `${title}：${r.text}`, p); s.ev.push({ k: 'duel', p, q, win: r.win });
+    if (!s.pl[p].ai || !s.pl[q].ai) s.ev.push({ k: 'card', t: '挑戰', d: `${title}。${r.text}` });
+    return true;
+  }
   // 在地事件（local.js）：走到某地三成機率遇到當地的事。只動小錢和點數，付不出就付到剩 0
   function localEvent(s, p, name) {
     if (!root.ESLocal || R(s) >= .3) return; const list = root.ESLocal.filter(e => e[0].test(name)); if (!list.length) return;
-    const [, text, money, pts] = pick(s, list), P = s.pl[p]; let m = Math.round(money * s.idx / 10) * 10;
+    const [, text, money, pts] = pick(s, list), P = s.pl[p]; let m = Math.round(money * 2 * s.idx / 10) * 10;
     if (m > 0) pay(s, -1, p, m); else if (m < 0) { m = -Math.min(P.cash, -m); P.cash += m; s.burn -= m }
     P.pts += pts;
     const d = `${text}${m ? `（${m > 0 ? '+' : '−'}${Math.abs(m).toLocaleString()} 元）` : ''}${pts ? `（點數 +${pts}）` : ''}`;
@@ -215,7 +225,7 @@
   // 回答問題。buy/up/force：true＝要；bank：{dep:存入金額, wd:領出金額}；shop：卡片代號或 null
   function answer(s, a) {
     const q = s.q, p = s.cur, P = s.pl[p]; if (!q) return;
-    if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } roll(s); return }
+    if (q.k === 'pre') { if (a && a.use) { useCard(s, a.use, a.arg); return } if (a && a.duel) { duel(s, p, a.duel.q, a.duel.game, a.duel.pick); return } roll(s); return }
     s.q = null;
     if (q.k === 'ring') { ringPay(s, p, a); return }
     if (q.k === 'lap') { if (a != null && a !== false && q.o.includes(a)) { pay(s, p, -1, cost(s, p, upCost(s, a)) * (q.d || 1)); if (P.alive) { s.tiles[a].lv++; say(s, `${P.n}在${TILES[a][1]}蓋到 ${s.tiles[a].lv} 層`, p); s.ev.push({ k: 'up', i: a, p }) } } return }
@@ -252,6 +262,7 @@
   // land 愛買地、safe 保守（留現金、愛存錢）、card 愛用卡片；rand＝亂玩（測試用）、smart＝認真玩（測試用）
   const AIW = { lb: .5, lu: .35, sb: .35, su: .2, cb: .45, cu: .2 };
   function ai(s) {
+    if (s.q && s.q.k === 'pre' && canDuel(s, s.cur) && R(s) < .12) { const p = s.cur, others = alive(s).filter(x => x !== p), games = Object.keys(root.ESDuel.GAMES), g = pick(s, games); if (duel(s, p, pick(s, others), g, ri(s, root.ESDuel.GAMES[g][2].length))) return }
     const p = s.cur, P = s.pl[p], q = s.q, st = P.ai, tot = P.cash + P.bank, rnd = st === 'rand';
     const reserve = { land: 1750, safe: 6300, card: 3500, smart: 2800, rand: 0 }[st] * s.idx;
     if (q.k === 'pre') {
@@ -287,5 +298,5 @@
   // 排行榜分數：總資產每 100 元 1 分（上限 3000）＋名次獎勵（1000／400／150／0）；不滿 10 天或你破產＝不上榜
   function score(s) { if (!s.over || s.online || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + [1000, 400, 150, 0][r] }
   const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.map = s.map || 'tw'; if (root.ES.use) root.ES.use(s.map); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
-  root.ES = { N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
+  root.ES = { canDuel, duel, N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
 })(typeof window === 'undefined' ? globalThis : window);

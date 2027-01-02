@@ -1,5 +1,5 @@
 // node estate/_dev/online.test.mjs：連線房間規則（座位、回答驗證、離開接手、狀態傳送、整局跑得完）
-import assert from 'assert'; import '../core.js'; import '../local.js'; globalThis.ESLocal = null; import '../online.js';
+import assert from 'assert'; import '../core.js'; import '../local.js'; import '../duel.js'; globalThis.ESLocal = null; import '../online.js';
 const E = globalThis.ES, O = globalThis.ESOnline;
 const two = () => E.newGame({ seed: 4, map: 'tw', seats: O.seats([{ nick: '阿明' }, { nick: '阿明' }]) });
 { const s = two(); assert.deepEqual(s.pl.map(p => p.n), ['阿明', '阿明2', '珍珠妹', '胖老闆']); assert.deepEqual(s.pl.map(p => p.ai), [null, null, 'safe', 'card']); assert(s.online && s.map === 'tw'); assert.equal(O.seats([{ nick: '一二三四五六七八' }])[0].n, '一二三四五六') }

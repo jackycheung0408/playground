@@ -189,7 +189,7 @@
     if (sheet) return drawSheet(s, bx, bw, by, bh);
     if (!mine && s.online) { row([[s.cur === ME ? '移動中' : `等${s.pl[s.cur].n}…`, () => {}]]); return }
     if (!mine) { row([[speed > 1 ? `加速 ×${speed}` : '加速', () => { speed = speed >= 4 ? 1 : speed * 2 }, { c: speed > 1 ? '#ffe07a' : '#fff4d8', sub: s.cur ? `${s.pl[s.cur].n}的回合` : '移動中' }]]); return }
-    if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 22 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }], ['地產', () => { sheet = { k: 'mine' } }]]);
+    if (q.k === 'pre') row([['擲骰子', () => { E.answer(s, null); J.tone(520, .06, 'square', .06) }, { c: '#ffd23a', z: 22 }], [`卡片 ${me.items.length}`, () => { sheet = { k: 'cards' } }, { off: !me.items.length }], ['挑戰', () => { sheet = { k: 'duel' } }, { off: !E.canDuel(s, ME) }], ['地產', () => { sheet = { k: 'mine' } }]]);
     else if (q.k === 'buy') { info(s, q.i, bx, bw, by, false); row([[`買下 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不買', () => E.answer(s, false)]]) }
     else if (q.k === 'up') { info(s, q.i, bx, bw, by, true); row([[`加蓋 ${short(q.c)}`, () => E.answer(s, true), { c: '#ffd23a' }], ['不蓋', () => E.answer(s, false)]]) }
     else if (q.k === 'lap') { sheet = { k: 'lap' } }
@@ -227,6 +227,13 @@
         tile(at(j), `${E.TILES[i][1]} ${lv}→${lv + 1}層`, [`花 ${short(Math.round(E.upCost(s, i) * (me.god === 'fu' ? .5 : 1) * (q.d || 1)))}`, `收 ${short(now)}→${short(nxt)}`], () => { E.answer(s, i); sheet = null }) });
       btn(ix, by, iw, bh, '不蓋', () => { E.answer(s, null); sheet = null }, { c: '#ffd23a' }); return;
     }
+    if (k === 'duel') {   // 挑戰：選對手 → 選玩法 → 出招
+      const D = ESDuel.GAMES;
+      if (sheet.q == null) { const others = s.pl.map((p, i) => i).filter(i => i !== ME && s.pl[i].alive), at = open('要找誰玩？', others.length, others.length, 74); others.forEach((i, j) => tile(at(j), s.pl[i].n, [short(E.assets(s, i))], () => { sheet = { k: 'duel', q: i } })) }
+      else if (!sheet.game) { const ids = Object.keys(D), at = open(`跟${s.pl[sheet.q].n}玩什麼？`, ids.length, L.land ? 3 : 2, 70); ids.forEach((id, j) => tile(at(j), D[id][0], [D[id][1]], () => { sheet = { k: 'duel', q: sheet.q, game: id } })) }
+      else { const G = D[sheet.game], at = open(`${G[0]}：你要？`, G[2].length, Math.min(G[2].length, L.land ? 4 : G[2].length > 3 ? 2 : G[2].length), 64); G[2].forEach((label, j) => btn(...at(j), label, () => { const d = { q: sheet.q, game: sheet.game, pick: j }; sheet = null; E.answer(s, { duel: d }) }, { z: 20 })) }
+      btn(ix, by, iw, bh, '取消', () => { sheet = null }, { c: '#ffd23a' }); return;
+    }
     if (k === 'mine') {   // 地產表：四個人各有幾塊地、身價多少、我的地在哪
       const own = j => s.tiles.map((t, i) => i).filter(i => s.tiles[i].o === j), mine = own(ME).sort((a, b) => E.toll(s, b) - E.toll(s, a)), shown = mine.slice(0, L.land ? 8 : 10);
       const at = open(mine.length ? `我的地產 ${mine.length} 塊${mine.length > shown.length ? '（列出最會收錢的）' : ''}` : '你還沒有地，走到空地就能買', Math.max(1, shown.length), L.land ? 4 : 2, 50);
@@ -256,6 +263,8 @@
       else if (e.k === 'god') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: E.GODS[e.g][0] + '附身', c: E.GODS[e.g][1] ? '#d89a10' : '#6a5a8a', t: 1.6 }); J.tone(E.GODS[e.g][1] ? 880 : 220, .3, 'sine', .08, 0, E.GODS[e.g][1] ? 1320 : 140) }
       else if (e.k === 'broke') J.tone(180, .5, 'sawtooth', .08, 0, 60);
       else if (e.k === 'local') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: e.m ? (e.m > 0 ? '+' : '−') + short(Math.abs(e.m)) : '點數 +' + e.pts, c: e.m < 0 ? '#e8281c' : '#1f8a4a', t: 1.4 }) }
+      else if (e.k === 'duel') { const [x, y] = E.POS[s.pl[e.p].pos]; meets.push({ x, y, a: e.p, b: e.q, line: ['來一場！', '怕你喔！'], t: 1.5 }); if (window.ES3D) { ES3D.emote(e.win === e.q ? e.q : e.p, 'emote-yes'); ES3D.emote(e.win === e.q ? e.p : e.q, 'emote-no') } }
+      else if (e.k === 'warp') s.pl.forEach((p, i) => { fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] } });
       else if (e.k === 'use') J.tone(600, .08, 'square', .06, 0, 900);
       else if (e.k === 'pick') { const [x, y] = E.POS[s.pl[e.p].pos]; pops.push({ x, y, s: '撿到卡片！', c: '#7a4ac8', t: 1.4 }); J.tone(700, .07, 'triangle', .07); J.tone(1050, .1, 'triangle', .06, .07) }
     }
@@ -289,7 +298,7 @@
   // 玩家點一下：牌背→翻開；攤開→收掉；動畫中不理，免得連點跳過
   function cardTap() { if (modal.ph === 'back') cardNext(); else if (modal.ph === 'front' && modal.u > .25) modal = null }
   function drawModal(t) {
-    if (!modal) return; const m = modal, fate = m.t === '命運', here = m.t === '在地', c = fate ? '#a83ad0' : here ? '#2f9a5a' : '#2a7ad8', dark = fate ? '#52186a' : here ? '#14502c' : '#123e74', k = Math.min(1, m.u / cardDur(m));
+    if (!modal) return; const m = modal, fate = m.t === '命運', here = m.t === '在地', vs = m.t === '挑戰', c = fate ? '#a83ad0' : here ? '#2f9a5a' : vs ? '#e0702a' : '#2a7ad8', dark = fate ? '#52186a' : here ? '#14502c' : vs ? '#7a3408' : '#123e74', k = Math.min(1, m.u / cardDur(m));
     rr('rgba(10,6,20,.55)', L.mx, L.my, L.mw, L.mh, 0);
     const h = Math.min(340, L.mh - 56), w = Math.min(250, L.mw - 48, h * .74), cx = L.mx + L.mw / 2; let cy = L.my + (L.mh - 30) / 2, sx = 1, rot = 0, front = m.ph === 'front';
     if (m.ph === 'in') { const e = 1 - (1 - k) ** 3; cy += (1 - e) * (H - L.my); rot = (1 - e) * -.5 }
@@ -304,7 +313,7 @@
       el(0, 0, w * .22, w * .22, c, 3, '#ffd23a'); T(m.t[0], 0, 2, w * .24, '#fff', 'center', 900); T(m.t, 0, -h / 2 + 38, 20, '#ffd23a', 'center', 900); T('寶島地產王', 0, h / 2 - 32, 13, 'rgba(255,230,160,.8)', 'center', 900);
     } else {
       rr('#fffaf0', -w / 2, -h / 2, w, h, 16, 5, c); rr(c, -w / 2 + 9, -h / 2 + 9, w - 18, 44, 9); T(m.t, 0, -h / 2 + 32, 23, '#fff', 'center', 900);
-      const er = Math.min(30, h * .1), ey = -h / 2 + 66 + er; el(0, ey, er, er, c, 3, '#ffd23a'); T(fate ? '?' : here ? '地' : '報', 0, ey + 1, er, '#fff', 'center', 900);
+      const er = Math.min(30, h * .1), ey = -h / 2 + 66 + er; el(0, ey, er, er, c, 3, '#ffd23a'); T(fate ? '?' : here ? '地' : vs ? '戰' : '報', 0, ey + 1, er, '#fff', 'center', 900);
       // 內文最多四行，放不下就縮字
       let z = 20, lines = wrapText(m.d, w - 32, z); while (lines.length > 4 && z > 13) lines = wrapText(m.d, w - 32, --z);
       const top = ey + er, mid = (top + h / 2) / 2; lines.forEach((l, i) => T(l, 0, mid + (i - (lines.length - 1) / 2) * (z + 8), z, '#2a1a10', 'center', 700));

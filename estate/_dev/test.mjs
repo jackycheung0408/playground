@@ -1,5 +1,5 @@
 // node estate/_dev/test.mjs：規則＋機器人（亂玩／認真玩各 120 局）＋200 局不卡死、錢對得起來
-import assert from 'assert'; import '../core.js'; import '../maps.js'; import '../local.js'; const E = globalThis.ES;
+import assert from 'assert'; import '../core.js'; import '../maps.js'; import '../local.js'; import '../duel.js'; const E = globalThis.ES;
 // 地圖：100 格、繞一圈回到起點、不重疊
 { assert.equal(E.PATH.length, E.N); let x = 0, y = 0; for (const c of E.PATH) { x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } assert(x === 0 && y === 0); assert.equal(new Set(E.POS.map(p => p + '')).size, E.N) }
 // 每張地圖：格數、地名不重複、路線是一圈、房子位置不壓到路或別塊地、存檔記得地圖、跑得完
@@ -39,6 +39,10 @@ function play(seed, me, n = 1e5) { const s = E.newGame({ seed, me, rounds: 30 })
 { const a = play(11, 'smart', 300), b = E.load(E.save(a)); while (!a.over) { if (!E.tick(a)) E.ai(a); a.ev = [] } while (!b.over) { if (!E.tick(b)) E.ai(b); b.ev = [] } assert.deepEqual(E.rank(a), E.rank(b)) }
 // 在地事件：每張地圖都有不少地點對得到，錢對得起來
 globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); const n = E.TILES.filter(t => t[0] === 'land' && LOCAL.some(e => e[0].test(t[1]))).length; assert(n >= 20, id + ' 在地事件太少：' + n) } E.use('tw');
+// 挑戰：一天一次、每種玩法都跑得完、錢對得起來
+{ for (let k = 0; k < 300; k++) { const s = E.newGame({ seed: 900 + k }), m = money(s) - s.mint + s.burn, g = Object.keys(globalThis.ESDuel.GAMES)[k % 6]; s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1 + k % 3, game: g, pick: k % 4 } }); assert(s.log.some(l => l.includes(globalThis.ESDuel.GAMES[g][0]))); assert(!E.canDuel(s, 0)); assert.equal(money(s) - s.mint + s.burn, m) } }
+// 剪刀石頭布輸贏：石頭贏剪刀、布贏石頭、剪刀贏布
+{ const BEAT = { 石頭: '剪刀', 布: '石頭', 剪刀: '布' }; for (let k = 0; k < 120; k++) { const s = E.newGame({ seed: 40 + k }); s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1, game: 'rps', pick: k % 3 } }); const t = s.log.find(l => l.includes('剪刀石頭布：')), m = t.match(/你出(剪刀|石頭|布)、旺伯出(剪刀|石頭|布)/); assert(m, t); if (m[1] === m[2]) assert(t.includes('平手'), t); else assert(t.includes(BEAT[m[1]] === m[2] ? '你贏' : '旺伯贏'), t) } }
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上
