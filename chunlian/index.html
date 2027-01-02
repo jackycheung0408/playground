@@ -39,6 +39,7 @@ a{color:var(--gold)}
 .btn.main:active{transform:translate(2px,2px)}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:0}
 .btn[hidden]{display:none}
+#padFixRow[hidden]{display:none!important}
 #prDemo{width:min(100%,260px);height:auto;align-self:center;flex:none}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>.btn{flex:1}
@@ -182,6 +183,7 @@ details[open] summary{margin-bottom:8px}
   <div class="prog" id="padProg"></div>
   <div class="cvwrap"><canvas id="padCv"></canvas></div>
   <div class="chips" id="padTip" style="justify-content:center"></div>
+  <div id="padFixRow" style="display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;color:var(--mut)">筆法修飾<div class="chips" id="padFix"></div></div>
   <div class="tools">
     <label class="szbox"><span>筆粗</span><input type="range" id="padSize" min="0.04" max="0.12" step="0.005" aria-label="筆的粗細"><canvas id="padDemo" width="320" height="96" aria-label="筆觸預覽"></canvas></label>
     <button class="btn sm" id="padUndo">↶ 復原</button>
@@ -562,7 +564,7 @@ function drawPaper(ctx,x,y,w,h,pp,seed,diamond,noCorner){const R=mulberry(seed);
 // 畫一個字在 (x,y) 大小 s 的方格內。style：brush｜kai｜f:字體名｜{hand:筆畫資料}
 async function drawChar(ctx,ch,x,y,s,style,ink,opt){opt=opt||{};ctx.save();
   if(opt.rot){ctx.translate(x+s/2,y+s/2);ctx.rotate(opt.rot);ctx.translate(-x-s/2,-y-s/2)}
-  if(style&&style.hand){drawHand(ctx,style.hand,x,y,s,ink);ctx.restore();return}
+  if(style&&style.hand){await Promise.all(style.hand.strokes.filter(t=>t.g).map(t=>glyph(t.g[0])));drawHand(ctx,style.hand,x,y,s,ink);ctx.restore();return}
   const g=(style==='brush'||style==='kai')?await glyph(ch):null;
   if(g){const k=s/1024*.92,ox=x+s*.04,oy=y+s*.04+900*k;
     if(style==='kai'){ctx.save();ctx.setTransform(ctx.getTransform().multiply(new DOMMatrix([k,0,0,-k,ox,oy])));ctx.fillStyle=inkFill(ctx,ink,0,0,1024);
@@ -581,8 +583,31 @@ function synthTimes(m,s){const out=[];let t=0;for(let i=0;i<m.length;i++){if(i){
 // 手寫字：筆畫存成 0～1 座標，任何大小都能重畫
 // 每個字先畫在自己的方格畫布（大圖也不會吃光記憶體），再貼上去
 function cellCanvas(S){const c=document.createElement('canvas');c.width=c.height=S;return c}
+/* ---------- 筆法修飾：寫的那一筆像字帖的某一筆，就換上楷書的起筆收筆（位置長短照你寫的） ---------- */
+// 字形 1024 格（y 朝上）→ 寫字格 0～1；要和 padBg 畫底稿的位置一樣
+const GK=.88/1024*.92,GO=.06+.88*.04,gN=(x,y)=>[GO+x*GK,GO+(900-y)*GK];
+const OUT={};function outlineOf(ch,g,i){const k=ch+i;if(OUT[k])return OUT[k];const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',g.s[i]);const L=p.getTotalLength(),n=160;
+  return OUT[k]=Array.from({length:n},(_,j)=>{const q=p.getPointAtLength(L*j/n);return gN(q.x,q.y)})}
+// 找這一筆最像字帖的哪一筆；都不像回傳 null
+function matchStroke(st,ch){const g=ch&&(HZ&&HZ[ch]||HZX[ch]);if(!g||st.length<2)return null;const U=st.map(p=>[(p[0]-GO)/GK,(p[1]-GO)/GK]);let best=null,f=1e9;
+  g.m.forEach((m,i)=>{const a=judge(U,flipY(m));if(a.ok&&a.f<f){f=a.f;best=[ch,i]}});return best}
+// w：0 輕（照你的路線，只換筆形）／.5 中／1 重（幾乎是字帖）
+function fixedShape(st,w){const [ch,i]=st.g,g=HZ&&HZ[ch]||HZX[ch];if(!g||!g.s[i])return null;const N=48;
+  const m=resample(g.m[i].map(([a,b])=>gN(a,b)),N);let u=resample(st.map(p=>[p[0],p[1]]),N);
+  for(let r=0;r<6;r++)u=u.map((p,j)=>j&&j<N-1?[(u[j-1][0]+2*p[0]+u[j+1][0])/4,(u[j-1][1]+2*p[1]+u[j+1][1])/4]:p);
+  const mean=P=>P.reduce((a,p)=>[a[0]+p[0]/N,a[1]+p[1]/N],[0,0]),cm=mean(m),cu=mean(u);let A=0,B=0,D=0;
+  for(let j=0;j<N;j++){const ax=m[j][0]-cm[0],ay=m[j][1]-cm[1],bx=u[j][0]-cu[0],by=u[j][1]-cu[1];A+=ax*bx+ay*by;B+=ax*by-ay*bx;D+=ax*ax+ay*ay}
+  const th=Math.max(-.35,Math.min(.35,Math.atan2(B,A))),sc=Math.max(.75,Math.min(1.35,Math.hypot(A,B)/(D||1))),c=Math.cos(th)*sc,sn=Math.sin(th)*sc;
+  const T=m.map((p,j)=>{const x=p[0]-cm[0],y=p[1]-cm[1];return [(cu[0]+c*x-sn*y)*w+u[j][0]*(1-w),(cu[1]+sn*x+c*y)*w+u[j][1]*(1-w)]});
+  const tan=(P,j)=>{const a=P[Math.max(0,j-2)],b=P[Math.min(N-1,j+2)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/L,(b[1]-a[1])/L]};
+  const fat=Math.max(.75,Math.min(1.35,(st.sz||.075)/.075));
+  return outlineOf(ch,g,i).map(p=>{let bj=0,bt=0,bd=1e9;for(let j=0;j<N-1;j++){const a=m[j],b=m[j+1],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t);if(d<bd){bd=d;bj=j;bt=t}}
+    const mix=P=>[P[bj][0]+(P[bj+1][0]-P[bj][0])*bt,P[bj][1]+(P[bj+1][1]-P[bj][1])*bt],o=mix(m),q=mix(T),k=bt<.5?bj:bj+1,[tx,ty]=tan(m,k),[vx,vy]=tan(T,k),dx=p[0]-o[0],dy=p[1]-o[1],al=dx*tx+dy*ty,ac=(dy*tx-dx*ty)*fat;
+    return [q[0]+al*vx-ac*vy,q[1]+al*vy+ac*vx]})}
 function drawHand(ctx,h,x,y,s,ink){const S=Math.max(8,Math.ceil(s)),cell=cellCanvas(S),cc=cell.getContext('2d');
-  h.strokes.forEach((st,i)=>{const L=inkLayer(S,S);brushStroke(L,st.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:(st.sz||h.size)*S,tip:st.tip,color:inkFill(L,ink,0,0,S),seed:(h.seed||1)+i*13});compositeInk(cc,TMP,{bleed:ink.bleed,blur:Math.max(1,S*.012)})});
+  h.strokes.forEach((st,i)=>{const L=inkLayer(S,S),shape=st.g&&st.lv>0&&(st.tip||'mao')==='mao'?fixedShape(st,(st.lv-1)/2):null;
+    if(shape){L.fillStyle=inkFill(L,ink,0,0,S);L.beginPath();shape.forEach((p,j)=>L[j?'lineTo':'moveTo'](p[0]*S,p[1]*S));L.closePath();L.fill();compositeInk(cc,TMP,{bleed:ink.bleed,blur:Math.max(1,S*.012)});return}
+    brushStroke(L,st.map(p=>({x:p[0]*S,y:p[1]*S,t:p[2],p:p[3]})),{size:(st.sz||h.size)*S,tip:st.tip,color:inkFill(L,ink,0,0,S),seed:(h.seed||1)+i*13});compositeInk(cc,TMP,{bleed:ink.bleed,blur:Math.max(1,S*.012)})});
   ctx.drawImage(cell,x,y,s,s)}
 
 /* ---------- 春聯排版與門口場景 ---------- */
@@ -668,8 +693,8 @@ let M1={texts:{},hand:{},order:[],idx:0,fmt:null,workId:null};
 function m1Reset(){Object.assign(M1,{texts:m1Defaults(),hand:{},order:[],idx:0,fmt:null,workId:null});pad.strokes=[];pad.dirty=true}
 function m1Order(){M1.order=[];for(const [k,label,n] of m1Parts())for(let i=0;i<n;i++)M1.order.push({k,label,i,n,key:k+i});M1.fmt=W1.fmt;M1.idx=Math.max(0,Math.min(M1.idx,M1.order.length-1))}
 /* 草稿與作品集（localStorage）：筆畫陣列另存筆粗 sz */
-const serHand=h=>Object.fromEntries(Object.entries(h).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(st=>({sz:st.sz,tip:st.tip,p:st}))}]));
-const deHand=h=>Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(o=>{const a=o.p.slice();a.sz=o.sz;a.tip=o.tip;return a})}]));
+const serHand=h=>Object.fromEntries(Object.entries(h).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(st=>({sz:st.sz,tip:st.tip,g:st.g,lv:st.lv,p:st}))}]));
+const deHand=h=>Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k,{size:v.size,seed:v.seed,strokes:v.strokes.map(o=>{const a=o.p.slice();a.sz=o.sz;a.tip=o.tip;a.g=o.g;a.lv=o.lv;return a})}]));
 const m1Snap=()=>({fmt:W1.fmt,paper:W1.paper,ink:W1.ink,texts:{...M1.texts},hand:serHand(M1.hand),idx:M1.idx,workId:M1.workId});
 function m1Apply(d){Object.assign(W1,{fmt:d.fmt,paper:d.paper,ink:d.ink});Object.assign(M1,{texts:{...d.texts},hand:deHand(d.hand),idx:d.idx||0,workId:d.workId||null});m1Order()}
 function draftSave(){if(Object.keys(M1.hand).length)ls.set('cl.draft',m1Snap());else localStorage.removeItem('cl.draft')}
@@ -705,11 +730,11 @@ $('#m1Guide').onclick=()=>{W1.guide=!W1.guide;m1Render()};
 $('#m1Start').onclick=()=>{ls.set('cl.m1',W1);draftClear();Object.assign(M1,{hand:{},idx:0,workId:null});m1Order();show('pad');padOpen()};
 
 // 寫字板
-const pad={cv:$('#padCv'),strokes:[],cur:null,size:ls.get('cl.brush',.075),tip:ls.get('cl.tip','mao'),base:null};
-function padLayout(){const w=Math.min($('#pad').clientWidth-32,window.innerHeight-420,560),px=Math.max(240,Math.round(w));pad.px=px;pad.cv.width=px*DPR;pad.cv.height=px*DPR;pad.cv.style.width=px+'px';pad.cv.style.height=px+'px'}
+const pad={cv:$('#padCv'),strokes:[],cur:null,size:ls.get('cl.brush',.075),tip:ls.get('cl.tip','mao'),fix:ls.get('cl.fix',2),base:null};
+function padLayout(){const w=Math.min($('#pad').clientWidth-32,window.innerHeight-470,560),px=Math.max(240,Math.round(w));pad.px=px;pad.cv.width=px*DPR;pad.cv.height=px*DPR;pad.cv.style.width=px+'px';pad.cv.style.height=px+'px'}
 function padItem(){return M1.order[M1.idx]}
 function guideChar(){const it=padItem();return ((M1.texts[it.k]||'')[it.i]||'').trim()}
-async function padBg(){const S=pad.cv.width,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');drawPaper(x,0,0,S,S,paperOf(W1.paper),11+M1.idx,false,true);
+async function padBg(){if(guideChar())glyph(guideChar()).then(()=>{if(pad.strokes.some(t=>t.g)){pad.dirty=true;padDraw()}});const S=pad.cv.width,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');drawPaper(x,0,0,S,S,paperOf(W1.paper),11+M1.idx,false,true);
   x.strokeStyle='rgba(255,215,140,.45)';x.lineWidth=Math.max(1,S/300);x.setLineDash([S/60,S/80]);x.beginPath();x.moveTo(S/2,0);x.lineTo(S/2,S);x.moveTo(0,S/2);x.lineTo(S,S/2);x.moveTo(0,0);x.lineTo(S,S);x.moveTo(S,0);x.lineTo(0,S);x.stroke();x.setLineDash([]);x.strokeRect(S*.04,S*.04,S*.92,S*.92);
   const ch=guideChar();if(W1.guide&&ch){x.globalAlpha=.2;await drawChar(x,ch,S*.06,S*.06,S*.88,'kai',{c:'#2a0a05',bleed:'transparent'});x.globalAlpha=1}
   pad.base=c;padDraw()}
@@ -732,7 +757,9 @@ function padOpen(){padLayout();padLoad();const it=padItem();$('#padTitle').textC
   const pr=$('#padProg');pr.innerHTML='';let lastK=null;M1.order.forEach((o,i)=>{if(lastK&&o.k!==lastK){const g=document.createElement('i');g.className='gap';pr.append(g)}lastK=o.k;const b=document.createElement('i');b.textContent=((M1.texts[o.k]||'')[o.i]||'').trim()||'·';b.className=(i===M1.idx?'on ':'')+(M1.hand[o.key]?'done':'');b.onclick=()=>{padSave();M1.idx=i;padOpen()};pr.append(b)});
   $('#padPrev').disabled=M1.idx===0;$('#padNext').textContent=M1.idx===M1.order.length-1?'貼到門口 ›':'下一字 ›';padBg()}
 const TIPS=[{id:'mao',label:'毛筆'},{id:'round',label:'圓頭'},{id:'flat',label:'扁頭'},{id:'dry',label:'飛白'}];
-function padTips(){chips($('#padTip'),TIPS,pad.tip,v=>{pad.tip=v;ls.set('cl.tip',v);padPreview()})}
+const FIXES=[{id:0,label:'不修'},{id:1,label:'輕'},{id:2,label:'中'},{id:3,label:'重'}];
+function padTips(){chips($('#padTip'),TIPS,pad.tip,v=>{pad.tip=v;ls.set('cl.tip',v);padTips();padPreview()});
+  $('#padFixRow').hidden=pad.tip!=='mao';chips($('#padFix'),FIXES,pad.fix,v=>{pad.fix=v;ls.set('cl.fix',v);pad.strokes=pad.strokes.map(t=>{const a=t.slice();Object.assign(a,{sz:t.sz,tip:t.tip,g:t.g,lv:v});return a});pad.dirty=true;padDraw();padSave()})}
 // 每一筆存 [x,y,t,p]，x、y 是 0～1；時間毫秒（從這筆開始算）
 function padPt(e,t0){const r=pad.cv.getBoundingClientRect();const p=e.pointerType==='pen'||(e.pointerType==='touch'&&e.pressure>0&&e.pressure!==.5&&e.pressure!==1)?e.pressure:-1;return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.timeStamp-t0,p]}
 // 合併的移動事件（有些瀏覽器或合成事件會回傳空陣列）
@@ -740,7 +767,7 @@ const coal=e=>{const c=e.getCoalescedEvents?e.getCoalescedEvents():[];return c.l
 let padRaf=0;
 pad.cv.addEventListener('pointerdown',e=>{e.preventDefault();if(pad.cur&&e.pointerType!=='pen')return;try{pad.cv.setPointerCapture(e.pointerId)}catch(_){}pad.t0=e.timeStamp;pad.pid=e.pointerId;pad.cur=[padPt(e,pad.t0)];pad.curSize=pad.size;padDraw(true)});
 pad.cv.addEventListener('pointermove',e=>{if(!pad.cur||e.pointerId!==pad.pid)return;const evs=coal(e);for(const ev of evs)pad.cur.push(padPt(ev,pad.t0));if(!padRaf)padRaf=requestAnimationFrame(()=>{padRaf=0;padDraw(true)})});
-function padUp(e){if(!pad.cur||e.pointerId!==pad.pid)return;pad.cur.push(padPt(e,pad.t0));{const st=pad.cur.map(p=>p.map(v=>Math.round(v*1000)/1000));st.sz=pad.curSize;st.tip=pad.tip;pad.strokes.push(st)}pad.cur=null;pad.dirty=true;padDraw();padSave()}
+function padUp(e){if(!pad.cur||e.pointerId!==pad.pid)return;pad.cur.push(padPt(e,pad.t0));{const st=pad.cur.map(p=>p.map(v=>Math.round(v*1000)/1000));st.sz=pad.curSize;st.tip=pad.tip;st.g=matchStroke(st,guideChar());st.lv=pad.fix;pad.strokes.push(st)}pad.cur=null;pad.dirty=true;padDraw();padSave()}
 pad.cv.addEventListener('lostpointercapture',padUp);pad.cv.addEventListener('pointerup',padUp);pad.cv.addEventListener('pointercancel',padUp);
 $('#padUndo').onclick=()=>{pad.strokes.pop();pad.dirty=true;padDraw();padSave()};
 $('#padClear').onclick=()=>{pad.strokes=[];pad.dirty=true;padDraw();padSave()};

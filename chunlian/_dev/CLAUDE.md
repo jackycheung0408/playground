@@ -47,3 +47,4 @@
 - 解鎖（2027-01-02 使用者定：NT$29 永久、收款頁＋解鎖碼）：未解鎖時存圖／分享／列印檔蓋浮水印（`watermark`）；碼存 `cl.unlock`，RPC `cl_unlock`（`supabase/cl_unlock.sql`，一碼 3 台）。**`PAY_URL` 填好且 SQL 套用前不要推上線**。
 - 手寫修邊（2027-01-02 使用者要）：`brushStroke` 非 `syn` 的筆畫自動磨掉手指抖動，轉折與頭尾保留；原始座標照存。
 - 紙上放圖（`cl.deco`={src,mode}，縮到 600px、只存本機）：淡底紋／四角／鋪滿，畫在 `drawPaper` 裡。
+- 筆法修飾（`cl.fix` 0～3，預設中；只有毛筆筆頭）：放開手指後，像字帖某筆的就換成楷書筆形（`matchStroke`／`fixedShape`），每筆存 `st.g=[字,第幾筆]`、`st.lv`。不像的維持毛筆筆觸。
