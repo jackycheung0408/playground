@@ -45,8 +45,13 @@
     for (let i = 0; i < 2; i++) placeGod(s, i ? 'qiong' : 'cai');
     s.gods[0].k = pick(s, ['cai', 'fu', 'tu']); s.gods[1].k = pick(s, ['qiong', 'shuai']);
     // 像大富翁6：開局每人先拿 2 張小卡，路上隨時有卡可以撿
-    for (const P of s.pl) while (P.items.length < 2) P.items.push(pick(s, LIGHT_CARDS));
-    s.drops = []; dropCards(s); begin(s); return s;
+    for (const P of s.pl) while (P.items.length < (o.cards == null ? 2 : o.cards)) P.items.push(pick(s, LIGHT_CARDS));
+    s.drops = []; dropCards(s);
+    // 開局選項：起始資金倍數、對手人數、物價幾天漲一次（0＝不漲）。改過就不上排行榜
+    const money = o.money || 1, foes = o.foes || 3; s.infl = o.infl == null ? 5 : o.infl; s.custom = money !== 1 || foes !== 3 || s.infl !== 5 || (o.cards != null && o.cards !== 2);
+    for (const P of s.pl) { P.cash = Math.round(P.cash * money); P.bank = Math.round(P.bank * money) }
+    for (let i = 3; i > foes; i--) { const P = s.pl[i]; P.alive = false; P.out = true; P.cash = P.bank = 0; P.items = []; s.outs.push(i) }
+    begin(s); return s;
   }
   const LIGHT_CARDS = ['dice', 'block', 'free', 'turn'], DROPS = 5;   // 路上同時最多幾張
   function dropCards(s) { s.drops = s.drops || []; for (let tries = 0; s.drops.length < DROPS && tries < 40; tries++) { const i = ri(s, N); if (TILES[i][0] === 'start' || s.drops.some(d => d.i === i) || s.pl.some(P => P.alive && P.pos === i)) continue; s.drops.push({ i, k: pick(s, Object.keys(CARDS)) }) } }
@@ -56,7 +61,7 @@
   const price = (s, i) => Math.round(GROUP[tile(i)[2]][1] * s.idx * (s.boom[tile(i)[2]] ? 1.5 : 1) / 10) * 10;
   const upCost = (s, i) => Math.round(price(s, i) * .6 / 10) * 10;
   const value = (s, i) => price(s, i) + upCost(s, i) * s.tiles[i].lv;
-  const toll1 = (s, i) => Math.round(price(s, i) * (.5 + 1.4 * s.tiles[i].lv) / 10) * 10;
+  const toll1 = (s, i) => Math.round(price(s, i) * (.5 + 1.6 * s.tiles[i].lv) / 10) * 10;
   // 同一路段、同一個主人、連在一起的地，過路費加總
   function run(s, i) { const o = s.tiles[i].o, g = tile(i)[2], r = [i]; for (const d of [-1, 1]) for (let j = wrap(i + d); s.tiles[j].o === o && tile(j)[2] === g && !r.includes(j); j = wrap(j + d)) r.push(j); return r }
   const toll = (s, i) => run(s, i).reduce((a, j) => a + toll1(s, j), 0);
@@ -243,7 +248,7 @@
   function newDay(s) {
     s.day++; s.round++;
     for (const q of alive(s)) { const P = s.pl[q], a = Math.floor(P.bank * .01); P.bank += a; s.mint += a }
-    if (s.day % 5 === 0) { s.idx = Math.round((s.idx + .1) * 10) / 10; say(s, `物價上漲，物價指數 ${s.idx}`) }
+    const every = s.infl == null ? 5 : s.infl; if (every && s.day % every === 0) { s.idx = Math.round((s.idx + .1) * 10) / 10; say(s, `物價上漲，物價指數 ${s.idx}`) }
     for (const g in s.boom) if (--s.boom[g] <= 0) delete s.boom[g];
     s.gods.forEach((g, i) => { if (g.i < 0 && --g.wait <= 0) { placeGod(s, pick(s, i ? ['qiong', 'shuai'] : ['cai', 'fu', 'tu']), i) } });
     if (s.day % 3 === 0) dropCards(s);
@@ -296,7 +301,7 @@
     return null;
   }
   // 排行榜分數：總資產每 100 元 1 分（上限 3000）＋名次獎勵（1000／400／150／0）；不滿 10 天或你破產＝不上榜
-  function score(s) { if (!s.over || s.online || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + [1000, 400, 150, 0][r] }
+  function score(s) { if (!s.over || s.online || s.custom || s.round < 11 || !s.pl[0].alive) return null; const r = s.rank.indexOf(0); return Math.min(3000, Math.floor(assets(s, 0) / 100)) + [1000, 400, 150, 0][r] }
   const save = s => JSON.stringify(Object.assign({}, s, { ev: [] })), load = t => { const s = JSON.parse(t); s.map = s.map || 'tw'; if (root.ES.use) root.ES.use(s.map); if (s.tiles.length !== N) throw new Error('舊地圖的存檔'); s.ev = []; return s };
   root.ES = { canDuel, duel, N, TILES, POS, PATH, GROUP, CARDS, GODS, NAMES, MAXLV, HAND, START_CASH, START_BANK, newGame, tick, answer, useCard, roll, price, upCost, value, toll, toll1, run, assets, rank, score, alive, save, load, ai, wrap, AIW };
 })(typeof window === 'undefined' ? globalThis : window);

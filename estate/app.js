@@ -165,7 +165,7 @@
     fit((lead ? '👑' : '') + p.n, x + w / 2, y + 10.5, 11.5, '#fff', w - (p.god ? 30 : 8), 'center'); if (p.god) godDot(p, x + w - 10, y + 10);
     const D = window.ES3D, face = D && D.ready && D.portrait(i, i === ME), r = tall ? 30 : 24, px = x + 2, py = y + 20;
     if (face) g.drawImage(face, px, py, r, r); else avatar(i, px + r / 2, py + r / 2, r / 2 - 3);
-    if (!p.alive) { T('破產', x + (w + r) / 2, py + r / 2, 14, '#8a1a10', 'center', 900); return }
+    if (!p.alive) { T(p.out ? '沒參加' : '破產', x + (w + r) / 2, py + r / 2, 14, '#8a1a10', 'center', 900); return }
     fit(short(all[i]), x + r + 3, py + r / 2 - 1, 16, '#3a1a08', w - r - 5);
     if (tall) { fit('💵' + short(p.cash), x + 4, y + 57, 10.5, '#5a3a18', w - 8); fit('🏦' + short(p.bank), x + 4, y + 69, 10.5, '#2a7a3a', w - 8); rr('rgba(0,0,0,.12)', x + 4, y + h - 5, w - 8, 3, 1.5); rr(COL[i], x + 4, y + h - 5, (w - 8) * all[i] / top, 3, 1.5) }
     else fit(`💵${short(p.cash)} 🏦${short(p.bank)}`, x + 4, y + h - 9, 10, '#5a3a18', w - 8);
@@ -326,11 +326,16 @@
   let mapSel = localStorage.getItem('es.map'); if (!E.MAPS[mapSel]) mapSel = 'tw';
   function useMap(id) { E.use(id); geo(); view.x = iso(...E.POS[0])[0]; view.y = iso(...E.POS[0])[1] }
   function pickMap(id) { mapSel = id; try { localStorage.setItem('es.map', id) } catch (e) { } useMap(id) }
-  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 300, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
-    const start = () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0, map: mapSel })), yy = y + 162;
+  // 開局選項：[鍵, 名稱, [[值, 顯示]…]]；預設是中間那個
+  const OPTS = [['money', '起始資金', [[1, '普通'], [2, '富裕 ×2'], [.5, '窮苦 ×½']]], ['foes', '對手', [[3, '3 個'], [2, '2 個'], [1, '1 個']]], ['cards', '開局卡片', [[2, '2 張'], [4, '4 張'], [0, '沒有']]], ['infl', '物價', [[5, '普通'], [3, '漲很快'], [0, '不漲']]]];
+  let opts = {}; try { opts = JSON.parse(localStorage.getItem('es.opt')) || {} } catch (e) { }
+  const optOf = o => o[2].find(v => v[0] === opts[o[0]]) || o[2][0];
+  function drawMenu() { btns = []; rr('rgba(30,20,10,.55)', 0, 0, W, H, 0); const w = Math.min(340, W - 32), x = (W - w) / 2, h = 404, y = (H - h) / 2; rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
+    const start = () => go(E.newGame({ seed: Math.random() * 1e9 | 0, rounds: 0, map: mapSel, ...Object.fromEntries(OPTS.map(o => [o[0], optOf(o)[0]])) })), yy = y + 266;
     // 先畫開始按鈕：鍵盤空白鍵按的是第一顆
-    btn(x + 16, yy, w - 32, 60, '開始遊戲', start, { c: '#ffd23a', sub: '玩到只剩一人' }); btn(x + 16, yy + 72, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
+    btn(x + 16, yy, w - 32, 60, '開始遊戲', start, { c: '#ffd23a', sub: OPTS.every(o => optOf(o) === o[2][0]) ? '玩到只剩一人' : '自訂開局，不計排行榜' }); btn(x + 16, yy + 72, w - 32, 44, '← 返回', () => { menu = null; A.menu() }, { z: 16 });
     T('選地圖', x + w / 2, y + 26, 20, '#3a1a08', 'center', 900);
+    OPTS.forEach((o, i) => { const ow = (w - 38) / 2, cur = optOf(o); btn(x + 16 + (i % 2) * (ow + 6), y + 156 + Math.floor(i / 2) * 52, ow, 46, cur[1], () => { opts[o[0]] = o[2][(o[2].indexOf(cur) + 1) % o[2].length][0]; try { localStorage.setItem('es.opt', JSON.stringify(opts)) } catch (e) { } }, { z: 16, sub: o[1] + '（點了換）', c: cur === o[2][0] ? '#fff4d8' : '#ffb066' }) });
     // 七張地圖同樣大小、4＋3 排列（全台灣獨佔一整排會被看成表頭）
     const cw = (w - 32 - 18) / 4;
     Object.keys(E.MAPS).forEach((id, i) => btn(x + 16 + (i % 4) * (cw + 6), y + 50 + Math.floor(i / 4) * 52, cw, 44, E.MAPS[id].n, () => pickMap(id), { c: id === mapSel ? '#ff8a2a' : '#fff4d8', z: 15 })) }
@@ -402,9 +407,9 @@
   const A = PGArcade({ id: 'estate', menu() { if (A.S && A.S.pl) save(A.S); titleSync(); if (net()) net().menu() }, start(opt) { if (opt.c) queueMicrotask(resume); else if (!opt.net) useMap(mapSel); if (opt.net) queueMicrotask(net().begin); menu = 1; pan = { x: 0, y: 0 }; world = false; drag = null; meets = []; sheet = null; modal = null; banner = null; pops = []; hop = null; speed = 1; diceT = 0; return {} },
     tick, draw, down, move, up() { drag = null }, key(c, d) { if (!d) return; if (c === 'Space' || c === 'Enter') { if (modal) { cardTap(); return } const b = btns[btns.length && menu ? 0 : 0]; if (b) { b.f(); if (A.S && A.S.pl) fx(A.S) } } else if (/^Digit/.test(c) && sheet && sheet.k === 'pick') { const v = +c.slice(5); if (v) { E.answer(A.S, { use: sheet.c, arg: v }); sheet = null; fx(A.S) } } },
     over(s) { const r = s.rank ? s.rank.indexOf(ME) : 3, v = E.score(s), [b, nw] = PGArcade.best('es', v || 0);
-        const table = () => s.rank.map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n');
+        const table = () => s.rank.filter(i => !s.pl[i].out).map((i, j) => `${j + 1}. ${s.pl[i].n}　${s.pl[i].alive ? money(E.assets(s, i)) : '破產'}`).join('\n');
         if (s.online) return { t: s.pl[ME].alive ? ['你贏了！', '第二名', '第三名', '最後一名'][r] : '破產了…', d: `${s.pl[s.rank[0]].n} 第一`, p: table() + '\n連線對戰不計入排行榜' };
-      return { t: !s.pl || !s.pl[0].alive ? '破產了…' : [s.map === 'tw' ? '你是環島首富！' : `你是${E.MAPS[s.map].n}首富！`, '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? table() + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
+      return { t: !s.pl || !s.pl[0].alive ? '破產了…' : [s.map === 'tw' ? '你是環島首富！' : `你是${E.MAPS[s.map].n}首富！`, '第二名', '第三名', '最後一名'][r], d: v ? v.toLocaleString() + ' 分' : '沒有上榜', p: (s.rank ? table() + '\n' : '') + `玩了 ${Math.min(s.round - 1, s.mode || 999)} 天・` + (v ? (nw ? '個人新紀錄' : `個人最佳 ${b.toLocaleString()} 分`) : s.custom ? '自訂開局不計排行榜' : '要玩滿 10 天、沒破產才上榜'), score: v, submit: (v2, e) => PGBoard.submit('estate', v2, e) } } });
   window.ESApp = { A, go, fx: () => fx(A.S) };
   titleSync();
   // 離開時存檔

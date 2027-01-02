@@ -43,6 +43,8 @@ globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); c
 { for (let k = 0; k < 300; k++) { const s = E.newGame({ seed: 900 + k }), m = money(s) - s.mint + s.burn, g = Object.keys(globalThis.ESDuel.GAMES)[k % 6]; s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1 + k % 3, game: g, pick: k % 4 } }); assert(s.log.some(l => l.includes(globalThis.ESDuel.GAMES[g][0]))); assert(!E.canDuel(s, 0)); assert.equal(money(s) - s.mint + s.burn, m) } }
 // 剪刀石頭布輸贏：石頭贏剪刀、布贏石頭、剪刀贏布
 { const BEAT = { 石頭: '剪刀', 布: '石頭', 剪刀: '布' }; for (let k = 0; k < 120; k++) { const s = E.newGame({ seed: 40 + k }); s.q = { k: 'pre' }; E.answer(s, { duel: { q: 1, game: 'rps', pick: k % 3 } }); const t = s.log.find(l => l.includes('剪刀石頭布：')), m = t.match(/你出(剪刀|石頭|布)、旺伯出(剪刀|石頭|布)/); assert(m, t); if (m[1] === m[2]) assert(t.includes('平手'), t); else assert(t.includes(BEAT[m[1]] === m[2] ? '你贏' : '旺伯贏'), t) } }
+// 開局選項：對手少、錢加倍、物價不漲；自訂不上榜，預設照舊
+{ const s = E.newGame({ seed: 8, foes: 1, money: 2, cards: 0, infl: 0 }); assert.equal(s.pl.filter(p => p.alive).length, 2); assert.equal(s.pl[0].cash, E.START_CASH * 2); assert.equal(s.pl[0].items.length, 0); let i = 0; s.pl[0].ai = 'smart'; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = [] } assert(s.over); assert.equal(s.idx >= 1, true); assert.equal(E.score(s), null); assert(!E.newGame({ seed: 8 }).custom) }
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上
