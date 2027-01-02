@@ -3,7 +3,7 @@ import {spawn} from 'child_process';import fs from 'fs';import os from 'os';
 const S=os.tmpdir()+'/',sl=t=>new Promise(r=>setTimeout(r,t));
 export async function open(w,h,port=9337){
  const prof=fs.mkdtempSync(os.tmpdir()+'/pgshot-'),wipe=()=>{try{p.kill('SIGKILL')}catch(e){}try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5,retryDelay:100})}catch(e){}};process.on('exit',wipe);
- const p=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+prof,'--no-first-run','about:blank'],{stdio:'ignore'});
+ const p=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--mute-audio','--remote-debugging-port='+port,'--user-data-dir='+prof,'--no-first-run','about:blank'],{stdio:'ignore'});
  let t;for(let i=0;i<60&&!t;i++){await sl(200);try{t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page')}catch(e){}}
  const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const m={},errs=[];
  ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id)m[d.id](d);else if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description)};

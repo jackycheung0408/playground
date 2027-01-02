@@ -23,6 +23,9 @@
   let muted = false; try { muted = localStorage.getItem(K) === '1' } catch (e) {}
   let ac = null;
   const ctx = () => { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return null; ac = new A() } if (ac.state === 'suspended') ac.resume(); return ac };
+  // 瀏覽器第一次啟動聲音要 0.1～0.18 秒，若等到打中東西才啟動，畫面會停一下。改在玩家第一次點（通常是選單）就先啟動；靜音時不啟動。
+  const EV = ['pointerup', 'touchend', 'click', 'keydown'], wake = () => { if (muted) return; try { const c = ctx(); if (!c || c.state === 'running') EV.forEach(e => root.removeEventListener(e, wake, true)) } catch (e) {} };
+  if (typeof document !== 'undefined' && root.addEventListener) EV.forEach(e => root.addEventListener(e, wake, { capture: true, passive: true }));
   function tone(f, d = .08, type = 'triangle', v = .14, at = 0, to) {
     if (muted) return; const c = ctx(); if (!c) return;
     try { const o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + d);

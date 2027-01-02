@@ -116,7 +116,13 @@ function box(x0,x1,z0,z1,y0,y1,f,side,top){z0=Math.max(z0,-3.4);if(z1<=z0)return
   if(y1<camH)gq(x0,x1,z0,z1,top,y1);
   face(x0,x1,z0,y0,y1,f)}
 function face(x0,x1,z,y0,y1,f){c.fillStyle=f;c.fillRect(PX(x0,z),PY(y1,z),PX(x1,z)-PX(x0,z),PY(y0,z)-PY(y1,z))}
-const txt=(t,x,y,z,s,f)=>{const k=K(z)*s;if(k<5)return;c.fillStyle=f;c.font='900 '+k+'px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,PX(x,z),PY(y,z))};
+// 招牌字：每格字級都不同，直接 fillText 會讓瀏覽器每格重新造字（手機只剩十幾格）。先畫成幾種大小的圖，取「不小於需要」的那張縮小貼上，不會糊
+const GL=new Map();
+function glyph(t,f,px){let z=24;while(z<px&&z<768)z*=1.5;z=Math.round(z);const key=t+f+z;let g=GL.get(key);if(g)return g;
+  const cv=document.createElement('canvas'),m=cv.getContext('2d'),F='900 '+z+'px "Noto Sans TC",sans-serif';m.font=F;const w=Math.ceil(m.measureText(t).width+z*.2),h=Math.ceil(z*1.4);cv.width=w;cv.height=h;
+  m.font=F;m.fillStyle=f;m.textAlign='center';m.textBaseline='middle';m.fillText(t,w/2,h/2);g={cv,z,w,h};GL.set(key,g);return g}
+if(document.fonts){document.fonts.ready.then(()=>GL.clear());document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>GL.clear())}
+const txt=(t,x,y,z,s,f)=>{const k=K(z)*s;if(k<5)return;const g=glyph(t,f,k*DPR),q=k/g.z;c.drawImage(g.cv,PX(x,z)-g.w*q/2,PY(y,z)-g.h*q/2,g.w*q,g.h*q)};
 const CAR=[['#f4f1ea','#cfc9bd','#ffffff'],['#4f86c6','#37639a','#6c9fd8'],['#c9493f','#97322b','#dd665b'],['#55606e','#3b4450','#6f7b8a'],['#b9c4c9','#8d999f','#d3dcdf'],['#2f8f83','#216a61','#48a99c']];
 function shade(x,hw,z0,z1){gq(x-hw-.05,x+hw+.05,z0-.12,z1+.05,'rgba(43,35,64,.35)')}
 function carAt(k,x,z,col,blink){const hw=KINDS[k].hw,z1=z+KINDS[k].len;shade(x,hw,z,z1);
