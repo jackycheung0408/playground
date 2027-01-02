@@ -66,11 +66,11 @@ canvas{display:block;touch-action:none;outline:3px solid #15181f;box-shadow:6px 
     <p id="dbest"></p>
     <div id="lvls"></div>
     <button class="btn" id="rank">排行榜</button>
-    <div class="rule">
+    <details class="pg-rules"><summary>怎麼玩</summary><div class="rule">
       <b>玩法</b>：手指在紙上畫線，按 <b>▶ 放球</b>，線跟球一起受重力掉落。讓<b>每顆球</b>都滾進籃框。<br>
       <b>紅色尖刺</b>碰到就失敗；<b>斜線區</b>不能畫；墨水有限。<br>
       筆數越少星越多。<b>限時連解</b>：5 分鐘內過幾關算幾分，越後面越難，每過一題 +8 秒，跳過扣 20 秒；球停住 2 秒算失敗。今日挑戰比<b>最少筆數</b>（同筆數比墨水）。
-    </div>
+    </div></details>
   </div>
 </div>
 <div id="game" hidden>
@@ -98,6 +98,6 @@ canvas{display:block;touch-action:none;outline:3px solid #15181f;box-shadow:6px 
 <script src="app.js?v=6"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
-<script src="../pg-top.js" data-menu='#title' data-back='#title a[href="../"]' data-snd='' data-how='' defer></script>
+<script src="../pg-top.js" data-menu='#title' data-back='#title a[href="../"]' data-snd='' data-how='#title .pg-rules' defer></script>
 </body>
 </html>
