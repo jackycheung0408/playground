@@ -163,16 +163,17 @@ export async function onRequestPost({ request, env }) {
   const contents = map ? [{ role: 'user', parts: [pic, { text: '找出分區。' }] }] : ask === undefined ? [{ role: 'user', parts: [pic, { text: '分析這張照片。' }] }]
     : [{ role: 'user', parts: [pic, { text: '這是我拍的照片，接下來我會問問題。' }] }, say('model', '好，請問。'), ...past.flatMap(p => [say('user', p.q), say('model', p.a)]), say('user', ask)];
   try {
-    // 旅帖（/trip/）：帶群的登入通行證，先扣那一群的每日次數，再扣全站的
+    // 旅帖（/trip/）：帶群的登入通行證，只算旅帖自己的次數（每群 100、合計 1000），不動福岡頁的
     if (body.t !== undefined) {
       if (!short(body.t, 100)) return out({ error: 'limit' }, 429);
       const g = await fetch(SB.replace('pg_trip_ai_take', 'tg_photo'), { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_t: body.t }) });
       if (!g.ok) return out({ error: 'busy' }, 502);
       if (await g.json() !== true) return out({ error: 'limit' }, 429);
-    }
+    } else {
     const q = await fetch(SB, { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: '{}' });
     if (!q.ok) return out({ error: 'busy' }, 502);
     if (await q.json() !== true) return out({ error: 'limit' }, 429);
+    }
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(map ? 12000 : 55000),
       body: JSON.stringify({ systemInstruction: { parts: [{ text: map ? MAP_PROMPT : forGroup(ask === undefined ? PROMPT : ASK_PROMPT, body) }] }, contents,

@@ -26,6 +26,8 @@ begin
   x := tg_admin(a->>'t', 'keys', null, null); r := r || case when x->>'key_edit' <> a->>'key_edit' and tg_login(a->>'g', a->>'key_edit', '新人', '1111', true)->>'err' = 'pin' then ' ✓' else ' ❌' end || ' 換邀請連結';
   for i in 1..100 loop perform tg_photo(a->>'t'); end loop;
   r := r || case when not tg_photo(a->>'t') and tg_photo(b->>'t') and not tg_photo('xx') then ' ✓' else ' ❌' end || ' 每群拍照上限';
+  insert into tg_group(id, key_edit, key_view, data, ai_day, ai_n) values ('zz', 'x', 'y', d, current_date, 1000);
+  r := r || case when not tg_photo(b->>'t') then ' ✓' else ' ❌' end || ' 全部群合計上限';
   perform tg_out(a->>'t'); r := r || case when tg_get(a->>'t')->>'err' = 'auth' then ' ✓' else ' ❌' end || ' 登出';
   select count(*) into n from unnest(array['tg_group','tg_member','tg_session']) q where has_table_privilege('anon', 'public.'||q, 'select,insert,update,delete');
   r := r || case when n = 0 and not has_function_privilege('anon','public.tg_issue(uuid, timestamptz)','execute') and not has_function_privilege('anon','public.tg_who(text)','execute') and has_function_privilege('anon','public.tg_get(text)','execute') then ' ✓' else ' ❌' end || ' 表不能直接讀';

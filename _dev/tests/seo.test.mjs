@@ -9,9 +9,9 @@ try {
   for (const g of games) { const d = g.href.replace(/[?#].*$/, ''); cp(d + 'index.html');
     const img = meta(fs.readFileSync(root + d + 'index.html', 'utf8'), 'og:image'); if (img) cp(img.replace('https://playgroundtw.com/', '').replace(/\?.*$/, '')) }
   build(tmp); const r = check(tmp); assert.deepEqual(r.bad, [], '\n' + r.bad.join('\n'));
-  // 有遊戲資料夾卻沒進 games.json（就不會進 sitemap）；trip-fuk27、trip 是刻意不列的行程頁
+  // 有遊戲資料夾卻沒進 games.json（就不會進 sitemap）；trip-fuk27 是刻意不列的行程頁
   const ids = new Set(games.map(g => g.href.split('/')[0]));
-  const lost = fs.readdirSync(root).filter(d => !/^[_.]/.test(d) && d !== 'covers' && d !== 'trip-fuk27' && d !== 'trip' && d !== 'node_modules' && fs.existsSync(root + d + '/index.html') && !ids.has(d));
+  const lost = fs.readdirSync(root).filter(d => !/^[_.]/.test(d) && d !== 'covers' && d !== 'trip-fuk27' && d !== 'node_modules' && fs.existsSync(root + d + '/index.html') && !ids.has(d));
   assert.deepEqual(lost, [], '這些資料夾沒寫進 games.json：' + lost);
   // 再跑一次結果不變
   const a = fs.readFileSync(tmp + '/goldfish/index.html', 'utf8'), b = fs.readFileSync(tmp + '/index.html', 'utf8'); build(tmp);

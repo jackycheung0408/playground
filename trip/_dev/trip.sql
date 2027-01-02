@@ -151,12 +151,13 @@ begin
   if v is null then return jsonb_build_object('err', 'auth'); end if;
   t := tg_issue(v, null); return tg_get(t) || jsonb_build_object('t', t);
 end $$;
--- 拍照分析：每群每天 100 次 AI 呼叫（UTC 換日），另外還有全站上限 pg_trip_ai_take
+-- 拍照分析：每群每天 100 次 AI 呼叫（UTC 換日），所有群合計每天 1000 次；和福岡頁的 pg_trip_ai_take 分開算
 create or replace function public.tg_photo(p_t text) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare m tg_member := tg_who(p_t); k int;
 begin
   if m.id is null then return false; end if;
+  if (select coalesce(sum(ai_n), 0) from tg_group where ai_day = current_date) >= 1000 then return false; end if;
   update tg_group set ai_n = case when ai_day = current_date then ai_n + 1 else 1 end, ai_day = current_date
     where id = m.gid and (ai_day is distinct from current_date or ai_n < 100) returning ai_n into k;
   return k is not null;
