@@ -3,7 +3,7 @@
  * 前半段是不碰畫面的房間規則（node 可測），後半段是房間畫面與連線。畫面端的接口在 app.js 的 ESApp。 */
 (function (root) {
   'use strict';
-  const SEATS = 8, ASK_LIMIT = 90e3, PRE_LIMIT = 34e3, GRACE = 6e3, HOST_WAIT = 180e3, KEEP = 30 * 60e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
+  const SEATS = 8, ASK_LIMIT = 90e3, PRE_LIMIT = 34e3, GRACE = 6e3, HOST_WAIT = 180e3, HOLD_WAIT = 30 * 60e3, KEEP = 12 * 3600e3, CPU = ['胖老闆', '旺伯', '珍珠妹', '胖老闆', '阿嬤', '里長伯', '夜市哥', '麵攤嫂'], CPU_STYLE = ['card', 'land', 'safe', 'card', 'safe', 'land', 'card', 'safe'];
 
   // 房間名單（真人，第 0 個是房主）→ 四個座位；空位給電腦。暱稱最多 6 個字、重複的加編號
   function seats(list) {
@@ -16,7 +16,7 @@
   }
   // 房主收到客人的答案：要輪到他、而且是回答「現在這一題」（qn）才算
   function accept(E, s, seat, qn, m) {
-    if (s.over || !s.q || E.actor(s) !== seat || s.pl[seat].ai || m.qn !== qn) return false;
+    if (s.over || s.hold || !s.q || E.actor(s) !== seat || s.pl[seat].ai || m.qn !== qn) return false;
     E.answer(s, m.a); return true;
   }
   // 上一場的紀錄還能不能回去（關掉 app 再開用）
@@ -121,8 +121,8 @@
     });
     timer = setInterval(beat, 2000);
   }
-  function quit() {
-    if (ch) { if (host) send({ k: 'bye' }); const c = ch; ch = null; setTimeout(() => sb.removeChannel(c), 300) }
+  function quit(keep) {   // keep：房主只是先離開，之後要回來，不叫大家散場
+    if (ch) { if (host && !keep) send({ k: 'bye' }); const c = ch; ch = null; setTimeout(() => sb.removeChannel(c), 300) }
     clearInterval(timer); code = null; host = false; list = []; playing = false; queue = []; sent = null; next = null; away = {}; hostGone = 0; gotN = 0; gid = 0; lastQ = null;
     box.hidden = true; $('#nHost').hidden = true; helloAt = 0;
   }
@@ -144,10 +144,10 @@
       remember(s);
       for (const i in away) if (now - away[i] > GRACE && takeover(s, +i)) app().fx();
       const w = E.actor(s);   // 房主自己（0）有畫面倒數，不代答
-      if (!s.over && s.q && w && !s.pl[w].ai && now - asked > (s.q.k === 'pre' || s.q.k === 'reply' ? PRE_LIMIT : ASK_LIMIT) && auto(E, s)) app().fx();
+      if (!s.over && !s.hold && s.q && w && !s.pl[w].ai && now - asked > (s.q.k === 'pre' || s.q.k === 'reply' ? PRE_LIMIT : ASK_LIMIT) && auto(E, s)) app().fx();
       send({ k: 's', gid, n: seq, qn, s: pack(s), ev: [] });
     } else {
-      if (hostGone && now - hostGone > HOST_WAIT) return ended('房主離線太久，這局結束');
+      if (hostGone && now - hostGone > (live() && S().hold ? HOLD_WAIT : HOST_WAIT)) return ended('房主離線太久。房主回來後可以按「回到上一場」', true);
       if (hostGone && now - hostGone > GRACE && live() && !S().log.includes(WAITING)) S().log.push(WAITING);
       if (!hostId && helloAt && now - helloAt > 5000) { hint('找不到房主'); const b = $('#nHost'); b.hidden = false; b.textContent = `我是房主，用房號 ${code} 重開` }
       if (!hostId) send({ k: 'hello', nick: nick() || '玩家' });
@@ -155,7 +155,7 @@
       if (sent && sent.qn === qn) send(sent);
     }
   }
-  function ended(t) { const A = app().A; forget(); quit(); A.menu(); A.S = null; screen(); hint(t) }
+  function ended(t, keep) { const A = app().A; if (!keep) forget(); quit(); A.menu(); A.S = null; screen(); hint(t) }
   function recv(m) {
     if (!m || m.from === me) return;
     if (host) {
@@ -166,7 +166,8 @@
           list.push({ id: m.from, nick: String(m.nick || '玩家').slice(0, 12) });
         } else if (playing && live()) { delete away[i]; giveBack(S(), i); app().fx(); return }
         roster(); if (!box.hidden) roomDraw();
-      } else if (m.k === 'a' && i > 0 && live() && accept(E, S(), i, qn, m)) { lastQ = null; app().fx() }
+      } else if (m.k === 'hold' && i > 0 && live()) { setHold(m.on ? list[i].nick : '') }
+      else if (m.k === 'a' && i > 0 && live() && accept(E, S(), i, qn, m)) { lastQ = null; app().fx() }
       else if (m.k === 'leave' && i > 0) { if (!playing) { list.splice(i, 1); roster(); if (!box.hidden) roomDraw() } else away[i] = 1 }
       return;
     }
@@ -203,7 +204,14 @@
     if (host) { app().fx() }
   };
   // 回選單＝離開房間
-  N.menu = () => { if (playing) { if (host) forget(); else send({ k: 'leave' }); quit() } };   // 房主按回選單＝這局結束
+  N.menu = () => {   // 回主畫面不等於結束：紀錄留著，按「回到上一場」接回來
+    if (!playing) return;
+    if (host) { const s = S(); if (live() && !s.over) { setHold(list[0].nick); remember(s) } quit(true) } else { send({ k: 'leave' }); quit() }
+  };
+  // 暫停：誰按都算，大家一起停
+  function setHold(name) { const s = S(); if (!live() || s.over) return; s.hold = name; lastQ = null; app().fx() }
+  N.hold = on => { if (!playing) return; if (host) setHold(on ? list[0].nick : ''); else send({ k: 'hold', on }) };
+  N.end = () => { forget(); quit(); app().A.menu(); app().A.S = null };
   N.titleSync = () => { const r = saved(); back.hidden = !r; if (r) back.textContent = `回到上一場（房號 ${r.code}）` };
   async function rejoin() {
     const r = saved(); if (!r) return N.titleSync();
@@ -245,7 +253,9 @@
     if (navigator.share) { try { await navigator.share({ text }) } catch (e) { if (e.name !== 'AbortError') copy(text) } return }
     copy(text);
   };
-  // 連線中不能暫停（別人在等）：暫停畫面照開，規則不停
+  // 連線中的暫停鈕＝大家一起暫停（畫面由 app.js 畫），不開單機那個暫停視窗
+  document.addEventListener('click', e => { if (playing && e.target.closest && e.target.closest('#pause')) { e.stopImmediatePropagation(); e.preventDefault(); N.hold(!(S() && S().hold)) } }, true);
+  // 鍵盤 P／Esc 開出的暫停視窗不讓規則停
   const run = () => { if (playing) app().A.paused = false };
   document.addEventListener('visibilitychange', run); addEventListener('keydown', run);
   $('#pause').addEventListener('click', run);

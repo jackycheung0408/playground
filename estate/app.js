@@ -209,6 +209,16 @@
   }
   function slide(x) { const k = Math.max(0, Math.min(1, (x - slider.x) / slider.w)); bankCash = k >= 1 ? slider.total : Math.round(k * slider.total / 100) * 100 }
 
+  // 連線暫停畫面：蓋住整個畫面，只剩這幾顆能按
+  function holdScreen(s) {
+    btns = []; sheet = null; const w = Math.min(320, W - 32), x = (W - w) / 2, host = !net().guest(), h = host ? 250 : 192, y = (H - h) / 2;
+    rr('rgba(20,8,0,.72)', 0, 0, W, H, 0); rr('#fff4dc', x, y, w, h, 14, 4, '#5a3010');
+    T('暫停中', x + w / 2, y + 30, 26, '#3a1a08', 'center', 900); fit(`${s.hold}按了暫停`, x + w / 2, y + 58, 14, '#7a4a10', w - 24, 'center');
+    btn(x + 16, y + 78, w - 32, 56, '繼續玩', () => net().hold(false), { c: '#ffd23a', z: 24 });
+    btn(x + 16, y + 142, w - 32, 40, '回主畫面（之後可回到本局）', () => A.menu(), { z: 14 });
+    if (host) btn(x + 16, y + 198, w - 32, 40, '結束這局', () => net().end(), { z: 14, c: '#ffd0c0' });
+  }
+
   // 被挑戰：自己出招（看不到對方選了什麼）
   function replyPanel(s, bx, bw, by, bh) {
     const q = s.q, G = ESDuel.GAMES[q.game], list = ESDuel.REPLY[q.game], cols = Math.min(list.length, list.length === 4 ? 2 : 3), rows = Math.ceil(list.length / cols), w = (bw - (cols - 1) * 8) / cols, y0 = by - (rows - 1) * (bh + 8);
@@ -479,12 +489,14 @@
     else { const cw = (W - 12 - 3 * 4) / 4; calendar(s, 6, SA + 4, W - 118); for (let i = 0; i < np; i++) card4(s, i, 6 + (i % 4) * (cw + 4), SA + 54 + Math.floor(i / 4) * 62, cw, np > 4 ? 58 : 66) }
     if (!world && L.land) minimap(s, 6, L.my + 6, 68, 100);
     if (world) drawWorld(s); else { drawDice(t); drawModal(t) } panel(s, t); if (!modal && !sheet && !s.over) mapButtons();
+    if (s.online && s.hold && !s.over) holdScreen(s);
     if (s.over && A.run) { const r = s.rank.indexOf(ME); T(r === 0 ? '你拿第一！' : r === s.pl.length - 1 ? '最後一名' : `第 ${r + 1} 名`, W / 2 - (L.land ? L.pw / 2 : 0), L.my + L.mh * .35, 32, COL[0], 'center', 900, 6) }
   }
   function tick(dt, s) {
     if (menu || !s.pl) return; const sp = speed;
     for (const m of meets) m.t -= dt; meets = meets.filter(m => m.t > 0); for (const q of pops) q.t -= dt; pops = pops.filter(q => q.t > 0); if (banner && (banner.t2 -= dt) <= 0) banner = null; if (diceT > 0) diceT -= dt * sp;
     if (s.online && net().guest()) return guestTick(s, dt, sp);
+    if (s.online && s.hold) return;
     if (modal) { modal.u += dt * sp; if (modal.u >= cardDur(modal)) cardNext(); return }
     if (s.q && s.q.k === 'lap' && !s.pl[s.cur].ai && !hop) return; if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p]; const u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
@@ -501,7 +513,7 @@
     if (modal) { modal.u += dt * sp; if (modal.u >= cardDur(modal)) cardNext(); return }
     if (hop) { hop.u += dt * sp / .2; const f = fig[hop.p], u = Math.min(1, hop.u); f.x = hop.a[0] + (hop.b[0] - hop.a[0]) * u; f.y = hop.a[1] + (hop.b[1] - hop.a[1]) * u; if (hop.u >= 1) hop = null; else return }
     if (diceT > .3) return;
-    countdown(s, dt);
+    if (!s.hold) countdown(s, dt);
     const m = net().pull();
     if (m) { Object.assign(s, m.s, { ev: m.ev }); s.pl.forEach((p, i) => { if (!m.ev.some(e => e.k === 'step' && e.p === i)) fig[i] = { x: E.POS[p.pos][0], y: E.POS[p.pos][1] } }); fx(s); return }
     if (s.over) { A.end(1.6); return }

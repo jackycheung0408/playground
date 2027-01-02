@@ -13,12 +13,14 @@ const two = () => E.newGame({ seed: 4, map: 'tw', seats: O.seats([{ nick: '阿�
 // 傳送：不帶亂數、事件清掉、大小在廣播限制內
 { const s = two(), p = O.pack(s); assert.equal(p.rs, 0); assert.equal(p.ev.length, 0); assert(s.rs !== 0); assert(JSON.stringify(p).length < 2e4) }
 // 回到上一場：30 分鐘內、房主要有整局資料
-{ const r = { code: 'ABCD', me: 'x', at: 1e6 }; assert(O.usable(r, 1e6 + 60e3)); assert(!O.usable(r, 1e6 + 31 * 60e3)); assert(!O.usable({ ...r, host: true }, 1e6)); assert(O.usable({ ...r, host: true, s: '{}' }, 1e6)); assert(!O.usable(null, 0)) }
+{ const r = { code: 'ABCD', me: 'x', at: 1e6 }; assert(O.usable(r, 1e6 + 60e3)); assert(!O.usable(r, 1e6 + 13 * 3600e3)); assert(!O.usable({ ...r, host: true }, 1e6)); assert(O.usable({ ...r, host: true, s: '{}' }, 1e6)); assert(!O.usable(null, 0)) }
 // 房主存檔讀回來還是連線局
 { const s = two(); s.seatIds = ['a', 'b']; const t = E.load(E.save(s)); assert(t.online && t.rs === s.rs); assert.deepEqual(t.seatIds, ['a', 'b']) }
 { assert(O.usable({ code: 'ABCD', me: 'x', host: true, lobby: true, at: 0 }, 1000)) }
 // 房主的開局設定：錢、卡片、物價
 { const s = E.newGame({ seed: 6, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), money: 2, cards: 4, infl: 0 }); assert.equal(s.pl[0].cash, E.START_CASH * 2); assert.equal(s.pl[1].items.length, 4); assert.equal(s.infl, 0) }
+// 暫停中不收答案
+{ const s = two(); s.cur = 1; s.hold = 'a'; assert(!O.accept(E, s, 1, 1, { qn: 1, a: null })); s.hold = ''; assert(O.accept(E, s, 1, 1, { qn: 1, a: null })) }
 // 30 局全員代打跑得完
 // 房間可選電腦人數：兩個真人、不要電腦＝只有兩家
 { const s = E.newGame({ seed: 5, seats: O.seats([{ nick: 'a' }, { nick: 'b' }]), foes: 1 }); assert.deepEqual(s.pl.map(p => p.alive), [true, true]); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s) && !O.auto(E, s)) break; s.ev = [] } assert(s.over) }
