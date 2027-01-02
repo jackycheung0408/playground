@@ -43,8 +43,14 @@
     const s = { map, rs: (o.seed || 1) | 0, mode: o.rounds == null ? 30 : o.rounds, round: 1, day: 0, cur: 0, ph: 'pre', q: null, left: 0, dice: [], idx: 1, mint: 0, burn: 0, log: [], ev: [], over: false, outs: [], gods: [], blocks: [], boom: {},
       online: !!o.seats, tiles: TILES.map(t => ({ o: -1, lv: 0 })), pl: NAMES.map((n, i) => ({ n: o.seats ? o.seats[i].n : n, ai: o.seats ? o.seats[i].ai : i ? STYLE[i] : (o.me || null), cash: START_CASH, bank: START_BANK, pts: 50, items: [], pos: 0, dir: 1, god: null, gd: 0, skip: 0, fix: 0, alive: true })) };
     for (let i = 0; i < 2; i++) placeGod(s, i ? 'qiong' : 'cai');
-    s.gods[0].k = pick(s, ['cai', 'fu', 'tu']); s.gods[1].k = pick(s, ['qiong', 'shuai']); begin(s); return s;
+    s.gods[0].k = pick(s, ['cai', 'fu', 'tu']); s.gods[1].k = pick(s, ['qiong', 'shuai']);
+    // 像大富翁6：開局每人先拿 2 張小卡，路上隨時有卡可以撿
+    for (const P of s.pl) while (P.items.length < 2) P.items.push(pick(s, LIGHT_CARDS));
+    s.drops = []; dropCards(s); begin(s); return s;
   }
+  const LIGHT_CARDS = ['dice', 'block', 'free', 'turn'], DROPS = 5;   // 路上同時最多幾張
+  function dropCards(s) { s.drops = s.drops || []; for (let tries = 0; s.drops.length < DROPS && tries < 40; tries++) { const i = ri(s, N); if (TILES[i][0] === 'start' || s.drops.some(d => d.i === i) || s.pl.some(P => P.alive && P.pos === i)) continue; s.drops.push({ i, k: pick(s, Object.keys(CARDS)) }) } }
+  function grab(s, p) { const P = s.pl[p], at = (s.drops || []).findIndex(d => d.i === P.pos); if (at < 0 || P.items.length >= HAND) return; const k = s.drops.splice(at, 1)[0].k; P.items.push(k); say(s, `${P.n}撿到一張${CARDS[k][1]}`, p); s.ev.push({ k: 'pick', p }) }
   const say = (s, t, w) => { s.log.push(t); if (s.log.length > 40) s.log.shift(); s.ev.push({ k: 'msg', t, w }) };
   const tile = i => TILES[(i % N + N) % N], wrap = i => (i % N + N) % N;
   const price = (s, i) => Math.round(GROUP[tile(i)[2]][1] * s.idx * (s.boom[tile(i)[2]] ? 1.5 : 1) / 10) * 10;
@@ -102,6 +108,7 @@
     const P = s.pl[s.cur]; P.pos = wrap(P.pos + P.dir); s.left--; s.ev.push({ k: 'step', p: s.cur, i: P.pos });
     const t = TILES[P.pos]; let lap = false;
     if (t[0] === 'start') { const w = Math.round(1000 * s.idx); pay(s, -1, s.cur, w); P.pts += 10; lap = true; say(s, `${P.n}經過起點，領薪水 ${w.toLocaleString()} 元、點數 10`, s.cur) }
+    grab(s, s.cur);
     const gi = s.gods.findIndex(g => g && g.wait <= 0 && g.i === P.pos); if (gi >= 0) { possess(s, s.cur, s.gods[gi].k); s.gods[gi].wait = 3; s.gods[gi].i = -1 }
     const bi = s.blocks.indexOf(P.pos); if (bi >= 0 && s.left > 0) { s.blocks.splice(bi, 1); s.left = 0; say(s, `${P.n}被路障擋下來了`, s.cur); s.ev.push({ k: 'blocked', i: P.pos }) }
     if (s.left <= 0) { s.ph = 'land'; land(s) }
@@ -112,6 +119,7 @@
   function land(s) {
     const p = s.cur, P = s.pl[p], i = P.pos, t = TILES[i], T = s.tiles[i];
     s.ph = 'end'; s.q = null;
+    if (t[0] === 'land') localEvent(s, p, t[1]);
     if (t[0] === 'land') {
       if (T.o < 0) { const c = cost(s, p, price(s, i)); if (P.god === 'tu') { T.o = p; say(s, `土地公保佑，${P.n}免費得到${t[1]}`, p); s.ev.push({ k: 'buy', i, p }) } else if (P.cash + P.bank >= c) s.q = { k: 'buy', i, c } }
       else if (T.o === p) { if (T.lv < MAXLV) { const c = cost(s, p, upCost(s, i)); if (P.cash + P.bank >= c) s.q = { k: 'up', i, c } } }
@@ -128,6 +136,15 @@
     else if (t[0] === 'point') { const n = pick(s, [10, 20, 30]); P.pts += n; say(s, `${P.n}得到點數 ${n}`, p) }
     else if (t[0] === 'game') { if (P.ai) ringPay(s, p, ringAuto(s)); else s.q = { k: 'ring', seed: ri(s, 1e6) } }
     else if (t[0] === 'temple') { if (R(s) < .6) possess(s, p, pick(s, ['cai', 'fu', 'tu'])); else say(s, `${P.n}拜了土地公，求個平安`, p) }
+  }
+  // 在地事件（local.js）：走到某地三成機率遇到當地的事。只動小錢和點數，付不出就付到剩 0
+  function localEvent(s, p, name) {
+    if (!root.ESLocal || R(s) >= .3) return; const list = root.ESLocal.filter(e => e[0].test(name)); if (!list.length) return;
+    const [, text, money, pts] = pick(s, list), P = s.pl[p]; let m = Math.round(money * s.idx / 10) * 10;
+    if (m > 0) pay(s, -1, p, m); else if (m < 0) { m = -Math.min(P.cash, -m); P.cash += m; s.burn -= m }
+    P.pts += pts;
+    const d = `${text}${m ? `（${m > 0 ? '+' : '−'}${Math.abs(m).toLocaleString()} 元）` : ''}${pts ? `（點數 +${pts}）` : ''}`;
+    say(s, `${name}：${P.n}${d}`, p); if (!P.ai) s.ev.push({ k: 'card', t: '在地', d }); else s.ev.push({ k: 'local', p, m, pts });
   }
   // 夜市套圈圈：玩家在畫面上丟（ring.js），電腦抽分。獎品同一個只能套一次，最多 20＋10＋10＝40 點
   const ringPay = (s, p, n) => { n = Math.max(0, Math.min(40, n | 0)); s.pl[p].pts += n; say(s, n ? `${s.pl[p].n}套圈圈贏到點數 ${n}` : `${s.pl[p].n}套圈圈三個都沒中`, p) };
@@ -219,6 +236,7 @@
     if (s.day % 5 === 0) { s.idx = Math.round((s.idx + .1) * 10) / 10; say(s, `物價上漲，物價指數 ${s.idx}`) }
     for (const g in s.boom) if (--s.boom[g] <= 0) delete s.boom[g];
     s.gods.forEach((g, i) => { if (g.i < 0 && --g.wait <= 0) { placeGod(s, pick(s, i ? ['qiong', 'shuai'] : ['cai', 'fu', 'tu']), i) } });
+    if (s.day % 3 === 0) dropCards(s);
     if (s.mode && s.round > s.mode) finish(s); else if (s.round > 400) finish(s);
   }
   // 推進一步（沒有要等人回答時）。回傳 true＝有動作

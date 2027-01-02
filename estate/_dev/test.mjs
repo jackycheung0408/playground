@@ -1,5 +1,5 @@
 // node estate/_dev/test.mjs：規則＋機器人（亂玩／認真玩各 120 局）＋200 局不卡死、錢對得起來
-import assert from 'assert'; import '../core.js'; import '../maps.js'; const E = globalThis.ES;
+import assert from 'assert'; import '../core.js'; import '../maps.js'; import '../local.js'; const E = globalThis.ES;
 // 地圖：100 格、繞一圈回到起點、不重疊
 { assert.equal(E.PATH.length, E.N); let x = 0, y = 0; for (const c of E.PATH) { x += c === 'R' ? 1 : c === 'L' ? -1 : 0; y += c === 'D' ? 1 : c === 'U' ? -1 : 0 } assert(x === 0 && y === 0); assert.equal(new Set(E.POS.map(p => p + '')).size, E.N) }
 // 每張地圖：格數、地名不重複、路線是一圈、房子位置不壓到路或別塊地、存檔記得地圖、跑得完
@@ -19,12 +19,16 @@ for (const id of Object.keys(E.MAPS)) {
 // 舊存檔沒有 map＝全台灣
 { const s = E.newGame({ seed: 4 }); delete s.map; E.use('taipei'); assert.equal(E.load(E.save(s)).map, 'tw'); assert.equal(E.TILES[1][1], '信義'); assert.equal(E.GROUP.tp[0], '台北') }
 E.use('tw');
+// 單步測試先關掉隨機的在地事件，模擬對局時再打開
+const LOCAL = globalThis.ESLocal; globalThis.ESLocal = null;
 const money = s => s.pl.reduce((a, p) => a + p.cash + p.bank, 0), start = 4 * (E.START_CASH + E.START_BANK), ok = s => assert.equal(money(s), start + s.mint - s.burn);
+// 開局 2 張卡、路上的卡走過就撿（手滿不撿）
+{ const s = E.newGame({ seed: 5 }); assert(s.pl.every(p => p.items.length === 2)); assert.equal(s.drops.length, 5); s.gods = []; s.drops = [{ i: 1, k: 'tax' }]; s.pl[0].fix = 2; E.answer(s, null); E.tick(s); assert(s.pl[0].items.includes('tax')); assert.equal(s.drops.length, 0) }
 // 過路費：同路段連在一起要加總
 { const s = E.newGame({ seed: 3 }); s.tiles[1].o = 1; s.tiles[2].o = 1; s.tiles[3].o = 2; assert.equal(E.toll(s, 1), E.toll1(s, 1) + E.toll1(s, 2)); assert.equal(E.toll(s, 3), E.toll1(s, 3)); s.tiles[2].lv = 3; assert(E.toll1(s, 2) > E.toll1(s, 1) * 5) }
 // 買地、加蓋、付過路費、破產
 { const s = E.newGame({ seed: 5 }); s.q = null; s.pl[0].pos = 0; s.pl[0].fix = 2; s.q = { k: 'pre' }; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 2); assert.equal(s.q.k, 'buy'); E.answer(s, true); assert.equal(s.tiles[2].o, 0); ok(s) }
-{ const s = E.newGame({ seed: 5 }); s.tiles[2] = { o: 1, lv: 5 }; s.burn += s.pl[0].cash + s.pl[0].bank - 100; s.pl[0].cash = 100; s.pl[0].bank = 0; s.pl[0].fix = 2; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(!s.pl[0].alive && s.over); ok(s) }
+{ const s = E.newGame({ seed: 5 }); s.tiles[2] = { o: 1, lv: 5 }; s.burn += s.pl[0].cash + s.pl[0].bank - 100; s.pl[0].cash = 100; s.pl[0].bank = 0; s.pl[0].fix = 2; s.pl[0].items = []; E.answer(s, null); while (s.ph === 'move') E.tick(s); assert(!s.pl[0].alive && s.over); ok(s) }
 // 卡片：遙控骰子、免費通行、均富
 { const s = E.newGame({ seed: 7 }); s.pl[0].items = ['dice', 'free']; s.tiles[5] = { o: 2, lv: 2 }; E.answer(s, { use: 'dice', arg: 5 }); E.answer(s, null); while (s.ph === 'move') E.tick(s); assert.equal(s.pl[0].pos, 5); assert.equal(s.pl[0].items.length, 0); assert.equal(s.pl[0].cash, E.START_CASH); ok(s) }
 { const s = E.newGame({ seed: 7 }); s.pl[0].items = ['avg']; s.burn += s.pl[1].cash - 1000; s.pl[1].cash = 1000; E.answer(s, { use: 'avg' }); assert(s.pl.every(p => p.cash === s.pl[0].cash)); ok(s) }
@@ -33,6 +37,8 @@ const money = s => s.pl.reduce((a, p) => a + p.cash + p.bank, 0), start = 4 * (E
 // 存檔後接著玩結果一樣
 function play(seed, me, n = 1e5) { const s = E.newGame({ seed, me, rounds: 30 }); let i = 0; while (!s.over && i++ < n) { if (!E.tick(s)) E.ai(s); s.ev = [] } return s }
 { const a = play(11, 'smart', 300), b = E.load(E.save(a)); while (!a.over) { if (!E.tick(a)) E.ai(a); a.ev = [] } while (!b.over) { if (!E.tick(b)) E.ai(b); b.ev = [] } assert.deepEqual(E.rank(a), E.rank(b)) }
+// 在地事件：每張地圖都有不少地點對得到，錢對得起來
+globalThis.ESLocal = LOCAL; for (const id of Object.keys(E.MAPS)) { E.use(id); const n = E.TILES.filter(t => t[0] === 'land' && LOCAL.some(e => e[0].test(t[1]))).length; assert(n >= 20, id + ' 在地事件太少：' + n) } E.use('tw');
 // 200 局：不卡死、錢對得起來（含打到剩一人）
 let steps = 0; for (let k = 0; k < 200; k++) { const s = E.newGame({ seed: 1000 + k, me: k % 2 ? 'rand' : 'smart', rounds: k % 4 === 0 ? 0 : 30 }); let i = 0; while (!s.over && i++ < 2e5) { if (!E.tick(s)) E.ai(s); s.ev = []; if (i % 50 === 0) ok(s) } assert(s.over, '卡住 ' + k); ok(s); steps += i }
 // 難度：亂玩約兩成拿第一、認真玩四成以上

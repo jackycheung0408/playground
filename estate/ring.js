@@ -37,25 +37,43 @@
     const text = (t, x, y, s, c) => { g.fillStyle = c || '#fff'; g.font = `bold ${s * k}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, X(x), Y(y)) };
     const ring = (x, y, r, c) => { g.strokeStyle = c || '#ffd23e'; g.lineWidth = 1.8 * k; g.beginPath(); g.ellipse(X(x), Y(y), r * k, r * .6 * k, 0, 0, 7); g.stroke() };
     const oval = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), Y(y), rx * k, ry * k, 0, 0, 7); g.fill() };
+    const grad = (x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); stops.forEach((c, i) => q.addColorStop(i / (stops.length - 1), c)); return q };
+    const ball = (x, y, r, light, dark) => { const q = g.createRadialGradient(X(x - r * .35), Y(y - r * .4), r * k * .1, X(x), Y(y), r * k * 1.15); q.addColorStop(0, light); q.addColorStop(1, dark); oval(x, y, r, r, q) };
+    const box2 = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(X(x), Y(y), w * k, h * k, r * k); g.fill() };
+    function prize(p) {
+      const { x, y } = p; oval(x + 1, y + 3.4, 7.5, 2.6, 'rgba(0,0,0,.4)');
+      if (p.v === 5) {   // 汽水瓶：瓶身、標籤、瓶蓋、反光
+        box2(x - 3, y - 8, 6, 11.5, 2, grad(x - 3, y, x + 3, y, ['#b8521a', '#ffa645', '#c85e1e'])); box2(x - 1.4, y - 12, 2.8, 5, 1, grad(x - 1.4, y, x + 1.4, y, ['#c85e1e', '#ffb866', '#b8521a'])); box2(x - 1.8, y - 13.4, 3.6, 1.9, .5, '#d8262a'); box2(x - 3, y - 4.6, 6, 4.4, .3, '#fff6e0'); oval(x, y - 2.4, 1.6, 1.3, '#d8262a'); box2(x - 2.2, y - 7, .9, 8.6, .45, 'rgba(255,255,255,.55)');
+      } else if (p.v === 10) {   // 小熊公仔
+        ball(x - 3.6, y - 10.4, 1.9, '#e0a868', '#8a5a2a'); ball(x + 3.6, y - 10.4, 1.9, '#e0a868', '#8a5a2a'); ball(x, y - .8, 4.6, '#d89a58', '#7a4a20'); ball(x - 4, y - 1.6, 1.7, '#e0a868', '#8a5a2a'); ball(x + 4, y - 1.6, 1.7, '#e0a868', '#8a5a2a'); ball(x - 2.8, y + 2.4, 1.9, '#e0a868', '#8a5a2a'); ball(x + 2.8, y + 2.4, 1.9, '#e0a868', '#8a5a2a'); ball(x, y - 7.4, 4.2, '#ecbc80', '#9a642e'); oval(x, y - 6, 2.2, 1.7, '#fbe8cc'); oval(x, y - 6.7, .8, .6, '#3a2010'); oval(x - 1.6, y - 8.4, .55, .7, '#2a1408'); oval(x + 1.6, y - 8.4, .55, .7, '#2a1408'); box2(x - 2.4, y - 4, 4.8, 1.5, .7, '#3a8ad8');
+      } else {   // 大兔娃娃
+        for (const d of [-1, 1]) { g.save(); g.translate(X(x + d * 2.6), Y(y - 15)); g.rotate(d * .18); g.fillStyle = '#ffd8e6'; g.beginPath(); g.ellipse(0, 0, 1.9 * k, 5.4 * k, 0, 0, 7); g.fill(); g.fillStyle = '#ff8ab4'; g.beginPath(); g.ellipse(0, .4 * k, .9 * k, 3.8 * k, 0, 0, 7); g.fill(); g.restore() }
+        ball(x, y - .6, 5.6, '#ff9cc2', '#b83a6e'); ball(x - 5, y - 1.4, 2, '#fff0f6', '#d888a8'); ball(x + 5, y - 1.4, 2, '#fff0f6', '#d888a8'); ball(x - 3.2, y + 3, 2.3, '#fff0f6', '#d888a8'); ball(x + 3.2, y + 3, 2.3, '#fff0f6', '#d888a8'); ball(x, y - 8.4, 5, '#fffafc', '#e0a0bc'); oval(x - 1.9, y - 9, .7, .95, '#2a1020'); oval(x + 1.9, y - 9, .7, .95, '#2a1020'); oval(x - 3.2, y - 7, 1.1, .7, 'rgba(255,100,140,.5)'); oval(x + 3.2, y - 7, 1.1, .7, 'rgba(255,100,140,.5)'); oval(x, y - 7.3, .7, .5, '#d84a7a'); box2(x - 1.6, y - 3.8, 3.2, 1.8, .8, '#ffd23e');
+      }
+      box2(x - 5, y + 5.4, 10, 5, 2.5, '#fff4d8'); text(`${p.v}點`, x, y + 8, 3.6, '#a8241c');
+    }
     function draw() {
       g.clearRect(0, 0, W, H);
-      g.fillStyle = '#8c2f39'; g.fillRect(X(2), Y(12), 96 * k, 88 * k);
-      for (let i = 0; i < 8; i++) oval(8 + i * 12, 11, 3, 3.6, i % 2 ? '#ffb03a' : '#ff5c4d');
-      text('夜市套圈圈', 50, 0, 8, '#ffd23e');
-      for (const p of ps) {
-        oval(p.x, p.y + 3, 7, 3, 'rgba(0,0,0,.35)');
-        const h = p.v === 20 ? 11 : p.v === 10 ? 9 : 8;
-        g.fillStyle = p.c; g.beginPath(); g.roundRect(X(p.x - 3.2), Y(p.y - h + 3), 6.4 * k, h * k, 2.4 * k); g.fill();
-        if (p.v > 5) oval(p.x, p.y - h + 2, 3.6, 3.4, p.c);
-        text(`${p.v}點`, p.x, p.y + 8.5, 4, '#ffe9c4');
-      }
-      for (const r of rings) ring(r.x, r.y, 6.5, r.win ? '#ffd23e' : '#b9a7c9');
-      if (fly) ring(fly.x, fly.y - fly.z, 6.5);
-      else if (left && !over) ring(50, 122, 7);
+      g.fillStyle = grad(0, -12, 0, 140, ['#141033', '#3a1f55', '#1a1028']); g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 40; i++) oval((i * 37) % 140 - 20, (i * 53) % 150 - 20, .3, .3, 'rgba(255,255,255,.35)');
+      // 攤位背板、紅布桌面（有透視）
+      box2(3, 13, 94, 24, 2, grad(0, 13, 0, 37, ['#5a1a28', '#82283a']));
+      g.fillStyle = grad(0, 36, 0, 100, ['#8e2430', '#d84040', '#e65648']); g.beginPath(); g.moveTo(X(10), Y(36)); g.lineTo(X(90), Y(36)); g.lineTo(X(100), Y(98)); g.lineTo(X(0), Y(98)); g.closePath(); g.fill();
+      for (let i = 1; i < 10; i++) { g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = .5 * k; g.beginPath(); g.moveTo(X(10 + i * 8), Y(36)); g.lineTo(X(i * 10), Y(98)); g.stroke() }
+      for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#c8283a' : '#fff0d8'; g.beginPath(); g.arc(X(5 + i * 10), Y(98), 5 * k, 0, Math.PI); g.fill() }
+      // 遮雨棚、招牌、燈泡串
+      for (let i = 0; i < 10; i++) { box2(i * 10, 6, 10.2, 7, 0, i % 2 ? '#fff0d8' : '#e03a3a'); g.fillStyle = i % 2 ? '#fff0d8' : '#e03a3a'; g.beginPath(); g.arc(X(5 + i * 10), Y(13), 5 * k, 0, Math.PI); g.fill() }
+      box2(20, -6, 60, 11, 3, grad(0, -6, 0, 5, ['#ffd860', '#f09a20'])); text('夜市套圈圈', 50, -.3, 7, '#6a1410');
+      for (let i = 0; i < 11; i++) { const x = 4 + i * 9.2, y = 20 + Math.sin(i / 10 * Math.PI) * 3, q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), 5 * k); q.addColorStop(0, 'rgba(255,230,140,.9)'); q.addColorStop(1, 'rgba(255,200,80,0)'); oval(x, y, 5, 5, q); oval(x, y, 1.2, 1.5, '#fff6c0') }
+      for (const p of ps) prize(p);
+      const hoop = (x, y, r, c) => { ring(x, y + .9, r, 'rgba(0,0,0,.35)'); ring(x, y, r, c || '#ffd23e'); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = .6 * k; g.beginPath(); g.ellipse(X(x), Y(y - .5), r * k, r * .6 * k, 0, Math.PI * 1.1, Math.PI * 1.6); g.stroke() };
+      for (const r of rings) { hoop(r.x, r.y, 6.5, r.win ? '#ffd23e' : '#b9a7c9'); if (r.win) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; oval(r.x + Math.cos(a) * 9, r.y + Math.sin(a) * 6, .7, .7, '#fff2a0') } }
+      if (fly) { oval(fly.x, fly.y + 2, 5, 1.8, 'rgba(0,0,0,.25)'); hoop(fly.x, fly.y - fly.z, 6.5) }
+      else if (left && !over) hoop(50, 122, 8);
       // 瞄準線只畫前半段：看得出方向，力道要自己抓
-      if (aim) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.setLineDash([k, 2 * k]); g.lineWidth = .8 * k; g.beginPath(); g.moveTo(X(50), Y(122)); g.lineTo(X(50 + (aim.x - 50) * .4), Y(122 + (aim.y - 122) * .4)); g.stroke(); g.setLineDash([]) }
-      text(msg, 50, 133, 5.5);
-      text(`剩 ${left} 圈　得到 ${total} 點`, 50, -9, 5, '#cfc0e0');
+      if (aim) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.setLineDash([k, 2 * k]); g.lineWidth = .8 * k; g.beginPath(); g.moveTo(X(50), Y(122)); g.lineTo(X(50 + (aim.x - 50) * .4), Y(122 + (aim.y - 122) * .4)); g.stroke(); g.setLineDash([]) }
+      for (let i = 0; i < left - (fly || over ? 0 : 1); i++) hoop(8 + i * 9, 122, 4.5);
+      text(msg, 50, 134, 5.5); text(`剩 ${left} 圈　得到 ${total} 點`, 50, -10, 4.6, '#ffe9c4');
     }
     function toss(to) {
       left--; const t0 = root.performance.now(), a = { x: 50, y: 122 }; msg = '';

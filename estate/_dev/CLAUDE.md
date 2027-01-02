@@ -9,3 +9,5 @@
 - 夜市格（`game`，4 格）：套圈圈 `ring.js`（`ESRing`），玩家 `s.q.k='ring'`、回答點數；電腦在 `core.js` 的 `ringAuto` 抽。測試 `node estate/_dev/ring.test.mjs`。
 - 連線（`online.js`）：Supabase Realtime 頻道 `es:<房號>`，不用資料表。房主跑唯一一份規則，每步廣播整份狀態＋事件；客人只播放、把答案（帶題號 `qn`）傳給房主。2～4 人、空位補電腦；離線 6 秒電腦接手（回來還他）、想超過 90 秒代答一題、房主離開就結束（房主切到背景畫面也會停）。不存檔、不上榜。房間與狀態帶地圖代號 `map`（預設 `tw`，多地圖接這裡）。`core.js` 用 `s.online`；`app.js` 用 `ME` 表示自己的座位。測試 `node estate/_dev/online.test.mjs`。
 - 3D（2027-01-02 上線）：`map3d.js`（ES module，three.js 在 `3d/lib/`，Kenney CC0 素材在 `3d/chars`、`3d/city`）畫地圖和角色到主畫布底下，介面仍由 `app.js` 畫；載入失敗、無 WebGL 或玩家選 2D（`es.2d`）就走原本 2D。改地圖外觀兩邊都要想到。解鎖裝扮：`es.days` 累積天數，清單在 `CHARS`／`DECO`。`d3/` 是舊試玩網址的轉址。
+- 卡片（2027-01-02，仿大富翁6）：開局每人 2 張小卡（`LIGHT_CARDS`），路上最多 5 張（`s.drops`，每 3 天補），走過就撿。地圖可拖動、右上「全境」、擲骰列有「地產」表。
+- 在地事件 `local.js`（`ESLocal`，走到地上三成機率，測試要 import）；3D 地標 `landmarks.js`（照地名配造型，`map3d.js` 併成一色一網格）；相遇特效在 `app.js` 的 `meet()`。

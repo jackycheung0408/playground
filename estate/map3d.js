@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './3d/lib/loaders/GLTFLoader.js';
 import { clone } from './3d/lib/utils/SkeletonUtils.js';
+import { mergeGeometries } from './3d/lib/utils/BufferGeometryUtils.js';
+import { KINDS, landmark } from './landmarks.js?v=1';
 
 const COL = ['#e8402c', '#2c74e8', '#28a848', '#e8a818'], OFF = [[-.2, -.14], [.2, -.14], [-.2, .18], [.2, .18]];
 const CPU = [null, 'male-b', 'female-c', 'male-e'];
@@ -80,16 +82,25 @@ function create() {
     pads = POS.map((p, i) => i).filter(i => E.TILES[i][0] === 'land'); padMesh = inst(new THREE.BoxGeometry(.9, .08, .9), mat('#ffffff'), pads.map(i => [PLOT[i][0], .02, PLOT[i][1], 1, 0, '#e8dcb8']), false);
     POS.forEach(([x, y], i) => { const st = STYLE[E.TILES[i][0]]; if (!st) return; const m = new THREE.Mesh(disc, face(st)); m.position.set(x, .075, y); m.userData.own = false; world.add(m) });
     // 空地上的地標：離路兩格以上才放得下
-    const free = island.filter(([a, b]) => !plots.has(key(a, b)) && POS.every(p => Math.max(Math.abs(p[0] - a), Math.abs(p[1] - b)) >= 2)), used = new Set();
+    const marked = new Set(); const free = island.filter(([a, b]) => !plots.has(key(a, b)) && POS.every(p => Math.max(Math.abs(p[0] - a), Math.abs(p[1] - b)) >= 2)), used = new Set();
     const spot = i => { const [x, y] = POS[i], score = ([a, b]) => Math.hypot(a - x, b - y) + (a + b - x - y) * .4; const c = free.filter(p => !used.has(key(...p))).sort((m, n) => score(m) - score(n))[0]; if (c && Math.hypot(c[0] - x, c[1] - y) < 7) { used.add(key(...c)); return c } };
     const t101 = E.TILES.findIndex(t => /101/.test(t[1])), tx = t101 >= 0 ? t101 : E.TILES.findIndex(t => t[1] === '信義'); if (tx >= 0) { const c = spot(tx); if (c) tower(...c) }
     POS.forEach((p, i) => { if (E.TILES[i][0] === 'temple') { const c = spot(i); if (c) temple(...c) } });
+    // 在地地標：照地名配造型，全部併成「一種顏色一個網格」，手機才畫得動
+    const marks = new THREE.Group(); let n = 0;
+    for (const kind of KINDS) E.TILES.forEach((t, i) => { if (t[0] !== 'land' || i === tx || n >= 34 || !kind[1].test(t[1]) || marked.has(i)) return; if (marks.userData[kind[0]] >= 4) return; const c = spot(i); if (!c) return; marked.add(i); marks.userData[kind[0]] = (marks.userData[kind[0]] || 0) + 1; n++; const g = landmark(kind[0]); g.position.set(c[0], 0, c[1]); marks.add(g) });
+    bake(marks);
     // 樹：不擋路
     const trees = [[], []]; for (const [x, y] of island) { if (plots.has(key(x, y)) || used.has(key(x, y)) || [-1, 0, 1].some(i => [-1, 0, 1].some(j => road.has(key(x + i, y + j))))) continue; const h = hash(x, y); if (h > .75) trees[h > .87 ? 0 : 1].push([x + hash(y, x) * .3 - .15, 0, y, h > .87 ? .55 : .38, h * 6]) }
     trees.forEach((list, i) => TREES[i].forEach(([ge, m]) => inst(ge, m, list, true).geometry.userData.keep = true));
     houses = HOUSE.map(parts => parts.map(([ge, m]) => { const h = inst(ge, m, Array(pads.length).fill([0, -9, 0]), true); h.count = 0; return h }));
     blockG = new THREE.Group(); world.add(blockG);
     for (let i = 0; i < 12; i++) { const b = new THREE.Group(); box(.62, .16, .1, '#ff8a1a', 0, .26, 0, b); for (const x of [-.18, .04, .26]) box(.08, .162, .102, '#ffffff', x - .04, .26, 0, b); for (const x of [-.26, .26]) box(.06, .3, .16, '#5a2a08', x, .15, 0, b); b.visible = false; blockG.add(b) }
+  }
+  function bake(group) {
+    group.updateMatrixWorld(true); const by = {};
+    group.traverse(o => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.deleteAttribute('uv'); g.applyMatrix4(o.matrixWorld); (by[o.material.color.getHexString()] = by[o.material.color.getHexString()] || []).push(g) });
+    for (const c in by) { const m = new THREE.Mesh(mergeGeometries(by[c]), mat('#' + c, { side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; world.add(m) }
   }
   function sync(s) {
     const now = s.tiles.map(t => t.o + ':' + t.lv).join() + '|' + (s.blocks || []).join(); if (now === sig) return; sig = now; const count = [0, 0, 0, 0, 0], PLOT = E.PLOT;
@@ -106,8 +117,19 @@ function create() {
   }
 
   const target = new THREE.Vector3(), V = new THREE.Vector3(); let has = false, box2 = { x: 0, y: 0, w: 1, h: 1 }, last = 0;
+  // 玩家卡上的頭像：用同一隻角色拍一張大頭照
+  const faces2 = {}; let studio = null;
+  function shoot(name, deco) {
+    const id = name + '/' + deco; if (faces2[id] !== undefined) return faces2[id]; faces2[id] = null;
+    figure(name, deco).then(f => { if (!studio) { const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(96, 96); const s2 = new THREE.Scene(); s2.add(new THREE.HemisphereLight('#ffffff', '#b0a090', 2.4)); const l = new THREE.DirectionalLight('#fff1d6', 1.6); l.position.set(-1, 2, 3); s2.add(l); studio = { r, s2, cam: new THREE.PerspectiveCamera(28, 1, .1, 10) } }
+      const { r, s2, cam: c2 } = studio; f.g.rotation.y = .25; f.mx.update(.01); s2.add(f.g); c2.position.set(0, .68, 1.35); c2.lookAt(0, .62, 0); r.render(s2, c2); const out = document.createElement('canvas'); out.width = out.height = 96; out.getContext('2d').drawImage(r.domElement, 0, 0); s2.remove(f.g); faces2[id] = out }).catch(() => { delete faces2[id] });
+    return null;
+  }
   const api = {
     ready: false,
+    portrait(i, me) { const k = look(); return shoot(me ? k.c : CPU[i] || 'female-f', me ? k.d : 'none') },
+    // 手指拖的像素 → 鏡頭要移動的地圖距離
+    drag(dx, dy) { const d = cam.position.distanceTo(target) || 15, ppu = box2.h / 2 / (Math.tan(14 * Math.PI / 180) * d), u = dx / ppu, v = dy / (ppu * .667); return [-(u + v) * Math.SQRT1_2, (u - v) * Math.SQRT1_2] },
     // o = { E, island, s, rect:{x,y,w,h}, focus:{x,y}, pl:[{x,y,alive,moving,dx,dy}], me }
     render(o) {
       if (o.E.map !== mapId) { build(o.E, o.island); has = false }
