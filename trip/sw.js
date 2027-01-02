@@ -1,5 +1,5 @@
 // 旅帖離線用（只管 /trip/）。有網路用最新版；沒網路，或地鐵裡訊號差超過 3 秒，就先給上次存的。
-const C = 'trip-1', HOME = '/trip/', KEEP = [HOME, 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+const C = 'trip-2', HOME = '/trip/', KEEP = [HOME, 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(KEEP.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting() });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('trip-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));

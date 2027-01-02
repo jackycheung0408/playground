@@ -151,7 +151,7 @@ begin
   if v is null then return jsonb_build_object('err', 'auth'); end if;
   t := tg_issue(v, null); return tg_get(t) || jsonb_build_object('t', t);
 end $$;
--- 拍照分析：每群每天 100 次（UTC 換日），另外還有全站上限 pg_trip_ai_take
+-- 拍照分析：每群每天 100 次 AI 呼叫（UTC 換日），另外還有全站上限 pg_trip_ai_take
 create or replace function public.tg_photo(p_t text) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare m tg_member := tg_who(p_t); k int;

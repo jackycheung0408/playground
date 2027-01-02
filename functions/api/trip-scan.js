@@ -1,4 +1,4 @@
-// 福岡行程頁「拍照分析」：Cloudflare Pages Function，路徑 /api/trip-scan。
+// 福岡行程頁和旅帖「拍照分析」：Cloudflare Pages Function，路徑 /api/trip-scan。
 // 金鑰放 Cloudflare Pages → Settings → Variables and Secrets 的 GEMINI_API_KEY，不進 repo。
 // 每日上限在 trip-fuk27/_dev/pg_trip_ai.sql（全部人合計 1000 張）；計數失敗就不分析，避免超支。
 const SB = 'https://gerqdagicybtyilihvvm.supabase.co/rest/v1/rpc/pg_trip_ai_take', SBK = 'sb_publishable_bPvbJFXUM_Ax2iPLeTS5zw_foV60x5y';
@@ -149,6 +149,8 @@ async function retranslate(d, key) {
     if (Array.isArray(a) && a.length === lines.length) a.forEach((t, i) => { if (typeof t === 'string' && t.trim() && !left(t)) lines[i].zh = t.trim() });
   } catch (e) {}
 }
+// 旅帖不限福岡，人數照那一群
+const forGroup = (p, b) => b.t === undefined ? p : p.replace('在日本福岡', '在日本').replace(/一行 6 人，都是大人(，其中 2 位是長輩)?/, '一行 ' + (Number.isInteger(b.n) && b.n > 0 && b.n <= 50 ? b.n : 2) + ' 人');
 export async function onRequestPost({ request, env }) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return out({ error: 'origin' }, 403);
   if (!env.GEMINI_API_KEY) return out({ error: 'setup' }, 503);
@@ -161,12 +163,19 @@ export async function onRequestPost({ request, env }) {
   const contents = map ? [{ role: 'user', parts: [pic, { text: '找出分區。' }] }] : ask === undefined ? [{ role: 'user', parts: [pic, { text: '分析這張照片。' }] }]
     : [{ role: 'user', parts: [pic, { text: '這是我拍的照片，接下來我會問問題。' }] }, say('model', '好，請問。'), ...past.flatMap(p => [say('user', p.q), say('model', p.a)]), say('user', ask)];
   try {
+    // 旅帖（/trip/）：帶群的登入通行證，先扣那一群的每日次數，再扣全站的
+    if (body.t !== undefined) {
+      if (!short(body.t, 100)) return out({ error: 'limit' }, 429);
+      const g = await fetch(SB.replace('pg_trip_ai_take', 'tg_photo'), { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_t: body.t }) });
+      if (!g.ok) return out({ error: 'busy' }, 502);
+      if (await g.json() !== true) return out({ error: 'limit' }, 429);
+    }
     const q = await fetch(SB, { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: '{}' });
     if (!q.ok) return out({ error: 'busy' }, 502);
     if (await q.json() !== true) return out({ error: 'limit' }, 429);
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(map ? 12000 : 55000),
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: map ? MAP_PROMPT : ask === undefined ? PROMPT : ASK_PROMPT }] }, contents,
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: map ? MAP_PROMPT : forGroup(ask === undefined ? PROMPT : ASK_PROMPT, body) }] }, contents,
         generationConfig: { responseMimeType: 'application/json', responseJsonSchema: map ? MAP_SCHEMA : ask === undefined ? SCHEMA : ASK_SCHEMA, maxOutputTokens: map ? 1500 : ask === undefined ? 16000 : 3000 } }) });
     if (!r.ok) { console.log('gemini', r.status); return out({ error: r.status === 429 ? 'limit' : 'busy' }, r.status === 429 ? 429 : 502) }
     const parts = (await r.json()).candidates?.[0]?.content?.parts || [];
