@@ -72,13 +72,13 @@ h1{margin:6px 0 0;font-size:38px;font-weight:900;letter-spacing:4px;color:var(--
     <div class="stat"><span>最遠 <b id="best">0</b>m</span><span>金幣 <b id="coin">0</b></span></div>
     <div class="rule"><b>換圍巾顏色</b>（用金幣買，只是好看）<div id="skins" style="margin-top:6px"></div></div>
     <button class="btn" id="rank">排行榜</button>
-    <div class="rule">
+    <details class="pg-rules"><div class="rule">
       <b>右半邊</b>點一下跳，<b>按住</b>跳更高；<b>左半邊</b>按住滑鏟（空中按＝快速落下）。<br>
       跑進高牆會<b>貼牆</b>，再點跳＝<b>蹬牆跳</b>（每面牆最多 3 次）。<br>
       <b>水塔</b>要跳過、<b>霓虹招牌</b>要滑過去，掉下去就結束。<br>
       道具：🛡護盾擋一次、🪶二段跳、🧲吸金幣、⏳慢動作。<br>
       <b>今日挑戰</b>大家同一張，比誰跑得遠。
-    </div>
+    </div></details>
   </div>
 </div>
 <div id="over" hidden>
@@ -100,5 +100,6 @@ h1{margin:6px 0 0;font-size:38px;font-weight:900;letter-spacing:4px;color:var(--
 <script src="app.js?v=8"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <link rel="stylesheet" href="../pg-pixel.css">
+<script src="../pg-top.js" data-menu='#title' data-back='#home' data-snd='.pgj-mute' data-how='#title .pg-rules' defer></script>
 </body>
 </html>
