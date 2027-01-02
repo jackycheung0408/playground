@@ -262,7 +262,7 @@ body[data-role=view] :is(.chip i,.slot .more,#add,#addTodo,#noteAdd,#todo .sw>bu
 <button id="back" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo-2"/></svg>上一步</button><button id="fresh"><svg class="ic" aria-hidden="true"><use href="#i-refresh-cw"/></svg><span id="freshT">重新整理</span></button><button id="setBtn"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>設定</button></div></header>
 <div class="wrap">
 <div id="gate">
-<section id="home" hidden><div id="mine"></div><button class="big1 main" id="goNew"><b>建新群</b></button><button class="big1" id="goJoin"><b>加入已有的群</b></button></section>
+<section id="home" hidden><button class="big1 main" id="goNew"><b>建新群</b></button><button class="big1" id="goJoin"><b>加入已有的群</b></button></section>
 <form id="newF" class="gf" hidden><h2>建新群</h2>
 <label class="field">要去哪裡<input id="nPlace" maxlength="30" required autocomplete="off" placeholder="城市，例如 京都、大阪、札幌"></label><div id="nHits" class="hits"></div>
 <div class="two"><label class="field">出發<input id="nFrom" type="date" required></label><label class="field">回來<input id="nTo" type="date" required></label></div>
@@ -346,10 +346,11 @@ body[data-role=view] :is(.chip i,.slot .more,#add,#addTodo,#noteAdd,#todo .sw>bu
 <div class="bar"><button type="button" id="fDel">刪除</button><button type="button" id="fCancel">取消</button><button value="ok">儲存</button></div></form></dialog>
 <dialog id="set"><div class="vh"><h2>設定</h2><button id="setClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>關閉</button></div>
 <h3 class="grp">個人</h3><div class="rows"><div class="fsrow"><b>字體大小</b><div class="fs" id="fs" role="group" aria-label="字體大小"></div><p id="fsDemo">早　清水寺</p></div><button id="inst"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span><b>加到手機桌面</b></span></button></div>
-<h3 class="grp">這趟行程</h3><div class="rows"><button id="share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span><b>旅伴與邀請</b></span></button><button id="sEdit" data-edit><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span><b>改群名、日期、人數</b></span></button><button id="sTrips"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg><span><b>換一趟行程</b></span></button><button id="sOut"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span><b>這支手機登出</b></span></button></div></dialog>
+<h3 class="grp">這趟行程</h3><div class="rows"><button id="share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span><b>旅伴與邀請</b></span></button><button id="sEdit" data-edit><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span><b>改群名、日期、人數</b></span></button><button id="sTrips"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg><span><b>切換群</b></span></button><button id="sOut"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span><b>這支手機登出</b></span></button></div></dialog>
 <dialog id="note"><form><h3 id="noT"></h3><label class="field">種類<select id="noK"><option>航班</option><option>住宿</option><option>備註</option></select></label><label class="field">標題<input id="noH" maxlength="60" required autocomplete="off"></label><label class="field">內容<textarea id="noB" rows="5" maxlength="600"></textarea></label>
 <div class="bar"><button type="button" id="noDel">刪除</button><button type="button" class="shut">取消</button><button class="main">儲存</button></div></form></dialog>
 <dialog id="meta"><form><h3>改群名、日期、人數</h3><div class="two"><label class="field">群名<input id="mName" maxlength="20" required></label><label class="field">幾個人<input id="mPax" type="number" inputmode="numeric" min="1" max="50" required></label></div><div class="two"><label class="field">出發<input id="mFrom" type="date" required></label><label class="field">回來<input id="mTo" type="date" required></label></div><p class="warn" id="mErr" hidden></p><div class="bar"><button type="button" class="shut">取消</button><button class="main">儲存</button></div></form></dialog>
+<dialog id="swap"><h3>切換群</h3><div id="swapB"></div><div class="bar"><button class="shut">關閉</button></div></dialog>
 <dialog id="mem"><h3 id="memT"></h3><div id="memB"></div><div class="bar"><button class="shut">關閉</button></div></dialog>
 <dialog id="buy"><h3>購買紀錄</h3><img id="buyImg" alt="商品照片" hidden>
 <label class="field">買了什麼<input id="buyName" maxlength="60" autocomplete="off"></label>
@@ -408,11 +409,12 @@ function page(p){['home','newF','logF'].forEach(x=>{$(x).hidden=x!==p});scrollTo
 // 有登入過但沒有存內容（例如儲存空間被清）：先抓一次
 async function enter(g){
   if(cacheOf(g))return open1(g);
-  try{const r=await rpc('tg_get',{p_t:logins[g].t});if(r.err){forget(g);openLogin(g,'');fail('lErr',errOf(r.err))}else signed({...r,t:logins[g].t})}catch(e){home();alert(errOf())}
+  try{const r=await rpc('tg_get',{p_t:logins[g].t});if(r.err){forget(g);openLogin(g,'');fail('lErr',errOf(r.err))}else signed({...r,t:logins[g].t})}catch(e){page('home');alert(errOf())}
 }
+// 已經有群的人不用選：取消就回自己那一群。只有沒有群的人會看到建群／加入
 function home(){
-  store('cur',null);if(location.search)history.replaceState(null,'',location.pathname);const L=Object.entries(logins);
-  $('mine').replaceChildren(...(L.length?[el('h2','vt','我的行程')]:[]),...L.map(([g,x])=>{const b=el('button','big1');b.append(el('b','',x.name),ic('chevron-right'));b.onclick=()=>enter(g);return b}));page('home');
+  if(Object.keys(logins).length){location.replace(location.pathname);return}
+  store('cur',null);if(location.search)history.replaceState(null,'',location.pathname);page('home');
 }
 function openLogin(g,k){inv={g,k};$('logT').textContent=g&&!k?'登入':'加入群';$('lLinkL').hidden=!!g;$('lLink').value='';$('lPin').value='';fail('lErr');page('logF')}
 $('goNew').onclick=()=>{$('newF').reset();named=false;hit=null;$('nHits').replaceChildren();$('nFrom').min=addD(localDay(),-1);fail('nErr');page('newF');$('nPlace').focus()};
@@ -443,8 +445,9 @@ $('logF').onsubmit=e=>{e.preventDefault();once(e.target,async()=>{
     r.err?fail('lErr',errOf(r.err)):signed(r)}catch(x){fail('lErr',errOf())}
 })};
 {
-  const g=inv.g,cur=g||load('cur',null),p=q0.get('p');
-  if(cur&&logins[cur]&&cacheOf(cur)){GRP={g:cur,t:logins[cur].t,c:cacheOf(cur)};store('cur',cur);history.replaceState(null,'',location.pathname+'?g='+cur)}
+  const g=inv.g,last=load('cur',null),cur=g||(logins[last]?last:Object.keys(logins).at(-1)),p=q0.get('p'),want=q0.get('do');
+  if(want){history.replaceState(null,'',location.pathname);want==='new'?$('goNew').click():openLogin('','')}
+  else if(cur&&logins[cur]&&cacheOf(cur)){GRP={g:cur,t:logins[cur].t,c:cacheOf(cur)};store('cur',cur);history.replaceState(null,'',location.pathname+'?g='+cur)}
   else if(cur&&logins[cur])enter(cur);
   else if(p)rpc('tg_use',{p_p:p}).then(r=>r.err?openLogin(g,inv.k):signed(r)).catch(()=>openLogin(g,inv.k));   // 從桌面圖示第一次打開：用一次性通行證登入
   else if(g)openLogin(g,inv.k);else home();
@@ -1518,7 +1521,12 @@ $('addTodo').onclick=()=>{const v=prompt('新增待辦');if(v&&v.trim())act('tad
 const shut=()=>$('set').close(),later=f=>{shut();f()};
 all('.shut').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('share').onclick=()=>later(()=>{go('more');$('teamBox').open=true;$('teamBox').scrollIntoView({block:'start'})});
-$('sTrips').onclick=()=>{keep();store('cur',null);location.replace(location.pathname)};
+$('sTrips').onclick=()=>later(()=>{
+  const to=u=>{keep();location.replace(location.pathname+u)};
+  $('swapB').replaceChildren(...Object.entries(logins).map(([g,x])=>{const here=g===GRP.g,b=el('button','card row');b.append(el('b','',x.name),el('small','',here?'現在這群':''));b.onclick=()=>here?$('swap').close():to('?g='+g);return b}),
+    ...[['建新群','new'],['加入別的群','join']].map(([t,v])=>{const b=el('button','wide',t);b.onclick=()=>to('?do='+v);return b}));
+  $('swap').showModal();
+});
 $('sOut').onclick=async()=>{
   if(!confirm(queue.length?'還有修改沒存上去，登出就會不見。確定登出嗎？':'登出後要再輸入名字和密碼。「我買的」和 QR code 會留在這支手機。確定嗎？'))return;
   try{await rpc('tg_out',{p_t:T})}catch(e){}forget(GRP.g);store('cur',null);location.replace(location.pathname);
