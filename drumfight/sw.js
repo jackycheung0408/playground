@@ -1,3 +1,3 @@
 // 鑼鼓打妖：自己的檔案網路優先（離線用上次的）；字型先用快取；排行榜不快取（離線邏輯在 ../pg-sw-core.js；排行榜（supabase）一律不快取）
-const C="drumfight-v8",SHELL=["./","index.html","core.js?v=7","synth.js?v=7","app.js?v=8","core.js","synth.js","render-worker.js","../pg-hd.js?v=1","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="drumfight-v9",SHELL=["../pg-top.js","./","index.html","core.js?v=7","synth.js?v=7","app.js?v=8","core.js","synth.js","render-worker.js","../pg-hd.js?v=1","manifest.webmanifest","icon-192.png","icon-512.png"];
 importScripts("../pg-sw-core.js");
