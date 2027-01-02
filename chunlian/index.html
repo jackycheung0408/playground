@@ -296,6 +296,7 @@ details[open] summary{margin-bottom:8px}
   <p style="text-align:center">NT$60 解鎖 3 副春聯</p>
   <button class="btn main" id="ulUse"></button>
   <button class="btn main" id="ulPay"></button>
+  <button class="btn main" id="ulPaste">貼上解鎖</button>
   <input type="text" id="ulCode" placeholder="貼上購買連結" maxlength="200" autocapitalize="off" autocomplete="off">
   <button class="btn" id="ulGo">解鎖</button>
   <p class="note" id="ulMsg"></p>
@@ -692,7 +693,7 @@ const keyOf=b=>b.closest('#printOv')?PRINT&&PRINT.key:b.closest('#m2')?genKey():
 function unlockSync(){$$('.unlockBtn').forEach(b=>{if(b.closest('.scr.on,.ov.on'))b.hidden=unlocked(keyOf(b))})}
 function unlockOpen(k){ulKey=k;const u=UL(),has=u.left>0;$('#ulMsg').textContent='';
   $('#ulUse').hidden=!has;$('#ulUse').textContent=`解鎖這一副（剩 ${u.left} 副）`;
-  const p=$('#ulPay');p.hidden=$('#ulCode').hidden=$('#ulGo').hidden=has;p.textContent=PAY_URL?'付款 NT$60':'付款：即將開放';p.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
+  const p=$('#ulPay');p.hidden=$('#ulCode').hidden=$('#ulGo').hidden=$('#ulPaste').hidden=has;p.textContent=PAY_URL?'付款 NT$60':'付款：即將開放';p.disabled=!PAY_URL;$('#unlockOv').classList.add('on')}
 $$('.unlockBtn').forEach(b=>b.onclick=()=>unlockOpen(keyOf(b)));
 $('#ulPay').onclick=()=>{if(PAY_URL)window.open(PAY_URL,'_blank','noopener')};
 async function redeem(code){const m=$('#ulMsg');if(!code||!ulKey)return;m.textContent='確認中…';
@@ -712,6 +713,10 @@ async function useInput(v){const m=$('#ulMsg');if(!v)return;
       if(!r.ok)throw 0;v=(await r.json()).code;if(!v){m.textContent='這個連結查不到付款紀錄。';return}}
     catch(e){m.textContent='連不上，等一下再試。';return}}
   redeem(v)}
+// 一鍵讀剪貼簿；瀏覽器不給讀（或內容是空的）就請他長按輸入框貼
+$('#ulPaste').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch(e){}
+  if(t.includes('portaly.cc/')){$('#ulCode').value=t;useInput(t)}
+  else{$('#ulMsg').textContent=t?'剪貼簿裡不是購買連結，先複製「購買成功」頁的網址。':'讀不到剪貼簿，請長按下面的框貼上。';$('#ulCode').focus()}};
 $('#ulGo').onclick=()=>useInput($('#ulCode').value.trim());$('#ulUse').onclick=()=>redeem(UL().code);
 
 /* ---------- 玩法一：手寫春聯 ---------- */
